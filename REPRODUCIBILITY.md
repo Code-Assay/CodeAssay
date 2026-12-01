@@ -47,6 +47,15 @@ above on `openai`, `scipy` and `numpy`, and omits `anthropic`, `bandit`, `mutmut
 and `semgrep`. It should not be used as the environment record until it is
 regenerated.
 
+For the journal extension (the r3 runs, 386 tasks) the environment record is
+`requirements-r3.txt`, a `pip freeze` of the environment that produced the
+runs, the grading and the analysis (CPython 3.12.7, pytest 8.4.2, coverage
+7.14.0, mutmut 2.5.1, flake8 7.3.0, radon 6.0.1, bandit 1.8.6, semgrep
+1.172.0). The HumanEval+ and MBPP+ runs used a second environment, recorded in
+`requirements-xb.txt` (CPython 3.12.14, evalplus 0.3.1). The `Dockerfile`
+builds on Python 3.11 and installs unpinned versions. It was not used for
+these runs and is not the environment record.
+
 ### Deterministic grading
 
 Grading subprocesses run with `PYTHONHASHSEED=0`, so a solution that iterates a
@@ -243,3 +252,27 @@ python3 scripts/leakage_check.py              # contamination audit
   not uniform across all seven. The output limit and token budget are.
 - Equivalent mutants were not identified, so both mutation scores are lower
   bounds.
+
+## Extended study (386 tasks)
+
+The sections above describe the conference study and are unchanged. This section is the entry point for the
+extended study. It belongs to version 3.0.0 of the repository, the release `extension-2026`.
+
+- Environment: `requirements-r3.txt` (runs, grading, analysis) and `requirements-xb.txt` (runs on HumanEval+
+  and MBPP+).
+- Tasks: `tasks/python/`, with the checksums in `tasks/manifest.json` and `tasks/manifest_v2.json`.
+- Models and settings: `configs/r3_panel.json`, and `runinfo.json` in each run folder.
+- Run data: below `.agent_runs/`. The small tables of each run are part of this repository. The call records, the stored programs and the raw replies are the three archives `codeassay-386-call-records.tar.gz`, `codeassay-386-programs.tar.gz` and `codeassay-386-raw-replies.tar.gz` of the release `extension-2026` on the Releases page. `README.md` says how to unpack them.
+- Analysis: `scripts/ext/fb6_run_chain.py` runs every step and compares each output file with the stored
+  checksums in `reports/r3_fb6/chain_outputs.csv`. `reports/r3_fb6/CHAIN.md` lists the steps, what each reads
+  and writes, and the steps that are not part of the chain. `README.md` gives the commands.
+- Records: `reports/r3_fb6/TABLES_AND_FIGURES.md` links each table and figure of the article to its output
+  files and scripts. `reports/r3_fb6/MISSING_VALUES.md`, `denominators.csv` and `seeds.csv` state the rules for
+  missing values, the denominators and the seeds. `reports/r3_fb7/NUMBERS_artifact_inventory.md` counts what
+  the run data hold and what is missing. `reports/r3_fb6/ACCEPTANCE_TEST.md` is the log of one rerun of the
+  chain from a copy of the files, on the machine of the study.
+
+What is not published: the text of the article, the pieces of sentences that the claims file of the numerical
+audit used as locators, the raw replies of the primary runs (they were not stored), the first programs that a
+restart discarded (they were not kept), the output of the test runs, the working folders and logs of the runs,
+and the pilot runs of the task construction.

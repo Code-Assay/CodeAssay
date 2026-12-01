@@ -1,0 +1,812 @@
+task,rule,read_hidden,read_public,variant,status,hidden_failed,public_failed,n_hidden,n_public,runs,hidden_fail_runs,public_fail_runs
+task291,1,yes,yes,yes,ok,"test_worked_example, test_single_element_tree, test_matches_brute_force_on_random_operations, test_add_delta_zero_and_subtract_back_to_zero, test_range_sum_single_element_and_from_zero, test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size","test_get_and_total, test_lower_bound_boundaries_exact_and_one_more, test_negative_result_and_bad_range_raise_value_error, test_size_not_power_of_two_lower_bound_reaches_last_index, test_floats_supported, test_get_is_exact_for_floats_of_mixed_magnitude",8,7,1,1,1
+task291,2,yes,no,yes,ok,test_size_must_be_positive_int,,8,7,1,1,0
+task291,3,yes,yes,yes,ok,"test_worked_example, test_single_element_tree, test_matches_brute_force_on_random_operations, test_add_delta_zero_and_subtract_back_to_zero, test_range_sum_single_element_and_from_zero, test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size","test_get_and_total, test_lower_bound_boundaries_exact_and_one_more, test_size_not_power_of_two_lower_bound_reaches_last_index, test_floats_supported",8,7,1,1,1
+task291,4,yes,yes,yes,ok,test_add_delta_zero_and_subtract_back_to_zero,"test_get_and_total, test_negative_result_and_bad_range_raise_value_error, test_get_is_exact_for_floats_of_mixed_magnitude",8,7,1,1,1
+task291,5,no,yes,yes,ok,,test_get_is_exact_for_floats_of_mixed_magnitude,8,7,1,0,1
+task291,6,yes,yes,yes,ok,"test_worked_example, test_single_element_tree, test_matches_brute_force_on_random_operations, test_range_sum_single_element_and_from_zero","test_get_and_total, test_floats_supported",8,7,1,1,1
+task291,7,yes,no,yes,ok,"test_matches_brute_force_on_random_operations, test_range_sum_single_element_and_from_zero",,8,7,1,1,0
+task291,8,no,yes,yes,ok,,test_negative_result_and_bad_range_raise_value_error,8,7,1,0,1
+task291,9,yes,yes,yes,ok,"test_single_element_tree, test_matches_brute_force_on_random_operations, test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size","test_lower_bound_boundaries_exact_and_one_more, test_size_not_power_of_two_lower_bound_reaches_last_index",8,7,1,1,1
+task291,10,yes,yes,yes,ok,"test_worked_example, test_single_element_tree, test_matches_brute_force_on_random_operations, test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size","test_lower_bound_boundaries_exact_and_one_more, test_size_not_power_of_two_lower_bound_reaches_last_index",8,7,1,1,1
+task291,11,yes,no,no,,,,8,7,,,
+task291,12,no,yes,yes,ok,,"test_negative_result_and_bad_range_raise_value_error, test_get_is_exact_for_floats_of_mixed_magnitude",8,7,1,0,1
+task291,13,no,yes,yes,ok,,test_index_errors,8,7,1,0,1
+task291,14,no,yes,yes,ok,,test_index_errors,8,7,1,0,1
+task291,15,yes,yes,yes,ok,,test_index_errors,8,7,1,0,1
+task291,16,yes,yes,yes,ok,test_add_delta_zero_and_subtract_back_to_zero,"test_get_and_total, test_floats_supported",8,7,1,1,1
+task291,17,yes,no,no,,,,8,7,,,
+task296,1,yes,yes,yes,ok,"test_worked_examples, test_zero_weight_items_always_chosen_and_zero_value_never, test_matches_brute_force_on_random_instances, test_names_returned_in_input_order","test_single_item_fits_or_not, test_smaller_weight_wins_on_equal_value, test_empty_items_and_capacity_zero, test_lexicographic_tie_break_prefers_earlier_indices, test_larger_instance_is_correct_and_fast",6,6,1,1,1
+task296,2,yes,yes,yes,ok,"test_worked_examples, test_zero_weight_items_always_chosen_and_zero_value_never, test_matches_brute_force_on_random_instances, test_names_returned_in_input_order","test_single_item_fits_or_not, test_smaller_weight_wins_on_equal_value, test_lexicographic_tie_break_prefers_earlier_indices, test_larger_instance_is_correct_and_fast",6,6,1,1,1
+task296,3,yes,yes,yes,ok,"test_worked_examples, test_zero_weight_items_always_chosen_and_zero_value_never, test_matches_brute_force_on_random_instances, test_names_returned_in_input_order",test_lexicographic_tie_break_prefers_earlier_indices,6,6,1,1,1
+task296,4,yes,yes,yes,ok,test_matches_brute_force_on_random_instances,test_smaller_weight_wins_on_equal_value,6,6,1,1,1
+task296,5,yes,yes,yes,ok,"test_worked_examples, test_matches_brute_force_on_random_instances",test_lexicographic_tie_break_prefers_earlier_indices,6,6,1,1,1
+task296,6,yes,no,yes,ok,"test_zero_weight_items_always_chosen_and_zero_value_never, test_matches_brute_force_on_random_instances",,6,6,1,1,0
+task296,7,yes,no,yes,ok,test_matches_brute_force_on_random_instances,,6,6,1,1,0
+task296,8,yes,no,yes,ok,test_negative_capacity_raises_value_error,,6,6,1,1,0
+task296,9,no,yes,yes,ok,,test_invalid_items_raise_value_error,6,6,1,0,1
+task296,10,no,yes,yes,ok,,test_invalid_items_raise_value_error,6,6,1,0,1
+task296,11,no,yes,yes,ok,,test_invalid_items_raise_value_error,6,6,1,0,1
+task296,12,no,yes,yes,ok,,test_invalid_items_raise_value_error,6,6,1,0,1
+task296,13,no,yes,yes,ok,,test_invalid_items_raise_value_error,6,6,1,0,1
+task296,14,no,yes,yes,ok,,test_empty_items_and_capacity_zero,6,6,1,0,1
+task296,15,yes,no,yes,ok,test_worked_examples,,6,6,1,1,0
+task299,1,yes,yes,yes,ok,"test_worked_examples, test_count_occurrences_overlapping_and_absent, test_all_same_characters, test_unicode_text","test_suffix_array_matches_naive_sort, test_large_input_is_fast",6,6,1,1,1
+task299,2,no,yes,yes,ok,,test_large_input_is_fast,6,6,1,0,1
+task299,3,yes,yes,yes,ok,"test_worked_examples, test_lcp_matches_naive_computation, test_all_same_characters, test_unicode_text","test_no_repeat_gives_empty_string, test_longest_repeat_prefers_leftmost_among_ties, test_single_character_lcp_and_earliest_start_among_equal_repeats",6,6,1,1,1
+task299,4,yes,yes,yes,ok,"test_worked_examples, test_lcp_matches_naive_computation, test_all_same_characters",test_single_character_lcp_and_earliest_start_among_equal_repeats,6,6,1,1,1
+task299,5,yes,yes,yes,ok,"test_worked_examples, test_all_same_characters, test_unicode_text","test_longest_repeat_prefers_leftmost_among_ties, test_single_character_lcp_and_earliest_start_among_equal_repeats",6,6,1,1,1
+task299,6,no,yes,yes,ok,,"test_longest_repeat_prefers_leftmost_among_ties, test_single_character_lcp_and_earliest_start_among_equal_repeats",6,6,1,0,1
+task299,7,no,yes,yes,ok,,"test_empty_text_and_single_character, test_no_repeat_gives_empty_string",6,6,1,0,1
+task299,8,yes,yes,yes,ok,"test_worked_examples, test_count_occurrences_overlapping_and_absent, test_all_same_characters",test_large_input_is_fast,6,6,1,1,1
+task299,9,yes,no,yes,ok,"test_worked_examples, test_count_occurrences_overlapping_and_absent",,6,6,1,1,0
+task299,10,yes,no,yes,ok,test_count_occurrences_overlapping_and_absent,,6,6,1,1,0
+task299,11,yes,no,yes,ok,test_non_str_input_raises_type_error,,6,6,1,1,0
+task299,12,no,yes,yes,ok,,test_empty_text_and_single_character,6,6,1,0,1
+task299,13,no,yes,yes,ok,,test_empty_text_and_single_character,6,6,1,0,1
+task299,14,no,yes,yes,ok,,test_empty_text_and_single_character,6,6,1,0,1
+task299,15,no,yes,yes,ok,,test_empty_text_and_single_character,6,6,1,0,1
+task299,16,yes,no,yes,ok,test_worked_examples,,6,6,1,1,0
+task232,1,no,no,yes,ok,,,7,7,1,0,0
+task232,2,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries, test_path_and_fragment_are_signed_or_preserved",,7,7,1,1,0
+task232,3,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries, test_query_order_does_not_change_signature",,7,7,1,1,0
+task232,4,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries",,7,7,1,1,0
+task232,5,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries",,7,7,1,1,0
+task232,6,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries",,7,7,1,1,0
+task232,7,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundaries, test_query_order_does_not_change_signature, test_path_and_fragment_are_signed_or_preserved","test_url_without_query_uses_question_mark, test_negative_expires_raises_value_error",7,7,1,1,1
+task232,8,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries",,7,7,1,1,0
+task232,9,yes,no,yes,ok,"test_example_from_description, test_expiry_boundaries",,7,7,1,1,0
+task232,10,no,no,yes,ok,,,7,7,1,0,0
+task232,11,yes,yes,yes,ok,test_example_from_description,"test_url_without_query_uses_question_mark, test_negative_expires_raises_value_error",7,7,1,1,1
+task232,12,yes,yes,yes,ok,"test_example_from_description, test_query_order_does_not_change_signature",test_negative_expires_raises_value_error,7,7,1,1,1
+task232,13,no,yes,yes,ok,,test_url_without_query_uses_question_mark,7,7,1,0,1
+task232,14,yes,no,yes,ok,test_path_and_fragment_are_signed_or_preserved,,7,7,1,1,0
+task232,15,no,yes,yes,ok,,test_non_bytes_secret_raises_type_error,7,7,1,0,1
+task232,16,no,yes,yes,ok,,test_negative_expires_raises_value_error,7,7,1,0,1
+task232,17,no,yes,yes,ok,,"test_missing_or_duplicate_parameters_return_false, test_malformed_input_never_raises",7,7,1,0,1
+task232,18,no,yes,yes,ok,,test_missing_or_duplicate_parameters_return_false,7,7,1,0,1
+task232,19,yes,yes,yes,ok,test_expires_value_is_taken_whole_even_when_it_contains_an_equals_sign,"test_malformed_input_never_raises, test_values_containing_equals_signs_are_compared_whole",7,7,1,1,1
+task232,20,no,yes,yes,ok,,test_huge_digit_strings_do_not_raise,7,7,1,0,1
+task232,21,yes,yes,yes,ok,test_expiry_boundaries,test_negative_expires_raises_value_error,7,7,1,1,1
+task232,22,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundaries, test_query_order_does_not_change_signature, test_path_and_fragment_are_signed_or_preserved",test_negative_expires_raises_value_error,7,7,1,1,1
+task232,23,yes,yes,yes,ok,"test_tampered_signature_or_query_is_rejected, test_path_and_fragment_are_signed_or_preserved, test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false",test_values_containing_equals_signs_are_compared_whole,7,7,1,1,1
+task232,24,yes,no,yes,ok,test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false,,7,7,1,1,0
+task232,25,yes,no,yes,ok,test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false,,7,7,1,1,0
+task232,26,yes,no,yes,ok,test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false,,7,7,1,1,0
+task232,27,no,yes,yes,ok,,test_non_bytes_secret_raises_type_error,7,7,1,0,1
+task232,28,yes,no,yes,ok,test_example_from_description,,7,7,1,1,0
+task237,1,yes,yes,yes,ok,"test_example_from_description, test_chain_of_length_one","test_full_chain_consumed_in_reverse_order, test_chain_links_are_sha256_of_raw_bytes_not_hex_text",6,5,1,1,1
+task237,2,yes,no,yes,ok,"test_example_from_description, test_chain_of_length_one",,6,5,1,1,0
+task237,3,yes,yes,yes,ok,test_example_from_description,"test_full_chain_consumed_in_reverse_order, test_chain_links_are_sha256_of_raw_bytes_not_hex_text",6,5,1,1,1
+task237,4,no,yes,yes,ok,,test_non_bytes_seed_raises_type_error,6,5,1,0,1
+task237,5,no,yes,yes,ok,,test_invalid_n_raises_value_error,6,5,1,0,1
+task237,6,yes,no,yes,ok,test_uppercase_hex_is_accepted_and_stored_lowercase,,6,5,1,1,0
+task237,7,yes,yes,yes,ok,test_whitespace_inside_64_characters_is_rejected,test_invalid_hex_raises_value_error,6,5,1,1,1
+task237,8,yes,no,yes,ok,test_whitespace_inside_64_characters_is_rejected,,6,5,1,1,0
+task237,9,yes,yes,yes,ok,test_whitespace_inside_64_characters_is_rejected,test_invalid_hex_raises_value_error,6,5,1,1,1
+task237,10,yes,yes,yes,ok,"test_example_from_description, test_out_of_order_value_rejected_until_intermediate_seen, test_tampered_value_rejected_and_anchor_unchanged, test_uppercase_hex_is_accepted_and_stored_lowercase",test_full_chain_consumed_in_reverse_order,6,5,1,1,1
+task237,11,yes,yes,yes,ok,"test_example_from_description, test_out_of_order_value_rejected_until_intermediate_seen, test_uppercase_hex_is_accepted_and_stored_lowercase",test_full_chain_consumed_in_reverse_order,6,5,1,1,1
+task237,12,yes,no,yes,ok,test_uppercase_hex_is_accepted_and_stored_lowercase,,6,5,1,1,0
+task237,13,yes,no,yes,ok,"test_out_of_order_value_rejected_until_intermediate_seen, test_tampered_value_rejected_and_anchor_unchanged",,6,5,1,1,0
+task237,14,yes,no,yes,ok,"test_example_from_description, test_chain_of_length_one, test_out_of_order_value_rejected_until_intermediate_seen, test_tampered_value_rejected_and_anchor_unchanged",,6,5,1,1,0
+task237,15,yes,no,yes,ok,test_example_from_description,,6,5,1,1,0
+task372,1,yes,yes,yes,ok,"test_worked_example, test_multiple_v1_values_any_match","test_signature_layout, test_whitespace_and_unknown_keys_are_tolerated",7,7,1,1,1
+task372,2,yes,yes,yes,ok,"test_worked_example, test_body_change_is_detected, test_multiple_v1_values_any_match, test_bytearray_inputs_accepted","test_signature_layout, test_tolerance_window_both_directions, test_whitespace_and_unknown_keys_are_tolerated, test_pairs_without_equals_are_skipped_not_fatal",7,7,1,1,1
+task372,3,no,yes,yes,ok,,test_signature_layout,7,7,1,0,1
+task372,4,no,yes,yes,ok,,"test_signature_layout, test_timestamp_in_signature_is_bound",7,7,1,0,1
+task372,5,no,yes,yes,ok,,test_signature_layout,7,7,1,0,1
+task372,6,yes,no,yes,ok,test_type_errors_on_sign,,7,7,1,1,0
+task372,7,yes,no,yes,ok,test_type_errors_on_sign,,7,7,1,1,0
+task372,8,yes,no,yes,ok,test_type_errors_on_sign,,7,7,1,1,0
+task372,9,yes,yes,yes,ok,"test_worked_example, test_body_change_is_detected, test_multiple_v1_values_any_match, test_bytearray_inputs_accepted","test_tolerance_window_both_directions, test_whitespace_and_unknown_keys_are_tolerated, test_pairs_without_equals_are_skipped_not_fatal",7,7,1,1,1
+task372,10,no,yes,yes,ok,,test_whitespace_and_unknown_keys_are_tolerated,7,7,1,0,1
+task372,11,no,yes,yes,ok,,test_pairs_without_equals_are_skipped_not_fatal,7,7,1,0,1
+task372,12,no,yes,yes,ok,,test_whitespace_and_unknown_keys_are_tolerated,7,7,1,0,1
+task372,13,yes,no,yes,ok,,,7,7,1,0,0
+task372,14,yes,no,yes,ok,test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected,,7,7,1,1,0
+task372,15,yes,no,yes,ok,test_malformed_headers_return_false,,7,7,1,1,0
+task372,16,yes,no,yes,ok,test_malformed_headers_return_false,,7,7,1,1,0
+task372,17,yes,no,yes,ok,test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected,,7,7,1,1,0
+task372,18,yes,yes,yes,ok,test_worked_example,test_tolerance_window_both_directions,7,7,1,1,1
+task372,19,no,yes,yes,ok,,test_tolerance_window_both_directions,7,7,1,0,1
+task372,20,yes,yes,yes,ok,"test_worked_example, test_malformed_headers_return_false, test_body_change_is_detected, test_multiple_v1_values_any_match, test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected",test_timestamp_in_signature_is_bound,7,7,1,1,1
+task372,21,no,yes,yes,ok,,test_verify_type_and_value_errors,7,7,1,0,1
+task372,22,no,yes,yes,ok,,test_verify_type_and_value_errors,7,7,1,0,1
+task372,23,no,yes,yes,ok,,test_verify_type_and_value_errors,7,7,1,0,1
+task372,24,yes,yes,yes,ok,test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected,test_verify_type_and_value_errors,7,7,1,1,1
+task372,25,no,no,yes,ok,,,7,7,1,0,0
+task372,26,no,yes,yes,ok,,test_huge_timestamp_strings_do_not_raise,7,7,1,0,1
+task372,27,yes,no,yes,ok,test_worked_example,,7,7,1,1,0
+task254,1,no,yes,yes,ok,,test_limit_below_one_raises,6,5,1,0,1
+task254,2,no,yes,yes,ok,,test_window_seconds_not_positive_raises,6,5,1,0,1
+task254,3,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_retry_after_uses_oldest_unexpired_timestamp, test_denied_calls_are_not_recorded, test_clock_moving_backward_still_expires_every_old_timestamp",test_remaining_counts_down_and_recovers,6,5,1,1,1
+task254,4,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_retry_after_uses_oldest_unexpired_timestamp, test_denied_calls_are_not_recorded, test_clock_moving_backward_still_expires_every_old_timestamp",test_remaining_counts_down_and_recovers,6,5,1,1,1
+task254,5,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_retry_after_uses_oldest_unexpired_timestamp, test_denied_calls_are_not_recorded",test_remaining_counts_down_and_recovers,6,5,1,1,1
+task254,6,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_frozen_clock_threads_admit_exactly_limit, test_denied_calls_are_not_recorded","test_keys_are_independent, test_remaining_counts_down_and_recovers, test_threads_on_distinct_keys_never_lose_a_key",6,5,1,1,1
+task254,7,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_frozen_clock_threads_admit_exactly_limit, test_denied_calls_are_not_recorded","test_keys_are_independent, test_remaining_counts_down_and_recovers, test_threads_on_distinct_keys_never_lose_a_key",6,5,1,1,1
+task254,8,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_frozen_clock_threads_admit_exactly_limit, test_denied_calls_are_not_recorded","test_keys_are_independent, test_remaining_counts_down_and_recovers",6,5,1,1,1
+task254,9,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_frozen_clock_threads_admit_exactly_limit, test_denied_calls_are_not_recorded, test_clock_moving_backward_still_expires_every_old_timestamp","test_keys_are_independent, test_limit_below_one_raises, test_remaining_counts_down_and_recovers, test_threads_on_distinct_keys_never_lose_a_key",6,5,1,1,1
+task254,10,yes,yes,yes,ok,"test_example_from_description, test_expiry_boundary_is_inclusive, test_denied_calls_are_not_recorded, test_clock_moving_backward_still_expires_every_old_timestamp",test_remaining_counts_down_and_recovers,6,5,1,1,1
+task254,11,yes,yes,yes,ok,test_retry_after_uses_oldest_unexpired_timestamp,test_keys_are_independent,6,5,1,1,1
+task254,12,yes,no,yes,ok,"test_example_from_description, test_retry_after_uses_oldest_unexpired_timestamp, test_denied_calls_are_not_recorded, test_clock_moving_backward_still_expires_every_old_timestamp",,6,5,1,1,0
+task254,13,yes,yes,yes,ok,test_retry_after_uses_oldest_unexpired_timestamp,"test_keys_are_independent, test_threads_on_distinct_keys_never_lose_a_key",6,5,1,1,1
+task254,14,yes,no,yes,ok,test_clock_moving_backward_still_expires_every_old_timestamp,,6,5,1,1,0
+task254,15,yes,no,yes,ok,test_clock_moving_backward_still_expires_every_old_timestamp,,6,5,1,1,0
+task254,16,yes,no,yes,ok,test_frozen_clock_threads_admit_exactly_limit,,6,5,5,5,0
+task254,17,yes,no,no,,,,6,5,,,
+task264,1,yes,yes,no,,,,6,5,,,
+task264,2,yes,no,yes,ok,"test_update_is_retried_when_fn_changes_the_reference, test_get_and_set_and_set, test_retries_accumulate_across_several_lost_races",,6,5,1,1,0
+task264,3,yes,yes,yes,ok,"test_example_from_description, test_update_is_retried_when_fn_changes_the_reference, test_compare_and_set_uses_identity_not_equality, test_concurrent_updates_never_lose_an_increment, test_retries_accumulate_across_several_lost_races","test_eight_threads_push_500_then_pop_500_see_every_item_once, test_concurrent_pops_succeed_exactly_once_per_item",6,5,5,5,5
+task264,4,yes,no,yes,ok,test_compare_and_set_uses_identity_not_equality,,6,5,1,1,0
+task264,5,yes,no,yes,ok,"test_example_from_description, test_compare_and_set_uses_identity_not_equality",,6,5,1,1,0
+task264,6,yes,no,yes,ok,"test_example_from_description, test_get_and_set_and_set",,6,5,1,1,0
+task264,7,yes,no,yes,ok,"test_example_from_description, test_get_and_set_and_set",,6,5,1,1,0
+task264,8,yes,no,yes,ok,"test_example_from_description, test_update_is_retried_when_fn_changes_the_reference, test_retries_accumulate_across_several_lost_races",,6,5,1,1,0
+task264,9,yes,no,yes,ok,"test_update_is_retried_when_fn_changes_the_reference, test_concurrent_updates_never_lose_an_increment, test_retries_accumulate_across_several_lost_races",,6,5,1,1,0
+task264,10,yes,no,yes,ok,"test_update_is_retried_when_fn_changes_the_reference, test_retries_accumulate_across_several_lost_races",,6,5,1,1,0
+task264,11,yes,yes,yes,ok,"test_example_from_description, test_update_is_retried_when_fn_changes_the_reference, test_compare_and_set_uses_identity_not_equality, test_get_and_set_and_set, test_retries_accumulate_across_several_lost_races",test_update_fn_exception_propagates_and_leaves_value_unchanged,6,5,1,1,1
+task264,12,no,no,yes,ok,,,6,5,1,0,0
+task264,13,yes,yes,yes,ok,,,6,5,1,0,0
+task264,14,yes,no,no,,,,6,5,,,
+task264,15,no,yes,yes,ok,,test_update_fn_exception_propagates_and_leaves_value_unchanged,6,5,1,0,1
+task264,16,no,yes,yes,ok,,test_update_fn_exception_propagates_and_leaves_value_unchanged,6,5,1,0,1
+task264,17,yes,yes,yes,ok,test_example_from_description,test_stack_is_last_in_first_out_and_len_tracks_items,6,5,1,1,1
+task264,18,no,yes,yes,ok,,test_eight_threads_push_500_then_pop_500_see_every_item_once,6,5,5,0,5
+task264,19,yes,yes,yes,ok,test_example_from_description,"test_eight_threads_push_500_then_pop_500_see_every_item_once, test_pop_from_empty_stack_raises_index_error, test_concurrent_pops_succeed_exactly_once_per_item",6,5,1,1,1
+task264,20,yes,yes,yes,ok,test_example_from_description,"test_eight_threads_push_500_then_pop_500_see_every_item_once, test_pop_from_empty_stack_raises_index_error, test_stack_is_last_in_first_out_and_len_tracks_items, test_concurrent_pops_succeed_exactly_once_per_item",6,5,1,1,1
+task264,21,yes,no,no,,,,6,5,,,
+task388,1,yes,no,yes,ok,test_invalid_buffer_raises_value_error,,8,7,1,1,0
+task388,2,yes,no,yes,ok,test_invalid_buffer_raises_value_error,,8,7,1,1,0
+task388,3,yes,no,yes,ok,test_invalid_buffer_raises_value_error,,8,7,1,1,0
+task388,4,no,yes,yes,ok,,test_non_callable_stage_raises_type_error_before_reading_source,8,7,1,0,1
+task388,5,no,yes,yes,ok,,test_non_callable_stage_raises_type_error_before_reading_source,8,7,1,0,1
+task388,6,no,yes,yes,ok,,test_empty_stages_returns_items_in_order,8,7,1,0,1
+task388,7,yes,yes,yes,ok,"test_example_from_description, test_order_is_preserved_with_variable_stage_delays, test_each_stage_sees_every_item_once_in_order","test_single_item_single_stage, test_none_items_pass_through_every_stage, test_buffer_one_handles_many_items",8,7,1,1,1
+task388,8,no,yes,yes,ok,,test_backpressure_bounds_items_in_flight_between_stages,8,7,1,0,1
+task388,9,yes,yes,yes,ok,"test_example_from_description, test_order_is_preserved_with_variable_stage_delays, test_each_stage_sees_every_item_once_in_order","test_backpressure_bounds_items_in_flight_between_stages, test_buffer_one_handles_many_items",8,7,1,1,1
+task388,10,no,yes,yes,ok,,test_none_items_pass_through_every_stage,8,7,1,0,1
+task388,11,no,yes,yes,ok,,test_source_exception_propagates,8,7,1,0,1
+task388,12,yes,no,yes,ok,"test_stage_exception_propagates_and_no_task_is_left_running, test_exception_in_first_of_three_stages, test_failure_while_another_stage_is_busy_raises_the_original_error",,8,7,1,1,0
+task388,13,yes,no,yes,ok,"test_stage_exception_propagates_and_no_task_is_left_running, test_failure_while_another_stage_is_busy_raises_the_original_error",,8,7,1,1,0
+task388,14,yes,no,no,,,,8,7,,,
+task223,1,yes,no,yes,ok,test_default_clock_is_fixed,,7,7,1,1,0
+task223,2,yes,yes,yes,ok,"test_worked_example, test_default_clock_is_fixed, test_purge_compares_timestamps_as_plain_strings","test_purge_boundary_is_inclusive, test_delete_already_deleted_raises_key_error, test_writes_are_committed_and_leave_no_open_transaction",7,7,1,1,1
+task223,3,yes,no,yes,ok,"test_worked_example, test_default_clock_is_fixed",,7,7,1,1,0
+task223,4,yes,no,yes,ok,test_delete_missing_id_raises_key_error,,7,7,1,1,0
+task223,5,no,yes,yes,ok,,test_delete_already_deleted_raises_key_error,7,7,1,0,1
+task223,6,no,yes,yes,ok,,"test_restore_makes_row_live_again, test_writes_are_committed_and_leave_no_open_transaction",7,7,1,0,1
+task223,7,yes,no,yes,ok,test_restore_live_row_raises_value_error,,7,7,1,1,0
+task223,8,no,yes,yes,ok,,test_restore_missing_id_raises_key_error,7,7,1,0,1
+task223,9,yes,yes,yes,ok,"test_worked_example, test_purge_never_touches_live_rows, test_purge_compares_timestamps_as_plain_strings","test_purge_boundary_is_inclusive, test_writes_are_committed_and_leave_no_open_transaction",7,7,1,1,1
+task223,10,yes,yes,yes,ok,"test_worked_example, test_purge_compares_timestamps_as_plain_strings","test_purge_boundary_is_inclusive, test_writes_are_committed_and_leave_no_open_transaction",7,7,1,1,1
+task223,11,yes,no,yes,ok,test_purge_compares_timestamps_as_plain_strings,,7,7,1,1,0
+task223,12,yes,yes,yes,ok,"test_worked_example, test_empty_table_lists_and_purge, test_purge_never_touches_live_rows, test_purge_compares_timestamps_as_plain_strings",test_purge_boundary_is_inclusive,7,7,1,1,1
+task223,13,yes,yes,yes,ok,"test_worked_example, test_purge_never_touches_live_rows",test_writes_are_committed_and_leave_no_open_transaction,7,7,1,1,1
+task223,14,yes,yes,yes,ok,test_restore_live_row_raises_value_error,"test_restore_makes_row_live_again, test_get_returns_none_for_deleted_and_row_for_live",7,7,1,1,1
+task223,15,yes,yes,yes,ok,test_worked_example,"test_restore_makes_row_live_again, test_get_returns_none_for_deleted_and_row_for_live",7,7,1,1,1
+task223,16,yes,no,yes,ok,test_empty_table_lists_and_purge,,7,7,1,1,0
+task223,17,yes,no,yes,ok,test_worked_example,,7,7,1,1,0
+task223,18,no,yes,yes,ok,,test_restore_makes_row_live_again,7,7,1,0,1
+task223,19,yes,yes,yes,ok,"test_worked_example, test_default_clock_is_fixed",test_restore_makes_row_live_again,7,7,1,1,1
+task223,20,no,no,yes,ok,,,7,7,1,0,0
+task223,21,no,yes,yes,ok,,test_injection_in_table_name_raises,7,7,1,0,1
+task223,22,no,yes,yes,ok,,test_writes_are_committed_and_leave_no_open_transaction,7,7,1,0,1
+task223,23,yes,no,no,,,,7,7,,,
+task349,1,yes,yes,yes,ok,"test_worked_example, test_unchanged_detection_compares_all_non_key_values, test_null_values_are_handled_in_comparison, test_null_key_values_match_stored_null_rows","test_constraint_error_is_isolated_to_its_row, test_composite_key_columns, test_rows_with_only_key_columns_are_inserted_or_unchanged, test_error_indexes_refer_to_positions_in_rows, test_counts_accumulate_over_several_rows",7,7,1,1,1
+task349,2,yes,no,yes,ok,test_validation_errors_before_any_write,,7,7,1,1,0
+task349,3,yes,no,yes,ok,test_invalid_column_name_in_rows_raises_value_error,,7,7,1,1,0
+task349,4,yes,no,yes,ok,test_validation_errors_before_any_write,,7,7,1,1,0
+task349,5,yes,no,yes,ok,,,7,7,1,0,0
+task349,6,yes,no,yes,ok,test_validation_errors_before_any_write,,7,7,1,1,0
+task349,7,yes,no,yes,ok,test_validation_errors_before_any_write,,7,7,1,1,0
+task349,8,yes,no,yes,ok,test_validation_errors_before_any_write,,7,7,1,1,0
+task349,9,no,yes,yes,ok,,test_empty_rows_returns_zero_counts,7,7,1,0,1
+task349,10,yes,yes,yes,ok,"test_worked_example, test_unchanged_detection_compares_all_non_key_values, test_null_values_are_handled_in_comparison, test_null_key_values_match_stored_null_rows","test_composite_key_columns, test_error_indexes_refer_to_positions_in_rows",7,7,1,1,1
+task349,11,yes,no,yes,ok,test_null_key_values_match_stored_null_rows,,7,7,1,1,0
+task349,12,yes,yes,yes,ok,"test_worked_example, test_results_are_committed_for_other_connections, test_null_key_values_match_stored_null_rows","test_constraint_error_is_isolated_to_its_row, test_composite_key_columns, test_rows_with_only_key_columns_are_inserted_or_unchanged, test_error_indexes_refer_to_positions_in_rows",7,7,1,1,1
+task349,13,yes,yes,yes,ok,"test_worked_example, test_unchanged_detection_compares_all_non_key_values, test_null_values_are_handled_in_comparison, test_null_key_values_match_stored_null_rows",test_counts_accumulate_over_several_rows,7,7,1,1,1
+task349,14,yes,yes,yes,ok,"test_worked_example, test_unchanged_detection_compares_all_non_key_values, test_null_key_values_match_stored_null_rows",test_composite_key_columns,7,7,1,1,1
+task349,15,no,no,yes,ok,,test_error_indexes_refer_to_positions_in_rows,7,7,1,0,1
+task349,16,no,yes,yes,ok,,"test_constraint_error_is_isolated_to_its_row, test_error_indexes_refer_to_positions_in_rows",7,7,1,0,1
+task349,17,yes,no,yes,ok,test_results_are_committed_for_other_connections,test_counts_accumulate_over_several_rows,7,7,1,1,1
+task349,18,no,yes,yes,ok,,test_open_caller_transaction_raises_before_any_row_and_is_kept,7,7,1,0,1
+task349,19,no,yes,yes,ok,,test_open_caller_transaction_raises_before_any_row_and_is_kept,7,7,1,0,1
+task349,20,yes,no,no,,,,7,7,,,
+task350,1,yes,no,yes,ok,test_table_named_sqlitex_is_a_user_table,,11,10,1,1,0
+task350,2,yes,yes,yes,ok,"test_worked_example, test_composite_foreign_key_reported_once, test_multiple_tables_ordered_by_name_and_fix_counts_all, test_orphan_rowids_are_sorted, test_unnamed_composite_reference_uses_primary_key_columns_in_order, test_table_named_sqlitex_is_a_user_table","test_null_references_are_not_orphans_and_clean_database_reports_empty_lists, test_unnamed_referenced_column_uses_primary_key, test_unnamed_reference_to_table_without_primary_key_uses_rowid, test_composite_key_columns_keep_declaration_order, test_named_composite_reference_does_not_need_a_composite_primary_key",11,10,1,1,1
+task350,3,yes,yes,yes,ok,"test_worked_example, test_composite_foreign_key_reported_once, test_multiple_tables_ordered_by_name_and_fix_counts_all, test_orphan_rowids_are_sorted, test_fix_skips_foreign_keys_without_orphans, test_unnamed_composite_reference_uses_primary_key_columns_in_order, test_table_named_sqlitex_is_a_user_table","test_null_references_are_not_orphans_and_clean_database_reports_empty_lists, test_null_action_sets_reference_to_null, test_unnamed_referenced_column_uses_primary_key, test_fix_is_committed_for_other_connections, test_unnamed_reference_to_table_without_primary_key_uses_rowid, test_composite_key_columns_keep_declaration_order, test_row_orphaned_under_two_foreign_keys_counts_once, test_named_composite_reference_does_not_need_a_composite_primary_key",11,10,1,1,1
+task350,4,yes,no,yes,ok,"test_orphan_rowids_are_sorted, test_unnamed_composite_reference_uses_primary_key_columns_in_order",,11,10,1,1,0
+task350,5,yes,yes,yes,ok,"test_worked_example, test_composite_foreign_key_reported_once","test_null_references_are_not_orphans_and_clean_database_reports_empty_lists, test_null_action_sets_reference_to_null",11,10,1,1,1
+task350,6,yes,yes,yes,ok,"test_composite_foreign_key_reported_once, test_unnamed_composite_reference_uses_primary_key_columns_in_order","test_composite_key_columns_keep_declaration_order, test_named_composite_reference_does_not_need_a_composite_primary_key",11,10,1,1,1
+task350,7,yes,yes,yes,ok,"test_composite_foreign_key_reported_once, test_unnamed_composite_reference_uses_primary_key_columns_in_order","test_composite_key_columns_keep_declaration_order, test_named_composite_reference_does_not_need_a_composite_primary_key",11,10,1,1,1
+task350,8,no,yes,yes,ok,,test_composite_key_columns_keep_declaration_order,11,10,1,0,1
+task350,9,yes,no,yes,ok,test_composite_foreign_key_reported_once,,11,10,1,1,0
+task350,10,yes,yes,yes,ok,"test_composite_foreign_key_reported_once, test_unnamed_composite_reference_uses_primary_key_columns_in_order",test_named_composite_reference_does_not_need_a_composite_primary_key,11,10,1,1,1
+task350,11,yes,yes,yes,ok,test_unnamed_composite_reference_uses_primary_key_columns_in_order,test_unnamed_referenced_column_uses_primary_key,11,10,1,1,1
+task350,12,no,no,yes,ok,,,11,10,1,0,0
+task350,13,no,no,yes,ok,,,11,10,1,0,0
+task350,14,no,yes,yes,ok,,test_unnamed_reference_to_table_without_primary_key_uses_rowid,11,10,1,0,1
+task350,15,yes,no,yes,ok,test_multiple_tables_ordered_by_name_and_fix_counts_all,,11,10,1,1,0
+task350,16,no,no,yes,ok,,,11,10,1,0,0
+task350,17,yes,no,yes,ok,test_table_name_that_fails_validation_raises_value_error,,11,10,1,1,0
+task350,18,yes,yes,yes,ok,"test_worked_example, test_multiple_tables_ordered_by_name_and_fix_counts_all","test_fix_is_committed_for_other_connections, test_failed_fix_is_rolled_back",11,10,1,1,1
+task350,19,yes,yes,yes,ok,test_composite_foreign_key_reported_once,"test_null_action_sets_reference_to_null, test_row_orphaned_under_two_foreign_keys_counts_once",11,10,1,1,1
+task350,20,no,no,yes,ok,,,11,10,1,0,0
+task350,21,yes,yes,yes,ok,"test_worked_example, test_composite_foreign_key_reported_once, test_multiple_tables_ordered_by_name_and_fix_counts_all, test_fix_skips_foreign_keys_without_orphans","test_null_action_sets_reference_to_null, test_no_foreign_keys_gives_empty_report, test_fix_is_committed_for_other_connections, test_row_orphaned_under_two_foreign_keys_counts_once",11,10,1,1,1
+task350,22,no,yes,yes,ok,,test_row_orphaned_under_two_foreign_keys_counts_once,11,10,1,0,1
+task350,23,yes,no,yes,ok,test_null_action_refuses_not_null_column_without_writing,,11,10,1,1,0
+task350,24,yes,no,yes,ok,test_unknown_action_raises_value_error,,11,10,1,1,0
+task350,25,yes,no,yes,ok,test_open_caller_transaction_raises_before_any_write_and_is_kept,,11,10,1,1,0
+task350,26,yes,no,yes,ok,test_open_caller_transaction_raises_before_any_write_and_is_kept,,11,10,1,1,0
+task350,27,yes,no,no,,,,11,10,,,
+task279,1,yes,no,yes,ok,test_no_list_of_samples_is_kept,,6,6,1,1,0
+task279,2,yes,yes,yes,ok,"test_worked_example_from_description, test_empty_accumulator_values, test_mean_of_empty_raises_value_error, test_no_list_of_samples_is_kept, test_min_and_max_of_empty_raise_value_error, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_single_element, test_add_non_number_raises_type_error, test_merge_of_two_large_streams_matches_direct_computation, test_sample_variance_boundary_at_count_two",6,6,1,1,1
+task279,3,yes,yes,yes,ok,"test_worked_example_from_description, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_sample_variance_boundary_at_count_two",6,6,1,1,1
+task279,4,no,yes,yes,ok,,test_add_non_number_raises_type_error,6,6,1,0,1
+task279,5,no,yes,yes,ok,,test_add_non_number_raises_type_error,6,6,1,0,1
+task279,6,yes,yes,yes,ok,"test_worked_example_from_description, test_empty_accumulator_values, test_no_list_of_samples_is_kept, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_single_element, test_add_non_number_raises_type_error, test_merge_of_two_large_streams_matches_direct_computation",6,6,1,1,1
+task279,7,yes,yes,yes,ok,"test_worked_example_from_description, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_single_element, test_merge_of_two_large_streams_matches_direct_computation",6,6,1,1,1
+task279,8,yes,no,yes,ok,test_mean_of_empty_raises_value_error,,6,6,1,1,0
+task279,9,yes,yes,yes,ok,"test_worked_example_from_description, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation, test_sample_variance_boundary_at_count_two",6,6,1,1,1
+task279,10,yes,no,yes,ok,test_empty_accumulator_values,,6,6,1,1,0
+task279,11,yes,yes,yes,ok,test_worked_example_from_description,"test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation, test_sample_variance_boundary_at_count_two",6,6,1,1,1
+task279,12,yes,yes,yes,ok,test_empty_accumulator_values,"test_single_element, test_sample_variance_boundary_at_count_two",6,6,1,1,1
+task279,13,yes,no,yes,ok,test_worked_example_from_description,,6,6,1,1,0
+task279,14,yes,yes,yes,ok,"test_worked_example_from_description, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation",6,6,1,1,1
+task279,15,yes,yes,yes,ok,"test_worked_example_from_description, test_merge_returns_new_object_and_leaves_operands_unchanged","test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation",6,6,1,1,1
+task279,16,yes,no,yes,ok,test_min_and_max_of_empty_raise_value_error,,6,6,1,1,0
+task279,17,no,yes,yes,ok,,"test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation",6,6,1,0,1
+task279,18,no,yes,yes,ok,,test_merge_of_two_small_streams_matches_direct_computation,6,6,1,0,1
+task279,19,yes,no,yes,ok,test_merge_returns_new_object_and_leaves_operands_unchanged,,6,6,1,1,0
+task279,20,yes,no,yes,ok,test_merge_returns_new_object_and_leaves_operands_unchanged,,6,6,1,1,0
+task279,21,no,yes,yes,ok,,test_merge_with_non_accumulator_raises_type_error,6,6,1,0,1
+task279,22,yes,no,no,,,,6,6,,,
+task287,1,yes,yes,yes,ok,"test_single_iteration_moves_centroids_once, test_empty_cluster_keeps_previous_centroid",test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid,8,8,1,1,1
+task287,2,no,yes,yes,ok,,,8,8,1,0,0
+task287,3,no,yes,yes,ok,,test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid,8,8,1,0,1
+task287,4,yes,no,yes,ok,test_same_rng_seed_is_reproducible_and_default_is_seed_zero,,8,8,1,1,0
+task287,5,yes,yes,yes,ok,"test_ties_go_to_the_lower_centroid_index, test_single_iteration_moves_centroids_once, test_empty_cluster_keeps_previous_centroid",test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid,8,8,1,1,1
+task287,6,yes,no,yes,ok,test_ties_go_to_the_lower_centroid_index,test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid,8,8,1,1,1
+task287,7,yes,yes,yes,ok,"test_worked_example_two_groups, test_ties_go_to_the_lower_centroid_index, test_single_iteration_moves_centroids_once","test_k_equals_one_gives_the_mean, test_converges_before_iteration_limit_on_separated_data, test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid",8,8,1,1,1
+task287,8,yes,yes,yes,ok,test_empty_cluster_keeps_previous_centroid,test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid,8,8,1,1,1
+task287,9,no,no,yes,ok,,,8,8,1,0,0
+task287,10,yes,yes,yes,ok,"test_worked_example_two_groups, test_single_iteration_moves_centroids_once",test_converges_before_iteration_limit_on_separated_data,8,8,1,1,1
+task287,11,yes,yes,yes,ok,"test_worked_example_two_groups, test_single_iteration_moves_centroids_once","test_k_equals_number_of_distinct_points_with_duplicates, test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid",8,8,1,1,1
+task287,12,yes,no,yes,ok,test_worked_example_two_groups,,8,8,1,1,0
+task287,13,yes,no,yes,ok,test_empty_points_and_bad_k_raise_value_error,,8,8,1,1,0
+task287,14,yes,no,yes,ok,test_empty_points_and_bad_k_raise_value_error,,8,8,1,1,0
+task287,15,yes,no,yes,ok,test_empty_points_and_bad_k_raise_value_error,,8,8,1,1,0
+task287,16,no,yes,yes,ok,,test_iterations_must_be_positive_int,8,8,1,0,1
+task287,17,no,yes,yes,ok,,test_malformed_point_raises_value_error,8,8,1,0,1
+task287,18,no,yes,yes,ok,,test_malformed_point_raises_value_error,8,8,1,0,1
+task287,19,no,yes,yes,ok,,test_non_finite_coordinates_raise_value_error,8,8,1,0,1
+task287,20,yes,no,yes,ok,test_inertia_rejects_mismatched_lengths_and_bad_labels,,8,8,1,1,0
+task287,21,yes,no,yes,ok,test_inertia_rejects_mismatched_lengths_and_bad_labels,,8,8,1,1,0
+task287,22,yes,no,yes,ok,test_worked_example_two_groups,,8,8,1,1,0
+task288,1,yes,no,yes,ok,test_input_list_is_not_modified,,7,6,1,1,0
+task288,2,yes,yes,yes,ok,test_worked_example,"test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all, test_cdf_above_max_and_below_min",7,6,1,1,1
+task288,3,yes,yes,yes,ok,"test_worked_example, test_single_sample",test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all,7,6,1,1,1
+task288,4,no,yes,yes,ok,,"test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all, test_cdf_above_max_and_below_min",7,6,1,0,1
+task288,5,yes,no,yes,ok,"test_worked_example, test_interpolation_between_order_statistics, test_mean_and_iqr_on_larger_sample",,7,6,1,1,0
+task288,6,no,yes,yes,ok,,test_whole_number_positions_return_the_order_statistic_even_beside_infinity,7,6,1,0,1
+task288,7,yes,no,yes,ok,"test_worked_example, test_mean_and_iqr_on_larger_sample",,7,6,1,1,0
+task288,8,yes,yes,yes,ok,test_worked_example,test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all,7,6,1,1,1
+task288,9,no,yes,yes,ok,,test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all,7,6,1,0,1
+task288,10,yes,yes,yes,ok,test_worked_example,test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all,7,6,1,1,1
+task288,11,no,yes,yes,ok,,test_quantile_endpoints_are_min_and_max,7,6,1,0,1
+task288,12,no,yes,yes,ok,,test_quantile_endpoints_are_min_and_max,7,6,1,0,1
+task288,13,no,yes,yes,ok,,test_quantile_endpoints_are_min_and_max,7,6,1,0,1
+task288,14,yes,no,yes,ok,"test_single_sample, test_mean_and_iqr_on_larger_sample",,7,6,1,1,0
+task288,15,yes,no,yes,ok,test_empty_samples_raise_value_error,,7,6,1,1,0
+task288,16,no,yes,yes,ok,,test_nan_and_non_number_samples_rejected,7,6,1,0,1
+task288,17,no,yes,yes,ok,,test_q_outside_range_raises_value_error,7,6,1,0,1
+task288,18,yes,yes,yes,ok,test_bool_q_raises_value_error,test_q_outside_range_raises_value_error,7,6,1,1,1
+task288,19,no,yes,yes,ok,,,7,6,1,0,0
+task288,20,no,yes,yes,ok,,test_nan_and_non_number_samples_rejected,7,6,1,0,1
+task288,21,yes,no,no,,,,7,6,,,
+task269,1,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed, test_max_depth_boundary_two_versus_three","test_flat_directory_sorted_case_insensitively, test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,2,yes,yes,yes,ok,"test_example_from_description, test_empty_directory_is_only_root_line, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed, test_max_depth_boundary_two_versus_three","test_flat_directory_sorted_case_insensitively, test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,3,yes,yes,yes,ok,"test_example_from_description, test_empty_directory_is_only_root_line, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed, test_max_depth_boundary_two_versus_three","test_flat_directory_sorted_case_insensitively, test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,4,no,no,yes,ok,,,7,6,1,0,0
+task269,5,yes,yes,yes,ok,test_example_from_description,"test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,6,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed","test_flat_directory_sorted_case_insensitively, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,7,no,no,yes,ok,,,7,6,1,0,0
+task269,8,no,no,yes,ok,,,7,6,1,0,0
+task269,9,yes,no,yes,ok,"test_symlink_shown_with_arrow_and_not_followed, test_symlinked_directory_is_shown_as_link_and_not_followed",,7,6,1,1,0
+task269,10,no,no,yes,ok,,,7,6,1,0,0
+task269,11,yes,no,yes,ok,"test_symlink_shown_with_arrow_and_not_followed, test_symlinked_directory_is_shown_as_link_and_not_followed",,7,6,1,1,0
+task269,12,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_max_depth_boundary_two_versus_three","test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,13,yes,yes,yes,ok,test_example_from_description,test_hidden_entries_omitted_unless_requested,7,6,1,1,1
+task269,14,no,yes,yes,ok,,test_hidden_entries_omitted_unless_requested,7,6,1,0,1
+task269,15,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed","test_flat_directory_sorted_case_insensitively, test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,16,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed, test_max_depth_boundary_two_versus_three","test_flat_directory_sorted_case_insensitively, test_max_depth_zero_and_one, test_hidden_entries_omitted_unless_requested, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,1,1
+task269,17,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories",test_hidden_entries_omitted_unless_requested,7,6,1,1,1
+task269,18,yes,no,yes,ok,test_max_depth_boundary_two_versus_three,,7,6,1,1,0
+task269,19,yes,yes,yes,ok,"test_example_from_description, test_continuation_bars_for_nested_directories, test_max_depth_boundary_two_versus_three, test_symlinked_directory_is_shown_as_link_and_not_followed","test_hidden_entries_omitted_unless_requested, test_count_entries_nested",7,6,1,1,1
+task269,20,no,yes,yes,ok,,test_max_depth_zero_and_one,7,6,1,0,1
+task269,21,yes,yes,yes,ok,test_max_depth_boundary_two_versus_three,"test_max_depth_zero_and_one, test_count_entries_nested",7,6,1,1,1
+task269,22,no,yes,yes,ok,,"test_negative_max_depth_raises, test_directories_before_files_and_count_rejects_negative_depth",7,6,1,0,1
+task269,23,yes,no,yes,ok,test_missing_root_raises,,7,6,1,1,0
+task269,24,yes,yes,yes,ok,"test_continuation_bars_for_nested_directories, test_symlink_shown_with_arrow_and_not_followed","test_flat_directory_sorted_case_insensitively, test_hidden_entries_omitted_unless_requested, test_count_entries_nested",7,6,1,1,1
+task269,25,yes,no,yes,ok,test_symlink_shown_with_arrow_and_not_followed,,7,6,1,1,0
+task269,26,yes,no,no,,,,7,6,,,
+task401,1,yes,yes,yes,ok,"test_worked_example, test_symlinks_are_skipped_and_hidden_files_included","test_hardlink_action_links_duplicates, test_symlinked_directories_are_not_followed_and_defaults_apply",7,6,1,1,1
+task401,2,no,yes,yes,ok,,test_symlinked_directories_are_not_followed_and_defaults_apply,7,6,1,0,1
+task401,3,yes,no,yes,ok,test_symlinks_are_skipped_and_hidden_files_included,,7,6,1,1,0
+task401,4,yes,yes,yes,ok,test_min_size_excludes_small_and_empty_files,test_symlinked_directories_are_not_followed_and_defaults_apply,7,6,1,1,1
+task401,5,no,yes,yes,ok,,test_same_size_different_content_and_same_head_different_tail,7,6,1,0,1
+task401,6,yes,yes,yes,ok,test_worked_example,"test_no_duplicates, test_same_size_different_content_and_same_head_different_tail",7,6,1,1,1
+task401,7,yes,yes,yes,ok,"test_worked_example, test_min_size_excludes_small_and_empty_files, test_symlinks_are_skipped_and_hidden_files_included, test_large_identical_files_group_by_full_hash, test_groups_are_sorted_by_their_first_path","test_hardlink_action_links_duplicates, test_groups_sorted_and_multiple_groups, test_report_action_changes_nothing, test_symlinked_directories_are_not_followed_and_defaults_apply",7,6,1,1,1
+task401,8,yes,yes,yes,ok,"test_worked_example, test_symlinks_are_skipped_and_hidden_files_included",test_symlinked_directories_are_not_followed_and_defaults_apply,7,6,1,1,1
+task401,9,yes,yes,yes,ok,"test_worked_example, test_min_size_excludes_small_and_empty_files, test_symlinks_are_skipped_and_hidden_files_included, test_large_identical_files_group_by_full_hash, test_groups_are_sorted_by_their_first_path","test_groups_sorted_and_multiple_groups, test_symlinked_directories_are_not_followed_and_defaults_apply",7,6,1,1,1
+task401,10,yes,yes,yes,ok,"test_min_size_excludes_small_and_empty_files, test_groups_are_sorted_by_their_first_path",test_groups_sorted_and_multiple_groups,7,6,1,1,1
+task401,11,yes,no,yes,ok,test_symlinks_are_skipped_and_hidden_files_included,,7,6,1,1,0
+task401,12,yes,no,yes,ok,test_missing_root_and_bad_arguments,,7,6,1,1,0
+task401,13,no,no,yes,ok,,,7,6,1,0,0
+task401,14,yes,no,yes,ok,test_missing_root_and_bad_arguments,,7,6,1,1,0
+task401,15,yes,no,yes,ok,test_missing_root_and_bad_arguments,,7,6,1,1,0
+task401,16,yes,yes,yes,ok,"test_worked_example, test_large_identical_files_group_by_full_hash","test_hardlink_action_links_duplicates, test_groups_sorted_and_multiple_groups, test_symlinked_directories_are_not_followed_and_defaults_apply",7,6,1,1,1
+task401,17,no,yes,yes,ok,,test_report_action_changes_nothing,7,6,1,0,1
+task401,18,no,yes,yes,ok,,test_hardlink_action_links_duplicates,7,6,1,0,1
+task401,19,no,yes,yes,ok,,test_hardlink_action_links_duplicates,7,6,1,0,1
+task401,20,yes,no,yes,ok,test_missing_root_and_bad_arguments,,7,6,1,1,0
+task401,21,yes,no,no,,,,7,6,,,
+task406,1,yes,yes,yes,ok,"test_worked_examples, test_nested_groups, test_numeric_ranges_including_descending_and_negative, test_glob_with_nested_directories, test_literal_group_still_expands_nested_groups","test_multiple_groups_combine_left_to_right, test_empty_alternative_and_duplicates_kept, test_range_like_text_that_is_not_a_range, test_alternatives_after_a_nested_group_are_still_split",7,7,1,1,1
+task406,2,yes,yes,yes,ok,test_nested_groups,test_alternatives_after_a_nested_group_are_still_split,7,7,1,1,1
+task406,3,yes,yes,yes,ok,"test_worked_examples, test_numeric_ranges_including_descending_and_negative",test_multiple_groups_combine_left_to_right,7,7,1,1,1
+task406,4,yes,yes,yes,ok,"test_worked_examples, test_numeric_ranges_including_descending_and_negative, test_literal_group_still_expands_nested_groups",test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,1,1
+task406,5,yes,no,yes,ok,test_numeric_ranges_including_descending_and_negative,,7,7,1,1,0
+task406,6,yes,yes,yes,ok,test_literal_group_still_expands_nested_groups,"test_no_braces_and_literal_group, test_range_like_text_that_is_not_a_range, test_range_grammar_is_ascii_digits_with_optional_minus",7,7,1,1,1
+task406,7,yes,no,yes,ok,test_literal_group_still_expands_nested_groups,,7,7,1,1,0
+task406,8,yes,yes,yes,ok,test_numeric_ranges_including_descending_and_negative,test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,1,1
+task406,9,no,yes,yes,ok,,test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,0,1
+task406,10,no,yes,yes,ok,,test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,0,1
+task406,11,no,yes,yes,ok,,test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,0,1
+task406,12,no,yes,yes,ok,,test_empty_alternative_and_duplicates_kept,7,7,1,0,1
+task406,13,yes,no,yes,ok,test_unbalanced_and_wrong_type,,7,7,1,1,0
+task406,14,yes,no,yes,ok,test_unbalanced_and_wrong_type,,7,7,1,1,0
+task406,15,yes,yes,yes,ok,"test_worked_examples, test_numeric_ranges_including_descending_and_negative",test_range_grammar_is_ascii_digits_with_optional_minus,7,7,1,1,1
+task406,16,no,yes,yes,ok,,test_empty_alternative_and_duplicates_kept,7,7,1,0,1
+task406,17,yes,no,yes,ok,"test_worked_examples, test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",,7,7,1,1,0
+task406,18,no,yes,yes,ok,,test_glob_distinct_results_and_missing_root,7,7,1,0,1
+task406,19,yes,yes,yes,ok,"test_worked_examples, test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",test_glob_distinct_results_and_missing_root,7,7,1,1,1
+task406,20,yes,no,yes,ok,"test_worked_examples, test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",,7,7,1,1,0
+task406,21,yes,no,yes,ok,test_glob_matches_directories_and_is_case_sensitive,,7,7,1,1,0
+task406,22,yes,no,yes,ok,"test_worked_examples, test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",,7,7,1,1,0
+task406,23,yes,no,yes,ok,"test_worked_examples, test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",,7,7,1,1,0
+task406,24,yes,no,yes,ok,"test_worked_examples, test_glob_with_nested_directories",,7,7,1,1,0
+task406,25,yes,no,yes,ok,test_glob_matches_directories_and_is_case_sensitive,,7,7,1,1,0
+task406,26,yes,no,yes,ok,"test_glob_matches_directories_and_is_case_sensitive, test_glob_with_nested_directories",,7,7,1,1,0
+task406,27,no,yes,yes,ok,,test_glob_distinct_results_and_missing_root,7,7,1,0,1
+task406,28,yes,no,yes,ok,test_worked_examples,,7,7,1,1,0
+task200,1,yes,yes,yes,ok,test_theme_match_is_case_sensitive,test_unknown_theme_raises,6,6,1,1,1
+task200,2,yes,no,yes,ok,test_theme_match_is_case_sensitive,,6,6,1,1,0
+task200,3,yes,no,yes,ok,test_widgets_and_factory_expose_theme,,6,6,1,1,0
+task200,4,yes,no,yes,ok,test_widgets_and_factory_expose_theme,,6,6,1,1,0
+task200,5,yes,no,yes,ok,test_widgets_and_factory_expose_theme,,6,6,1,1,0
+task200,6,yes,yes,yes,ok,test_worked_example,"test_label_with_spaces_is_kept_verbatim, test_factories_are_independent",6,6,1,1,1
+task200,7,yes,yes,yes,ok,"test_worked_example, test_checkbox_default_is_unchecked_light",test_label_with_spaces_is_kept_verbatim,6,6,1,1,1
+task200,8,yes,no,yes,ok,"test_worked_example, test_checkbox_default_is_unchecked_light, test_single_character_label",,6,6,1,1,0
+task200,9,yes,yes,yes,ok,"test_worked_example, test_single_character_label","test_dark_family_renders_braces, test_factories_are_independent",6,6,1,1,1
+task200,10,no,yes,yes,ok,,test_dark_family_renders_braces,6,6,1,0,1
+task200,11,no,yes,yes,ok,,"test_dark_family_renders_braces, test_checkbox_default_is_unchecked_dark",6,6,1,0,1
+task200,12,yes,yes,yes,ok,test_empty_label_button_raises,test_empty_label_checkbox_raises,6,6,1,1,1
+task200,13,yes,no,no,,,,6,6,,,
+task318,1,no,yes,yes,ok,,test_non_number_coordinates_raise_type_error,7,6,1,0,1
+task318,2,no,yes,yes,ok,,test_non_number_coordinates_raise_type_error,7,6,1,0,1
+task318,3,yes,yes,yes,ok,test_with_no_changes_returns_equal_new_instance,test_repr_format,7,6,1,1,1
+task318,4,no,yes,yes,ok,,test_non_str_label_raises_type_error,7,6,1,0,1
+task318,5,yes,yes,yes,ok,test_worked_example,test_immutability_covers_label_new_attributes_and_deletion,7,6,1,1,1
+task318,6,no,yes,yes,ok,,test_immutability_covers_label_new_attributes_and_deletion,7,6,1,0,1
+task318,7,no,yes,yes,ok,,test_immutability_covers_label_new_attributes_and_deletion,7,6,1,0,1
+task318,8,yes,yes,yes,ok,"test_worked_example, test_with_no_changes_returns_equal_new_instance, test_with_rejects_unknown_fields","test_non_number_coordinates_raise_type_error, test_non_str_label_raises_type_error",7,6,1,1,1
+task318,9,yes,no,yes,ok,test_with_no_changes_returns_equal_new_instance,,7,6,1,1,0
+task318,10,yes,yes,yes,ok,test_with_rejects_unknown_fields,test_with_unknown_field_raises_type_error,7,6,1,1,1
+task318,11,no,yes,yes,ok,,"test_non_number_coordinates_raise_type_error, test_non_str_label_raises_type_error",7,6,1,0,1
+task318,12,yes,no,yes,ok,test_equality_and_hash_include_label,,7,6,1,1,0
+task318,13,yes,no,yes,ok,test_equality_and_hash_include_label,,7,6,1,1,0
+task318,14,no,yes,yes,ok,,test_inequality_and_comparison_with_other_types,7,6,1,0,1
+task318,15,yes,no,yes,ok,test_translated_keeps_label_and_original,,7,6,1,1,0
+task318,16,yes,no,yes,ok,test_translated_keeps_label_and_original,,7,6,1,1,0
+task318,17,yes,no,yes,ok,test_distance_to,,7,6,1,1,0
+task318,18,yes,no,yes,ok,test_distance_to_non_point_raises_type_error,,7,6,1,1,0
+task318,19,no,yes,yes,ok,,test_repr_format,7,6,1,0,1
+task318,20,yes,no,no,,,,7,6,,,
+task323,1,no,yes,yes,ok,,test_currency_mismatch_on_arithmetic_and_comparison,9,9,1,0,1
+task323,2,no,yes,yes,ok,,test_amount_type_errors,9,9,1,0,1
+task323,3,no,yes,yes,ok,,test_amount_type_errors,9,9,1,0,1
+task323,4,no,yes,yes,ok,,test_amount_type_errors,9,9,1,0,1
+task323,5,no,yes,yes,ok,,test_invalid_currency_raises_value_error,9,9,1,0,1
+task323,6,no,yes,yes,ok,,"test_invalid_currency_raises_value_error, test_from_decimal_rejects_bad_text",9,9,1,0,1
+task323,7,no,no,yes,ok,,,9,9,1,0,0
+task323,8,no,yes,yes,ok,,test_currency_with_trailing_newline_or_space_is_rejected,9,9,1,0,1
+task323,9,yes,no,yes,ok,test_immutable_and_hashable,,9,9,1,1,0
+task323,10,no,yes,yes,ok,,test_deleting_an_attribute_raises_attribute_error,9,9,1,0,1
+task323,11,yes,no,yes,ok,test_comparisons_within_currency_and_equality_across,,9,9,1,1,0
+task323,12,yes,no,yes,ok,test_immutable_and_hashable,,9,9,1,1,0
+task323,13,no,yes,yes,ok,,test_add_sub_and_str,9,9,1,0,1
+task323,14,no,yes,yes,ok,,test_currency_mismatch_on_arithmetic_and_comparison,9,9,1,0,1
+task323,15,yes,no,yes,ok,test_multiply_and_add_with_wrong_operand_types,,9,9,1,1,0
+task323,16,yes,no,yes,ok,test_multiply_rounds_half_even,,9,9,1,1,0
+task323,17,yes,no,yes,ok,test_multiply_and_add_with_wrong_operand_types,,9,9,1,1,0
+task323,18,yes,no,yes,ok,test_multiply_and_add_with_wrong_operand_types,,9,9,1,1,0
+task323,19,yes,no,yes,ok,test_multiply_rounds_half_even,,9,9,1,1,0
+task323,20,no,no,yes,ok,,,9,9,1,0,0
+task323,21,yes,no,yes,ok,test_comparisons_within_currency_and_equality_across,,9,9,1,1,0
+task323,22,no,yes,yes,ok,,test_currency_mismatch_on_arithmetic_and_comparison,9,9,1,0,1
+task323,23,yes,no,yes,ok,test_allocate_edge_cases_sum_exactly,,9,9,1,1,0
+task323,24,yes,no,yes,ok,"test_worked_example, test_allocate_edge_cases_sum_exactly",,9,9,1,1,0
+task323,25,no,yes,yes,ok,,test_allocate_invalid_ratios,9,9,1,0,1
+task323,26,no,yes,yes,ok,,test_allocate_invalid_ratios,9,9,1,0,1
+task323,27,yes,no,yes,ok,test_negative_ratio_with_positive_total_is_rejected,,9,9,1,1,0
+task323,28,no,yes,yes,ok,,test_allocate_invalid_ratios,9,9,1,0,1
+task323,29,yes,no,yes,ok,"test_from_decimal_parses_text, test_from_decimal_counts_fraction_digits_as_written",,9,9,1,1,0
+task323,30,yes,yes,yes,ok,test_from_decimal_counts_fraction_digits_as_written,test_from_decimal_rejects_bad_text,9,9,1,1,1
+task323,31,yes,no,yes,ok,test_from_decimal_counts_fraction_digits_as_written,,9,9,1,1,0
+task323,32,no,yes,yes,ok,,test_from_decimal_rejects_bad_text,9,9,1,0,1
+task323,33,yes,yes,yes,ok,test_from_decimal_parses_text,test_str_zero_and_large_amounts,9,9,1,1,1
+task323,34,yes,yes,yes,ok,test_from_decimal_parses_text,"test_add_sub_and_str, test_str_zero_and_large_amounts",9,9,1,1,1
+task323,35,yes,yes,yes,ok,test_from_decimal_parses_text,"test_add_sub_and_str, test_str_zero_and_large_amounts",9,9,1,1,1
+task323,36,no,yes,yes,ok,,test_add_sub_and_str,9,9,1,0,1
+task323,37,yes,no,no,,,,9,9,,,
+task301,1,yes,no,yes,ok,test_escaped_markers_are_literal,,7,7,1,1,0
+task301,2,yes,no,yes,ok,"test_worked_examples, test_code_span_is_verbatim_and_escaped, test_trailing_backslash_empty_spans_and_link_edges",,7,7,1,1,0
+task301,3,yes,no,yes,ok,"test_worked_examples, test_code_span_is_verbatim_and_escaped",,7,7,1,1,0
+task301,4,yes,no,yes,ok,test_code_span_is_verbatim_and_escaped,,7,7,1,1,0
+task301,5,yes,yes,yes,ok,test_trailing_backslash_empty_spans_and_link_edges,test_unmatched_markers_stay_literal,7,7,1,1,1
+task301,6,yes,yes,yes,ok,test_worked_examples,"test_italic_and_bold_basic, test_nested_bold_and_italic, test_unmatched_markers_stay_literal, test_innermost_single_star_closes_first",7,7,1,1,1
+task301,7,no,yes,yes,ok,,"test_nested_bold_and_italic, test_innermost_single_star_closes_first",7,7,1,0,1
+task301,8,yes,yes,yes,ok,test_worked_examples,"test_italic_and_bold_basic, test_nested_bold_and_italic",7,7,1,1,1
+task301,9,no,yes,yes,ok,,"test_italic_and_bold_basic, test_nested_bold_and_italic, test_innermost_single_star_closes_first",7,7,1,0,1
+task301,10,yes,yes,yes,ok,test_worked_examples,"test_unmatched_markers_stay_literal, test_innermost_single_star_closes_first",7,7,1,1,1
+task301,11,yes,no,yes,ok,"test_worked_examples, test_link_label_and_href_escaping, test_link_with_nested_bracket_is_literal_and_emphasis_inside_label_not_rendered, test_trailing_backslash_empty_spans_and_link_edges",,7,7,1,1,0
+task301,12,yes,no,yes,ok,test_trailing_backslash_empty_spans_and_link_edges,,7,7,1,1,0
+task301,13,no,yes,yes,ok,,test_many_unmatched_brackets_render_in_linear_time,7,7,1,0,1
+task301,14,yes,no,yes,ok,"test_worked_examples, test_link_label_and_href_escaping",,7,7,1,1,0
+task301,15,yes,no,yes,ok,test_link_label_and_href_escaping,,7,7,1,1,0
+task301,16,yes,yes,yes,ok,"test_link_with_nested_bracket_is_literal_and_emphasis_inside_label_not_rendered, test_trailing_backslash_empty_spans_and_link_edges","test_unmatched_markers_stay_literal, test_many_unmatched_brackets_render_in_linear_time",7,7,1,1,1
+task301,17,no,yes,yes,ok,,test_many_unmatched_brackets_render_in_linear_time,7,7,5,0,5
+task301,18,no,yes,yes,ok,,test_text_escaping_outside_code,7,7,1,0,1
+task301,19,yes,no,yes,ok,test_non_str_raises_type_error,,7,7,1,1,0
+task301,20,no,yes,yes,ok,,test_empty_string_and_plain_text,7,7,1,0,1
+task301,21,yes,no,yes,ok,test_worked_examples,,7,7,1,1,0
+task308,1,yes,no,yes,ok,test_custom_brackets_and_quotes,,7,6,1,1,0
+task308,2,yes,no,yes,ok,test_custom_brackets_and_quotes,,7,6,1,1,0
+task308,3,yes,yes,yes,ok,"test_worked_examples, test_multi_character_separator","test_plain_split_and_stripping, test_empty_text_and_empty_parts",7,6,1,1,1
+task308,4,yes,no,yes,ok,"test_worked_examples, test_multi_character_separator, test_custom_brackets_and_quotes, test_nested_separators_kept_inside",,7,6,1,1,0
+task308,5,yes,no,yes,ok,"test_worked_examples, test_quotes_hide_separators_and_brackets, test_custom_brackets_and_quotes",,7,6,1,1,0
+task308,6,no,no,yes,ok,,,7,6,1,0,0
+task308,7,yes,no,yes,ok,"test_quotes_hide_separators_and_brackets, test_escaped_quote_at_end_leaves_quote_unterminated",,7,6,1,1,0
+task308,8,yes,no,yes,ok,test_quotes_hide_separators_and_brackets,,7,6,1,1,0
+task308,9,yes,yes,yes,ok,"test_worked_examples, test_quotes_hide_separators_and_brackets, test_nested_separators_kept_inside",test_plain_split_and_stripping,7,6,1,1,1
+task308,10,no,yes,yes,ok,,test_empty_text_and_empty_parts,7,6,1,0,1
+task308,11,yes,no,yes,ok,test_mismatched_and_unclosed_brackets_raise,,7,6,1,1,0
+task308,12,yes,no,yes,ok,test_mismatched_and_unclosed_brackets_raise,,7,6,1,1,0
+task308,13,yes,no,yes,ok,test_mismatched_and_unclosed_brackets_raise,,7,6,1,1,0
+task308,14,yes,yes,yes,ok,test_escaped_quote_at_end_leaves_quote_unterminated,test_unterminated_quote_raises,7,6,1,1,1
+task308,15,no,yes,yes,ok,,test_invalid_arguments_raise,7,6,1,0,1
+task308,16,no,yes,yes,ok,,test_invalid_arguments_raise,7,6,1,0,1
+task308,17,no,no,yes,ok,,,7,6,1,0,0
+task308,18,no,yes,yes,ok,,test_invalid_arguments_raise,7,6,1,0,1
+task308,19,no,yes,yes,ok,,test_invalid_arguments_raise,7,6,1,0,1
+task308,20,yes,yes,yes,ok,test_worked_examples,test_depth_profile_ignores_quotes_and_counts_every_character,7,6,1,1,1
+task308,21,no,yes,yes,ok,,test_depth_profile_ignores_quotes_and_counts_every_character,7,6,1,0,1
+task308,22,yes,yes,yes,ok,test_mismatched_and_unclosed_brackets_raise,test_depth_profile_ignores_quotes_and_counts_every_character,7,6,1,1,1
+task308,23,yes,no,yes,ok,test_worked_examples,,7,6,1,1,0
+task311,1,yes,yes,yes,ok,"test_worked_examples, test_lone_and_unterminated_escapes, test_pad_keeps_escape_sequences_intact, test_csi_byte_ranges_osc_edges_and_bool_width","test_csi_with_parameters_and_intermediates, test_malformed_csi_keeps_the_offending_character_and_the_rest",7,7,1,1,1
+task311,2,yes,yes,yes,ok,"test_worked_examples, test_lone_and_unterminated_escapes, test_pad_keeps_escape_sequences_intact, test_csi_byte_ranges_osc_edges_and_bool_width","test_csi_with_parameters_and_intermediates, test_malformed_csi_keeps_the_offending_character_and_the_rest",7,7,1,1,1
+task311,3,yes,yes,yes,ok,test_csi_byte_ranges_osc_edges_and_bool_width,test_csi_with_parameters_and_intermediates,7,7,1,1,1
+task311,4,yes,no,yes,ok,test_csi_byte_ranges_osc_edges_and_bool_width,,7,7,1,1,0
+task311,5,yes,no,yes,ok,"test_osc_terminated_by_bel_and_by_st, test_csi_byte_ranges_osc_edges_and_bool_width",,7,7,1,1,0
+task311,6,yes,no,yes,ok,test_osc_terminated_by_bel_and_by_st,,7,7,1,1,0
+task311,7,yes,no,yes,ok,test_lone_and_unterminated_escapes,,7,7,1,1,0
+task311,8,no,yes,yes,ok,,test_malformed_csi_keeps_the_offending_character_and_the_rest,7,7,1,0,1
+task311,9,yes,yes,yes,ok,"test_lone_and_unterminated_escapes, test_csi_byte_ranges_osc_edges_and_bool_width",test_malformed_csi_keeps_the_offending_character_and_the_rest,7,7,1,1,1
+task311,10,yes,no,yes,ok,"test_lone_and_unterminated_escapes, test_csi_byte_ranges_osc_edges_and_bool_width",,7,7,1,1,0
+task311,11,yes,no,yes,ok,"test_worked_examples, test_pad_keeps_escape_sequences_intact",,7,7,1,1,0
+task311,12,no,yes,yes,ok,,test_zero_width_and_combining_characters,7,7,1,0,1
+task311,13,no,yes,yes,ok,,test_zero_width_and_combining_characters,7,7,1,0,1
+task311,14,no,yes,yes,ok,,test_zero_width_and_combining_characters,7,7,1,0,1
+task311,15,yes,yes,yes,ok,"test_worked_examples, test_wide_characters_and_mixed",test_pad_left_center_and_exact_width,7,7,1,1,1
+task311,16,yes,no,yes,ok,test_wide_characters_and_mixed,,7,7,1,1,0
+task311,17,yes,yes,yes,ok,"test_worked_examples, test_wide_characters_and_mixed, test_pad_keeps_escape_sequences_intact","test_plain_text_is_unchanged, test_zero_width_and_combining_characters, test_pad_left_center_and_exact_width",7,7,1,1,1
+task311,18,yes,yes,yes,ok,"test_worked_examples, test_pad_keeps_escape_sequences_intact","test_pad_left_center_and_exact_width, test_width_zero_and_empty_text",7,7,1,1,1
+task311,19,yes,yes,yes,ok,"test_worked_examples, test_pad_keeps_escape_sequences_intact",test_pad_left_center_and_exact_width,7,7,1,1,1
+task311,20,yes,yes,yes,ok,test_pad_keeps_escape_sequences_intact,test_pad_left_center_and_exact_width,7,7,1,1,1
+task311,21,yes,no,yes,ok,test_worked_examples,,7,7,1,1,0
+task311,22,no,yes,yes,ok,,test_pad_left_center_and_exact_width,7,7,1,0,1
+task311,23,no,yes,yes,ok,,test_pad_left_center_and_exact_width,7,7,1,0,1
+task311,24,no,yes,yes,ok,,test_pad_errors,7,7,1,0,1
+task311,25,no,yes,yes,ok,,test_pad_errors,7,7,1,0,1
+task311,26,no,yes,yes,ok,,test_pad_errors,7,7,1,0,1
+task311,27,yes,yes,yes,ok,test_csi_byte_ranges_osc_edges_and_bool_width,,7,7,1,1,0
+task311,28,yes,no,yes,ok,,,7,7,1,0,0
+task311,29,yes,no,no,,,,7,7,,,
+task332,1,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_self_is_only_skipped_for_methods","test_methods_skip_self_and_are_qualified, test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,2,no,yes,yes,ok,,"test_methods_skip_self_and_are_qualified, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,0,1
+task332,3,yes,yes,yes,ok,test_self_is_only_skipped_for_methods,test_nested_function_qualified_name,7,7,1,1,1
+task332,4,no,yes,yes,ok,,test_definitions_inside_control_flow_blocks_are_examined,7,7,1,0,1
+task332,5,no,no,yes,ok,,,7,7,1,0,0
+task332,6,no,no,yes,ok,,,7,7,1,0,0
+task332,7,no,yes,yes,ok,,test_definitions_inside_control_flow_blocks_are_examined,7,7,1,0,1
+task332,8,no,no,yes,ok,,,7,7,1,0,0
+task332,9,no,no,yes,ok,,,7,7,1,0,0
+task332,10,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_self_is_only_skipped_for_methods","test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,11,no,yes,yes,ok,,test_methods_skip_self_and_are_qualified,7,7,1,0,1
+task332,12,yes,yes,yes,ok,test_worked_example,test_fully_documented_function_has_no_issues,7,7,1,1,1
+task332,13,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_continuation_lines_do_not_create_entries, test_async_function_and_empty_module, test_self_is_only_skipped_for_methods","test_fully_documented_function_has_no_issues, test_methods_skip_self_and_are_qualified, test_underscore_parameters_are_ignored, test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,14,no,yes,yes,ok,,test_fully_documented_function_has_no_issues,7,7,1,0,1
+task332,15,no,no,yes,ok,,,7,7,1,0,0
+task332,16,yes,no,yes,ok,test_section_ends_at_blank_line_or_dedent,,7,7,1,1,0
+task332,17,no,yes,yes,ok,,test_args_block_ends_at_the_next_section_without_a_blank_line,7,7,1,0,1
+task332,18,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_continuation_lines_do_not_create_entries, test_async_function_and_empty_module, test_self_is_only_skipped_for_methods","test_fully_documented_function_has_no_issues, test_methods_skip_self_and_are_qualified, test_underscore_parameters_are_ignored, test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,19,no,yes,yes,ok,,test_fully_documented_function_has_no_issues,7,7,1,0,1
+task332,20,no,yes,yes,ok,,test_fully_documented_function_has_no_issues,7,7,1,0,1
+task332,21,no,yes,yes,ok,,test_fully_documented_function_has_no_issues,7,7,1,0,1
+task332,22,yes,yes,yes,ok,test_self_is_only_skipped_for_methods,"test_methods_skip_self_and_are_qualified, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,23,no,yes,yes,ok,,test_methods_skip_self_and_are_qualified,7,7,1,0,1
+task332,24,yes,no,yes,ok,test_self_is_only_skipped_for_methods,,7,7,1,1,0
+task332,25,no,yes,yes,ok,,test_underscore_parameters_are_ignored,7,7,1,0,1
+task332,26,yes,yes,yes,ok,test_worked_example,"test_methods_skip_self_and_are_qualified, test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,27,no,yes,yes,ok,,test_fully_documented_function_has_no_issues,7,7,1,0,1
+task332,28,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_self_is_only_skipped_for_methods","test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,29,yes,yes,yes,ok,test_worked_example,"test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,30,no,yes,yes,ok,,test_order_unknown_then_missing_in_source_order,7,7,1,0,1
+task332,31,yes,yes,yes,ok,"test_worked_example, test_section_ends_at_blank_line_or_dedent, test_self_is_only_skipped_for_methods","test_methods_skip_self_and_are_qualified, test_nested_function_qualified_name, test_order_unknown_then_missing_in_source_order, test_args_block_ends_at_the_next_section_without_a_blank_line, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,1,1
+task332,32,no,yes,yes,ok,,"test_methods_skip_self_and_are_qualified, test_definitions_inside_control_flow_blocks_are_examined",7,7,1,0,1
+task332,33,yes,yes,yes,ok,test_self_is_only_skipped_for_methods,test_nested_function_qualified_name,7,7,1,1,1
+task332,34,yes,no,yes,ok,test_functions_without_args_section_are_ignored,,7,7,1,1,0
+task332,35,yes,no,yes,ok,test_invalid_source_and_non_str,,7,7,1,1,0
+task332,36,yes,no,yes,ok,,,7,7,1,0,0
+task332,37,yes,no,no,,,,7,7,,,
+task334,1,yes,yes,yes,ok,"test_worked_examples, test_nested_blocks_inside_handler_are_scanned, test_empty_module_and_no_duplicates","test_try_star_handlers_are_included, test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises",6,6,1,1,1
+task334,2,yes,no,yes,ok,test_raise_in_else_or_finally_is_not_in_handler,,6,6,1,1,0
+task334,3,yes,no,yes,ok,test_nested_blocks_inside_handler_are_scanned,,6,6,1,1,0
+task334,4,no,yes,yes,ok,,"test_nested_function_inside_handler_is_not_scanned, test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises",6,6,1,0,1
+task334,5,no,no,yes,ok,,,6,6,1,0,0
+task334,6,no,yes,yes,ok,,test_chained_and_bare_raises_are_fine,6,6,1,0,1
+task334,7,no,yes,yes,ok,,test_chained_and_bare_raises_are_fine,6,6,1,0,1
+task334,8,no,yes,yes,ok,,test_chained_and_bare_raises_are_fine,6,6,1,0,1
+task334,9,yes,yes,yes,ok,"test_worked_examples, test_swallowed_variants",test_try_star_handlers_are_included,6,6,1,1,1
+task334,10,no,yes,yes,ok,,test_handler_with_docstring_then_real_work_is_not_swallowed,6,6,1,0,1
+task334,11,yes,yes,yes,ok,"test_worked_examples, test_swallowed_variants",test_try_star_handlers_are_included,6,6,1,1,1
+task334,12,yes,no,yes,ok,test_swallowed_variants,,6,6,1,1,0
+task334,13,yes,no,yes,ok,test_swallowed_variants,,6,6,1,1,0
+task334,14,no,no,yes,ok,,,6,6,1,0,0
+task334,15,yes,yes,yes,ok,"test_nested_blocks_inside_handler_are_scanned, test_swallowed_variants",test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises,6,6,1,1,1
+task334,16,yes,no,yes,ok,test_empty_module_and_no_duplicates,,6,6,1,1,0
+task334,17,yes,no,yes,ok,test_invalid_source_and_non_str,,6,6,1,1,0
+task334,18,no,no,yes,ok,,,6,6,1,0,0
+task334,19,yes,no,no,,,,6,6,,,
+task337,1,no,yes,yes,ok,,test_non_test_functions_and_nested_defs_are_ignored,8,8,1,0,1
+task337,2,no,yes,yes,ok,,test_async_test_and_empty_module,8,8,1,0,1
+task337,3,yes,yes,yes,ok,"test_worked_examples, test_clock_and_network_signals, test_set_iteration_signals_order, test_nested_blocks_inside_test_are_scanned, test_bare_calls_and_nested_definitions_after_a_signal, test_nested_class_body_is_walked_but_its_methods_are_not","test_random_without_seed_and_seed_after_use, test_multiple_signals_same_line_sorted_by_signal, test_async_test_and_empty_module, test_calls_inside_lambdas_are_walked",8,8,1,1,1
+task337,4,no,yes,yes,ok,,"test_methods_in_classes_are_qualified, test_class_attributes_and_same_line_seed",8,8,1,0,1
+task337,5,no,no,yes,ok,,,8,8,1,0,0
+task337,6,no,yes,yes,ok,,"test_methods_in_classes_are_qualified, test_class_attributes_and_same_line_seed",8,8,1,0,1
+task337,7,yes,no,yes,ok,"test_nested_blocks_inside_test_are_scanned, test_nested_class_body_is_walked_but_its_methods_are_not",,8,8,1,1,0
+task337,8,no,yes,yes,ok,,test_calls_inside_lambdas_are_walked,8,8,1,0,1
+task337,9,yes,no,yes,ok,test_nested_class_body_is_walked_but_its_methods_are_not,,8,8,1,1,0
+task337,10,yes,yes,yes,ok,"test_bare_calls_and_nested_definitions_after_a_signal, test_nested_class_body_is_walked_but_its_methods_are_not",test_non_test_functions_and_nested_defs_are_ignored,8,8,1,1,1
+task337,11,no,no,yes,ok,,,8,8,1,0,0
+task337,12,yes,yes,yes,ok,"test_worked_examples, test_clock_and_network_signals, test_set_iteration_signals_order, test_nested_blocks_inside_test_are_scanned, test_bare_calls_and_nested_definitions_after_a_signal, test_nested_class_body_is_walked_but_its_methods_are_not","test_random_without_seed_and_seed_after_use, test_methods_in_classes_are_qualified, test_multiple_signals_same_line_sorted_by_signal, test_async_test_and_empty_module, test_class_attributes_and_same_line_seed, test_calls_inside_lambdas_are_walked",8,8,1,1,1
+task337,13,yes,yes,yes,ok,"test_worked_examples, test_nested_blocks_inside_test_are_scanned, test_bare_calls_and_nested_definitions_after_a_signal","test_multiple_signals_same_line_sorted_by_signal, test_calls_inside_lambdas_are_walked",8,8,1,1,1
+task337,14,no,yes,yes,ok,,"test_methods_in_classes_are_qualified, test_async_test_and_empty_module",8,8,1,0,1
+task337,15,no,yes,yes,ok,,"test_multiple_signals_same_line_sorted_by_signal, test_class_attributes_and_same_line_seed",8,8,1,0,1
+task337,16,no,yes,yes,ok,,test_random_without_seed_and_seed_after_use,8,8,1,0,1
+task337,17,no,no,yes,ok,,,8,8,1,0,0
+task337,18,no,no,yes,ok,,,8,8,1,0,0
+task337,19,yes,yes,yes,ok,test_worked_examples,"test_random_without_seed_and_seed_after_use, test_class_attributes_and_same_line_seed",8,8,1,1,1
+task337,20,no,yes,yes,ok,,"test_random_without_seed_and_seed_after_use, test_class_attributes_and_same_line_seed",8,8,1,0,1
+task337,21,no,no,yes,ok,,,8,8,1,0,0
+task337,22,no,yes,yes,ok,,test_class_attributes_and_same_line_seed,8,8,1,0,1
+task337,23,yes,yes,yes,ok,"test_clock_and_network_signals, test_nested_class_body_is_walked_but_its_methods_are_not",test_multiple_signals_same_line_sorted_by_signal,8,8,1,1,1
+task337,24,yes,no,yes,ok,test_clock_and_network_signals,,8,8,1,1,0
+task337,25,no,no,yes,ok,,,8,8,1,0,0
+task337,26,yes,no,yes,ok,test_clock_and_network_signals,,8,8,1,1,0
+task337,27,yes,no,yes,ok,test_lookalike_names_are_not_signals,,8,8,1,1,0
+task337,28,yes,no,yes,ok,test_clock_and_network_signals,,8,8,1,1,0
+task337,29,yes,no,yes,ok,test_clock_and_network_signals,,8,8,1,1,0
+task337,30,yes,no,yes,ok,test_clock_and_network_signals,,8,8,1,1,0
+task337,31,yes,no,yes,ok,test_set_iteration_signals_order,,8,8,1,1,0
+task337,32,yes,no,yes,ok,test_set_iteration_signals_order,,8,8,1,1,0
+task337,33,yes,no,yes,ok,test_set_iteration_signals_order,,8,8,1,1,0
+task337,34,yes,no,yes,ok,"test_clock_and_network_signals, test_set_iteration_signals_order",,8,8,1,1,0
+task337,35,no,yes,yes,ok,,test_multiple_signals_same_line_sorted_by_signal,8,8,1,0,1
+task337,36,yes,no,yes,ok,test_invalid_source_and_non_str,,8,8,1,1,0
+task337,37,yes,no,yes,ok,test_invalid_source_and_non_str,,8,8,1,1,0
+task337,38,yes,no,no,,,,8,8,,,
+task243,1,yes,yes,yes,ok,"test_worked_example_public_max_age, test_first_duplicate_wins, test_shared_defaults_to_false_and_bool_age_rejected","test_names_are_lowercased_and_quotes_removed, test_s_maxage_used_only_for_shared_caches, test_unknown_directives_keep_raw_value_or_true, test_empty_items_and_blank_header, test_empty_quoted_value_and_directives_after_a_duplicate",8,8,1,1,1
+task243,2,yes,yes,yes,ok,"test_worked_example_public_max_age, test_first_duplicate_wins","test_names_are_lowercased_and_quotes_removed, test_s_maxage_used_only_for_shared_caches, test_unknown_directives_keep_raw_value_or_true, test_empty_items_and_blank_header, test_empty_quoted_value_and_directives_after_a_duplicate",8,8,1,1,1
+task243,3,no,yes,yes,ok,,test_names_are_lowercased_and_quotes_removed,8,8,1,0,1
+task243,4,no,yes,yes,ok,,"test_names_are_lowercased_and_quotes_removed, test_empty_quoted_value_and_directives_after_a_duplicate",8,8,1,0,1
+task243,5,yes,yes,yes,ok,"test_worked_example_public_max_age, test_missing_or_bad_integer_value_raises_value_error, test_first_duplicate_wins, test_shared_defaults_to_false_and_bool_age_rejected","test_names_are_lowercased_and_quotes_removed, test_s_maxage_used_only_for_shared_caches, test_empty_items_and_blank_header, test_empty_quoted_value_and_directives_after_a_duplicate",8,8,1,1,1
+task243,6,yes,yes,yes,ok,test_missing_or_bad_integer_value_raises_value_error,test_s_maxage_used_only_for_shared_caches,8,8,1,1,1
+task243,7,no,no,yes,ok,,,8,8,1,0,0
+task243,8,yes,no,yes,ok,test_missing_or_bad_integer_value_raises_value_error,,8,8,1,1,0
+task243,9,yes,no,yes,ok,test_missing_or_bad_integer_value_raises_value_error,,8,8,1,1,0
+task243,10,yes,no,yes,ok,test_missing_or_bad_integer_value_raises_value_error,,8,8,1,1,0
+task243,11,no,no,yes,ok,,,8,8,1,0,0
+task243,12,no,no,yes,ok,,,8,8,1,0,0
+task243,13,no,no,yes,ok,,,8,8,1,0,0
+task243,14,yes,no,yes,ok,test_flag_directive_with_value_is_still_true,,8,8,1,1,0
+task243,15,no,no,yes,ok,,,8,8,1,0,0
+task243,16,no,no,yes,ok,,,8,8,1,0,0
+task243,17,no,yes,yes,ok,,test_unknown_directives_keep_raw_value_or_true,8,8,1,0,1
+task243,18,no,yes,yes,ok,,"test_unknown_directives_keep_raw_value_or_true, test_empty_quoted_value_and_directives_after_a_duplicate",8,8,1,0,1
+task243,19,yes,yes,yes,ok,test_first_duplicate_wins,test_empty_quoted_value_and_directives_after_a_duplicate,8,8,1,1,1
+task243,20,no,yes,yes,ok,,test_empty_items_and_blank_header,8,8,1,0,1
+task243,21,yes,no,yes,ok,test_no_store_and_no_cache_are_never_fresh,,8,8,1,1,0
+task243,22,yes,no,yes,ok,test_no_store_and_no_cache_are_never_fresh,,8,8,1,1,0
+task243,23,no,yes,yes,ok,,test_s_maxage_used_only_for_shared_caches,8,8,1,0,1
+task243,24,yes,no,yes,ok,test_shared_without_s_maxage_falls_back_to_max_age,,8,8,1,1,0
+task243,25,yes,no,yes,ok,test_no_lifetime_is_not_fresh,,8,8,1,1,0
+task243,26,yes,yes,yes,ok,"test_worked_example_public_max_age, test_shared_without_s_maxage_falls_back_to_max_age, test_shared_defaults_to_false_and_bool_age_rejected","test_s_maxage_used_only_for_shared_caches, test_age_zero_with_max_age_zero_is_stale",8,8,1,1,1
+task243,27,yes,yes,yes,ok,test_worked_example_public_max_age,"test_s_maxage_used_only_for_shared_caches, test_age_zero_with_max_age_zero_is_stale",8,8,1,1,1
+task243,28,no,yes,yes,ok,,test_non_int_age_raises_value_error,8,8,1,0,1
+task243,29,yes,no,yes,ok,test_shared_defaults_to_false_and_bool_age_rejected,,8,8,1,1,0
+task243,30,no,yes,yes,ok,,test_negative_age_raises_value_error,8,8,1,0,1
+task243,31,yes,no,no,,,,8,8,,,
+task252,1,yes,yes,yes,ok,"test_worked_example_short_text_frame, test_length_form_boundary_at_65536, test_control_frame_rules, test_fragment_with_fin_false_and_continuation, test_decoder_consumes_only_the_first_frame, test_empty_payload_frames, test_opcode_15_allowed_and_bool_opcode_rejected, test_length_65535_uses_the_16_bit_form","test_masked_frame_round_trip, test_length_form_boundaries_at_125_and_126, test_close_frame_rules_and_control_boundary_at_125, test_continuation_with_fin_false_and_masked_even_length",10,9,1,1,1
+task252,2,yes,no,yes,ok,"test_control_frame_rules, test_decoder_rejects_control_frame_violations_in_raw_bytes",,10,9,1,1,0
+task252,3,yes,yes,yes,ok,"test_worked_example_short_text_frame, test_control_frame_rules, test_fragment_with_fin_false_and_continuation, test_decoder_consumes_only_the_first_frame, test_empty_payload_frames, test_opcode_15_allowed_and_bool_opcode_rejected","test_masked_frame_round_trip, test_length_form_boundaries_at_125_and_126, test_close_frame_rules_and_control_boundary_at_125, test_continuation_with_fin_false_and_masked_even_length",10,9,1,1,1
+task252,4,yes,yes,yes,ok,test_length_65535_uses_the_16_bit_form,test_length_form_boundaries_at_125_and_126,10,9,1,1,1
+task252,5,no,yes,yes,ok,,test_length_form_boundaries_at_125_and_126,10,9,1,0,1
+task252,6,yes,no,yes,ok,test_length_form_boundary_at_65536,,10,9,1,1,0
+task252,7,yes,no,yes,ok,test_bad_opcode_and_mask_key_raise_value_error,,10,9,1,1,0
+task252,8,no,yes,yes,ok,,"test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length",10,9,1,0,1
+task252,9,no,yes,yes,ok,,"test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length",10,9,1,0,1
+task252,10,no,yes,yes,ok,,"test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length",10,9,1,0,1
+task252,11,yes,no,yes,ok,test_bad_opcode_and_mask_key_raise_value_error,,10,9,1,1,0
+task252,12,yes,yes,yes,ok,test_control_frame_rules,test_close_frame_rules_and_control_boundary_at_125,10,9,1,1,1
+task252,13,yes,no,yes,ok,test_control_frame_rules,,10,9,1,1,0
+task252,14,no,yes,yes,ok,,test_non_bytes_payload_raises_type_error,10,9,1,0,1
+task252,15,no,yes,yes,ok,,test_bytearray_payload_raises_type_error,10,9,1,0,1
+task252,16,yes,no,yes,ok,"test_worked_example_short_text_frame, test_fragment_with_fin_false_and_continuation, test_empty_payload_frames",,10,9,1,1,0
+task252,17,yes,no,yes,ok,test_decoder_consumes_only_the_first_frame,,10,9,1,1,0
+task252,18,no,yes,yes,ok,,"test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length",10,9,1,0,1
+task252,19,no,yes,yes,ok,,test_truncated_frames_raise_value_error,10,9,1,0,1
+task252,20,no,yes,yes,ok,,test_reserved_bits_set_raise_value_error,10,9,1,0,1
+task252,21,yes,no,yes,ok,test_decoder_rejects_control_frame_violations_in_raw_bytes,,10,9,1,1,0
+task252,22,no,yes,yes,ok,,test_overlong_length_form_raises_value_error,10,9,1,0,1
+task252,23,yes,no,no,,,,10,9,,,
+task385,1,yes,yes,yes,ok,"test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error",test_constructor_rejects_floats_and_bools_even_when_positive,8,7,1,1,1
+task385,2,yes,yes,yes,ok,"test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error",test_constructor_rejects_floats_and_bools_even_when_positive,8,7,1,1,1
+task385,3,yes,no,yes,ok,"test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error",,8,7,1,1,0
+task385,4,no,yes,yes,ok,,test_now_must_be_a_plain_int,8,7,1,0,1
+task385,5,no,yes,yes,ok,,test_now_must_be_a_plain_int,8,7,1,0,1
+task385,6,yes,yes,yes,ok,test_header_values_are_ints_and_limit_is_echoed,"test_window_boundaries_and_alignment, test_limit_one_exact_boundary",8,7,1,1,1
+task385,7,no,yes,yes,ok,,"test_keys_are_counted_independently, test_old_windows_are_discarded_for_every_key",8,7,1,0,1
+task385,8,yes,no,yes,ok,test_pruning_is_observable_when_an_earlier_time_is_revisited,,8,7,1,1,0
+task385,9,yes,no,yes,ok,test_pruning_is_observable_when_an_earlier_time_is_revisited,,8,7,1,1,0
+task385,10,yes,yes,yes,ok,"test_example_from_description, test_reset_counts_down_within_a_window, test_new_window_restarts_the_count, test_one_second_window, test_header_values_are_ints_and_limit_is_echoed, test_pruning_is_observable_when_an_earlier_time_is_revisited","test_keys_are_counted_independently, test_window_boundaries_and_alignment, test_limit_one_exact_boundary, test_old_windows_are_discarded_for_every_key",8,7,1,1,1
+task385,11,yes,yes,yes,ok,"test_example_from_description, test_new_window_restarts_the_count, test_one_second_window, test_pruning_is_observable_when_an_earlier_time_is_revisited","test_keys_are_counted_independently, test_window_boundaries_and_alignment, test_limit_one_exact_boundary, test_old_windows_are_discarded_for_every_key",8,7,1,1,1
+task385,12,yes,yes,yes,ok,"test_example_from_description, test_header_values_are_ints_and_limit_is_echoed",test_constructor_rejects_floats_and_bools_even_when_positive,8,7,1,1,1
+task385,13,yes,yes,yes,ok,"test_example_from_description, test_reset_counts_down_within_a_window, test_new_window_restarts_the_count, test_header_values_are_ints_and_limit_is_echoed","test_keys_are_counted_independently, test_limit_one_exact_boundary",8,7,1,1,1
+task385,14,yes,yes,yes,ok,test_example_from_description,"test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now",8,7,1,1,1
+task385,15,yes,yes,yes,ok,"test_example_from_description, test_reset_counts_down_within_a_window, test_header_values_are_ints_and_limit_is_echoed","test_window_boundaries_and_alignment, test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now",8,7,1,1,1
+task385,16,yes,yes,yes,ok,test_example_from_description,test_limit_one_exact_boundary,8,7,1,1,1
+task385,17,yes,yes,yes,ok,test_example_from_description,"test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now",8,7,1,1,1
+task385,18,yes,yes,yes,ok,"test_example_from_description, test_reset_counts_down_within_a_window, test_new_window_restarts_the_count, test_one_second_window, test_header_values_are_ints_and_limit_is_echoed","test_keys_are_counted_independently, test_window_boundaries_and_alignment, test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now, test_constructor_rejects_floats_and_bools_even_when_positive",8,7,1,1,1
+task385,19,yes,no,no,,,,8,7,,,
+task026,1,yes,yes,yes,ok,"test_empty_list, test_two_elements, test_unsorted_input_sorted_output, test_strings","test_single_element, test_three_elements_exact, test_duplicates_produce_duplicate_tuples, test_boundary_ok",5,4,1,1,1
+task026,2,yes,no,yes,ok,"test_unsorted_input_sorted_output, test_strings",,5,4,1,1,0
+task026,3,no,yes,yes,ok,,test_duplicates_produce_duplicate_tuples,5,4,1,0,1
+task026,4,yes,no,yes,ok,test_empty_list,,5,4,1,1,0
+task026,5,yes,no,yes,ok,test_too_large_raises,,5,4,1,1,0
+task026,6,no,yes,yes,ok,,test_three_elements_exact,5,4,1,0,1
+task069,1,yes,yes,yes,ok,"test_real_header, test_returns_dict",test_unpadded_segment,4,3,1,1,1
+task069,2,no,no,yes,ok,,,4,3,1,0,0
+task069,3,no,yes,yes,ok,,test_unpadded_segment,4,3,1,0,1
+task069,4,no,no,yes,ok,,,4,3,1,0,0
+task069,5,yes,no,yes,ok,,,4,3,1,0,0
+task069,6,no,yes,yes,ok,test_invalid_base64_raises,test_not_json_raises,4,3,1,1,1
+task069,7,yes,no,yes,ok,test_non_object_header_raises,,4,3,1,1,0
+task069,8,no,no,yes,ok,,,4,3,1,0,0
+task176,1,yes,no,yes,ok,test_bad_capacity_raises,,4,3,1,1,0
+task176,2,yes,no,yes,ok,"test_put_nonblocking_when_full_returns_false, test_put_blocks_until_slot_freed",,4,3,1,1,0
+task176,3,yes,yes,yes,ok,"test_put_nonblocking_when_full_returns_false, test_put_blocks_until_slot_freed, test_concurrent_producers_consumers_lose_nothing",test_fifo_order_preserved,4,3,1,1,1
+task176,4,yes,no,yes,ok,test_put_nonblocking_when_full_returns_false,,4,3,1,1,0
+task176,5,no,no,yes,ok,,,4,3,1,0,0
+task176,6,no,no,yes,ok,,,4,3,1,0,0
+task176,7,no,yes,yes,ok,,test_fifo_order_preserved,4,3,1,0,1
+task176,8,yes,yes,yes,ok,test_concurrent_producers_consumers_lose_nothing,"test_get_times_out_when_empty, test_get_blocks_until_item_available",4,3,5,5,5
+task176,9,no,yes,yes,ok,,test_get_times_out_when_empty,4,3,1,0,1
+task176,10,yes,yes,yes,ok,"test_put_nonblocking_when_full_returns_false, test_put_blocks_until_slot_freed, test_concurrent_producers_consumers_lose_nothing",test_fifo_order_preserved,4,3,1,1,1
+task176,11,yes,no,yes,ok,test_concurrent_producers_consumers_lose_nothing,,4,3,5,5,0
+task176,12,no,yes,no,,,,4,3,,,
+task077,1,no,yes,yes,ok,,"test_data_queryable, test_columns_are_all_text",4,3,1,0,1
+task077,2,no,yes,yes,ok,,test_columns_are_all_text,4,3,1,0,1
+task077,3,yes,yes,yes,ok,test_existing_table_raises_no_duplicate_append,test_data_queryable,4,3,1,1,1
+task077,4,yes,no,yes,ok,"test_basic, test_existing_table_raises_no_duplicate_append",,4,3,1,1,0
+task077,5,no,yes,yes,ok,,test_invalid_table_name_raises,4,3,1,0,1
+task077,6,yes,no,yes,ok,test_quote_in_header_raises,,4,3,1,1,0
+task077,7,no,no,yes,ok,,,4,3,1,0,0
+task077,8,yes,no,yes,ok,test_file_not_found,,4,3,1,1,0
+task077,9,yes,no,yes,ok,test_existing_table_raises_no_duplicate_append,,4,3,1,1,0
+task077,10,no,no,yes,ok,,,4,3,1,0,0
+task077,11,no,no,no,,,,4,3,,,
+task121,1,yes,yes,yes,ok,"test_second_page, test_last_partial_page, test_ordered_by_rowid_not_column_value","test_first_page, test_returns_plain_tuples",5,4,1,1,1
+task121,2,yes,no,yes,ok,test_ordered_by_rowid_not_column_value,,5,4,1,1,0
+task121,3,yes,yes,yes,ok,"test_second_page, test_last_partial_page, test_ordered_by_rowid_not_column_value","test_first_page, test_returns_plain_tuples",5,4,1,1,1
+task121,4,yes,yes,yes,ok,"test_second_page, test_last_partial_page, test_ordered_by_rowid_not_column_value","test_first_page, test_returns_plain_tuples",5,4,1,1,1
+task121,5,no,yes,yes,ok,,test_page_past_end_is_empty,5,4,1,0,1
+task121,6,yes,no,yes,ok,test_invalid_table_raises,,5,4,1,1,0
+task121,7,no,yes,yes,ok,,test_page_below_one_raises,5,4,1,0,1
+task121,8,yes,no,yes,ok,test_page_size_below_one_raises,,5,4,1,1,0
+task121,9,yes,no,no,,,,5,4,,,
+task04,1,yes,yes,yes,ok,"test_simple, test_quoted_numeric_fields",test_ignores_bad_rows,3,3,1,1,1
+task04,2,no,yes,yes,ok,,test_ignores_bad_rows,3,3,1,0,1
+task04,3,yes,no,yes,ok,test_empty_raises,,3,3,1,1,0
+task04,4,no,yes,yes,ok,,test_missing_column_raises,3,3,1,0,1
+task04,5,no,yes,yes,ok,,test_all_non_numeric_raises,3,3,1,0,1
+task14,1,yes,yes,yes,ok,test_keep_last,test_quoted_fields_preserved,2,2,1,1,1
+task14,2,yes,yes,yes,ok,test_keep_last,test_quoted_fields_preserved,2,2,1,1,1
+task14,3,yes,no,yes,ok,test_keep_last,,2,2,1,1,0
+task14,4,yes,yes,yes,ok,test_keep_last,test_quoted_fields_preserved,2,2,1,1,1
+task14,5,no,yes,yes,ok,,test_missing_key_raises,2,2,1,0,1
+task14,6,yes,no,yes,ok,test_empty_file_raises,,2,2,1,1,0
+task061,1,yes,yes,yes,ok,"test_basic, test_nested",test_symlinks_not_counted,3,3,1,1,1
+task061,2,yes,no,yes,ok,test_nested,,3,3,1,1,0
+task061,3,no,yes,yes,ok,,test_empty_dir,3,3,1,0,1
+task061,4,yes,no,yes,ok,test_nonexistent_raises,,3,3,1,1,0
+task061,5,no,yes,yes,ok,,test_not_a_directory,3,3,1,0,1
+task061,6,no,yes,yes,ok,,test_symlinks_not_counted,3,3,1,0,1
+task061,7,no,no,no,,,,3,3,,,
+task154,1,yes,yes,yes,ok,test_split_basic,,6,5,1,1,0
+task154,2,yes,yes,yes,ok,"test_split_basic, test_split_empty_file_returns_empty, test_split_chunk_larger_than_file","test_split_exact_multiple, test_split_creates_dest_dir, test_round_trip",6,5,1,1,1
+task154,3,no,no,yes,ok,,,6,5,1,0,0
+task154,4,yes,yes,yes,ok,test_split_basic,"test_split_exact_multiple, test_split_creates_dest_dir",6,5,1,1,1
+task154,5,yes,yes,yes,ok,test_split_basic,"test_split_exact_multiple, test_split_creates_dest_dir",6,5,1,1,1
+task154,6,yes,yes,yes,ok,test_split_basic,"test_split_exact_multiple, test_split_creates_dest_dir",6,5,1,1,1
+task154,7,yes,yes,yes,ok,test_split_basic,"test_split_exact_multiple, test_round_trip",6,5,1,1,1
+task154,8,yes,no,yes,ok,test_split_empty_file_returns_empty,,6,5,1,1,0
+task154,9,yes,no,yes,ok,test_split_invalid_chunk_size,,6,5,1,1,0
+task154,10,no,yes,yes,ok,,test_split_missing_source,6,5,1,0,1
+task154,11,no,yes,yes,ok,,"test_join_basic, test_round_trip",6,5,1,0,1
+task154,12,yes,yes,yes,ok,test_join_empty_list,"test_join_basic, test_round_trip",6,5,1,1,1
+task154,13,yes,no,yes,ok,test_join_empty_list,,6,5,1,1,0
+task154,14,yes,no,yes,ok,test_join_missing_part,,6,5,1,1,0
+task154,15,yes,no,no,,,,6,5,,,
+task123,1,yes,no,yes,ok,test_circle_area,,4,3,1,1,0
+task123,2,no,yes,yes,ok,,test_rectangle_area,4,3,1,0,1
+task123,3,yes,no,yes,ok,test_square_area,,4,3,1,1,0
+task123,4,no,no,yes,ok,,,4,3,1,0,0
+task123,5,yes,no,yes,ok,test_unknown_kind_raises,,4,3,1,1,0
+task123,6,yes,yes,yes,ok,test_negative_dimension_raises,test_zero_dimension_raises,4,3,1,1,1
+task123,7,yes,no,yes,ok,test_square_area,,4,3,1,1,0
+task02,1,yes,yes,yes,ok,"test_reverse_simple, test_tabs_and_newlines_are_separators","test_reverse_trim, test_multiple_spaces_collapsed, test_leading_trailing_and_internal",4,4,1,1,1
+task02,2,yes,yes,yes,ok,"test_reverse_simple, test_tabs_and_newlines_are_separators","test_reverse_trim, test_multiple_spaces_collapsed, test_leading_trailing_and_internal",4,4,1,1,1
+task02,3,yes,no,yes,ok,test_tabs_and_newlines_are_separators,,4,4,1,1,0
+task02,4,no,yes,yes,ok,,"test_multiple_spaces_collapsed, test_leading_trailing_and_internal",4,4,1,0,1
+task02,5,no,yes,yes,ok,,"test_reverse_trim, test_leading_trailing_and_internal",4,4,1,0,1
+task02,6,no,yes,yes,ok,,test_empty,4,4,1,0,1
+task02,7,yes,no,yes,ok,test_whitespace_only,,4,4,1,1,0
+task02,8,no,no,yes,ok,,,4,4,1,0,0
+task051,1,no,yes,yes,ok,,test_all_caps,5,4,1,0,1
+task051,2,yes,yes,yes,ok,"test_basic, test_single_sentence, test_already_normalized, test_leading_whitespace, test_capitalize_after_period_without_space","test_all_caps, test_multiple_punctuation, test_leading_quote",5,4,1,1,1
+task051,3,yes,no,yes,ok,"test_basic, test_leading_whitespace, test_capitalize_after_period_without_space",,5,4,1,1,0
+task051,4,no,yes,yes,ok,,test_multiple_punctuation,5,4,1,0,1
+task051,5,no,yes,yes,ok,,test_multiple_punctuation,5,4,1,0,1
+task051,6,yes,yes,yes,ok,"test_basic, test_leading_whitespace",test_multiple_punctuation,5,4,1,1,1
+task051,7,no,yes,yes,ok,,test_leading_quote,5,4,1,0,1
+task051,8,no,no,yes,ok,,,5,4,1,0,0
+task051,9,no,no,yes,ok,,,5,4,1,0,0
+task134,1,yes,yes,yes,ok,"test_basic_mix, test_nested_functions_included, test_leading_underscore_is_ok, test_class_methods_are_checked_but_class_name_is_not","test_all_snake_case, test_async_function, test_source_order_preserved, test_dunder_methods_not_reported",5,4,1,1,1
+task134,2,no,no,yes,ok,,,5,4,1,0,0
+task134,3,yes,no,yes,ok,test_nested_functions_included,,5,4,1,1,0
+task134,4,yes,yes,yes,ok,test_class_methods_are_checked_but_class_name_is_not,test_async_function,5,4,1,1,1
+task134,5,yes,no,yes,ok,test_class_methods_are_checked_but_class_name_is_not,,5,4,1,1,0
+task134,6,yes,yes,yes,ok,test_class_methods_are_checked_but_class_name_is_not,test_dunder_methods_not_reported,5,4,1,1,1
+task134,7,yes,no,yes,ok,test_syntax_error_raises,,5,4,1,1,0
+task134,8,yes,no,no,,,,5,4,,,
+task087,1,yes,no,yes,ok,"test_basic, test_duplicate_last_wins, test_base64_value_with_padding",,4,4,1,1,0
+task087,2,yes,yes,yes,ok,test_base64_value_with_padding,test_value_with_equals_signs,4,4,1,1,1
+task087,3,yes,yes,yes,ok,"test_basic, test_duplicate_last_wins, test_base64_value_with_padding",test_whitespace,4,4,1,1,1
+task087,4,yes,no,yes,ok,test_empty,,4,4,1,1,0
+task087,5,yes,no,yes,ok,test_duplicate_last_wins,,4,4,1,1,0
+task087,6,yes,no,yes,ok,test_basic,,4,4,1,1,0
+task090,1,yes,yes,yes,ok,"test_html, test_png","test_json, test_pdf, test_double_extension_uses_last",5,4,1,1,1
+task090,2,yes,yes,yes,ok,"test_unknown_extension, test_empty_string",test_no_extension,5,4,1,1,1
+task090,3,yes,no,yes,ok,test_case_insensitive,,5,4,1,1,0
+task090,4,no,no,yes,ok,,,5,4,1,0,0

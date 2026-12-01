@@ -1,0 +1,10 @@
+quantity,what_is_resampled,value,low,high,level_pct,draws,seed
+"mixed, initial programs (% of pairs)","tasks drawn with replacement (386), the 52 configurations fixed",15.6337,14.4928,16.7646,95,20000,4172029
+"mixed, final programs (% of pairs)","tasks drawn with replacement (386), the 52 configurations fixed",15.1804,14.0096,16.3312,95,20000,4172029
+final minus initial share of mixed pairs (points),"tasks drawn with replacement (386), the 52 configurations fixed",-0.4534,-0.8619,-0.0448,95,20000,4172029
+mixed initially and constant finally (% of pairs),"tasks drawn with replacement (386), the 52 configurations fixed",4.0554,3.6519,4.4689,95,20000,4172029
+constant initially and mixed finally (% of pairs),"tasks drawn with replacement (386), the 52 configurations fixed",3.6020,3.2035,4.0155,95,20000,4172029
+final-mixed pairs that are mixed initially (%),"tasks drawn with replacement (386), the 52 configurations fixed",76.2717,74.2122,78.2551,95,20000,4172029
+initial-mixed pairs that are mixed finally (%),"tasks drawn with replacement (386), the 52 configurations fixed",74.0599,71.9458,76.1321,95,20000,4172029
+final minus initial share of mixed pairs (points),"models drawn with replacement (26, both prompts of a model together), the tasks fixed",-0.4534,-1.3003,0.3487,95,20000,4172030
+final minus initial share of mixed pairs (points),models and tasks drawn with replacement,-0.4534,-1.4847,0.5281,95,5000,4172031

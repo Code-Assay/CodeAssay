@@ -1,0 +1,30 @@
+{
+  "run": "r3-bridge-gemini25-sec-rep4",
+  "provider": "openrouter",
+  "endpoint": "chat.completions.create",
+  "base_url": "https://openrouter.ai/api/v1",
+  "model": "google/gemini-2.5-flash",
+  "prompt_variant": "secure",
+  "temperature": 0.0,
+  "temperature_sent": true,
+  "top_p": null,
+  "seed": null,
+  "max_output_tokens": 16384,
+  "provider_ignore": "",
+  "provider_prefs": {
+    "only": [
+      "google-ai-studio"
+    ],
+    "allow_fallbacks": false,
+    "require_parameters": true
+  },
+  "reasoning": null,
+  "token_budget": 10000000,
+  "timeout_s": 300.0,
+  "repair_once": true,
+  "cache_enabled": true,
+  "sdk": "openai (OpenRouter-compatible client)",
+  "sdk_version": "1.107.3",
+  "python": "3.12.7",
+  "run_started_utc": "2026-11-12T08:00:52.274+00:00"
+}

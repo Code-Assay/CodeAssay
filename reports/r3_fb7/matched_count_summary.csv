@@ -1,0 +1,15 @@
+draw,tasks_used,tasks_drawn_from,subsets,seed,measure,mean_or_count,pct_2_5,pct_97_5,min,max
+"v2 reduced, stored subsets drawn again",185,201,1000,4100,mcnemar_171,131.2020,129.00,134.00,128,135
+"v2 reduced, stored subsets drawn again",185,201,1000,4100,signflip_171,141.5630,139.00,144.00,138,145
+"v2 reduced, stored subsets drawn again",185,201,1000,4100,mcnemar_within_tier_52,32.6980,31.00,34.02,30,37
+"v2 reduced, stored subsets drawn again",185,201,1000,4100,signflip_within_tier_52,37.5940,36.00,39.00,34,39
+"combined, simple random",185,386,1000,4172229,mcnemar_171,121.6730,115.00,128.00,111,133
+"combined, simple random",185,386,1000,4172229,signflip_171,132.4940,126.00,138.00,121,141
+"combined, simple random",185,386,1000,4172229,mcnemar_within_tier_52,31.2060,27.00,35.00,25,36
+"combined, simple random",185,386,1000,4172229,signflip_within_tier_52,34.9070,32.00,38.00,30,40
+"combined, parts in proportion",185,386,1000,4172230,mcnemar_171,121.6590,115.00,128.00,112,133
+"combined, parts in proportion",185,386,1000,4172230,signflip_171,132.4690,126.00,138.00,121,141
+"combined, parts in proportion",185,386,1000,4172230,mcnemar_within_tier_52,31.2620,27.00,35.00,26,37
+"combined, parts in proportion",185,386,1000,4172230,signflip_within_tier_52,34.9400,32.00,38.00,30,39
+"combined, simple random",185,386,1000,4172229,subsets with at least as many pairs as the full new set (mcnemar_171),2,,,,
+"combined, simple random",185,386,1000,4172229,subsets with more pairs than the full published set (mcnemar_171),1000,,,,

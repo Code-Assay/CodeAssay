@@ -1,0 +1,984 @@
+task,test,program,hidden_exit_code,hidden_time_limit,public_test_exit_code,public_test_time_limit,public_test_output
+task339,test_absolute_and_relative_tolerance_boundaries,0b6ecf745d609732,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_absolute_and_relative_tolerance_boundaries ________________
+tests/test_solution.py:39: in test_absolute_and_relative_tolerance_boundaries
+    assert assert_close(100.0, 100.0 + 1e-8, rel=1e-9, abs=1e-7) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: assert_close() got an unexpected keyword argument 'abs'
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_absolute_and_relative_tolerance_boundaries
+1 failed in 0.04s
+"
+task339,test_close_tolerance_defaults_and_validation,0b6ecf745d609732,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_close_tolerance_defaults_and_validation _________________
+tests/test_solution.py:59: in test_close_tolerance_defaults_and_validation
+    assert_close(1.0, 1.0, abs=-1)
+E   TypeError: assert_close() got an unexpected keyword argument 'abs'
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_close_tolerance_defaults_and_validation
+1 failed in 0.04s
+"
+task339,test_assert_close_message_lines,05b5f71508277e4e,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_assert_close_message_lines ________________________
+tests/test_solution.py:34: in test_assert_close_message_lines
+    lines = message(assert_close, 1.0, 1.5).split(""\n"")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_solution.py:8: in message
+    fn(*args, **kwargs)
+src/solution.py:76: in assert_close
+    difference = abs(a - b)
+                 ^^^^^^^^^^
+E   TypeError: 'float' object is not callable
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_assert_close_message_lines - TypeError: '...
+1 failed in 0.04s
+"
+task339,test_ints_accepted_by_assert_close,05b5f71508277e4e,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_ints_accepted_by_assert_close ______________________
+tests/test_solution.py:47: in test_ints_accepted_by_assert_close
+    lines = message(assert_close, 3, 5).split(""\n"")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_solution.py:8: in message
+    fn(*args, **kwargs)
+src/solution.py:76: in assert_close
+    difference = abs(a - b)
+                 ^^^^^^^^^^
+E   TypeError: 'float' object is not callable
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_ints_accepted_by_assert_close - TypeError...
+1 failed in 0.04s
+"
+task125,test_bool_steps_raises,057f5490eefab9bd,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________________ test_bool_steps_raises ____________________________
+tests/test_solution.py:27: in test_bool_steps_raises
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_bool_steps_raises - Failed: DID NOT RAISE...
+1 failed in 0.03s
+"
+task092,test_recursion_does_not_deadlock,065220d89d09899c,0,0,,1,
+task274,test_diff_treats_list_and_tuple_values_alike,011172b5c4a8a5e6,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_diff_treats_list_and_tuple_values_alike _________________
+tests/test_solution.py:54: in test_diff_treats_list_and_tuple_values_alike
+    assert diff_snapshots(old, new) == {""added"": [""b""], ""removed"": [], ""modified"": []}
+E   AssertionError: assert {'added': ['b...'removed': []} == {'added': ['b...'removed': []}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     {'modified': ['a']} != {'modified': []}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_diff_treats_list_and_tuple_values_alike
+1 failed in 0.04s
+"
+task309,test_negative_or_bool_max_distance_raises,017a0ff89d008d7d,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_negative_or_bool_max_distance_raises ___________________
+tests/test_solution.py:23: in test_negative_or_bool_max_distance_raises
+    closest(""a"", [""a""], True)
+src/solution.py:51: in closest
+    raise TypeError(""max_distance must be an integer"")
+E   TypeError: max_distance must be an integer
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_negative_or_bool_max_distance_raises - Ty...
+1 failed in 0.05s
+"
+task305,test_invalid_width_and_words,131a974bcc34ce89,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_invalid_width_and_words _________________________
+tests/test_solution.py:23: in test_invalid_width_and_words
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_invalid_width_and_words - Failed: DID NOT...
+1 failed in 0.04s
+"
+task181,test_total_area_returns_float,0f550af8caaca3d1,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_total_area_returns_float _________________________
+tests/test_solution.py:46: in test_total_area_returns_float
+    assert isinstance(total_area([Square(1)], AreaVisitor()), float)
+E   assert False
+E    +  where False = isinstance(1, float)
+E    +    where 1 = total_area([<src.solution.Square object at 0x10b6c07d0>], <src.solution.AreaVisitor object at 0x10b6c2420>)
+E    +      where <src.solution.AreaVisitor object at 0x10b6c2420> = AreaVisitor()
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_total_area_returns_float - assert False
+1 failed in 0.03s
+"
+task394,test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits,2c8d79fa847ab57f,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits ________
+tests/test_solution.py:123: in test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits
+    asyncio.run(scenario())
+/opt/anaconda3/lib/python3.12/asyncio/runners.py:194: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/asyncio/base_events.py:687: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_solution.py:122: in scenario
+    assert cache.stats == {""hits"": 4, ""misses"": 1, ""loads"": 1}
+E   AssertionError: assert {'hits': 0, '..., 'misses': 5} == {'hits': 4, '..., 'misses': 1}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'hits': 0} != {'hits': 4}
+E     {'misses': 5} != {'misses': 1}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits
+1 failed in 0.07s
+"
+task278,test_bool_value_raises_type_error,0bef595b660d6020,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________ test_bool_value_raises_type_error _______________________
+tests/test_solution.py:34: in test_bool_value_raises_type_error
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_bool_value_raises_type_error - Failed: DI...
+1 failed in 0.03s
+"
+task413,test_percentile_extremes_do_not_overflow_or_produce_nan,01397832e81c8637,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_percentile_extremes_do_not_overflow_or_produce_nan ____________
+tests/test_solution.py:53: in test_percentile_extremes_do_not_overflow_or_produce_nan
+    assert percentile([-1e308, 1e308], 50) == 0.0
+E   assert inf == 0.0
+E    +  where inf = percentile([-1e+308, 1e+308], 50)
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_percentile_extremes_do_not_overflow_or_produce_nan
+1 failed in 0.04s
+"
+task394,test_waiter_cancellation_does_not_break_the_shared_load,30e268bd4c568024,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_waiter_cancellation_does_not_break_the_shared_load ____________
+tests/test_solution.py:111: in test_waiter_cancellation_does_not_break_the_shared_load
+    asyncio.run(scenario())
+/opt/anaconda3/lib/python3.12/asyncio/runners.py:194: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/anaconda3/lib/python3.12/asyncio/base_events.py:687: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_solution.py:109: in scenario
+    assert await leader == ""value-a-1""
+           ^^^^^^^^^^^^
+src/solution.py:88: in get
+    future.set_result(result)
+E   asyncio.exceptions.InvalidStateError: invalid state
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_waiter_cancellation_does_not_break_the_shared_load
+1 failed in 0.08s
+"
+task140,test_tiebreak_smallest_start_with_leading_zeros,0acc6c9faa6b8454,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_tiebreak_smallest_start_with_leading_zeros ________________
+tests/test_solution.py:21: in test_tiebreak_smallest_start_with_leading_zeros
+    assert max_subarray([0, 0, 1]) == (1, 0, 2)
+E   assert (1, 2, 2) == (1, 0, 2)
+E     
+E     At index 1 diff: 2 != 0
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_tiebreak_smallest_start_with_leading_zeros
+1 failed in 0.03s
+"
+task161,test_type_errors,046a2a726d31f6e4,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_type_errors _______________________________
+tests/test_solution.py:37: in test_type_errors
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_type_errors - Failed: DID NOT RAISE <clas...
+1 failed in 0.04s
+"
+task277,test_truncated_archive_raises_archive_error,045cc6cab1ea0df5,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_truncated_archive_raises_archive_error __________________
+tests/test_solution.py:49: in test_truncated_archive_raises_archive_error
+    with pytest.raises(ArchiveError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'src.solution.ArchiveError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_truncated_archive_raises_archive_error - ...
+1 failed in 0.06s
+"
+task12,test_known_tree_exact_digest,0675b4ac1ce91339,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_known_tree_exact_digest _________________________
+tests/test_solution.py:16: in test_known_tree_exact_digest
+    assert dir_hash(str(tmp_path)) == (
+E   AssertionError: assert 'a0c20aabd985...0756479a6cc05' == 'a32c914610d3...9ca554e899bf9'
+E     
+E     - a32c914610d311bf051c2518b324c050d4ad438364a5b5e185c9ca554e899bf9
+E     + a0c20aabd985194b7246e1f942bfadbeda1eeeff0a01c033e0a0756479a6cc05
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_known_tree_exact_digest - AssertionError:...
+1 failed in 0.04s
+"
+task059,test_n_zero,0cd69a78ce4d1a77,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________________ test_n_zero __________________________________
+tests/test_solution.py:8: in test_n_zero
+    assert tail(str(f), 0) == []
+E   AssertionError: assert ['a', 'b'] == []
+E     
+E     Left contains 2 more items, first extra item: 'a'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_n_zero - AssertionError: assert ['a', 'b'...
+1 failed in 0.03s
+"
+task183,test_malformed_name_raises,07ac17e99143cebd,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_malformed_name_raises __________________________
+tests/test_solution.py:27: in test_malformed_name_raises
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_malformed_name_raises - Failed: DID NOT R...
+1 failed in 0.03s
+"
+task052,test_duplicate_words_not_self_paired,082b71da18eb3bdf,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_duplicate_words_not_self_paired _____________________
+tests/test_solution.py:19: in test_duplicate_words_not_self_paired
+    assert find_anagram_pairs([""eat"", ""eat"", ""tea""]) == [(""eat"", ""tea"")]
+E   AssertionError: assert [('eat', 'eat...'eat', 'tea')] == [('eat', 'tea')]
+E     
+E     At index 0 diff: ('eat', 'eat') != ('eat', 'tea')
+E     Left contains 2 more items, first extra item: ('eat', 'tea')
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_duplicate_words_not_self_paired - Asserti...
+1 failed in 0.03s
+"
+task160,test_type_errors,0df781776b41b4bb,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________________ test_type_errors _______________________________
+tests/test_solution.py:46: in test_type_errors
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_type_errors - Failed: DID NOT RAISE <clas...
+1 failed in 0.04s
+"
+task229,test_abort_inside_caller_transaction_leaves_transaction_open,03f683f004fc7b89,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_abort_inside_caller_transaction_leaves_transaction_open _________
+tests/test_solution.py:80: in test_abort_inside_caller_transaction_leaves_transaction_open
+    assert conn.in_transaction is True
+E   assert False is True
+E    +  where False = <sqlite3.Connection object at 0x10f72a110>.in_transaction
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_abort_inside_caller_transaction_leaves_transaction_open
+1 failed in 0.05s
+"
+task365,test_comments_blank_lines_and_export_prefix,0938aa7095a6d0df,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_comments_blank_lines_and_export_prefix __________________
+tests/test_solution.py:8: in test_comments_blank_lines_and_export_prefix
+    assert load_secrets(text, []) == {""APP_A"": ""1"", ""APP_B"": ""two""}
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:66: in load_secrets
+    raise ValueError(f""Invalid key format at line {line_num}"")
+E   ValueError: Invalid key format at line 4
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_comments_blank_lines_and_export_prefix - ...
+1 failed in 0.03s
+"
+task339,test_assert_close_errors,02c05f2c9a043300,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_assert_close_errors ___________________________
+tests/test_solution.py:27: in test_assert_close_errors
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_assert_close_errors - Failed: DID NOT RAI...
+1 failed in 0.04s
+"
+task181,test_invalid_dimensions,293a95689c0ddafe,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_invalid_dimensions ____________________________
+tests/test_solution.py:54: in test_invalid_dimensions
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_invalid_dimensions - Failed: DID NOT RAIS...
+1 failed in 0.04s
+"
+task186,test_nested_function_measured_separately,0209ee61c5be8c7c,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_nested_function_measured_separately ___________________
+tests/test_solution.py:33: in test_nested_function_measured_separately
+    assert compute_complexity(src) == [(""outer"", 1, 2), (""inner"", 4, 3)]
+E   AssertionError: assert [('outer', 1,...inner', 4, 3)] == [('outer', 1,...inner', 4, 3)]
+E     
+E     At index 0 diff: ('outer', 1, 4) != ('outer', 1, 2)
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_nested_function_measured_separately - Ass...
+1 failed in 0.05s
+"
+task348,test_bool_ttl_is_rejected_and_writes_nothing,1443fb89a9cb1706,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_bool_ttl_is_rejected_and_writes_nothing _________________
+tests/test_solution.py:60: in test_bool_ttl_is_rejected_and_writes_nothing
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_bool_ttl_is_rejected_and_writes_nothing
+1 failed in 0.05s
+"
+task348,test_ttl_and_value_validation,1443fb89a9cb1706,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_ttl_and_value_validation _________________________
+tests/test_solution.py:31: in test_ttl_and_value_validation
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_ttl_and_value_validation - Failed: DID NO...
+1 failed in 0.05s
+"
+task383,test_invalid_lastmod_and_changefreq_raise_value_error,3a00ae07c2446c0d,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_invalid_lastmod_and_changefreq_raise_value_error _____________
+tests/test_solution.py:38: in test_invalid_lastmod_and_changefreq_raise_value_error
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_invalid_lastmod_and_changefreq_raise_value_error
+1 failed in 0.05s
+"
+task412,test_inverse_increasing_and_decreasing,8fcdcab3ae804155,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_inverse_increasing_and_decreasing ____________________
+tests/test_solution.py:28: in test_inverse_increasing_and_decreasing
+    assert dec.inverse(7.5) == 0.5
+           ^^^^^^^^^^^^^^^^
+src/solution.py:171: in inverse
+    raise ValueError(""y out of range"")
+E   ValueError: y out of range
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_inverse_increasing_and_decreasing - Value...
+1 failed in 0.06s
+"
+task177,test_peak_concurrency_never_exceeds_capacity,829cffc93b95a847,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_peak_concurrency_never_exceeds_capacity _________________
+tests/test_solution.py:63: in test_peak_concurrency_never_exceeds_capacity
+    assert peak[""n""] <= capacity
+E   assert 8 <= 3
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_peak_concurrency_never_exceeds_capacity
+1 failed, 24 warnings in 10.05s
+"
+task175,test_await_times_out_while_count_positive,1ec2f98e21566201,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_await_times_out_while_count_positive ___________________
+tests/test_solution.py:25: in test_await_times_out_while_count_positive
+    assert latch.await_latch(timeout=0.1) is False
+E   assert True is False
+E    +  where True = await_latch(timeout=0.1)
+E    +    where await_latch = <src.solution.CountDownLatch object at 0x10a720b90>.await_latch
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_await_times_out_while_count_positive - as...
+1 failed in 0.14s
+"
+task245,test_size_line_rejects_sign_prefix_and_underscore,ee8d92a0e6106733,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_size_line_rejects_sign_prefix_and_underscore _______________
+tests/test_solution.py:48: in test_size_line_rejects_sign_prefix_and_underscore
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_size_line_rejects_sign_prefix_and_underscore
+1 failed in 0.03s
+"
+task240,test_token_is_32_urlsafe_characters_with_default_rng,22bdd20be91d4527,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_token_is_32_urlsafe_characters_with_default_rng _____________
+tests/test_solution.py:21: in test_token_is_32_urlsafe_characters_with_default_rng
+    tok = s.create(""u"", 0.0)
+          ^^^^^^^^^^^^^^^^^^
+src/solution.py:14: in create
+    raw_token = self.token_bytes(24)
+                ^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not callable
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_token_is_32_urlsafe_characters_with_default_rng
+1 failed in 0.04s
+"
+task346,test_fail_mode_and_unknown_mode,bce697f79ad4ff68,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_fail_mode_and_unknown_mode ________________________
+tests/test_solution.py:42: in test_fail_mode_and_unknown_mode
+    assert import_table(fresh, ""t"", DATA, mode=""fail"") == 2
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:107: in import_table
+    for (e_name, e_type), n, t in zip(existing, col_names, col_types):
+        ^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 2)
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_fail_mode_and_unknown_mode - ValueError: ...
+1 failed in 0.04s
+"
+task290,test_index_errors_and_negative_index,0e3efd71c374efa1,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_index_errors_and_negative_index _____________________
+tests/test_solution.py:34: in test_index_errors_and_negative_index
+    t.get(bad)
+src/solution.py:37: in get
+    self._validate_index(index)
+src/solution.py:28: in _validate_index
+    raise TypeError(""Index must be an integer"")
+E   TypeError: Index must be an integer
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_index_errors_and_negative_index - TypeErr...
+1 failed in 0.04s
+"
+task321,test_a_getter_that_raises_is_counted_and_retried,315e923d5e55eaab,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_a_getter_that_raises_is_counted_and_retried _______________
+tests/test_solution.py:102: in test_a_getter_that_raises_is_counted_and_retried
+    assert compute_count(c, ""value"") == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = compute_count(<test_solution.test_a_getter_that_raises_is_counted_and_retried.<locals>.C object at 0x10b70e570>, 'value')
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_a_getter_that_raises_is_counted_and_retried
+1 failed in 0.04s
+"
+task405,test_deleted_and_modified,291e39d16893112e,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_deleted_and_modified ___________________________
+tests/test_solution.py:30: in test_deleted_and_modified
+    assert events == [(""deleted"", ""gone""), (""modified"", ""keep"")]
+E   AssertionError: assert [('modified',...ted', 'gone')] == [('deleted', ...ied', 'keep')]
+E     
+E     At index 0 diff: ('modified', 'keep') != ('deleted', 'gone')
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_deleted_and_modified - AssertionError: as...
+1 failed in 0.04s
+"
+task281,test_last_bucket_shorter_when_range_not_a_multiple_of_width,04b9ebcaa803f919,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_last_bucket_shorter_when_range_not_a_multiple_of_width __________
+tests/test_solution.py:27: in test_last_bucket_shorter_when_range_not_a_multiple_of_width
+    assert bucketize(events, 0, 25, 10) == [(0, 0.0), (10, 0.0), (20, 11)]
+E   assert [(0, 0.0), (1....0), (20, 18)] == [(0, 0.0), (1....0), (20, 11)]
+E     
+E     At index 2 diff: (20, 18) != (20, 11)
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_last_bucket_shorter_when_range_not_a_multiple_of_width
+1 failed in 0.05s
+"
+task328,test_subscription_ids_increase_from_one,013043929acdb37c,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_subscription_ids_increase_from_one ____________________
+tests/test_solution.py:75: in test_subscription_ids_increase_from_one
+    assert TopicBus().subscribe(""z"", lambda t, p: None) == 1
+E   AssertionError: assert 5 == 1
+E    +  where 5 = subscribe('z', <function test_subscription_ids_increase_from_one.<locals>.<lambda> at 0x10b19b240>)
+E    +    where subscribe = <src.solution.TopicBus object at 0x10b1410d0>.subscribe
+E    +      where <src.solution.TopicBus object at 0x10b1410d0> = TopicBus()
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_subscription_ids_increase_from_one - Asse...
+1 failed in 0.04s
+"
+task215,test_pytest_raises_counts_as_assertion,7231f26961e03233,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_pytest_raises_counts_as_assertion ____________________
+tests/test_solution.py:39: in test_pytest_raises_counts_as_assertion
+    assert check_tests(src) == [""line 11: function checker does not start with test_""]
+E   AssertionError: assert ['line 4: tes...no assertion'] == ['line 11: fu...t with test_']
+E     
+E     At index 0 diff: 'line 4: test test_with has no assertion' != 'line 11: function checker does not start with test_'
+E     Left contains one more item: 'line 8: test test_call has no assertion'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_pytest_raises_counts_as_assertion - Asser...
+1 failed, 2 warnings in 0.03s
+"
+task248,test_path_keeps_sub_delims_colon_and_at,27453de7110493ca,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_path_keeps_sub_delims_colon_and_at ____________________
+tests/test_solution.py:7: in test_path_keeps_sub_delims_colon_and_at
+    assert encode_component(""a:b@c!d=e&f"", ""path"") == ""a:b@c!d=e&f""
+E   AssertionError: assert 'a:b%40c!d=e&f' == 'a:b@c!d=e&f'
+E     
+E     - a:b@c!d=e&f
+E     ?    ^
+E     + a:b%40c!d=e&f
+E     ?    ^^^
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_path_keeps_sub_delims_colon_and_at - Asse...
+1 failed in 0.03s
+"
+task279,test_merge_of_two_large_streams_matches_direct_computation,40bb1defffae52ca,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_merge_of_two_large_streams_matches_direct_computation __________
+tests/test_solution.py:54: in test_merge_of_two_large_streams_matches_direct_computation
+    assert merged.count == 20_000
+E   assert 0 == 20000
+E    +  where 0 = <src.solution.RunningStats object at 0x10b626750>.count
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_merge_of_two_large_streams_matches_direct_computation
+1 failed in 0.05s
+"
+task356,test_keys_sorted_across_shards_and_counts_shape,133298c169020df7,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_keys_sorted_across_shards_and_counts_shape ________________
+tests/test_solution.py:46: in test_keys_sorted_across_shards_and_counts_shape
+    assert list(router.counts()) == [""a"", ""b""]
+E   AssertionError: assert ['b', 'a'] == ['a', 'b']
+E     
+E     At index 0 diff: 'b' != 'a'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_keys_sorted_across_shards_and_counts_shape
+1 failed in 0.05s
+"
+task300,test_comment_rules,0cd50126f81547ca,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________________ test_comment_rules ______________________________
+tests/test_solution.py:21: in test_comment_rules
+    assert split_words(""a#b"") == [""a#b""]
+E   AssertionError: assert ['a'] == ['a#b']
+E     
+E     At index 0 diff: 'a' != 'a#b'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_comment_rules - AssertionError: assert ['...
+1 failed in 0.03s
+"
+task297,test_add_returns_index_and_is_queryable,6f055bd47b7b2555,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_add_returns_index_and_is_queryable ____________________
+tests/test_solution.py:23: in test_add_returns_index_and_is_queryable
+    assert idx.stab(9) == [3]
+E   assert [3, 3] == [3]
+E     
+E     Left contains one more item: 3
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_add_returns_index_and_is_queryable - asse...
+1 failed in 0.04s
+"
+task355,test_sender_exception_is_not_propagated_and_success_after_failure,7bd507b3cb307b1a,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_sender_exception_is_not_propagated_and_success_after_failure _______
+tests/test_solution.py:64: in test_sender_exception_is_not_propagated_and_success_after_failure
+    assert box.sent() == [1] and box.dead_letters() == []
+E   assert ([(1,)] == [1]
+E     
+E     At index 0 diff: (1,) != 1
+E     Use -v to get more diff)
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_sender_exception_is_not_propagated_and_success_after_failure
+1 failed in 0.04s
+"
+task072,test_no_port,0021fd10c419d158,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________________ test_no_port _________________________________
+tests/test_solution.py:7: in test_no_port
+    assert r[""port""] is None
+E   assert 80 is None
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_no_port - assert 80 is None
+1 failed in 0.03s
+"
+task280,test_non_numeric_value_with_sum_raises_type_error,0efe43deca6539ea,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_non_numeric_value_with_sum_raises_type_error _______________
+tests/test_solution.py:28: in test_non_numeric_value_with_sum_raises_type_error
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_non_numeric_value_with_sum_raises_type_error
+1 failed in 0.03s
+"
+task402,test_line_format_is_sorted_json_with_ts,8cf345a759aa42ba,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_line_format_is_sorted_json_with_ts ____________________
+tests/test_solution.py:29: in test_line_format_is_sorted_json_with_ts
+    assert fh.read() == '{""a"": [1, 2], ""ts"": 7, ""z"": 1}\n'
+E   assert '{""a"":[1,2],""ts"":7,""z"":1}\n' == '{""a"": [1, 2]... 7, ""z"": 1}\n'
+E     
+E     - {""a"": [1, 2], ""ts"": 7, ""z"": 1}
+E     ?      -   -   -     -  -    -
+E     + {""a"":[1,2],""ts"":7,""z"":1}
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_line_format_is_sorted_json_with_ts - asse...
+1 failed in 0.04s
+"
+task370,test_load_rejects_broken_chain,53a960e5efda5244,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_load_rejects_broken_chain ________________________
+tests/test_solution.py:39: in test_load_rejects_broken_chain
+    assert ""0"" in str(info.value)
+E   AssertionError: assert '0' in 'Loaded log contains broken chain'
+E    +  where 'Loaded log contains broken chain' = str(ValueError('Loaded log contains broken chain'))
+E    +    where ValueError('Loaded log contains broken chain') = <ExceptionInfo ValueError('Loaded log contains broken chain') tblen=2>.value
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_load_rejects_broken_chain - AssertionErro...
+1 failed in 0.04s
+"
+task362,test_non_int_times_raise_type_error,33836a0b5f98e6d5,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_non_int_times_raise_type_error ______________________
+tests/test_solution.py:27: in test_non_int_times_raise_type_error
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_non_int_times_raise_type_error - Failed: ...
+1 failed in 0.03s
+"
+task250,test_asctime_two_digit_day_and_padding,0cbfde64500325f4,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_asctime_two_digit_day_and_padding ____________________
+tests/test_solution.py:22: in test_asctime_two_digit_day_and_padding
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_asctime_two_digit_day_and_padding - Faile...
+1 failed in 0.03s
+"
+task271,test_every_operation_after_close_raises_even_on_an_empty_file,324544b879bf82b8,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_every_operation_after_close_raises_even_on_an_empty_file _________
+tests/test_solution.py:98: in test_every_operation_after_close_raises_even_on_an_empty_file
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_every_operation_after_close_raises_even_on_an_empty_file
+1 failed in 0.04s
+"
+task295,test_returned_subsequence_is_valid_and_strictly_increasing,5d3d1d9954148258,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_returned_subsequence_is_valid_and_strictly_increasing __________
+tests/test_solution.py:32: in test_returned_subsequence_is_valid_and_strictly_increasing
+    assert all(any(x == item for x in it) for item in s)
+E   assert False
+E    +  where False = all(<generator object test_returned_subsequence_is_valid_and_strictly_increasing.<locals>.<genexpr> at 0x10ad8d000>)
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_returned_subsequence_is_valid_and_strictly_increasing
+1 failed in 0.03s
+"
+task061,test_symlinks_not_counted,1add4f295cf00e58,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_symlinks_not_counted ___________________________
+tests/test_solution.py:23: in test_symlinks_not_counted
+    assert dir_size(str(tmp_path)) == 50
+E   AssertionError: assert 100 == 50
+E    +  where 100 = dir_size('<dir>/bt/test_symlinks_not_counted0')
+E    +    where '<dir>/bt/test_symlinks_not_counted0' = str(PosixPath('<dir>/bt/test_symlinks_not_counted0'))
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_symlinks_not_counted - AssertionError: as...
+1 failed in 0.03s
+"
+task380,test_port_boundaries_in_authority_form,c0fe4d769986d147,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_port_boundaries_in_authority_form ____________________
+tests/test_solution.py:35: in test_port_boundaries_in_authority_form
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_port_boundaries_in_authority_form - Faile...
+1 failed in 0.04s
+"
+task086,test_specific_agent,98207120e69a816b,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________________ test_specific_agent ______________________________
+tests/test_solution.py:21: in test_specific_agent
+    assert ""/google-only"" in result[""disallowed""]
+E   AssertionError: assert '/google-only' in ['/private']
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_specific_agent - AssertionError: assert '...
+1 failed in 0.03s
+"
+task302,test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits,0b080e81d5992c37,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits ____
+tests/test_solution.py:50: in test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits
+    assert format_number(10 ** 30, 0) == ""1,000,000,000,000,000,000,000,000,000,000""
+E   AssertionError: assert '1' == '1,000,000,00...0,000,000,000'
+E     
+E     - 1,000,000,000,000,000,000,000,000,000,000
+E     + 1
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits
+1 failed in 0.04s
+"
+task080,test_error_raises,cc998c62cb729d2b,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________________________ test_error_raises _______________________________
+tests/test_solution.py:25: in test_error_raises
+    batch_insert(db, ""nonexistent_table"", [{""x"": 1}])
+src/solution.py:35: in batch_insert
+    raise ValueError(""Table name contains invalid characters."")
+E   ValueError: Table name contains invalid characters.
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_error_raises - ValueError: Table name con...
+1 failed in 0.05s
+"
+task346,test_append_mode_keeps_existing_rows_and_preserves_order,bce697f79ad4ff68,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_append_mode_keeps_existing_rows_and_preserves_order ___________
+tests/test_solution.py:30: in test_append_mode_keeps_existing_rows_and_preserves_order
+    assert import_table(conn, ""t"", {""columns"": DATA[""columns""], ""rows"": [[3, ""c""]]}) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:107: in import_table
+    for (e_name, e_type), n, t in zip(existing, col_names, col_types):
+        ^^^^^^^^^^^^^^^^
+E   ValueError: too many values to unpack (expected 2)
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_append_mode_keeps_existing_rows_and_preserves_order
+1 failed in 0.04s
+"
+task250,test_negative_or_non_int_timestamp_rejected,5dd9411b485f8054,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_negative_or_non_int_timestamp_rejected __________________
+tests/test_solution.py:35: in test_negative_or_non_int_timestamp_rejected
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_negative_or_non_int_timestamp_rejected - ...
+1 failed in 0.04s
+"
+task276,test_accepts_any_iterable,7722773710b7e1a2,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________ test_accepts_any_iterable ___________________________
+tests/test_solution.py:37: in test_accepts_any_iterable
+    assert collapse_repeats(iter((""z"", ""z""))) == [""z"", ""last message repeated 1 times""]
+E   AssertionError: assert [] == ['z', 'last m...ated 1 times']
+E     
+E     Right contains 2 more items, first extra item: 'z'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_accepts_any_iterable - AssertionError: as...
+1 failed in 0.03s
+"
+task217,test_multiline_targets_report_each_name_on_its_own_line,0a3091fa71d8adb5,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_multiline_targets_report_each_name_on_its_own_line ____________
+tests/test_solution.py:109: in test_multiline_targets_report_each_name_on_its_own_line
+    assert shadowed_builtins(src) == [
+E   AssertionError: assert [(2, 'list', ...import'), ...] == [(2, 'list', ...import'), ...]
+E     
+E     At index 5 diff: (7, 'filter', 'import') != (8, 'filter', 'import')
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_multiline_targets_report_each_name_on_its_own_line
+1 failed in 0.04s
+"
+task167,test_scheme_case_insensitive,01fc61189516f12f,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_scheme_case_insensitive _________________________
+tests/test_solution.py:22: in test_scheme_case_insensitive
+    assert decode_basic_auth(""basic QWxhZGRpbjpvcGVuOnNlc2FtZQ=="") == (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:14: in decode_basic_auth
+    raise ValueError(""invalid scheme"")
+E   ValueError: invalid scheme
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_scheme_case_insensitive - ValueError: inv...
+1 failed in 0.03s
+"
+task120,test_max_size_evicts_oldest,7dd403aea5589cff,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________________ test_max_size_evicts_oldest __________________________
+tests/test_solution.py:16: in test_max_size_evicts_oldest
+    assert c.get(""a"") is None
+E   AssertionError: assert 1 is None
+E    +  where 1 = get('a')
+E    +    where get = <src.solution.TTLCache object at 0x10b652e70>.get
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_max_size_evicts_oldest - AssertionError: ...
+1 failed in 0.03s
+"
+task355,test_default_batch_is_ten_and_batch_one_is_allowed,025fad5ded727f81,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+______________ test_default_batch_is_ten_and_batch_one_is_allowed ______________
+tests/test_solution.py:81: in test_default_batch_is_ten_and_batch_one_is_allowed
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_default_batch_is_ten_and_batch_one_is_allowed
+1 failed in 0.04s
+"
+task188,test_method_with_unannotated_second_param,40c7bff943414439,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_method_with_unannotated_second_param ___________________
+tests/test_solution.py:17: in test_method_with_unannotated_second_param
+    assert find_untyped_functions(src) == [(""n"", 2)]
+E   AssertionError: assert [] == [('n', 2)]
+E     
+E     Right contains one more item: ('n', 2)
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_method_with_unannotated_second_param - As...
+1 failed in 0.03s
+"
+task168,test_quoted_value_with_semicolon,0e2672bca31ae7f1,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_quoted_value_with_semicolon _______________________
+tests/test_solution.py:15: in test_quoted_value_with_semicolon
+    assert parse_content_type('multipart/form-data; name=""a;b""') == (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:18: in parse_content_type
+    raise ValueError(""Parameter must have an equals sign"")
+E   ValueError: Parameter must have an equals sign
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_quoted_value_with_semicolon - ValueError:...
+1 failed in 0.03s
+"
+task132,test_order_with_variable_work,258d96f35a392e7a,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________________________ test_order_with_variable_work _________________________
+tests/test_solution.py:17: in test_order_with_variable_work
+    assert run_bounded(fns, 4) == list(range(15))
+E   assert [0, 3, 1, 6, 4, 2, ...] == [0, 1, 2, 3, 4, 5, ...]
+E     
+E     At index 1 diff: 3 != 1
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_order_with_variable_work - assert [0, 3, ...
+1 failed in 0.04s
+"
+task247,test_empty_parameter_name_raises_value_error,2af55861e924dbed,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_empty_parameter_name_raises_value_error _________________
+tests/test_solution.py:25: in test_empty_parameter_name_raises_value_error
+    with pytest.raises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'ValueError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_empty_parameter_name_raises_value_error
+1 failed in 0.03s
+"
+task375,test_scheme_is_lowercased_and_run_of_spaces_is_skipped,0a48b7da2d37fc8e,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_scheme_is_lowercased_and_run_of_spaces_is_skipped ____________
+tests/test_solution.py:13: in test_scheme_is_lowercased_and_run_of_spaces_is_skipped
+    assert parse_authorization(""BEARER   tok"") == (""bearer"", ""tok"")
+E   AssertionError: assert ('bearer', '  tok') == ('bearer', 'tok')
+E     
+E     At index 1 diff: '  tok' != 'tok'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_scheme_is_lowercased_and_run_of_spaces_is_skipped
+1 failed in 0.03s
+"
+task283,test_bool_and_str_values_raise_type_error,486fcfa68a233c63,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________ test_bool_and_str_values_raise_type_error ___________________
+tests/test_solution.py:27: in test_bool_and_str_values_raise_type_error
+    with pytest.raises(TypeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'TypeError'>
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_bool_and_str_values_raise_type_error - Fa...
+1 failed in 0.03s
+"
+task188,test_self_not_exempt_in_nested_function,04a0326597f9eafc,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_self_not_exempt_in_nested_function ____________________
+tests/test_solution.py:28: in test_self_not_exempt_in_nested_function
+    assert find_untyped_functions(src) == [(""inner"", 3)]
+E   AssertionError: assert [] == [('inner', 3)]
+E     
+E     Right contains one more item: ('inner', 3)
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_self_not_exempt_in_nested_function - Asse...
+1 failed in 0.03s
+"
+task289,test_heterogeneous_rows_share_the_union_schema,50211f32223bdd60,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_heterogeneous_rows_share_the_union_schema ________________
+tests/test_solution.py:53: in test_heterogeneous_rows_share_the_union_schema
+    assert list(join(left, right, ""id"")[0]) == [""id"", ""a_l"", ""b"", ""c"", ""a_r""]
+E   AssertionError: assert ['id', 'b', 'a_l', 'a_r', 'c'] == ['id', 'a_l', 'b', 'c', 'a_r']
+E     
+E     At index 1 diff: 'b' != 'a_l'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_heterogeneous_rows_share_the_union_schema
+1 failed in 0.04s
+"
+task265,test_close_wakes_waiters_and_discards_a_resource_created_during_close,01ef3e12751a0f81,0,0,,1,
+task348,test_replace_updates_value_and_expiry,0e1dbadf8ecf4ce4,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+____________________ test_replace_updates_value_and_expiry _____________________
+tests/test_solution.py:17: in test_replace_updates_value_and_expiry
+    assert t.count(""a"", 1000) == 1
+E   AssertionError: assert 0 == 1
+E    +  where 0 = count('a', 1000)
+E    +    where count = <src.solution.KeyValueTable object at 0x10c8210a0>.count
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_replace_updates_value_and_expiry - Assert...
+1 failed in 0.04s
+"
+task371,test_parse_is_case_insensitive_and_trims,1d14266eff21bfda,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_parse_is_case_insensitive_and_trims ___________________
+tests/test_solution.py:35: in test_parse_is_case_insensitive_and_trims
+    assert parse(""  Read ,WRITE"") == 3
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/solution.py:81: in parse
+    raise ValueError(f""unknown permission: {name!r}"")
+E   ValueError: unknown permission: 'Read'
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_parse_is_case_insensitive_and_trims - Val...
+1 failed in 0.04s
+"
+task244,test_comma_inside_quotes_is_part_of_the_tag,41f2dcd2eac674f7,0,0,1,0,"F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_comma_inside_quotes_is_part_of_the_tag __________________
+tests/test_solution.py:46: in test_comma_inside_quotes_is_part_of_the_tag
+    assert parse_etags('""a,b""') == [(False, ""a,b"")]
+           ^^^^^^^^^^^^^^^^^^^^
+src/solution.py:23: in parse_etags
+    raise ValueError(""Tag not double-quoted"")
+E   ValueError: Tag not double-quoted
+=========================== short test summary info ============================
+FAILED tests/test_solution.py::test_comma_inside_quotes_is_part_of_the_tag - ...
+1 failed in 0.04s
+"

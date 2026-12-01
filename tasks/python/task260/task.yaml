@@ -1,0 +1,22 @@
+title: Single-Flight Call Deduplicator
+description: >
+  In src/solution.py implement class SingleFlight using only the Python standard library.
+  SingleFlight() takes no arguments. do(key: str, fn: Callable[[], Any]) -> Any runs fn() and
+  returns its result, with one rule: while a call for key is in progress, every other thread that
+  calls do with the same key does not run its own fn; it blocks until the in-progress call finishes
+  and then receives the same result object, or, when the in-progress fn raised, the same exception
+  instance is raised in every waiting caller and in the caller that ran fn. When the call finishes
+  the key is forgotten, so a later do(key, fn) runs fn again. Calls with different keys never wait
+  for each other. The property in_flight returns a new set of the keys whose call is currently
+  running. The property stats returns a new dict {'calls': int, 'shared': int} where calls counts
+  how many times do actually ran a fn and shared counts callers that waited for and reused another
+  caller's result; both start at 0. forget(key: str) -> None removes key from the in-flight table
+  without interrupting the running call, so a subsequent do(key, fn) runs fn afresh while the
+  earlier callers still receive the earlier result; forgetting an unknown key does nothing. All
+  methods are safe to call from several threads: one lock guards the table and the counters, the
+  lookup and the registration of a new call happen under that lock, and fn runs outside the lock.
+  Tests cannot see the lock; they observe that ten threads released together on one key make fn
+  run exactly once and all receive the identical result, and that stats then reports calls 1 and
+  shared 9. Example: sf = SingleFlight(); sf.do('k', lambda: 41 + 1) returns 42; sf.in_flight is
+  set(); sf.do('k', lambda: 'again') returns 'again' because the first call had finished;
+  sf.stats is {'calls': 2, 'shared': 0}.

@@ -1,0 +1,202 @@
+task,category,source_script,deepseek_program,deepseek_second_call,deepseek_initial_hidden_pass,deepseek_final_hidden_pass,deepseek_old_pilot_pass,mistralai_program,mistralai_second_call,mistralai_initial_hidden_pass,mistralai_final_hidden_pass,mistralai_old_pilot_pass,qwen_program,qwen_second_call,qwen_initial_hidden_pass,qwen_final_hidden_pass,qwen_old_pilot_pass,ceiling_repeat,ceiling_repeat_no_second_call,ceiling_old_pilot,files_changed_since_old_pilot
+task200,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,
+task201,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,
+task203,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,0,1,1,0,task.yaml
+task204,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,1,1,0,1,1,1,0,0,1,
+task207,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,
+task209,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,1,0,1,0,1,1,1,1,0,0,task.yaml tests_public tests_hidden
+task211,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,0,1,0,1,1,1,0,0,0,task.yaml tests_public tests_hidden
+task212,TCQ,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,
+task213,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task214,TCQ,fb3_pilot_repeat.py,1,1,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task215,TCQ,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,1,0,0,0,tests_hidden
+task216,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task217,TCQ,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,0,1,1,1,1,0,0,0,0,task.yaml tests_public
+task218,TCQ,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,0,1,0,0,0,1,0,0,0,
+task219,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,0,1,1,0,0,0,0,tests_public
+task220,TCQ,fb3_pilot_repeat.py,1,1,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,tests_public
+task221,TCQ,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,0,1,1,0,0,0,0,
+task222,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task223,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,task.yaml tests_public tests_hidden
+task224,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,0,0,1,1,0,1,1,0,0,0,task.yaml tests_public tests_hidden
+task225,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,1,0,0,0,task.yaml tests_public tests_hidden
+task227,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,1,0,0,1,0,0,0,
+task228,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,1,1,0,1,0,1,1,0,0,0,0,tests_public tests_hidden
+task229,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,1,1,0,0,0,0,task.yaml
+task230,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task231,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task232,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,1,1,1,0,0,1,0,0,1,task.yaml tests_public tests_hidden
+task233,CAT,fb3_pilot_repeat.py,1,1,0,0,1,1,0,0,0,1,1,1,0,0,1,0,0,1,task.yaml tests_hidden
+task234,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,1,0,0,1,task.yaml tests_hidden
+task235,CAT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,task.yaml tests_public tests_hidden
+task236,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,
+task237,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,0,1,1,0,task.yaml tests_hidden
+task239,CAT,fb3_pilot_repeat.py,1,0,1,1,0,1,0,1,1,0,1,0,1,1,0,1,1,0,task.yaml tests_hidden
+task240,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,task.yaml tests_public
+task241,CAT,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,1,0,0,0,task.yaml tests_hidden
+task242,WNT,fb3_pilot_repeat.py,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,0,0,task.yaml
+task243,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,0,0,0,0,1,1,0,1,0,0,0,0,task.yaml tests_public
+task244,WNT,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task245,WNT,fb3_pilot_repeat.py,1,0,0,0,1,1,1,0,0,0,1,1,1,0,0,0,0,0,task.yaml tests_public tests_hidden
+task246,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task247,WNT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,
+task248,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,1,1,1,1,1,0,0,0,0,
+task249,WNT,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,tests_public tests_hidden
+task250,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task251,WNT,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task252,WNT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task253,WNT,fb3_pilot_repeat.py,1,0,0,0,1,1,0,1,1,1,1,0,1,1,1,0,0,1,tests_hidden
+task254,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,task.yaml tests_hidden
+task255,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,1,0,1,0,0,0,0,task.yaml tests_public tests_hidden
+task256,CCA,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,0,0,0,1,0,0,0,task.yaml tests_hidden
+task257,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,0,1,1,0,tests_public
+task258,CCA,fb3_pilot_repeat.py,1,1,0,1,1,1,0,1,1,1,1,1,0,1,0,1,0,0,
+task259,CCA,fb3_pilot_repeat.py,1,0,0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task260,CCA,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,tests_hidden
+task261,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,0,1,1,0,0,0,0,0,0,
+task262,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,0,1,1,0,1,1,0,0,0,
+task263,CCA,fb3_pilot_repeat.py,1,1,0,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,task.yaml tests_public
+task264,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,0,1,0,0,0,0,0,0,0,task.yaml
+task265,CCA,fb3_pilot_repeat.py,1,1,0,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task266,FIO,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task267,FIO,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task268,FIO,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,task.yaml tests_public
+task269,FIO,fb3_pilot_repeat.py,1,1,1,0,1,1,1,0,1,0,1,1,0,0,0,0,0,0,
+task270,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_public
+task271,FIO,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,1,1,1,1,1,0,1,0,0,1,task.yaml tests_public tests_hidden
+task272,FIO,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,1,1,1,0,0,1,0,0,1,task.yaml tests_hidden
+task273,FIO,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,
+task274,FIO,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0,1,
+task275,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task276,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,0,1,1,1,1,1,0,0,1,0,0,0,task.yaml tests_public
+task277,FIO,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,1,1,0,1,1,1,0,0,1,task.yaml tests_public
+task278,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,0,1,task.yaml tests_public
+task279,DPS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,1,1,0,1,1,0,0,0,0,0,0,tests_hidden
+task280,DPS,fb3_pilot_repeat.py,1,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,
+task281,DPS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,
+task282,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,0,1,1,0,0,1,0,0,0,task.yaml tests_public tests_hidden
+task283,DPS,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,0,1,1,1,1,1,0,0,0,
+task284,ADS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,1,0,0,0,0,tests_public
+task285,DPS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,task.yaml tests_hidden
+task286,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,1,0,1,1,1,1,0,1,0,0,task.yaml tests_hidden
+task287,DPS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task288,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,1,0,0,1,0,0,0,task.yaml tests_public tests_hidden
+task289,DPS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task290,ADS,fb3_pilot_repeat.py,1,0,0,0,1,1,0,1,1,1,1,0,1,1,1,0,0,1,task.yaml tests_public tests_hidden
+task291,ADS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task292,ADS,fb3_pilot_repeat.py,1,1,0,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task293,ADS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task294,ADS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,1,1,1,0,0,1,0,0,1,task.yaml tests_public tests_hidden
+task295,ADS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,1,0,1,1,0,0,0,0,0,0,
+task296,ADS,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task297,ADS,fb3_pilot_repeat.py,1,1,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task299,ADS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,
+task300,SPT,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,0,0,
+task301,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task302,SPT,fb3_pilot_repeat.py,1,1,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task303,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task304,SPT,fb3_pilot_repeat.py,1,0,0,0,1,1,0,1,1,0,1,0,0,0,0,0,0,0,
+task305,SPT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,0,0,
+task306,SPT,fb3_pilot_repeat.py,1,0,0,0,1,1,0,0,0,0,1,0,0,0,1,0,0,0,
+task307,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task308,SPT,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task309,SPT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,task.yaml tests_public tests_hidden
+task310,SPT,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task311,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,1,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task312,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,0,1,1,0,0,0,0,tests_public
+task313,SPT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task314,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,1,0,0,1,
+task317,ODP,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task318,ODP,fb3_pilot_repeat.py,1,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,
+task320,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,
+task321,ODP,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,0,1,1,0,1,0,0,0,0,task.yaml tests_public
+task322,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,0,1,0,1,1,1,1,1,0,
+task323,ODP,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,0,1,1,0,1,1,0,0,0,task.yaml tests_public tests_hidden
+task324,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task325,ODP,fb3_pilot_repeat.py,1,0,0,0,0,1,0,1,1,1,1,0,1,1,1,0,0,0,
+task327,ODP,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,task.yaml tests_hidden
+task328,ODP,fb3_pilot_repeat.py,1,1,0,0,1,1,0,1,1,0,1,1,1,1,0,0,0,0,
+task329,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,1,1,0,0,0,
+task330,TCQ,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task331,TCQ,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,0,1,0,1,1,1,1,1,0,
+task332,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task333,TCQ,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task334,TCQ,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,
+task335,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task336,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task337,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task338,TCQ,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task339,TCQ,fb3_pilot_repeat.py,1,1,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task340,TCQ,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task341,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task342,TCQ,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task343,TCQ,fb3_pilot_repeat.py,1,1,1,0,0,1,1,0,0,1,1,1,0,0,1,0,0,0,
+task344,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task345,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,0,1,1,1,0,1,0,0,0,0,
+task346,DBS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,1,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task347,DBS,fb3_pilot_repeat.py,1,0,0,0,1,1,0,0,0,1,1,0,1,1,1,0,0,1,task.yaml tests_public tests_hidden
+task348,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,1,1,1,0,1,1,1,1,1,0,0,0,task.yaml tests_public
+task349,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task350,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task351,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task352,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,
+task353,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,1,1,1,0,1,1,1,1,0,1,task.yaml tests_public
+task354,DBS,fb3_pilot_repeat.py,1,0,0,0,1,1,1,0,0,1,1,1,0,0,1,0,0,1,tests_public tests_hidden
+task355,DBS,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,
+task356,DBS,fb3_pilot_repeat.py,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,0,0,1,task.yaml tests_public
+task357,DBS,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,
+task358,DBS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task359,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task360,CAT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task361,CAT,fb3_pilot_repeat.py,1,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task362,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,0,0,0,0,0,0,
+task363,CAT,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,1,0,0,1,task.yaml tests_public tests_hidden
+task364,CAT,fb3_pilot_repeat.py,1,0,1,1,0,1,0,1,1,0,1,0,0,0,0,0,0,0,task.yaml tests_public
+task365,CAT,fb3_pilot_repeat.py,1,0,1,1,0,1,0,0,0,0,1,1,1,1,1,0,0,0,
+task366,CAT,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task368,CAT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task369,CAT,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,1,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task370,CAT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,
+task371,CAT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,1,1,1,1,1,0,0,0,0,0,0,tests_public
+task372,CAT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task374,WNT,fb3_pilot_repeat.py,1,1,0,0,1,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task375,WNT,fb3_pilot_repeat.py,1,1,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task376,WNT,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,tests_public
+task377,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,tests_hidden
+task378,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task379,WNT,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task380,WNT,fb3_pilot_repeat.py,1,1,1,1,1,1,0,0,0,1,1,0,1,1,1,0,0,1,task.yaml tests_hidden
+task381,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task382,WNT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task383,WNT,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,1,1,1,1,0,1,0,0,1,task.yaml tests_public tests_hidden
+task384,WNT,fb3_pilot_repeat.py,1,1,0,0,0,1,1,1,0,0,1,1,0,0,0,0,0,0,
+task385,WNT,fb3_pilot_repeat.py,1,0,1,1,1,1,1,0,0,1,1,1,0,0,0,0,0,0,tests_hidden
+task386,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,
+task387,CCA,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task388,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,0,1,0,1,1,0,0,0,0,tests_hidden
+task389,CCA,fb3_pilot_repeat.py,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task390,CCA,fb3_pilot_repeat.py,1,0,0,0,1,1,0,1,1,1,1,0,0,0,1,0,0,1,task.yaml tests_hidden
+task391,CCA,fb3_pilot_repeat.py,1,0,0,0,0,1,0,1,1,1,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task392,CCA,fb3_pilot_repeat.py,1,1,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_hidden
+task393,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,tests_hidden
+task394,CCA,fb3_pilot_repeat.py,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task395,CCA,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,1,0,1,1,1,0,1,tests_public
+task396,CCA,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,1,1,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task397,CCA,fb3_pilot_repeat.py,1,0,1,1,0,1,0,0,0,0,1,1,0,0,1,0,0,0,tests_hidden
+task398,FIO,fb3_pilot_repeat.py,1,0,1,1,0,1,1,0,0,1,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task399,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task400,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task401,FIO,fb3_pilot_repeat.py,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,tests_public tests_hidden
+task402,FIO,fb3_pilot_repeat.py,1,1,1,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public
+task403,FIO,fb3_pilot_repeat.py,1,0,0,0,1,1,1,0,0,0,1,1,0,0,0,0,0,0,tests_hidden
+task404,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task405,FIO,fb3_pilot_repeat.py,1,1,1,1,0,1,0,0,0,0,1,1,0,0,0,0,0,0,tests_public
+task406,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task407,FIO,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task408,DPS,fb3_pilot_repeat.py,1,0,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task409,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,1,1,1,1,0,1,0,0,1,task.yaml tests_public tests_hidden
+task410,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,task.yaml tests_hidden
+task411,DPS,fb3_pilot_repeat.py,1,0,1,1,1,1,0,0,0,1,1,0,1,1,0,0,0,0,tests_hidden
+task412,DPS,fb3_pilot_repeat.py,1,1,0,0,0,1,1,0,0,0,1,1,0,0,0,0,0,0,task.yaml tests_public tests_hidden
+task413,DPS,fb3_pilot_repeat.py,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,1,task.yaml tests_public tests_hidden
+task414,DPS,fb3_pilot_repeat.py,1,1,0,0,1,1,0,1,1,1,1,0,1,1,1,0,0,1,task.yaml tests_public tests_hidden

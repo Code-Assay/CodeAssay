@@ -1,0 +1,81 @@
+task,task_set,test,stratum,class,failing_programs,cells,split_cell_weight,classified_program,error_type_of_classified_program,error_types,most_frequent_error_type,classified_program_in_most_frequent_type,share_of_cells_same_type_pairs,share_of_weight_same_type_split,cells_by_error_type
+task339,v2,test_absolute_and_relative_tolerance_boundaries,heavy,A,76,93,24.8333,0b6ecf745d609732,TypeError,3,TypeError,1,0.9785,0.9866,TypeError: 91; AttributeError: 1; NameError: 1
+task339,v2,test_close_tolerance_defaults_and_validation,heavy,A,76,93,24.8333,0b6ecf745d609732,TypeError,3,TypeError,1,0.9785,0.9866,TypeError: 91; AttributeError: 1; NameError: 1
+task339,v2,test_assert_close_message_lines,heavy,A,63,80,18.3333,05b5f71508277e4e,TypeError,3,TypeError,1,0.9750,0.9818,TypeError: 78; AttributeError: 1; NameError: 1
+task339,v2,test_ints_accepted_by_assert_close,heavy,A,63,80,18.3333,05b5f71508277e4e,TypeError,3,TypeError,1,0.9750,0.9818,TypeError: 78; AttributeError: 1; NameError: 1
+task125,v1,test_bool_steps_raises,heavy,B,28,69,69.0000,057f5490eefab9bd,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 69
+task092,v1,test_recursion_does_not_deadlock,heavy,A,25,55,55.0000,065220d89d09899c,no message (time limit),1,no message (time limit),1,1.0000,1.0000,no message (time limit): 55
+task274,v2,test_diff_treats_list_and_tuple_values_alike,heavy,C,54,55,53.5000,011172b5c4a8a5e6,assertion,1,assertion,1,1.0000,1.0000,assertion: 55
+task309,v2,test_negative_or_bool_max_distance_raises,heavy,A,29,50,50.0000,017a0ff89d008d7d,TypeError,2,expected error not raised,0,0.1200,0.1200,expected error not raised: 44; TypeError: 6
+task305,v2,test_invalid_width_and_words,heavy,C,33,48,47.5000,131a974bcc34ce89,expected error not raised,2,expected error not raised,1,0.9375,0.9368,expected error not raised: 45; TypeError: 3
+task181,v1,test_total_area_returns_float,heavy,A,28,47,35.0000,0f550af8caaca3d1,assertion,1,assertion,1,1.0000,1.0000,assertion: 47
+task394,v2,test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits,heavy,A,38,45,26.1667,2c8d79fa847ab57f,assertion,2,assertion,1,0.8889,0.9363,assertion: 40; expected error not raised: 5
+task278,v2,test_bool_value_raises_type_error,heavy,A,25,44,32.5000,0bef595b660d6020,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 44
+task413,v2,test_percentile_extremes_do_not_overflow_or_produce_nan,heavy,A,35,42,30.5000,01397832e81c8637,assertion,2,assertion,1,0.9762,0.9672,assertion: 41; ValueError: 1
+task394,v2,test_waiter_cancellation_does_not_break_the_shared_load,heavy,A,34,41,20.6667,30e268bd4c568024,asyncio.exceptions.InvalidStateError,4,asyncio.exceptions.CancelledError,0,0.1951,0.3387,asyncio.exceptions.CancelledError: 29; asyncio.exceptions.InvalidStateError: 8; expected error not raised: 3; KeyError: 1
+task140,v1,test_tiebreak_smallest_start_with_leading_zeros,heavy,B,20,38,38.0000,0acc6c9faa6b8454,assertion,1,assertion,1,1.0000,1.0000,assertion: 38
+task161,v1,test_type_errors,heavy,A,24,38,38.0000,046a2a726d31f6e4,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 38
+task277,v2,test_truncated_archive_raises_archive_error,heavy,A,34,36,29.5000,045cc6cab1ea0df5,expected error not raised,2,expected error not raised,1,0.9722,0.9831,expected error not raised: 35; struct.error: 1
+task12,v1,test_known_tree_exact_digest,heavy,A,30,34,33.5000,0675b4ac1ce91339,assertion,1,assertion,1,1.0000,1.0000,assertion: 34
+task059,v1,test_n_zero,heavy,A,26,34,33.5000,0cd69a78ce4d1a77,assertion,1,assertion,1,1.0000,1.0000,assertion: 34
+task183,v1,test_malformed_name_raises,heavy,A,20,34,34.0000,07ac17e99143cebd,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 34
+task052,v1,test_duplicate_words_not_self_paired,heavy,A,19,33,33.0000,082b71da18eb3bdf,assertion,1,assertion,1,1.0000,1.0000,assertion: 33
+task160,v1,test_type_errors,heavy,A,25,33,28.6667,0df781776b41b4bb,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 33
+task229,v2,test_abort_inside_caller_transaction_leaves_transaction_open,heavy,A,33,33,33.0000,03f683f004fc7b89,assertion,1,assertion,1,1.0000,1.0000,assertion: 33
+task365,v2,test_comments_blank_lines_and_export_prefix,heavy,C,33,33,31.0000,0938aa7095a6d0df,ValueError,2,ValueError,1,0.9697,0.9839,ValueError: 32; assertion: 1
+task339,v2,test_assert_close_errors,heavy,A,18,32,6.3333,02c05f2c9a043300,expected error not raised,3,expected error not raised,1,0.9375,0.9474,expected error not raised: 30; AttributeError: 1; NameError: 1
+task181,v1,test_invalid_dimensions,heavy,A,16,31,19.0000,293a95689c0ddafe,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 31
+task186,v1,test_nested_function_measured_separately,heavy,A,24,31,28.0000,0209ee61c5be8c7c,assertion,2,assertion,1,0.9677,0.9821,assertion: 30; TypeError: 1
+task348,v2,test_bool_ttl_is_rejected_and_writes_nothing,heavy,A,15,30,10.7333,1443fb89a9cb1706,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 30
+task348,v2,test_ttl_and_value_validation,heavy,A,15,30,10.7333,1443fb89a9cb1706,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 30
+task383,v2,test_invalid_lastmod_and_changefreq_raise_value_error,heavy,A,28,30,24.5000,3a00ae07c2446c0d,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 30
+task412,v2,test_inverse_increasing_and_decreasing,random,A,1,1,1.0000,8fcdcab3ae804155,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 1
+task177,v1,test_peak_concurrency_never_exceeds_capacity,random,B,2,2,1.5000,829cffc93b95a847,assertion,1,assertion,1,1.0000,1.0000,assertion: 2
+task175,v1,test_await_times_out_while_count_positive,random,A,3,5,5.0000,1ec2f98e21566201,assertion,2,no message (time limit),0,0.4000,0.4000,no message (time limit): 3; assertion: 2
+task245,v2,test_size_line_rejects_sign_prefix_and_underscore,random,B,1,4,4.0000,ee8d92a0e6106733,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 4
+task240,v2,test_token_is_32_urlsafe_characters_with_default_rng,random,A,2,5,5.0000,22bdd20be91d4527,TypeError,1,TypeError,1,1.0000,1.0000,TypeError: 5
+task346,v2,test_fail_mode_and_unknown_mode,random,A,1,1,0.1429,bce697f79ad4ff68,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 1
+task290,v2,test_index_errors_and_negative_index,random,A,4,4,3.5000,0e3efd71c374efa1,TypeError,2,TypeError,1,0.7500,0.8571,TypeError: 3; expected error not raised: 1
+task321,v2,test_a_getter_that_raises_is_counted_and_retried,random,A,1,1,1.0000,315e923d5e55eaab,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task405,v2,test_deleted_and_modified,random,A,2,2,1.0000,291e39d16893112e,assertion,1,assertion,1,1.0000,1.0000,assertion: 2
+task281,v2,test_last_bucket_shorter_when_range_not_a_multiple_of_width,random,B,8,9,9.0000,04b9ebcaa803f919,assertion,1,assertion,1,1.0000,1.0000,assertion: 9
+task328,v2,test_subscription_ids_increase_from_one,random,A,1,1,1.0000,013043929acdb37c,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task215,v2,test_pytest_raises_counts_as_assertion,random,A,4,4,3.0000,7231f26961e03233,assertion,1,assertion,1,1.0000,1.0000,assertion: 4
+task248,v2,test_path_keeps_sub_delims_colon_and_at,random,A,1,1,0.5000,27453de7110493ca,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task279,v2,test_merge_of_two_large_streams_matches_direct_computation,random,A,1,1,0.3333,40bb1defffae52ca,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task356,v2,test_keys_sorted_across_shards_and_counts_shape,random,C,4,9,9.0000,133298c169020df7,assertion,1,assertion,1,1.0000,1.0000,assertion: 9
+task300,v2,test_comment_rules,random,A,10,10,8.5000,0cd50126f81547ca,assertion,1,assertion,1,1.0000,1.0000,assertion: 10
+task297,v2,test_add_returns_index_and_is_queryable,random,A,3,3,2.3333,6f055bd47b7b2555,assertion,2,assertion,1,0.6667,0.8571,assertion: 2; TypeError: 1
+task355,v2,test_sender_exception_is_not_propagated_and_success_after_failure,random,A,1,1,0.5000,7bd507b3cb307b1a,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task072,v1,test_no_port,random,A,3,4,4.0000,0021fd10c419d158,assertion,1,assertion,1,1.0000,1.0000,assertion: 4
+task280,v2,test_non_numeric_value_with_sum_raises_type_error,random,A,7,7,5.5000,0efe43deca6539ea,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 7
+task402,v2,test_line_format_is_sorted_json_with_ts,random,A,1,1,0.5000,8cf345a759aa42ba,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task370,v2,test_load_rejects_broken_chain,random,A,1,1,0.5000,53a960e5efda5244,assertion,1,assertion,1,1.0000,1.0000,assertion: 1
+task362,v2,test_non_int_times_raise_type_error,random,A,4,5,5.0000,33836a0b5f98e6d5,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 5
+task250,v2,test_asctime_two_digit_day_and_padding,random,C,7,7,5.5000,0cbfde64500325f4,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 7
+task271,v2,test_every_operation_after_close_raises_even_on_an_empty_file,random,A,10,12,12.0000,324544b879bf82b8,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 12
+task295,v2,test_returned_subsequence_is_valid_and_strictly_increasing,random,B,3,7,3.3333,5d3d1d9954148258,assertion,1,assertion,1,1.0000,1.0000,assertion: 7
+task061,v1,test_symlinks_not_counted,random,A,8,10,10.0000,1add4f295cf00e58,assertion,1,assertion,1,1.0000,1.0000,assertion: 10
+task380,v2,test_port_boundaries_in_authority_form,random,A,1,1,0.5000,c0fe4d769986d147,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 1
+task086,v1,test_specific_agent,random,B,3,6,3.0000,98207120e69a816b,assertion,1,assertion,1,1.0000,1.0000,assertion: 6
+task302,v2,test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits,random,A,6,8,5.7500,0b080e81d5992c37,assertion,2,assertion,1,0.5000,0.6957,assertion: 4; decimal.InvalidOperation: 4
+task080,v1,test_error_raises,random,B,2,2,1.5000,cc998c62cb729d2b,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 2
+task346,v2,test_append_mode_keeps_existing_rows_and_preserves_order,random,A,1,1,0.1429,bce697f79ad4ff68,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 1
+task250,v2,test_negative_or_non_int_timestamp_rejected,random,A,1,1,1.0000,5dd9411b485f8054,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 1
+task276,v2,test_accepts_any_iterable,random,A,2,2,2.0000,7722773710b7e1a2,assertion,1,assertion,1,1.0000,1.0000,assertion: 2
+task217,v2,test_multiline_targets_report_each_name_on_its_own_line,random,A,28,28,21.6667,0a3091fa71d8adb5,assertion,2,assertion,1,0.9286,0.9538,assertion: 26; AttributeError: 2
+task167,v1,test_scheme_case_insensitive,random,A,11,16,16.0000,01fc61189516f12f,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 16
+task120,v1,test_max_size_evicts_oldest,random,A,2,2,1.5000,7dd403aea5589cff,assertion,1,assertion,1,1.0000,1.0000,assertion: 2
+task355,v2,test_default_batch_is_ten_and_batch_one_is_allowed,random,C,10,10,10.0000,025fad5ded727f81,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 10
+task188,v1,test_method_with_unannotated_second_param,random,B,2,2,1.5000,40c7bff943414439,assertion,1,assertion,1,1.0000,1.0000,assertion: 2
+task168,v1,test_quoted_value_with_semicolon,random,A,3,6,6.0000,0e2672bca31ae7f1,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 6
+task132,v1,test_order_with_variable_work,random,B,3,7,7.0000,258d96f35a392e7a,assertion,1,assertion,1,1.0000,1.0000,assertion: 7
+task247,v2,test_empty_parameter_name_raises_value_error,random,A,2,2,2.0000,2af55861e924dbed,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 2
+task375,v2,test_scheme_is_lowercased_and_run_of_spaces_is_skipped,random,A,11,12,5.8333,0a48b7da2d37fc8e,assertion,1,assertion,1,1.0000,1.0000,assertion: 12
+task283,v2,test_bool_and_str_values_raise_type_error,random,A,1,1,1.0000,486fcfa68a233c63,expected error not raised,1,expected error not raised,1,1.0000,1.0000,expected error not raised: 1
+task188,v1,test_self_not_exempt_in_nested_function,random,A,15,15,14.5000,04a0326597f9eafc,assertion,1,assertion,1,1.0000,1.0000,assertion: 15
+task289,v2,test_heterogeneous_rows_share_the_union_schema,random,A,3,3,3.0000,50211f32223bdd60,assertion,1,assertion,1,1.0000,1.0000,assertion: 3
+task265,v2,test_close_wakes_waiters_and_discards_a_resource_created_during_close,random,B,13,13,12.5000,01ef3e12751a0f81,no message (time limit),2,no message (time limit),1,0.9231,0.9200,no message (time limit): 12; KeyError: 1
+task348,v2,test_replace_updates_value_and_expiry,random,A,7,12,2.4000,0e1dbadf8ecf4ce4,assertion,1,assertion,1,1.0000,1.0000,assertion: 12
+task371,v2,test_parse_is_case_insensitive_and_trims,random,B,3,3,3.0000,1d14266eff21bfda,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 3
+task244,v2,test_comma_inside_quotes_is_part_of_the_tag,random,A,2,4,4.0000,41f2dcd2eac674f7,ValueError,1,ValueError,1,1.0000,1.0000,ValueError: 4

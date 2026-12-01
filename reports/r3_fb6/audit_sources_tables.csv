@@ -1,0 +1,34 @@
+key,value,how,inputs
+run.cells,100360,"cells, one task in one run",.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.cells_with_program,100302,cells with a final program,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.cells_without_program,58,cells without a program,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.cells_second_call,34013,cells with a second call,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.initial_graded_too,33535,cells with a second call whose initial program differs from the final one in its checksum,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.responses,134982,calls that returned a response (api_call events),.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.responses_empty_body,97,responses with no text and no finish reason,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.failed_calls,7889,calls that failed at the provider or the network (api_error events),.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.failed_rate_limit,5905,failed calls of the type RateLimitError,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.failed_connection,1778,failed calls of the type APIConnectionError,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.failed_server_error,192,failed calls of the type InternalServerError,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.failed_timeout,14,failed calls of the type APITimeoutError,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.restart_events,7758,driver_reissue events,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.replies_at_limit,1983,responses with the finish reason length,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.gradings_differ,8,cells whose two gradings of the final program differ,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+run.cost_usd_calls,523.844874,"cost in USD, sum over the responses",.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+run.cost_usd_runs,523.845200,"cost in USD, sum of the column cost_usd, which holds four decimals per run (not the printed value)",reports/r3/r3_runs.csv
+rule.first_program_final,66289,cells with a final program and no second call,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+rule.second_text_cells,33980,cells whose last start has a second reply with text,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl; .agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+rule.second_text_at_limit,913,"of these, second reply with the finish reason length",.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.second_text_finish_error,10,"of these, second reply with the finish reason error",.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.second_text_same_bytes,445,"of these, initial and final program with the same checksum",.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl; .agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+rule.second_no_text_cells,33,cells with a program whose last start has a second response without text,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl; .agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+rule.second_failed_programs,518,starts whose second call failed at the provider (a first program was discarded),.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.second_failed_cells,465,cells with at least one such start,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.first_failed_calls,7371,starts whose first call failed at the provider,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.first_failed_restart_events,7057,"of these, starts that end with a driver_reissue event",.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.first_empty_body_starts,70,starts whose first response has no text and no finish reason,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+rule.no_program_cells,58,cells without a program,.agent_runs/r3-<model>-<prompt>-rep<k>/grades.csv
+rule.first_text_finish_error,27,first replies with text and the finish reason error,.agent_runs/r3-<model>-<prompt>-rep<k>/events.jsonl
+removed.tasks,386,"tasks in the one graded run of the removed model, standard prompt",.agent_runs/excluded/r3-qwen35-9b-std-rep1/grades.csv
+removed.tasks_passed,202,"of these, tasks whose final program passes the hidden tests",.agent_runs/excluded/r3-qwen35-9b-std-rep1/grades.csv
+removed.pass_pct,52.33160622,pass rate of that run in percent,.agent_runs/excluded/r3-qwen35-9b-std-rep1/grades.csv

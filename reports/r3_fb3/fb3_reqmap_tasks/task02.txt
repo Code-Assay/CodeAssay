@@ -1,0 +1,96 @@
+task: task02
+=== rule 1
+kind: behavior
+quote: returns a string with the whitespace-separated words of s in reverse order
+read: hidden=yes public=yes
+read_tests: hidden: test_reverse_simple; public: test_reverse_trim
+--- find
+    return " ".join(reversed(words))
+--- replace
+    return " ".join(words)
+--- end
+=== rule 2
+kind: behavior
+quote: joined by a single space
+read: hidden=yes public=yes
+read_tests: hidden: test_reverse_simple; public: test_reverse_trim
+note: the variant joins with two spaces
+--- find
+    return " ".join(reversed(words))
+--- replace
+    return "  ".join(reversed(words))
+--- end
+=== rule 3
+kind: behavior
+quote: any run of whitespace (spaces, tabs, newlines) acts as a separator
+read: hidden=yes public=no
+read_tests: hidden: test_tabs_and_newlines_are_separators; public: -
+note: the variant separates words at spaces only
+--- find
+    words = s.strip().split()
+--- replace
+    words = [w for w in s.strip().split(" ") if w]
+--- end
+=== rule 4
+kind: behavior
+quote: and is collapsed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_spaces_collapsed, test_leading_trailing_and_internal
+note: the variant splits at every single whitespace character, so a run gives empty words; differs on "hello     world"
+--- find
+    words = s.strip().split()
+--- replace
+    words = __import__("re").split(r"\s", s.strip()) if s.strip() else []
+--- end
+=== rule 5
+kind: behavior
+quote: and leading/trailing whitespace is ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reverse_trim, test_leading_trailing_and_internal
+note: the variant keeps an empty word for leading and for trailing whitespace when the string has a word; differs on " a b c "
+--- find
+    words = s.strip().split()
+--- replace
+    words = __import__("re").split(r"\s+", s) if s.strip() else []
+--- end
+=== rule 6
+kind: behavior
+quote: A string that is empty [...] returns ""
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: the variant returns None for the empty string; differs on reverse_words("")
+--- find
+    words = s.strip().split()
+--- replace
+    if s == "":
+        return None
+    words = s.strip().split()
+--- end
+=== rule 7
+kind: behavior
+quote: or contains only whitespace returns ""
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_only; public: -
+note: the variant returns None for a string of whitespace
+--- find
+    words = s.strip().split()
+--- replace
+    if s and not s.strip():
+        return None
+    words = s.strip().split()
+--- end
+=== rule 8
+kind: example
+quote: Example: reverse_words("  hello   world ") -> "world hello"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the string of the example; the hidden test with the same expected value passes "hello world"
+--- append
+_reference = reverse_words
+
+
+def reverse_words(s):
+    if s == "  hello   world ":
+        return ""
+    return _reference(s)
+--- end

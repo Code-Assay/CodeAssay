@@ -1,0 +1,224 @@
+task: task334
+=== rule 1
+kind: behavior
+quote: raise_without_from returns the line numbers of raise statements
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_try_star_handlers_are_included
+note: the variant returns the line after the raise
+--- find
+            lines.append(node.lineno)
+--- replace
+            lines.append(node.lineno + 1)
+--- end
+=== rule 2
+kind: behavior
+quote: and that appear inside the body of an except handler
+read: hidden=yes public=no
+read_tests: hidden: test_raise_in_else_or_finally_is_not_in_handler; public: -
+note: the variant scans the whole module body in place of the handler bodies; the public test with a raise outside a handler has it inside a function, which the variant still skips
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler):
+            lines.update(_raises_in(node.body))
+--- replace
+    lines.update(_raises_in(tree.body))
+--- end
+=== rule 3
+kind: behavior
+quote: at any depth of nested blocks inside that handler
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_handler_are_scanned; public: -
+note: the variant looks only at the statements directly in the handler body
+--- find
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+                stack.append(child)
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: but not inside a function [...] nested in it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_inside_handler_is_not_scanned, test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises
+note: differs on a handler that defines a function with a raise in it
+--- find
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+--- replace
+_SCOPES = (ast.ClassDef,)
+--- end
+=== rule 5
+kind: behavior
+quote: or class definition nested in it
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a handler that holds a class with a raise directly in the class body; in the tests every raise inside a nested class is inside a method, which the function rule already skips
+--- find
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+--- replace
+_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef)
+--- end
+=== rule 6
+kind: behavior
+quote: a bare raise (no expression) is fine
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chained_and_bare_raises_are_fine
+note: differs on a handler whose body is a bare raise
+--- find
+if isinstance(node, ast.Raise) and node.exc is not None and node.cause is None:
+--- replace
+if isinstance(node, ast.Raise) and node.cause is None:
+--- end
+=== rule 7
+kind: behavior
+quote: and raise X from e [...] is fine
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chained_and_bare_raises_are_fine
+note: differs on a handler with raise RuntimeError(1) from e
+--- find
+node.exc is not None and node.cause is None:
+--- replace
+node.exc is not None and (node.cause is None or not (isinstance(node.cause, ast.Constant) and node.cause.value is None)):
+--- end
+=== rule 8
+kind: behavior
+quote: or raise X from None is fine
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chained_and_bare_raises_are_fine
+note: differs on a handler with raise RuntimeError(2) from None
+--- find
+node.exc is not None and node.cause is None:
+--- replace
+node.exc is not None and (node.cause is None or (isinstance(node.cause, ast.Constant) and node.cause.value is None)):
+--- end
+=== rule 9
+kind: behavior
+quote: swallowed_exceptions returns the line numbers of except handlers
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_try_star_handlers_are_included
+note: the variant returns the line of the first statement of the handler body
+--- find
+            lines.add(node.lineno)
+--- replace
+            lines.add(node.body[0].lineno)
+--- end
+=== rule 10
+kind: behavior
+quote: whose body consists only of
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_handler_with_docstring_then_real_work_is_not_swallowed
+note: the variant reports a handler if any statement of its body is of the named kinds; differs on a handler with a string expression followed by a call
+--- find
+all(_is_noop(s) for s in node.body)
+--- replace
+any(_is_noop(s) for s in node.body)
+--- end
+=== rule 11
+kind: behavior
+quote: pass statements
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_swallowed_variants; public: test_try_star_handlers_are_included
+--- find
+    if isinstance(stmt, (ast.Pass, ast.Continue)):
+--- replace
+    if isinstance(stmt, (ast.Continue,)):
+--- end
+=== rule 12
+kind: behavior
+quote: only a docstring-like string expression
+read: hidden=yes public=no
+read_tests: hidden: test_swallowed_variants; public: -
+--- find
+    return isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str)
+--- replace
+    return False
+--- end
+=== rule 13
+kind: behavior
+quote: only continue
+read: hidden=yes public=no
+read_tests: hidden: test_swallowed_variants; public: -
+--- find
+    if isinstance(stmt, (ast.Pass, ast.Continue)):
+--- replace
+    if isinstance(stmt, (ast.Pass,)):
+--- end
+=== rule 14
+kind: behavior
+quote: or any combination of those
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports a handler only if all statements of its body are of one kind; differs on a handler in a loop whose body is pass followed by continue; no test mixes two kinds in one body
+--- find
+all(_is_noop(s) for s in node.body)
+--- replace
+all(_is_noop(s) for s in node.body) and len({type(s) for s in node.body}) == 1
+--- end
+=== rule 15
+kind: behavior
+quote: Both lists are sorted ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_inside_handler_are_scanned, test_swallowed_variants; public: test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises
+note: the variant sorts both lists in descending order
+--- find
+            lines.update(_raises_in(node.body))
+    return sorted(lines)
+--- replace
+            lines.update(_raises_in(node.body))
+    return sorted(lines, reverse=True)
+--- end
+--- find
+            lines.add(node.lineno)
+    return sorted(lines)
+--- replace
+            lines.add(node.lineno)
+    return sorted(lines, reverse=True)
+--- end
+=== rule 16
+kind: behavior
+quote: without duplicates
+read: hidden=yes public=no
+read_tests: hidden: test_empty_module_and_no_duplicates; public: -
+note: the variant keeps a raise once per handler that contains it, so a raise in a handler nested in a handler appears twice
+--- find
+    tree = _parse(source)
+    lines = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler):
+            lines.update(_raises_in(node.body))
+--- replace
+    tree = _parse(source)
+    lines = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ExceptHandler):
+            lines.extend(_raises_in(node.body))
+--- end
+=== rule 17
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises the stated exception without any code, so the variant raises ValueError in its place
+--- find
+    return ast.parse(source)
+--- replace
+    try:
+        return ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 18
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check None still raises TypeError from ast.parse, so the tested input (hidden test_invalid_source_and_non_str) does not tell the variant from the reference; the variant differs on bytes such as b'x = 1', which returns []
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 19
+kind: example
+quote: Example: the module try: f() except ValueError: raise RuntimeError(1) with the raise on line 4 gives raise_without_from == [4], and an except handler on line 3 whose body is only pass gives swallowed_exceptions == [3]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -

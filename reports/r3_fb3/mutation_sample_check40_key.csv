@@ -1,0 +1,41 @@
+check_id,sample_id,task,mutant_id,existing_class,stratum,weight,reading_1,reading_2,how_set
+1,60,task293,12,S,random_16_of_76,4.75,S,S,readers agree
+2,32,task292,3,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+3,22,task257,18,S,random_16_of_76,4.75,S,S,readers agree
+4,79,task303,19,S,random_16_of_76,4.75,S,S,readers agree
+5,28,task414,33,S,random_16_of_76,4.75,S,S,readers agree
+6,29,task329,18,S,random_16_of_76,4.75,S,S,readers agree
+7,51,task258,2,S,random_16_of_76,4.75,S,S,readers agree
+8,24,task282,26,E,all_not_stated_behavior,1,E,E,readers agree
+9,49,task351,98,U,all_not_stated_behavior,1,U,U,readers agree
+10,3,task377,52,E,all_not_stated_behavior,1,E,E,readers agree
+11,97,task292,46,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+12,98,task246,84,E,all_not_stated_behavior,1,E,E,readers agree
+13,89,task403,8,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+14,55,task325,19,I,all_not_stated_behavior,1,S,S,"both readers: the module fails at import, no hidden test runs"
+15,78,task251,78,E,all_not_stated_behavior,1,E,E,readers agree
+16,62,task246,85,E,all_not_stated_behavior,1,E,E,readers agree
+17,83,task340,8,E,all_not_stated_behavior,1,E,E,readers agree
+18,63,task212,1,I,all_not_stated_behavior,1,S,S,"both readers: the module fails at import, no hidden test runs"
+19,72,task322,2,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+20,58,task290,66,E,all_not_stated_behavior,1,E,E,readers agree
+21,35,task287,10,S,random_16_of_76,4.75,S,S,readers agree
+22,13,task383,63,S,random_16_of_76,4.75,S,S,readers agree
+23,61,task269,59,S,random_16_of_76,4.75,S,S,readers agree
+24,34,task293,9,U,all_not_stated_behavior,1,U,U,readers agree
+25,96,task353,29,S,random_16_of_76,4.75,S,S,readers agree
+26,91,task309,38,S,random_16_of_76,4.75,S,S,readers agree
+27,6,task302,43,S,random_16_of_76,4.75,S,S,readers agree
+28,16,task309,51,S,random_16_of_76,4.75,S,S,readers agree
+29,15,task382,86,S,random_16_of_76,4.75,S,S,readers agree
+30,80,task325,45,I,all_not_stated_behavior,1,S,S,"both readers: the module fails at import, no hidden test runs"
+31,4,task384,79,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+32,87,task258,48,E,all_not_stated_behavior,1,U,E,"adjudicated: only the value of a private attribute differs, no difference through the public interface"
+33,94,task302,10,S,random_16_of_76,4.75,S,S,readers agree
+34,9,task280,32,E,all_not_stated_behavior,1,E,E,readers agree
+35,90,task377,55,E,all_not_stated_behavior,1,E,E,readers agree
+36,26,task414,3,S,random_16_of_76,4.75,S,S,readers agree
+37,93,task400,6,E,all_not_stated_behavior,1,E,E,readers agree
+38,88,task267,61,U,all_not_stated_behavior,1,U,U,readers agree
+39,17,task353,20,E,all_not_stated_behavior,1,E,E,readers agree
+40,45,task401,28,U,all_not_stated_behavior,1,E,U,adjudicated: reader 2 gave an input (unreadable file) with different behavior that the description does not cover

@@ -1,0 +1,52 @@
+task: task090
+=== rule 1
+kind: behavior
+quote: returns the MIME type based on file extension
+read: hidden=yes public=yes
+read_tests: hidden: test_html, test_png; public: test_json, test_pdf
+note: the variant returns the fallback for every name
+--- find
+    return mime or "application/octet-stream"
+--- replace
+    return "application/octet-stream"
+--- end
+=== rule 2
+kind: behavior
+quote: falling back to "application/octet-stream" for unknown types
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_extension, test_empty_string; public: test_no_extension
+note: the variant returns None for an unknown type
+--- find
+    return mime or "application/octet-stream"
+--- replace
+    return mime
+--- end
+=== rule 3
+kind: behavior
+quote: Case-insensitive
+read: hidden=yes public=no
+read_tests: hidden: test_case_insensitive; public: -
+note: the library ignores case by itself, so the variant returns the fallback when the extension holds an uppercase letter
+--- find
+    return mime or "application/octet-stream"
+--- replace
+    ext = filename.rsplit(".", 1)[-1]
+    if ext != ext.lower():
+        mime = None
+    return mime or "application/octet-stream"
+--- end
+=== rule 4
+kind: example
+quote: Example: guess_mime("index.HTML") -> "text/html"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the name of the example; the hidden test test_case_insensitive passes "INDEX.HTML" and compares it with the result for "index.html"
+--- append
+_reference = guess_mime
+
+
+def guess_mime(filename):
+    if filename == "index.HTML":
+        return "application/octet-stream"
+    return _reference(filename)
+--- end

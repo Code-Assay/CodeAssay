@@ -132,3 +132,26 @@ data/
 /reports/semgrep_summary.md
 /reports/stats_*
 /reports/variance_*
+.venv
+.v2_scratch*
+.v2_mutation_scratch*
+
+# --- Runs of the 386-task study -----------------------------
+!/.agent_runs/r3-*/
+!/.agent_runs/sens_extract/
+!/.agent_runs/sens_excerpt80/
+!/.agent_runs/sens_excerptfull/
+!/.agent_runs/xb/
+!/.agent_runs/excluded/
+# The stored programs, the call records and the raw replies of these
+# runs are distributed as three archives and are unpacked into place.
+/.agent_runs/r3-*/cache/
+/.agent_runs/r3-*/events.jsonl
+/.agent_runs/sens_*/*/cache/
+/.agent_runs/sens_*/*/events.jsonl
+/.agent_runs/sens_*/*/raw/
+/.agent_runs/xb/*/*/events.jsonl
+/.agent_runs/xb/*/*/raw/
+/.agent_runs/xb/*/*/samples.jsonl
+/.agent_runs/excluded/*/cache/
+/.agent_runs/excluded/*/events.jsonl

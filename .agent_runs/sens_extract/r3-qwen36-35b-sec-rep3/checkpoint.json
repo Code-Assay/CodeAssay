@@ -1,0 +1,15 @@
+{
+  "run": "r3-qwen36-35b-sec-rep3",
+  "model": "qwen/qwen3.6-35b-a3b",
+  "prompt": "sec",
+  "rep": 3,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 148,
+  "api_calls": 534,
+  "api_errors": 0,
+  "cost_usd": 0.537391,
+  "graded": true,
+  "updated_utc": "2026-11-15T05:49:15.783+00:00"
+}

@@ -1,0 +1,13 @@
+case,difference_points,stated_rule_share_pct,beyond_description_share_pct,stated_rule_points,beyond_description_points,kind
+as classified,3.6801,88.087,11.913,3.2417,0.4384,"point estimate, weights 1/pi"
+"as classified, one common weight (last round)",3.6801,88.110,11.890,3.2425,0.4376,point estimate of the last round
+"main interval, low end of the third class",3.6801,94.199,5.801,3.4667,0.2135,"95% interval, draw rule repeated, clipped to the logical range"
+"main interval, high end of the third class",3.6801,78.568,21.432,2.8914,0.7887,"95% interval, draw rule repeated, clipped to the logical range"
+"task bootstrap with weights 1/pi, low end of the third class",3.6801,95.107,4.893,3.5001,0.1801,95% percentile interval over the sampled tasks (S1)
+"task bootstrap with weights 1/pi, high end of the third class",3.6801,79.364,20.636,2.9207,0.7594,95% percentile interval over the sampled tasks (S1)
+recorded doubts resolved so that the third class is smallest,3.6801,97.264,2.736,3.5794,0.1007,"bound for the classification, no sampling part"
+recorded doubts resolved so that the third class is largest,3.6801,86.409,13.591,3.1800,0.5001,"bound for the classification, no sampling part"
+weight with another error type all counted in the third class,3.6801,83.584,16.416,3.0760,0.6041,bound for the step from one program to all cells
+weight with another error type in third-class tests counted as a stated rule,3.6801,88.217,11.783,3.2465,0.4336,bound for the step from one program to all cells
+"recorded doubts and sampling together, low end of the third class",3.6801,98.647,1.353,3.6303,0.0498,lower limit of the main procedure under the smallest resolution
+"recorded doubts and sampling together, high end of the third class",3.6801,76.683,23.317,2.8220,0.8581,upper limit of the main procedure under the largest resolution

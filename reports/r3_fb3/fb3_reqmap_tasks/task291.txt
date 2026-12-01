@@ -1,0 +1,174 @@
+task: task291
+=== rule 1
+kind: behavior
+quote: whose elements start at zero
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_get_and_total
+--- find
+            self._top *= 2
+--- replace
+            self._top *= 2
+        for i in range(size):
+            self.add(i, 1)
+--- end
+=== rule 2
+kind: behavior
+quote: size must be an int >= 1 (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_size_must_be_positive_int; public: -
+--- find
+        if isinstance(size, bool) or not isinstance(size, int) or size < 1:
+            raise ValueError("size must be an int >= 1")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: add(index: int, delta) adds delta to one element
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_get_and_total
+--- find
+            self._tree[i] += delta
+--- replace
+            self._tree[i] += delta + 1
+--- end
+=== rule 4
+kind: behavior
+quote: get(index) returns one element
+read: hidden=yes public=yes
+read_tests: hidden: test_add_delta_zero_and_subtract_back_to_zero; public: test_get_and_total
+--- find
+        return self._values[index]
+--- replace
+        return self._values[index] + 1
+--- end
+=== rule 5
+kind: behavior
+quote: taken from a separately kept list of element values rather than as a difference of prefix sums, so it stays exact for floats of mixed magnitude
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_is_exact_for_floats_of_mixed_magnitude
+note: differs on add(0, 1e16); add(1, 1.0); get(1)
+--- find
+        return self._values[index]
+--- replace
+        return self.prefix_sum(index) - (self.prefix_sum(index - 1) if index else 0)
+--- end
+=== rule 6
+kind: behavior
+quote: prefix_sum(index) returns the sum of elements 0 .. index inclusive
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_get_and_total
+--- find
+        self._check(index)
+        i = index + 1
+        total = 0
+--- replace
+        self._check(index)
+        i = index
+        total = 0
+--- end
+=== rule 7
+kind: behavior
+quote: range_sum(lo, hi) returns the sum of elements lo .. hi inclusive
+read: hidden=yes public=no
+read_tests: hidden: test_range_sum_single_element_and_from_zero; public: -
+--- find
+        return self.prefix_sum(hi) - (self.prefix_sum(lo - 1) if lo else 0)
+--- replace
+        return self.prefix_sum(hi) - self.prefix_sum(lo)
+--- end
+=== rule 8
+kind: behavior
+quote: raises ValueError when lo > hi
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_result_and_bad_range_raise_value_error
+note: differs on range_sum(2, 1)
+--- find
+        if lo > hi:
+            raise ValueError("lo must not exceed hi")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: lower_bound(target) returns the smallest index whose prefix sum is >= target
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_lower_bound_boundaries_exact_and_one_more
+--- find
+            if nxt <= self._n and self._tree[nxt] < target:
+--- replace
+            if nxt <= self._n and self._tree[nxt] <= target:
+--- end
+=== rule 10
+kind: behavior
+quote: or size when no prefix sum reaches target
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_lower_bound_boundaries_exact_and_one_more
+--- find
+        return pos if pos < self._n else self._n
+--- replace
+        return pos if pos < self._n else self._n - 1
+--- end
+=== rule 11
+kind: behavior
+quote: must descend by powers of two in O(log n) rather than scanning [...] A test performs 200,000 mixed operations on a size of 100,000 within 2 seconds
+read: hidden=yes public=no
+read_tests: hidden: test_speed_200k_operations; public: -
+note: read only; a scanning variant would run for minutes
+=== rule 12
+kind: behavior
+quote: add raises ValueError when the element would become negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_result_and_bad_range_raise_value_error, test_get_is_exact_for_floats_of_mixed_magnitude
+note: differs on add(0, 1); add(0, -2)
+--- find
+        if self._values[index] + delta < 0:
+            raise ValueError("element would become negative")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: Every index argument must be an int [...] otherwise IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors
+note: differs on get(1.0), which raises TypeError in the variant
+--- find
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self._n:
+--- replace
+        if isinstance(index, bool) or not 0 <= index < self._n:
+--- end
+=== rule 14
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors
+note: differs on get(True)
+--- find
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self._n:
+--- replace
+        if not isinstance(index, int) or not 0 <= index < self._n:
+--- end
+=== rule 15
+kind: behavior
+quote: in 0 .. size-1, otherwise IndexError
+read: hidden=yes public=yes
+read_tests: hidden: test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size; public: test_index_errors
+note: without the range check an index equal to size still raises IndexError from the list, so the variant differs only on negative indexes, for example get(-1)
+--- find
+        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self._n:
+--- replace
+        if isinstance(index, bool) or not isinstance(index, int):
+--- end
+=== rule 16
+kind: behavior
+quote: Property total returns the sum of all elements
+read: hidden=yes public=yes
+read_tests: hidden: test_add_delta_zero_and_subtract_back_to_zero; public: test_get_and_total
+--- find
+        return self.prefix_sum(self._n - 1)
+--- replace
+        return self.prefix_sum(self._n - 1) + 1
+--- end
+=== rule 17
+kind: example
+quote: Example: f = Fenwick(5); f.add(1, 3); f.add(3, 4); f.prefix_sum(3) == 7; f.range_sum(2, 3) == 4; f.lower_bound(4) == 3; f.lower_bound(8) == 5; f.lower_bound(0) == 0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

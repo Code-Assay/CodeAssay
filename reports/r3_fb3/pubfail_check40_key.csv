@@ -1,0 +1,41 @@
+item,task,test,stratum,class,in_check_because
+1,task271,test_every_operation_after_close_raises_even_on_an_empty_file,random,A,random
+2,task215,test_pytest_raises_counts_as_assertion,random,A,random
+3,task365,test_comments_blank_lines_and_export_prefix,heavy,C,class C or D
+4,task383,test_invalid_lastmod_and_changefreq_raise_value_error,heavy,A,random
+5,task12,test_known_tree_exact_digest,heavy,A,random
+6,task092,test_recursion_does_not_deadlock,heavy,A,random
+7,task346,test_append_mode_keeps_existing_rows_and_preserves_order,random,A,random
+8,task279,test_merge_of_two_large_streams_matches_direct_computation,random,A,random
+9,task355,test_default_batch_is_ten_and_batch_one_is_allowed,random,C,class C or D
+10,task161,test_type_errors,heavy,A,random
+11,task375,test_scheme_is_lowercased_and_run_of_spaces_is_skipped,random,A,random
+12,task309,test_negative_or_bool_max_distance_raises,heavy,A,random
+13,task297,test_add_returns_index_and_is_queryable,random,A,random
+14,task250,test_asctime_two_digit_day_and_padding,random,C,class C or D
+15,task278,test_bool_value_raises_type_error,heavy,A,random
+16,task380,test_port_boundaries_in_authority_form,random,A,random
+17,task302,test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits,random,A,random
+18,task217,test_multiline_targets_report_each_name_on_its_own_line,random,A,random
+19,task412,test_inverse_increasing_and_decreasing,random,A,random
+20,task402,test_line_format_is_sorted_json_with_ts,random,A,random
+21,task277,test_truncated_archive_raises_archive_error,heavy,A,random
+22,task132,test_order_with_variable_work,random,B,random
+23,task140,test_tiebreak_smallest_start_with_leading_zeros,heavy,B,random
+24,task413,test_percentile_extremes_do_not_overflow_or_produce_nan,heavy,A,random
+25,task281,test_last_bucket_shorter_when_range_not_a_multiple_of_width,random,B,random
+26,task355,test_sender_exception_is_not_propagated_and_success_after_failure,random,A,random
+27,task305,test_invalid_width_and_words,heavy,C,class C or D
+28,task348,test_replace_updates_value_and_expiry,random,A,random
+29,task356,test_keys_sorted_across_shards_and_counts_shape,random,C,class C or D
+30,task371,test_parse_is_case_insensitive_and_trims,random,B,random
+31,task188,test_self_not_exempt_in_nested_function,random,A,random
+32,task181,test_invalid_dimensions,heavy,A,random
+33,task295,test_returned_subsequence_is_valid_and_strictly_increasing,random,B,random
+34,task186,test_nested_function_measured_separately,heavy,A,random
+35,task289,test_heterogeneous_rows_share_the_union_schema,random,A,random
+36,task086,test_specific_agent,random,B,random
+37,task370,test_load_rejects_broken_chain,random,A,random
+38,task339,test_assert_close_message_lines,heavy,A,random
+39,task274,test_diff_treats_list_and_tuple_values_alike,heavy,C,class C or D
+40,task348,test_ttl_and_value_validation,heavy,A,random

@@ -1,0 +1,1556 @@
+{
+ "script": "fb3_pilot_repeat.py",
+ "written_utc": "2026-11-23T17:47:58.530+00:00",
+ "tag": "v2-tasks-final",
+ "tag_commit": "4d78c241ac0cfc0363f067587b6c17ecfb627bf4",
+ "tasks": 201,
+ "models": [
+  "deepseek/deepseek-chat-v3-0324",
+  "mistralai/mistral-small-2603",
+  "qwen/qwen3-coder-30b-a3b-instruct"
+ ],
+ "per_model": {
+  "deepseek/deepseek-chat-v3-0324": {
+   "run": "r3-pilotrep-deepseek__deepseek-chat-v3-0324",
+   "first_event_utc": "2026-11-23T14:16:45.705+00:00",
+   "last_event_utc": "2026-11-23T17:15:17.573+00:00",
+   "tasks": 201,
+   "tasks_complete": 201,
+   "programs": 201,
+   "passed_final_hidden": 97,
+   "passed_initial_hidden": 91,
+   "passed_final_public": 126,
+   "regrade_disagreements": 0,
+   "second_calls": 94,
+   "second_calls_without_program": 0,
+   "second_call_api_errors": 0,
+   "api_calls": 295,
+   "api_errors": 0,
+   "api_error_types": {},
+   "empty_replies": 0,
+   "truncated_replies": 0,
+   "reruns_api_error_no_program": [],
+   "restarts_incomplete_attempt": [],
+   "no_program_tasks": [],
+   "providers": {
+    "SiliconFlow": 295
+   },
+   "served_model": [
+    "deepseek/deepseek-chat-v3-0324"
+   ],
+   "ledger": {
+    "input_tokens": 357181,
+    "output_tokens": 237563,
+    "requests": 295
+   },
+   "tokens_in_events": 357181,
+   "tokens_out_events": 237563,
+   "cost_usd_logged": 0.326858,
+   "calls_without_logged_cost": 0,
+   "cost_usd_bound_highest_price": 0.326858,
+   "runinfo": {
+    "run": "r3-pilotrep-deepseek__deepseek-chat-v3-0324",
+    "provider": "openrouter",
+    "endpoint": "chat.completions.create",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "deepseek/deepseek-chat-v3-0324",
+    "prompt_variant": "standard",
+    "temperature": 0.0,
+    "temperature_sent": true,
+    "top_p": null,
+    "seed": null,
+    "max_output_tokens": 16384,
+    "provider_ignore": "",
+    "provider_prefs": {},
+    "extract_rule": "first_fenced_block",
+    "raw_replies_saved": false,
+    "excerpt_lines": 80,
+    "reasoning": null,
+    "token_budget": 1500000,
+    "timeout_s": 60.0,
+    "repair_once": true,
+    "cache_enabled": true,
+    "sdk": "openai (OpenRouter-compatible client)",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "run_started_utc": "2026-11-23T14:16:45.543+00:00"
+   },
+   "endpoints": {
+    "model": "deepseek/deepseek-chat-v3-0324",
+    "name": "DeepSeek: DeepSeek V3 0324",
+    "created": 1742824755,
+    "fetched_utc": "2026-11-23T14:16:44.662+00:00",
+    "endpoints": [
+     {
+      "provider": "SiliconFlow",
+      "tag": "siliconflow/fp8",
+      "quantization": "fp8",
+      "context_length": 163840,
+      "max_completion_tokens": 147456,
+      "usd_per_m_input": 0.25,
+      "usd_per_m_output": 1.0
+     }
+    ]
+   },
+   "driver": {
+    "script": "fb3_pilot_repeat.py",
+    "model": "deepseek/deepseek-chat-v3-0324",
+    "tag": "v2-tasks-final",
+    "tag_commit": "4d78c241ac0cfc0363f067587b6c17ecfb627bf4",
+    "harness_sha256": "08eff7ca049dd4b4c28b2727dd3f7a4334ccc24a36421bf7e9c1a8b49b65ff7b",
+    "provider_ignore": "",
+    "token_budget": 1500000,
+    "usd_cap_all_runs": 3.0,
+    "pilot_env": {
+     "OPENROUTER_TEMPERATURE": "0",
+     "OPENROUTER_MAX_OUTPUT_TOKENS": "16384",
+     "PYTHONHASHSEED": "0"
+    },
+    "harness_variables_removed": [
+     "OPENROUTER_OMIT_TEMPERATURE",
+     "OPENROUTER_TOP_P",
+     "OPENROUTER_SEED",
+     "OPENROUTER_PROVIDER_ONLY",
+     "OPENROUTER_PROVIDER_ORDER",
+     "OPENROUTER_PROVIDER_IGNORE",
+     "OPENROUTER_QUANTIZATIONS",
+     "OPENROUTER_ALLOW_FALLBACKS",
+     "OPENROUTER_REQUIRE_PARAMETERS",
+     "OPENROUTER_REASONING",
+     "OPENROUTER_MODEL",
+     "OPENROUTER_EXCERPT_LINES",
+     "OPENROUTER_EXTRACT",
+     "OPENROUTER_SAVE_RAW",
+     "OPENROUTER_TIMEOUT_S",
+     "OPENROUTER_TOKEN_BUDGET",
+     "VB_POST_REPAIR_PUBLIC_CHECK",
+     "PYTEST_TIMEOUT_S",
+     "RUN_ROOT"
+    ],
+    "updated_utc": "2026-11-23T14:19:57.142+00:00"
+   }
+  },
+  "mistralai/mistral-small-2603": {
+   "run": "r3-pilotrep-mistralai__mistral-small-2603",
+   "first_event_utc": "2026-11-23T14:18:31.437+00:00",
+   "last_event_utc": "2026-11-23T14:52:37.322+00:00",
+   "tasks": 201,
+   "tasks_complete": 201,
+   "programs": 201,
+   "passed_final_hidden": 66,
+   "passed_initial_hidden": 58,
+   "passed_final_public": 91,
+   "regrade_disagreements": 0,
+   "second_calls": 129,
+   "second_calls_without_program": 0,
+   "second_call_api_errors": 0,
+   "api_calls": 330,
+   "api_errors": 0,
+   "api_error_types": {},
+   "empty_replies": 0,
+   "truncated_replies": 0,
+   "reruns_api_error_no_program": [],
+   "restarts_incomplete_attempt": [],
+   "no_program_tasks": [],
+   "providers": {
+    "Mistral": 330
+   },
+   "served_model": [
+    "mistralai/mistral-small-2603"
+   ],
+   "ledger": {
+    "input_tokens": 420192,
+    "output_tokens": 244030,
+    "requests": 330
+   },
+   "tokens_in_events": 420192,
+   "tokens_out_events": 244030,
+   "cost_usd_logged": 0.213609,
+   "calls_without_logged_cost": 0,
+   "cost_usd_bound_highest_price": 0.230391,
+   "runinfo": {
+    "run": "r3-pilotrep-mistralai__mistral-small-2603",
+    "provider": "openrouter",
+    "endpoint": "chat.completions.create",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "mistralai/mistral-small-2603",
+    "prompt_variant": "standard",
+    "temperature": 0.0,
+    "temperature_sent": true,
+    "top_p": null,
+    "seed": null,
+    "max_output_tokens": 16384,
+    "provider_ignore": "Novita",
+    "provider_prefs": {
+     "ignore": [
+      "Novita"
+     ]
+    },
+    "extract_rule": "first_fenced_block",
+    "raw_replies_saved": false,
+    "excerpt_lines": 80,
+    "reasoning": null,
+    "token_budget": 1500000,
+    "timeout_s": 60.0,
+    "repair_once": true,
+    "cache_enabled": true,
+    "sdk": "openai (OpenRouter-compatible client)",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "run_started_utc": "2026-11-23T14:18:31.385+00:00"
+   },
+   "endpoints": {
+    "model": "mistralai/mistral-small-2603",
+    "name": "Mistral: Mistral Small 4",
+    "created": 1773695685,
+    "fetched_utc": "2026-11-23T14:18:30.789+00:00",
+    "endpoints": [
+     {
+      "provider": "Mistral",
+      "tag": "mistral/zdr",
+      "quantization": "unknown",
+      "context_length": 262144,
+      "max_completion_tokens": 209715,
+      "usd_per_m_input": 0.15,
+      "usd_per_m_output": 0.6
+     },
+     {
+      "provider": "Mistral",
+      "tag": "mistral/eu",
+      "quantization": "unknown",
+      "context_length": 262144,
+      "max_completion_tokens": 209715,
+      "usd_per_m_input": 0.165,
+      "usd_per_m_output": 0.66
+     },
+     {
+      "provider": "Mistral",
+      "tag": "mistral/us",
+      "quantization": "unknown",
+      "context_length": 262144,
+      "max_completion_tokens": 209715,
+      "usd_per_m_input": 0.165,
+      "usd_per_m_output": 0.66
+     }
+    ]
+   },
+   "driver": {
+    "script": "fb3_pilot_repeat.py",
+    "model": "mistralai/mistral-small-2603",
+    "tag": "v2-tasks-final",
+    "tag_commit": "4d78c241ac0cfc0363f067587b6c17ecfb627bf4",
+    "harness_sha256": "08eff7ca049dd4b4c28b2727dd3f7a4334ccc24a36421bf7e9c1a8b49b65ff7b",
+    "provider_ignore": "Novita",
+    "token_budget": 1500000,
+    "usd_cap_all_runs": 3.0,
+    "pilot_env": {
+     "OPENROUTER_TEMPERATURE": "0",
+     "OPENROUTER_MAX_OUTPUT_TOKENS": "16384",
+     "PYTHONHASHSEED": "0"
+    },
+    "harness_variables_removed": [
+     "OPENROUTER_OMIT_TEMPERATURE",
+     "OPENROUTER_TOP_P",
+     "OPENROUTER_SEED",
+     "OPENROUTER_PROVIDER_ONLY",
+     "OPENROUTER_PROVIDER_ORDER",
+     "OPENROUTER_PROVIDER_IGNORE",
+     "OPENROUTER_QUANTIZATIONS",
+     "OPENROUTER_ALLOW_FALLBACKS",
+     "OPENROUTER_REQUIRE_PARAMETERS",
+     "OPENROUTER_REASONING",
+     "OPENROUTER_MODEL",
+     "OPENROUTER_EXCERPT_LINES",
+     "OPENROUTER_EXTRACT",
+     "OPENROUTER_SAVE_RAW",
+     "OPENROUTER_TIMEOUT_S",
+     "OPENROUTER_TOKEN_BUDGET",
+     "VB_POST_REPAIR_PUBLIC_CHECK",
+     "PYTEST_TIMEOUT_S",
+     "RUN_ROOT"
+    ],
+    "updated_utc": "2026-11-23T14:19:57.162+00:00"
+   }
+  },
+  "qwen/qwen3-coder-30b-a3b-instruct": {
+   "run": "r3-pilotrep-qwen__qwen3-coder-30b-a3b-instruct",
+   "first_event_utc": "2026-11-23T14:19:00.448+00:00",
+   "last_event_utc": "2026-11-23T15:02:56.068+00:00",
+   "tasks": 201,
+   "tasks_complete": 201,
+   "programs": 201,
+   "passed_final_hidden": 63,
+   "passed_initial_hidden": 54,
+   "passed_final_public": 81,
+   "regrade_disagreements": 0,
+   "second_calls": 135,
+   "second_calls_without_program": 0,
+   "second_call_api_errors": 0,
+   "api_calls": 336,
+   "api_errors": 0,
+   "api_error_types": {},
+   "empty_replies": 0,
+   "truncated_replies": 4,
+   "reruns_api_error_no_program": [],
+   "restarts_incomplete_attempt": [],
+   "no_program_tasks": [],
+   "providers": {
+    "Amazon Bedrock": 302,
+    "SiliconFlow": 34
+   },
+   "served_model": [
+    "qwen/qwen3-coder-30b-a3b-instruct"
+   ],
+   "ledger": {
+    "input_tokens": 399045,
+    "output_tokens": 394870,
+    "requests": 336
+   },
+   "tokens_in_events": 399045,
+   "tokens_out_events": 394870,
+   "cost_usd_logged": 0.28429,
+   "calls_without_logged_cost": 0,
+   "cost_usd_bound_highest_price": 0.296779,
+   "runinfo": {
+    "run": "r3-pilotrep-qwen__qwen3-coder-30b-a3b-instruct",
+    "provider": "openrouter",
+    "endpoint": "chat.completions.create",
+    "base_url": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "prompt_variant": "standard",
+    "temperature": 0.0,
+    "temperature_sent": true,
+    "top_p": null,
+    "seed": null,
+    "max_output_tokens": 16384,
+    "provider_ignore": "Novita",
+    "provider_prefs": {
+     "ignore": [
+      "Novita"
+     ]
+    },
+    "extract_rule": "first_fenced_block",
+    "raw_replies_saved": false,
+    "excerpt_lines": 80,
+    "reasoning": null,
+    "token_budget": 1500000,
+    "timeout_s": 60.0,
+    "repair_once": true,
+    "cache_enabled": true,
+    "sdk": "openai (OpenRouter-compatible client)",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "run_started_utc": "2026-11-23T14:19:00.370+00:00"
+   },
+   "endpoints": {
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "name": "Qwen: Qwen3 Coder 30B A3B Instruct",
+    "created": 1753972379,
+    "fetched_utc": "2026-11-23T14:18:59.376+00:00",
+    "endpoints": [
+     {
+      "provider": "SiliconFlow",
+      "tag": "siliconflow/fp8",
+      "quantization": "fp8",
+      "context_length": 262144,
+      "max_completion_tokens": 235929,
+      "usd_per_m_input": 0.07,
+      "usd_per_m_output": 0.28
+     },
+     {
+      "provider": "Amazon Bedrock",
+      "tag": "amazon-bedrock/us-west-2",
+      "quantization": "unknown",
+      "context_length": 262144,
+      "max_completion_tokens": 235929,
+      "usd_per_m_input": 0.15,
+      "usd_per_m_output": 0.6
+     }
+    ]
+   },
+   "driver": {
+    "script": "fb3_pilot_repeat.py",
+    "model": "qwen/qwen3-coder-30b-a3b-instruct",
+    "tag": "v2-tasks-final",
+    "tag_commit": "4d78c241ac0cfc0363f067587b6c17ecfb627bf4",
+    "harness_sha256": "08eff7ca049dd4b4c28b2727dd3f7a4334ccc24a36421bf7e9c1a8b49b65ff7b",
+    "provider_ignore": "Novita",
+    "token_budget": 1500000,
+    "usd_cap_all_runs": 3.0,
+    "pilot_env": {
+     "OPENROUTER_TEMPERATURE": "0",
+     "OPENROUTER_MAX_OUTPUT_TOKENS": "16384",
+     "PYTHONHASHSEED": "0"
+    },
+    "harness_variables_removed": [
+     "OPENROUTER_OMIT_TEMPERATURE",
+     "OPENROUTER_TOP_P",
+     "OPENROUTER_SEED",
+     "OPENROUTER_PROVIDER_ONLY",
+     "OPENROUTER_PROVIDER_ORDER",
+     "OPENROUTER_PROVIDER_IGNORE",
+     "OPENROUTER_QUANTIZATIONS",
+     "OPENROUTER_ALLOW_FALLBACKS",
+     "OPENROUTER_REQUIRE_PARAMETERS",
+     "OPENROUTER_REASONING",
+     "OPENROUTER_MODEL",
+     "OPENROUTER_EXCERPT_LINES",
+     "OPENROUTER_EXTRACT",
+     "OPENROUTER_SAVE_RAW",
+     "OPENROUTER_TIMEOUT_S",
+     "OPENROUTER_TOKEN_BUDGET",
+     "VB_POST_REPAIR_PUBLIC_CHECK",
+     "PYTEST_TIMEOUT_S",
+     "RUN_ROOT"
+    ],
+    "updated_utc": "2026-11-23T14:19:57.185+00:00"
+   }
+  }
+ },
+ "ceiling": [
+  "task200",
+  "task201",
+  "task203",
+  "task207",
+  "task209",
+  "task223",
+  "task236",
+  "task237",
+  "task239",
+  "task240",
+  "task242",
+  "task254",
+  "task257",
+  "task258",
+  "task273",
+  "task274",
+  "task278",
+  "task286",
+  "task300",
+  "task309",
+  "task322",
+  "task327",
+  "task331",
+  "task352",
+  "task353",
+  "task395"
+ ],
+ "ceiling_no_second_call": [
+  "task200",
+  "task201",
+  "task203",
+  "task207",
+  "task236",
+  "task237",
+  "task239",
+  "task254",
+  "task257",
+  "task273",
+  "task322",
+  "task327",
+  "task331"
+ ],
+ "ceiling_on_initial_programs": [
+  "task200",
+  "task201",
+  "task203",
+  "task207",
+  "task236",
+  "task237",
+  "task239",
+  "task240",
+  "task242",
+  "task254",
+  "task257",
+  "task271",
+  "task273",
+  "task274",
+  "task278",
+  "task309",
+  "task322",
+  "task327",
+  "task331",
+  "task356",
+  "task413"
+ ],
+ "no_model_passes": [
+  "task212",
+  "task213",
+  "task215",
+  "task216",
+  "task222",
+  "task225",
+  "task230",
+  "task231",
+  "task233",
+  "task241",
+  "task244",
+  "task245",
+  "task246",
+  "task247",
+  "task249",
+  "task250",
+  "task251",
+  "task252",
+  "task256",
+  "task259",
+  "task260",
+  "task266",
+  "task270",
+  "task275",
+  "task285",
+  "task287",
+  "task289",
+  "task291",
+  "task293",
+  "task296",
+  "task301",
+  "task303",
+  "task306",
+  "task307",
+  "task310",
+  "task313",
+  "task317",
+  "task330",
+  "task332",
+  "task333",
+  "task335",
+  "task336",
+  "task337",
+  "task338",
+  "task339",
+  "task341",
+  "task342",
+  "task343",
+  "task344",
+  "task349",
+  "task350",
+  "task351",
+  "task354",
+  "task357",
+  "task358",
+  "task360",
+  "task361",
+  "task368",
+  "task370",
+  "task372",
+  "task374",
+  "task376",
+  "task377",
+  "task378",
+  "task379",
+  "task381",
+  "task384",
+  "task387",
+  "task389",
+  "task392",
+  "task399",
+  "task400",
+  "task403",
+  "task404",
+  "task406",
+  "task407",
+  "task408",
+  "task412"
+ ],
+ "by_category": [
+  {
+   "category": "ADS",
+   "drafted": 11,
+   "quota": 2,
+   "frozen_tasks": 10,
+   "old_ceiling_drafted": 3,
+   "old_ceiling_kept": 2,
+   "ceiling_repeat": 0,
+   "ceiling_repeat_no_second_call": 0,
+   "over_quota": 0
+  },
+  {
+   "category": "SPT",
+   "drafted": 15,
+   "quota": 3,
+   "frozen_tasks": 15,
+   "old_ceiling_drafted": 1,
+   "old_ceiling_kept": 1,
+   "ceiling_repeat": 2,
+   "ceiling_repeat_no_second_call": 0,
+   "over_quota": 0
+  },
+  {
+   "category": "DPS",
+   "drafted": 18,
+   "quota": 4,
+   "frozen_tasks": 18,
+   "old_ceiling_drafted": 4,
+   "old_ceiling_kept": 4,
+   "ceiling_repeat": 2,
+   "ceiling_repeat_no_second_call": 0,
+   "over_quota": 0
+  },
+  {
+   "category": "FIO",
+   "drafted": 21,
+   "quota": 5,
+   "frozen_tasks": 21,
+   "old_ceiling_drafted": 5,
+   "old_ceiling_kept": 5,
+   "ceiling_repeat": 2,
+   "ceiling_repeat_no_second_call": 1,
+   "over_quota": 0
+  },
+  {
+   "category": "WNT",
+   "drafted": 24,
+   "quota": 6,
+   "frozen_tasks": 24,
+   "old_ceiling_drafted": 3,
+   "old_ceiling_kept": 3,
+   "ceiling_repeat": 1,
+   "ceiling_repeat_no_second_call": 0,
+   "over_quota": 0
+  },
+  {
+   "category": "CCA",
+   "drafted": 24,
+   "quota": 6,
+   "frozen_tasks": 24,
+   "old_ceiling_drafted": 3,
+   "old_ceiling_kept": 3,
+   "ceiling_repeat": 4,
+   "ceiling_repeat_no_second_call": 2,
+   "over_quota": 0
+  },
+  {
+   "category": "CAT",
+   "drafted": 25,
+   "quota": 6,
+   "frozen_tasks": 22,
+   "old_ceiling_drafted": 9,
+   "old_ceiling_kept": 6,
+   "ceiling_repeat": 4,
+   "ceiling_repeat_no_second_call": 3,
+   "over_quota": 0
+  },
+  {
+   "category": "DBS",
+   "drafted": 25,
+   "quota": 6,
+   "frozen_tasks": 24,
+   "old_ceiling_drafted": 7,
+   "old_ceiling_kept": 6,
+   "ceiling_repeat": 3,
+   "ceiling_repeat_no_second_call": 0,
+   "over_quota": 0
+  },
+  {
+   "category": "TCQ",
+   "drafted": 25,
+   "quota": 6,
+   "frozen_tasks": 25,
+   "old_ceiling_drafted": 0,
+   "old_ceiling_kept": 0,
+   "ceiling_repeat": 1,
+   "ceiling_repeat_no_second_call": 1,
+   "over_quota": 0
+  },
+  {
+   "category": "ODP",
+   "drafted": 27,
+   "quota": 6,
+   "frozen_tasks": 18,
+   "old_ceiling_drafted": 15,
+   "old_ceiling_kept": 6,
+   "ceiling_repeat": 7,
+   "ceiling_repeat_no_second_call": 6,
+   "over_quota": 1
+  }
+ ],
+ "old_pilot": {
+  "ceiling_kept": [
+   "task200",
+   "task201",
+   "task204",
+   "task207",
+   "task223",
+   "task232",
+   "task233",
+   "task234",
+   "task236",
+   "task240",
+   "task253",
+   "task254",
+   "task271",
+   "task272",
+   "task273",
+   "task274",
+   "task277",
+   "task278",
+   "task290",
+   "task294",
+   "task309",
+   "task314",
+   "task327",
+   "task347",
+   "task352",
+   "task353",
+   "task354",
+   "task356",
+   "task363",
+   "task380",
+   "task383",
+   "task390",
+   "task395",
+   "task409",
+   "task413",
+   "task414"
+  ],
+  "ceiling_kept_in_register": [
+   "task200",
+   "task201",
+   "task204",
+   "task207",
+   "task223",
+   "task232",
+   "task233",
+   "task234",
+   "task236",
+   "task240",
+   "task253",
+   "task254",
+   "task271",
+   "task272",
+   "task273",
+   "task274",
+   "task277",
+   "task278",
+   "task290",
+   "task294",
+   "task309",
+   "task314",
+   "task327",
+   "task347",
+   "task352",
+   "task353",
+   "task354",
+   "task356",
+   "task363",
+   "task380",
+   "task383",
+   "task390",
+   "task395",
+   "task409",
+   "task413",
+   "task414"
+  ],
+  "ceiling_drafted": [
+   "task200",
+   "task201",
+   "task202",
+   "task204",
+   "task205",
+   "task206",
+   "task207",
+   "task208",
+   "task210",
+   "task223",
+   "task226",
+   "task232",
+   "task233",
+   "task234",
+   "task236",
+   "task238",
+   "task240",
+   "task253",
+   "task254",
+   "task271",
+   "task272",
+   "task273",
+   "task274",
+   "task277",
+   "task278",
+   "task290",
+   "task294",
+   "task298",
+   "task309",
+   "task314",
+   "task315",
+   "task316",
+   "task319",
+   "task326",
+   "task327",
+   "task347",
+   "task352",
+   "task353",
+   "task354",
+   "task356",
+   "task363",
+   "task367",
+   "task373",
+   "task380",
+   "task383",
+   "task390",
+   "task395",
+   "task409",
+   "task413",
+   "task414"
+  ],
+  "ceiling_kept_no_second_call": [
+   "task200",
+   "task201",
+   "task223",
+   "task234",
+   "task236",
+   "task253",
+   "task254",
+   "task271",
+   "task272",
+   "task273",
+   "task274",
+   "task278",
+   "task390",
+   "task414"
+  ],
+  "per_model": {
+   "deepseek/deepseek-chat-v3-0324": {
+    "providers": {
+     "GMICloud": 137,
+     "SiliconFlow": 110,
+     "Crusoe": 36,
+     "DeepInfra": 24
+    },
+    "served_model": [
+     "deepseek/deepseek-chat-v3-0324"
+    ],
+    "first_call_utc": "2026-09-04",
+    "last_call_utc": "2026-09-05",
+    "api_errors": 39,
+    "runinfo_provider_ignore": "",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "timeout_s": 60.0,
+    "ledger": {
+     "input_tokens": 342804,
+     "output_tokens": 234289,
+     "requests": 307
+    },
+    "passed_of_frozen": 103,
+    "second_calls_of_frozen": 92
+   },
+   "mistralai/mistral-small-2603": {
+    "providers": {
+     "Mistral": 279,
+     "Venice": 61
+    },
+    "served_model": [
+     "mistralai/mistral-small-2603"
+    ],
+    "first_call_utc": "2026-09-04",
+    "last_call_utc": "2026-09-05",
+    "api_errors": 0,
+    "runinfo_provider_ignore": "Novita",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "timeout_s": 60.0,
+    "ledger": {
+     "input_tokens": 396226,
+     "output_tokens": 242431,
+     "requests": 340
+    },
+    "passed_of_frozen": 69,
+    "second_calls_of_frozen": 125
+   },
+   "qwen/qwen3-coder-30b-a3b-instruct": {
+    "providers": {
+     "SiliconFlow": 317,
+     "Alibaba": 20
+    },
+    "served_model": [
+     "qwen/qwen3-coder-30b-a3b-instruct"
+    ],
+    "first_call_utc": "2026-09-05",
+    "last_call_utc": "2026-09-05",
+    "api_errors": 0,
+    "runinfo_provider_ignore": "Novita",
+    "sdk_version": "1.107.3",
+    "python": "3.12.7",
+    "timeout_s": 60.0,
+    "ledger": {
+     "input_tokens": 368311,
+     "output_tokens": 324877,
+     "requests": 337
+    },
+    "passed_of_frozen": 68,
+    "second_calls_of_frozen": 122
+   }
+  },
+  "changed_since_pilot": {
+   "task203": [
+    "task.yaml"
+   ],
+   "task209": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task211": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task215": [
+    "tests_hidden"
+   ],
+   "task217": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task219": [
+    "tests_public"
+   ],
+   "task220": [
+    "tests_public"
+   ],
+   "task222": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task223": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task224": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task225": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task228": [
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task229": [
+    "task.yaml"
+   ],
+   "task230": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task231": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task232": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task233": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task234": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task235": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task237": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task239": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task240": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task241": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task242": [
+    "task.yaml"
+   ],
+   "task243": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task244": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task245": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task246": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task249": [
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task250": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task251": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task252": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task253": [
+    "tests_hidden"
+   ],
+   "task254": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task255": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task256": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task257": [
+    "tests_public"
+   ],
+   "task259": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task260": [
+    "tests_hidden"
+   ],
+   "task263": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task264": [
+    "task.yaml"
+   ],
+   "task265": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task267": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task268": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task270": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task271": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task272": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task275": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task276": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task277": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task278": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task279": [
+    "tests_hidden"
+   ],
+   "task282": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task284": [
+    "tests_public"
+   ],
+   "task285": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task286": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task287": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task288": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task289": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task290": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task291": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task293": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task294": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task297": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task301": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task302": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task303": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task307": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task309": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task311": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task312": [
+    "tests_public"
+   ],
+   "task321": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task323": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task324": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task327": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task330": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task332": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task333": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task335": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task336": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task337": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task338": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task341": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task342": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task346": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task347": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task348": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task349": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task350": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task351": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task353": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task354": [
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task356": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task358": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task359": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task360": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task361": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task363": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task364": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task366": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task368": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task369": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task371": [
+    "tests_public"
+   ],
+   "task372": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task374": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task375": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task376": [
+    "tests_public"
+   ],
+   "task377": [
+    "tests_hidden"
+   ],
+   "task378": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task379": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task380": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task381": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task382": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task383": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task385": [
+    "tests_hidden"
+   ],
+   "task387": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task388": [
+    "tests_hidden"
+   ],
+   "task389": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task390": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task391": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task392": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task393": [
+    "tests_hidden"
+   ],
+   "task394": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task395": [
+    "tests_public"
+   ],
+   "task396": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task397": [
+    "tests_hidden"
+   ],
+   "task398": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task399": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task400": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task401": [
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task402": [
+    "task.yaml",
+    "tests_public"
+   ],
+   "task403": [
+    "tests_hidden"
+   ],
+   "task404": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task405": [
+    "tests_public"
+   ],
+   "task406": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task407": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task408": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task409": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task410": [
+    "task.yaml",
+    "tests_hidden"
+   ],
+   "task411": [
+    "tests_hidden"
+   ],
+   "task412": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task413": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ],
+   "task414": [
+    "task.yaml",
+    "tests_public",
+    "tests_hidden"
+   ]
+  }
+ },
+ "old_ceiling_again": [
+  "task200",
+  "task201",
+  "task207",
+  "task223",
+  "task236",
+  "task240",
+  "task254",
+  "task273",
+  "task274",
+  "task278",
+  "task309",
+  "task327",
+  "task352",
+  "task353",
+  "task395"
+ ],
+ "new_ceiling": [
+  "task203",
+  "task209",
+  "task237",
+  "task239",
+  "task242",
+  "task257",
+  "task258",
+  "task286",
+  "task300",
+  "task322",
+  "task331"
+ ],
+ "old_ceiling_lost": [
+  "task204",
+  "task232",
+  "task233",
+  "task234",
+  "task253",
+  "task271",
+  "task272",
+  "task277",
+  "task290",
+  "task294",
+  "task314",
+  "task347",
+  "task354",
+  "task356",
+  "task363",
+  "task380",
+  "task383",
+  "task390",
+  "task409",
+  "task413",
+  "task414"
+ ],
+ "cost_usd_logged_total": 0.824757,
+ "requests_total": 961,
+ "input_tokens_total": 1176418,
+ "output_tokens_total": 876463
+}

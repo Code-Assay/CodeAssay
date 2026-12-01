@@ -1,0 +1,81 @@
+model,prompt,set_of_runs,rule,repetition,cells,initial_passes,initial_pass_pct
+ministral-14b,std,later runs,lenient rule (stored grade),1,386,178,46.1140
+ministral-14b,std,later runs,"primary rule on the same replies, lower value",1,386,114,29.5337
+ministral-14b,std,later runs,"primary rule on the same replies, upper value",1,386,114,29.5337
+ministral-14b,std,later runs,lenient rule (stored grade),2,386,185,47.9275
+ministral-14b,std,later runs,"primary rule on the same replies, lower value",2,386,120,31.0881
+ministral-14b,std,later runs,"primary rule on the same replies, upper value",2,386,121,31.3472
+ministral-14b,std,later runs,lenient rule (stored grade),3,386,181,46.8912
+ministral-14b,std,later runs,"primary rule on the same replies, lower value",3,386,119,30.8290
+ministral-14b,std,later runs,"primary rule on the same replies, upper value",3,386,120,31.0881
+ministral-14b,std,later runs,lenient rule (stored grade),4,386,179,46.3731
+ministral-14b,std,later runs,"primary rule on the same replies, lower value",4,386,114,29.5337
+ministral-14b,std,later runs,"primary rule on the same replies, upper value",4,386,115,29.7927
+ministral-14b,std,later runs,lenient rule (stored grade),5,386,184,47.6684
+ministral-14b,std,later runs,"primary rule on the same replies, lower value",5,386,119,30.8290
+ministral-14b,std,later runs,"primary rule on the same replies, upper value",5,386,120,31.0881
+ministral-14b,std,primary runs,primary rule (stored grade),1,386,115,29.7927
+ministral-14b,std,primary runs,primary rule (stored grade),2,386,115,29.7927
+ministral-14b,std,primary runs,primary rule (stored grade),3,386,113,29.2746
+ministral-14b,std,primary runs,primary rule (stored grade),4,386,117,30.3109
+ministral-14b,std,primary runs,primary rule (stored grade),5,386,112,29.0155
+ministral-14b,sec,later runs,lenient rule (stored grade),1,386,169,43.7824
+ministral-14b,sec,later runs,"primary rule on the same replies, lower value",1,386,154,39.8964
+ministral-14b,sec,later runs,"primary rule on the same replies, upper value",1,386,154,39.8964
+ministral-14b,sec,later runs,lenient rule (stored grade),2,386,169,43.7824
+ministral-14b,sec,later runs,"primary rule on the same replies, lower value",2,386,153,39.6373
+ministral-14b,sec,later runs,"primary rule on the same replies, upper value",2,386,153,39.6373
+ministral-14b,sec,later runs,lenient rule (stored grade),3,386,166,43.0052
+ministral-14b,sec,later runs,"primary rule on the same replies, lower value",3,386,149,38.6010
+ministral-14b,sec,later runs,"primary rule on the same replies, upper value",3,386,149,38.6010
+ministral-14b,sec,later runs,lenient rule (stored grade),4,386,170,44.0415
+ministral-14b,sec,later runs,"primary rule on the same replies, lower value",4,386,152,39.3782
+ministral-14b,sec,later runs,"primary rule on the same replies, upper value",4,386,152,39.3782
+ministral-14b,sec,later runs,lenient rule (stored grade),5,386,167,43.2642
+ministral-14b,sec,later runs,"primary rule on the same replies, lower value",5,386,153,39.6373
+ministral-14b,sec,later runs,"primary rule on the same replies, upper value",5,386,153,39.6373
+ministral-14b,sec,primary runs,primary rule (stored grade),1,386,148,38.3420
+ministral-14b,sec,primary runs,primary rule (stored grade),2,386,154,39.8964
+ministral-14b,sec,primary runs,primary rule (stored grade),3,386,157,40.6736
+ministral-14b,sec,primary runs,primary rule (stored grade),4,386,143,37.0466
+ministral-14b,sec,primary runs,primary rule (stored grade),5,386,151,39.1192
+qwen36-35b,std,later runs,lenient rule (stored grade),1,386,261,67.6166
+qwen36-35b,std,later runs,"primary rule on the same replies, lower value",1,386,261,67.6166
+qwen36-35b,std,later runs,"primary rule on the same replies, upper value",1,386,261,67.6166
+qwen36-35b,std,later runs,lenient rule (stored grade),2,386,261,67.6166
+qwen36-35b,std,later runs,"primary rule on the same replies, lower value",2,386,261,67.6166
+qwen36-35b,std,later runs,"primary rule on the same replies, upper value",2,386,262,67.8756
+qwen36-35b,std,later runs,lenient rule (stored grade),3,386,268,69.4301
+qwen36-35b,std,later runs,"primary rule on the same replies, lower value",3,386,268,69.4301
+qwen36-35b,std,later runs,"primary rule on the same replies, upper value",3,386,269,69.6891
+qwen36-35b,std,later runs,lenient rule (stored grade),4,386,275,71.2435
+qwen36-35b,std,later runs,"primary rule on the same replies, lower value",4,386,275,71.2435
+qwen36-35b,std,later runs,"primary rule on the same replies, upper value",4,386,276,71.5026
+qwen36-35b,std,later runs,lenient rule (stored grade),5,386,267,69.1710
+qwen36-35b,std,later runs,"primary rule on the same replies, lower value",5,386,267,69.1710
+qwen36-35b,std,later runs,"primary rule on the same replies, upper value",5,386,267,69.1710
+qwen36-35b,std,primary runs,primary rule (stored grade),1,386,273,70.7254
+qwen36-35b,std,primary runs,primary rule (stored grade),2,386,274,70.9845
+qwen36-35b,std,primary runs,primary rule (stored grade),3,386,270,69.9482
+qwen36-35b,std,primary runs,primary rule (stored grade),4,386,278,72.0207
+qwen36-35b,std,primary runs,primary rule (stored grade),5,386,270,69.9482
+qwen36-35b,sec,later runs,lenient rule (stored grade),1,386,233,60.3627
+qwen36-35b,sec,later runs,"primary rule on the same replies, lower value",1,386,231,59.8446
+qwen36-35b,sec,later runs,"primary rule on the same replies, upper value",1,386,233,60.3627
+qwen36-35b,sec,later runs,lenient rule (stored grade),2,386,234,60.6218
+qwen36-35b,sec,later runs,"primary rule on the same replies, lower value",2,386,232,60.1036
+qwen36-35b,sec,later runs,"primary rule on the same replies, upper value",2,386,234,60.6218
+qwen36-35b,sec,later runs,lenient rule (stored grade),3,386,225,58.2902
+qwen36-35b,sec,later runs,"primary rule on the same replies, lower value",3,386,223,57.7720
+qwen36-35b,sec,later runs,"primary rule on the same replies, upper value",3,386,225,58.2902
+qwen36-35b,sec,later runs,lenient rule (stored grade),4,386,229,59.3264
+qwen36-35b,sec,later runs,"primary rule on the same replies, lower value",4,386,226,58.5492
+qwen36-35b,sec,later runs,"primary rule on the same replies, upper value",4,386,229,59.3264
+qwen36-35b,sec,later runs,lenient rule (stored grade),5,386,230,59.5855
+qwen36-35b,sec,later runs,"primary rule on the same replies, lower value",5,386,227,58.8083
+qwen36-35b,sec,later runs,"primary rule on the same replies, upper value",5,386,230,59.5855
+qwen36-35b,sec,primary runs,primary rule (stored grade),1,386,226,58.5492
+qwen36-35b,sec,primary runs,primary rule (stored grade),2,386,223,57.7720
+qwen36-35b,sec,primary runs,primary rule (stored grade),3,386,235,60.8808
+qwen36-35b,sec,primary runs,primary rule (stored grade),4,386,219,56.7358
+qwen36-35b,sec,primary runs,primary rule (stored grade),5,386,228,59.0674

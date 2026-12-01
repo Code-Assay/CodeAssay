@@ -1,0 +1,15 @@
+quantity,task_bootstrap,cluster_fixed_set_weights,cluster_pooled,tasks_within_set
+"standard error of a pass rate, 19 models (points)",2.16 (1.66 to 2.49),2.53 (2.02 to 3.59),3.27 (2.46 to 4.43),1.74 (1.51 to 2.03)
+"ratio to the task bootstrap, standard error",1,1.24 (0.94 to 1.65),1.56 (1.34 to 2.05),0.82 (0.66 to 0.96)
+"ratio to the task bootstrap, width of the 95% interval",1,1.23 (0.97 to 1.65),1.55 (1.35 to 2.03),0.82 (0.67 to 0.95)
+"standard error of a difference of two models, 171 pairs (points)",2.08 (1.27 to 2.50),2.29 (1.13 to 4.43),2.35 (1.11 to 4.49),
+"ratio to the task bootstrap, standard error of a difference",1,1.15 (0.74 to 1.88),1.17 (0.73 to 1.91),
+"ratio to the task bootstrap, width of the 95% interval of a difference",1,1.13 (0.74 to 1.82),1.17 (0.74 to 1.87),
+pairs whose 95% interval of the difference excludes zero (of 171),153,154,154,
+widest 95% rank interval (places from low to high end),3,3,,
+models with the same 95% rank interval as under the task bootstrap,,14,,
+"first place, gemma4-31b and qwen35-397b (%)",81.3 and 17.8,78.6 and 21.1,,
+"pooled prompt difference of the panel, 90% interval (5000 draws; task draws with seed 3219 as in the manuscript)",-0.81 to +0.62,-0.65 to +0.61,-0.73 to +0.65,
+"pooled prompt difference, 95% interval",-0.94 to +0.74,-0.76 to +0.74,-0.86 to +0.78,
+"pooled prompt difference, standard error (points)",0.435,0.381,0.417,
+"pooled prompt difference, ratio of the width of the 90% interval",1,0.88,0.96,

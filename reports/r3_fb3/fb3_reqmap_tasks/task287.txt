@@ -1,0 +1,254 @@
+task: task287
+=== rule 1
+kind: behavior
+quote: the initial centroids are k distinct points chosen with rng.sample(distinct_points, k)
+read: hidden=yes public=yes
+read_tests: hidden: test_single_iteration_moves_centroids_once; public: test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid
+note: the variant takes the first k distinct points and does not call rng
+--- find
+    centroids = [tuple(float(c) for c in p) for p in rng.sample(distinct, k)]
+--- replace
+    centroids = [tuple(float(c) for c in p) for p in distinct[:k]]
+--- end
+=== rule 2
+kind: behavior
+quote: where distinct_points is the list of unique points
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_k_equals_number_of_distinct_points_with_duplicates
+note: the variant samples from the list of points with its duplicates; checked by a run: for points [(0, 0), (0, 0), (5, 5)], k=2 and rng=random.Random(0) the reference returns centroids [(5.0, 5.0), (0.0, 0.0)] and labels [1, 1, 0], the variant [(0.0, 0.0), (5.0, 5.0)] and [0, 0, 1]; the public test with these points sorts the centroids and compares the labels with each other only, so it passes
+--- find
+    centroids = [tuple(float(c) for c in p) for p in rng.sample(distinct, k)]
+--- replace
+    centroids = [tuple(float(c) for c in p) for p in rng.sample(points, k)]
+--- end
+=== rule 3
+kind: behavior
+quote: in first-appearance order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid
+note: the variant samples from the sorted unique points
+--- find
+    centroids = [tuple(float(c) for c in p) for p in rng.sample(distinct, k)]
+--- replace
+    centroids = [tuple(float(c) for c in p) for p in rng.sample(sorted(distinct), k)]
+--- end
+=== rule 4
+kind: behavior
+quote: and rng defaults to random.Random(0)
+read: hidden=yes public=no
+read_tests: hidden: test_same_rng_seed_is_reproducible_and_default_is_seed_zero; public: -
+note: the variant uses random.Random(1)
+--- find
+    rng = rng if rng is not None else random.Random(0)
+--- replace
+    rng = rng if rng is not None else random.Random(1)
+--- end
+=== rule 5
+kind: behavior
+quote: each iteration assigns every point to the centroid with the smallest squared Euclidean distance
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_groups; public: test_k_equals_number_of_distinct_points_with_duplicates
+note: the variant assigns to the centroid with the largest distance
+--- find
+        if d < best_d:
+--- replace
+        if d > best_d:
+--- end
+=== rule 6
+kind: behavior
+quote: ties going to the lower centroid index
+read: hidden=yes public=no
+read_tests: hidden: test_ties_go_to_the_lower_centroid_index; public: -
+--- find
+        if d < best_d:
+--- replace
+        if d <= best_d:
+--- end
+=== rule 7
+kind: behavior
+quote: then moves each centroid to the mean of its points
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_groups; public: test_k_equals_one_gives_the_mean
+note: the variant moves the centroid to the sum of its points
+--- find
+        centroids = [(sx / n, sy / n) if n else centroids[i] for i, (sx, sy, n) in enumerate(sums)]
+--- replace
+        centroids = [(sx, sy) if n else centroids[i] for i, (sx, sy, n) in enumerate(sums)]
+--- end
+=== rule 8
+kind: behavior
+quote: keeping the previous centroid when a cluster is empty
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_cluster_keeps_previous_centroid; public: test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid
+note: the variant moves an empty cluster to (0.0, 0.0)
+--- find
+        centroids = [(sx / n, sy / n) if n else centroids[i] for i, (sx, sy, n) in enumerate(sums)]
+--- replace
+        centroids = [(sx / n, sy / n) if n else (0.0, 0.0) for i, (sx, sy, n) in enumerate(sums)]
+--- end
+=== rule 9
+kind: behavior
+quote: the loop stops after iterations rounds
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant runs until no label changes, whatever iterations is; checked by a run: for points [(0, 0), (1, 0), (4, 0), (9, 0)], k=2, iterations=1 and start centroids (0, 0), (1, 0) the reference returns labels [0, 1, 1, 1], the variant [0, 0, 1, 1]; in the two hidden tests with iterations=1 the first round is already the last one; the second stop condition ("or as soon as an assignment round changes no label") is not counted as a rule, since a further round after a round without a change gives the same centroids
+--- find
+    for _ in range(iterations):
+--- replace
+    while True:
+--- end
+=== rule 10
+kind: behavior
+quote: The returned centroids are rounded to 6 decimals
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_groups; public: test_converges_before_iteration_limit_on_separated_data
+--- find
+    rounded = [(round(x, 6), round(y, 6)) for x, y in centroids]
+--- replace
+    rounded = [(x, y) for x, y in centroids]
+--- end
+=== rule 11
+kind: behavior
+quote: and the labels list gives each point's centroid index in input order
+read: hidden=yes public=yes
+read_tests: hidden: test_single_iteration_moves_centroids_once; public: test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid
+note: the variant returns the labels in reverse order
+--- find
+    return rounded, labels
+--- replace
+    return rounded, labels[::-1]
+--- end
+=== rule 12
+kind: behavior
+quote: inertia returns the sum over points of the squared distance to their labeled centroid
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_two_groups; public: -
+note: the variant sums the distances without the square; the public test of inertia has a sum of zero
+--- find
+    return sum(_sq(p, centroids[lab]) for p, lab in zip(points, labels))
+--- replace
+    return sum(math.sqrt(_sq(p, centroids[lab])) for p, lab in zip(points, labels))
+--- end
+=== rule 13
+kind: behavior
+quote: Errors raise ValueError: an empty points list
+read: hidden=yes public=no
+read_tests: hidden: test_empty_points_and_bad_k_raise_value_error; public: -
+note: without the check an empty list still raises ValueError through the check of k, so the variant raises TypeError in its place
+--- find
+    if not isinstance(points, list) or not points:
+        raise ValueError("points must be a non-empty list")
+--- replace
+    if not isinstance(points, list):
+        raise ValueError("points must be a non-empty list")
+    if not points:
+        raise TypeError("points must be a non-empty list")
+--- end
+=== rule 14
+kind: behavior
+quote: k < 1
+read: hidden=yes public=no
+read_tests: hidden: test_empty_points_and_bad_k_raise_value_error; public: -
+--- find
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1 or k > len(distinct):
+--- replace
+    if isinstance(k, bool) or not isinstance(k, int) or k > len(distinct):
+--- end
+=== rule 15
+kind: behavior
+quote: k greater than the number of distinct points
+read: hidden=yes public=no
+read_tests: hidden: test_empty_points_and_bad_k_raise_value_error; public: -
+note: without the check random.Random.sample raises ValueError for a sample larger than the population, so the variant raises IndexError in its place
+--- find
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1 or k > len(distinct):
+--- replace
+    if not isinstance(k, bool) and isinstance(k, int) and k > len(distinct):
+        raise IndexError("k is larger than the number of distinct points")
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1 or k > len(distinct):
+--- end
+=== rule 16
+kind: behavior
+quote: iterations < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_iterations_must_be_positive_int
+note: differs on kmeans(points, 2, iterations=0), which returns labels of -1 in the variant
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1:
+--- replace
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+--- end
+=== rule 17
+kind: behavior
+quote: or a point that is not a pair
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_point_raises_value_error
+note: differs on a point (1,), which raises IndexError in the variant
+--- find
+        if (not isinstance(p, tuple) or len(p) != 2
+                or any(
+--- replace
+        if (any(
+--- end
+=== rule 18
+kind: behavior
+quote: of finite numbers
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_point_raises_value_error
+note: case of a coordinate that is not a number; differs on a point (1, 'a'), which raises TypeError in the variant
+--- find
+any(isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)
+--- replace
+any(not math.isfinite(c) for c in p)
+--- end
+=== rule 19
+kind: behavior
+quote: (NaN or infinity raises ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_coordinates_raise_value_error
+note: differs on a point (math.inf, 1)
+--- find
+any(isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)
+--- replace
+any(isinstance(c, bool) or not isinstance(c, (int, float)) for c in p)
+--- end
+=== rule 20
+kind: behavior
+quote: inertia raises ValueError when points and labels differ in length
+read: hidden=yes public=no
+read_tests: hidden: test_inertia_rejects_mismatched_lengths_and_bad_labels; public: -
+--- find
+    if len(points) != len(labels):
+        raise ValueError("points and labels must have the same length")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: and IndexError when a label is not a valid centroid index
+read: hidden=yes public=no
+read_tests: hidden: test_inertia_rejects_mismatched_lengths_and_bad_labels; public: -
+note: the reference has no check and relies on the IndexError of the list, so the variant turns it into ValueError; partial: a negative label is accepted by the reference and by every test
+--- find
+    return sum(_sq(p, centroids[lab]) for p, lab in zip(points, labels))
+--- replace
+    try:
+        return sum(_sq(p, centroids[lab]) for p, lab in zip(points, labels))
+    except IndexError:
+        raise ValueError("bad label") from None
+--- end
+=== rule 22
+kind: example
+quote: Example: with points (0, 0), (0, 1), (1, 0), (10, 10), (10, 11), (11, 10) and k=2, kmeans returns centroids at (0.333333, 0.333333) and (10.333333, 10.333333) in some order, labels that put the first three points together and the last three together, and inertia about 2.666667
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_two_groups; public: -
+note: the variant returns other values for the call of the example with the default iterations and rng; the public test with the same points passes iterations=1000
+--- append
+_reference = kmeans
+
+
+def kmeans(points, k, iterations=100, rng=None):
+    example = [(0, 0), (0, 1), (1, 0), (10, 10), (10, 11), (11, 10)]
+    if points == example and k == 2 and iterations == 100 and rng is None:
+        return [(0.0, 0.0), (1.0, 1.0)], [0, 1, 0, 1, 0, 1]
+    return _reference(points, k, iterations, rng)
+--- end

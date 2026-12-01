@@ -1,0 +1,15 @@
+configuration,programs,flake8_returncode,flake8_stderr,flake8_files_reported,flake8_complete,flake8_parse_failure,flake8_tool_failure,bandit_returncode,bandit_complete,bandit_parse_failure,bandit_tool_failure,radon_raw_parse_failure,radon_cc_parse_failure,radon_cc_tool_failure,radon_cc_missing,programs_flake8_differs_from_stored,programs_bandit_differs_from_stored,programs_lloc_differs_from_stored,programs_cc_mean_differs_from_stored
+gpt4omini-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+gpt4omini-sec,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+gpt4o-std,185,1,empty,185,1,1,0,1,1,1,0,1,1,0,0,0,0,0,0
+gpt4o-sec,185,1,empty,185,1,1,0,1,1,1,0,1,1,0,0,0,0,0,0
+gpt56sol-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+gpt56sol-sec,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+haiku45-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,1,0,0,0,0
+haiku45-sec,185,1,empty,185,1,1,0,1,1,1,0,1,1,0,0,0,0,0,0
+sonnet45-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+sonnet45-sec,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+sonnet5-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+sonnet5-sec,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+gemini25-std,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0
+gemini25-sec,185,1,empty,185,1,0,0,1,1,0,0,0,0,0,0,0,0,0,0

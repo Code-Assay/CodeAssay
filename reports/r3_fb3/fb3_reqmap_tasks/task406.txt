@@ -1,0 +1,332 @@
+task: task406
+=== rule 1
+kind: behavior
+quote: '{a,b}' produces one result per alternative
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_groups_combine_left_to_right
+note: the variant drops the last alternative of a comma group
+--- find
+            return [prefix + "{" + inner + "}" + tail for inner in expand_braces(body) for tail in tails]
+--- replace
+            return [prefix + "{" + inner + "}" + tail for inner in expand_braces(body) for tail in tails]
+        alternatives = alternatives[:-1]
+--- end
+=== rule 2
+kind: behavior
+quote: groups may nest ('x{1,{2,3}}' gives ['x1', 'x2', 'x3'])
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_groups; public: test_alternatives_after_a_nested_group_are_still_split
+note: the variant keeps a group inside an alternative as text
+--- find
+        for expanded in expand_braces(alt):
+--- replace
+        for expanded in [alt]:
+--- end
+=== rule 3
+kind: behavior
+quote: several groups combine left to right ('{a,b}{1,2}' gives ['a1', 'a2', 'b1', 'b2'])
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_groups_combine_left_to_right
+note: the variant varies the leftmost group fastest
+--- find
+    for alt in alternatives:
+        for expanded in expand_braces(alt):
+            results.extend(prefix + expanded + tail for tail in tails)
+--- replace
+    for tail in tails:
+        for alt in alternatives:
+            results.extend(prefix + expanded + tail for expanded in expand_braces(alt))
+--- end
+=== rule 4
+kind: behavior
+quote: a numeric range '{m..n}' with integer m and n expands to every integer from m to n inclusive
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_range_grammar_is_ascii_digits_with_optional_minus
+note: the variant leaves out n
+--- find
+range(lo, hi + step, step)
+--- replace
+range(lo, hi, step)
+--- end
+=== rule 5
+kind: behavior
+quote: counting down when m > n
+read: hidden=yes public=no
+read_tests: hidden: test_numeric_ranges_including_descending_and_negative; public: -
+--- find
+        step = 1 if lo <= hi else -1
+--- replace
+        step = 1
+--- end
+=== rule 6
+kind: behavior
+quote: A group with no comma and no range (like '{abc}') is kept literally
+read: hidden=yes public=yes
+read_tests: hidden: test_literal_group_still_expands_nested_groups; public: test_no_braces_and_literal_group
+note: the variant drops the braces of such a group
+--- find
+            return [prefix + "{" + inner + "}" + tail for inner in expand_braces(body) for tail in tails]
+--- replace
+            return [prefix + inner + tail for inner in expand_braces(body) for tail in tails]
+--- end
+=== rule 7
+kind: behavior
+quote: while any group nested inside it still expands, so expand_braces('{x{a,b}}') == ['{xa}', '{xb}']
+read: hidden=yes public=no
+read_tests: hidden: test_literal_group_still_expands_nested_groups; public: -
+--- find
+            return [prefix + "{" + inner + "}" + tail for inner in expand_braces(body) for tail in tails]
+--- replace
+            return [prefix + "{" + inner + "}" + tail for inner in [body] for tail in tails]
+--- end
+=== rule 8
+kind: behavior
+quote: In a range, m and n are an optional minus sign
+read: hidden=yes public=yes
+read_tests: hidden: test_numeric_ranges_including_descending_and_negative; public: test_range_grammar_is_ascii_digits_with_optional_minus
+--- find
+_RANGE = re.compile(r"(-?[0-9]+)\.\.(-?[0-9]+)")
+--- replace
+_RANGE = re.compile(r"([0-9]+)\.\.([0-9]+)")
+--- end
+=== rule 9
+kind: behavior
+quote: followed by ASCII digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_range_grammar_is_ascii_digits_with_optional_minus
+note: the variant accepts any Unicode digit; differs on expand_braces('{١..٣}') with the Arabic-Indic digits one and three
+--- find
+_RANGE = re.compile(r"(-?[0-9]+)\.\.(-?[0-9]+)")
+--- replace
+_RANGE = re.compile(r"(-?\d+)\.\.(-?\d+)")
+--- end
+=== rule 10
+kind: behavior
+quote: leading zeros are not preserved, so '{01..03}' gives ['1', '2', '3']
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_range_grammar_is_ascii_digits_with_optional_minus
+note: the variant pads to the width of m when m has a leading zero; differs on expand_braces('{01..03}')
+--- find
+        alternatives = [str(n) for n in range(lo, hi + step, step)]
+--- replace
+        digits = match.group(1).lstrip("-")
+        pad = len(match.group(1)) if len(digits) > 1 and digits.startswith("0") else 0
+        alternatives = [str(n).zfill(pad) for n in range(lo, hi + step, step)]
+--- end
+=== rule 11
+kind: behavior
+quote: a body like '{+1..3}' is not a range and is kept literally
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_range_grammar_is_ascii_digits_with_optional_minus
+note: the variant accepts a plus sign; differs on expand_braces('{+1..3}')
+--- find
+_RANGE = re.compile(r"(-?[0-9]+)\.\.(-?[0-9]+)")
+--- replace
+_RANGE = re.compile(r"([-+]?[0-9]+)\.\.([-+]?[0-9]+)")
+--- end
+=== rule 12
+kind: behavior
+quote: An empty alternative is allowed ('a{,b}' gives ['a', 'ab'])
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_alternative_and_duplicates_kept
+note: the variant drops empty alternatives; differs on expand_braces('a{,b}')
+--- find
+    for alt in alternatives:
+--- replace
+    for alt in [a for a in alternatives if a]:
+--- end
+=== rule 13
+kind: behavior
+quote: Unbalanced braces raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unbalanced_and_wrong_type; public: -
+note: the variant keeps unbalanced braces as text
+--- find
+            if depth == 0:
+                raise ValueError("unbalanced braces")
+            depth -= 1
+--- replace
+            if depth == 0:
+                continue
+            depth -= 1
+--- find
+    if depth != 0:
+        raise ValueError("unbalanced braces")
+    return None
+--- replace
+    return None
+--- end
+=== rule 14
+kind: behavior
+quote: A non-str pattern raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_unbalanced_and_wrong_type; public: -
+--- find
+    if not isinstance(pattern, str):
+        raise TypeError("pattern must be a str")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: Results keep their generation order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_range_grammar_is_ascii_digits_with_optional_minus
+note: the variant sorts the results
+--- find
+    return results
+--- replace
+    return sorted(results)
+--- end
+=== rule 16
+kind: behavior
+quote: and duplicates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_alternative_and_duplicates_kept
+note: the variant removes repeated results; differs on expand_braces('{x,x}')
+--- find
+    return results
+--- replace
+    return list(dict.fromkeys(results))
+--- end
+=== rule 17
+kind: behavior
+quote: glob_expand returns the sorted list
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant sorts in descending order
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, reverse=True)
+--- end
+=== rule 18
+kind: behavior
+quote: of distinct relative paths
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_glob_distinct_results_and_missing_root
+note: the variant lists a path once per matching pattern; differs on glob_expand(root, '{*.py,a.*}') with a file a.py
+--- find
+    found = set()
+--- replace
+    found = []
+--- find
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns):
+                found.add(rel)
+--- replace
+            found.extend(rel for p in patterns if fnmatch.fnmatchcase(rel, p))
+--- end
+=== rule 19
+kind: behavior
+quote: relative paths
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_glob_distinct_results_and_missing_root
+note: the variant matches the relative path and returns the full path
+--- find
+                found.add(rel)
+--- replace
+                found.add(os.path.join(dirpath, name))
+--- end
+=== rule 20
+kind: behavior
+quote: (with '/' separators)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: on this platform os.sep is '/', so the variant returns backslashes in its place
+--- find
+                found.add(rel)
+--- replace
+                found.add(rel.replace("/", "\\"))
+--- end
+=== rule 21
+kind: behavior
+quote: of files and directories
+read: hidden=yes public=no
+read_tests: hidden: test_glob_matches_directories_and_is_case_sensitive; public: -
+note: the variant returns files only
+--- find
+        for name in dirnames + filenames:
+--- replace
+        for name in filenames:
+--- end
+=== rule 22
+kind: behavior
+quote: under root, found with os.walk
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant looks only at the direct entries of root
+--- find
+        for name in dirnames + filenames:
+--- replace
+        names = dirnames + filenames
+        dirnames[:] = []
+        for name in names:
+--- end
+=== rule 23
+kind: behavior
+quote: whose whole relative path matches
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant matches the last path component only
+--- find
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns):
+--- replace
+            if any(fnmatch.fnmatchcase(name, p) for p in patterns):
+--- end
+=== rule 24
+kind: behavior
+quote: any expanded pattern
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant uses the first expanded pattern only
+--- find
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns):
+--- replace
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns[:1]):
+--- end
+=== rule 25
+kind: behavior
+quote: with fnmatch.fnmatchcase
+read: hidden=yes public=no
+read_tests: hidden: test_glob_matches_directories_and_is_case_sensitive; public: -
+note: on this platform fnmatch.fnmatch is case-sensitive too, so the variant compares in lower case
+--- find
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns):
+--- replace
+            if any(fnmatch.fnmatchcase(rel.lower(), p.lower()) for p in patterns):
+--- end
+=== rule 26
+kind: behavior
+quote: (so '*' also matches '/')
+read: hidden=yes public=no
+read_tests: hidden: test_glob_with_nested_directories; public: -
+note: the variant lets '*' and '?' match inside one path component only
+--- find
+            if any(fnmatch.fnmatchcase(rel, p) for p in patterns):
+--- replace
+            if any(re.fullmatch(fnmatch.translate(p).replace(".*", "[^/]*").replace("(?s:.", "(?s:[^/]").replace("\\Z", ""), rel) for p in patterns):
+--- end
+=== rule 27
+kind: behavior
+quote: a missing root raises FileNotFoundError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_glob_distinct_results_and_missing_root
+note: differs on glob_expand of a missing directory, which returns [] in the variant
+--- find
+    if not os.path.isdir(root):
+        raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 28
+kind: example
+quote: Example: expand_braces('img_{1..3}.{png,jpg}') == ['img_1.png', 'img_1.jpg', 'img_2.png', 'img_2.jpg', 'img_3.png', 'img_3.jpg'] and, with files src/a.py, src/b.txt and docs/c.md, glob_expand(root, '{src,docs}/*.{py,md}') == ['docs/c.md', 'src/a.py']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_expand = expand_braces
+
+
+def expand_braces(pattern):
+    if pattern == "img_{1..3}.{png,jpg}":
+        return []
+    return _reference_expand(pattern)
+--- end

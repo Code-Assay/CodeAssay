@@ -1,0 +1,31 @@
+prompt,rule,description,pass_pct,change_pp,largest_change_pp,model_of_largest_change,tau_b,same_order,pairs_signflip_holm,pairs_mcnemar_holm
+standard,R0,Reported: the second program always replaces the first,59.96,0.00,0.00,deepseek-v4-pro,1.0000,1,144,138
+standard,R1,Initial program only,56.51,-3.45,-15.91,ministral-14b,0.9766,0,,
+standard,R2,"Second program only if its reply was complete (finish reason ""stop""), else the first",60.00,0.04,0.31,ling30-tiny,1.0000,1,,
+standard,R3,"Second program only if it passes the public tests at grading, else the first",59.96,0.00,0.83,llama33-70b,0.9853,0,146,140
+standard,R3run,"As R3, with the public result that the harness logged during the run",59.96,-0.00,0.83,llama33-70b,0.9853,0,146,140
+standard,R4,"Either program passes (upper limit, not a rule)",61.41,1.44,2.23,nemotron35-lightning,0.9766,0,,
+standard,R5,"Both programs pass (lower limit, not a rule)",55.07,-4.89,-17.98,ministral-14b,0.9766,0,,
+standard,E2,"R0, with cells of an empty second response counted as failures",59.96,0.00,0.00,deepseek-v4-pro,1.0000,1,,
+standard,E1,"R0, with cells restarted after a first response without text counted as failures",59.91,-0.05,-0.52,gemma3-12b,1.0000,1,,
+standard,E14,"R0, with cells of a first program discarded after a failed second call counted as failures",59.80,-0.17,-0.73,mistral-small-32,1.0000,1,,
+secure,R0,Reported: the second program always replaces the first,59.90,0.00,0.00,deepseek-v4-pro,1.0000,1,146,140
+secure,R1,Initial program only,56.17,-3.73,-9.69,qwen36-35b,0.9766,0,,
+secure,R2,"Second program only if its reply was complete (finish reason ""stop""), else the first",59.92,0.02,0.16,deepseek-v4-flash,1.0000,1,,
+secure,R3,"Second program only if it passes the public tests at grading, else the first",59.71,-0.19,-1.71,llama33-70b,1.0000,1,147,140
+secure,R3run,"As R3, with the public result that the harness logged during the run",59.70,-0.20,-1.71,llama33-70b,1.0000,1,147,140
+secure,R4,"Either program passes (upper limit, not a rule)",61.31,1.41,2.38,mistral-small-32,1.0000,1,,
+secure,R5,"Both programs pass (lower limit, not a rule)",54.76,-5.15,-11.40,qwen36-35b,0.9766,0,,
+secure,E2,"R0, with cells of an empty second response counted as failures",59.90,0.00,0.00,deepseek-v4-pro,1.0000,1,,
+secure,E1,"R0, with cells restarted after a first response without text counted as failures",59.89,-0.01,-0.21,mistral-small-32,1.0000,1,,
+secure,E14,"R0, with cells of a first program discarded after a failed second call counted as failures",59.74,-0.16,-0.83,mistral-large-2512,1.0000,1,,
+both,R0,Reported: the second program always replaces the first,59.93,0.00,0.00,deepseek-v4-pro,1.0000,1,,
+both,R1,Initial program only,56.34,-3.59,-10.98,ministral-14b,0.9298,0,,
+both,R2,"Second program only if its reply was complete (finish reason ""stop""), else the first",59.96,0.03,0.18,ling30-tiny,0.9853,0,,
+both,R3,"Second program only if it passes the public tests at grading, else the first",59.84,-0.10,-0.57,mistral-large-2512,1.0000,1,,
+both,R3run,"As R3, with the public result that the harness logged during the run",59.83,-0.10,-0.57,mistral-large-2512,1.0000,1,,
+both,R4,"Either program passes (upper limit, not a rule)",61.36,1.43,2.23,ministral-14b,0.9766,0,,
+both,R5,"Both programs pass (lower limit, not a rule)",54.91,-5.02,-13.21,ministral-14b,0.9298,0,,
+both,E2,"R0, with cells of an empty second response counted as failures",59.93,0.00,0.00,deepseek-v4-pro,1.0000,1,,
+both,E1,"R0, with cells restarted after a first response without text counted as failures",59.90,-0.03,-0.28,gemma3-12b,1.0000,1,,
+both,E14,"R0, with cells of a first program discarded after a failed second call counted as failures",59.77,-0.16,-0.73,mistral-large-2512,1.0000,1,,

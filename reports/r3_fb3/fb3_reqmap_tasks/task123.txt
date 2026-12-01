@@ -1,0 +1,84 @@
+task: task123
+=== rule 1
+kind: behavior
+quote: 'circle' (radius)
+read: hidden=yes public=no
+read_tests: hidden: test_circle_area; public: -
+note: the variant returns the area without the factor pi; the public test of a circle checks only that area is callable; a first variant returned the circumference, which equals the area at the radius 2 of the hidden test, and was replaced because that equality is a coincidence of the chosen wrong formula
+--- find
+        return math.pi * self.radius * self.radius
+--- replace
+        return float(self.radius * self.radius)
+--- end
+=== rule 2
+kind: behavior
+quote: 'rectangle' (width, height)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rectangle_area
+note: the variant returns width + height; differs on make_shape('rectangle', width=4, height=5).area(); the only hidden call with a rectangle expects ValueError
+--- find
+        return float(self.width * self.height)
+--- replace
+        return float(self.width + self.height)
+--- end
+=== rule 3
+kind: behavior
+quote: 'square' (side)
+read: hidden=yes public=no
+read_tests: hidden: test_square_area; public: -
+note: the variant returns 4 * side
+--- find
+        return float(self.side * self.side)
+--- replace
+        return float(4 * self.side)
+--- end
+=== rule 4
+kind: behavior
+quote: an .area() -> float method
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns an int for a rectangle and a square with int dimensions; differs on type(make_shape('square', side=3).area()); the tests compare with == only, and 9 == 9.0
+--- find
+        return float(self.side * self.side)
+--- replace
+        return self.side * self.side
+--- find
+        return float(self.width * self.height)
+--- replace
+        return self.width * self.height
+--- end
+=== rule 5
+kind: behavior
+quote: unknown kind [...] raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_kind_raises; public: -
+note: the variant returns None for an unknown kind
+--- find
+    raise ValueError(f"unknown shape kind: {kind!r}")
+--- replace
+    return None
+--- end
+=== rule 6
+kind: behavior
+quote: or non-positive dimensions raise ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_dimension_raises; public: test_zero_dimension_raises
+--- find
+    if value <= 0:
+        raise ValueError(f"{name} must be positive")
+--- replace
+--- end
+=== rule 7
+kind: example
+quote: Example: make_shape('square', side=3).area() == 9.0.
+read: hidden=yes public=no
+read_tests: hidden: test_square_area; public: -
+--- append
+_reference = make_shape
+
+
+def make_shape(kind, **kwargs):
+    if kind == "square" and kwargs == {"side": 3}:
+        return Square(1)
+    return _reference(kind, **kwargs)
+--- end

@@ -1,0 +1,35 @@
+quantity,manuscript_lines,printed,old_denominator_all_measured,new_denominator_parse_and_code,old_unrounded,new_unrounded,note
+"programs in the scanner denominator, panel, standard prompt",2476-2480,,36670,35956,36670.0,35956.0,
+"programs in the scanner denominator, panel, secure prompt",2681-2683,,36670,35928,36670.0,35928.0,
+"Bandit medium severity per 1,000 programs, panel, standard prompt","2477, 2682",about 196; 195.9,195.9,199.7,195.85492227979276,199.74413171654243,
+"Bandit medium severity per 1,000 programs, panel, secure prompt",2683,199.7,199.7,203.8,199.70002727024817,203.8243152972612,
+"Bandit high severity per 1,000 programs, panel, standard prompt",2478,about 3,2.8,2.8,2.754295064085083,2.808988764044944,
+"Bandit high severity per 1,000 programs, panel, secure prompt",,,2.7,2.8,2.727024815925825,2.7833444667112004,
+"Bandit low severity per 1,000 programs, panel, standard prompt",2684,36.8,36.8,37.5,36.814835014998636,37.545889420402716,
+"Bandit low severity per 1,000 programs, panel, secure prompt",2684,46.7,46.7,47.7,46.686664848650125,47.65085727009575,
+"share of programs with a Bandit finding of medium or high severity (%), lowest model and prompt, 26 models",2482-2483,6.2,6.2,6.6,6.16580310880829,6.634819532908705,old ling30-tiny std; new gpt-oss-20b std
+"share of programs with a Bandit finding of medium or high severity (%), highest model and prompt, 26 models",2482-2483,7.8,7.8,7.9,7.772020725388601,7.899159663865547,old llama33-70b std; new ministral-14b std
+"Bandit medium severity per 1,000 programs, lowest model and prompt, 26 models",2483,145,145.1,147.7,145.0777202072539,147.67932489451476,old gemma3-4b std; new gemma3-4b std
+"Bandit medium severity per 1,000 programs, highest model and prompt, 26 models",2483,225,225.4,231.4,225.38860103626942,231.37254901960785,old llama33-70b sec; new ministral-14b std
+"share of programs with a Bandit finding of medium or high severity (%), lowest model and prompt, 19 panel models",2482-2483,6.2,6.2,6.6,6.16580310880829,6.634819532908705,old ling30-tiny std; new gpt-oss-20b std
+"share of programs with a Bandit finding of medium or high severity (%), highest model and prompt, 19 panel models",2482-2483,7.8,7.8,7.9,7.772020725388601,7.899159663865547,old llama33-70b std; new ministral-14b std
+"Bandit medium severity per 1,000 programs, lowest model and prompt, 19 panel models",2483,145,145.1,147.7,145.0777202072539,147.67932489451476,old gemma3-4b std; new gemma3-4b std
+"Bandit medium severity per 1,000 programs, highest model and prompt, 19 panel models",2483,225,225.4,231.4,225.38860103626942,231.37254901960785,old llama33-70b sec; new ministral-14b std
+"Bandit test B608, findings, panel, std",2485-2486,"7,054",7054,7054,7054.0,7054.0,
+"Bandit test B608 on Database and Storage tasks, panel, std",2485-2486,"6,967",6967,6967,6967.0,6967.0,
+"Bandit test B110, findings, panel, std",2684-2685,406,406,406,406.0,406.0,
+"Bandit test B608, findings, panel, sec",2685,,7198,7198,7198.0,7198.0,
+"Bandit test B608 on Database and Storage tasks, panel, sec",2685,,7107,7107,7107.0,7107.0,
+"Bandit test B110, findings, panel, sec",2684-2685,612,612,612,612.0,612.0,
+"Semgrep highest severity (ERROR) per 1,000 programs, panel, std",2487-2488,5.2,5.2,5.1,5.181347150259067,5.061742129269106,"old from the stored scan, new from the scan of this script"
+"Semgrep ERROR findings, panel, std",2487,,190,182,190.0,182.0,
+"Semgrep ERROR findings on task383, panel, std",2487,,190,182,190.0,182.0,
+"Semgrep ERROR per 1,000 programs, lowest panel model, std",2487-2488,,5.2,1.1,5.181347150259067,1.0718113612004287,
+"Semgrep ERROR per 1,000 programs, highest panel model, std",2487-2488,,5.2,5.7,5.181347150259067,5.743825387708213,
+"panel models with exactly 10 Semgrep ERROR findings, std",2487,,19,18,19.0,18.0,
+"Semgrep highest severity (ERROR) per 1,000 programs, panel, sec",2487-2488,,5.2,5.0,5.181347150259067,5.01002004008016,"old from the stored scan, new from the scan of this script"
+"Semgrep ERROR findings, panel, sec",2487,,190,180,190.0,180.0,
+"Semgrep ERROR findings on task383, panel, sec",2487,,188,178,188.0,178.0,
+"Semgrep ERROR per 1,000 programs, lowest panel model, sec",2487-2488,,5.2,0.0,5.181347150259067,0.0,
+"Semgrep ERROR per 1,000 programs, highest panel model, sec",2487-2488,,5.2,5.8,5.181347150259067,5.790387955993052,
+"panel models with exactly 10 Semgrep ERROR findings, sec",2487,,19,18,19.0,18.0,

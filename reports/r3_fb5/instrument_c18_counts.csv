@@ -1,0 +1,10 @@
+benchmark,outcome,items,pairs_mean_or_value,pairs_p2.5,pairs_p97.5,pairs_min,pairs_max,per_repetition,counts_summarized,subsets,seed
+HumanEval+,one run,164,53,,,,,,1,,
+MBPP+,one run,378,67,,,,,,1,,
+CodeAssay,"initial program, one repetition",386,137.20,,,134,139,139 138 139 134 136,5,,
+CodeAssay,"final program, one repetition",386,137.40,,,135,140,136 135 138 138 140,5,,
+CodeAssay,"initial program, one repetition",164,113.30,106.00,121.00,99,128,112.58 114.47 114.71 112.14 112.61,10000,2000,20261423
+CodeAssay,"final program, one repetition",164,113.80,107.00,122.00,100,128,113.08 114.56 114.45 113.76 113.13,10000,2000,20261423
+CodeAssay,"initial program, one repetition",378,136.42,133.00,139.00,131,141,137.33 136.80 138.76 134.29 134.92,10000,2000,20261424
+CodeAssay,"final program, one repetition",378,137.31,134.00,140.00,133,142,136.51 135.01 138.18 138.01 138.86,10000,2000,20261424
+MBPP+,one run,164,30.78,16.00,44.00,8,54,,2000,2000,20261425

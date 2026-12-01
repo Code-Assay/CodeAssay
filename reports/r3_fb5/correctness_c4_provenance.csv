@@ -1,0 +1,9 @@
+what,file,lines,content,line_checked_by_the_script
+rule for the classified program of a test,scripts/ext/fb3_pubfail.py,291 to 293,"among the stored programs that fail the test in all three runs: fewest repeated failing tests, then the smallest hash",1
+the same rule in the codebook,reports/r3_fb3/pubfail_codebook.md,14,material 4: the example program of the unit and its failure,1
+message lines of the other programs,reports/r3_fb3/pubfail_codebook.md,15,material 5: the first line of the failure message of every other program that fails the unit (fb3_pubfail_messages.csv),1
+rule when the messages differ,reports/r3_fb3/pubfail_codebook.md,36,"the class follows the assertion with the most cells, and the evidence names both",1
+"description, public test source, hidden test file",reports/r3_fb3/pubfail_codebook.md,11 to 13,materials 1 to 3,1
+the other programs were not read one by one,reports/r3_fb3/pubfail.md,183,limit 7 of the report,1
+draw of the sample,scripts/ext/fb3_pubfail.py,262 to 282,census of the 30 tests with the most cells; shuffle of the other 409 with random.Random(20261123); at most two per task; stop at 50,1
+estimate of the earlier draft,scripts/ext/fb3_pubfail.py,323 to 377,"expansion of the sampled tests to their task, ratio over tasks, 5,000 draws",1

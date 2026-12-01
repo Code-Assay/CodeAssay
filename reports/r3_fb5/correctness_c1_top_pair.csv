@@ -1,0 +1,23 @@
+quantity,value,note
+"difference of the mean pass rates, points",1.3990,"Gemma 4 31B minus Qwen3.5 397B, standard prompt, 386 tasks"
+"pass rate of the first model, %",83.7824,gemma4-31b
+"pass rate of the second model, %",82.3834,qwen35-397b
+"95% interval, stored seed, low",-1.5039,"percentile, 2000 task draws, seed 20261123 + 100 (fb3_stats_c19.py)"
+"95% interval, stored seed, high",4.3005,unadjusted
+"95% interval, 20,000 draws, low",-1.5544,"percentile, 20000 task draws, seed 5170931 + 12"
+"95% interval, 20,000 draws, high",4.2487,unadjusted
+"standard error over tasks, points",1.4721,standard deviation of the per-task difference over sqrt(386)
+difference over standard error,0.9503,
+"normal value for a difference above zero, %",82.90,for comparison with the share of first places
+tasks with a nonzero difference,98,
+tasks higher for the first model,60,
+tasks higher for the second model,38,
+"exact sign-flip p, unadjusted",0.361805,signflip_exact of fb3_stats_common.py
+Holm p,1,"family: 171 pairs of panel models, standard prompt, all 386 tasks"
+"position of the p value among the 171, 1 is the smallest",163,
+majority passes of the first model,323,at least three of five
+majority passes of the second model,324,
+"tasks passed by the first model alone, majority outcome",22,
+"tasks passed by the second model alone, majority outcome",23,
+"exact McNemar p, unadjusted",1,
+McNemar Holm p,1,family of 171 pairs

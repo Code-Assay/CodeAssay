@@ -1,0 +1,256 @@
+task: task252
+=== rule 1
+kind: behavior
+quote: Byte 0 holds the FIN bit (0x80)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_short_text_frame; public: test_masked_frame_round_trip
+note: the variant of the encoder writes the bit as 0x40
+--- find
+    head = bytearray([(0x80 if fin else 0) | opcode])
+--- replace
+    head = bytearray([(0x40 if fin else 0) | opcode])
+--- end
+=== rule 2
+kind: behavior
+quote: and the 4-bit opcode
+read: hidden=yes public=no
+read_tests: hidden: test_control_frame_rules, test_decoder_rejects_control_frame_violations_in_raw_bytes; public: -
+note: the variant of the decoder reads only three bits; no public test looks at the decoded opcode
+--- find
+    opcode = b0 & 0x0F
+--- replace
+    opcode = b0 & 0x07
+--- end
+=== rule 3
+kind: behavior
+quote: a payload of at most 125 bytes puts its length there
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_short_text_frame; public: test_masked_frame_round_trip
+note: the variant of the encoder has no short form. partial: the encoder is called with exactly 125 bytes only in public tests. The sentence "the encoder always uses the smallest form that fits" follows from rules 3 to 6
+--- find
+    if n <= 125:
+--- replace
+    if n < 0:
+--- end
+=== rule 4
+kind: behavior
+quote: 126 to 65535 bytes uses the value 126 followed by a 2-byte [...] length
+read: hidden=yes public=yes
+read_tests: hidden: test_length_65535_uses_the_16_bit_form; public: test_length_form_boundaries_at_125_and_126
+note: the variant of the encoder uses the 127 form for these lengths
+--- find
+    elif n <= 0xFFFF:
+--- replace
+    elif n < 0:
+--- end
+=== rule 5
+kind: behavior
+quote: big-endian
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_length_form_boundaries_at_125_and_126
+note: the variant of the encoder writes the 2-byte length in little-endian order; differs on encode_frame(b'a' * 126, 2); the only hidden length in this form is 65535, which has the same bytes in both orders
+--- find
+        head += struct.pack(">H", n)
+--- replace
+        head += struct.pack("<H", n)
+--- end
+=== rule 6
+kind: behavior
+quote: longer payloads use 127 followed by an 8-byte big-endian length
+read: hidden=yes public=no
+read_tests: hidden: test_length_form_boundary_at_65536; public: -
+note: the variant of the encoder writes the 8-byte length in little-endian order
+--- find
+        head += struct.pack(">Q", n)
+--- replace
+        head += struct.pack("<Q", n)
+--- end
+=== rule 7
+kind: behavior
+quote: When mask_key is given it must be exactly 4 bytes (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_bad_opcode_and_mask_key_raise_value_error; public: -
+--- find
+    if mask_key is not None and (not isinstance(mask_key, (bytes, bytearray)) or len(mask_key) != 4):
+        raise ValueError("mask_key must be exactly 4 bytes")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: the MASK bit is set
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length
+note: includes "Byte 1 holds the MASK bit (0x80)"; differs on encode_frame(b'Hi', 1, mask_key=b'\x01\x02\x03\x04'); the hidden tests pass a mask key only once, with a wrong length
+--- find
+    mask_bit = 0x80 if mask_key is not None else 0
+--- replace
+    mask_bit = 0
+--- end
+=== rule 9
+kind: behavior
+quote: the key follows the length
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length
+note: the variant leaves the key out of the frame; differs on the same call as rule 8
+--- find
+        head += bytes(mask_key)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: and the payload is XORed byte by byte with key[i % 4]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length
+note: the variant of the encoder leaves the payload as it is; differs on the same call as rule 8
+--- find
+        payload = _mask(payload, bytes(mask_key))
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: encode_frame raises ValueError when opcode is outside 0 to 15
+read: hidden=yes public=no
+read_tests: hidden: test_bad_opcode_and_mask_key_raise_value_error; public: -
+--- find
+    if not isinstance(opcode, int) or isinstance(opcode, bool) or not 0 <= opcode <= 15:
+--- replace
+    if not isinstance(opcode, int) or isinstance(opcode, bool):
+--- end
+=== rule 12
+kind: behavior
+quote: when a control frame (opcode 8 or above) has more than 125 bytes of payload
+read: hidden=yes public=yes
+read_tests: hidden: test_control_frame_rules; public: test_close_frame_rules_and_control_boundary_at_125
+note: the variant drops the length limit in the encoder only
+--- find
+    _check_control(opcode, fin, len(payload))
+--- replace
+    _check_control(opcode, fin, 0)
+--- end
+=== rule 13
+kind: behavior
+quote: or has fin False
+read: hidden=yes public=no
+read_tests: hidden: test_control_frame_rules; public: -
+note: the variant drops the fin rule in the encoder only
+--- find
+    _check_control(opcode, fin, len(payload))
+--- replace
+    _check_control(opcode, True, len(payload))
+--- end
+=== rule 14
+kind: behavior
+quote: and TypeError when payload is not bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_bytes_payload_raises_type_error
+note: without the check a str still raises TypeError from bytes(), so the variant raises ValueError for a payload that is neither bytes nor bytearray; differs on encode_frame('Hi', 1)
+--- find
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+--- replace
+    if isinstance(payload, bytearray):
+        raise TypeError("payload must be bytes")
+    if not isinstance(payload, bytes):
+        raise ValueError("payload must be bytes")
+--- end
+=== rule 15
+kind: behavior
+quote: (a bytearray is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bytearray_payload_raises_type_error
+note: differs on encode_frame(bytearray(b'Hi'), 1)
+--- find
+    if not isinstance(payload, bytes):
+        raise TypeError("payload must be bytes")
+--- replace
+    if not isinstance(payload, (bytes, bytearray)):
+        raise TypeError("payload must be bytes")
+--- end
+=== rule 16
+kind: behavior
+quote: returns ({'fin': bool, 'opcode': int, 'masked': bool, 'payload': bytes}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_short_text_frame; public: -
+note: the variant names the first key 'final'; the public tests read only the keys masked and payload
+--- find
+    return {"fin": fin,
+--- replace
+    return {"final": fin,
+--- end
+=== rule 17
+kind: behavior
+quote: decode_frame parses one frame from the start of data and returns ([...], bytes_consumed)
+read: hidden=yes public=no
+read_tests: hidden: test_decoder_consumes_only_the_first_frame; public: -
+note: the variant returns the length of data as the number of bytes consumed; in the public tests data always holds exactly one frame
+--- find
+"payload": payload}, pos + length
+--- replace
+"payload": payload}, len(data)
+--- end
+=== rule 18
+kind: behavior
+quote: with the payload unmasked
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_masked_frame_round_trip, test_continuation_with_fin_false_and_masked_even_length
+note: differs on decode_frame of a masked frame with a payload that is not empty
+--- find
+    if masked:
+        payload = _mask(payload, key)
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: It raises ValueError when data is shorter than the frame requires
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncated_frames_raise_value_error
+note: the variant returns a short payload; differs on decode_frame(b'\x81\x05Hi'). partial: a missing second header byte, a short extended length and a short mask key are separate checks in the reference, of which the public test covers the first and the last
+--- find
+    if len(payload) < length:
+        raise ValueError("truncated payload")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: when any RSV bit is set
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reserved_bits_set_raise_value_error
+note: includes "the three RSV bits must be zero"; differs on decode_frame(b'\xc1\x02Hi')
+--- find
+    if b0 & 0x70:
+        raise ValueError("reserved bits must be zero")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: when a control frame violates the rules above
+read: hidden=yes public=no
+read_tests: hidden: test_decoder_rejects_control_frame_violations_in_raw_bytes; public: -
+note: the variant drops the check in the decoder only
+--- find
+    _check_control(opcode, fin, length)
+    key = b""
+--- replace
+    key = b""
+--- end
+=== rule 22
+kind: behavior
+quote: or when the length uses a longer form than necessary (for example the 126 form for a length below 126, or the 127 form for a length below 65536)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_overlong_length_form_raises_value_error
+note: differs on decode_frame(b'\x81\x7e\x00\x02Hi')
+--- find
+        if length < 126:
+            raise ValueError("length uses a longer form than necessary")
+--- replace
+--- end
+--- find
+        if length < 0x10000:
+            raise ValueError("length uses a longer form than necessary")
+--- replace
+--- end
+=== rule 23
+kind: example
+quote: Example: encode_frame(b'Hi', 1) == b'\x81\x02Hi' and decode_frame(b'\x81\x02Hi') == ({'fin': True, 'opcode': 1, 'masked': False, 'payload': b'Hi'}, 4)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_short_text_frame; public: -

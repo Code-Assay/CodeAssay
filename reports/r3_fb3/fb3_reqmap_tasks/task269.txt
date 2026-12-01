@@ -1,0 +1,270 @@
+task: task269
+=== rule 1
+kind: behavior
+quote: with lines joined by '\n'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+--- find
+    return "\n".join(lines)
+--- replace
+    return "\r\n".join(lines)
+--- end
+=== rule 2
+kind: behavior
+quote: and no trailing newline
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+--- find
+    return "\n".join(lines)
+--- replace
+    return "\n".join(lines) + "\n"
+--- end
+=== rule 3
+kind: behavior
+quote: The first line is os.path.basename(
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+--- find
+    lines = [os.path.basename(os.path.normpath(root))]
+--- replace
+    lines = [os.path.normpath(root)]
+--- end
+=== rule 4
+kind: behavior
+quote: os.path.normpath(root)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a root with a trailing separator, where the variant gives an empty first line; no test passes such a root
+--- find
+    lines = [os.path.basename(os.path.normpath(root))]
+--- replace
+    lines = [os.path.basename(root)]
+--- end
+=== rule 5
+kind: behavior
+quote: the entries are listed directories first and then files
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_directories_before_files_and_count_rejects_negative_depth
+--- find
+    return sorted(dirs, key=key) + sorted(files, key=key)
+--- replace
+    return sorted(dirs + files, key=key)
+--- end
+=== rule 6
+kind: behavior
+quote: each group sorted by name
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+note: the variant sorts in descending order
+--- find
+    return sorted(dirs, key=key) + sorted(files, key=key)
+--- replace
+    return sorted(dirs, key=key, reverse=True) + sorted(files, key=key, reverse=True)
+--- end
+=== rule 7
+kind: behavior
+quote: name.lower()
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by the exact name; differs on files a.txt and B.txt; in every test the case-sensitive order equals the case-insensitive order (A.txt, b.txt, c.txt and Bdir, zdir)
+--- find
+    key = lambda e: (e.name.lower(), e.name)
+--- replace
+    key = lambda e: e.name
+--- end
+=== rule 8
+kind: behavior
+quote: with ties broken by the exact name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a tie needs two names that differ only in case, which the default macOS file system cannot hold; no test creates such names
+--- find
+    key = lambda e: (e.name.lower(), e.name)
+--- replace
+    key = lambda e: e.name.lower()
+--- end
+=== rule 9
+kind: behavior
+quote: A symbolic link is never followed
+read: hidden=yes public=no
+read_tests: hidden: test_symlink_shown_with_arrow_and_not_followed, test_symlinked_directory_is_shown_as_link_and_not_followed; public: -
+--- find
+        if is_dir:
+            _walk(
+--- replace
+        if entry.is_dir():
+            _walk(
+--- end
+=== rule 10
+kind: behavior
+quote: it is grouped with the files
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant groups a link to a directory with the directories; differs on a directory that holds a file a.txt and a link z to a directory; in the only test that compares a full drawing with a link, the link sorts before the file in both groupings
+--- find
+            (dirs if entry.is_dir(follow_symlinks=False) else files).append(entry)
+--- replace
+            (dirs if entry.is_dir() else files).append(entry)
+--- end
+=== rule 11
+kind: behavior
+quote: shown as its name, a space, '->', a space, and os.readlink of it, with no suffix
+read: hidden=yes public=no
+read_tests: hidden: test_symlink_shown_with_arrow_and_not_followed, test_symlinked_directory_is_shown_as_link_and_not_followed; public: -
+--- find
+    if entry.is_symlink():
+        return f"{entry.name} -> {os.readlink(entry.path)}"
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: A directory is shown as its name followed by '/'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_max_depth_zero_and_one
+--- find
+        return entry.name + "/"
+--- replace
+        return entry.name
+--- end
+=== rule 13
+kind: behavior
+quote: An entry whose name starts with '.' is omitted
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_hidden_entries_omitted_unless_requested
+--- find
+            if entry.name.startswith(".") and not show_hidden:
+                continue
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: unless show_hidden is True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hidden_entries_omitted_unless_requested
+note: differs on render_tree(d, show_hidden=True) for a directory with a dot entry
+--- find
+            if entry.name.startswith(".") and not show_hidden:
+--- replace
+            if entry.name.startswith("."):
+--- end
+=== rule 15
+kind: behavior
+quote: The branch is '├── ' (U+251C, U+2500, U+2500, space) for an entry that is not the last of its directory
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+--- find
+_TEE = "├── "
+--- replace
+_TEE = "|-- "
+--- end
+=== rule 16
+kind: behavior
+quote: and '└── ' (U+2514, U+2500, U+2500, space) for the last one
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+--- find
+_END = "└── "
+--- replace
+_END = "`-- "
+--- end
+=== rule 17
+kind: behavior
+quote: '│   ' (U+2502 and three spaces) when that ancestor was not the last entry of its own directory
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_hidden_entries_omitted_unless_requested
+--- find
+_BAR = "│   "
+--- replace
+_BAR = "    "
+--- end
+=== rule 18
+kind: behavior
+quote: and four spaces when it was
+read: hidden=yes public=no
+read_tests: hidden: test_max_depth_boundary_two_versus_three; public: -
+--- find
+_GAP = "    "
+--- replace
+_GAP = "│   "
+--- end
+=== rule 19
+kind: behavior
+quote: max_depth None means unlimited
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_hidden_entries_omitted_unless_requested
+note: the variant reads None as depth 1
+--- find
+    if max_depth is not None and depth >= max_depth:
+--- replace
+    if depth >= (1 if max_depth is None else max_depth):
+--- end
+=== rule 20
+kind: behavior
+quote: 0 shows only the root line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_depth_zero_and_one
+note: the variant reads 0 as 1; differs on render_tree(d, max_depth=0) for a directory that is not empty
+--- find
+    if max_depth is not None and depth >= max_depth:
+--- replace
+    if max_depth is not None and depth >= max(max_depth, 1):
+--- end
+=== rule 21
+kind: behavior
+quote: d shows entries at most d levels below the root, so 1 shows the root's direct children only
+read: hidden=yes public=yes
+read_tests: hidden: test_max_depth_boundary_two_versus_three; public: test_max_depth_zero_and_one
+note: the variant shows one level more for d of 1 or more
+--- find
+    if max_depth is not None and depth >= max_depth:
+--- replace
+    if max_depth is not None and depth >= (max_depth + 1 if max_depth else 0):
+--- end
+=== rule 22
+kind: behavior
+quote: a negative value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_max_depth_raises, test_directories_before_files_and_count_rejects_negative_depth
+note: differs on render_tree(d, max_depth=-1)
+--- find
+    if max_depth is not None and max_depth < 0:
+        raise ValueError("max_depth must not be negative")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: A root that does not exist raises FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_raises; public: -
+note: without the check os.scandir raises the same exception, so the variant raises ValueError in its place
+--- find
+        raise FileNotFoundError(root)
+--- replace
+        raise ValueError(root)
+--- end
+=== rule 24
+kind: behavior
+quote: count_entries [...] returns (directories, files) counted over exactly the entries render_tree would show
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_flat_directory_sorted_case_insensitively
+note: the variant returns (files, directories)
+--- find
+    return counts[0], counts[1]
+--- replace
+    return counts[1], counts[0]
+--- end
+=== rule 25
+kind: behavior
+quote: with symbolic links counted as files
+read: hidden=yes public=no
+read_tests: hidden: test_symlink_shown_with_arrow_and_not_followed; public: -
+--- find
+        counts[0 if is_dir else 1] += 1
+--- replace
+        counts[0 if entry.is_dir() else 1] += 1
+--- end
+=== rule 26
+kind: example
+quote: Example: for a directory proj that holds README.md, src/main.py, an empty directory docs, and .git/config, render_tree(proj) returns 'proj\n├── docs/\n├── src/\n│   └── main.py\n└── README.md' and count_entries(proj) returns (2, 2)
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -

@@ -1,0 +1,202 @@
+task: task254
+=== rule 1
+kind: behavior
+quote: The constructor raises ValueError if limit < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_below_one_raises
+note: differs on SlidingWindowLimiter(0, 1.0, clock), which the variant accepts
+--- find
+        if limit < 1:
+            raise ValueError("limit must be >= 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: or window_seconds <= 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_window_seconds_not_positive_raises
+note: differs on SlidingWindowLimiter(1, 0.0, clock), which the variant accepts
+--- find
+        if window_seconds <= 0:
+            raise ValueError("window_seconds must be > 0")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: All times come from the injected clock; the limiter never reads time.time or time.monotonic
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_remaining_counts_down_and_recovers
+note: the variant reads time.time in allow
+--- find
+            now = float(self.clock())
+            dq = self._prune(key, now)
+            if len(dq) < self.limit:
+                dq.append(now)
+--- replace
+            import time
+            now = time.time()
+            dq = self._prune(key, now)
+            if len(dq) < self.limit:
+                dq.append(now)
+--- end
+=== rule 4
+kind: behavior
+quote: drops every recorded timestamp for the key that is <= now - window_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_remaining_counts_down_and_recovers
+note: the variant never drops a timestamp
+--- find
+        cutoff = now - self.window_seconds
+--- replace
+        cutoff = float("-inf")
+--- end
+=== rule 5
+kind: behavior
+quote: <= now - window_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_boundary_is_inclusive, test_example_from_description; public: test_remaining_counts_down_and_recovers
+note: the variant keeps a timestamp that is equal to now - window_seconds
+--- find
+        dq = collections.deque(t for t in self._stamps[key] if t > cutoff)
+--- replace
+        dq = collections.deque(t for t in self._stamps[key] if t >= cutoff)
+--- end
+=== rule 6
+kind: behavior
+quote: if fewer than limit timestamps remain, records now and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_keys_are_independent
+note: includes "allows at most limit calls per key in any span of window_seconds"; the variant admits one call more
+--- find
+            if len(dq) < self.limit:
+                dq.append(now)
+--- replace
+            if len(dq) <= self.limit:
+                dq.append(now)
+--- end
+=== rule 7
+kind: behavior
+quote: otherwise it records nothing
+read: hidden=yes public=yes
+read_tests: hidden: test_denied_calls_are_not_recorded; public: test_remaining_counts_down_and_recovers
+note: the variant records the time of a denied call
+--- find
+                return True
+            return False
+--- replace
+                return True
+            dq.append(now)
+            return False
+--- end
+=== rule 8
+kind: behavior
+quote: and returns False
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_keys_are_independent
+note: the variant returns None for a denied call
+--- find
+                return True
+            return False
+--- replace
+                return True
+            return None
+--- end
+=== rule 9
+kind: behavior
+quote: remaining(key: str) -> int returns limit minus the number of unexpired timestamps for the key
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_remaining_counts_down_and_recovers
+note: includes "so an unknown key returns limit"; the variant returns the number of unexpired timestamps
+--- find
+            return self.limit - len(self._prune(key, now))
+--- replace
+            return len(self._prune(key, now))
+--- end
+=== rule 10
+kind: behavior
+quote: after dropping expired ones
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_remaining_counts_down_and_recovers
+note: the variant counts the stored timestamps in remaining without dropping the expired ones
+--- find
+            return self.limit - len(self._prune(key, now))
+--- replace
+            return self.limit - len(self._stamps[key])
+--- end
+=== rule 11
+kind: behavior
+quote: retry_after(key: str) -> float returns 0.0 when remaining(key) > 0
+read: hidden=yes public=yes
+read_tests: hidden: test_retry_after_uses_oldest_unexpired_timestamp; public: test_keys_are_independent
+note: the variant returns -1.0 in that case
+--- find
+                return 0.0
+--- replace
+                return -1.0
+--- end
+=== rule 12
+kind: behavior
+quote: and otherwise returns oldest + window_seconds - now
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_retry_after_uses_oldest_unexpired_timestamp; public: -
+note: the variant returns window_seconds; no public test calls retry_after on a key at its limit
+--- find
+            return min(dq) + self.window_seconds - now
+--- replace
+            return self.window_seconds
+--- end
+=== rule 13
+kind: behavior
+quote: Keys are independent
+read: hidden=yes public=yes
+read_tests: hidden: test_retry_after_uses_oldest_unexpired_timestamp; public: test_keys_are_independent
+note: the variant keeps one store for all keys
+--- find
+        cutoff = now - self.window_seconds
+--- replace
+        key = ""
+        cutoff = now - self.window_seconds
+--- end
+=== rule 14
+kind: behavior
+quote: The clock may move backward: expiry checks every recorded timestamp, not only the earliest recorded one
+read: hidden=yes public=no
+read_tests: hidden: test_clock_moving_backward_still_expires_every_old_timestamp; public: -
+note: the variant drops timestamps from the front of the queue only while the first one is expired
+--- find
+        dq = collections.deque(t for t in self._stamps[key] if t > cutoff)
+--- replace
+        dq = self._stamps[key]
+        while dq and dq[0] <= cutoff:
+            dq.popleft()
+--- end
+=== rule 15
+kind: behavior
+quote: and oldest means the smallest unexpired timestamp
+read: hidden=yes public=no
+read_tests: hidden: test_clock_moving_backward_still_expires_every_old_timestamp; public: -
+note: the variant takes the first recorded timestamp
+--- find
+            return min(dq) + self.window_seconds - now
+--- replace
+            return dq[0] + self.window_seconds - now
+--- end
+=== rule 16
+repeat: 5
+kind: behavior
+quote: All three methods must be safe to call from several threads at once [...] many threads calling allow on one key with a frozen clock are admitted exactly limit times in total and that concurrent calls on different keys never lose a key
+read: hidden=yes public=no
+read_tests: hidden: test_frozen_clock_threads_admit_exactly_limit; public: -
+note: the variant runs allow without the lock; the result depends on thread scheduling: the hidden test failed in three of four runs of this variant, so a single run can give no for hidden; the public thread test uses one key per thread, where the check and the record of one key are never interleaved
+--- find
+    def allow(self, key):
+        with self._lock:
+--- replace
+    def allow(self, key):
+        if True:
+--- end
+=== rule 17
+kind: example
+quote: Example: with clock returning 0.0, lim = SlidingWindowLimiter(2, 10.0, clock); lim.allow("a") is True; with the clock at 1.0, lim.allow("a") is True, lim.allow("a") is False, lim.remaining("a") is 0 and lim.retry_after("a") is 9.0; with the clock at 10.0 the timestamp 0.0 is expired because it is <= 10.0 - 10.0, so lim.remaining("a") is 1 and lim.allow("a") is True; with the clock at 10.5, lim.allow("a") is False and lim.retry_after("a") is 0.5
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -

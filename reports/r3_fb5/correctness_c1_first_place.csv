@@ -1,0 +1,20 @@
+quantity,value,note
+"share of first places, manuscript draws, first model (%)",81.30,"seed 6000, 2000 task draws, r3_stats_extra.py section 12"
+"share of first places, manuscript draws, second model (%)",17.80,
+"share of first places, manuscript draws, all other models (%)",1.00,
+"draws of the manuscript with a tie at the top, integer sums",17,a tie counts for every tied model (rank method 'min')
+"draws of the manuscript with a tie at the top, as ranked on float means",2,
+"Monte Carlo standard error at 2,000 draws, first model (points)",0.872,"binomial, sqrt(p (1 - p) / 2000) at the printed share"
+"Monte Carlo standard error at 2,000 draws, second model (points)",0.855,binomial
+"standard deviation over blocks of 2,000 draws, first model (points)",0.853,"100 blocks, seed 5170931 + 11"
+"standard deviation over blocks of 2,000 draws, second model (points)",0.859,
+"lowest and highest block, first model (%)",80.95 to 84.80,
+"lowest and highest block, second model (%)",15.45 to 19.80,
+"share of first places, long run, first model (%)",82.925,"200000 task draws, integer sums, ties count for both"
+"share of first places, long run, second model (%)",17.313,
+"share of first places, long run, all other models (%)",0.669,
+"share alone at the top, long run, first model (%)",82.041,draws with a tie left out of the count
+"share alone at the top, long run, second model (%)",16.456,
+"draws with a tie at the top, long run (%)",0.905,
+"printed share minus long-run share in block standard deviations, first model",-1.90,
+"printed share minus long-run share in block standard deviations, second model",0.57,

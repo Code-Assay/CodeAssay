@@ -1,0 +1,23 @@
+title: Async Bounded Channel
+description: >
+  In src/solution.py implement class ChannelClosed(RuntimeError) and class Channel using only the
+  Python standard library. Channel(capacity: int) is an asyncio channel; the constructor raises
+  TypeError if capacity is not an int (bool is not accepted) and ValueError if capacity < 1.
+  async send(item: Any) -> None appends item; while the channel already holds capacity items it
+  waits until a receiver takes one; it raises ChannelClosed when the channel is closed, both when
+  called after close() and when close() happens while it is waiting, and an item is never appended
+  to a closed channel. async receive() -> Any removes and returns the oldest item; while the
+  channel is empty it waits until an item arrives; it raises ChannelClosed when the channel is
+  closed and empty, both when called in that state and when close() happens while it is waiting.
+  Items are received in the exact order they were sent. close() -> None is a plain function, is
+  idempotent, marks the channel closed and wakes every waiting sender and receiver; items already
+  in the channel stay and can still be received. The channel supports async iteration: async for
+  item in channel yields the items in order and ends without an error once the channel is closed
+  and empty. The read-only properties are size (number of items currently held), capacity, and
+  closed (bool). Waiting never uses time.sleep or asyncio.sleep; a waiter suspends on a future
+  that send, receive or close resolves. Tests observe that a producer sending 20 items into a
+  channel of capacity 3 never sees size above 3 and stays suspended while the channel is full, and
+  that a receiver waiting on an empty channel is released by close() with ChannelClosed. Example:
+  ch = Channel(2); await ch.send('a'); await ch.send('b'); ch.size is 2; await ch.receive()
+  returns 'a'; ch.close(); ch.closed is True; await ch.receive() returns 'b'; await ch.receive()
+  raises ChannelClosed; await ch.send('c') raises ChannelClosed; a second ch.close() does nothing.

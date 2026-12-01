@@ -1,0 +1,25 @@
+{
+  "task": "task228",
+  "tests_hidden": {
+    "status": "ok",
+    "killed": 44,
+    "survived": 2,
+    "timeout_mutants": 0,
+    "suspicious": 3,
+    "total": 49,
+    "score": 0.898,
+    "discriminative": false,
+    "survivor_file": "reports/v2/mutation_final/mutants/task228_tests_hidden.md"
+  },
+  "tests": {
+    "status": "ok",
+    "killed": 47,
+    "survived": 2,
+    "timeout_mutants": 0,
+    "suspicious": 0,
+    "total": 49,
+    "score": 0.9592,
+    "discriminative": false,
+    "survivor_file": "reports/v2/mutation_final/mutants/task228_tests.md"
+  }
+}

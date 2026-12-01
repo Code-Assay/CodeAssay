@@ -1,0 +1,4787 @@
+{
+  "task200": {
+    "n_total": 12,
+    "public_names": [
+      "test_dark_family_renders_braces",
+      "test_checkbox_default_is_unchecked_dark",
+      "test_unknown_theme_raises",
+      "test_empty_label_checkbox_raises",
+      "test_label_with_spaces_is_kept_verbatim",
+      "test_factories_are_independent"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_checkbox_default_is_unchecked_light",
+      "test_widgets_and_factory_expose_theme",
+      "test_empty_label_button_raises",
+      "test_theme_match_is_case_sensitive",
+      "test_single_character_label"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task201": {
+    "n_total": 12,
+    "public_names": [
+      "test_tea_with_sugar",
+      "test_plain_tea",
+      "test_cost_is_rounded_to_two_decimals",
+      "test_syrup_on_non_beverage_raises_type_error",
+      "test_wrappers_are_beverages",
+      "test_wrapping_none_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_plain_espresso",
+      "test_same_wrapper_twice_is_charged_twice",
+      "test_wrapping_a_string_raises_type_error",
+      "test_two_syrups_keep_application_order",
+      "test_wrapping_does_not_change_inner_beverage"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task203": {
+    "n_total": 12,
+    "public_names": [
+      "test_worked_example_csv",
+      "test_csv_empty_rows_is_empty_string",
+      "test_subclass_missing_hook_cannot_be_instantiated",
+      "test_csv_single_row_all_columns",
+      "test_text_sorts_keys_and_stringifies_values",
+      "test_csv_ignores_row_key_insertion_order"
+    ],
+    "hidden_names": [
+      "test_worked_example_text",
+      "test_text_empty_rows_header_and_footer_only",
+      "test_abstract_base_cannot_be_instantiated",
+      "test_text_single_row_footer_says_1_rows",
+      "test_render_calls_hooks_in_template_order",
+      "test_csv_column_only_in_later_row_leaves_earlier_cell_empty"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task204": {
+    "n_total": 12,
+    "public_names": [
+      "test_different_size_is_a_different_glyph",
+      "test_different_font_is_a_different_glyph",
+      "test_two_char_string_raises",
+      "test_fullwidth_character_doubles_width",
+      "test_glyph_exposes_attributes",
+      "test_non_string_char_raises_and_new_attribute_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_count_starts_at_zero",
+      "test_empty_char_raises_and_creates_nothing",
+      "test_glyph_is_frozen",
+      "test_ambiguous_and_narrow_characters_use_single_width",
+      "test_many_gets_reuse_single_glyph"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task207": {
+    "n_total": 12,
+    "public_names": [
+      "test_or_filter_and_describe",
+      "test_greater_than_boundary",
+      "test_or_with_non_spec_raises_type_error",
+      "test_contains_substring_and_describe",
+      "test_describe_quotes_only_strings",
+      "test_non_spec_on_left_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_items_gives_empty_list",
+      "test_and_with_non_spec_raises_type_error",
+      "test_missing_field_is_false_never_raises",
+      "test_filter_preserves_order_and_identity",
+      "test_negating_combined_spec"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task209": {
+    "n_total": 14,
+    "public_names": [
+      "test_replay_rebuilds_from_list",
+      "test_withdraw_exactly_balance_allowed_one_more_rejected",
+      "test_non_positive_amount_rejected_and_not_appended",
+      "test_history_returns_a_copy",
+      "test_unknown_type_rejected",
+      "test_replay_empty_list_and_invalid_sequence",
+      "test_opened_without_owner_rejected_and_not_appended"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_fresh_account_snapshot",
+      "test_first_event_must_be_opened",
+      "test_no_event_accepted_after_closed",
+      "test_second_opened_rejected",
+      "test_overdraft_appends_nothing",
+      "test_nan_and_infinite_amounts_rejected_and_not_appended"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task211": {
+    "n_total": 15,
+    "public_names": [
+      "test_type_mismatch_message_uses_type_name",
+      "test_missing_optional_field_produces_no_messages",
+      "test_non_dict_data_raises_type_error",
+      "test_empty_field_name_raises_value_error",
+      "test_custom_rule_uses_given_message",
+      "test_first_failing_rule_stops_checks_for_that_field",
+      "test_required_reported_regardless_of_rule_position"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_rule_before_field_raises_runtime_error",
+      "test_min_and_max_boundaries_inclusive",
+      "test_bool_is_rejected_for_int_type",
+      "test_matches_uses_fullmatch_and_requires_str",
+      "test_messages_follow_declaration_order_across_fields",
+      "test_rule_methods_return_the_same_validator",
+      "test_repeated_field_declarations_are_reported_separately"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task212": {
+    "n_total": 14,
+    "public_names": [
+      "test_method_uses_class_dot_name",
+      "test_default_threshold_exactly_twenty_not_reported",
+      "test_below_threshold_not_reported",
+      "test_docstring_not_counted_but_later_string_expression_is",
+      "test_nested_class_qualified_name",
+      "test_invalid_source_raises_syntax_error",
+      "test_max_statements_one_is_valid"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module",
+      "test_default_threshold_twenty_one_reported",
+      "test_nested_function_counts_as_one_statement_and_is_reported_separately",
+      "test_nested_statements_counted_recursively",
+      "test_sorted_by_line_not_by_count",
+      "test_max_statements_zero_raises_value_error"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task213": {
+    "n_total": 14,
+    "public_names": [
+      "test_while_inside_with_is_depth_two",
+      "test_elif_chain_does_not_add_levels",
+      "test_nested_function_blocks_count_for_parent_without_extra_level",
+      "test_invalid_source_raises_syntax_error",
+      "test_functions_over_limit_boundaries",
+      "test_functions_over_sorted_alphabetically_not_by_line",
+      "test_function_without_blocks_has_depth_zero"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module",
+      "test_try_parts_each_add_one_level",
+      "test_methods_not_reported_but_nested_class_counts_for_parent",
+      "test_functions_over_invalid_source_raises_syntax_error",
+      "test_match_case_bodies_add_one_level",
+      "test_loop_else_and_async_blocks_add_levels"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task214": {
+    "n_total": 16,
+    "public_names": [
+      "test_default_allowed_set_skips_zero_one_two_and_minus_one",
+      "test_custom_allowed_set_replaces_default",
+      "test_upper_case_module_assignment_skipped",
+      "test_invalid_source_raises_syntax_error",
+      "test_subscript_index_skipped_but_value_checked",
+      "test_sorted_by_line_then_col_not_by_traversal_order",
+      "test_tuple_target_and_nested_bodies_are_checked",
+      "test_same_line_literals_are_ordered_by_column_not_text"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module",
+      "test_negative_literal_reported_at_minus_sign",
+      "test_default_argument_values_skipped",
+      "test_indentation_error_raises_syntax_error",
+      "test_booleans_and_strings_are_not_numbers",
+      "test_float_hex_and_underscore_literals_keep_source_text",
+      "test_constant_after_non_assignment_statement_is_still_exempt"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task215": {
+    "n_total": 15,
+    "public_names": [
+      "test_method_in_class_without_assertion",
+      "test_pytest_raises_counts_as_assertion",
+      "test_underscore_functions_ignored",
+      "test_invalid_source_raises_syntax_error",
+      "test_assertion_inside_nested_block_counts",
+      "test_bare_raises_and_unittest_style_do_not_count",
+      "test_functions_after_a_private_helper_are_still_checked"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module_and_clean_module",
+      "test_empty_forms",
+      "test_nested_functions_not_inspected_but_their_assertions_count",
+      "test_indentation_error_raises_syntax_error",
+      "test_messages_sorted_by_line_across_classes_and_module",
+      "test_one_message_per_function_and_test_prefix_exact",
+      "test_pytest_raises_in_defaults_or_decorators_is_not_an_assertion"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task216": {
+    "n_total": 14,
+    "public_names": [
+      "test_statement_after_return_in_function",
+      "test_raise_break_and_continue_each_terminate",
+      "test_if_without_else_or_with_one_terminating_branch_does_not_terminate",
+      "test_invalid_source_raises_syntax_error",
+      "test_try_parts_and_loop_else_are_blocks",
+      "test_with_and_match_bodies_are_blocks",
+      "test_only_first_unreachable_statement_per_block_is_reported"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module_and_module_without_issues",
+      "test_only_first_per_block_but_nested_blocks_still_scanned",
+      "test_elif_chain_terminates_only_with_terminating_final_else",
+      "test_indentation_error_raises_syntax_error",
+      "test_module_and_class_blocks_and_nested_terminating_if",
+      "test_result_sorted_ascending_without_duplicates"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task217": {
+    "n_total": 14,
+    "public_names": [
+      "test_plain_assignment_and_has_shadowing",
+      "test_all_parameter_kinds_and_lambda",
+      "test_underscore_names_never_count",
+      "test_invalid_source_raises_syntax_error",
+      "test_def_class_and_method_kinds_at_any_depth",
+      "test_other_binding_forms",
+      "test_multiline_targets_report_each_name_on_its_own_line"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module",
+      "test_attribute_and_subscript_targets_ignored_but_unpacking_counts",
+      "test_import_forms",
+      "test_has_shadowing_invalid_source_raises_syntax_error",
+      "test_sorted_by_line_then_name_then_kind",
+      "test_non_binding_statements_and_non_builtin_names_ignored"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task218": {
+    "n_total": 14,
+    "public_names": [
+      "test_well_ordered_module_has_no_issues",
+      "test_sorting_is_case_insensitive",
+      "test_local_prefixes_parameter",
+      "test_invalid_source_raises_syntax_error",
+      "test_relative_dotted_and_comma_imports",
+      "test_both_messages_for_one_entry_group_first",
+      "test_issues_after_a_future_import_are_still_reported"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module_and_no_imports",
+      "test_future_import_must_come_first",
+      "test_only_imports_before_first_other_statement_are_checked",
+      "test_indentation_error_raises_syntax_error",
+      "test_group_message_uses_immediately_preceding_import",
+      "test_local_prefix_check_comes_before_stdlib_check"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task219": {
+    "n_total": 14,
+    "public_names": [
+      "test_single_function_with_one_unused_local",
+      "test_underscore_global_nonlocal_and_parameters_ignored",
+      "test_loop_targets",
+      "test_invalid_source_raises_syntax_error",
+      "test_comprehension_and_lambda_bindings_are_not_locals",
+      "test_names_sorted_and_keys_in_def_order_with_nested_classes",
+      "test_augmented_assignment_in_nested_scope_counts_as_read_of_outer_local"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module_and_empty_function",
+      "test_augmented_assignment_counts_as_read",
+      "test_reads_in_nested_scopes_count_and_nested_functions_reported_separately",
+      "test_indentation_error_raises_syntax_error",
+      "test_with_walrus_except_and_unpacking_targets",
+      "test_read_before_write_counts_and_attribute_targets_are_not_locals"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task220": {
+    "n_total": 14,
+    "public_names": [
+      "test_equal_and_simple_scalar_difference",
+      "test_float_tolerance_boundaries",
+      "test_assert_same_raises_with_joined_message",
+      "test_nested_paths_through_lists_and_dicts",
+      "test_missing_then_unexpected_keys_sorted_then_shared_keys",
+      "test_none_versus_value",
+      "test_nan_is_never_within_tolerance"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_containers_and_none_are_equal",
+      "test_type_mismatch_reported_without_descending",
+      "test_assert_same_raises_for_list_difference",
+      "test_list_length_then_common_prefix",
+      "test_depth_first_order_parent_before_children_before_later_siblings",
+      "test_non_string_keys_use_str_form"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task221": {
+    "n_total": 13,
+    "public_names": [
+      "test_uncovered_function_and_fully_covered_function",
+      "test_threshold_boundaries_at_below_and_above",
+      "test_threshold_outside_range_raises_value_error",
+      "test_nested_function_lines_belong_to_nested_function_only",
+      "test_sorted_by_ratio_then_name",
+      "test_methods_async_and_docstring_only_function"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_module_and_empty_executed_set",
+      "test_docstring_excluded_and_block_lines_counted_correctly",
+      "test_invalid_source_raises_syntax_error",
+      "test_default_threshold_is_point_eight",
+      "test_multiline_statements_comments_and_try_parts",
+      "test_ratio_rounded_to_three_decimals_and_missing_sorted"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task222": {
+    "n_total": 15,
+    "public_names": [
+      "test_first_page_orders_by_column_then_rowid",
+      "test_walk_visits_every_row_once_with_duplicates",
+      "test_injection_in_table_name_raises",
+      "test_exact_page_size_gives_cursor_then_empty_page",
+      "test_missing_column_raises",
+      "test_numeric_order_column_with_ties_and_page_size_one",
+      "test_bool_page_size_and_non_str_table_raise_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_table_returns_no_rows_and_no_cursor",
+      "test_page_size_below_one_raises",
+      "test_single_row_table",
+      "test_missing_table_raises",
+      "test_after_excludes_the_cursor_row_itself",
+      "test_cursor_uses_rowid_when_first_column_is_not_the_key",
+      "test_null_order_values_are_walked_first_without_skips"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task223": {
+    "n_total": 14,
+    "public_names": [
+      "test_restore_makes_row_live_again",
+      "test_purge_boundary_is_inclusive",
+      "test_delete_already_deleted_raises_key_error",
+      "test_injection_in_table_name_raises",
+      "test_get_returns_none_for_deleted_and_row_for_live",
+      "test_restore_missing_id_raises_key_error",
+      "test_writes_are_committed_and_leave_no_open_transaction"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_table_lists_and_purge",
+      "test_delete_missing_id_raises_key_error",
+      "test_restore_live_row_raises_value_error",
+      "test_default_clock_is_fixed",
+      "test_purge_never_touches_live_rows",
+      "test_purge_compares_timestamps_as_plain_strings"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task224": {
+    "n_total": 15,
+    "public_names": [
+      "test_two_columns_updated_together",
+      "test_stale_version_is_runtime_error_and_leaves_row_unchanged",
+      "test_empty_changes_raises_and_writes_nothing",
+      "test_version_in_changes_raises",
+      "test_injection_in_column_name_raises",
+      "test_sequential_updates_increment_each_time",
+      "test_sql_error_leaves_no_open_transaction_and_caller_transaction_is_kept"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_version_zero_row_becomes_one",
+      "test_missing_id_raises_key_error_not_stale",
+      "test_id_in_changes_raises",
+      "test_injection_in_table_name_raises",
+      "test_values_are_bound_not_interpreted",
+      "test_error_keeps_callers_uncommitted_changes",
+      "test_errors_inside_a_caller_transaction_keep_it_open"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task225": {
+    "n_total": 16,
+    "public_names": [
+      "test_reopen_replays_last_record_per_key",
+      "test_delete_returns_false_for_missing_and_writes_nothing",
+      "test_corrupt_third_line_reports_line_three",
+      "test_compact_removes_stale_and_deleted_records",
+      "test_compact_with_nothing_stale_returns_zero",
+      "test_compact_leaves_no_temp_file_and_store_still_usable",
+      "test_record_missing_key_or_value_raises_with_line_number",
+      "test_get_returns_a_copy_that_does_not_leak_into_the_store"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_file_is_empty_store",
+      "test_corrupt_first_line_raises_with_line_number",
+      "test_compact_empty_store_returns_zero",
+      "test_unknown_op_line_raises_value_error",
+      "test_set_appends_one_line_per_call",
+      "test_set_keeps_its_own_copy_of_mutable_values",
+      "test_failed_compaction_leaves_old_file_intact"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task227": {
+    "n_total": 12,
+    "public_names": [
+      "test_ranking_by_occurrences_then_doc_id",
+      "test_readding_replaces_old_content",
+      "test_remove_twice_raises_key_error",
+      "test_tokenization_handles_case_digits_and_punctuation",
+      "test_term_frequency_tracks_removals",
+      "test_repeated_query_tokens_count_once"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_and_separator_only_queries_return_empty",
+      "test_remove_unknown_raises_key_error",
+      "test_unknown_term_gives_empty_result_and_zero_frequency",
+      "test_score_sums_over_distinct_terms_with_tie_by_id",
+      "test_empty_index_and_single_document"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task228": {
+    "n_total": 12,
+    "public_names": [
+      "test_items_with_all_empty_list_returns_every_item_sorted",
+      "test_tag_is_idempotent_and_creates_tag_once",
+      "test_untag_unknown_item_raises_key_error",
+      "test_duplicate_item_name_raises_value_error",
+      "test_items_with_any_empty_list_and_unknown_tags",
+      "test_untag_unknown_tag_on_known_item_returns_false"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_store_queries",
+      "test_tag_unknown_item_raises_key_error",
+      "test_empty_names_raise_value_error",
+      "test_items_with_all_requires_every_tag",
+      "test_tag_counts_excludes_tags_with_zero_items"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task229": {
+    "n_total": 15,
+    "public_names": [
+      "test_all_rows_valid_are_inserted_and_persisted",
+      "test_single_row_and_single_column",
+      "test_wrong_arity_raises_before_any_write",
+      "test_unknown_on_error_mode_raises",
+      "test_not_null_violation_recorded_and_later_rows_continue",
+      "test_skip_result_is_committed_and_visible_to_another_connection",
+      "test_abort_inside_caller_transaction_leaves_transaction_open"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_rows_returns_zero_counts",
+      "test_abort_leaves_nothing_even_when_earlier_rows_were_fine",
+      "test_injection_in_identifiers_raises",
+      "test_failed_indexes_are_zero_based_positions_in_rows",
+      "test_values_are_bound_not_interpreted",
+      "test_inside_caller_transaction_does_not_commit_or_end_it",
+      "test_rows_are_committed_and_visible_to_another_connection"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task230": {
+    "n_total": 16,
+    "public_names": [
+      "test_repeated_gets_hit_the_cache",
+      "test_returned_dict_is_a_copy",
+      "test_injection_in_table_and_change_keys_raises",
+      "test_hit_refreshes_recency_so_lru_is_evicted",
+      "test_invalidate_all_forces_misses_but_keeps_counters",
+      "test_empty_changes_raises_and_keeps_cache",
+      "test_update_inside_a_caller_transaction_keeps_earlier_uncommitted_work",
+      "test_sql_error_in_update_leaves_no_open_transaction"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_max_entries_one_evicts_on_every_new_row",
+      "test_max_entries_below_one_raises",
+      "test_missing_row_returns_none_and_is_not_cached",
+      "test_update_missing_row_raises_key_error",
+      "test_update_persists_and_binds_values",
+      "test_bool_max_entries_raises_value_error",
+      "test_update_on_an_idle_connection_commits_for_other_connections"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task231": {
+    "n_total": 18,
+    "public_names": [
+      "test_keep_min_id",
+      "test_no_duplicates_changes_nothing",
+      "test_injection_in_identifiers_raises_value_error",
+      "test_group_of_three_keeps_one_and_remaps_all_children",
+      "test_empty_key_columns_raises_value_error",
+      "test_two_groups_and_two_child_tables",
+      "test_failure_inside_a_caller_transaction_undoes_only_the_merge",
+      "test_referenced_table_name_is_matched_case_insensitively",
+      "test_null_key_values_form_a_group"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_table_returns_zero_counts",
+      "test_invalid_keep_raises_value_error",
+      "test_multi_column_key_only_merges_full_matches",
+      "test_failure_rolls_back_everything",
+      "test_works_with_foreign_key_enforcement_on",
+      "test_duplicate_group_after_a_singleton_group_is_still_merged",
+      "test_success_inside_a_caller_transaction_leaves_it_open",
+      "test_merge_on_an_idle_connection_commits_for_other_connections"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task232": {
+    "n_total": 14,
+    "public_names": [
+      "test_url_without_query_uses_question_mark",
+      "test_non_bytes_secret_raises_type_error",
+      "test_negative_expires_raises_value_error",
+      "test_missing_or_duplicate_parameters_return_false",
+      "test_malformed_input_never_raises",
+      "test_values_containing_equals_signs_are_compared_whole",
+      "test_huge_digit_strings_do_not_raise"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_expiry_boundaries",
+      "test_tampered_signature_or_query_is_rejected",
+      "test_query_order_does_not_change_signature",
+      "test_path_and_fragment_are_signed_or_preserved",
+      "test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false",
+      "test_expires_value_is_taken_whole_even_when_it_contains_an_equals_sign"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task233": {
+    "n_total": 13,
+    "public_names": [
+      "test_no_match_returns_zero",
+      "test_empty_password_raises_before_lookup",
+      "test_malformed_count_raises_even_on_non_matching_line",
+      "test_lookup_exception_propagates",
+      "test_non_str_password_raises_type_error",
+      "test_non_ascii_digits_in_count_are_malformed"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_only_five_char_prefix_is_passed",
+      "test_suffix_match_is_case_insensitive",
+      "test_whitespace_and_blank_lines_are_tolerated",
+      "test_first_matching_line_wins_and_prefix_is_uppercase_hex",
+      "test_unicode_password_uses_utf8",
+      "test_malformed_line_after_the_matching_line_still_raises"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task234": {
+    "n_total": 11,
+    "public_names": [
+      "test_issued_key_verifies_against_its_record",
+      "test_invalid_prefix_raises_value_error",
+      "test_non_str_prefix_raises_type_error",
+      "test_key_without_underscore_returns_false",
+      "test_revoke_wrong_key_leaves_list_unchanged"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_record_never_stores_plain_key",
+      "test_tampered_key_is_rejected",
+      "test_verify_searches_among_many_records",
+      "test_revoke_removes_only_matching_record",
+      "test_prefix_with_trailing_newline_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task235": {
+    "n_total": 13,
+    "public_names": [
+      "test_round_trip_without_claims",
+      "test_alg_none_and_other_algs_rejected",
+      "test_tampered_signature_payload_or_secret_rejected",
+      "test_wrong_part_count_rejected",
+      "test_malformed_base64_or_json_rejected",
+      "test_non_ascii_parts_trailing_newline_and_non_numeric_claims_are_invalid"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_exp_boundaries",
+      "test_nbf_boundaries",
+      "test_header_and_payload_use_sorted_compact_json",
+      "test_expiry_checked_only_after_signature",
+      "test_non_bytes_secret_raises_type_error",
+      "test_nan_and_infinite_time_claims_are_invalid"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task236": {
+    "n_total": 11,
+    "public_names": [
+      "test_below_threshold_is_not_locked",
+      "test_non_positive_parameters_raise",
+      "test_missing_now_without_clock_raises",
+      "test_success_clears_history_and_lock",
+      "test_users_are_independent_and_unknown_user_is_free"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_window_boundary_inclusive",
+      "test_lockout_boundaries_and_retry_after",
+      "test_failures_during_lockout_do_not_extend_it",
+      "test_injected_clock_is_used_when_now_is_none",
+      "test_old_failures_fall_out_of_window"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task237": {
+    "n_total": 11,
+    "public_names": [
+      "test_full_chain_consumed_in_reverse_order",
+      "test_invalid_n_raises_value_error",
+      "test_invalid_hex_raises_value_error",
+      "test_non_bytes_seed_raises_type_error",
+      "test_chain_links_are_sha256_of_raw_bytes_not_hex_text"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_chain_of_length_one",
+      "test_out_of_order_value_rejected_until_intermediate_seen",
+      "test_tampered_value_rejected_and_anchor_unchanged",
+      "test_uppercase_hex_is_accepted_and_stored_lowercase",
+      "test_whitespace_inside_64_characters_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task239": {
+    "n_total": 13,
+    "public_names": [
+      "test_every_requested_class_is_present",
+      "test_length_equal_to_class_count_is_allowed",
+      "test_same_seed_gives_same_password_and_different_seed_differs",
+      "test_class_order_controls_the_first_draws",
+      "test_check_policy_reports_missing_in_given_order",
+      "test_default_rng_produces_only_alphabet_characters"
+    ],
+    "hidden_names": [
+      "test_worked_example_with_stub_rng",
+      "test_length_below_class_count_raises_value_error",
+      "test_unknown_class_raises_value_error",
+      "test_empty_classes_raises_value_error",
+      "test_duplicate_class_raises_value_error",
+      "test_bool_or_non_int_length_raises_value_error",
+      "test_check_policy_rejects_empty_and_duplicate_classes"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task240": {
+    "n_total": 14,
+    "public_names": [
+      "test_token_is_32_urlsafe_characters_with_default_rng",
+      "test_plain_token_never_stored_only_sha256_key",
+      "test_rotate_unknown_or_expired_raises_key_error",
+      "test_revoke_returns_whether_session_existed",
+      "test_active_count_purges_expired",
+      "test_bool_ttl_rejected",
+      "test_nan_and_infinite_ttl_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_ttl_must_be_positive",
+      "test_expired_session_is_removed_on_access",
+      "test_rotate_invalidates_old_token_and_extends_expiry",
+      "test_revoke_all_counts_only_that_user",
+      "test_unknown_token_returns_none",
+      "test_small_positive_ttl_is_accepted"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task241": {
+    "n_total": 15,
+    "public_names": [
+      "test_two_leaves_root_is_node_of_leaf_hashes",
+      "test_single_leaf_root_is_leaf_hash_and_proof_is_empty",
+      "test_index_out_of_range_raises_index_error",
+      "test_proof_for_one_leaf_does_not_verify_another",
+      "test_invalid_side_or_sibling_raise_value_error",
+      "test_leaf_order_changes_root",
+      "test_bool_index_and_bytes_sibling_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example_three_leaves_with_duplication",
+      "test_empty_leaves_raise_value_error",
+      "test_proof_sides_and_duplicate_sibling",
+      "test_every_leaf_proof_verifies_against_root",
+      "test_tampered_root_sibling_or_side_fails",
+      "test_non_bytes_leaf_raises_type_error",
+      "test_duplication_applies_at_upper_levels_too",
+      "test_bytearray_leaf_and_whitespace_sibling_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task242": {
+    "n_total": 14,
+    "public_names": [
+      "test_open_ended_spec_runs_to_last_byte",
+      "test_end_is_clamped_to_size_minus_one",
+      "test_missing_prefix_raises_value_error",
+      "test_suffix_zero_and_zero_size_are_unsatisfiable",
+      "test_malformed_specs_raise_value_error",
+      "test_negative_size_raises_value_error",
+      "test_single_byte_range_and_bool_size"
+    ],
+    "hidden_names": [
+      "test_worked_example_two_specs",
+      "test_all_unsatisfiable_raises_range_not_satisfiable",
+      "test_start_at_size_boundary",
+      "test_suffix_larger_than_size_starts_at_zero",
+      "test_range_not_satisfiable_is_a_value_error",
+      "test_unsatisfiable_spec_is_dropped_but_others_kept",
+      "test_overlapping_ranges_are_not_merged"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task243": {
+    "n_total": 16,
+    "public_names": [
+      "test_names_are_lowercased_and_quotes_removed",
+      "test_s_maxage_used_only_for_shared_caches",
+      "test_negative_age_raises_value_error",
+      "test_unknown_directives_keep_raw_value_or_true",
+      "test_empty_items_and_blank_header",
+      "test_age_zero_with_max_age_zero_is_stale",
+      "test_empty_quoted_value_and_directives_after_a_duplicate",
+      "test_non_int_age_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_public_max_age",
+      "test_missing_or_bad_integer_value_raises_value_error",
+      "test_first_duplicate_wins",
+      "test_no_store_and_no_cache_are_never_fresh",
+      "test_no_lifetime_is_not_fresh",
+      "test_flag_directive_with_value_is_still_true",
+      "test_shared_without_s_maxage_falls_back_to_max_age",
+      "test_shared_defaults_to_false_and_bool_age_rejected"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task244": {
+    "n_total": 17,
+    "public_names": [
+      "test_strong_comparison_requires_both_strong",
+      "test_star_parses_to_single_marker",
+      "test_star_mixed_with_tags_raises_value_error",
+      "test_empty_header_raises_value_error",
+      "test_bad_prefix_and_inner_quote_raise_value_error",
+      "test_opaque_comparison_is_case_sensitive",
+      "test_stray_quotes_inside_or_around_a_tag_are_malformed",
+      "test_comma_inside_quotes_is_part_of_the_tag"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unquoted_tag_raises_value_error",
+      "test_star_never_matches_missing_representation",
+      "test_weak_comparison_ignores_weakness_on_both_sides",
+      "test_list_matches_any_member",
+      "test_should_send_304_without_header_is_false",
+      "test_empty_opaque_tag_is_valid",
+      "test_strong_match_found_after_a_weak_tag_with_same_opaque",
+      "test_quoted_star_is_an_ordinary_tag_not_the_wildcard"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 9
+  },
+  "task245": {
+    "n_total": 16,
+    "public_names": [
+      "test_trailer_is_lowercased_and_stripped",
+      "test_uppercase_hex_and_extensions_ignored",
+      "test_invalid_size_line_raises_value_error",
+      "test_data_not_followed_by_crlf_raises_value_error",
+      "test_trailer_without_colon_raises_value_error",
+      "test_non_bytes_body_raises_type_error_and_empty_raises_value_error",
+      "test_size_line_is_hexadecimal_exactly",
+      "test_size_line_rejects_sign_prefix_and_underscore"
+    ],
+    "hidden_names": [
+      "test_worked_example_two_chunks",
+      "test_missing_zero_chunk_raises_value_error",
+      "test_missing_final_crlf_raises_value_error",
+      "test_truncated_data_raises_value_error",
+      "test_multiple_trailers_and_trailing_garbage_ignored",
+      "test_empty_payload_with_only_last_chunk",
+      "test_chunk_data_may_contain_crlf_bytes",
+      "test_bytearray_body_raises_type_error"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task246": {
+    "n_total": 17,
+    "public_names": [
+      "test_simple_expansion_encodes_reserved_characters",
+      "test_multiple_variables_joined_by_commas_skipping_missing",
+      "test_empty_expression_and_bad_operator_raise_value_error",
+      "test_invalid_variable_name_raises_value_error",
+      "test_unicode_is_percent_encoded_as_utf8_uppercase",
+      "test_non_str_template_raises_type_error",
+      "test_variable_names_may_start_with_underscore",
+      "test_newline_in_variable_name_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unbalanced_braces_raise_value_error",
+      "test_list_values_join_with_commas",
+      "test_query_expansion_with_none_and_missing",
+      "test_reserved_expansion_keeps_percent_triplets_and_encodes_others",
+      "test_literal_text_is_copied_and_unreserved_kept",
+      "test_numbers_and_empty_string_values",
+      "test_tuple_values_expand_like_lists",
+      "test_kept_percent_triplets_are_uppercased"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 9
+  },
+  "task247": {
+    "n_total": 15,
+    "public_names": [
+      "test_two_links_are_split_on_commas",
+      "test_empty_header_returns_empty_list",
+      "test_unbalanced_quote_raises_value_error",
+      "test_empty_parameter_name_raises_value_error",
+      "test_find_rel_is_case_insensitive_and_returns_none_when_absent",
+      "test_link_without_rel_is_skipped_by_find_rel",
+      "test_text_after_closing_bracket_and_missing_opening_bracket_raise"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_missing_angle_brackets_raise_value_error",
+      "test_comma_inside_url_does_not_split",
+      "test_bare_parameter_and_unquoted_value",
+      "test_first_duplicate_parameter_wins_and_names_lowercased",
+      "test_whitespace_around_tokens_is_ignored",
+      "test_semicolon_inside_quoted_value_does_not_split",
+      "test_empty_parameters_and_later_parameters_after_duplicate"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task248": {
+    "n_total": 13,
+    "public_names": [
+      "test_path_keeps_sub_delims_colon_and_at",
+      "test_query_encodes_ampersand_plus_equals_but_keeps_slash_and_question",
+      "test_bad_percent_escape_raises_value_error",
+      "test_invalid_utf8_after_decoding_raises_value_error",
+      "test_non_str_input_raises_type_error",
+      "test_decode_is_permissive_for_literals"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unknown_kind_raises_value_error",
+      "test_form_encodes_tilde_and_plus_is_space",
+      "test_unicode_round_trip_uppercase_hex",
+      "test_plus_is_literal_outside_form_decoding",
+      "test_unreserved_characters_are_never_encoded",
+      "test_round_trip_for_all_kinds"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task249": {
+    "n_total": 16,
+    "public_names": [
+      "test_expand_uses_four_lowercase_digits",
+      "test_single_zero_group_is_not_compressed",
+      "test_wrong_group_count_raises_value_error",
+      "test_invalid_groups_raise_value_error",
+      "test_zone_prefix_and_brackets_raise_value_error",
+      "test_bad_embedded_ipv4_raises_value_error",
+      "test_embedded_255_and_seven_groups_with_double_colon",
+      "test_trailing_newline_in_a_group_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_two_double_colons_raise_value_error",
+      "test_first_of_equal_runs_is_compressed",
+      "test_all_zero_and_loopback",
+      "test_embedded_ipv4_is_converted_and_not_preserved",
+      "test_longer_later_run_wins",
+      "test_non_str_raises_type_error",
+      "test_embedded_ipv4_before_double_colon_raises_value_error"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task250": {
+    "n_total": 17,
+    "public_names": [
+      "test_round_trip_of_epoch_and_recent_date",
+      "test_two_digit_year_pivot",
+      "test_asctime_two_digit_day_and_padding",
+      "test_whitespace_is_stripped",
+      "test_negative_or_non_int_timestamp_rejected",
+      "test_time_field_bounds_are_checked",
+      "test_rfc850_form_rejects_abbreviated_weekday",
+      "test_timestamp_past_year_9999_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_examples_all_three_forms",
+      "test_wrong_weekday_raises_value_error",
+      "test_timezone_other_than_gmt_raises_value_error",
+      "test_impossible_date_and_unknown_month_raise_value_error",
+      "test_unrecognized_layout_raises_value_error",
+      "test_non_str_input_raises_type_error",
+      "test_leap_day_is_accepted_when_valid",
+      "test_non_ascii_digits_are_rejected",
+      "test_asctime_zero_padded_day_is_accepted"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 9
+  },
+  "task251": {
+    "n_total": 18,
+    "public_names": [
+      "test_two_parts_with_file_and_content_type",
+      "test_preamble_and_epilogue_are_ignored",
+      "test_part_without_disposition_or_name_raises_value_error",
+      "test_header_line_without_colon_raises_value_error",
+      "test_disposition_not_form_data_raises_value_error",
+      "test_non_bytes_body_raises_type_error",
+      "test_three_parts_keep_order",
+      "test_line_that_only_starts_with_the_delimiter_is_content",
+      "test_bytearray_body_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_single_text_part",
+      "test_missing_closing_delimiter_raises_value_error",
+      "test_empty_content_and_no_parts",
+      "test_header_names_are_case_insensitive_and_bare_values_allowed",
+      "test_content_may_contain_crlf_and_dashes",
+      "test_boundary_length_limits",
+      "test_bare_parameter_and_missing_blank_line",
+      "test_bare_token_before_name_and_empty_quoted_name",
+      "test_quoted_parameter_value_may_contain_a_semicolon"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task252": {
+    "n_total": 19,
+    "public_names": [
+      "test_masked_frame_round_trip",
+      "test_length_form_boundaries_at_125_and_126",
+      "test_truncated_frames_raise_value_error",
+      "test_reserved_bits_set_raise_value_error",
+      "test_overlong_length_form_raises_value_error",
+      "test_non_bytes_payload_raises_type_error",
+      "test_close_frame_rules_and_control_boundary_at_125",
+      "test_continuation_with_fin_false_and_masked_even_length",
+      "test_bytearray_payload_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_short_text_frame",
+      "test_bad_opcode_and_mask_key_raise_value_error",
+      "test_length_form_boundary_at_65536",
+      "test_control_frame_rules",
+      "test_fragment_with_fin_false_and_continuation",
+      "test_decoder_consumes_only_the_first_frame",
+      "test_empty_payload_frames",
+      "test_opcode_15_allowed_and_bool_opcode_rejected",
+      "test_length_65535_uses_the_16_bit_form",
+      "test_decoder_rejects_control_frame_violations_in_raw_bytes"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 10
+  },
+  "task253": {
+    "n_total": 15,
+    "public_names": [
+      "test_single_label_hostname_is_valid",
+      "test_label_length_boundaries",
+      "test_empty_labels_and_bad_characters_raise_value_error",
+      "test_hyphen_at_label_ends_is_rejected_but_inside_is_fine",
+      "test_split_domain_single_label_raises_value_error",
+      "test_non_str_raises_type_error",
+      "test_single_character_hostname_is_valid"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_ipv4_literal_is_rejected",
+      "test_total_length_boundaries",
+      "test_only_one_trailing_dot_is_removed",
+      "test_is_subdomain_of_requires_label_boundary",
+      "test_split_domain_two_labels_gives_empty_host_part",
+      "test_last_label_with_digits_and_a_letter_is_valid",
+      "test_trailing_newline_in_a_label_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task254": {
+    "n_total": 11,
+    "public_names": [
+      "test_keys_are_independent",
+      "test_limit_below_one_raises",
+      "test_remaining_counts_down_and_recovers",
+      "test_window_seconds_not_positive_raises",
+      "test_threads_on_distinct_keys_never_lose_a_key"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_expiry_boundary_is_inclusive",
+      "test_frozen_clock_threads_admit_exactly_limit",
+      "test_retry_after_uses_oldest_unexpired_timestamp",
+      "test_denied_calls_are_not_recorded",
+      "test_clock_moving_backward_still_expires_every_old_timestamp"
+    ],
+    "has_class": true,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task255": {
+    "n_total": 12,
+    "public_names": [
+      "test_results_keep_input_order_when_completion_order_differs",
+      "test_limit_below_one_raises_before_starting",
+      "test_no_cancel_returns_exception_instances_in_place",
+      "test_first_exception_by_completion_time_is_raised",
+      "test_limit_one_runs_sequentially_in_input_order",
+      "test_already_created_tasks_are_accepted_and_kept_in_order"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_peak_concurrency_equals_limit",
+      "test_cancel_on_error_cancels_running_and_skips_unstarted",
+      "test_empty_list_returns_empty_list",
+      "test_limit_above_count_runs_all_at_once",
+      "test_awaitables_that_never_suspend_run_one_after_another"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task256": {
+    "n_total": 11,
+    "public_names": [
+      "test_throttle_passes_arguments_and_counts_runs",
+      "test_throttle_negative_seconds_raises",
+      "test_debounce_keeps_latest_arguments_and_kwargs",
+      "test_debounce_second_cycle_restarts_timer_from_latest_record",
+      "test_debounce_frozen_clock_many_threads_then_one_flush"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_throttle_interval_boundary_and_zero_interval",
+      "test_throttle_frozen_clock_many_threads_run_once",
+      "test_debounce_flush_boundary_and_empty_flush",
+      "test_debounce_negative_seconds_raises",
+      "test_failing_runs_are_counted_by_both_wrappers"
+    ],
+    "has_class": true,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task257": {
+    "n_total": 10,
+    "public_names": [
+      "test_output_order_is_input_order_despite_completion_order",
+      "test_invalid_workers_and_non_callable_stage_raise",
+      "test_empty_items_returns_empty_list",
+      "test_single_item_single_worker_and_stage_sequencing",
+      "test_default_workers_is_four"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_error_reports_lowest_failing_item_after_all_items_ran",
+      "test_empty_stages_returns_equal_new_list",
+      "test_map_stage_preserves_order_and_values",
+      "test_workers_bound_is_exact"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 5
+  },
+  "task258": {
+    "n_total": 13,
+    "public_names": [
+      "test_success_resets_consecutive_failure_count",
+      "test_threshold_below_one_or_bool_raises",
+      "test_recovery_seconds_negative_raises_and_zero_allowed",
+      "test_reset_closes_and_clears_count",
+      "test_arguments_and_result_are_forwarded",
+      "test_exception_from_fn_is_reraised_unchanged"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_recovery_boundary_is_inclusive",
+      "test_half_open_failure_reopens_with_fresh_open_time",
+      "test_open_breaker_raises_runtime_error_subclass_without_calling_fn",
+      "test_half_open_allows_exactly_one_trial_and_rejects_concurrent_callers",
+      "test_threads_failing_on_frozen_clock_are_all_counted",
+      "test_half_open_trial_is_allowed_again_after_an_earlier_recovery"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task259": {
+    "n_total": 13,
+    "public_names": [
+      "test_max_delay_caps_growth",
+      "test_attempts_below_one_or_bool_raises_before_calling_fn",
+      "test_jitter_applies_after_cap_and_factor_one_is_allowed",
+      "test_base_delay_negative_raises_and_zero_is_allowed",
+      "test_factor_below_one_raises_before_calling_fn",
+      "test_default_sleep_is_asyncio_sleep"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_single_attempt_never_sleeps",
+      "test_exception_outside_retry_on_is_raised_immediately",
+      "test_last_failure_is_raised_after_exhausting_attempts",
+      "test_default_factor_and_retry_on_catch_any_exception",
+      "test_retry_on_matches_subclasses",
+      "test_capped_delay_survives_thousands_of_retries"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task260": {
+    "n_total": 10,
+    "public_names": [
+      "test_ten_threads_on_one_key_run_fn_once_and_share_the_result",
+      "test_forget_lets_a_new_call_start_while_the_old_one_runs",
+      "test_sequential_exception_is_reraised_and_key_is_forgotten",
+      "test_forget_unknown_key_is_a_no_op",
+      "test_waiters_receive_the_identical_result_object"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_exception_is_raised_in_every_waiting_caller",
+      "test_different_keys_run_concurrently",
+      "test_initial_state_and_single_call_with_none_result",
+      "test_threads_on_four_keys_run_each_fn_once"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 5
+  },
+  "task261": {
+    "n_total": 12,
+    "public_names": [
+      "test_exception_instance_is_stored_and_other_tasks_still_run",
+      "test_workers_below_one_or_bool_raises",
+      "test_submit_after_run_and_second_run_raise",
+      "test_workers_run_at_the_same_time_and_default_is_one_worker",
+      "test_empty_scheduler",
+      "test_cancel_from_inside_a_running_task"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_priority_must_be_an_int_and_bool_is_rejected",
+      "test_equal_priorities_run_in_submission_order",
+      "test_cancel_unknown_and_ids_keep_increasing",
+      "test_negative_priorities_and_mixed_order_with_one_worker",
+      "test_many_workers_run_every_task_exactly_once"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task262": {
+    "n_total": 11,
+    "public_names": [
+      "test_producer_of_twenty_items_never_exceeds_capacity_three",
+      "test_capacity_below_one_or_bool_raises",
+      "test_capacity_one_send_blocks_exactly_at_capacity",
+      "test_close_is_idempotent_and_send_after_close_raises_even_when_empty",
+      "test_items_sent_before_close_are_still_received_in_order"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_waiting_receiver_is_released_by_close_with_channel_closed",
+      "test_async_for_yields_items_in_order_until_closed_and_drained",
+      "test_waiting_sender_is_released_by_close_and_item_is_not_appended",
+      "test_multiple_consumers_receive_each_item_exactly_once",
+      "test_async_for_over_closed_empty_channel_yields_nothing"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task263": {
+    "n_total": 12,
+    "public_names": [
+      "test_waiter_is_released_by_a_set_from_another_thread",
+      "test_setting_an_equal_value_changes_nothing",
+      "test_wait_for_times_out_and_zero_timeout_checks_once",
+      "test_predicate_exception_propagates_from_wait_for",
+      "test_one_set_releases_only_waiters_whose_predicate_matches",
+      "test_set_from_inside_a_callback_completes_before_the_outer_callback_continues"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_raising_callback_does_not_stop_others_and_first_error_is_reraised",
+      "test_callbacks_run_in_subscription_order_and_middle_can_unsubscribe",
+      "test_unsubscribing_twice_is_a_no_op_and_keeps_other_watchers",
+      "test_concurrent_sets_keep_callbacks_chained_and_version_exact",
+      "test_none_values_and_watcher_receives_old_and_new"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task264": {
+    "n_total": 11,
+    "public_names": [
+      "test_eight_threads_push_500_then_pop_500_see_every_item_once",
+      "test_pop_from_empty_stack_raises_index_error",
+      "test_update_fn_exception_propagates_and_leaves_value_unchanged",
+      "test_stack_is_last_in_first_out_and_len_tracks_items",
+      "test_concurrent_pops_succeed_exactly_once_per_item"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_update_is_retried_when_fn_changes_the_reference",
+      "test_compare_and_set_uses_identity_not_equality",
+      "test_get_and_set_and_set",
+      "test_concurrent_updates_never_lose_an_increment",
+      "test_retries_accumulate_across_several_lost_races"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task265": {
+    "n_total": 13,
+    "public_names": [
+      "test_five_concurrent_leases_never_exceed_max_size_two",
+      "test_max_size_below_one_or_bool_raises_and_factory_is_not_called",
+      "test_releasing_unknown_or_already_released_resource_raises",
+      "test_factory_failure_propagates_and_does_not_consume_a_permit",
+      "test_negative_timeout_raises_and_zero_timeout_is_a_boundary",
+      "test_close_wakes_waiters_and_discards_a_resource_created_during_close"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_lease_releases_when_the_body_raises",
+      "test_timeout_does_not_leak_a_permit",
+      "test_resources_are_created_lazily_and_reused_most_recent_first",
+      "test_close_closes_resources_with_close_and_skips_others",
+      "test_waiting_acquire_receives_the_released_resource",
+      "test_close_wakes_every_waiter"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task266": {
+    "n_total": 13,
+    "public_names": [
+      "test_plain_pattern_star_crosses_separators",
+      "test_empty_directory_gives_empty_list",
+      "test_empty_patterns_raises",
+      "test_anchored_rule_applies_only_at_root",
+      "test_multiple_patterns_no_duplicates_and_sorted",
+      "test_anchored_directory_rule_prunes_only_root_directory"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_double_star_prefix_matches_any_depth_suffix",
+      "test_missing_root_raises",
+      "test_directory_rule_prunes_at_any_depth_and_basename_rule",
+      "test_symlinks_are_skipped_and_not_followed",
+      "test_rule_with_inner_slash_matches_relative_path",
+      "test_directory_only_ignore_rule_does_not_hide_a_file_with_that_name"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task267": {
+    "n_total": 16,
+    "public_names": [
+      "test_context_manager_acquires_and_releases",
+      "test_release_unowned_raises",
+      "test_age_exactly_stale_seconds_is_not_stale",
+      "test_malformed_content_is_stale",
+      "test_context_manager_raises_timeout_error_when_held",
+      "test_default_pid_probe_detects_finished_process",
+      "test_stale_seconds_of_one_is_valid_and_exit_does_not_swallow_exceptions",
+      "test_strict_two_line_format_and_release_leaves_a_new_holders_file"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_lock_file_content_and_stale_by_age",
+      "test_stale_seconds_not_positive_raises",
+      "test_dead_pid_is_stale",
+      "test_timeout_returns_false_when_holder_alive",
+      "test_release_twice_raises_and_reacquire_works",
+      "test_default_probe_treats_dead_pid_as_stale_and_live_pid_as_held",
+      "test_timeout_is_honored_with_default_poll_and_lock_released_by_another_holder"
+    ],
+    "has_class": true,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task268": {
+    "n_total": 14,
+    "public_names": [
+      "test_plain_strings_without_types",
+      "test_raise_mode_reports_line_number",
+      "test_pattern_without_named_groups_raises",
+      "test_blank_lines_are_ignored_but_still_numbered",
+      "test_optional_group_missing_is_none_and_not_converted",
+      "test_fullmatch_rejects_partial_match_and_generator_input",
+      "test_base_exceptions_from_converters_propagate"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_conversion_failure_is_recorded_with_group_name",
+      "test_unknown_on_error_raises_before_reading",
+      "test_empty_input_gives_empty_lists",
+      "test_trailing_newlines_are_stripped_before_matching",
+      "test_raise_mode_on_conversion_failure_and_first_failure_wins",
+      "test_reason_names_the_first_failing_conversion"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task269": {
+    "n_total": 13,
+    "public_names": [
+      "test_flat_directory_sorted_case_insensitively",
+      "test_negative_max_depth_raises",
+      "test_max_depth_zero_and_one",
+      "test_hidden_entries_omitted_unless_requested",
+      "test_count_entries_nested",
+      "test_directories_before_files_and_count_rejects_negative_depth"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_empty_directory_is_only_root_line",
+      "test_missing_root_raises",
+      "test_continuation_bars_for_nested_directories",
+      "test_symlink_shown_with_arrow_and_not_followed",
+      "test_max_depth_boundary_two_versus_three",
+      "test_symlinked_directory_is_shown_as_link_and_not_followed"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task270": {
+    "n_total": 14,
+    "public_names": [
+      "test_new_file_returns_none_and_creates_content",
+      "test_validation_failure_raises_and_keeps_original",
+      "test_zero_backups_keeps_none",
+      "test_validator_receives_new_content_and_passes",
+      "test_empty_writer_produces_empty_file_and_validator_sees_empty_string",
+      "test_validator_exception_propagates_and_removes_temp",
+      "test_path_is_present_at_every_moment_and_temp_is_removed_when_the_final_move_fails"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_writer_exception_leaves_original_and_no_temp",
+      "test_negative_backups_raises_before_writer_runs",
+      "test_rotation_drops_oldest_beyond_limit",
+      "test_rotation_with_gap_in_backups",
+      "test_no_rotation_when_path_missing_even_with_old_backups",
+      "test_default_keeps_one_backup_and_temp_file_lives_in_same_directory"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task271": {
+    "n_total": 15,
+    "public_names": [
+      "test_sequential_appends_and_iteration",
+      "test_read_out_of_range_raises",
+      "test_bad_file_size_raises_at_open",
+      "test_truncate_rules",
+      "test_long_bytes_are_cut_to_field_width",
+      "test_write_out_of_range_raises_and_does_not_append",
+      "test_every_operation_after_close_raises_even_on_an_empty_file"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_write_in_place_keeps_count",
+      "test_wrong_value_count_or_type_raises_value_error",
+      "test_new_file_is_empty_and_created",
+      "test_reopen_sees_persisted_records",
+      "test_context_manager_closes_and_later_use_raises",
+      "test_context_manager_does_not_swallow_exceptions",
+      "test_zero_size_format_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task272": {
+    "n_total": 13,
+    "public_names": [
+      "test_int_float_and_str_columns",
+      "test_empty_file_raises",
+      "test_sample_rows_below_one_raises",
+      "test_short_rows_count_missing_as_null_and_extra_cells_ignored",
+      "test_bool_versus_int_preference",
+      "test_date_column_and_blank_lines_skipped"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_header_only_gives_str_columns",
+      "test_duplicate_header_raises",
+      "test_sample_rows_boundary",
+      "test_all_null_column_and_custom_null_values",
+      "test_float_forms",
+      "test_blank_first_line_counts_as_no_header"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task273": {
+    "n_total": 12,
+    "public_names": [
+      "test_nonexistent_target_inside_root_is_allowed",
+      "test_symlink_pointing_outside_is_rejected",
+      "test_nul_character_raises_plain_value_error",
+      "test_sandbox_escape_is_a_value_error_and_prefix_trick_fails",
+      "test_non_str_arguments_raise_type_error",
+      "test_type_and_nul_checks_apply_to_each_argument_alone"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_escape_through_dotdot_raises_sandbox_escape",
+      "test_symlink_pointing_inside_is_accepted",
+      "test_empty_path_and_dot_resolve_to_root",
+      "test_is_inside_true_and_false_cases",
+      "test_multiple_leading_slashes_are_stripped"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task274": {
+    "n_total": 11,
+    "public_names": [
+      "test_snapshot_records_size_and_nested_paths",
+      "test_git_and_pycache_directories_are_skipped",
+      "test_load_rejects_bad_json_and_bad_shape",
+      "test_removed_and_modified_by_mtime_only",
+      "test_diff_treats_list_and_tuple_values_alike"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_root_raises_file_not_found",
+      "test_empty_directory_gives_empty_snapshot_and_diff",
+      "test_symlinks_are_ignored_and_not_followed",
+      "test_save_and_load_round_trip_with_sorted_keys",
+      "test_diff_lists_are_sorted"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task275": {
+    "n_total": 18,
+    "public_names": [
+      "test_scalars_of_every_kind",
+      "test_escapes_in_basic_strings_and_comments",
+      "test_missing_equals_and_unterminated_string",
+      "test_mixed_array_and_unterminated_array_raise",
+      "test_repeated_table_header_raises",
+      "test_empty_array_and_string_array",
+      "test_empty_strings_and_escape_edge_cases",
+      "test_bad_headers_and_keys_raise_toml_error",
+      "test_escaped_quotes_and_mixed_quotes_inside_array_strings"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_duplicate_key_raises_with_line_number",
+      "test_dotted_keys_and_nested_tables",
+      "test_multiline_array_with_trailing_comma",
+      "test_empty_text_and_only_comments",
+      "test_unrecognized_value_raises",
+      "test_int_and_float_are_different_kinds_but_plain_ints_stay_int",
+      "test_blank_lines_do_not_swallow_the_next_line",
+      "test_commas_and_brackets_inside_array_strings"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task276": {
+    "n_total": 14,
+    "public_names": [
+      "test_trailing_newlines_are_stripped_before_comparison",
+      "test_run_exactly_at_threshold_is_collapsed_and_one_below_is_not",
+      "test_non_str_line_raises_type_error",
+      "test_collapse_file_round_trip_and_return_value",
+      "test_collapse_file_empty_input_gives_empty_output",
+      "test_accepts_any_iterable",
+      "test_embedded_and_second_trailing_newlines_are_preserved"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_threshold_below_two_or_bool_raises_value_error",
+      "test_key_function_groups_by_derived_value",
+      "test_empty_input_and_single_line",
+      "test_two_separate_runs_are_collapsed_independently",
+      "test_only_one_trailing_newline_is_removed",
+      "test_collapse_file_default_threshold_is_two"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task277": {
+    "n_total": 16,
+    "public_names": [
+      "test_exact_byte_layout",
+      "test_empty_archive",
+      "test_path_outside_root_and_directory_raise_archive_error",
+      "test_truncated_archive_raises_archive_error",
+      "test_large_content_uses_eight_byte_size",
+      "test_unicode_path_round_trip",
+      "test_truncation_inside_the_entry_header_raises_archive_error",
+      "test_path_that_is_not_valid_utf8_raises_archive_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_round_trip",
+      "test_bad_magic_raises_archive_error",
+      "test_crc_mismatch_stops_at_the_bad_entry",
+      "test_unsafe_entry_paths_are_rejected",
+      "test_archive_error_is_a_value_error",
+      "test_relative_input_paths_and_sorted_order",
+      "test_empty_file_as_last_entry_round_trips",
+      "test_unpack_into_existing_directory_with_shared_subdirectory"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task278": {
+    "n_total": 14,
+    "public_names": [
+      "test_ema_span_plain_case",
+      "test_shorter_than_warmup_returns_all_none",
+      "test_non_numeric_value_raises_type_error",
+      "test_warmup_boundaries",
+      "test_span_below_one_raises_and_span_one_is_alpha_one",
+      "test_bool_value_raises_type_error",
+      "test_rounding_is_output_only_and_not_fed_back_into_the_recurrence"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_empty_list_returns_empty",
+      "test_alpha_boundaries",
+      "test_default_warmup_is_one",
+      "test_rounding_to_ten_decimals",
+      "test_results_are_floats_and_warmup_mean_uses_only_warmup_values",
+      "test_warmup_mean_is_rounded_to_ten_decimals"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task279": {
+    "n_total": 12,
+    "public_names": [
+      "test_merge_of_two_small_streams_matches_direct_computation",
+      "test_single_element",
+      "test_add_non_number_raises_type_error",
+      "test_merge_of_two_large_streams_matches_direct_computation",
+      "test_sample_variance_boundary_at_count_two",
+      "test_merge_with_non_accumulator_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_empty_accumulator_values",
+      "test_mean_of_empty_raises_value_error",
+      "test_no_list_of_samples_is_kept",
+      "test_min_and_max_of_empty_raise_value_error",
+      "test_merge_returns_new_object_and_leaves_operands_unchanged"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task280": {
+    "n_total": 13,
+    "public_names": [
+      "test_count_includes_records_missing_values_but_sum_skips_them",
+      "test_single_record",
+      "test_non_numeric_value_with_sum_raises_type_error",
+      "test_records_missing_index_or_columns_are_skipped_entirely",
+      "test_count_ignores_value_types_but_mean_rejects_them",
+      "test_bool_value_with_numeric_aggfunc_raises_type_error"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_empty_rows",
+      "test_unknown_aggfunc_raises_value_error",
+      "test_mean_min_and_max",
+      "test_fill_used_for_empty_cells_only",
+      "test_keys_sorted_and_table_follows_that_order",
+      "test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task281": {
+    "n_total": 12,
+    "public_names": [
+      "test_count_and_mean",
+      "test_single_event",
+      "test_unknown_agg_raises_value_error",
+      "test_last_bucket_shorter_when_range_not_a_multiple_of_width",
+      "test_custom_fill_only_for_empty_buckets",
+      "test_agg_validated_even_with_no_events_and_before_range_checks"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_empty_events_give_fill_in_every_bucket",
+      "test_bad_width_or_range_raises_value_error",
+      "test_range_boundaries_are_half_open",
+      "test_max_and_min",
+      "test_event_on_bucket_boundary_goes_to_the_later_bucket"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task282": {
+    "n_total": 16,
+    "public_names": [
+      "test_subtraction_and_scalar_multiplication",
+      "test_single_entry_without_size_uses_max_index_plus_one",
+      "test_adding_non_vector_raises_type_error",
+      "test_index_errors_and_boundary",
+      "test_result_size_rule",
+      "test_constructor_validation",
+      "test_dot_multiplies_values_not_divides",
+      "test_unsized_operand_index_equal_to_the_result_size_is_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example_from_description",
+      "test_empty_vector",
+      "test_size_mismatch_raises_value_error",
+      "test_setitem_stores_deletes_and_converts_to_float",
+      "test_cancelling_entries_are_dropped_from_the_result",
+      "test_scalar_rules",
+      "test_nnz_and_from_dense_drop_zeros",
+      "test_unsized_operand_index_beyond_the_sized_operand_raises_index_error"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task283": {
+    "n_total": 12,
+    "public_names": [
+      "test_no_ties_all_methods_agree",
+      "test_max_method_and_average_returns_floats",
+      "test_nan_raises_value_error",
+      "test_bool_and_str_values_raise_type_error",
+      "test_dense_skips_no_positions_with_multiple_groups",
+      "test_negative_and_large_values"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unknown_method_raises_value_error",
+      "test_empty_and_single_value",
+      "test_all_values_tied",
+      "test_descending_with_ordinal_breaks_ties_by_input_order",
+      "test_mixed_int_and_float_compare_numerically"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task284": {
+    "n_total": 12,
+    "public_names": [
+      "test_single_and_two_values",
+      "test_duplicates_removed_one_at_a_time",
+      "test_nan_bool_and_str_raise_value_error",
+      "test_no_sorted_list_of_all_values_is_kept",
+      "test_floats_and_negative_values",
+      "test_removing_the_same_value_twice_raises_key_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_median_raises_value_error",
+      "test_remove_absent_value_raises_key_error",
+      "test_matches_sorted_copy_under_random_adds_and_removes",
+      "test_removing_the_current_median_shifts_it",
+      "test_remove_everything_then_add_again"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task285": {
+    "n_total": 15,
+    "public_names": [
+      "test_matches_manual_percentile_computation",
+      "test_sample_mean_inside_interval_over_seeds",
+      "test_confidence_bounds_raise_value_error",
+      "test_n_resamples_and_statistic_validation",
+      "test_statistic_exception_propagates",
+      "test_rank_floor_at_one_for_tiny_resample_counts",
+      "test_default_resample_count_is_one_thousand_and_tuples_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example_and_reproducibility",
+      "test_empty_sample_raises_value_error",
+      "test_single_value_sample_gives_degenerate_interval",
+      "test_default_rng_is_seed_zero",
+      "test_higher_confidence_gives_wider_or_equal_interval",
+      "test_bootstrap_se_matches_pstdev_of_resamples",
+      "test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng",
+      "test_bootstrap_se_rejects_non_list_sample_and_bool_or_float_resample_count"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task286": {
+    "n_total": 13,
+    "public_names": [
+      "test_perfect_positive_correlation",
+      "test_ties_are_not_the_shortcut_formula",
+      "test_constant_list_raises_value_error",
+      "test_nan_and_bool_rejected",
+      "test_result_is_rounded_to_12_decimals",
+      "test_float_values_are_ranked_and_only_nan_is_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_length_mismatch_raises_value_error",
+      "test_two_elements_minimum",
+      "test_rank_average_all_tied_and_single",
+      "test_symmetric_and_bounded",
+      "test_rank_average_handles_unsorted_input_order",
+      "test_rank_average_accepts_short_and_constant_lists_while_spearman_rejects_them"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task287": {
+    "n_total": 16,
+    "public_names": [
+      "test_k_equals_one_gives_the_mean",
+      "test_k_equals_number_of_distinct_points_with_duplicates",
+      "test_malformed_point_raises_value_error",
+      "test_iterations_must_be_positive_int",
+      "test_inertia_of_perfect_centroids_is_zero",
+      "test_converges_before_iteration_limit_on_separated_data",
+      "test_non_finite_coordinates_raise_value_error",
+      "test_empty_cluster_arises_from_valid_data_and_keeps_its_centroid"
+    ],
+    "hidden_names": [
+      "test_worked_example_two_groups",
+      "test_empty_points_and_bad_k_raise_value_error",
+      "test_same_rng_seed_is_reproducible_and_default_is_seed_zero",
+      "test_ties_go_to_the_lower_centroid_index",
+      "test_single_iteration_moves_centroids_once",
+      "test_empty_cluster_keeps_previous_centroid",
+      "test_points_must_be_a_list_and_k_must_not_be_bool",
+      "test_inertia_rejects_mismatched_lengths_and_bad_labels"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task288": {
+    "n_total": 13,
+    "public_names": [
+      "test_quantile_endpoints_are_min_and_max",
+      "test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all",
+      "test_q_outside_range_raises_value_error",
+      "test_nan_and_non_number_samples_rejected",
+      "test_cdf_above_max_and_below_min",
+      "test_whole_number_positions_return_the_order_statistic_even_beside_infinity"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_samples_raise_value_error",
+      "test_single_sample",
+      "test_interpolation_between_order_statistics",
+      "test_input_list_is_not_modified",
+      "test_mean_and_iqr_on_larger_sample",
+      "test_bool_q_raises_value_error"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task289": {
+    "n_total": 14,
+    "public_names": [
+      "test_inner_keeps_only_matches_and_non_shared_names",
+      "test_repeated_keys_produce_all_pairs_in_order",
+      "test_equal_suffixes_and_non_dict_rows_raise",
+      "test_empty_inputs",
+      "test_left_row_without_match_has_none_for_right_only_fields",
+      "test_key_values_of_different_types_do_not_match",
+      "test_heterogeneous_rows_share_the_union_schema"
+    ],
+    "hidden_names": [
+      "test_worked_example_left_and_outer",
+      "test_unknown_how_raises_value_error",
+      "test_right_join_keeps_unmatched_right_rows_after_matches",
+      "test_rows_missing_the_key_never_match_but_are_kept_by_outer",
+      "test_custom_suffixes",
+      "test_inputs_are_not_mutated",
+      "test_unhashable_key_value_raises_type_error"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task290": {
+    "n_total": 15,
+    "public_names": [
+      "test_add_and_get",
+      "test_query_boundaries_and_empty_range",
+      "test_invalid_query_ranges_raise_value_error",
+      "test_index_errors_and_negative_index",
+      "test_non_number_values_raise_type_error",
+      "test_non_power_of_two_size_and_speed",
+      "test_index_equal_to_the_length_is_out_of_range"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_values_raise_value_error",
+      "test_single_element_tree",
+      "test_lowest_prefix_with_zeros_and_exact_boundary",
+      "test_matches_brute_force_on_random_operations",
+      "test_floats_are_supported",
+      "test_add_rejects_bool_and_non_number_delta",
+      "test_query_rejects_bool_and_non_int_bounds"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task291": {
+    "n_total": 15,
+    "public_names": [
+      "test_get_and_total",
+      "test_lower_bound_boundaries_exact_and_one_more",
+      "test_negative_result_and_bad_range_raise_value_error",
+      "test_index_errors",
+      "test_size_not_power_of_two_lower_bound_reaches_last_index",
+      "test_floats_supported",
+      "test_get_is_exact_for_floats_of_mixed_magnitude"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_size_must_be_positive_int",
+      "test_single_element_tree",
+      "test_matches_brute_force_on_random_operations",
+      "test_add_delta_zero_and_subtract_back_to_zero",
+      "test_speed_200k_operations",
+      "test_range_sum_single_element_and_from_zero",
+      "test_index_equal_to_size_is_rejected_and_lower_bound_past_total_returns_size"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task292": {
+    "n_total": 12,
+    "public_names": [
+      "test_pop_order_and_membership",
+      "test_ties_break_by_insertion_order",
+      "test_duplicate_push_and_missing_key_errors",
+      "test_decrease_key_requires_strictly_smaller",
+      "test_matches_reference_heap_on_random_operations",
+      "test_reinsert_after_pop_and_update_preserves_original_order_key"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_pop_and_peek_on_empty_raise_index_error",
+      "test_peek_does_not_remove",
+      "test_update_can_raise_or_lower_priority",
+      "test_remove_arbitrary_key_keeps_heap_valid",
+      "test_twenty_thousand_operations_are_fast"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task293": {
+    "n_total": 14,
+    "public_names": [
+      "test_absent_item_in_empty_filter_is_false",
+      "test_positions_follow_the_specified_double_hashing",
+      "test_union_requires_matching_parameters",
+      "test_m_and_k_formulas_for_other_parameters",
+      "test_non_string_items_use_str",
+      "test_estimated_rate_increases_with_count",
+      "test_bit_array_has_ceil_m_over_8_bytes"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_parameters_raise_value_error",
+      "test_no_false_negatives_over_thousand_items",
+      "test_measured_false_positive_rate_is_bounded",
+      "test_union_contains_items_of_both_and_sums_counts",
+      "test_adding_same_item_twice_counts_twice_but_sets_same_bits",
+      "test_estimated_false_positive_rate_matches_the_formula_after_adds"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task294": {
+    "n_total": 15,
+    "public_names": [
+      "test_lookup_matches_manual_bisect",
+      "test_empty_ring_returns_none_and_nodes_sorted",
+      "test_invalid_replicas_and_node_names",
+      "test_distribution_is_balanced",
+      "test_get_node_after_removing_every_node",
+      "test_ownership_matches_a_hand_computed_ring_with_the_default_replicas",
+      "test_colliding_point_passes_to_the_later_node_when_the_owner_is_removed"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_duplicate_add_and_missing_remove_raise",
+      "test_wraparound_past_the_largest_point",
+      "test_removing_a_node_moves_only_its_keys",
+      "test_remove_then_readd_restores_mapping",
+      "test_key_hash_has_no_replica_suffix",
+      "test_remove_node_validates_the_name_before_looking_it_up",
+      "test_removing_a_non_owner_claimant_leaves_the_owner_in_place"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task295": {
+    "n_total": 11,
+    "public_names": [
+      "test_already_sorted_and_reversed",
+      "test_returned_subsequence_is_valid_and_strictly_increasing",
+      "test_bool_values_raise_type_error",
+      "test_incomparable_values_raise_type_error",
+      "test_large_input_is_fast"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_and_single",
+      "test_duplicates_count_only_once_in_strict_mode",
+      "test_reconstruction_ends_at_latest_element_of_last_pile",
+      "test_negative_and_float_values",
+      "test_strings_are_comparable_values"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task296": {
+    "n_total": 12,
+    "public_names": [
+      "test_single_item_fits_or_not",
+      "test_smaller_weight_wins_on_equal_value",
+      "test_invalid_items_raise_value_error",
+      "test_empty_items_and_capacity_zero",
+      "test_lexicographic_tie_break_prefers_earlier_indices",
+      "test_larger_instance_is_correct_and_fast"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_negative_capacity_raises_value_error",
+      "test_zero_weight_items_always_chosen_and_zero_value_never",
+      "test_matches_brute_force_on_random_instances",
+      "test_names_returned_in_input_order",
+      "test_bool_capacity_rejected"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task297": {
+    "n_total": 13,
+    "public_names": [
+      "test_endpoints_are_inclusive",
+      "test_add_returns_index_and_is_queryable",
+      "test_add_invalid_interval_does_not_change_index",
+      "test_covered_length_merges_nested_and_touching_intervals",
+      "test_large_index_is_fast",
+      "test_covered_length_sums_three_disjoint_groups"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_intervals_raise",
+      "test_empty_index_and_point_intervals",
+      "test_matches_brute_force_on_random_data",
+      "test_stab_returns_input_indices_not_sorted_positions",
+      "test_negative_and_integer_bounds",
+      "test_non_finite_bounds_and_malformed_entries_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task299": {
+    "n_total": 12,
+    "public_names": [
+      "test_suffix_array_matches_naive_sort",
+      "test_empty_text_and_single_character",
+      "test_no_repeat_gives_empty_string",
+      "test_longest_repeat_prefers_leftmost_among_ties",
+      "test_large_input_is_fast",
+      "test_single_character_lcp_and_earliest_start_among_equal_repeats"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_input_raises_type_error",
+      "test_lcp_matches_naive_computation",
+      "test_count_occurrences_overlapping_and_absent",
+      "test_all_same_characters",
+      "test_unicode_text"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task300": {
+    "n_total": 13,
+    "public_names": [
+      "test_plain_whitespace_splitting",
+      "test_empty_quotes_and_adjacent_pieces_join",
+      "test_trailing_backslash_raises_value_error",
+      "test_comment_rules",
+      "test_non_str_raises_type_error",
+      "test_newline_inside_quotes_is_kept"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_unterminated_quotes_raise_value_error",
+      "test_single_quotes_are_fully_literal",
+      "test_double_quote_escapes",
+      "test_empty_and_whitespace_only",
+      "test_backslash_outside_quotes_escapes_any_character",
+      "test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task301": {
+    "n_total": 14,
+    "public_names": [
+      "test_italic_and_bold_basic",
+      "test_nested_bold_and_italic",
+      "test_unmatched_markers_stay_literal",
+      "test_text_escaping_outside_code",
+      "test_empty_string_and_plain_text",
+      "test_innermost_single_star_closes_first",
+      "test_many_unmatched_brackets_render_in_linear_time"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_raises_type_error",
+      "test_escaped_markers_are_literal",
+      "test_code_span_is_verbatim_and_escaped",
+      "test_link_label_and_href_escaping",
+      "test_link_with_nested_bracket_is_literal_and_emphasis_inside_label_not_rendered",
+      "test_trailing_backslash_empty_spans_and_link_edges"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task302": {
+    "n_total": 16,
+    "public_names": [
+      "test_grouping_boundaries",
+      "test_half_even_rounding_uses_decimal_not_binary",
+      "test_type_and_non_finite_errors",
+      "test_parse_rejects_bad_text",
+      "test_zero_decimals_has_no_mark_and_padding_of_fraction",
+      "test_large_ints_and_floats",
+      "test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits",
+      "test_parse_number_rejects_non_str_with_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_arguments_raise",
+      "test_trailing_style_and_negative_zero_rule",
+      "test_parse_accepts_all_three_negative_styles",
+      "test_round_trip",
+      "test_empty_thousands_separator_disables_grouping",
+      "test_bool_decimals_unbalanced_paren_and_exponent_text_rejected",
+      "test_repeated_signs_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task303": {
+    "n_total": 15,
+    "public_names": [
+      "test_identical_and_disjoint_inputs",
+      "test_deletions_precede_insertions_at_same_point",
+      "test_apply_diff_rejects_mismatch_unknown_prefix_and_leftover",
+      "test_common_subsequence_length_is_maximal",
+      "test_duplicate_lines_are_matched_positionally",
+      "test_malformed_short_entry_raises_value_error",
+      "test_tie_between_two_single_line_subsequences_deletes_first"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_non_list_or_non_str_raise_type_error",
+      "test_empty_inputs",
+      "test_apply_diff_round_trip_on_random_inputs",
+      "test_tie_break_prefers_earliest_old_lines",
+      "test_lines_may_contain_leading_spaces_and_be_empty",
+      "test_apply_diff_rejects_context_entry_past_end_of_old",
+      "test_apply_diff_requires_a_list_of_str"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task304": {
+    "n_total": 11,
+    "public_names": [
+      "test_lowercase_and_padding",
+      "test_first_letter_digit_collapses_with_following_same_digit",
+      "test_non_str_raises_type_error",
+      "test_non_ascii_and_punctuation_ignored",
+      "test_same_sound"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_no_letters_raises_value_error",
+      "test_vowel_between_same_digits_keeps_both",
+      "test_h_and_w_do_not_separate_same_digits",
+      "test_truncated_to_four_characters",
+      "test_same_sound_propagates_errors"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task305": {
+    "n_total": 13,
+    "public_names": [
+      "test_every_line_has_exact_width",
+      "test_last_line_is_left_aligned_with_single_spaces",
+      "test_invalid_width_and_words",
+      "test_greedy_packing_boundary",
+      "test_single_word_lines_are_left_aligned_and_padded",
+      "test_unjustify_ignores_extra_whitespace"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_word_longer_than_width_raises_value_error",
+      "test_empty_list_and_single_word_exact_fit",
+      "test_extra_spaces_go_to_leftmost_gaps",
+      "test_unjustify_round_trip",
+      "test_gap_widths_differ_by_at_most_one",
+      "test_width_one_is_valid_and_second_line_packs_to_exact_width"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task306": {
+    "n_total": 13,
+    "public_names": [
+      "test_plain_words_are_capitalized_and_lowercased",
+      "test_small_words_at_edges_are_capitalized",
+      "test_acronyms_kept_but_single_uppercase_letter_is_a_word",
+      "test_custom_small_words",
+      "test_leading_punctuation_skipped_when_capitalizing",
+      "test_mixed_case_acronym_with_digits"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_raises_type_error",
+      "test_whitespace_collapsed_and_empty_input",
+      "test_hyphenated_words_and_small_parts",
+      "test_word_after_colon_is_capitalized_even_if_small",
+      "test_hyphen_edge_cases",
+      "test_two_letter_acronyms_are_kept"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task307": {
+    "n_total": 14,
+    "public_names": [
+      "test_parse_fields",
+      "test_numeric_fields_compare_numerically_not_lexically",
+      "test_non_str_raises_type_error",
+      "test_build_metadata_ignored_and_sort_is_stable",
+      "test_zero_versions_and_leading_zero_rules",
+      "test_sort_returns_new_list",
+      "test_trailing_newline_unicode_digits_and_invalid_singleton_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_versions_raise_value_error",
+      "test_spec_precedence_chain",
+      "test_prerelease_shorter_list_is_lower_and_numeric_below_alpha",
+      "test_satisfies",
+      "test_alphanumeric_identifier_with_leading_zero_is_allowed",
+      "test_equal_prerelease_versions_compare_as_zero"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task308": {
+    "n_total": 13,
+    "public_names": [
+      "test_plain_split_and_stripping",
+      "test_empty_text_and_empty_parts",
+      "test_invalid_arguments_raise",
+      "test_unterminated_quote_raises",
+      "test_depth_profile_ignores_quotes_and_counts_every_character",
+      "test_separator_adjacent_to_brackets"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_mismatched_and_unclosed_brackets_raise",
+      "test_quotes_hide_separators_and_brackets",
+      "test_multi_character_separator",
+      "test_custom_brackets_and_quotes",
+      "test_nested_separators_kept_inside",
+      "test_escaped_quote_at_end_leaves_quote_unterminated"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task309": {
+    "n_total": 16,
+    "public_names": [
+      "test_identical_and_empty_strings",
+      "test_transposition_counts_as_one",
+      "test_negative_or_bool_max_distance_raises",
+      "test_symmetry_and_triangle_inequality_on_the_sample_vocabulary",
+      "test_substitution_insertion_deletion_boundaries",
+      "test_unicode_characters",
+      "test_sequence_input_is_rejected_and_repeated_characters_do_not_transpose",
+      "test_type_errors_come_before_max_distance_errors"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_raises_type_error",
+      "test_similarity_edges",
+      "test_symmetry_and_osa_restriction_can_break_the_triangle_inequality",
+      "test_closest_orders_by_distance_then_position_and_keeps_duplicates",
+      "test_restricted_edit_examples",
+      "test_max_distance_zero_returns_exact_matches_only",
+      "test_every_entry_point_validates_types_even_on_empty_input"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task310": {
+    "n_total": 14,
+    "public_names": [
+      "test_simple_two_sentences_and_no_final_punctuation",
+      "test_lowercase_after_period_does_not_split",
+      "test_closing_quotes_and_parentheses_stay_with_sentence",
+      "test_custom_abbreviations_and_case_insensitive_match",
+      "test_whitespace_is_collapsed_inside_sentences",
+      "test_terminal_at_end_without_space",
+      "test_non_period_terminals_ignore_abbreviations_and_edge_positions"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_raises_type_error",
+      "test_empty_and_whitespace_only",
+      "test_runs_of_terminals_and_opening_quotes_after",
+      "test_decimal_numbers_and_digit_start_of_sentence",
+      "test_abbreviation_with_leading_quote_and_multi_dot_abbreviation",
+      "test_initial_at_end_of_text_is_kept"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task311": {
+    "n_total": 14,
+    "public_names": [
+      "test_plain_text_is_unchanged",
+      "test_csi_with_parameters_and_intermediates",
+      "test_pad_errors",
+      "test_zero_width_and_combining_characters",
+      "test_pad_left_center_and_exact_width",
+      "test_width_zero_and_empty_text",
+      "test_malformed_csi_keeps_the_offending_character_and_the_rest"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_non_str_raises_type_error",
+      "test_osc_terminated_by_bel_and_by_st",
+      "test_lone_and_unterminated_escapes",
+      "test_wide_characters_and_mixed",
+      "test_pad_keeps_escape_sequences_intact",
+      "test_csi_byte_ranges_osc_edges_and_bool_width"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task312": {
+    "n_total": 14,
+    "public_names": [
+      "test_numbers_right_aligned_and_strings_left",
+      "test_none_and_bool_rendering",
+      "test_max_width_validation_and_truncation",
+      "test_header_widens_column_and_is_left_aligned",
+      "test_truncation_applies_to_headers_too",
+      "test_mixed_column_types_align_per_cell",
+      "test_non_list_first_row_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unequal_rows_and_header_mismatch_raise",
+      "test_empty_inputs",
+      "test_float_uses_repr_and_int_alignment",
+      "test_trailing_spaces_removed",
+      "test_non_list_row_raises_value_error",
+      "test_max_width_two_non_int_max_width_and_empty_column"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task313": {
+    "n_total": 12,
+    "public_names": [
+      "test_units_tens_and_teens",
+      "test_hundreds_and_bare_scale_words",
+      "test_misordered_and_repeated_scales_raise",
+      "test_invalid_word_sequences_raise",
+      "test_non_str_raises_type_error",
+      "test_whitespace_runs_and_tabs"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unknown_word_and_empty_raise_value_error",
+      "test_full_range_maximum",
+      "test_negative_forms_and_case",
+      "test_and_is_ignored_and_hyphens_split",
+      "test_million_without_lower_groups_and_with_trailing_group"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task314": {
+    "n_total": 12,
+    "public_names": [
+      "test_list_logger_records_levels_in_order",
+      "test_service_with_none_raises_type_error",
+      "test_null_logger_rejects_non_str_message",
+      "test_entries_returns_a_copy",
+      "test_service_run_values_and_messages",
+      "test_fresh_list_logger_is_empty_and_service_with_null_logger_stays_empty"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_null_logger_records_nothing_and_returns_none",
+      "test_base_logger_methods_raise_not_implemented",
+      "test_make_logger_picks_class_and_new_instances",
+      "test_list_logger_rejects_non_str_and_records_nothing",
+      "test_service_rejects_non_logger_object"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task317": {
+    "n_total": 12,
+    "public_names": [
+      "test_non_adjacent_inserts_do_not_merge",
+      "test_position_out_of_range_raises_index_error",
+      "test_delete_past_end_raises_index_error",
+      "test_type_errors_for_text_and_positions",
+      "test_merge_boundary_one_before_end_does_not_merge",
+      "test_delete_to_exact_end_and_empty_edits_record_nothing"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_undo_and_redo_on_empty_stacks_return_false",
+      "test_deletes_never_merge",
+      "test_new_edit_after_undo_clears_redo",
+      "test_negative_length_raises_value_error",
+      "test_undo_redo_chain_is_consistent"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task318": {
+    "n_total": 13,
+    "public_names": [
+      "test_repr_format",
+      "test_with_unknown_field_raises_type_error",
+      "test_non_number_coordinates_raise_type_error",
+      "test_immutability_covers_label_new_attributes_and_deletion",
+      "test_non_str_label_raises_type_error",
+      "test_inequality_and_comparison_with_other_types"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_equality_and_hash_include_label",
+      "test_translated_keeps_label_and_original",
+      "test_distance_to",
+      "test_with_no_changes_returns_equal_new_instance",
+      "test_distance_to_non_point_raises_type_error",
+      "test_with_rejects_unknown_fields"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task320": {
+    "n_total": 13,
+    "public_names": [
+      "test_new_dirty_removed_commit_together",
+      "test_register_new_rejects_existing_and_pending_keys",
+      "test_context_manager_rolls_back_and_propagates",
+      "test_dirty_and_removed_unknown_key_raise_key_error",
+      "test_double_removal_and_dirty_on_removed_raise",
+      "test_dirty_on_new_key_replaces_pending_value"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_rollback_leaves_store_untouched",
+      "test_context_manager_commits_on_normal_exit",
+      "test_pending_lists_are_sorted",
+      "test_removing_a_new_key_drops_it",
+      "test_non_dict_store_raises_type_error",
+      "test_commit_clears_tracking_and_second_commit_is_noop"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task321": {
+    "n_total": 14,
+    "public_names": [
+      "test_value_is_cached_after_first_read",
+      "test_assignment_raises_attribute_error",
+      "test_delete_when_not_cached_raises_attribute_error",
+      "test_compute_count_unknown_name_raises_attribute_error",
+      "test_compute_count_is_zero_before_first_read",
+      "test_none_result_is_cached",
+      "test_a_getter_that_raises_is_counted_and_retried"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_class_access_returns_descriptor",
+      "test_cache_is_per_instance",
+      "test_works_with_slots_including_dict",
+      "test_non_callable_raises_type_error",
+      "test_delete_then_recompute_then_cache_again",
+      "test_compute_count_uses_the_most_derived_definition"
+    ],
+    "has_class": true,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task322": {
+    "n_total": 14,
+    "public_names": [
+      "test_priority_order_regardless_of_insertion",
+      "test_unknown_mode_raises_value_error_before_running",
+      "test_duplicate_name_raises_value_error",
+      "test_non_callable_condition_or_action_raises_type_error",
+      "test_remove_rule_returns_bool_and_takes_effect",
+      "test_bool_priority_and_non_str_name_raise_type_error",
+      "test_first_mode_stops_evaluating_after_match"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_equal_priority_uses_insertion_order",
+      "test_actions_modify_facts_and_later_rules_see_it",
+      "test_explain_reports_matches_without_running_actions",
+      "test_no_match_and_empty_engine_return_empty_list",
+      "test_default_mode_is_first_and_default_priority_is_zero",
+      "test_non_dict_facts_raises_type_error"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task323": {
+    "n_total": 18,
+    "public_names": [
+      "test_add_sub_and_str",
+      "test_currency_mismatch_on_arithmetic_and_comparison",
+      "test_amount_type_errors",
+      "test_invalid_currency_raises_value_error",
+      "test_allocate_invalid_ratios",
+      "test_from_decimal_rejects_bad_text",
+      "test_str_zero_and_large_amounts",
+      "test_currency_with_trailing_newline_or_space_is_rejected",
+      "test_deleting_an_attribute_raises_attribute_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_allocate_edge_cases_sum_exactly",
+      "test_multiply_rounds_half_even",
+      "test_from_decimal_parses_text",
+      "test_immutable_and_hashable",
+      "test_comparisons_within_currency_and_equality_across",
+      "test_multiply_and_add_with_wrong_operand_types",
+      "test_negative_ratio_with_positive_total_is_rejected",
+      "test_from_decimal_counts_fraction_digits_as_written"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task324": {
+    "n_total": 17,
+    "public_names": [
+      "test_execute_succeeds_after_failures_and_sleeps_between",
+      "test_give_up_on_wins_over_retry_on",
+      "test_non_callable_fn_or_sleep_raises_type_error",
+      "test_invalid_constructor_parameters",
+      "test_delay_rejects_bad_attempts",
+      "test_default_retry_on_catches_any_exception",
+      "test_fractional_base_factor_and_cap_are_accepted",
+      "test_execute_honors_retry_on_for_base_exceptions"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_fixed_and_linear_delays",
+      "test_should_retry_attempt_boundaries",
+      "test_execute_reraises_last_exception_after_max_attempts",
+      "test_single_attempt_policy_never_sleeps",
+      "test_narrow_retry_on_raises_other_exceptions_immediately",
+      "test_backoff_without_delay_raises_type_error",
+      "test_exponential_delay_stays_capped_for_very_large_attempts",
+      "test_non_finite_constructor_parameters_raise_value_error"
+    ],
+    "has_class": true,
+    "n_public": 8,
+    "n_hidden": 9
+  },
+  "task325": {
+    "n_total": 12,
+    "public_names": [
+      "test_evaluate_nested_expression",
+      "test_missing_variable_raises_key_error",
+      "test_non_bool_env_value_raises_type_error",
+      "test_const_and_var_reject_wrong_types",
+      "test_simplify_not_rules",
+      "test_simplify_rebuilds_from_children_and_keeps_original"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_variables_sorted_and_distinct",
+      "test_simplify_constant_folding_for_and_and_or",
+      "test_to_string_with_nesting_and_not",
+      "test_non_expr_children_raise_type_error",
+      "test_structural_equality_and_hash"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task327": {
+    "n_total": 13,
+    "public_names": [
+      "test_text_renderer_circle",
+      "test_renderer_missing_method_raises_type_error",
+      "test_non_positive_dimensions_raise_value_error",
+      "test_wrong_dimension_types_raise_type_error",
+      "test_float_dimensions_render_and_area",
+      "test_set_renderer_invalid_keeps_old_renderer"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_set_renderer_switches_at_runtime",
+      "test_area_computed_in_abstraction",
+      "test_json_renderer_rectangle_exact_string",
+      "test_dimensions_stored_as_floats_and_passed_through",
+      "test_base_shape_methods_raise_not_implemented",
+      "test_non_finite_dimensions_raise_value_error"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task328": {
+    "n_total": 13,
+    "public_names": [
+      "test_exact_patterns_and_matches_function",
+      "test_invalid_patterns_raise_value_error",
+      "test_raising_handler_is_recorded_and_delivery_continues",
+      "test_invalid_topics_raise_value_error_before_delivery",
+      "test_subscription_ids_increase_from_one",
+      "test_hash_alone_and_star_hash_combinations"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_hash_matches_one_or_more_words_not_zero",
+      "test_handlers_run_in_subscription_order_with_arguments",
+      "test_unsubscribe_returns_bool_and_stops_delivery",
+      "test_star_matches_exactly_one_word",
+      "test_non_callable_handler_raises_type_error",
+      "test_publish_with_no_subscribers_and_same_handler_twice"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task329": {
+    "n_total": 13,
+    "public_names": [
+      "test_pytest_raises_counts_as_assertion",
+      "test_nested_assertions_counted_but_nested_defs_excluded",
+      "test_min_asserts_validation",
+      "test_weak_threshold_boundaries",
+      "test_other_with_statements_do_not_count",
+      "test_other_with_items_and_pytest_helpers_are_not_assertions"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_source_raises_syntax_error",
+      "test_no_tests_gives_empty_report",
+      "test_class_methods_are_qualified_and_mean_rounded",
+      "test_non_test_functions_and_async_tests",
+      "test_source_order_is_preserved",
+      "test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task330": {
+    "n_total": 14,
+    "public_names": [
+      "test_linear_dependencies_and_no_cycles",
+      "test_self_dependency_is_a_single_name_cycle",
+      "test_undecorated_and_other_decorators_are_not_fixtures",
+      "test_empty_module",
+      "test_keyword_only_parameters_are_included",
+      "test_marks_and_other_decorators_are_not_fixtures",
+      "test_variadic_parameters_are_ignored"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_source_raises_syntax_error",
+      "test_missing_fixtures_ignores_request_and_lists_only_tests_with_gaps",
+      "test_three_node_cycle_rotated_to_smallest_name",
+      "test_two_separate_cycles_sorted",
+      "test_async_fixture_and_test",
+      "test_cycle_search_does_not_revisit_nodes"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task331": {
+    "n_total": 11,
+    "public_names": [
+      "test_clean_module_has_nothing",
+      "test_nested_scopes_are_scanned",
+      "test_import_forms",
+      "test_same_line_entries_sorted_by_kind",
+      "test_method_named_print_on_object_is_not_reported"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_print_to_other_file_targets_is_reported",
+      "test_set_trace_only_on_debug_modules",
+      "test_has_debug_leftovers_true",
+      "test_print_inside_expression_and_multiline_call"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task332": {
+    "n_total": 14,
+    "public_names": [
+      "test_fully_documented_function_has_no_issues",
+      "test_methods_skip_self_and_are_qualified",
+      "test_underscore_parameters_are_ignored",
+      "test_nested_function_qualified_name",
+      "test_order_unknown_then_missing_in_source_order",
+      "test_args_block_ends_at_the_next_section_without_a_blank_line",
+      "test_definitions_inside_control_flow_blocks_are_examined"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_source_and_non_str",
+      "test_functions_without_args_section_are_ignored",
+      "test_section_ends_at_blank_line_or_dedent",
+      "test_continuation_lines_do_not_create_entries",
+      "test_async_function_and_empty_module",
+      "test_self_is_only_skipped_for_methods"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task333": {
+    "n_total": 15,
+    "public_names": [
+      "test_keyword_bool_arguments_are_fine",
+      "test_allow_list_skips_named_callees",
+      "test_non_bool_constants_are_not_traps",
+      "test_parameters_in_methods_and_nested_functions",
+      "test_calls_inside_nested_scopes_are_scanned",
+      "test_sorting_by_line_then_position",
+      "test_parameters_of_definitions_inside_control_flow_blocks"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_dotted_chain_and_expression_callee",
+      "test_nested_calls_and_multiple_positions",
+      "test_keyword_only_bool_defaults_are_not_reported",
+      "test_empty_module",
+      "test_traps_on_one_line_are_ordered_by_callee_and_parameters_by_line",
+      "test_same_line_and_position_traps_are_ordered_by_callee"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task334": {
+    "n_total": 12,
+    "public_names": [
+      "test_chained_and_bare_raises_are_fine",
+      "test_raise_outside_handler_is_not_reported",
+      "test_nested_function_inside_handler_is_not_scanned",
+      "test_handler_with_docstring_then_real_work_is_not_swallowed",
+      "test_try_star_handlers_are_included",
+      "test_nested_definitions_in_a_later_handler_do_not_hide_earlier_raises"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_nested_blocks_inside_handler_are_scanned",
+      "test_swallowed_variants",
+      "test_empty_module_and_no_duplicates",
+      "test_raise_in_else_or_finally_is_not_in_handler"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task335": {
+    "n_total": 18,
+    "public_names": [
+      "test_local_shadow_is_not_a_read",
+      "test_builtins_and_unknown_names_are_not_reads",
+      "test_write_without_global_declaration_is_not_a_write",
+      "test_parameters_loop_targets_and_with_as_bind_locally",
+      "test_global_declared_name_that_is_not_module_level_is_not_a_write",
+      "test_augmented_and_annotated_module_assignments_count",
+      "test_bare_annotations_and_nested_definitions_do_not_stop_the_scan",
+      "test_comprehension_targets_and_lambda_parameters_bind_only_locally",
+      "test_lambdas_and_comprehensions_do_not_stop_the_scan_or_leak_their_parameters"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_source_and_non_str",
+      "test_nonlocal_declarations_and_nested_functions",
+      "test_module_names_from_imports_defs_loops_and_tuples",
+      "test_declarations_sorted_by_line_then_name",
+      "test_empty_module",
+      "test_starred_targets_bare_annotations_varargs_and_local_imports",
+      "test_global_in_one_nested_function_does_not_apply_to_another",
+      "test_names_bound_inside_module_level_blocks_are_not_module_level"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task336": {
+    "n_total": 19,
+    "public_names": [
+      "test_plain_self_assignment_form",
+      "test_fstring_and_str_call_initializers",
+      "test_concatenation_outside_loops_is_not_reported",
+      "test_nested_function_inside_loop_is_not_scanned",
+      "test_loop_target_rebinding_and_other_operators",
+      "test_empty_module_and_sorted_output",
+      "test_annotated_rebinding_changes_string_tracking",
+      "test_tuple_with_as_and_except_as_targets_rebind_names",
+      "test_tuple_assignment_inside_a_loop_does_not_stop_the_scan"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_rebound_to_non_string_inside_loop_stops_reporting",
+      "test_function_scope_is_independent_of_module_scope",
+      "test_nested_blocks_inside_loop_are_scanned",
+      "test_string_rebinding_inside_loop_resumes_reporting",
+      "test_annotated_initializers_and_tuple_loop_targets",
+      "test_statements_after_a_loop_are_still_analyzed",
+      "test_try_blocks_are_walked_in_source_order",
+      "test_chained_assignment_with_a_tuple_target_still_tracks_the_name_target"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 10
+  },
+  "task337": {
+    "n_total": 16,
+    "public_names": [
+      "test_clean_test_has_no_signals",
+      "test_random_without_seed_and_seed_after_use",
+      "test_non_test_functions_and_nested_defs_are_ignored",
+      "test_methods_in_classes_are_qualified",
+      "test_multiple_signals_same_line_sorted_by_signal",
+      "test_async_test_and_empty_module",
+      "test_class_attributes_and_same_line_seed",
+      "test_calls_inside_lambdas_are_walked"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_clock_and_network_signals",
+      "test_set_iteration_signals_order",
+      "test_lookalike_names_are_not_signals",
+      "test_nested_blocks_inside_test_are_scanned",
+      "test_bare_calls_and_nested_definitions_after_a_signal",
+      "test_nested_class_body_is_walked_but_its_methods_are_not"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task338": {
+    "n_total": 15,
+    "public_names": [
+      "test_no_duplicates_and_matching_arity",
+      "test_bare_and_one_tuple_cases_are_equal",
+      "test_non_literal_decorators_are_skipped",
+      "test_other_decorators_and_marks_are_ignored",
+      "test_multiple_functions_in_source_order",
+      "test_empty_module_and_decorator_with_one_argument",
+      "test_other_decorators_before_parametrize_are_skipped"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_pytest_param_uses_positional_values_only",
+      "test_list_of_names_and_class_methods",
+      "test_structural_equality_of_expressions",
+      "test_arity_with_bare_values_for_two_names",
+      "test_lookalike_decorators_are_ignored_without_crashing",
+      "test_lookalike_param_calls_are_bare_expressions"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task339": {
+    "n_total": 14,
+    "public_names": [
+      "test_equal_values_return_none",
+      "test_diff_headers_and_context",
+      "test_assert_close_errors",
+      "test_assert_close_message_lines",
+      "test_absolute_and_relative_tolerance_boundaries",
+      "test_ints_accepted_by_assert_close",
+      "test_close_tolerance_defaults_and_validation"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_message_prefix_and_repr_lines",
+      "test_lists_report_first_difference_only_when_lengths_match",
+      "test_dict_keys_sorted_by_str_and_no_changed_line_when_equal",
+      "test_mixed_types_give_only_the_two_repr_lines",
+      "test_empty_message_is_not_an_empty_first_line",
+      "test_string_diff_uses_three_context_lines_and_mixed_types_get_no_detail"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task340": {
+    "n_total": 14,
+    "public_names": [
+      "test_already_minimal_values",
+      "test_negative_values_shrink_toward_zero",
+      "test_type_errors",
+      "test_shrink_list_removes_chunks_then_shrinks_elements",
+      "test_shrink_list_bool_elements_are_not_shrunk",
+      "test_negative_values_halve_toward_zero_with_exact_call_counts",
+      "test_chunk_removal_restarts_from_the_largest_size"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_value_that_does_not_fail_raises_value_error",
+      "test_call_count_is_deterministic",
+      "test_halving_stops_at_first_passing_candidate",
+      "test_shrink_list_does_not_mutate_input_and_keeps_non_ints",
+      "test_large_value_with_few_calls",
+      "test_step_from_one_to_zero_is_tried_and_counted"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task341": {
+    "n_total": 15,
+    "public_names": [
+      "test_matching_file_is_not_rewritten",
+      "test_missing_golden_with_update_creates_normalized_file",
+      "test_non_str_actual_raises_type_error",
+      "test_assert_golden_raises_with_diff_message",
+      "test_empty_texts",
+      "test_unicode_round_trip",
+      "test_raw_comparison_preserves_crlf_line_endings"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_golden_without_update_raises",
+      "test_difference_is_reported_with_unified_diff_headers",
+      "test_update_rewrites_differing_file",
+      "test_normalization_rules",
+      "test_golden_result_attributes_and_repr",
+      "test_default_normalize_ignores_trailing_whitespace",
+      "test_whitespace_only_text_normalizes_to_empty"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task342": {
+    "n_total": 14,
+    "public_names": [
+      "test_straight_line_function_scores_zero",
+      "test_elif_and_else_do_not_add_nesting",
+      "test_try_except_and_with",
+      "test_methods_are_qualified_and_nested_classes_ignored_at_top_level",
+      "test_loop_else_and_while_nesting",
+      "test_empty_module_and_async_function",
+      "test_parenthesized_and_nested_boolean_runs"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_limit",
+      "test_boolean_operator_runs",
+      "test_nested_function_and_recursion",
+      "test_functions_over_sorted",
+      "test_boolean_ops_inside_conditions_count_with_the_statement",
+      "test_nested_blocks_in_every_kind_of_branch_are_scored"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task343": {
+    "n_total": 12,
+    "public_names": [
+      "test_all_used_functions",
+      "test_recursion_only_counts_as_unused",
+      "test_attribute_and_decorator_references_count",
+      "test_all_tuple_and_non_literal_all",
+      "test_async_functions_and_store_context_does_not_count",
+      "test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_source_and_non_str",
+      "test_dunder_and_decorated_functions_are_excluded",
+      "test_reference_in_default_value_and_comprehension",
+      "test_nested_functions_are_not_candidates",
+      "test_empty_module_and_sorted_output"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task344": {
+    "n_total": 12,
+    "public_names": [
+      "test_no_columns_renders_star_and_no_clauses",
+      "test_empty_in_raises_value_error",
+      "test_offset_without_limit_raises_at_build",
+      "test_limit_and_offset_boundaries_and_bool_rejection",
+      "test_bad_direction_and_bad_operator_raise_value_error",
+      "test_multiple_where_calls_join_with_and_in_call_order"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_in_renders_one_placeholder_per_element",
+      "test_injection_in_identifiers_raises_value_error",
+      "test_builder_is_immutable_and_build_is_repeatable",
+      "test_direction_is_case_insensitive_default_asc_and_replaced",
+      "test_every_operator_renders_a_placeholder_and_binds_the_value"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task345": {
+    "n_total": 12,
+    "public_names": [
+      "test_ledger_rows_and_applied_at",
+      "test_pending_and_status",
+      "test_failing_migration_is_rolled_back_and_earlier_ones_stay",
+      "test_applied_at_unknown_raises_key_error",
+      "test_migration_removed_from_list_is_ignored_by_status",
+      "test_migration_shape_is_checked_strictly"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_migration_lists_raise_value_error",
+      "test_new_migration_added_later_is_applied_alone",
+      "test_checksum_mismatch_is_raised_before_any_apply",
+      "test_checksum_mismatch_is_a_runtime_error",
+      "test_empty_migration_list"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task346": {
+    "n_total": 14,
+    "public_names": [
+      "test_round_trip_replaces_existing_rows",
+      "test_append_mode_keeps_existing_rows_and_preserves_order",
+      "test_fail_mode_and_unknown_mode",
+      "test_failing_insert_leaves_nothing_written",
+      "test_replace_mode_on_empty_data_clears_table",
+      "test_parameterized_and_multiword_types_round_trip",
+      "test_import_inside_a_caller_transaction_keeps_earlier_work_on_failure"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_identifiers_and_missing_table",
+      "test_empty_rows_and_empty_table_export",
+      "test_column_mismatch_and_bad_row_length_write_nothing",
+      "test_created_table_has_declared_types",
+      "test_null_values_round_trip",
+      "test_invalid_types_and_non_str_column_names_raise_value_error"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task347": {
+    "n_total": 15,
+    "public_names": [
+      "test_get_and_history_for_single_version",
+      "test_history_accumulates_in_version_order",
+      "test_type_errors",
+      "test_revert_unknown_version_raises_value_error",
+      "test_put_after_delete_starts_at_version_one_and_fails_on_history_clash",
+      "test_bool_item_id_or_now_is_rejected_by_every_method",
+      "test_put_inside_a_caller_transaction_keeps_earlier_uncommitted_work"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_unknown_id_raises_key_error",
+      "test_data_is_stored_with_sorted_keys",
+      "test_revert_to_current_version_creates_a_new_version",
+      "test_delete_keeps_history_and_reports_existence",
+      "test_tables_are_reused_on_second_store_over_same_connection",
+      "test_put_after_delete_of_single_version_item_restarts_and_updates_normally",
+      "test_delete_on_an_idle_connection_is_committed"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task348": {
+    "n_total": 12,
+    "public_names": [
+      "test_replace_updates_value_and_expiry",
+      "test_expired_row_is_deleted_on_get",
+      "test_ttl_and_value_validation",
+      "test_purge_removes_only_expired_rows_across_namespaces",
+      "test_same_key_in_two_namespaces_is_independent",
+      "test_bool_ttl_is_rejected_and_writes_nothing"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_table_and_names",
+      "test_delete_and_missing_rows",
+      "test_keys_are_sorted_and_namespaced",
+      "test_count_respects_expiry_boundary",
+      "test_writes_are_committed_for_other_connections"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task349": {
+    "n_total": 14,
+    "public_names": [
+      "test_empty_rows_returns_zero_counts",
+      "test_constraint_error_is_isolated_to_its_row",
+      "test_composite_key_columns",
+      "test_rows_with_only_key_columns_are_inserted_or_unchanged",
+      "test_error_indexes_refer_to_positions_in_rows",
+      "test_counts_accumulate_over_several_rows",
+      "test_open_caller_transaction_raises_before_any_row_and_is_kept"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_validation_errors_before_any_write",
+      "test_unchanged_detection_compares_all_non_key_values",
+      "test_results_are_committed_for_other_connections",
+      "test_null_values_are_handled_in_comparison",
+      "test_invalid_column_name_in_rows_raises_value_error",
+      "test_null_key_values_match_stored_null_rows"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task350": {
+    "n_total": 21,
+    "public_names": [
+      "test_null_references_are_not_orphans_and_clean_database_reports_empty_lists",
+      "test_null_action_sets_reference_to_null",
+      "test_no_foreign_keys_gives_empty_report",
+      "test_unnamed_referenced_column_uses_primary_key",
+      "test_fix_is_committed_for_other_connections",
+      "test_unnamed_reference_to_table_without_primary_key_uses_rowid",
+      "test_failed_fix_is_rolled_back",
+      "test_composite_key_columns_keep_declaration_order",
+      "test_row_orphaned_under_two_foreign_keys_counts_once",
+      "test_named_composite_reference_does_not_need_a_composite_primary_key"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_unknown_action_raises_value_error",
+      "test_null_action_refuses_not_null_column_without_writing",
+      "test_composite_foreign_key_reported_once",
+      "test_multiple_tables_ordered_by_name_and_fix_counts_all",
+      "test_orphan_rowids_are_sorted",
+      "test_fix_skips_foreign_keys_without_orphans",
+      "test_table_name_that_fails_validation_raises_value_error",
+      "test_unnamed_composite_reference_uses_primary_key_columns_in_order",
+      "test_open_caller_transaction_raises_before_any_write_and_is_kept",
+      "test_table_named_sqlitex_is_a_user_table"
+    ],
+    "has_class": false,
+    "n_public": 10,
+    "n_hidden": 11
+  },
+  "task351": {
+    "n_total": 19,
+    "public_names": [
+      "test_rebuild_from_existing_rows",
+      "test_verify_detects_drift_and_rebuild_repairs_it",
+      "test_type_and_value_errors_on_record",
+      "test_record_and_remove_are_atomic_with_source",
+      "test_integer_and_float_values_mix",
+      "test_failed_writes_roll_back_the_source_change",
+      "test_verify_detects_missing_groups_and_count_drift",
+      "test_groups_with_equal_str_keys_are_merged",
+      "test_writes_inside_a_caller_transaction_keep_earlier_work"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_identifiers_and_missing_source",
+      "test_remove_unknown_rowid_returns_false_without_change",
+      "test_summary_table_name_and_schema",
+      "test_rebuild_on_empty_source_clears_summary",
+      "test_group_keys_from_rebuild_are_strings",
+      "test_identifiers_must_be_str",
+      "test_null_values_are_ignored_by_rebuild_verify_and_remove",
+      "test_rebuild_reads_the_source_inside_its_transaction",
+      "test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 10
+  },
+  "task352": {
+    "n_total": 12,
+    "public_names": [
+      "test_first_page_defaults",
+      "test_params_are_bound_and_total_uses_them",
+      "test_page_and_per_page_validation",
+      "test_limit_word_inside_string_literal_is_allowed",
+      "test_lowercase_select_and_surrounding_whitespace",
+      "test_limit_after_a_string_literal_is_still_rejected_and_page_two_has_prev"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_rejected_sql",
+      "test_empty_result_has_one_page",
+      "test_page_beyond_last_is_empty_with_has_prev",
+      "test_exact_multiple_of_per_page",
+      "test_items_are_dicts_with_all_selected_columns"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task353": {
+    "n_total": 12,
+    "public_names": [
+      "test_read_and_version",
+      "test_conflict_writes_nothing_and_later_append_succeeds",
+      "test_version_conflict_is_runtime_error",
+      "test_project_on_empty_stream_returns_initial",
+      "test_events_are_committed_for_other_connections",
+      "test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_validation_errors_write_nothing",
+      "test_streams_are_independent_and_sorted",
+      "test_payload_stored_with_sorted_keys_and_round_trips",
+      "test_expected_version_zero_for_new_stream",
+      "test_projection_sees_events_in_order"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task354": {
+    "n_total": 14,
+    "public_names": [
+      "test_not_null_and_default_and_explicit_index",
+      "test_foreign_keys_ordered_and_unnamed_reference",
+      "test_to_markdown_format",
+      "test_tables_sorted_by_name",
+      "test_index_change_counts_as_changed_table",
+      "test_foreign_keys_ordered_by_id_then_seq",
+      "test_invalid_table_or_index_name_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_database_and_internal_tables_hidden",
+      "test_diff_added_removed_and_changed",
+      "test_to_markdown_empty_schema",
+      "test_composite_primary_key_reports_positions",
+      "test_unique_flag_false_for_plain_index",
+      "test_table_named_sqlitex_is_a_user_table"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task355": {
+    "n_total": 13,
+    "public_names": [
+      "test_sent_ids_and_sent_at",
+      "test_enqueue_does_not_commit_so_caller_transaction_controls_it",
+      "test_failed_rows_keep_payload_and_attempt_count",
+      "test_sender_exception_is_not_propagated_and_success_after_failure",
+      "test_empty_outbox_drain",
+      "test_default_batch_is_ten_and_batch_one_is_allowed"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_validation_errors",
+      "test_batch_limits_rows_per_drain_in_id_order",
+      "test_each_row_outcome_is_committed_before_the_next",
+      "test_payload_round_trip_with_sorted_keys",
+      "test_dead_letters_are_skipped_by_drain",
+      "test_failed_count_accumulates"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task356": {
+    "n_total": 12,
+    "public_names": [
+      "test_shard_for_follows_sha256_modulo_sorted_names",
+      "test_put_replaces_and_delete_reports",
+      "test_rows_are_stored_on_the_routed_shard_only",
+      "test_keys_sorted_across_shards_and_counts_shape",
+      "test_unicode_keys_and_values",
+      "test_rebalance_rejects_reused_connections_and_leaves_shards_untouched"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_construction_and_keys",
+      "test_single_shard_receives_everything",
+      "test_rebalance_leaves_old_shards_untouched_and_returns_new_router",
+      "test_table_created_on_every_shard_and_reused",
+      "test_writes_visible_from_another_connection"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task357": {
+    "n_total": 11,
+    "public_names": [
+      "test_results_come_from_the_serving_replica_in_order",
+      "test_unhealthy_replica_is_skipped_without_recording_a_failure",
+      "test_replica_error_is_recorded_and_next_replica_serves",
+      "test_round_robin_resumes_after_the_last_serving_replica",
+      "test_stats_returns_a_copy"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_rejected_sql_and_types",
+      "test_no_replicas_means_primary_serves",
+      "test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates",
+      "test_params_are_bound",
+      "test_lowercase_select_with_leading_whitespace_is_allowed"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task358": {
+    "n_total": 14,
+    "public_names": [
+      "test_root_has_no_ancestors_and_leaf_no_descendants",
+      "test_move_deeper_subtree_keeps_internal_structure",
+      "test_move_under_itself_or_descendant_raises_value_error_without_change",
+      "test_closure_rows_have_correct_depths",
+      "test_delete_root_clears_everything",
+      "test_writes_visible_to_other_connections",
+      "test_writes_inside_a_caller_transaction_keep_earlier_uncommitted_work"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_unknown_ids_raise_key_error",
+      "test_delete_removes_subtree_and_returns_count",
+      "test_empty_name_raises_value_error",
+      "test_multiple_roots_are_independent",
+      "test_move_to_current_parent_is_a_no_op",
+      "test_failed_writes_are_rolled_back"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task359": {
+    "n_total": 13,
+    "public_names": [
+      "test_stored_format_and_key_value",
+      "test_wrong_password_fails_and_no_upgrade",
+      "test_malformed_stored_hashes_raise_value_error",
+      "test_upgrade_not_needed_returns_none",
+      "test_non_str_password_in_verify_raises_type_error",
+      "test_default_iteration_count_is_two_hundred_thousand"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_scheme_password_iterations_and_salt",
+      "test_random_salt_from_rng_and_default_length",
+      "test_needs_rehash_boundary",
+      "test_upgraded_hash_verifies_and_uses_target_iterations",
+      "test_different_salts_give_different_hashes",
+      "test_bytearray_salt_raises_type_error"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task360": {
+    "n_total": 16,
+    "public_names": [
+      "test_exact_layout_of_the_cookie",
+      "test_no_max_age_never_expires_and_future_timestamp_accepted",
+      "test_type_and_value_errors",
+      "test_unicode_and_empty_values_round_trip",
+      "test_different_secrets_produce_different_signatures",
+      "test_every_base64_padding_length_round_trips",
+      "test_non_ascii_signature_part_raises_bad_signature",
+      "test_now_outside_unsigned_64_bit_range_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_malformed_cookies_raise_bad_signature",
+      "test_max_age_boundary_is_inclusive",
+      "test_tampered_value_is_rejected",
+      "test_exception_hierarchy",
+      "test_signature_has_no_padding_characters",
+      "test_bool_max_age_is_rejected",
+      "test_bytearray_secret_raises_type_error"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task361": {
+    "n_total": 14,
+    "public_names": [
+      "test_no_matching_rule_is_false",
+      "test_explain_lists_matching_rules_in_order",
+      "test_type_errors",
+      "test_partial_wildcards_raise_value_error",
+      "test_conditions_require_presence_and_equality",
+      "test_validation_happens_before_evaluation",
+      "test_malformed_patterns_in_unreached_rules_still_raise"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_invalid_rules_raise_value_error",
+      "test_single_star_matches_exactly_one_segment",
+      "test_double_star_matches_one_or_more_segments",
+      "test_deny_wins_over_allow_regardless_of_order",
+      "test_exact_segments_are_case_sensitive",
+      "test_explain_type_checks_each_argument_and_keeps_scanning_after_a_miss"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task362": {
+    "n_total": 12,
+    "public_names": [
+      "test_size_and_seen",
+      "test_window_boundaries_are_inclusive_both_directions",
+      "test_non_int_times_raise_type_error",
+      "test_rejected_nonce_is_not_stored_and_does_not_block_later_use",
+      "test_purge_returns_zero_when_nothing_is_stale",
+      "test_window_of_one_second_is_allowed"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_window_raises_value_error",
+      "test_empty_or_non_str_nonce_returns_false_without_storing",
+      "test_purge_keeps_nonces_inside_window_boundary",
+      "test_concurrent_same_nonce_admits_exactly_one",
+      "test_distinct_nonces_are_independent"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task363": {
+    "n_total": 13,
+    "public_names": [
+      "test_compare_tokens_basic",
+      "test_stored_values_are_digests_not_tokens",
+      "test_comparator_called_for_every_entry_even_after_match",
+      "test_empty_set_contains_nothing_and_calls_nothing",
+      "test_unicode_tokens_round_trip",
+      "test_compare_tokens_rejects_a_single_non_str_argument"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_non_str_and_empty_tokens_raise",
+      "test_add_returns_false_for_duplicates_and_normalized_duplicates",
+      "test_remove",
+      "test_comparator_result_is_combined_not_short_circuited",
+      "test_default_comparator_works_without_an_argument",
+      "test_compare_tokens_accepts_empty_strings"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task364": {
+    "n_total": 12,
+    "public_names": [
+      "test_signature_layout",
+      "test_current_is_highest_active_not_highest_registered",
+      "test_retire_unknown_and_twice",
+      "test_type_errors_on_sign_and_verify",
+      "test_rotation_keeps_old_signatures_valid_and_new_signatures_use_new_key",
+      "test_version_must_fit_four_bytes_and_a_lower_rotation_is_not_current"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_versions_and_secrets",
+      "test_no_active_key_raises_runtime_error",
+      "test_verify_rejects_tampering_short_and_unknown_version",
+      "test_extra_bytes_after_signature_are_ignored",
+      "test_bytearray_inputs_accepted"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task365": {
+    "n_total": 13,
+    "public_names": [
+      "test_comments_blank_lines_and_export_prefix",
+      "test_quoted_values_and_escapes",
+      "test_malformed_lines_raise_value_error_with_line_number",
+      "test_later_duplicates_override",
+      "test_redact_edge_cases_and_returns_new_dict",
+      "test_keys_are_case_sensitive"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_required_lists_all_sorted",
+      "test_unquoted_inline_comment_removed_only_after_space_hash",
+      "test_prefix_filtering_and_custom_prefixes",
+      "test_non_str_text_raises_type_error",
+      "test_empty_value_and_empty_text",
+      "test_empty_quoted_values_are_allowed"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task366": {
+    "n_total": 13,
+    "public_names": [
+      "test_grant_layout_matches_specification",
+      "test_tampered_signature_and_payload_are_invalid",
+      "test_check_order_expiry_before_scope_and_revocation_before_expiry",
+      "test_payload_with_wrong_keys_is_invalid",
+      "test_default_rng_gives_distinct_ids",
+      "test_grants_of_every_length_round_trip"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_constructor_and_issue_validation",
+      "test_malformed_grants_raise_invalid_grant",
+      "test_revoked_list_and_revoking_unknown_ids",
+      "test_returned_payload_contents_and_scope_membership",
+      "test_exception_hierarchy",
+      "test_non_ascii_parts_and_wrong_field_types_raise_invalid_grant"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task368": {
+    "n_total": 13,
+    "public_names": [
+      "test_keystream_blocks_follow_specification",
+      "test_ciphertext_is_xor_of_plaintext_and_keystream",
+      "test_wrong_key_and_short_or_malformed_tokens",
+      "test_tag_is_verified_before_decryption_with_invalid_utf8_payload",
+      "test_long_plaintext_spans_many_blocks",
+      "test_keystream_blocks_use_increasing_counters"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_key_and_nonce_validation",
+      "test_empty_plaintext_and_unicode_round_trip",
+      "test_different_nonces_give_different_tokens_and_both_decrypt",
+      "test_keystream_length_validation",
+      "test_authentication_error_is_value_error_and_padding_kept",
+      "test_bytearray_inputs_and_other_nonce_lengths_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task369": {
+    "n_total": 14,
+    "public_names": [
+      "test_no_failures_means_allowed_and_zero_delay",
+      "test_delay_is_capped_at_max_delay",
+      "test_ip_limit_boundary_and_window_expiry",
+      "test_delay_measured_from_last_failure",
+      "test_fractional_and_custom_base",
+      "test_default_caps_and_ip_window",
+      "test_long_failure_history_caps_instead_of_overflowing_and_nan_is_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_parameters_and_names",
+      "test_success_clears_only_the_pair",
+      "test_pairs_are_independent_across_ips",
+      "test_success_does_not_reset_ip_history",
+      "test_success_on_unknown_pair_is_harmless",
+      "test_ip_limit_one_and_delay_counted_from_the_last_failure"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task370": {
+    "n_total": 12,
+    "public_names": [
+      "test_first_entry_hash_matches_manual_computation",
+      "test_chain_links_and_indexes",
+      "test_load_rejects_broken_chain",
+      "test_export_writes_one_json_object_per_line",
+      "test_append_returns_hash_stored_in_entry_and_is_hex",
+      "test_removed_entry_breaks_the_chain"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_validation_errors_store_nothing",
+      "test_tampering_with_any_field_is_detected_at_that_index",
+      "test_empty_log_verifies_and_round_trips",
+      "test_tampering_later_entry_leaves_earlier_ones_valid",
+      "test_details_order_does_not_change_hash"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task371": {
+    "n_total": 12,
+    "public_names": [
+      "test_constant_and_round_trip_of_every_mask",
+      "test_empty_encode_and_decode_zero",
+      "test_invalid_masks_raise_value_error",
+      "test_parse_errors",
+      "test_parse_is_case_insensitive_and_trims",
+      "test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_unknown_names_raise_value_error",
+      "test_repeated_names_and_grant_revoke_idempotence",
+      "test_has_and_decode_order",
+      "test_implies_adds_everything_only_with_admin",
+      "test_grant_and_revoke_do_not_touch_other_bits"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task372": {
+    "n_total": 14,
+    "public_names": [
+      "test_signature_layout",
+      "test_tolerance_window_both_directions",
+      "test_verify_type_and_value_errors",
+      "test_whitespace_and_unknown_keys_are_tolerated",
+      "test_timestamp_in_signature_is_bound",
+      "test_pairs_without_equals_are_skipped_not_fatal",
+      "test_huge_timestamp_strings_do_not_raise"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_type_errors_on_sign",
+      "test_malformed_headers_return_false",
+      "test_body_change_is_detected",
+      "test_multiple_v1_values_any_match",
+      "test_bytearray_inputs_accepted",
+      "test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task374": {
+    "n_total": 15,
+    "public_names": [
+      "test_repeated_names_are_kept_in_order_and_combined",
+      "test_empty_block_returns_empty_list",
+      "test_name_with_whitespace_raises_value_error",
+      "test_fold_before_any_header_raises_value_error",
+      "test_body_after_terminator_ignored_and_empty_value_allowed",
+      "test_get_header_returns_none_when_absent",
+      "test_bare_lf_or_cr_inside_a_line_raises_value_error"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_missing_terminating_empty_line_raises_value_error",
+      "test_line_without_colon_raises_value_error",
+      "test_multiple_folds_with_tabs_join_with_single_space",
+      "test_combine_keeps_set_cookie_as_list",
+      "test_non_token_character_in_name_raises_value_error",
+      "test_bytes_are_decoded_as_latin1_and_token_names_pass",
+      "test_values_may_contain_colons"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task375": {
+    "n_total": 15,
+    "public_names": [
+      "test_scheme_is_lowercased_and_run_of_spaces_is_skipped",
+      "test_padding_only_at_end_of_token",
+      "test_parse_basic_splits_at_first_colon_only",
+      "test_no_space_or_empty_credentials_raise_value_error",
+      "test_parse_basic_missing_colon_raises_value_error",
+      "test_token_with_invalid_characters_raises_value_error",
+      "test_wrong_scheme_and_leading_space_raise_value_error"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_none_and_empty_header_raise_value_error",
+      "test_extract_bearer_rejects_other_schemes",
+      "test_parse_basic_bad_base64_raises_value_error",
+      "test_parse_basic_allows_empty_user_or_password",
+      "test_token_with_every_allowed_character",
+      "test_parse_basic_invalid_utf8_raises_value_error",
+      "test_bearer_token_with_trailing_newline_or_control_character_is_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task376": {
+    "n_total": 16,
+    "public_names": [
+      "test_relative_path_is_merged_with_base_directory",
+      "test_empty_reference_and_fragment_only",
+      "test_absolute_path_and_climbing_above_root",
+      "test_empty_and_relative_base_raise_value_error",
+      "test_single_and_double_dot_references",
+      "test_dot_segments_are_removed_from_absolute_references",
+      "test_network_path_and_query_with_fragment",
+      "test_empty_segment_before_dot_dot_is_removed_by_the_algorithm"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_base_without_scheme_raises_value_error",
+      "test_non_str_arguments_raise_type_error",
+      "test_absolute_reference_replaces_everything",
+      "test_params_and_query_and_fragment_on_last_segment",
+      "test_base_with_authority_and_empty_path_gets_a_slash",
+      "test_fragment_content_is_kept_verbatim",
+      "test_dot_segments_in_rootless_and_root_paths"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task377": {
+    "n_total": 15,
+    "public_names": [
+      "test_parse_accept_defaults_q_and_ignores_whitespace",
+      "test_empty_header_gives_nothing",
+      "test_q_boundaries_zero_and_one_are_accepted",
+      "test_media_type_without_single_slash_raises_value_error",
+      "test_most_specific_zero_excludes_despite_wildcard",
+      "test_ties_are_broken_by_available_order",
+      "test_uppercase_q_and_repeated_entries_use_highest_q"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_q_outside_range_raises_value_error",
+      "test_q_not_a_number_raises_value_error",
+      "test_specificity_beats_quality",
+      "test_media_types_compare_case_insensitively",
+      "test_parameter_without_equals_raises_value_error",
+      "test_no_acceptable_type_returns_none",
+      "test_empty_entries_do_not_stop_parsing"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task378": {
+    "n_total": 16,
+    "public_names": [
+      "test_plus_becomes_space_and_unreserved_stay_plain",
+      "test_empty_query_and_url_without_query",
+      "test_pair_without_equals_and_drop_empty",
+      "test_url_without_scheme_or_host_raises_value_error",
+      "test_doubled_ampersand_and_empty_key",
+      "test_unicode_is_encoded_as_uppercase_utf8_escapes",
+      "test_canonical_url_keeps_path_userinfo_and_fragment",
+      "test_empty_userinfo_is_preserved"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_percent_escape_raises_value_error",
+      "test_invalid_utf8_raises_value_error",
+      "test_blacklist_and_unsorted_order",
+      "test_default_ports_are_removed_only_for_matching_scheme",
+      "test_invalid_port_raises_value_error",
+      "test_sort_by_key_then_value_and_stable_when_unsorted",
+      "test_ipv6_host_keeps_its_brackets"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task379": {
+    "n_total": 15,
+    "public_names": [
+      "test_http_date_in_past_gives_zero_and_future_gives_difference",
+      "test_exponential_growth_is_capped",
+      "test_502_ignores_retry_after_but_503_uses_it",
+      "test_invalid_retry_after_raises_only_when_used",
+      "test_cap_reached_exactly_and_kept_afterwards",
+      "test_zero_and_leading_zeros",
+      "test_attempt_is_validated_before_status"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_attempt_below_one_or_bool_raises",
+      "test_negative_or_non_numeric_value_raises_value_error",
+      "test_base_scales_the_schedule",
+      "test_non_retryable_statuses_return_none",
+      "test_non_str_value_raises_value_error",
+      "test_date_without_zone_is_treated_as_utc",
+      "test_padded_dates_are_rejected_and_huge_attempts_return_the_cap"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task380": {
+    "n_total": 15,
+    "public_names": [
+      "test_connect_with_authority_form_target",
+      "test_origin_form_without_query_or_fragment",
+      "test_asterisk_and_absolute_forms",
+      "test_version_must_be_1_0_or_1_1",
+      "test_port_boundaries_in_authority_form",
+      "test_fragment_may_contain_question_mark",
+      "test_unclassifiable_targets_raise_value_error"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_missing_crlf_raises_value_error",
+      "test_extra_spaces_raise_value_error",
+      "test_invalid_method_raises_value_error",
+      "test_options_asterisk_request_line",
+      "test_target_is_kept_verbatim_with_empty_query_or_fragment",
+      "test_missing_part_tab_and_non_bytes_raise",
+      "test_bytearray_and_newline_inside_method_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task381": {
+    "n_total": 15,
+    "public_names": [
+      "test_star_pattern_without_credentials_returns_star",
+      "test_wildcard_needs_at_least_one_label",
+      "test_method_is_case_sensitive_and_headers_are_not",
+      "test_max_age_validation",
+      "test_port_must_match_exactly",
+      "test_empty_request_headers_and_unknown_header",
+      "test_credentials_with_wildcard_pattern_and_bad_scheme_patterns"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_star_with_credentials_raises_value_error",
+      "test_invalid_origin_patterns_raise_value_error",
+      "test_credentials_add_headers_and_echo_origin",
+      "test_simple_response_headers_match_and_mismatch",
+      "test_methods_and_headers_must_be_non_empty_strings",
+      "test_first_matching_pattern_decides",
+      "test_pattern_with_trailing_newline_is_invalid"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task382": {
+    "n_total": 16,
+    "public_names": [
+      "test_subnet_info_for_a_slash_24",
+      "test_slash_31_and_slash_32_host_rules",
+      "test_slash_zero_covers_everything",
+      "test_split_prefix_validation",
+      "test_split_to_same_prefix_and_slash_32",
+      "test_summarize_merges_repeatedly_but_only_siblings",
+      "test_summarize_with_invalid_entry_raises",
+      "test_trailing_newline_in_octet_or_prefix_is_malformed"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_host_bits_and_malformed_octets_raise_value_error",
+      "test_missing_slash_and_wrong_type_raise",
+      "test_contains_at_the_block_boundaries",
+      "test_split_into_four_ascending_blocks",
+      "test_contains_with_malformed_address_raises_value_error",
+      "test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks",
+      "test_prefix_length_33_is_rejected_everywhere"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task383": {
+    "n_total": 16,
+    "public_names": [
+      "test_full_entry_renders_children_in_fixed_order",
+      "test_no_entries_gives_an_empty_urlset",
+      "test_values_are_escaped_and_round_trip",
+      "test_priority_out_of_range_or_wrong_type_raises_value_error",
+      "test_invalid_lastmod_and_changefreq_raise_value_error",
+      "test_entries_keep_input_order",
+      "test_all_changefreq_values_are_accepted",
+      "test_spaces_in_paths_are_allowed"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_bad_or_duplicate_paths_raise_value_error",
+      "test_invalid_base_url_raises_value_error",
+      "test_priority_is_rendered_with_one_decimal",
+      "test_entry_count_limit",
+      "test_parse_sitemap_rejects_bad_documents",
+      "test_parse_sitemap_returns_only_present_keys",
+      "test_control_characters_in_path_or_base_url_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task384": {
+    "n_total": 14,
+    "public_names": [
+      "test_str_and_path_converters_capture_values",
+      "test_trailing_slash_is_significant",
+      "test_registration_order_breaks_ties",
+      "test_path_converter_must_be_last_and_needs_content",
+      "test_root_pattern_and_paths_without_leading_slash",
+      "test_invalid_pattern_shapes_raise_value_error",
+      "test_multiple_parameters_with_mixed_converters"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_duplicate_registration_raises_value_error",
+      "test_malformed_patterns_raise_value_error",
+      "test_allowed_methods_is_sorted_and_distinct",
+      "test_int_converter_accepts_only_digits",
+      "test_unregistered_method_and_case_sensitivity",
+      "test_more_static_segments_win_regardless_of_order"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task385": {
+    "n_total": 15,
+    "public_names": [
+      "test_keys_are_counted_independently",
+      "test_window_boundaries_and_alignment",
+      "test_limit_one_exact_boundary",
+      "test_now_must_be_a_plain_int",
+      "test_remaining_never_goes_below_zero_and_retry_after_tracks_now",
+      "test_constructor_rejects_floats_and_bools_even_when_positive",
+      "test_old_windows_are_discarded_for_every_key"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_limit_raises_value_error",
+      "test_invalid_window_seconds_raises_value_error",
+      "test_reset_counts_down_within_a_window",
+      "test_new_window_restarts_the_count",
+      "test_one_second_window",
+      "test_header_values_are_ints_and_limit_is_echoed",
+      "test_pruning_is_observable_when_an_earlier_time_is_revisited"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task386": {
+    "n_total": 14,
+    "public_names": [
+      "test_put_existing_key_updates_value_and_refreshes_recency",
+      "test_get_refreshes_recency_so_other_key_is_evicted",
+      "test_clear_empties_entries_but_keeps_counters",
+      "test_get_or_compute_rejects_non_callable",
+      "test_stats_returns_a_fresh_dict",
+      "test_threads_never_exceed_capacity_and_counts_balance",
+      "test_values_can_be_none_and_missing_key_still_counts_miss"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_capacity_raises_value_error",
+      "test_delete_returns_flag_and_leaves_counters",
+      "test_get_or_compute_calls_fn_once_then_hits",
+      "test_capacity_one_evicts_on_every_new_key",
+      "test_get_or_compute_evicts_when_full_and_counts_miss",
+      "test_get_or_compute_under_contention_computes_once"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task387": {
+    "n_total": 16,
+    "public_names": [
+      "test_once_job_runs_once_and_is_removed",
+      "test_non_callable_fn_raises_type_error",
+      "test_cancel_removes_job_and_reports_flag",
+      "test_late_periodic_job_catches_up_one_interval_per_call",
+      "test_periodic_job_is_not_due_before_first_interval",
+      "test_two_periodic_jobs_over_several_ticks",
+      "test_job_ids_keep_increasing_after_cancel",
+      "test_later_selected_jobs_still_run_after_one_was_cancelled_mid_run"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_interval_and_delay_raise_value_error",
+      "test_due_order_then_registration_order",
+      "test_failing_job_is_removed_and_recorded",
+      "test_next_run_at_is_minimum_due_time",
+      "test_once_with_zero_delay_runs_immediately",
+      "test_failing_one_shot_job_is_recorded_and_errors_accumulate",
+      "test_job_cancelling_a_later_selected_job_and_non_finite_times"
+    ],
+    "has_class": true,
+    "n_public": 8,
+    "n_hidden": 8
+  },
+  "task388": {
+    "n_total": 15,
+    "public_names": [
+      "test_empty_stages_returns_items_in_order",
+      "test_non_callable_stage_raises_type_error_before_reading_source",
+      "test_single_item_single_stage",
+      "test_backpressure_bounds_items_in_flight_between_stages",
+      "test_none_items_pass_through_every_stage",
+      "test_buffer_one_handles_many_items",
+      "test_source_exception_propagates"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_buffer_raises_value_error",
+      "test_empty_source_returns_empty_list",
+      "test_order_is_preserved_with_variable_stage_delays",
+      "test_stage_exception_propagates_and_no_task_is_left_running",
+      "test_exception_in_first_of_three_stages",
+      "test_each_stage_sees_every_item_once_in_order",
+      "test_failure_while_another_stage_is_busy_raises_the_original_error"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task389": {
+    "n_total": 18,
+    "public_names": [
+      "test_token_flag_and_check",
+      "test_submit_rejects_bad_arguments",
+      "test_pending_job_with_cancelled_token_never_runs",
+      "test_exception_from_fn_is_set_on_future",
+      "test_shutdown_with_wait_finishes_queued_jobs",
+      "test_fn_receives_the_submitted_token",
+      "test_shutdown_without_wait_returns_and_threads_finish_later",
+      "test_done_callback_calling_cancel_all_leaves_its_own_token_alone",
+      "test_worker_keeps_serving_after_a_cancelled_future"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_workers_raises_value_error",
+      "test_running_loop_stops_within_100ms_of_cancel_all",
+      "test_cancel_all_covers_running_and_queued_jobs",
+      "test_submit_after_shutdown_raises_and_shutdown_is_idempotent",
+      "test_workers_run_jobs_concurrently",
+      "test_cancel_all_leaves_finished_tokens_alone",
+      "test_shutdown_waits_for_running_jobs_by_default",
+      "test_future_cancelled_before_start_is_skipped"
+    ],
+    "has_class": false,
+    "n_public": 9,
+    "n_hidden": 9
+  },
+  "task390": {
+    "n_total": 15,
+    "public_names": [
+      "test_try_acquire_burst_then_false_without_sleeping",
+      "test_non_callable_clock_or_sleep_raises_type_error",
+      "test_burst_is_capped_at_rate_tokens",
+      "test_acquire_sleeps_again_when_clock_did_not_advance",
+      "test_concurrent_acquires_wait_in_turn",
+      "test_per_longer_than_one_second",
+      "test_clock_start_offset_is_respected"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_rate_or_per_raises_value_error",
+      "test_tokens_refill_continuously",
+      "test_acquire_sleeps_only_for_the_missing_fraction",
+      "test_fractional_rate_above_one_caps_the_burst",
+      "test_mixing_try_acquire_and_acquire",
+      "test_partial_bucket_does_not_overflow_after_long_idle",
+      "test_backward_clock_adds_no_tokens_and_nan_parameters_are_rejected"
+    ],
+    "has_class": true,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task391": {
+    "n_total": 14,
+    "public_names": [
+      "test_release_frees_the_lease_for_others",
+      "test_invalid_owner_raises",
+      "test_renew_by_non_holder_or_after_expiry_fails",
+      "test_takeover_after_ttl_without_release",
+      "test_renew_extends_beyond_the_original_expiry",
+      "test_holder_cannot_reacquire_while_valid",
+      "test_float_clock_and_ttl"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_ttl_and_clock_raise",
+      "test_expiry_boundary_is_exact",
+      "test_exactly_one_thread_wins_a_race",
+      "test_release_then_holder_is_none_and_release_again_fails",
+      "test_repeated_renewals_keep_the_lease_alive",
+      "test_acquire_release_loops_give_mutual_exclusion"
+    ],
+    "has_class": true,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task392": {
+    "n_total": 15,
+    "public_names": [
+      "test_empty_sources_return_empty_list",
+      "test_invalid_limit_and_source_raise",
+      "test_timeout_returns_items_collected_so_far",
+      "test_arrival_order_across_staggered_sources",
+      "test_sources_are_closed_on_timeout",
+      "test_limit_at_or_above_total_returns_everything",
+      "test_limit_one_returns_first_source_first_item"
+    ],
+    "hidden_names": [
+      "test_example_from_description",
+      "test_invalid_timeout_raises_value_error",
+      "test_limit_stops_collection_early",
+      "test_single_source_is_drained_in_order",
+      "test_sources_are_closed_when_limit_is_reached",
+      "test_source_exception_propagates_and_others_are_closed",
+      "test_no_task_is_left_running_after_return",
+      "test_the_source_that_reached_the_limit_is_closed_before_the_function_returns"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task393": {
+    "n_total": 13,
+    "public_names": [
+      "test_target_must_be_callable",
+      "test_stop_times_out_when_target_ignores_the_event",
+      "test_raise_if_failed_is_a_no_op_on_success",
+      "test_thread_is_daemon_and_named",
+      "test_is_running_reflects_thread_state",
+      "test_result_none_until_the_target_returns"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_start_twice_raises_and_stop_before_start_is_true",
+      "test_exception_is_captured_and_reraised_as_the_same_instance",
+      "test_stop_is_idempotent_and_event_is_shared",
+      "test_negative_timeout_raises_value_error",
+      "test_target_that_polls_the_event_stops_promptly",
+      "test_zero_timeout_is_allowed"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task394": {
+    "n_total": 14,
+    "public_names": [
+      "test_constructor_validation",
+      "test_different_keys_load_separately",
+      "test_invalidate_and_clear",
+      "test_stored_time_is_read_after_the_load_completes",
+      "test_second_wave_after_load_shares_the_cached_value",
+      "test_waiter_cancellation_does_not_break_the_shared_load",
+      "test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_fresh_entry_is_a_hit_until_ttl_boundary",
+      "test_loader_failure_reaches_every_waiter_and_stores_nothing",
+      "test_invalidate_does_not_cancel_an_inflight_load",
+      "test_stats_start_at_zero_and_count_hits",
+      "test_cached_value_can_be_none",
+      "test_small_ttl_values_are_accepted"
+    ],
+    "has_class": true,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task395": {
+    "n_total": 12,
+    "public_names": [
+      "test_validation",
+      "test_zero_retries_returns_first_exception",
+      "test_concurrency_is_bounded_by_workers",
+      "test_non_exception_base_exceptions_are_not_retried",
+      "test_values_are_the_bytes_returned_by_fetch",
+      "test_default_retries_is_two"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_empty_and_order_of_keys",
+      "test_retry_stops_at_first_success",
+      "test_workers_actually_run_in_parallel",
+      "test_each_url_keeps_its_own_retry_budget",
+      "test_exception_types_other_than_oserror_are_retried_too"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task396": {
+    "n_total": 13,
+    "public_names": [
+      "test_validation",
+      "test_flush_if_due_and_flush_now_return_values",
+      "test_batch_size_one_flushes_every_item",
+      "test_items_added_during_a_flush_go_to_the_next_batch",
+      "test_pending_and_flushed_counters",
+      "test_interval_restarts_after_a_flush"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_interval_measured_from_first_item_of_current_batch",
+      "test_close_flushes_remainder_and_blocks_add",
+      "test_flushes_are_serialized_and_ordered",
+      "test_flush_receives_a_fresh_list",
+      "test_flush_exception_propagates_and_batch_is_not_retained",
+      "test_flush_interval_of_one_or_less_is_accepted"
+    ],
+    "has_class": true,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task397": {
+    "n_total": 13,
+    "public_names": [
+      "test_consistent_ordering_has_no_cycles",
+      "test_double_acquire_and_bad_release_raise",
+      "test_held_is_per_thread_and_sorted",
+      "test_three_lock_cycle_detected_through_a_path",
+      "test_no_self_edges",
+      "test_would_deadlock_uses_current_holdings_only"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_names",
+      "test_would_deadlock_false_without_holdings_or_unknown_lock",
+      "test_edges_added_for_every_held_lock_and_never_removed",
+      "test_multiple_cycles_reported_once_each_and_sorted",
+      "test_concurrent_recording_is_consistent",
+      "test_cycle_search_does_not_revisit_nodes_larger_than_the_start"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task398": {
+    "n_total": 13,
+    "public_names": [
+      "test_first_publish_moves_staging",
+      "test_keep_two_retains_two_versions",
+      "test_rollback_without_retired_versions_returns_none",
+      "test_rollback_twice_walks_back_through_versions",
+      "test_rollback_when_target_missing_restores_newest",
+      "test_default_keep_is_two"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_staging_and_bad_keep",
+      "test_keep_zero_retains_nothing",
+      "test_numbering_continues_after_gaps",
+      "test_nested_trees_are_moved_intact",
+      "test_unrelated_siblings_are_not_touched",
+      "test_failed_second_rename_leaves_retired_tree_for_rollback"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task399": {
+    "n_total": 14,
+    "public_names": [
+      "test_no_changes_and_one_sided_changes",
+      "test_identical_changes_on_both_sides_are_taken_once",
+      "test_empty_inputs",
+      "test_merge_files_round_trip",
+      "test_both_append_different_lines_conflict",
+      "test_one_side_region_spans_the_other_sides_boundary",
+      "test_replacement_spanning_segments_is_emitted_on_the_first_segment_only"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_type_errors",
+      "test_conflict_in_the_middle_keeps_context",
+      "test_delete_on_one_side_and_edit_on_other_conflicts",
+      "test_disjoint_edits_far_apart",
+      "test_merge_files_reports_conflict",
+      "test_insertion_next_to_a_replacement_is_not_duplicated"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task400": {
+    "n_total": 15,
+    "public_names": [
+      "test_single_file_no_env",
+      "test_missing_files_are_skipped",
+      "test_env_prefix_type_error_and_unset",
+      "test_env_creates_and_replaces_intermediate_levels",
+      "test_custom_prefix_and_lowercasing",
+      "test_explain_for_nested_file_values",
+      "test_replacing_a_subtree_forgets_descendant_origins"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_json_and_non_object_raise_with_path",
+      "test_deep_merge_replaces_non_dict_values",
+      "test_env_values_parse_as_json_when_possible",
+      "test_env_applied_in_sorted_name_order",
+      "test_file_values_are_copied_not_aliased",
+      "test_env_object_value_sets_origin_of_nested_keys",
+      "test_explain_reports_the_file_that_replaced_a_whole_subtree"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task401": {
+    "n_total": 13,
+    "public_names": [
+      "test_no_duplicates",
+      "test_hardlink_action_links_duplicates",
+      "test_same_size_different_content_and_same_head_different_tail",
+      "test_groups_sorted_and_multiple_groups",
+      "test_report_action_changes_nothing",
+      "test_symlinked_directories_are_not_followed_and_defaults_apply"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_root_and_bad_arguments",
+      "test_min_size_excludes_small_and_empty_files",
+      "test_symlinks_are_skipped_and_hidden_files_included",
+      "test_large_identical_files_group_by_full_hash",
+      "test_empty_root",
+      "test_groups_are_sorted_by_their_first_path"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task402": {
+    "n_total": 12,
+    "public_names": [
+      "test_invalid_parameters",
+      "test_line_format_is_sorted_json_with_ts",
+      "test_zero_backups_deletes_full_file",
+      "test_read_all_skips_missing_backups",
+      "test_rotation_exactly_at_boundary",
+      "test_circular_record_raises_type_error_and_writes_nothing"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_bad_records_write_nothing",
+      "test_rotation_shifts_backups_and_drops_oldest",
+      "test_reopen_continues_partial_file",
+      "test_invalid_line_raises_with_file_name",
+      "test_many_rotations_keep_order"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task403": {
+    "n_total": 13,
+    "public_names": [
+      "test_directory_name_and_location",
+      "test_keep_flag_retains_directory_and_records_it",
+      "test_escape_attempts_are_refused",
+      "test_use_outside_block_raises",
+      "test_two_workspaces_do_not_share_a_directory",
+      "test_unicode_round_trip"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_missing_root_raises",
+      "test_exception_keeps_directory_and_propagates",
+      "test_inside_paths_with_dot_segments_are_allowed",
+      "test_listing_is_sorted_and_recursive",
+      "test_collision_retries_until_a_free_name",
+      "test_symlink_escape_and_sibling_prefix_are_refused"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task404": {
+    "n_total": 13,
+    "public_names": [
+      "test_creates_file_with_header_even_for_zero_rows",
+      "test_bad_row_raises_before_any_write",
+      "test_quoting_round_trips",
+      "test_missing_file_read_raises",
+      "test_unicode_and_many_rows",
+      "test_existing_file_without_final_newline_gets_a_new_row"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_bad_header_raises_and_creates_nothing",
+      "test_header_mismatch_writes_nothing",
+      "test_values_are_strings",
+      "test_empty_existing_file_is_read_as_no_rows",
+      "test_quoted_header_in_existing_file_matches",
+      "test_one_byte_header_without_newline_gets_a_terminator"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task405": {
+    "n_total": 12,
+    "public_names": [
+      "test_initial_snapshot_and_no_changes",
+      "test_deleted_and_modified",
+      "test_nested_paths_and_sorting",
+      "test_missing_root_and_bad_iterations",
+      "test_events_across_iterations_in_order",
+      "test_symlinked_directories_are_not_followed"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_state_is_not_modified",
+      "test_modification_detected_by_mtime_with_same_size",
+      "test_symlinks_are_ignored",
+      "test_zero_iterations_never_sleeps",
+      "test_empty_directory_snapshot"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task406": {
+    "n_total": 14,
+    "public_names": [
+      "test_no_braces_and_literal_group",
+      "test_multiple_groups_combine_left_to_right",
+      "test_empty_alternative_and_duplicates_kept",
+      "test_range_like_text_that_is_not_a_range",
+      "test_glob_distinct_results_and_missing_root",
+      "test_alternatives_after_a_nested_group_are_still_split",
+      "test_range_grammar_is_ascii_digits_with_optional_minus"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_nested_groups",
+      "test_numeric_ranges_including_descending_and_negative",
+      "test_unbalanced_and_wrong_type",
+      "test_glob_matches_directories_and_is_case_sensitive",
+      "test_glob_with_nested_directories",
+      "test_literal_group_still_expands_nested_groups"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task407": {
+    "n_total": 15,
+    "public_names": [
+      "test_bytes_below_base",
+      "test_format_rejects_bad_values",
+      "test_parse_rounds_to_nearest_int",
+      "test_round_trip_at_unit_boundaries",
+      "test_usage_report_ties_sorted_by_path",
+      "test_usage_report_bad_arguments",
+      "test_parse_size_is_exact_for_large_integers_and_ties_round_to_even"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_larger_units_and_top_unit_overflow",
+      "test_parse_units_case_insensitive",
+      "test_parse_rejects_garbage",
+      "test_usage_report_depth_zero_and_empty_directories",
+      "test_usage_report_ignores_symlinks",
+      "test_exact_powers_move_to_the_next_unit_and_directory_sizes_add_up",
+      "test_format_size_of_very_large_values"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  },
+  "task408": {
+    "n_total": 13,
+    "public_names": [
+      "test_single_bin_and_single_value",
+      "test_interpolated_edges",
+      "test_assign_boundaries",
+      "test_counts_differ_by_at_most_one_on_random_data",
+      "test_negative_and_mixed_types",
+      "test_assign_requires_contiguous_bins"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_edges_are_min_and_max_and_float",
+      "test_invalid_values_and_k",
+      "test_assign_rejects_bad_bins",
+      "test_repeated_values_collapse_bins",
+      "test_interpolation_in_the_last_interval",
+      "test_non_finite_values_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 7
+  },
+  "task409": {
+    "n_total": 12,
+    "public_names": [
+      "test_window_inside_one_step",
+      "test_window_ending_exactly_at_a_sample",
+      "test_errors_on_window_and_coverage",
+      "test_type_errors",
+      "test_many_steps_hand_computed",
+      "test_non_finite_timestamps_and_window_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_window_starting_exactly_at_a_sample",
+      "test_single_sample_and_return_type",
+      "test_unsorted_or_duplicate_timestamps",
+      "test_negative_values_and_fractional_times",
+      "test_two_unsorted_samples_are_rejected_even_when_start_matches_the_first"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task410": {
+    "n_total": 11,
+    "public_names": [
+      "test_empty_window_raises_but_count_is_zero",
+      "test_window_of_one",
+      "test_duplicate_values_do_not_break_min_max",
+      "test_std_is_never_negative_zero_or_nan",
+      "test_mixed_int_and_float_mean"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_invalid_window_and_values",
+      "test_min_max_track_expiry",
+      "test_matches_naive_computation_on_random_data",
+      "test_values_returns_copy",
+      "test_non_finite_values_are_rejected_and_not_held"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task411": {
+    "n_total": 11,
+    "public_names": [
+      "test_table_shape_and_zero_fill",
+      "test_perfect_independence_gives_zero",
+      "test_three_by_two_hand_computed",
+      "test_chi_square_reads_only_the_table_keys",
+      "test_larger_table_degrees_of_freedom"
+    ],
+    "hidden_names": [
+      "test_worked_example",
+      "test_contingency_errors",
+      "test_perfect_association_2x2",
+      "test_chi_square_rejects_degenerate_tables",
+      "test_result_types",
+      "test_row_or_column_total_of_one_is_allowed"
+    ],
+    "has_class": false,
+    "n_public": 5,
+    "n_hidden": 6
+  },
+  "task412": {
+    "n_total": 14,
+    "public_names": [
+      "test_knots_exact_and_unsorted_input",
+      "test_argument_type_errors",
+      "test_inverse_increasing_and_decreasing",
+      "test_inverse_range_and_extrapolation",
+      "test_two_point_table_is_a_line",
+      "test_inverse_rejects_flat_segments_inside_the_range",
+      "test_non_finite_coordinates_and_arguments_are_rejected"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_construction_errors",
+      "test_extrapolation_on_both_ends",
+      "test_inverse_requires_strict_monotonic_y",
+      "test_fractional_and_negative_coordinates",
+      "test_duplicate_detection_compares_x_values_only",
+      "test_x_values_that_collapse_as_floats_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 7
+  },
+  "task413": {
+    "n_total": 12,
+    "public_names": [
+      "test_percentile_endpoints_and_unsorted_input",
+      "test_percentile_errors",
+      "test_group_with_many_values",
+      "test_type_errors_in_rows",
+      "test_float_percentiles_and_float_values",
+      "test_percentile_extremes_do_not_overflow_or_produce_nan"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_percentile_interpolation_positions",
+      "test_groups_sorted_and_percentile_order_kept",
+      "test_missing_keys_raise_key_error",
+      "test_empty_inputs_and_bad_percentiles",
+      "test_rows_must_be_a_list_and_percentiles_must_be_numbers"
+    ],
+    "has_class": false,
+    "n_public": 6,
+    "n_hidden": 6
+  },
+  "task414": {
+    "n_total": 15,
+    "public_names": [
+      "test_cusum_negative_shift_and_reset",
+      "test_cusum_default_target_is_the_mean",
+      "test_cusum_validation_and_empty",
+      "test_best_split_ties_pick_smallest_k",
+      "test_detect_shift_downward_step_with_noise",
+      "test_detect_shift_threshold_is_half_of_total_error",
+      "test_detect_shift_boundary_of_the_half_rule"
+    ],
+    "hidden_names": [
+      "test_worked_examples",
+      "test_cusum_drift_suppresses_small_deviations",
+      "test_cusum_threshold_is_strict",
+      "test_detect_shift_short_and_constant_inputs",
+      "test_best_split_error_is_hand_computed",
+      "test_detect_shift_returns_none_for_alternating_data_or_one_outlier",
+      "test_negative_side_statistic_floor_drift_and_strict_threshold",
+      "test_non_finite_parameters_are_rejected"
+    ],
+    "has_class": false,
+    "n_public": 7,
+    "n_hidden": 8
+  }
+}

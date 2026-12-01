@@ -1,0 +1,11 @@
+case,A_pct,B_pct,C_pct,D_pct,A_or_B_pct,note
+as classified,70.91,17.20,11.89,0.00,88.11,reported estimate
+every recorded doubt resolved the other way,81.10,12.08,4.39,2.43,93.18,12 of 80 tests carry a second class
+recorded doubts resolved so that class C is smallest,80.08,17.20,2.72,0.00,97.28,class C tests with a second class A or B counted there
+recorded doubts resolved so that class C is largest,69.24,17.20,13.56,0.00,86.44,tests with a second class C counted as C
+recorded doubts with class D resolved as D,70.91,14.77,11.89,2.43,85.68,
+weight of programs with another error type than the classified program: all counted in C,66.69,16.91,16.39,0.00,83.61,exact split-cell weight of these programs
+the same weight all counted in A,71.33,16.91,11.76,0.00,88.24,
+the same weight in class C tests counted in A (class C smallest),71.04,17.20,11.76,0.00,88.24,
+"as the sixth row, share by pairs of cell and test applied to the split-cell weight",65.78,16.93,17.29,0.00,82.71,approximate form
+"as the eighth row, share by pairs applied to the split-cell weight",71.05,17.20,11.75,0.00,88.25,approximate form

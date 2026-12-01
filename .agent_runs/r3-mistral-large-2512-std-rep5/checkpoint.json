@@ -1,0 +1,15 @@
+{
+  "run": "r3-mistral-large-2512-std-rep5",
+  "model": "mistralai/mistral-large-2512",
+  "prompt": "std",
+  "rep": 5,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 117,
+  "api_calls": 512,
+  "api_errors": 227,
+  "cost_usd": 0.702917,
+  "graded": true,
+  "updated_utc": "2026-11-13T21:20:11.606+00:00"
+}

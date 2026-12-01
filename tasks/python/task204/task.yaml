@@ -1,0 +1,13 @@
+title: Flyweight Glyph Factory
+description: >
+  Implement the Flyweight pattern for text glyphs. Glyph is an immutable object with the attributes
+  char: str, font: str, and size: int; assigning to any attribute of a Glyph, existing or new, raises
+  AttributeError. Glyph.width() -> int returns size * 2 when unicodedata.east_asian_width(char) is
+  'W' or 'F' and size * 1 for every other width class (including 'A', 'N', 'Na', and 'H').
+  GlyphFactory() is a factory whose get(char: str, font: str, size: int) -> Glyph returns the same
+  Glyph object (identity, not just equality) for every call with the same (char, font, size) key and
+  a new Glyph the first time a key is seen. The read only property count -> int is the number of
+  distinct Glyph objects the factory has created so far and starts at 0. char must be a str of
+  length exactly 1; the empty string, a longer string, or a non string value raises ValueError and
+  creates nothing. For example, f = GlyphFactory(); a = f.get('a', 'mono', 12); b = f.get('a', 'mono', 12);
+  a is b; f.count == 1; a.width() == 12; f.get('漢', 'mono', 12).width() == 24; f.count == 2.

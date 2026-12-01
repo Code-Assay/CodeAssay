@@ -1,0 +1,21 @@
+title: Login Attempt Lockout
+description: >
+  In src/solution.py implement `class LoginGuard` using only the Python standard library.
+  `LoginGuard(max_failures: int, window_seconds: float, lockout_seconds: float, clock=None)` raises
+  ValueError if max_failures < 1, window_seconds <= 0, or lockout_seconds <= 0. All times are floats
+  in seconds passed explicitly as `now`; the guard never reads the wall clock. Every method accepts
+  `now: float | None = None`; when now is None the guard calls clock() to obtain it, and if clock is
+  also None it raises ValueError. Methods: `record_failure(user: str, now=None) -> None`,
+  `record_success(user: str, now=None) -> None`, `is_locked(user: str, now=None) -> bool`, and
+  `retry_after(user: str, now=None) -> float`. A user is locked from the moment of the failure that
+  triggered the lock until lock_until = that failure time + lockout_seconds; is_locked returns True
+  exactly when now < lock_until, and retry_after returns lock_until - now when locked and 0.0
+  otherwise. record_failure with a user that is currently locked is ignored (it does not extend the
+  lock and is not remembered). Otherwise the failure time is appended to the user's history, every
+  history entry with time < now - window_seconds is dropped (an entry exactly window_seconds old is
+  kept), and if the history then holds at least max_failures entries the user becomes locked at now
+  and the history is cleared. record_success clears the user's failure history and any active lock.
+  A user with no history is not locked and has retry_after 0.0. Example: g = LoginGuard(3, 60.0,
+  300.0); g.record_failure("bob", 0.0); g.record_failure("bob", 10.0); g.is_locked("bob", 10.0) is
+  False; g.record_failure("bob", 20.0) locks bob until 320.0, so g.is_locked("bob", 319.9) is True,
+  g.is_locked("bob", 320.0) is False, and g.retry_after("bob", 100.0) is 220.0.

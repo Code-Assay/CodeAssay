@@ -1,0 +1,322 @@
+item,task,test,test_source,checker_class
+1,task271,test_every_operation_after_close_raises_even_on_an_empty_file,"def test_every_operation_after_close_raises_even_on_an_empty_file(tmp_path):
+    r = RecordFile(str(tmp_path / ""e.bin""), ""<i"")
+    r.close()
+    r.close()
+    assert r.count == 0
+    with pytest.raises(ValueError):
+        list(r)
+    with pytest.raises(ValueError):
+        r.truncate(0)
+    with pytest.raises(ValueError):
+        r.append(1)
+    with pytest.raises(ValueError):
+        with r:
+            pass",A
+2,task215,test_pytest_raises_counts_as_assertion,"def test_pytest_raises_counts_as_assertion():
+    src = dedent(
+        """"""
+        import pytest
+
+        def test_with():
+            with pytest.raises(ValueError):
+                int(""x"")
+
+        def test_call():
+            pytest.raises(ValueError, int, ""x"")
+
+        def checker():
+            with pytest.raises(KeyError):
+                {}[""k""]
+        """"""
+    )
+    assert check_tests(src) == [""line 11: function checker does not start with test_""]",A
+3,task365,test_comments_blank_lines_and_export_prefix,"def test_comments_blank_lines_and_export_prefix():
+    text = ""# comment\n\n  export APP_A=1\nAPP_B = two  \n""
+    assert load_secrets(text, []) == {""APP_A"": ""1"", ""APP_B"": ""two""}",C
+4,task383,test_invalid_lastmod_and_changefreq_raise_value_error,"def test_invalid_lastmod_and_changefreq_raise_value_error():
+    for bad in (""2024-13-01"", ""2024/01/01"", ""20240101"", ""2024-02-30"", ""2024-1-1"", 20240101):
+        with pytest.raises(ValueError):
+            build_sitemap([{""path"": ""/a"", ""lastmod"": bad}], ""https://x"")
+    for bad in (""sometimes"", ""Daily"", """", None):
+        with pytest.raises(ValueError):
+            build_sitemap([{""path"": ""/a"", ""changefreq"": bad}], ""https://x"")",A
+5,task12,test_known_tree_exact_digest,"def test_known_tree_exact_digest(tmp_path):
+    _make_tree(tmp_path, {""a.txt"": b""hi"", ""sub/b.txt"": b""there""})
+    assert dir_hash(str(tmp_path)) == (
+        ""a32c914610d311bf051c2518b324c050d4ad438364a5b5e185c9ca554e899bf9""
+    )",A
+6,task092,test_recursion_does_not_deadlock,"def test_recursion_does_not_deadlock():
+    call_count = [0]
+
+    @memoize
+    def fib(n):
+        call_count[0] += 1
+        if n < 2:
+            return n
+        return fib(n - 1) + fib(n - 2)
+
+    assert fib(30) == 832040
+    # Each of n = 0..30 computed exactly once thanks to memoization.
+    assert call_count[0] == 31",A
+7,task346,test_append_mode_keeps_existing_rows_and_preserves_order,"def test_append_mode_keeps_existing_rows_and_preserves_order():
+    conn = source()
+    assert import_table(conn, ""t"", {""columns"": DATA[""columns""], ""rows"": [[3, ""c""]]}) == 1
+    assert export_table(conn, ""t"")[""rows""] == [[1, ""a""], [2, ""b""], [3, ""c""]]",A
+8,task279,test_merge_of_two_large_streams_matches_direct_computation,"def test_merge_of_two_large_streams_matches_direct_computation():
+    rng = random.Random(7)
+    a = [rng.uniform(-100, 100) for _ in range(10_000)]
+    b = [rng.gauss(50, 5) for _ in range(10_000)]
+    merged = filled(a).merge(filled(b))
+    both = a + b
+    assert merged.count == 20_000
+    assert abs(merged.mean - statistics.fmean(both)) < 1e-9
+    assert abs(merged.variance - statistics.pvariance(both)) < 1e-9
+    assert abs(merged.sample_variance - statistics.variance(both)) < 1e-9
+    assert merged.min == min(both)
+    assert merged.max == max(both)",A
+9,task355,test_default_batch_is_ten_and_batch_one_is_allowed,"def test_default_batch_is_ten_and_batch_one_is_allowed():
+    box = Outbox(sqlite3.connect("":memory:""))
+    for i in range(11):
+        box.enqueue(""t"", {""n"": i}, 0)
+    delivered = []
+    assert box.drain(lambda topic, payload: delivered.append(payload), 5) == (10, 0)
+    assert box.pending() == 1
+    assert box.drain(lambda topic, payload: delivered.append(payload), 6, batch=1) == (1, 0)
+    with pytest.raises(ValueError):
+        box.drain(lambda topic, payload: None, 7, batch=True)",C
+10,task161,test_type_errors,"def test_type_errors():
+    with pytest.raises(TypeError):
+        totp(""notbytes"", 59)
+    with pytest.raises(TypeError):
+        totp(SEED, True)",A
+11,task375,test_scheme_is_lowercased_and_run_of_spaces_is_skipped,"def test_scheme_is_lowercased_and_run_of_spaces_is_skipped():
+    assert parse_authorization(""BEARER   tok"") == (""bearer"", ""tok"")
+    assert extract_bearer(""bEaReR tok"") == ""tok""
+    assert parse_authorization(""Basic a b"") == (""basic"", ""a b"")",A
+12,task309,test_negative_or_bool_max_distance_raises,"def test_negative_or_bool_max_distance_raises():
+    with pytest.raises(ValueError):
+        closest(""a"", [""a""], -1)
+    with pytest.raises(ValueError):
+        closest(""a"", [""a""], True)",A
+13,task297,test_add_returns_index_and_is_queryable,"def test_add_returns_index_and_is_queryable():
+    idx = IntervalIndex(BASE)
+    assert idx.add(0, 100) == 3
+    assert idx.stab(9) == [3]
+    assert idx.covered_length() == 100",A
+14,task250,test_asctime_two_digit_day_and_padding,"def test_asctime_two_digit_day_and_padding():
+    assert parse_http_date(""Wed Nov 16 08:49:37 1994"") == 784975777
+    with pytest.raises(ValueError):
+        parse_http_date(""Sun Nov 6 08:49:37 1994"")",C
+15,task278,test_bool_value_raises_type_error,"def test_bool_value_raises_type_error():
+    with pytest.raises(TypeError):
+        ema([1, True], 0.5)
+    with pytest.raises(TypeError):
+        ema_span([False], 2)",A
+16,task380,test_port_boundaries_in_authority_form,"def test_port_boundaries_in_authority_form():
+    assert split_target(""h:0"") == {""host"": ""h"", ""port"": 0}
+    assert split_target(""h:65535"") == {""host"": ""h"", ""port"": 65535}
+    with pytest.raises(ValueError):
+        split_target(""h:65536"")
+    with pytest.raises(ValueError):
+        split_target(""h:"")
+    with pytest.raises(ValueError):
+        split_target("":80"")",A
+17,task302,test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits,"def test_large_values_and_many_decimals_do_not_hit_decimal_precision_limits():
+    assert format_number(10 ** 30, 0) == ""1,000,000,000,000,000,000,000,000,000,000""
+    assert format_number(1.5, 30) == ""1."" + ""5"" + ""0"" * 29
+    assert format_number(-(10 ** 30), 2, negative=""parens"") == ""(1,000,000,000,000,000,000,000,000,000,000.00)""",A
+18,task217,test_multiline_targets_report_each_name_on_its_own_line,"def test_multiline_targets_report_each_name_on_its_own_line():
+    src = dedent(
+        """"""
+        list, (
+            sum, id) = 1, (2, 3)
+        for (max,
+             min) in xs:
+            pass
+        from m import (
+            filter,
+            zip,
+        )
+        with open(f) as (
+            dir,
+            type):
+            pass
+        """"""
+    )
+    assert shadowed_builtins(src) == [
+        (2, ""list"", ""assign""),
+        (3, ""id"", ""assign""),
+        (3, ""sum"", ""assign""),
+        (4, ""max"", ""for""),
+        (5, ""min"", ""for""),
+        (8, ""filter"", ""import""),
+        (9, ""zip"", ""import""),
+        (12, ""dir"", ""assign""),
+        (13, ""type"", ""assign""),
+    ]",A
+19,task412,test_inverse_increasing_and_decreasing,"def test_inverse_increasing_and_decreasing():
+    inc = Interpolator([(0, 0), (2, 10), (4, 12)])
+    assert inc.inverse(5) == 1.0
+    assert inc.inverse(11) == 3.0
+    assert inc.inverse(12) == 4.0
+    dec = Interpolator([(0, 10), (1, 5), (3, 1)])
+    assert dec.inverse(7.5) == 0.5
+    assert dec.inverse(3) == 2.0
+    assert dec.inverse(10) == 0.0",A
+20,task402,test_line_format_is_sorted_json_with_ts,"def test_line_format_is_sorted_json_with_ts(tmp_path):
+    p = str(tmp_path / ""a.log"")
+    w = JsonLogWriter(p, max_lines=5, backups=0)
+    record = {""z"": 1, ""a"": [1, 2]}
+    w.write(record, now=7)
+    assert record == {""z"": 1, ""a"": [1, 2]}
+    with open(p, encoding=""utf-8"") as fh:
+        assert fh.read() == '{""a"": [1, 2], ""ts"": 7, ""z"": 1}\n'",A
+21,task277,test_truncated_archive_raises_archive_error,"def test_truncated_archive_raises_archive_error(tmp_path):
+    root = make_tree(tmp_path)
+    archive = tmp_path / ""x.sar""
+    pack([str(root / ""a.txt"")], str(root), str(archive))
+    data = archive.read_bytes()
+    for cut in (5, 8, 12, len(data) - 1):
+        (tmp_path / ""t.sar"").write_bytes(data[:cut])
+        with pytest.raises(ArchiveError):
+            list_archive(str(tmp_path / ""t.sar""))",A
+22,task132,test_order_with_variable_work,"def test_order_with_variable_work():
+    def make(i):
+        def fn():
+            time.sleep(0.001 * (i % 3))
+            return i
+        return fn
+
+    fns = [make(i) for i in range(15)]
+    assert run_bounded(fns, 4) == list(range(15))",B
+23,task140,test_tiebreak_smallest_start_with_leading_zeros,"def test_tiebreak_smallest_start_with_leading_zeros():
+    # Subarrays (0,2),(1,2),(2,2) all sum to 1; smallest start wins.
+    assert max_subarray([0, 0, 1]) == (1, 0, 2)",B
+24,task413,test_percentile_extremes_do_not_overflow_or_produce_nan,"def test_percentile_extremes_do_not_overflow_or_produce_nan():
+    assert percentile([-1e308, 1e308], 0) == -1e308
+    assert percentile([-1e308, 1e308], 100) == 1e308
+    assert percentile([-1e308, 1e308], 50) == 0.0
+    assert percentile([float(""inf"")], 50) == float(""inf"")
+    assert percentile([1, float(""inf"")], 100) == float(""inf"")
+    with pytest.raises(ValueError):
+        percentile([1, float(""nan"")], 50)",A
+25,task281,test_last_bucket_shorter_when_range_not_a_multiple_of_width,"def test_last_bucket_shorter_when_range_not_a_multiple_of_width():
+    events = [(24, 5), (24.9, 6), (25, 7)]
+    assert bucketize(events, 0, 25, 10) == [(0, 0.0), (10, 0.0), (20, 11)]
+    assert bucketize(events, 0, 30, 10) == [(0, 0.0), (10, 0.0), (20, 18)]",B
+26,task355,test_sender_exception_is_not_propagated_and_success_after_failure,"def test_sender_exception_is_not_propagated_and_success_after_failure():
+    box = Outbox(sqlite3.connect("":memory:""))
+    box.enqueue(""flaky"", {}, 0)
+    calls = {""n"": 0}
+
+    def sender(topic, payload):
+        calls[""n""] += 1
+        if calls[""n""] == 1:
+            raise ValueError(""first time fails"")
+
+    assert box.drain(sender, 1) == (0, 1)
+    assert box.drain(sender, 2) == (1, 0)
+    assert box.sent() == [1] and box.dead_letters() == []",A
+27,task305,test_invalid_width_and_words,"def test_invalid_width_and_words():
+    with pytest.raises(ValueError):
+        justify([""a""], 0)
+    with pytest.raises(ValueError):
+        justify([""a""], True)
+    with pytest.raises(ValueError):
+        justify([""""], 5)
+    with pytest.raises(ValueError):
+        justify([""a b""], 5)
+    with pytest.raises(TypeError):
+        justify([1], 5)",C
+28,task348,test_replace_updates_value_and_expiry,"def test_replace_updates_value_and_expiry():
+    t = table()
+    t.set(""a"", ""k"", ""one"", 0, ttl=5)
+    t.set(""a"", ""k"", ""two"", 0)
+    assert t.get(""a"", ""k"", 1000) == ""two""
+    assert t.count(""a"", 1000) == 1",A
+29,task356,test_keys_sorted_across_shards_and_counts_shape,"def test_keys_sorted_across_shards_and_counts_shape():
+    router = ShardRouter(shards(""b"", ""a""), ""kv"")
+    for key in (""zeta"", ""alpha"", ""mid""):
+        router.put(key, ""v"")
+    assert router.keys() == [""alpha"", ""mid"", ""zeta""]
+    assert list(router.counts()) == [""a"", ""b""]",C
+30,task371,test_parse_is_case_insensitive_and_trims,"def test_parse_is_case_insensitive_and_trims():
+    assert parse(""  Read ,WRITE"") == 3
+    assert parse(""Admin"") == 8",B
+31,task188,test_self_not_exempt_in_nested_function,"def test_self_not_exempt_in_nested_function():
+    src = (
+        ""class C:\n""
+        ""    def m(self) -> int:\n""
+        ""        def inner(self) -> int:\n""
+        ""            return 1\n""
+        ""        return inner(self)\n""
+    )
+    assert find_untyped_functions(src) == [(""inner"", 3)]",A
+32,task181,test_invalid_dimensions,"def test_invalid_dimensions():
+    with pytest.raises(ValueError):
+        Circle(0)
+    with pytest.raises(ValueError):
+        Rectangle(-1, 2)
+    with pytest.raises(ValueError):
+        Square(True)
+    with pytest.raises(ValueError):
+        Rectangle(""3"", 4)",A
+33,task295,test_returned_subsequence_is_valid_and_strictly_increasing,"def test_returned_subsequence_is_valid_and_strictly_increasing():
+    rng = random.Random(2)
+    for _ in range(50):
+        v = [rng.randint(0, 30) for _ in range(40)]
+        s = lis(v)
+        assert len(s) == lis_length(v) == brute_lis_length(v)
+        assert all(a < b for a, b in zip(s, s[1:]))
+        it = iter(v)
+        assert all(any(x == item for x in it) for item in s)",B
+34,task186,test_nested_function_measured_separately,"def test_nested_function_measured_separately():
+    src = (
+        ""def outer(x):\n""
+        ""    if x:\n""
+        ""        pass\n""
+        ""    def inner(y):\n""
+        ""        if y and x:\n""
+        ""            return 1\n""
+        ""        return 0\n""
+        ""    return inner\n""
+    )
+    # outer: base 1 + if = 2 (inner's body excluded)
+    # inner: base 1 + if + and = 3
+    assert compute_complexity(src) == [(""outer"", 1, 2), (""inner"", 4, 3)]",A
+35,task289,test_heterogeneous_rows_share_the_union_schema,"def test_heterogeneous_rows_share_the_union_schema():
+    left = [{""id"": 1, ""a"": 1}, {""id"": 2, ""b"": 2}]
+    right = [{""id"": 1, ""c"": 3}, {""id"": 3, ""a"": 9}]
+    assert join(left, right, ""id"") == [{""id"": 1, ""a_l"": 1, ""b"": None, ""c"": 3, ""a_r"": None}]
+    assert join(left, right, ""id"", ""outer"") == [
+        {""id"": 1, ""a_l"": 1, ""b"": None, ""c"": 3, ""a_r"": None},
+        {""id"": 2, ""a_l"": None, ""b"": 2, ""c"": None, ""a_r"": None},
+        {""id"": 3, ""a_l"": None, ""b"": None, ""c"": None, ""a_r"": 9},
+    ]
+    assert list(join(left, right, ""id"")[0]) == [""id"", ""a_l"", ""b"", ""c"", ""a_r""]",A
+36,task086,test_specific_agent,"def test_specific_agent():
+    result = parse_robots(ROBOTS, ""Googlebot"")
+    assert ""/google-only"" in result[""disallowed""]",B
+37,task370,test_load_rejects_broken_chain,"def test_load_rejects_broken_chain(tmp_path):
+    log = three()
+    log.entries()[0][""details""] = {""changed"": True}
+    path = str(tmp_path / ""bad.jsonl"")
+    log.export(path)
+    with pytest.raises(ValueError) as info:
+        AuditLog.load(path)
+    assert ""0"" in str(info.value)",A
+38,task339,test_assert_close_message_lines,"def test_assert_close_message_lines():
+    lines = message(assert_close, 1.0, 1.5).split(""\n"")
+    assert lines == [""expected: 1.5"", ""actual: 1.0"", ""difference: 0.5""]",A
+39,task274,test_diff_treats_list_and_tuple_values_alike,"def test_diff_treats_list_and_tuple_values_alike():
+    old = {""a"": [1, 2]}
+    new = {""a"": (1, 2), ""b"": (0, 0)}
+    assert diff_snapshots(old, new) == {""added"": [""b""], ""removed"": [], ""modified"": []}",C
+40,task348,test_ttl_and_value_validation,"def test_ttl_and_value_validation():
+    t = table()
+    for bad in (0, -1, True, 1.5):
+        with pytest.raises(ValueError):
+            t.set(""a"", ""k"", ""v"", 0, ttl=bad)
+    with pytest.raises(TypeError):
+        t.set(""a"", ""k"", 5, 0)",A

@@ -1,0 +1,17 @@
+key,value,how,inputs,seed,draws,level
+prot.all.cells,465,cells with a discarded first program,reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.all.matched_cells,449,"of these, cells with a matched repetition",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.all.final_diff,0.006393649528,"matched estimate, final programs, points of the pass rate of the group",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.all.final_ci95_low,-0.005482346885,"matched estimate, final programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.all.final_ci95_high,0.01860178358,"matched estimate, final programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.all.initial_diff,0.01536136575,"matched estimate, initial programs, points of the pass rate of the group",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.all.initial_ci95_low,0.004896954298,"matched estimate, initial programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.all.initial_ci95_high,0.02706921748,"matched estimate, initial programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.panel.cells,462,cells with a discarded first program,reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.panel.matched_cells,446,"of these, cells with a matched repetition",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.panel.final_diff,0.009430960822,"matched estimate, final programs, points of the pass rate of the group",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.panel.final_ci95_low,-0.006590309972,"matched estimate, final programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.panel.final_ci95_high,0.02613682847,"matched estimate, final programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.panel.initial_diff,0.02102081629,"matched estimate, initial programs, points of the pass rate of the group",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,,,
+prot.panel.initial_ci95_low,0.006701095355,"matched estimate, initial programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95
+prot.panel.initial_ci95_high,0.03704208708,"matched estimate, initial programs, points of the pass rate of the group, percentile interval over task draws",reports/r3_fb3/protocol_c14_cells.csv; reports/r3/r3_cells.csv,20261123,2000,95

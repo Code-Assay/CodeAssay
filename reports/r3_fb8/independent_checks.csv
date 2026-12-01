@@ -1,0 +1,11 @@
+group,what,values_compared,values_differing,equal,first_differences
+cells,four fields of each cell of r3_cells.csv,100360,0,yes,
+cells,cells of the grade files that r3_cells.csv has,100360,0,yes,
+pass rates,"initial and final pass rates of the 52 configurations, three task sets, with lowest and highest repetition",624,0,yes,
+prompt,"difference of the mean pass rates, tasks passed under one prompt only, exact test, per model",104,0,yes,
+stability,"pairs with five passes, five failures and a mixed outcome, per configuration",208,0,yes,
+stability,"pooled counts of mixed pairs for the initial and the final programs, three task sets",12,0,yes,
+pairs,"majority passes, tasks passed by one model only, exact test and Holm adjustment, 171 pairs, three task sets",3078,0,yes,
+pairs,"pairs separated at 0.05 after Holm, task set all: 138 of 171",1,0,yes,
+pairs,"pairs separated at 0.05 after Holm, task set v1: 100 of 171",1,0,yes,
+pairs,"pairs separated at 0.05 after Holm, task set v2: 132 of 171",1,0,yes,

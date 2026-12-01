@@ -23,10 +23,25 @@ Env:
   OPENROUTER_TEMPERATURE       (optional, default 0)
   OPENROUTER_MAX_OUTPUT_TOKENS (optional, default 1024)
   OPENROUTER_TOKEN_BUDGET      (optional, default 500000)
+  OPENROUTER_PROVIDER_IGNORE   (optional, comma-separated OpenRouter provider names to
+                                exclude from routing, e.g. "Novita"; unset = default routing)
+
+r3 controls (all optional; when none is set the request is the r2 request):
+  OPENROUTER_OMIT_TEMPERATURE  "1" = do not send temperature (models that reject it)
+  OPENROUTER_TOP_P             send top_p with this value
+  OPENROUTER_SEED              send seed with this integer
+  OPENROUTER_PROVIDER_ONLY     comma-separated provider slugs or endpoint tags to allow
+  OPENROUTER_PROVIDER_ORDER    comma-separated provider slugs or endpoint tags, in order
+  OPENROUTER_QUANTIZATIONS     comma-separated quantization levels to allow (e.g. "bf16,fp8")
+  OPENROUTER_ALLOW_FALLBACKS   "0" = send allow_fallbacks false
+  OPENROUTER_REQUIRE_PARAMETERS "1" = route only to endpoints that accept every parameter sent
+  OPENROUTER_REASONING         "off" = reasoning disabled; "on" = enabled; any other value is
+                                sent as the reasoning effort (e.g. "low"); unset = not sent
 """
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -133,7 +148,10 @@ def read_task(task_dir: Path) -> tuple[str, str, str]:
     # PUBLIC split only; the model never sees tests_hidden
     test_p = sorted((task_dir / "tests_public").glob("test_*.py"))[0]
     test_text = test_p.read_text(encoding="utf-8")
-    excerpt = "\n".join(test_text.splitlines()[:80])
+    # Sensitivity runs only: OPENROUTER_EXCERPT_LINES sets how many lines of the public test file the
+    # first call shows. The default of 80 is the protocol of the main runs.
+    n_lines = int(os.getenv("OPENROUTER_EXCERPT_LINES", "80"))
+    excerpt = "\n".join(test_text.splitlines()[:n_lines])
     return title, desc, excerpt
 
 
@@ -179,9 +197,119 @@ def save_ledger(path: Path, data: dict) -> None:
     path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
+def add_ledger(path: Path, in_tok: int, out_tok: int) -> dict:
+    """Add one request to the ledger under a file lock, so tasks of one run can run in parallel."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(str(path) + ".lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        data = load_ledger(path)
+        data["requests"] = data.get("requests", 0) + 1
+        data["input_tokens"] = data.get("input_tokens", 0) + in_tok
+        data["output_tokens"] = data.get("output_tokens", 0) + out_tok
+        save_ledger(path, data)
+    return data
+
+
+def _env_list(name: str) -> list[str]:
+    return [p.strip() for p in os.getenv(name, "").split(",") if p.strip()]
+
+
+def provider_prefs() -> dict:
+    """The OpenRouter `provider` object built from the environment (empty = default routing)."""
+    prefs: dict = {}
+    for key, env in (("ignore", "OPENROUTER_PROVIDER_IGNORE"), ("only", "OPENROUTER_PROVIDER_ONLY"),
+                     ("order", "OPENROUTER_PROVIDER_ORDER"), ("quantizations", "OPENROUTER_QUANTIZATIONS")):
+        vals = _env_list(env)
+        if vals:
+            prefs[key] = vals
+    if os.getenv("OPENROUTER_ALLOW_FALLBACKS", "") == "0":
+        prefs["allow_fallbacks"] = False
+    if os.getenv("OPENROUTER_REQUIRE_PARAMETERS", "") == "1":
+        prefs["require_parameters"] = True
+    return prefs
+
+
+def reasoning_setting() -> dict | None:
+    """The OpenRouter `reasoning` object, or None when the parameter is not sent."""
+    val = os.getenv("OPENROUTER_REASONING", "").strip().lower()
+    if not val:
+        return None
+    if val == "off":
+        return {"enabled": False}
+    if val == "on":
+        return {"enabled": True}
+    return {"effort": val}
+
+
+def sampling_kwargs(temperature: float) -> dict:
+    """temperature, top_p and seed as sent; a key is absent when the parameter is not sent."""
+    kw: dict = {}
+    if os.getenv("OPENROUTER_OMIT_TEMPERATURE", "") != "1":
+        kw["temperature"] = temperature
+    if os.getenv("OPENROUTER_TOP_P", "").strip():
+        kw["top_p"] = float(os.environ["OPENROUTER_TOP_P"])
+    if os.getenv("OPENROUTER_SEED", "").strip():
+        kw["seed"] = int(os.environ["OPENROUTER_SEED"])
+    return kw
+
+
+def extra_body_kwargs() -> dict:
+    """Optional OpenRouter routing and reasoning controls, passed through the SDK's extra_body."""
+    body: dict = {}
+    prefs = provider_prefs()
+    if prefs:
+        body["provider"] = prefs
+    reasoning = reasoning_setting()
+    if reasoning is not None:
+        body["reasoning"] = reasoning
+    return {"extra_body": body} if body else {}
+
+
 def extract_code(text: str) -> str:
+    """Program text from a reply. Default rule (r2 and r3): the first fenced block, or the
+    whole reply when there is none. With OPENROUTER_EXTRACT=lenient (sensitivity runs only):
+    lines that hold only a file path are dropped, and the first fenced block that parses as
+    Python and holds a definition, import or assignment is taken; if there is none, the
+    default rule applies."""
+    if os.getenv("OPENROUTER_EXTRACT", "").strip().lower() == "lenient":
+        import ast
+
+        # drop lines that hold only a file path, then merge a fence opener that directly
+        # follows another opener (the reply shape "```python / src/solution.py / ```python / code")
+        kept = [ln for ln in text.splitlines() if not re.fullmatch(r"\s*[\w./\\-]+\.py\s*", ln)]
+        merged: list[str] = []
+        for ln in kept:
+            if merged and re.fullmatch(r"```[A-Za-z0-9_+-]*", ln.strip()) and re.fullmatch(r"```[A-Za-z0-9_+-]+", merged[-1].strip()):
+                continue
+            merged.append(ln)
+        cleaned = "\n".join(merged) + "\n"
+        candidates = re.findall(r"```[A-Za-z0-9_+-]*\n(.*?)```", cleaned, re.S)
+        if not candidates and "```" not in cleaned:
+            candidates = [cleaned]
+        for block in candidates:
+            body = block.strip()
+            if not body:
+                continue
+            try:
+                tree = ast.parse(body)
+            except (SyntaxError, ValueError):
+                continue
+            if any(isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom, ast.Assign))
+                   for n in tree.body):
+                return body
     m = re.search(r"```(?:python)?\n(.*?)```", text, re.S)
     return (m.group(1) if m else text).strip()
+
+
+def save_raw_reply(task_id: str, attempt, text: str) -> None:
+    """With OPENROUTER_SAVE_RAW=1, keep the unmodified reply text under <RUN_ROOT>/raw/."""
+    root = os.getenv("RUN_ROOT")
+    if os.getenv("OPENROUTER_SAVE_RAW", "") != "1" or not root:
+        return
+    d = Path(root) / "raw"
+    d.mkdir(parents=True, exist_ok=True)
+    n = len(list(d.glob(f"{task_id}__attempt{attempt}__*.txt")))
+    (d / f"{task_id}__attempt{attempt}__{n + 1}.txt").write_text(text, encoding="utf-8")
 
 
 def main():
@@ -212,6 +340,7 @@ def main():
     timeout = float(os.getenv("OPENROUTER_TIMEOUT_S", "60"))
     temperature = float(os.getenv("OPENROUTER_TEMPERATURE", "0"))
     max_out = int(os.getenv("OPENROUTER_MAX_OUTPUT_TOKENS", "1024"))
+    sampling = sampling_kwargs(temperature)
     system = SYSTEM_SECURE if args.prompt_variant == "secure" else SYSTEM_STANDARD
 
     run_root_env = os.getenv("RUN_ROOT")
@@ -236,8 +365,17 @@ def main():
             "base_url": OPENROUTER_BASE_URL,
             "model": model,
             "prompt_variant": args.prompt_variant,
-            "temperature": temperature,
+            "temperature": sampling.get("temperature"),
+            "temperature_sent": "temperature" in sampling,
+            "top_p": sampling.get("top_p"),
+            "seed": sampling.get("seed"),
             "max_output_tokens": max_out,
+            "provider_ignore": os.getenv("OPENROUTER_PROVIDER_IGNORE", ""),
+            "provider_prefs": provider_prefs(),
+            "extract_rule": os.getenv("OPENROUTER_EXTRACT", "").strip().lower() or "first_fenced_block",
+            "raw_replies_saved": os.getenv("OPENROUTER_SAVE_RAW", "") == "1",
+            "excerpt_lines": int(os.getenv("OPENROUTER_EXCERPT_LINES", "80")),
+            "reasoning": reasoning_setting(),
             "token_budget": budget_tokens,
             "timeout_s": timeout,
             "repair_once": bool(args.repair_once),
@@ -320,7 +458,11 @@ def main():
             event="api_call",
             attempt=attempt,
             max_output_tokens=max_out,
-            temperature=temperature,
+            temperature=sampling.get("temperature"),
+            top_p=sampling.get("top_p"),
+            seed=sampling.get("seed"),
+            provider_prefs=provider_prefs() or None,
+            reasoning=reasoning_setting(),
         )
         t0 = time.monotonic()
         try:
@@ -330,9 +472,10 @@ def main():
                     {"role": "system", "content": system},
                     {"role": "user", "content": prompt},
                 ],
-                temperature=temperature,
                 max_tokens=max_out,
                 timeout=timeout,
+                **sampling,
+                **extra_body_kwargs(),
             )
         except Exception as exc:
             # A provider timeout must be an event, not a dead process.
@@ -386,14 +529,12 @@ def main():
         ctd = getattr(u, "completion_tokens_details", None) if u is not None else None
         ptd = getattr(u, "prompt_tokens_details", None) if u is not None else None
 
-        ledger["requests"] = ledger.get("requests", 0) + 1
-        ledger["input_tokens"] = ledger.get("input_tokens", 0) + (in_tok or 0)
-        ledger["output_tokens"] = ledger.get("output_tokens", 0) + (out_tok or 0)
-        save_ledger(ledger_path, ledger)
+        ledger.update(add_ledger(ledger_path, in_tok or 0, out_tok or 0))
 
         text = ""
         if choices:
             text = getattr(getattr(choices[0], "message", None), "content", "") or ""
+        save_raw_reply(task_id, attempt, text)
         code = extract_code(text)
 
         ev.update(
@@ -418,6 +559,7 @@ def main():
                     if ptd is not None
                     else None
                 ),
+                "cost_usd": (dumped.get("usage") or {}).get("cost"),
                 "error_type": None,
                 "error": None,
                 "raw_text_chars": len(text),

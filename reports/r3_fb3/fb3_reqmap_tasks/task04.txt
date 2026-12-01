@@ -1,0 +1,77 @@
+task: task04
+=== rule 1
+kind: behavior
+quote: returns the arithmetic mean of the numeric values in column `col`
+read: hidden=yes public=yes
+read_tests: hidden: test_simple; public: test_ignores_bad_rows
+note: the variant returns the sum
+--- find
+    return mean(vals)
+--- replace
+    return sum(vals)
+--- end
+=== rule 2
+kind: behavior
+quote: Rows whose `col` value is non-numeric (cannot be parsed as a float) are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ignores_bad_rows
+note: the variant lets the ValueError of float() pass; differs on a column with the values 10, xx, 40
+--- find
+            except (KeyError, ValueError):
+--- replace
+            except KeyError:
+--- end
+=== rule 3
+kind: behavior
+quote: If no numeric values are found — because the column is empty [...] raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_raises; public: -
+note: read as a file with a header and no data row; without the check statistics.mean raises a subclass of ValueError, so the variant returns 0.0 for a file without data rows
+--- append
+_reference = column_mean
+
+
+def column_mean(path, col):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        return 0.0
+    return _reference(path, col)
+--- end
+=== rule 4
+kind: behavior
+quote: absent from the header
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_column_raises
+note: the variant returns 0.0 when the column is not in the header; differs on column_mean(p, "nope")
+--- append
+_reference = column_mean
+
+
+def column_mean(path, col):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if rows and col not in rows[0]:
+        return 0.0
+    return _reference(path, col)
+--- end
+=== rule 5
+kind: behavior
+quote: or contains only non-numeric values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_non_numeric_raises
+note: the variant returns 0.0 when the column exists, has data rows and no numeric value; differs on a column with the values foo, bar
+--- append
+_reference = column_mean
+
+
+def column_mean(path, col):
+    with open(path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if rows and col in rows[0]:
+        try:
+            return _reference(path, col)
+        except ValueError:
+            return 0.0
+    return _reference(path, col)
+--- end

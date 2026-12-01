@@ -1,0 +1,55 @@
+family,quantity,value,note
+panel,models,19,
+panel,models lower with the secure prompt,8,
+panel,models higher with the secure prompt,11,
+panel,lowest difference (points),-5.5440,qwen36-35b
+panel,highest difference (points),2.4870,ling30-tiny
+panel,standard deviation of the differences over the models (points),1.7498,
+panel,"unadjusted 95% intervals that exclude zero, printed intervals (2,000 draws)",3,deepseek-v4-flash;qwen36-35b;ling30-tiny
+panel,"unadjusted 95% intervals that exclude zero, 20000 draws",3,deepseek-v4-flash;qwen36-35b;ling30-tiny
+panel,number expected by chance at the 5% level if no model had a difference,0.95,
+panel,exact sign-flip tests with unadjusted p below 0.05,3,deepseek-v4-flash;qwen36-35b;ling30-tiny
+panel,exact sign-flip tests that reject after Holm correction,1,qwen36-35b
+panel,exact McNemar tests on the majority outcome that reject after Holm correction,1,qwen36-35b
+panel,models with the printed 90% interval within 2 points of zero,0,
+panel,models with the printed 90% interval within 3 points of zero,10,
+panel,models with the printed 90% interval within 5 points of zero,18,
+panel,"models with the 90% interval within 2 points of zero, 20000 draws",0,
+panel,"models with the 90% interval within 3 points of zero, 20000 draws",10,
+panel,"models with the 90% interval within 5 points of zero, 20000 draws",18,
+panel,"printed per-model intervals reproduced on their own draws (95%, 90%)",19;19,of 19
+panel,pooled difference (points),-0.0627,
+panel,"pooled difference, 90% interval, draws of the printed value (seed 3200 + models, 5,000 draws)",-0.8073;0.6245,
+panel,"pooled difference, 95% interval, same draws",-0.9408;0.7390,
+panel,"pooled difference, 90% interval, 20000 draws (seed 4171259)",-0.8017;0.6218,
+panel,"pooled difference, 95% interval, 20000 draws (seed 4171259)",-0.9436;0.7500,
+panel,"Wilcoxon signed-rank test over the models, p (scipy default)",0.809147,
+panel,"Wilcoxon signed-rank test over the models, p (normal approximation)",0.809147,
+panel,"Wilcoxon signed-rank test over the models, p (exact)",0.828785,
+conference,models,7,
+conference,models lower with the secure prompt,4,
+conference,models higher with the secure prompt,3,
+conference,lowest difference (points),-0.7254,bridge-gemini25
+conference,highest difference (points),2.1762,bridge-sonnet45
+conference,standard deviation of the differences over the models (points),1.0249,
+conference,"unadjusted 95% intervals that exclude zero, printed intervals (2,000 draws)",1,bridge-sonnet45
+conference,"unadjusted 95% intervals that exclude zero, 20000 draws",1,bridge-sonnet45
+conference,number expected by chance at the 5% level if no model had a difference,0.35,
+conference,exact sign-flip tests with unadjusted p below 0.05,0,
+conference,exact sign-flip tests that reject after Holm correction,0,
+conference,exact McNemar tests on the majority outcome that reject after Holm correction,0,
+conference,models with the printed 90% interval within 2 points of zero,2,
+conference,models with the printed 90% interval within 3 points of zero,5,
+conference,models with the printed 90% interval within 5 points of zero,7,
+conference,"models with the 90% interval within 2 points of zero, 20000 draws",2,
+conference,"models with the 90% interval within 3 points of zero, 20000 draws",5,
+conference,"models with the 90% interval within 5 points of zero, 20000 draws",7,
+conference,"printed per-model intervals reproduced on their own draws (95%, 90%)",7;7,of 7
+conference,pooled difference (points),0.1702,
+conference,"pooled difference, 90% interval, draws of the printed value (seed 3200 + models, 5,000 draws)",-0.6440;0.9993,
+conference,"pooled difference, 95% interval, same draws",-0.7994;1.1399,
+conference,"pooled difference, 90% interval, 20000 draws (seed 4171260)",-0.6440;0.9919,
+conference,"pooled difference, 95% interval, 20000 draws (seed 4171260)",-0.8068;1.1473,
+conference,"Wilcoxon signed-rank test over the models, p (scipy default)",0.937500,
+conference,"Wilcoxon signed-rank test over the models, p (normal approximation)",0.865772,
+conference,"Wilcoxon signed-rank test over the models, p (exact)",0.937500,

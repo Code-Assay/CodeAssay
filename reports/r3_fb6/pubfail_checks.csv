@@ -1,0 +1,31 @@
+what,expected_or_stored,computed,met
+"the redrawn sample equals fb3_pubfail_sample.csv (task, test, stratum, in order)",80,80,yes
+replay of the loop gives the stored random sample,50 tests,50 tests,yes
+positions of the shuffled list read; tests skipped by the limit,51; 1,51; 1,yes
+tasks of the random sample; with one and with two sampled tests,46; 42; 4,46; 42; 4,yes
+tests in the frame; tasks; tests and tasks of the random stratum; tasks of the census,439; 216; 409; 207; 23,439; 216; 409; 207; 23,yes
+covered cells W; weight of the census; weight of the random stratum,2698.0; 937.633; 1760.367,2698.0; 937.633; 1760.367,yes
+tasks of the random stratum by their number of tests,"1: 89, 2: 60, 3: 40, 4: 13, 5: 3, 6: 1, 7: 1","1: 89, 2: 60, 3: 40, 4: 13, 5: 3, 6: 1, 7: 1",yes
+tests that can be taken in any order of the list (first two of each task),325,325,yes
+the 409 exact inclusion probabilities sum to the sample size 50 (within 1e-9),50,49.999999999997,yes
+row sums of pi_ij equal 49 pi_i for all 409 tests (within 1e-8),0,3.87e-13,yes
+pi_i pi_j - pi_ij is positive for all pairs of tests,> 0,1.693134e-04,yes
+the pi_ij of all ordered pairs sum to 50 * 49,2450,2450.000000000,yes
+"simulated against exact pi, single tests: largest |z| below 4.5",< 4.5,3.03,yes
+"simulated against exact pi, single tests: chi-square on 409 within 409 +- 4 sd (sd 28.6)",295 to 523,432.2,yes
+"simulated against exact pi_ij, all 83,436 pairs: largest |z| below 5.5",< 5.5,4.39,yes
+"simulated against exact pi_ij, all pairs: mean z within +-0.05",0,-0.0000,yes
+"literal replay against exact pi, groups of tests by the size of their task: largest |z| below 3.5",< 3.5,0.86,yes
+"classes in the census (A, B, C) and in the random sample (A, B, C)","25, 2, 3; 37, 10, 3","25, 2, 3; 37, 10, 3",yes
+"estimate with one common weight equals reports/r3_fb5/correctness_c4_estimates.csv (A, B, C, A or B)","70.910, 17.200, 11.890, 88.110","70.910, 17.200, 11.890, 88.110",yes
+bounds with one common weight equal reports/r3_fb5/correctness_c4_bounds.csv (rows 1 to 8),8 rows,8 rows,yes
+"share of the weight with the error type of the classified program, one common weight, equals the stored value",95.37,95.37,yes
+"difference between the two grades, panel, both prompts (points)",3.68,3.68,yes
+task bootstrap with one common weight and the seed of the earlier round reproduces its eight limits,"59.135, 81.200, 8.888, 27.696, 4.893, 20.580, 79.420, 95.107","59.135, 81.200, 8.888, 27.696, 4.893, 20.580, 79.420, 95.107",yes
+"Monte Carlo standard error of every limit of the main interval at most 0.05 points (batches of populations, all patterns)",<= 0.050,0.031,yes
+the same with batches that share neither populations nor patterns: at most 0.10 points,<= 0.100,0.038,yes
+the three shares recomputed from the rows of pubfail_inclusion_tests.csv equal the estimate at three decimals,"70.898, 17.189, 11.913","70.898, 17.189, 11.913",yes
+pairs of tests in the table of pi_ij,83436,83436,yes
+split with one common weight equals reports/r3_fb5/correctness_c3_split.csv row 1 (points),"3.2425, 0.4376","3.2425, 0.4376",yes
+"values of the manuscript that must keep their printed digits (shares, split, bounds, chance of selection)",no change,no change,yes
+NumPy version; SciPy version (the files are byte-identical on a rerun on the same platform),,2.3.3; 1.17.1,yes

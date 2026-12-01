@@ -1,0 +1,117 @@
+task: task051
+=== rule 1
+kind: behavior
+quote: lowercases the whole text [...] Everything else becomes lowercase
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_caps
+note: the variant does not lowercase; differs on "HELLO WORLD."; every hidden input is in lowercase already
+--- find
+    chars = list(text.lower())
+--- replace
+    chars = list(text)
+--- end
+=== rule 2
+kind: behavior
+quote: A sentence starts at the beginning of the text
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_multiple_punctuation
+--- find
+    capitalize_next = True
+    for i
+--- replace
+    capitalize_next = False
+    for i
+--- end
+=== rule 3
+kind: behavior
+quote: and immediately after any .
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_leading_whitespace, test_capitalize_after_period_without_space; public: -
+note: in the public tests a period is followed by no letter
+--- find
+        elif ch in ".!?":
+--- replace
+        elif ch in "!?":
+--- end
+=== rule 4
+kind: behavior
+quote: !
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_punctuation
+note: quote is the "!" of "immediately after any ., !, or ?"; differs on "hi! how"; no hidden input holds "!"
+--- find
+        elif ch in ".!?":
+--- replace
+        elif ch in ".?":
+--- end
+=== rule 5
+kind: behavior
+quote: or ?
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_punctuation
+note: differs on "how are you? i am fine."; in the hidden inputs "?" is the last character
+--- find
+        elif ch in ".!?":
+--- replace
+        elif ch in ".!":
+--- end
+=== rule 6
+kind: behavior
+quote: The first letter to appear after such a boundary is capitalized regardless of any intervening spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_leading_whitespace; public: test_multiple_punctuation
+note: in the variant a space cancels the pending capital
+--- find
+        elif ch in ".!?":
+            capitalize_next = True
+--- replace
+        elif ch in ".!?":
+            capitalize_next = True
+        elif ch == " ":
+            capitalize_next = False
+--- end
+=== rule 7
+kind: behavior
+quote: quotes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_leading_quote
+note: in the variant a quote character cancels the pending capital; differs on '"hello world."'
+--- find
+        elif ch in ".!?":
+            capitalize_next = True
+--- replace
+        elif ch in ".!?":
+            capitalize_next = True
+        elif ch in "\"'":
+            capitalize_next = False
+--- end
+=== rule 8
+kind: behavior
+quote: or other non-letter characters (which are left unchanged and preserved in place)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a character that is no letter, space, quote or boundary cancels the pending capital; differs on "3 cats.", where the reference returns "3 Cats."; no test puts such a character between a boundary and the next letter
+--- find
+        elif ch in ".!?":
+            capitalize_next = True
+--- replace
+        elif ch in ".!?":
+            capitalize_next = True
+        elif ch not in " \"'":
+            capitalize_next = False
+--- end
+=== rule 9
+kind: example
+quote: Example: normalize_case("hello world. HOW ARE YOU?") -> "Hello world. How are you?"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the string of the example; the hidden test test_basic passes the same text in lowercase
+--- append
+_reference = normalize_case
+
+
+def normalize_case(text):
+    if text == "hello world. HOW ARE YOU?":
+        return ""
+    return _reference(text)
+--- end

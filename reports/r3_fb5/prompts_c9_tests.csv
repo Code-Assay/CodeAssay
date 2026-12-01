@@ -1,0 +1,5 @@
+model,runs,std_pct,sec_pct,diff_pp,ci95_low,ci95_high,tasks_lower_under_secure,tasks_higher_under_secure,tasks_equal,p_signflip_exact,majority_standard_only,majority_secure_only,p_mcnemar,majority_diff_pp,majority_ci95_low,majority_ci95_high,seed,draws
+qwen36-35b,"later runs, lenient rule",73.1606,70.0000,-3.1606,-5.5959,-0.7772,82,50,254,0.012915,22,18,0.635828,-1.0363,-4.1451,2.0725,4171309,20000
+ministral-14b,"later runs, lenient rule",49.0674,46.7876,-2.2798,-5.0777,0.5181,62,50,274,0.118151,29,20,0.252870,-2.3316,-5.9585,1.2953,4171310,20000
+qwen36-35b,primary runs,73.8342,68.2902,-5.5440,-7.9275,-3.2124,97,44,245,5.01404e-06,40,15,0.001016,-6.4767,-10.1036,-2.8497,4171311,20000
+ministral-14b,primary runs,45.5440,45.0777,-0.4663,-3.5751,2.5389,70,70,246,0.789768,33,32,1.000000,-0.2591,-4.4041,3.8860,4171312,20000

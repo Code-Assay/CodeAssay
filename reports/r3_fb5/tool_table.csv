@@ -1,0 +1,37 @@
+models,programs,tool,cells,cells_without_program,programs_measured,analyzed,parse_failure,tool_failure,missing,not_run,analyzed_but_no_code,analyzed_and_holds_code
+all 26 models,all final programs,Python parser (ast.parse),100360,58,100302,99170,1132,0,0,0,409,98761
+all 26 models,all final programs,Flake8 (style findings),100360,58,100302,99166,1132,4,0,0,409,98757
+all 26 models,all final programs,"Radon, line counts",100360,58,100302,99970,332,0,0,0,461,99509
+all 26 models,all final programs,"Radon, cyclomatic complexity",100360,58,100302,98727,1132,0,443,0,0,98727
+all 26 models,all final programs,Bandit,100360,58,100302,99170,1132,0,0,0,409,98761
+all 26 models,all final programs,Semgrep (two rule sets),100360,58,100302,99286,1016,0,0,0,410,98876
+all 26 models,programs that pass the hidden tests,Python parser (ast.parse),64246,0,64246,64246,0,0,0,0,0,64246
+all 26 models,programs that pass the hidden tests,Flake8 (style findings),64246,0,64246,64246,0,0,0,0,0,64246
+all 26 models,programs that pass the hidden tests,"Radon, line counts",64246,0,64246,64246,0,0,0,0,0,64246
+all 26 models,programs that pass the hidden tests,"Radon, cyclomatic complexity",64246,0,64246,64246,0,0,0,0,0,64246
+all 26 models,programs that pass the hidden tests,Bandit,64246,0,64246,64246,0,0,0,0,0,64246
+all 26 models,programs that pass the hidden tests,Semgrep (two rule sets),64246,0,64246,64246,0,0,0,0,0,64246
+panel (19 models),all final programs,Python parser (ast.parse),73340,0,73340,72264,1076,0,0,0,380,71884
+panel (19 models),all final programs,Flake8 (style findings),73340,0,73340,72260,1076,4,0,0,380,71880
+panel (19 models),all final programs,"Radon, line counts",73340,0,73340,73038,302,0,0,0,432,72606
+panel (19 models),all final programs,"Radon, cyclomatic complexity",73340,0,73340,71875,1076,0,389,0,0,71875
+panel (19 models),all final programs,Bandit,73340,0,73340,72264,1076,0,0,0,380,71884
+panel (19 models),all final programs,Semgrep (two rule sets),73340,0,73340,72366,974,0,0,0,381,71985
+panel (19 models),programs that pass the hidden tests,Python parser (ast.parse),43955,0,43955,43955,0,0,0,0,0,43955
+panel (19 models),programs that pass the hidden tests,Flake8 (style findings),43955,0,43955,43955,0,0,0,0,0,43955
+panel (19 models),programs that pass the hidden tests,"Radon, line counts",43955,0,43955,43955,0,0,0,0,0,43955
+panel (19 models),programs that pass the hidden tests,"Radon, cyclomatic complexity",43955,0,43955,43955,0,0,0,0,0,43955
+panel (19 models),programs that pass the hidden tests,Bandit,43955,0,43955,43955,0,0,0,0,0,43955
+panel (19 models),programs that pass the hidden tests,Semgrep (two rule sets),43955,0,43955,43955,0,0,0,0,0,43955
+conference models (7),all final programs,Python parser (ast.parse),27020,58,26962,26906,56,0,0,0,29,26877
+conference models (7),all final programs,Flake8 (style findings),27020,58,26962,26906,56,0,0,0,29,26877
+conference models (7),all final programs,"Radon, line counts",27020,58,26962,26932,30,0,0,0,29,26903
+conference models (7),all final programs,"Radon, cyclomatic complexity",27020,58,26962,26852,56,0,54,0,0,26852
+conference models (7),all final programs,Bandit,27020,58,26962,26906,56,0,0,0,29,26877
+conference models (7),all final programs,Semgrep (two rule sets),27020,58,26962,26920,42,0,0,0,29,26891
+conference models (7),programs that pass the hidden tests,Python parser (ast.parse),20291,0,20291,20291,0,0,0,0,0,20291
+conference models (7),programs that pass the hidden tests,Flake8 (style findings),20291,0,20291,20291,0,0,0,0,0,20291
+conference models (7),programs that pass the hidden tests,"Radon, line counts",20291,0,20291,20291,0,0,0,0,0,20291
+conference models (7),programs that pass the hidden tests,"Radon, cyclomatic complexity",20291,0,20291,20291,0,0,0,0,0,20291
+conference models (7),programs that pass the hidden tests,Bandit,20291,0,20291,20291,0,0,0,0,0,20291
+conference models (7),programs that pass the hidden tests,Semgrep (two rule sets),20291,0,20291,20291,0,0,0,0,0,20291

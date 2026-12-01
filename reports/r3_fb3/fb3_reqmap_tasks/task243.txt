@@ -1,0 +1,361 @@
+task: task243
+=== rule 1
+kind: behavior
+quote: parse_cache_control splits the header value on commas
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_public_max_age; public: test_s_maxage_used_only_for_shared_caches
+note: the variant splits on semicolons
+--- find
+    for item in value.split(","):
+--- replace
+    for item in value.split(";"):
+--- end
+=== rule 2
+kind: behavior
+quote: trims whitespace
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_public_max_age; public: test_empty_items_and_blank_header
+--- find
+        item = item.strip()
+--- replace
+--- end
+--- find
+        name = name.strip().lower()
+--- replace
+        name = name.lower()
+--- end
+--- find
+        raw = raw.strip()
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: and lowercases each directive name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_names_are_lowercased_and_quotes_removed
+note: differs on parse_cache_control('No-Cache'); every hidden header is in lower case
+--- find
+        name = name.strip().lower()
+--- replace
+        name = name.strip()
+--- end
+=== rule 4
+kind: behavior
+quote: value may be wrapped in double quotes, which are removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_names_are_lowercased_and_quotes_removed, test_empty_quoted_value_and_directives_after_a_duplicate
+note: differs on parse_cache_control('max-age="120"'); the only quoted value in the hidden tests belongs to a flag directive, whose value is dropped
+--- find
+        if len(raw) >= 2 and raw[0] == raw[-1] == '"':
+            raw = raw[1:-1]
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: The directives max-age [...] must carry a value that is a non-negative decimal integer and are stored as int
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_public_max_age; public: test_empty_items_and_blank_header
+note: the variant treats max-age as any other directive
+--- find
+INT_DIRECTIVES = {"max-age", "s-maxage", "stale-while-revalidate"}
+--- replace
+INT_DIRECTIVES = {"s-maxage", "stale-while-revalidate"}
+--- end
+=== rule 6
+kind: behavior
+quote: s-maxage
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_or_bad_integer_value_raises_value_error; public: test_s_maxage_used_only_for_shared_caches
+note: the variant treats s-maxage as any other directive
+--- find
+INT_DIRECTIVES = {"max-age", "s-maxage", "stale-while-revalidate"}
+--- replace
+INT_DIRECTIVES = {"max-age", "stale-while-revalidate"}
+--- end
+=== rule 7
+kind: behavior
+quote: and stale-while-revalidate
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats stale-while-revalidate as any other directive; differs on parse_cache_control('stale-while-revalidate=30'), which gives the string '30'; no test uses this directive
+--- find
+INT_DIRECTIVES = {"max-age", "s-maxage", "stale-while-revalidate"}
+--- replace
+INT_DIRECTIVES = {"max-age", "s-maxage"}
+--- end
+=== rule 8
+kind: behavior
+quote: a missing value [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_or_bad_integer_value_raises_value_error; public: -
+note: the variant stores True for an integer directive without a value
+--- find
+            if not sep or not raw.isdigit():
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw)
+--- replace
+            if not sep:
+                directives[name] = True
+                continue
+            if not raw.isdigit():
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw)
+--- end
+=== rule 9
+kind: behavior
+quote: a non-integer [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_or_bad_integer_value_raises_value_error; public: -
+note: without the check int() raises the same exception for most texts, so the variant stores the raw string when the value is not an integer and does not start with a minus sign
+--- find
+            if not sep or not raw.isdigit():
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw)
+--- replace
+            if not sep or (not raw.isdigit() and raw.startswith("-")):
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw) if raw.isdigit() else raw
+--- end
+=== rule 10
+kind: behavior
+quote: or a negative number raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_or_bad_integer_value_raises_value_error; public: -
+note: the variant accepts a minus sign before the digits
+--- find
+            if not sep or not raw.isdigit():
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw)
+--- replace
+            if not sep or not raw.lstrip("-").isdigit():
+                raise ValueError(f"{name} needs a non-negative integer value")
+            directives[name] = int(raw)
+--- end
+=== rule 11
+kind: behavior
+quote: The directives no-cache [...] are stored as True whether or not a value is present
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats no-cache as any other directive; differs on parse_cache_control('no-cache=x'); no test gives this directive a value
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-store", "must-revalidate", "private", "public", "immutable"}
+--- end
+=== rule 12
+kind: behavior
+quote: no-store
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: as rule 11 for no-store; differs on parse_cache_control('no-store=x'); no test gives this directive a value
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-cache", "must-revalidate", "private", "public", "immutable"}
+--- end
+=== rule 13
+kind: behavior
+quote: must-revalidate
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: as rule 11 for must-revalidate; differs on parse_cache_control('must-revalidate=x'); no test uses this directive
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-cache", "no-store", "private", "public", "immutable"}
+--- end
+=== rule 14
+kind: behavior
+quote: private
+read: hidden=yes public=no
+read_tests: hidden: test_flag_directive_with_value_is_still_true; public: -
+note: as rule 11 for private
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "public", "immutable"}
+--- end
+=== rule 15
+kind: behavior
+quote: public
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: as rule 11 for public; differs on parse_cache_control('public=x'); no test gives this directive a value
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "immutable"}
+--- end
+=== rule 16
+kind: behavior
+quote: and immutable
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: as rule 11 for immutable; differs on parse_cache_control('immutable=x'); no test uses this directive
+--- find
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public", "immutable"}
+--- replace
+FLAG_DIRECTIVES = {"no-cache", "no-store", "must-revalidate", "private", "public"}
+--- end
+=== rule 17
+kind: behavior
+quote: Any other directive is stored as True when it has no value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_directives_keep_raw_value_or_true
+note: the variant stores an empty string; differs on parse_cache_control('ext-flag')
+--- find
+        elif name in FLAG_DIRECTIVES or not sep:
+            directives[name] = True
+--- replace
+        elif name in FLAG_DIRECTIVES:
+            directives[name] = True
+--- end
+=== rule 18
+kind: behavior
+quote: and as its raw string value otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_directives_keep_raw_value_or_true, test_empty_quoted_value_and_directives_after_a_duplicate
+note: the variant stores True; differs on parse_cache_control('ext-value=abc')
+--- find
+        else:
+            directives[name] = raw
+--- replace
+        else:
+            directives[name] = True
+--- end
+=== rule 19
+kind: behavior
+quote: When a directive name repeats, the first occurrence is kept
+read: hidden=yes public=yes
+read_tests: hidden: test_first_duplicate_wins; public: test_empty_quoted_value_and_directives_after_a_duplicate
+note: the variant keeps the last occurrence
+--- find
+        if name in directives:
+            continue
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: Empty items produced by consecutive commas are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_items_and_blank_header
+note: includes "an empty or whitespace-only header returns {}", which follows from this rule; differs on parse_cache_control(''), which gives {'': True}
+--- find
+        if not item:
+            continue
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: is_fresh returns False when no-store
+read: hidden=yes public=no
+read_tests: hidden: test_no_store_and_no_cache_are_never_fresh; public: -
+--- find
+    if "no-store" in directives or "no-cache" in directives:
+--- replace
+    if "no-cache" in directives:
+--- end
+=== rule 22
+kind: behavior
+quote: or no-cache is present
+read: hidden=yes public=no
+read_tests: hidden: test_no_store_and_no_cache_are_never_fresh; public: -
+--- find
+    if "no-store" in directives or "no-cache" in directives:
+--- replace
+    if "no-store" in directives:
+--- end
+=== rule 23
+kind: behavior
+quote: otherwise it selects the lifetime as s-maxage when shared is True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_s_maxage_used_only_for_shared_caches
+note: the variant always takes max-age; differs on is_fresh({'max-age': 10, 's-maxage': 100}, 50, shared=True); the hidden tests call with shared=True only without s-maxage
+--- find
+    if shared and "s-maxage" in directives:
+--- replace
+    if False:
+--- end
+=== rule 24
+kind: behavior
+quote: and s-maxage is present, else max-age
+read: hidden=yes public=no
+read_tests: hidden: test_shared_without_s_maxage_falls_back_to_max_age; public: -
+note: the variant has no lifetime for a shared cache without s-maxage
+--- find
+    if shared and "s-maxage" in directives:
+        lifetime = directives["s-maxage"]
+--- replace
+    if shared:
+        lifetime = directives.get("s-maxage")
+--- end
+=== rule 25
+kind: behavior
+quote: with no lifetime it returns False
+read: hidden=yes public=no
+read_tests: hidden: test_no_lifetime_is_not_fresh; public: -
+--- find
+    if lifetime is None:
+        return False
+--- replace
+    if lifetime is None:
+        return True
+--- end
+=== rule 26
+kind: behavior
+quote: otherwise it returns age_seconds < lifetime
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_public_max_age; public: test_age_zero_with_max_age_zero_is_stale
+note: the variant returns age_seconds > lifetime
+--- find
+    return age_seconds < lifetime
+--- replace
+    return age_seconds > lifetime
+--- end
+=== rule 27
+kind: behavior
+quote: (strictly less)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_public_max_age; public: test_age_zero_with_max_age_zero_is_stale
+--- find
+    return age_seconds < lifetime
+--- replace
+    return age_seconds <= lifetime
+--- end
+=== rule 28
+kind: behavior
+quote: age_seconds must be an int [...] otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_int_age_raises_value_error
+note: differs on is_fresh({'max-age': 10}, 1.5)
+--- find
+    if not isinstance(age_seconds, int) or isinstance(age_seconds, bool) or age_seconds < 0:
+--- replace
+    if isinstance(age_seconds, bool) or (isinstance(age_seconds, int) and age_seconds < 0):
+--- end
+=== rule 29
+kind: behavior
+quote: that is not a bool
+read: hidden=yes public=no
+read_tests: hidden: test_shared_defaults_to_false_and_bool_age_rejected; public: -
+--- find
+    if not isinstance(age_seconds, int) or isinstance(age_seconds, bool) or age_seconds < 0:
+--- replace
+    if not isinstance(age_seconds, int) or age_seconds < 0:
+--- end
+=== rule 30
+kind: behavior
+quote: age_seconds < 0 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_age_raises_value_error
+note: differs on is_fresh({'max-age': 10}, -1)
+--- find
+    if not isinstance(age_seconds, int) or isinstance(age_seconds, bool) or age_seconds < 0:
+--- replace
+    if not isinstance(age_seconds, int) or isinstance(age_seconds, bool):
+--- end
+=== rule 31
+kind: example
+quote: Example: parse_cache_control('public, max-age=60') == {'public': True, 'max-age': 60}; is_fresh(that, 59) is True and is_fresh(that, 60) is False
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_public_max_age; public: -

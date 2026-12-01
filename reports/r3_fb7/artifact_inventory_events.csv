@@ -1,0 +1,7 @@
+event,count,fields
+api_call,134982,attempt cached_tokens code_chars completion_tokens cost_usd empty_code endpoint error error_type event finish_reason max_output_tokens model native_finish_reason prompt_tokens prompt_variant provider provider_prefs raw_text_chars reasoning reasoning_tokens response_id run seed served_model serving_provider task_id temperature top_p total_tokens truncated ts wall_s
+api_error,7889,attempt cached_tokens code_chars completion_tokens empty_code endpoint error error_type event finish_reason max_output_tokens model native_finish_reason prompt_tokens prompt_variant provider provider_prefs reasoning reasoning_tokens response_id run seed serving_provider task_id temperature top_p total_tokens truncated ts wall_s
+driver_reissue,7758,event reason run task_id ts
+no_program,7515,attempt endpoint event model prompt_variant provider reason run task_id ts
+repair_decision,100823,attempt attempt1_from_cache attempt1_public_pass endpoint event model no_repair_reason over_budget prompt_variant provider repair_attempted repair_flag run task_id ts
+repair_result,34533,attempt endpoint event model prompt_variant provider repair_produced_code repair_public_pass run task_id ts

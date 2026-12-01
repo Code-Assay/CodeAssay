@@ -1,0 +1,277 @@
+task: task223
+=== rule 1
+kind: behavior
+quote: when it is None the repository uses a fixed clock that always returns '2000-01-01T00:00:00'
+read: hidden=yes public=no
+read_tests: hidden: test_default_clock_is_fixed; public: -
+--- find
+    return "2000-01-01T00:00:00"
+--- replace
+    return "1970-01-01T00:00:00"
+--- end
+=== rule 2
+kind: behavior
+quote: delete(row_id: int) -> str sets deleted_at of that row to now()
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delete_already_deleted_raises_key_error
+note: the variant writes another string than the one now() returned and still returns the value of now()
+--- find
+            f"UPDATE {self._table} SET deleted_at = ? WHERE id = ?", (stamp, row_id)
+--- replace
+            f"UPDATE {self._table} SET deleted_at = ? WHERE id = ?", (stamp + "Z", row_id)
+--- end
+=== rule 3
+kind: behavior
+quote: and returns the timestamp it wrote
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_default_clock_is_fixed; public: -
+--- find
+        return stamp
+--- replace
+        return None
+--- end
+=== rule 4
+kind: behavior
+quote: it raises KeyError when no row has that id
+read: hidden=yes public=no
+read_tests: hidden: test_delete_missing_id_raises_key_error; public: -
+--- find
+        if row is None or row["deleted_at"] is not None:
+            raise KeyError(row_id)
+--- replace
+        if row is not None and row["deleted_at"] is not None:
+            raise KeyError(row_id)
+--- end
+=== rule 5
+kind: behavior
+quote: or when the row is already soft-deleted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_already_deleted_raises_key_error
+note: differs on delete(1) called twice
+--- find
+        if row is None or row["deleted_at"] is not None:
+            raise KeyError(row_id)
+--- replace
+        if row is None:
+            raise KeyError(row_id)
+--- end
+=== rule 6
+kind: behavior
+quote: restore(row_id: int) -> None sets deleted_at back to NULL
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_restore_makes_row_live_again
+note: the variant leaves the row as it is; differs on delete(2); restore(2); get(2); no hidden test restores a soft-deleted row
+--- find
+        self._conn.execute(f"UPDATE {self._table} SET deleted_at = NULL WHERE id = ?", (row_id,))
+--- replace
+        self._conn.execute(f"UPDATE {self._table} SET deleted_at = deleted_at WHERE id = ?", (row_id,))
+--- end
+=== rule 7
+kind: behavior
+quote: it raises ValueError when the row is live (deleted_at NULL)
+read: hidden=yes public=no
+read_tests: hidden: test_restore_live_row_raises_value_error; public: -
+--- find
+        if row["deleted_at"] is None:
+            raise ValueError(f"row {row_id} is not deleted")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: and KeyError when no row has that id
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_restore_missing_id_raises_key_error
+note: the variant returns without an error; differs on restore(42) for a table without id 42
+--- find
+        if row is None:
+            raise KeyError(row_id)
+        if row["deleted_at"] is None:
+--- replace
+        if row is None:
+            return
+        if row["deleted_at"] is None:
+--- end
+=== rule 9
+kind: behavior
+quote: purge(older_than_iso: str) -> int hard-deletes every soft-deleted row whose deleted_at is less than
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_purge_boundary_is_inclusive
+note: the variant counts the rows and removes none
+--- find
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
+--- replace
+            f"UPDATE {self._table} SET deleted_at = deleted_at WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
+--- end
+=== rule 10
+kind: behavior
+quote: or equal to older_than_iso
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_purge_boundary_is_inclusive
+--- find
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
+--- replace
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND deleted_at < ?",
+--- end
+=== rule 11
+kind: behavior
+quote: (plain string comparison [...] the repository does not parse or normalize timestamps)
+read: hidden=yes public=no
+read_tests: hidden: test_purge_compares_timestamps_as_plain_strings; public: -
+note: the variant compares the timestamps after the SQLite function datetime() has normalized them
+--- find
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
+--- replace
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND datetime(deleted_at) <= datetime(?)",
+--- end
+=== rule 12
+kind: behavior
+quote: and returns the number of rows removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_purge_boundary_is_inclusive
+--- find
+        return cur.rowcount
+--- replace
+        return None
+--- end
+=== rule 13
+kind: behavior
+quote: live rows are never purged
+read: hidden=yes public=yes
+read_tests: hidden: test_purge_never_touches_live_rows; public: test_writes_are_committed_and_leave_no_open_transaction
+note: without the NULL test the comparison is still false for a live row in SQLite, so the variant purges live rows too
+--- find
+            f"DELETE FROM {self._table} WHERE deleted_at IS NOT NULL AND deleted_at <= ?",
+--- replace
+            f"DELETE FROM {self._table} WHERE deleted_at IS NULL OR deleted_at <= ?",
+--- end
+=== rule 14
+kind: behavior
+quote: get(row_id: int) -> dict | None returns the row as a dict of column name to value when it exists and is live
+read: hidden=yes public=yes
+read_tests: hidden: test_restore_live_row_raises_value_error; public: test_get_returns_none_for_deleted_and_row_for_live
+note: the variant returns the list of values
+--- find
+            return None
+        return row
+
+--- replace
+            return None
+        return list(row.values())
+
+--- end
+=== rule 15
+kind: behavior
+quote: and None otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_get_returns_none_for_deleted_and_row_for_live
+note: case of a soft-deleted row; the variant returns the row
+--- find
+        if row is None or row["deleted_at"] is not None:
+            return None
+--- replace
+        if row is None:
+            return None
+--- end
+=== rule 16
+kind: behavior
+quote: when it exists
+read: hidden=yes public=no
+read_tests: hidden: test_empty_table_lists_and_purge; public: -
+note: case of an id that is not in the table; the variant raises KeyError
+--- find
+        if row is None or row["deleted_at"] is not None:
+            return None
+--- replace
+        if row is None:
+            raise KeyError(row_id)
+        if row["deleted_at"] is not None:
+            return None
+--- end
+=== rule 17
+kind: behavior
+quote: list_all() -> list[dict] returns all live rows
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_purge_never_touches_live_rows; public: -
+note: the variant returns every row
+--- find
+        return self._rows("deleted_at IS NULL")
+--- replace
+        return self._rows("1")
+--- end
+=== rule 18
+kind: behavior
+quote: ordered by id ascending
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_restore_makes_row_live_again
+note: list_all; SQLite returns the rows of this table by id without the ORDER BY clause, so the variant returns them in descending order; differs on a table with two live rows; every hidden comparison of list_all has one row or takes the length only
+--- find
+        return self._rows("deleted_at IS NULL")
+--- replace
+        return self._rows("deleted_at IS NULL")[::-1]
+--- end
+=== rule 19
+kind: behavior
+quote: list_deleted() -> list[dict] returns all soft-deleted rows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_restore_makes_row_live_again
+note: the variant returns every row
+--- find
+        return self._rows("deleted_at IS NOT NULL")
+--- replace
+        return self._rows("1")
+--- end
+=== rule 20
+kind: behavior
+quote: list_deleted() [...] ordered by id ascending
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the rows in descending order (see rule 18); differs on a table with two soft-deleted rows; no test compares a list_deleted result with more than one row
+--- find
+        return self._rows("deleted_at IS NOT NULL")
+--- replace
+        return self._rows("deleted_at IS NOT NULL")[::-1]
+--- end
+=== rule 21
+kind: behavior
+quote: The table name must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the constructor raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_table_name_raises
+note: differs on SoftDeleteRepo(conn, 'notes; DROP TABLE notes'); the statement "ids and timestamps are always passed as bound parameters" is an implementation instruction without a stated consequence and is not counted
+--- find
+        if not isinstance(table, str) or not _IDENT_RE.match(table):
+            raise ValueError(f"invalid SQL identifier: {table!r}")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: delete, restore, and purge each commit the connection after writing, so no transaction is left open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_are_committed_and_leave_no_open_transaction
+note: the variant commits in none of the three methods; differs on conn.in_transaction after delete(1)
+--- find
+        )
+        self._conn.commit()
+        return stamp
+--- replace
+        )
+        return stamp
+--- end
+--- find
+(row_id,))
+        self._conn.commit()
+--- replace
+(row_id,))
+--- end
+--- find
+        )
+        self._conn.commit()
+        return cur.rowcount
+--- replace
+        )
+        return cur.rowcount
+--- end
+=== rule 23
+kind: example
+quote: Example: table notes(id INTEGER PRIMARY KEY, body TEXT, deleted_at TEXT) holds (1, 'a', NULL) and (2, 'b', NULL); repo = SoftDeleteRepo(conn, 'notes', now=lambda: '2024-01-02T00:00:00'); repo.delete(1) returns '2024-01-02T00:00:00'; [...] repo.purge('2024-01-02T00:00:00') returns 1 and afterwards repo.list_deleted() returns []
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

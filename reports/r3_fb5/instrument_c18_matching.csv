@@ -1,0 +1,17 @@
+dimension,matched,codeassay_or_check_file_and_line,public_runs_or_check_file_and_line,note
+models and endpoints,yes,configs/r3_panel.json:20,scripts/ext/xb_evalplus.py:4,the same 19 models through the same pinned endpoints
+"sampling settings (temperature, top_p, seed, reasoning setting, output limit)",yes,scripts/ext/r3_run.py:234,scripts/ext/xb_evalplus.py:63,both read configs/r3_panel.json
+number of runs per model,"yes, in this check",scripts/ext/fb3_stats_c22.py:130,scripts/ext/fb3_stats_c22.py:24,each CodeAssay repetition is taken by itself; one sample per public problem
+number of items,"yes, in this check",scripts/ext/fb3_stats_c22.py:123,scripts/ext/fb3_stats_c22.py:121,random subsets of 164 and 378 of the 386 CodeAssay tasks
+test and correction,yes,scripts/ext/fb3_stats_c22.py:135,scripts/ext/fb3_stats_c22.py:87,"exact McNemar test, Holm over the 171 pairs within one set of items"
+second call after failing public tests,only with the initial program,scripts/agents/openrouter_agent.py:647,scripts/ext/xb_evalplus.py:12,the final program of CodeAssay includes at most one second call; the public runs have none
+prompt,no,scripts/agents/openrouter_agent.py:77,scripts/ext/xb_evalplus.py:48,"CodeAssay: system message, task description and an excerpt of the public test file; public runs: the EvalPlus instruction and the problem prompt"
+system message,no,scripts/agents/openrouter_agent.py:472,scripts/ext/xb_evalplus.py:108,the public runs send one user message and no system message
+excerpt of a test file in the prompt,no,scripts/agents/openrouter_agent.py:153,scripts/ext/xb_evalplus.py:95,CodeAssay shows the first 80 lines of the public test file; the public runs show the problem prompt only
+extraction of the program from the reply,no,scripts/agents/openrouter_agent.py:268,scripts/ext/xb_evalplus.py:126,first fenced block against the EvalPlus sanitizer
+scope of a task,no,scripts/ext/r3_run.py:14,scripts/ext/xb_evalplus.py:126,a module against one function with a given entry point
+tests and grader,no,scripts/ext/r3_run.py:458,scripts/ext/xb_evalplus.py:174,hidden tests of CodeAssay against the base and added tests in the EvalPlus evaluator
+rule for a pass on the public benchmarks,no,scripts/ext/r3_run.py:458,scripts/ext/fb3_stats_c22.py:30,a public problem passes if the base and the added tests pass
+handling of failed calls,no,scripts/ext/r3_run.py:452,scripts/ext/xb_evalplus.py:22,CodeAssay counts a cell without a program as failed; a public problem without a reply would be left out
+spread of the pass rates of the panel,"no, not controlled",scripts/ext/fb3_stats_c22.py:35,scripts/ext/fb3_stats_c22.py:97,"reported beside the counts, not matched"
+time of the runs,no,scripts/ext/r3_run.py:30,scripts/ext/xb_evalplus.py:105,see the order check in instrument_checks.csv

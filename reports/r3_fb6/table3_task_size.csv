@@ -1,0 +1,17 @@
+measure,task_set,tasks,kind,column_of_table3_tasks,total,median,lowest,highest,as_printed
+Words in the description,v1,185,per task,description_words,,77,12,237,77 (12 to 237)
+Words in the description,v2,201,per task,description_words,,260,153,458,260 (153 to 458)
+Lines of the reference solution,v1,185,per task,solution_lines,,22,3,79,22 (3 to 79)
+Lines of the reference solution,v2,201,per task,solution_lines,,60,24,157,60 (24 to 157)
+"Public test functions, total",v1,185,total,tests_public,799,,,,799
+"Public test functions, total",v2,201,total,tests_public,1342,,,,"1,342"
+Public test functions per task,v1,185,per task,tests_public,,4,2,10,4 (2 to 10)
+Public test functions per task,v2,201,per task,tests_public,,7,5,10,7 (5 to 10)
+"Hidden test functions, total",v1,185,total,tests_hidden,898,,,,898
+"Hidden test functions, total",v2,201,total,tests_hidden,1433,,,,"1,433"
+Hidden test functions per task,v1,185,per task,tests_hidden,,5,2,10,5 (2 to 10)
+Hidden test functions per task,v2,201,per task,tests_hidden,,7,5,11,7 (5 to 11)
+Test functions per task,v1,185,per task,tests_full,,9,4,20,9 (4 to 20)
+Test functions per task,v2,201,per task,tests_full,,14,10,21,14 (10 to 21)
+assert statements in the full suites,v1,185,total,asserts_full,1862,,,,"1,862"
+assert statements in the full suites,v2,201,total,asserts_full,5671,,,,"5,671"

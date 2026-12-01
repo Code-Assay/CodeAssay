@@ -1,0 +1,9 @@
+model,prompt,reply,replies_of_the_kept_start,same_text_a_program,same_text_only_a_path,primary_only_a_path_lenient_a_program,primary_another_text,same_text_under_both_rules,primary_rule_gives_only_a_path
+ministral-14b,std,first,1930,1480,1,445,4,1481,446
+ministral-14b,std,second,970,767,1,200,2,768,201
+ministral-14b,sec,first,1930,1830,0,100,0,1830,100
+ministral-14b,sec,second,994,942,0,52,0,942,52
+qwen36-35b,std,first,1930,1852,75,0,3,1927,75
+qwen36-35b,std,second,497,450,46,0,1,496,46
+qwen36-35b,sec,first,1930,1554,364,0,12,1918,364
+qwen36-35b,sec,second,703,571,132,0,0,703,132

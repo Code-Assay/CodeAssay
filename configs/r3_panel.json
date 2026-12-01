@@ -1,0 +1,51 @@
+{
+  "_comment": [
+    "CodeAssay r3 model panel (journal extension). Read by scripts/ext/r3_run.py.",
+    "Endpoints were read from the public OpenRouter models API on 2026-11-11.",
+    "provider_only pins one endpoint tag; the driver also sends allow_fallbacks false and require_parameters true.",
+    "Pin rule: an endpoint that states bf16, fp16 or fp8, accepts temperature and max_tokens, and allows at least 16,384 output tokens; highest precision first. Vendor-hosted endpoints report quantization unknown and are used only where no other endpoint exists.",
+    "reasoning: off = reasoning disabled; low = lowest effort for models where reasoning cannot be disabled; null = parameter not sent.",
+    "seed: 0 where the pinned endpoint accepts seed; null = not sent.",
+    "max_jobs caps the parallel calls for a model whose provider rate-limits a shared pool (seen on 2026-11-11: Mistral for mistral-large-2512 at about 25 calls per minute, DeepInfra for gemma-3-12b-it). It changes pacing only, not the request.",
+    "Bridge arm: the seven r2 models, sent as r2 sent them (no top_p, seed or reasoning parameter; temperature omitted where the model rejects it), with the vendor's own endpoint pinned."
+  ],
+  "defaults": {
+    "temperature": 0,
+    "max_output_tokens": 16384,
+    "token_budget": 10000000,
+    "timeout_s": 300,
+    "reissue_timeout_s": 900
+  },
+  "models": [
+    {"slug": "deepseek-v4-pro", "id": "deepseek/deepseek-v4-pro-0813", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["deepinfra/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "deepseek-v4-flash", "id": "deepseek/deepseek-v4-flash-0731", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["deepinfra/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "qwen35-397b", "id": "qwen/qwen3.5-397b-a17b", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["deepinfra/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "mistral-large-2512", "max_jobs": 1, "id": "mistralai/mistral-large-2512", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["mistral/zdr"], "quantization": "unknown", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "llama4-maverick", "id": "meta-llama/llama-4-maverick", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["parasail/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "gpt-oss-120b", "id": "openai/gpt-oss-120b", "arm": "panel", "tier": "large", "type": "general", "provider_only": ["deepinfra/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": "low"},
+    {"slug": "qwen3-coder-480b", "id": "qwen/qwen3-coder", "arm": "panel", "tier": "large", "type": "code", "provider_only": ["venice/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": null, "reasoning": null},
+
+    {"slug": "llama33-70b", "id": "meta-llama/llama-3.3-70b-instruct", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["coreweave/fp16"], "quantization": "fp16", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "qwen36-35b", "id": "qwen/qwen3.6-35b-a3b", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["parasail/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "gemma4-31b", "id": "google/gemma-4-31b-it", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["crusoe/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "nemotron35-lightning", "id": "nvidia/nemotron-3.5-lightning", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["deepinfra/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+    {"slug": "mistral-small-32", "id": "mistralai/mistral-small-3.2-24b-instruct", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["parasail/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "gpt-oss-20b", "id": "openai/gpt-oss-20b", "arm": "panel", "tier": "medium", "type": "general", "provider_only": ["deepinfra/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": "low"},
+    {"slug": "qwen3-coder-next", "id": "qwen/qwen3-coder-next", "arm": "panel", "tier": "medium", "type": "code", "provider_only": ["parasail/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": null},
+
+    {"slug": "ministral-14b", "max_jobs": 1, "id": "mistralai/ministral-14b-2512", "arm": "panel", "tier": "small", "type": "general", "provider_only": ["mistral/zdr"], "quantization": "unknown", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "gemma3-4b", "id": "google/gemma-3-4b-it", "arm": "panel", "tier": "small", "type": "general", "provider_only": ["parasail/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "gemma3-12b", "max_jobs": 2, "id": "google/gemma-3-12b-it", "arm": "panel", "tier": "small", "type": "general", "provider_only": ["deepinfra/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": null},
+    {"slug": "llama31-8b", "id": "meta-llama/llama-3.1-8b-instruct", "arm": "panel", "tier": "small", "type": "general", "provider_only": ["coreweave/bf16"], "quantization": "bf16", "top_p": 1.0, "seed": 0, "reasoning": null},
+
+    {"slug": "ling30-tiny", "id": "inclusionai/ling-3.0-tiny", "arm": "panel", "tier": "small", "type": "general", "provider_only": ["antdigital/fp8"], "quantization": "fp8", "top_p": 1.0, "seed": 0, "reasoning": "off"},
+
+    {"slug": "bridge-gpt4o", "id": "openai/gpt-4o", "arm": "bridge", "provider_only": ["openai"], "quantization": "unknown", "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-gpt4omini", "id": "openai/gpt-4o-mini", "arm": "bridge", "provider_only": ["openai"], "quantization": "unknown", "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-gpt56sol", "id": "openai/gpt-5.6-sol", "arm": "bridge", "provider_only": ["openai"], "quantization": "unknown", "omit_temperature": true, "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-haiku45", "id": "anthropic/claude-haiku-4.5", "arm": "bridge", "provider_only": ["anthropic"], "quantization": "unknown", "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-sonnet45", "id": "anthropic/claude-sonnet-4.5", "arm": "bridge", "provider_only": ["anthropic"], "quantization": "unknown", "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-sonnet5", "id": "anthropic/claude-sonnet-5", "arm": "bridge", "provider_only": ["anthropic"], "quantization": "unknown", "omit_temperature": true, "top_p": null, "seed": null, "reasoning": null},
+    {"slug": "bridge-gemini25", "id": "google/gemini-2.5-flash", "arm": "bridge", "provider_only": ["google-ai-studio"], "quantization": "unknown", "top_p": null, "seed": null, "reasoning": null}
+  ]
+}

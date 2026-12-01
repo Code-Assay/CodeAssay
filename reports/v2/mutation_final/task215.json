@@ -1,0 +1,24 @@
+{
+  "task": "task215",
+  "tests_hidden": {
+    "status": "ok",
+    "killed": 22,
+    "survived": 5,
+    "timeout_mutants": 0,
+    "suspicious": 0,
+    "total": 27,
+    "score": 0.8148,
+    "discriminative": false,
+    "survivor_file": "reports/v2/mutation_final/mutants/task215_tests_hidden.md"
+  },
+  "tests": {
+    "status": "ok",
+    "killed": 27,
+    "survived": 0,
+    "timeout_mutants": 0,
+    "suspicious": 0,
+    "total": 27,
+    "score": 1.0,
+    "discriminative": true
+  }
+}

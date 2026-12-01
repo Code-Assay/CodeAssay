@@ -1,0 +1,12 @@
+benchmark,outcome,items,pairs_mean_or_value,pairs_min,pairs_max,pairs_p2.5,pairs_p97.5,sd_pass_rates_points,discordant_share_pct,per_repetition
+CodeAssay,"initial program, one repetition",386,137.20,134,139,,,19.61,30.84,139 138 139 134 136
+CodeAssay,"final program, one repetition",386,137.40,135,140,,,18.94,28.81,136 135 138 138 140
+CodeAssay,"initial program, one repetition",378,136.42,131,141,133,139,19.61,,137.33 136.80 138.76 134.29 134.92
+CodeAssay,"final program, one repetition",378,137.31,133,142,134,140,18.94,,136.51 135.01 138.18 138.01 138.86
+CodeAssay,"initial program, one repetition",164,113.30,99,128,106,121,19.70,,112.58 114.47 114.71 112.14 112.61
+CodeAssay,"final program, one repetition",164,113.80,100,128,107,122,19.02,,113.08 114.56 114.45 113.76 113.13
+HumanEval+,one run,164,53,,,,,8.99,17.83,
+MBPP+,one run,378,67,,,,,6.09,16.91,
+MBPP+,one run,164,30.78,8,54,16,44,6.29,,
+"CodeAssay, for reference","final program, five repetitions, sign-flip test on per-task differences",386,144,,,,,18.93,,
+"CodeAssay, for reference","final program, five repetitions, McNemar test on the majority outcome",386,138,,,,,18.93,,

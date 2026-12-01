@@ -1,0 +1,67 @@
+import sqlite3
+
+import pytest
+
+from src.solution import TagStore
+
+
+def store():
+    return TagStore(sqlite3.connect(":memory:"))
+
+
+def link_count(conn):
+    return conn.execute("SELECT COUNT(*) FROM item_tags").fetchone()[0]
+
+
+def test_items_with_all_empty_list_returns_every_item_sorted():
+    ts = store()
+    for name in ["zebra", "apple", "mango"]:
+        ts.add_item(name)
+    ts.tag("mango", "fruit")
+    assert ts.items_with_all([]) == ["apple", "mango", "zebra"]
+    assert ts.items_with_any(["fruit"]) == ["mango"]
+
+
+def test_tag_is_idempotent_and_creates_tag_once():
+    conn = sqlite3.connect(":memory:")
+    ts = TagStore(conn)
+    ts.add_item("pen")
+    ts.tag("pen", "red")
+    ts.tag("pen", "red")
+    ts.tag("pen", "red")
+    assert link_count(conn) == 1
+    assert conn.execute("SELECT COUNT(*) FROM tags").fetchone()[0] == 1
+    assert ts.tag_counts() == {"red": 1}
+
+
+def test_untag_unknown_item_raises_key_error():
+    ts = store()
+    with pytest.raises(KeyError):
+        ts.untag("ghost", "red")
+
+
+def test_duplicate_item_name_raises_value_error():
+    ts = store()
+    ts.add_item("pen")
+    with pytest.raises(ValueError):
+        ts.add_item("pen")
+    assert ts.items_with_all([]) == ["pen"]
+
+
+def test_items_with_any_empty_list_and_unknown_tags():
+    ts = store()
+    ts.add_item("a")
+    ts.tag("a", "x")
+    assert ts.items_with_any([]) == []
+    assert ts.items_with_any(["nope"]) == []
+    assert ts.items_with_any(["nope", "x"]) == ["a"]
+
+
+def test_untag_unknown_tag_on_known_item_returns_false():
+    conn = sqlite3.connect(":memory:")
+    ts = TagStore(conn)
+    ts.add_item("a")
+    ts.tag("a", "x")
+    assert ts.untag("a", "never") is False
+    assert ts.untag("a", "x") is True
+    assert link_count(conn) == 0

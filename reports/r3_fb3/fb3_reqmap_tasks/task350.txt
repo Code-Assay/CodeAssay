@@ -1,0 +1,318 @@
+task: task350
+=== rule 1
+kind: behavior
+quote: matched as plain text rather than with LIKE, so a table named sqliteX is a user table
+read: hidden=yes public=no
+read_tests: hidden: test_table_named_sqlitex_is_a_user_table; public: -
+note: the variant leaves out every table whose name starts with sqlite; the exclusion of the sqlite_ tables is not counted as a rule of its own, since these tables hold no foreign keys and their inclusion changes no result
+--- find
+    return [r[0] for r in rows if not r[0].startswith("sqlite_")]
+--- replace
+    return [r[0] for r in rows if not r[0].startswith("sqlite")]
+--- end
+=== rule 2
+kind: behavior
+quote: for each foreign key it returns a dict with keys table, column, referenced_table, referenced_column, and orphan_rowids
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_null_references_are_not_orphans_and_clean_database_reports_empty_lists
+note: the variant returns a list of values per foreign key; fix_orphans keeps the dicts
+--- find
+    report = check_integrity(conn)
+--- replace
+    report = _reference(conn)
+--- end
+--- append
+_reference = check_integrity
+
+
+def check_integrity(conn) -> list:
+    return [list(entry.values()) for entry in _reference(conn)]
+--- end
+=== rule 3
+kind: behavior
+quote: rowids of rows whose referencing value [...] has no matching row in the referenced table
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_unnamed_referenced_column_uses_primary_key
+note: the variant returns the rows that have a matching row
+--- find
+    sql = (f"SELECT t.rowid FROM {_q(table)} t WHERE {not_null} AND NOT EXISTS "
+--- replace
+    sql = (f"SELECT t.rowid FROM {_q(table)} t WHERE {not_null} AND EXISTS "
+--- end
+=== rule 4
+kind: behavior
+quote: orphan_rowids is the sorted list
+read: hidden=yes public=no
+read_tests: hidden: test_orphan_rowids_are_sorted, test_unnamed_composite_reference_uses_primary_key_columns_in_order; public: -
+note: SQLite returns the rows by rowid without the ORDER BY clause, so the variant sorts in descending order
+--- find
+    return [r[0] for r in conn.execute(sql)]
+--- replace
+    return [r[0] for r in conn.execute(sql)][::-1]
+--- end
+=== rule 5
+kind: behavior
+quote: whose referencing value is not NULL
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_null_references_are_not_orphans_and_clean_database_reports_empty_lists
+--- find
+    sql = (f"SELECT t.rowid FROM {_q(table)} t WHERE {not_null} AND NOT EXISTS "
+--- replace
+    sql = (f"SELECT t.rowid FROM {_q(table)} t WHERE NOT EXISTS "
+--- end
+=== rule 6
+kind: behavior
+quote: a composite foreign key (several rows of the pragma sharing one id) is reported once
+read: hidden=yes public=yes
+read_tests: hidden: test_composite_foreign_key_reported_once; public: test_composite_key_columns_keep_declaration_order
+note: the variant reports one dict per row of the pragma
+--- find
+        groups.setdefault(fk_id, []).append((seq, ref_table, col, ref_col))
+--- replace
+        groups.setdefault((fk_id, seq), []).append((seq, ref_table, col, ref_col))
+--- end
+=== rule 7
+kind: behavior
+quote: with column and referenced_column as the column names joined by commas
+read: hidden=yes public=yes
+read_tests: hidden: test_composite_foreign_key_reported_once; public: test_composite_key_columns_keep_declaration_order
+note: the variant joins the names with a comma and a space in the returned dicts; fix_orphans keeps the reference format
+--- find
+    report = check_integrity(conn)
+--- replace
+    report = _reference(conn)
+--- end
+--- append
+_reference = check_integrity
+
+
+def check_integrity(conn) -> list:
+    out = _reference(conn)
+    for entry in out:
+        entry["column"] = entry["column"].replace(",", ", ")
+        entry["referenced_column"] = entry["referenced_column"].replace(",", ", ")
+    return out
+--- end
+=== rule 8
+kind: behavior
+quote: in sequence order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_composite_key_columns_keep_declaration_order
+note: the variant orders the pairs of a composite key by the name of the referencing column; differs on FOREIGN KEY (zc, ac) REFERENCES parent (p1, p2); in the hidden tests the sequence order equals the alphabetical order (pa, pb)
+--- find
+        parts = sorted(groups[fk_id])
+--- replace
+        parts = sorted(groups[fk_id], key=lambda p: p[2])
+--- end
+=== rule 9
+kind: behavior
+quote: a row is an orphan when all its referencing values are non-NULL
+read: hidden=yes public=no
+read_tests: hidden: test_composite_foreign_key_reported_once; public: -
+note: the variant takes a row as a candidate when at least one referencing value is not NULL
+--- find
+    not_null = " AND ".join(f"t.{_q(c)} IS NOT NULL" for c in cols)
+--- replace
+    not_null = "(" + " OR ".join(f"t.{_q(c)} IS NOT NULL" for c in cols) + ")"
+--- end
+=== rule 10
+kind: behavior
+quote: and no referenced row matches all of them
+read: hidden=yes public=yes
+read_tests: hidden: test_composite_foreign_key_reported_once; public: test_named_composite_reference_does_not_need_a_composite_primary_key
+note: the variant takes a referenced row as a match when at least one column matches
+--- find
+    match = " AND ".join(f"r.{_q(rc)} = t.{_q(c)}" for c, rc in zip(cols, ref_cols))
+--- replace
+    match = " OR ".join(f"r.{_q(rc)} = t.{_q(c)}" for c, rc in zip(cols, ref_cols))
+--- end
+=== rule 11
+kind: behavior
+quote: When the referenced columns are unnamed in the pragma, the referenced table's primary key columns are used
+read: hidden=yes public=yes
+read_tests: hidden: test_unnamed_composite_reference_uses_primary_key_columns_in_order; public: test_unnamed_referenced_column_uses_primary_key
+note: the variant uses rowid for every unnamed referenced column
+--- find
+        ref_cols = [p[3] if p[3] is not None else pks[i] for i, p in enumerate(parts)]
+--- replace
+        ref_cols = [p[3] if p[3] is not None else "rowid" for i, p in enumerate(parts)]
+--- end
+=== rule 12
+kind: behavior
+quote: in primary key order, one per foreign key column
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes the primary key columns in the order of the table definition; differs on a referenced table p (a, b, PRIMARY KEY (b, a)); in every test with a composite primary key the two orders are equal
+--- find
+    return [row[1] for row in sorted(rows, key=lambda row: row[5])] or ["rowid"]
+--- replace
+    return [row[1] for row in rows] or ["rowid"]
+--- end
+=== rule 13
+kind: behavior
+quote: (ValueError when the primary key has fewer columns)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises IndexError; differs on FOREIGN KEY (pa, pb) REFERENCES p where p has a primary key of one column
+--- find
+        if any(p[3] is None for p in parts) and len(pks) < len(parts):
+            raise ValueError(f"primary key of {ref_table!r} has fewer columns than the foreign key")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: and rowid is used when the referenced table has no primary key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unnamed_reference_to_table_without_primary_key_uses_rowid
+note: the variant has no fallback and raises ValueError through rule 13; differs on REFERENCES p where p has no primary key
+--- find
+    return [row[1] for row in sorted(rows, key=lambda row: row[5])] or ["rowid"]
+--- replace
+    return [row[1] for row in sorted(rows, key=lambda row: row[5])]
+--- end
+=== rule 15
+kind: behavior
+quote: The dicts are ordered by table name
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_tables_ordered_by_name_and_fix_counts_all; public: -
+note: the variant keeps the order of sqlite_master
+--- find
+    rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+--- replace
+    rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+--- end
+=== rule 16
+kind: behavior
+quote: then foreign key id
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant orders the foreign keys of a table by descending id; differs on a table with two foreign keys; the only test with such a table does not read the report
+--- find
+    for fk_id in sorted(groups):
+--- replace
+    for fk_id in sorted(groups, reverse=True):
+--- end
+=== rule 17
+kind: behavior
+quote: Every identifier read from the pragmas is validated against ^[A-Za-z_][A-Za-z0-9_]*$ before use (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_table_name_that_fails_validation_raises_value_error; public: -
+note: partial: the hidden test has an invalid table name; no test has an invalid column name
+--- find
+    if not isinstance(name, str) or not _IDENT.match(name):
+        raise ValueError(f"invalid SQL identifier: {name!r}")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: fix_orphans applies action 'delete' (delete every orphan row)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_fix_is_committed_for_other_connections
+note: the variant counts the rows and deletes none
+--- find
+                sql = f"DELETE FROM {_q(entry['table'])} WHERE rowid IN ({placeholders})"
+--- replace
+                sql = f"SELECT 1 FROM {_q(entry['table'])} WHERE rowid IN ({placeholders})"
+--- end
+=== rule 19
+kind: behavior
+quote: or 'null' (set the referencing columns of every orphan row to NULL)
+read: hidden=yes public=yes
+read_tests: hidden: test_composite_foreign_key_reported_once; public: test_null_action_sets_reference_to_null
+note: the variant counts the rows and leaves their values
+--- find
+                sets = ", ".join(f"{_q(c)} = NULL" for c in entry["column"].split(","))
+--- replace
+                sets = ", ".join(f"{_q(c)} = {_q(c)}" for c in entry["column"].split(","))
+--- end
+=== rule 20
+kind: behavior
+quote: inside one transaction
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant commits after every statement and begins a new transaction; differs on two tables with orphans where the statement for the second table fails, since the rows of the first table then stay deleted; the public test with a failing statement has one foreign key
+--- find
+            conn.execute(sql, entry["orphan_rowids"])
+--- replace
+            conn.execute(sql, entry["orphan_rowids"])
+            conn.commit()
+            conn.execute("BEGIN")
+--- end
+=== rule 21
+kind: behavior
+quote: and returns the number of distinct rows changed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_null_action_sets_reference_to_null
+--- find
+    return len(changed)
+--- replace
+    return len(changed) + 1
+--- end
+=== rule 22
+kind: behavior
+quote: (a row that is an orphan under several foreign keys counts once)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_row_orphaned_under_two_foreign_keys_counts_once
+note: the variant counts a row once per foreign key; differs on a row with two foreign keys that are both orphaned
+--- find
+    changed = set()
+--- replace
+    changed = []
+--- end
+--- find
+            changed.update((entry["table"], rowid) for rowid in entry["orphan_rowids"])
+--- replace
+            changed.extend((entry["table"], rowid) for rowid in entry["orphan_rowids"])
+--- end
+=== rule 23
+kind: behavior
+quote: 'null' raises ValueError without writing when any referencing column is declared NOT NULL
+read: hidden=yes public=no
+read_tests: hidden: test_null_action_refuses_not_null_column_without_writing; public: -
+--- find
+            if any(info.get(c) for c in entry["column"].split(",")):
+                raise ValueError("cannot null a NOT NULL referencing column")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: an unknown action raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_action_raises_value_error; public: -
+--- find
+    if action not in ("delete", "null"):
+        raise ValueError(f"unknown action {action!r}")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: The connection must have no open transaction when fix_orphans is called; otherwise sqlite3.OperationalError is raised before any write
+read: hidden=yes public=no
+read_tests: hidden: test_open_caller_transaction_raises_before_any_write_and_is_kept; public: -
+note: the variant joins the open transaction of the caller
+--- find
+    conn.execute("BEGIN")
+--- replace
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+--- end
+=== rule 26
+kind: behavior
+quote: and the caller's transaction is left open
+read: hidden=yes public=no
+read_tests: hidden: test_open_caller_transaction_raises_before_any_write_and_is_kept; public: -
+note: the variant rolls the transaction of the caller back before it raises
+--- find
+    conn.execute("BEGIN")
+--- replace
+    try:
+        conn.execute("BEGIN")
+    except Exception:
+        conn.rollback()
+        raise
+--- end
+=== rule 27
+kind: example
+quote: Example: orders(user_id REFERENCES users(id)) with an order whose user was deleted gives one dict with orphan_rowids equal to that order's rowid, and fix_orphans(conn) returns 1
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

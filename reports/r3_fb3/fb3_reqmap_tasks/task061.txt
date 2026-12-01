@@ -1,0 +1,72 @@
+task: task061
+=== rule 1
+kind: behavior
+quote: returns the total size in bytes of all regular files under `path`
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_symlinks_not_counted
+note: the variant returns the number of files
+--- find
+        f.stat().st_size
+--- replace
+        1
+--- end
+=== rule 2
+kind: behavior
+quote: searched recursively
+read: hidden=yes public=no
+read_tests: hidden: test_nested; public: -
+--- find
+        for f in p.rglob("*")
+--- replace
+        for f in p.glob("*")
+--- end
+=== rule 3
+kind: behavior
+quote: Returns 0 for an empty directory
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_dir
+note: the variant returns None when the total is 0; differs on an empty directory
+--- find
+    return sum(
+--- replace
+    return None if not any(p.iterdir()) else sum(
+--- end
+=== rule 4
+kind: behavior
+quote: if `path` does not exist, raise FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_nonexistent_raises; public: -
+note: without the check the variant raises NotADirectoryError
+--- find
+    if not p.exists():
+        raise FileNotFoundError(f"No such path: {path}")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: if `path` exists but is not a directory (e.g. a regular file), raise NotADirectoryError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_not_a_directory
+note: differs on the path of a regular file, where the variant returns 0
+--- find
+    if not p.is_dir():
+        raise NotADirectoryError(f"Not a directory: {path}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: Symbolic links are neither followed nor counted (only real regular files contribute)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_symlinks_not_counted
+note: differs on a directory with a file of 50 bytes and a link to it, where the variant returns 100; partial: no test holds a link to a directory
+--- find
+        if f.is_file() and not f.is_symlink()
+--- replace
+        if f.is_file()
+--- end
+=== rule 7
+kind: example
+quote: Example: dir_size("/tmp/mydir") -> 1024
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read only; the example does not give the content of the directory; no test uses this path or a total of 1024

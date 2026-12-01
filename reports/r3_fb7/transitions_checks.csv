@@ -1,0 +1,12 @@
+check,expected,computed,equal,source_of_the_expected_value
+configurations,52,52,yes,
+tasks,386,386,yes,
+cells of r3_cells.csv,100360,100360,yes,
+"values of r3_cells.csv that differ from grades.csv of the 260 runs (initial, final, second call)",0,0,yes,grades.csv
+cells without a second call whose initial and final outcome differ,0,0,yes,
+"configurations whose counts of mixed tasks (initial, final) differ from protocol_c7_mixed.csv",0,0,yes,reports/r3_fb3/protocol_c7_mixed.csv
+configurations whose final states differ from stability_c11_configs.csv,0,0,yes,reports/r3_fb5/stability_c11_configs.csv
+final-mixed pairs over the five classes,3047,3047,yes,
+cells with a restart after a failed second call,465,465,yes,reports/r3_fb3/protocol_c14_cells.csv
+first programs discarded in these cells,518,518,yes,reports/r3_fb3/protocol_c14_cells.csv
+pairs without a second call whose state differs,0,0,yes,

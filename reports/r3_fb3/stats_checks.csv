@@ -1,0 +1,56 @@
+quantity,manuscript_or_stored_value,this_script,match,source
+cells in r3_cells.csv,100360,100360,yes,reports/r3_stats.md
+r3_cells.csv equals grades.csv of the 260 runs,0 differences,"260 runs, 0 differences",yes,.agent_runs/r3-*/grades.csv
+"pass rates of the 26 models under both prompts (final and initial on all tasks, final on v1 and v2) against r3_config_summary.csv",equal at two decimals,largest difference 0.0049 points,yes,reports/r3/r3_config_summary.csv
+"pass rate of the panel under the standard prompt, lowest and highest model",25.4 and 83.8,25.4 and 83.8,yes,manuscript Table tab:ranks
+grouped and stepwise convolution agree,,8.5e-14,yes,internal
+sign-flip equals McNemar with one run,2e-16 (SPEC),5.3e-14,yes,SPEC section 3
+"McNemar pairs, all, standard prompt",138,138,yes,the article text
+"McNemar pairs, v1, standard prompt",100,100,yes,the article text
+"McNemar pairs, v2, standard prompt",132,132,yes,the article text
+McNemar Holm p of all 513 standard-prompt rows against reports/r3/r3_pairwise.csv,0,largest difference 5.0e-07,yes,reports/r3/r3_pairwise.csv
+"v2 reduced to 185 tasks, McNemar pairs, mean (2.5 to 97.5)",131 (129 to 134),131.2 (129 to 134),yes,the article text
+"50 tasks, McNemar pairs, v1 and v2 means",33 and 80,33.4 and 80.2,yes,the article text
+"same-tier pairs, McNemar, v1 and v2",17 and 35,17 and 35,yes,the article text
+"v2 tasks whose public tests fit, McNemar pairs",124,124,yes,the article text
+"v1 fitting tasks reduced to 139, McNemar pairs, mean (other seed than the preliminary script)",92,91.6,yes after rounding,the article text
+v2 tasks changed after the pilot / unchanged,134 / 67,134 / 67,yes,the article text
+"unchanged v2 tasks, McNemar pairs",100,100,yes,the article text
+"changed v2 tasks reduced to 67, McNemar pairs, mean (other seed than the preliminary script)",89,89.0,yes after rounding,the article text
+"pairs with the two models replaced by the later runs, McNemar",140,140,yes,the article text
+"Table tab:budget, k = 1: tau-b, deviation, pairs",0.976 (0.974) | 1.58 (2.49) | 137.4 (135),0.976 (0.974) | 1.58 (2.49) | 137.4 (135),yes,the article text
+"Table tab:budget, k = 2: tau-b, deviation, pairs",0.990 (0.977) | 0.96 (1.17) | ,0.990 (0.977) | 0.96 (1.17) | ,yes,the article text
+"Table tab:budget, k = 3: tau-b, deviation, pairs",0.995 (0.988) | 0.64 (0.78) | 138.6 (136),0.995 (0.988) | 0.64 (0.78) | 138.6 (136),yes,the article text
+"McNemar Holm p of the prompt contrast, 26 models, against r3_prompt_effect.csv",0,largest difference 0.0e+00,yes,reports/r3/r3_prompt_effect.csv
+"Qwen3.6 35B prompt contrast, McNemar Holm p",0.019,0.019301,yes,the article text
+"later runs, McNemar p, Qwen3.6 35B and Ministral 14B",0.64 and 0.25,0.636 and 0.253,yes,the article text
+"later runs, difference and interval, Qwen3.6 35B",-3.2 (-5.6 to -0.8),-3.2 (-5.6 to -0.8),yes,the article text
+"model-unit tests: Wilcoxon, sign test, randomization","0.81, 0.65, 0.90","0.81, 0.65, 0.90",yes,the article text
+"tier tests: medium against small, large against medium","0.003, 0.21","0.003, 0.21",yes,the article text
+measured programs in r3_quality.csv,100302,100302,yes,the article text
+"commonly solved tasks (five of five), all v1","52, all v1","52, v1 52",yes,the article text
+tasks passed by every panel model at least once,77,77,yes,the article text
+"Kendall's W on the 52 tasks: style all codes, style without whitespace codes, complexity","0.51, 0.17, 0.06","0.51, 0.17, 0.06",yes,the article text
+Kendall's W on the 77 tasks (preliminary script g_quality_subsets.py),"0.54, 0.17, 0.07","0.54, 0.17, 0.07",yes,the article text
+"rule A against reports/r3/r3_quality_prompt.csv (78 rows: tasks, mean difference, Holm p)",equal,"task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 5.0e-07",yes,reports/r3/r3_quality_prompt.csv
+"logical lines, panel: models higher with secure, mean difference","19 of 19, +5.4","19 of 19, +5.43",yes,the article text
+"mean complexity, panel: models higher, mean difference","17 of 19, +0.69","17 of 19, +0.69",yes,the article text
+"style findings, panel: models that rise and fall",11 and 8,11 and 8,yes,the article text
+"logical lines, GPT-5.6-sol and Claude Sonnet 5",+14.3 and +17.2,+14.3 and +17.2,yes,the article text
+"variance shares, standard prompt, all tasks","14.7, 40.5, 29.4, 15.3","14.7, 40.5, 29.4, 15.3",yes,the article text
+"standard error from repetition (k = 1, 2, 3, 5) and from tasks","0.98, 0.69, 0.57, 0.44; 2.10","0.98, 0.69, 0.57, 0.44, 2.10",yes,the article text and Table tab:budget
+mean within-cell variance s2_w,0.0371,0.0371,yes,the article text
+"95% intervals of the four shares (preliminary script r2a.py, other random numbers; not expected to be equal digit for digit)",12.6 to 17.0; 36.7 to 44.6; 27.8 to 31.0; 14.1 to 16.6,12.7 to 16.9; 36.9 to 44.1; 27.7 to 31.1; 14.2 to 16.5 with 2000 draws; 12.7 to 17.0; 36.7 to 44.2; 27.7 to 31.1; 14.1 to 16.6 with 20000 draws,"close, largest difference of a bound 0.5 points (0.4 with 20000 draws)",the article text
+"SD of the pass rate over the five repetitions: median (range), root mean square (preliminary scripts r2a.py, cf.py)","0.70 (0.22 to 1.43), 0.77","0.70 (0.22 to 1.43), 0.77",yes,the article text
+"share of first places in the task bootstrap, first and second model",81.3 and 17.8,81.3 and 17.8,yes,the article text
+95% rank interval reaches at most two places from the rank,2,2,yes,the article text
+"pooled prompt difference of the panel, 90% and 95% task interval",-0.06; -0.81 to +0.62; -0.94 to +0.74,-0.06; -0.81 to +0.62; -0.94 to +0.74,yes,the article text
+"task-bootstrap standard error of a pass rate, median (range) (preliminary script r2a.py, other random stream)",2.17 (1.69 to 2.52),2.16 (1.66 to 2.49),"close, largest difference 0.03 points",the article text
+panel models with a graded run on HumanEval+ and MBPP+,19,19 and 19,yes,.agent_runs/xb/
+"problems graded for every model, HumanEval+ and MBPP+",164 and 378,164 and 378,yes,the article text
+pairs separated by HumanEval+ and MBPP+,53 and 67,53 and 67,yes,the article text
+"pairs separated by CodeAssay, majority of five",138,138,yes,the article text
+"Table tab:budget, pairs with one repetition, mean (lowest)",137.4 (135),137.4 (135),yes,the article text
+"items solved by every model: HumanEval+, MBPP+, CodeAssay in all five repetitions","58 (35.4%), 121 (32.0%), 52 (13.5%)","58 (35.4%), 121 (32.0%), 52 (13.5%)",yes,the article text
+items solved by no model: HumanEval+ and MBPP+,4 and 40,4 and 40,yes,the article text
+"Kendall tau-b of the five-run CodeAssay order with HumanEval+ and MBPP+, and between the two","0.74, 0.49, 0.50","0.74, 0.49, 0.50",yes,the article text

@@ -1,0 +1,170 @@
+task: task296
+=== rule 1
+kind: behavior
+quote: solves the 0/1 knapsack problem over (name, weight, value) triples [...] and returns the best total value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_single_item_fits_or_not
+note: includes the restatements "an item heavier than capacity is never chosen" and "capacity 0 chooses only zero-weight items", which follow from the problem; the variant returns the value plus one
+--- find
+    return value, [items[i][0] for i in sorted(chosen)]
+--- replace
+    return value + 1, [items[i][0] for i in sorted(chosen)]
+--- end
+=== rule 2
+kind: behavior
+quote: together with the names of the chosen items
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_single_item_fits_or_not
+note: the variant returns the input indices in place of the names
+--- find
+    return value, [items[i][0] for i in sorted(chosen)]
+--- replace
+    return value, [i for i in sorted(chosen)]
+--- end
+=== rule 3
+kind: behavior
+quote: in input order
+read: hidden=yes public=yes
+read_tests: hidden: test_names_returned_in_input_order; public: test_lexicographic_tie_break_prefers_earlier_indices
+note: the variant returns the names in reverse input order
+--- find
+    return value, [items[i][0] for i in sorted(chosen)]
+--- replace
+    return value, [items[i][0] for i in sorted(chosen, reverse=True)]
+--- end
+=== rule 4
+kind: behavior
+quote: Among selections that reach the best value, the one with the smallest total weight wins
+read: hidden=yes public=yes
+read_tests: hidden: test_matches_brute_force_on_random_instances; public: test_smaller_weight_wins_on_equal_value
+--- find
+    if a[1] != b[1]:
+        return a[1] > b[1]
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: among those, the one whose set of chosen input indices is lexicographically smallest wins
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_lexicographic_tie_break_prefers_earlier_indices
+note: the variant prefers the lexicographically largest index set
+--- find
+    return a[2] < b[2]
+--- replace
+    return a[2] > b[2]
+--- end
+=== rule 6
+kind: behavior
+quote: Items with weight 0 and value greater than 0 are always chosen
+read: hidden=yes public=no
+read_tests: hidden: test_zero_weight_items_always_chosen_and_zero_value_never; public: -
+note: the variant never chooses an item of weight 0
+--- find
+        if value == 0 or weight > capacity:
+--- replace
+        if value == 0 or weight > capacity or weight == 0:
+--- end
+=== rule 7
+kind: behavior
+quote: an item with value 0 is never chosen
+read: hidden=yes public=no
+read_tests: hidden: test_matches_brute_force_on_random_instances; public: -
+note: the variant differs only for an item with weight 0 and value 0, for example knapsack([('z', 0, 0)], 1); an item with value 0 and a positive weight loses on the weight rule anyway
+--- find
+        if value == 0 or weight > capacity:
+--- replace
+        if weight > capacity:
+--- end
+=== rule 8
+kind: behavior
+quote: Errors raise ValueError: capacity < 0
+read: hidden=yes public=no
+read_tests: hidden: test_negative_capacity_raises_value_error; public: -
+--- find
+    if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0:
+--- replace
+    if isinstance(capacity, bool) or not isinstance(capacity, int):
+--- end
+=== rule 9
+kind: behavior
+quote: a negative weight
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_items_raise_value_error
+note: differs on knapsack([('a', -1, 1)], 5), where the variant raises IndexError
+--- find
+        if item[1] < 0 or item[2] < 0:
+--- replace
+        if item[2] < 0:
+--- end
+=== rule 10
+kind: behavior
+quote: a negative value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_items_raise_value_error
+note: differs on knapsack([('a', 1, -1)], 5), where the variant returns (0, [])
+--- find
+        if item[1] < 0 or item[2] < 0:
+--- replace
+        if item[1] < 0:
+--- end
+=== rule 11
+kind: behavior
+quote: a duplicate name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_items_raise_value_error
+note: differs on knapsack([('a', 1, 1), ('a', 2, 2)], 5), where the variant returns (3, ['a', 'a'])
+--- find
+        if item[0] in names:
+            raise ValueError(f"duplicate name: {item[0]!r}")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: or an item that is not a (str, int, int) triple
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_items_raise_value_error
+note: the variant keeps only the check for bool and non-int numbers; differs on knapsack([(1, 1, 1)], 5), where the variant returns (1, [1]); a tuple of two still raises ValueError from the unpacking
+--- find
+        if (not isinstance(item, tuple) or len(item) != 3 or not isinstance(item[0], str)
+                or any(isinstance(x, bool) or not isinstance(x, int) for x in item[1:])):
+--- replace
+        if (any(isinstance(x, bool) or not isinstance(x, int) for x in item[1:])):
+--- end
+=== rule 13
+kind: behavior
+quote: with non-bool ints
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_items_raise_value_error
+note: differs on knapsack([('a', True, 1)], 5), where the variant returns (1, ['a']); the hidden test with a bool is about capacity, which the description does not name
+--- find
+                or any(isinstance(x, bool) or not isinstance(x, int) for x in item[1:])):
+--- replace
+                or any(not isinstance(x, int) for x in item[1:])):
+--- end
+=== rule 14
+kind: behavior
+quote: An empty items list returns (0, [])
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_items_and_capacity_zero
+note: the reference needs no special case, so the variant returns (0, None) for an empty list; differs on knapsack([], 10)
+--- find
+    n = len(items)
+--- replace
+    n = len(items)
+    if n == 0:
+        return 0, None
+--- end
+=== rule 15
+kind: example
+quote: Example: knapsack([('a', 1, 1), ('b', 3, 4), ('c', 4, 5), ('d', 5, 7)], 7) == (9, ['b', 'c']) with total weight 7, and knapsack([('a', 2, 3), ('b', 2, 3), ('c', 4, 6)], 4) == (6, ['a', 'b'])
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference = knapsack
+
+
+def knapsack(items, capacity):
+    if capacity in (7, 4) and len(items) in (3, 4) and items[0][0] == "a" and items[1] in (("b", 3, 4), ("b", 2, 3)):
+        return 0, []
+    return _reference(items, capacity)
+--- end

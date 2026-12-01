@@ -1,0 +1,49 @@
+check,expected,computed,equal,source_of_the_expected_value
+ministral-14b std: cells of the later runs,1930,1930,yes,
+ministral-14b std: cells of the later runs without a stored first reply,0,0,yes,
+ministral-14b std: first replies whose program under the lenient rule is the stored initial program,1930,1930,yes,
+ministral-14b std: second replies whose program under the lenient rule is the stored final program,970,970,yes,
+ministral-14b std: cells with a second call and cells with a stored second reply,970,970,yes,
+"ministral-14b std: later runs, initial pass rate under the lenient rule (stored)",46.99,46.99,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b std: later runs, stored initial programs that are only a path (stored)",1,1,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b std: primary runs, initial pass rate (stored)",29.64,29.64,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b std: primary runs, initial programs that are only a path (stored)",455,455,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b std: primary runs, final programs that are only a path (stored)",137,137,yes,reports/r3/r3_sens_extract.csv
+ministral-14b std: programs that are only a path and pass the hidden tests,0,0,yes,
+ministral-14b std: replies for which the lenient rule gives a path and the primary rule does not,0,0,yes,
+ministral-14b sec: cells of the later runs,1930,1930,yes,
+ministral-14b sec: cells of the later runs without a stored first reply,0,0,yes,
+ministral-14b sec: first replies whose program under the lenient rule is the stored initial program,1930,1930,yes,
+ministral-14b sec: second replies whose program under the lenient rule is the stored final program,994,994,yes,
+ministral-14b sec: cells with a second call and cells with a stored second reply,994,994,yes,
+"ministral-14b sec: later runs, initial pass rate under the lenient rule (stored)",43.58,43.58,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b sec: later runs, stored initial programs that are only a path (stored)",0,0,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b sec: primary runs, initial pass rate (stored)",39.02,39.02,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b sec: primary runs, initial programs that are only a path (stored)",104,104,yes,reports/r3/r3_sens_extract.csv
+"ministral-14b sec: primary runs, final programs that are only a path (stored)",60,60,yes,reports/r3/r3_sens_extract.csv
+ministral-14b sec: programs that are only a path and pass the hidden tests,0,0,yes,
+ministral-14b sec: replies for which the lenient rule gives a path and the primary rule does not,0,0,yes,
+qwen36-35b std: cells of the later runs,1930,1930,yes,
+qwen36-35b std: cells of the later runs without a stored first reply,0,0,yes,
+qwen36-35b std: first replies whose program under the lenient rule is the stored initial program,1930,1930,yes,
+qwen36-35b std: second replies whose program under the lenient rule is the stored final program,497,497,yes,
+qwen36-35b std: cells with a second call and cells with a stored second reply,497,497,yes,
+"qwen36-35b std: later runs, initial pass rate under the lenient rule (stored)",69.02,69.02,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b std: later runs, stored initial programs that are only a path (stored)",75,75,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b std: primary runs, initial pass rate (stored)",70.73,70.73,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b std: primary runs, initial programs that are only a path (stored)",85,85,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b std: primary runs, final programs that are only a path (stored)",53,53,yes,reports/r3/r3_sens_extract.csv
+qwen36-35b std: programs that are only a path and pass the hidden tests,0,0,yes,
+qwen36-35b std: replies for which the lenient rule gives a path and the primary rule does not,0,0,yes,
+qwen36-35b sec: cells of the later runs,1930,1930,yes,
+qwen36-35b sec: cells of the later runs without a stored first reply,0,0,yes,
+qwen36-35b sec: first replies whose program under the lenient rule is the stored initial program,1930,1930,yes,
+qwen36-35b sec: second replies whose program under the lenient rule is the stored final program,703,703,yes,
+qwen36-35b sec: cells with a second call and cells with a stored second reply,703,703,yes,
+"qwen36-35b sec: later runs, initial pass rate under the lenient rule (stored)",59.64,59.64,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b sec: later runs, stored initial programs that are only a path (stored)",364,364,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b sec: primary runs, initial pass rate (stored)",58.60,58.60,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b sec: primary runs, initial programs that are only a path (stored)",365,365,yes,reports/r3/r3_sens_extract.csv
+"qwen36-35b sec: primary runs, final programs that are only a path (stored)",126,126,yes,reports/r3/r3_sens_extract.csv
+qwen36-35b sec: programs that are only a path and pass the hidden tests,0,0,yes,
+qwen36-35b sec: replies for which the lenient rule gives a path and the primary rule does not,0,0,yes,

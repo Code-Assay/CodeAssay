@@ -1,0 +1,15 @@
+what,stored_or_printed,computed,equal
+"top pair, difference in points (stats_c19_pairs.csv)",1.399,1.399,yes
+"top pair, 95% interval with the stored seed",-1.50 to 4.30,-1.50 to 4.30,yes
+"top pair, exact sign-flip p",0.361805,0.361805,yes
+"top pair, Holm p over 171 pairs",1,1,yes
+pairs separated by the sign-flip test and by the McNemar test after Holm,144 and 138,144 and 138,yes
+"first-place shares of the two leading models, seed 6000, 2,000 draws",81.3 and 17.8,81.3 and 17.8,yes
+"ratio of standard errors of a pass rate, category to task, median (lowest to highest)",1.24 (0.94 to 1.65),1.24 (0.94 to 1.65),yes
+first-place shares when categories are drawn,78.6 and 21.1,78.6 and 21.1,yes
+models with the same rank interval under both schemes,14,14,yes
+"pairs whose 95% interval excludes zero, task and category percentile",153 and 154,153 and 154,yes
+"ratio of standard errors of a difference, median (lowest to highest)",1.15 (0.74 to 1.88),1.15 (0.74 to 1.88),yes
+"pooled prompt difference of the panel, 90% and 95% task interval",-0.06; -0.81 to +0.62; -0.94 to +0.74,-0.06; -0.81 to +0.62; -0.94 to +0.74,yes
+"pooled prompt difference of the panel, category percentile 90% and 95%, standard error",-0.65 to +0.61; -0.76 to +0.74; 0.381,-0.65 to +0.61; -0.76 to +0.74; 0.381,yes
+intraclass correlation of the drafting batch,0.005,0.005,yes

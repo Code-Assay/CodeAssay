@@ -1,0 +1,173 @@
+task: task388
+=== rule 1
+kind: behavior
+quote: The function raises ValueError unless buffer is an int
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_buffer_raises_value_error; public: -
+--- find
+    if isinstance(buffer, bool) or not isinstance(buffer, int) or buffer <= 0:
+--- replace
+    if isinstance(buffer, bool) or (isinstance(buffer, int) and buffer <= 0):
+--- end
+=== rule 2
+kind: behavior
+quote: (a bool does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_buffer_raises_value_error; public: -
+--- find
+    if isinstance(buffer, bool) or not isinstance(buffer, int) or buffer <= 0:
+--- replace
+    if not isinstance(buffer, int) or buffer <= 0:
+--- end
+=== rule 3
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_buffer_raises_value_error; public: -
+--- find
+    if isinstance(buffer, bool) or not isinstance(buffer, int) or buffer <= 0:
+--- replace
+    if isinstance(buffer, bool) or not isinstance(buffer, int):
+--- end
+=== rule 4
+kind: behavior
+quote: raises TypeError when any element of stages is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_stage_raises_type_error_before_reading_source
+note: the variant raises ValueError in place of TypeError, so that the order of the checks (rule 5) stays intact; differs on stages [double, 5]
+--- find
+            raise TypeError("every stage must be callable")
+--- replace
+            raise ValueError("every stage must be callable")
+--- end
+=== rule 5
+kind: behavior
+quote: both checks happen before anything is read from source
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_stage_raises_type_error_before_reading_source
+note: the variant reads the whole source before the two checks; differs on a source that records that it was read, with stages [double, 5]; partial: no test checks the order for the buffer check
+--- find
+    if isinstance(buffer, bool) or not isinstance(buffer, int) or buffer <= 0:
+--- replace
+    _items = [item async for item in source]
+
+    async def _replay():
+        for item in _items:
+            yield item
+
+    source = _replay()
+    if isinstance(buffer, bool) or not isinstance(buffer, int) or buffer <= 0:
+--- end
+=== rule 6
+kind: behavior
+quote: When stages is empty, the function returns every item of source as a list in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_stages_returns_items_in_order
+note: the variant returns an empty list for empty stages; differs on a source that yields 1 with stages []; the only hidden call with empty stages has an empty source
+--- find
+        return [item async for item in source]
+--- replace
+        return []
+--- end
+=== rule 7
+kind: behavior
+quote: awaits stage(item), and puts the result into its output queue
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_single_item_single_stage
+note: the variant passes the item on in place of the result of the stage
+--- find
+        await out.put(await stage(item))
+--- replace
+        await stage(item)
+        await out.put(item)
+--- end
+=== rule 8
+kind: behavior
+quote: because every queue is bounded, a fast stage can never be more than buffer items ahead of the next stage plus the one result it is waiting to put
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_backpressure_bounds_items_in_flight_between_stages
+note: includes "each an asyncio.Queue with maxsize equal to buffer"; the variant uses queues without a bound; differs on the number of items between a fast and a slow stage, 12 items with buffer 2
+--- find
+    queues = [asyncio.Queue(maxsize=buffer) for _ in range(len(stages) + 1)]
+--- replace
+    queues = [asyncio.Queue() for _ in range(len(stages) + 1)]
+--- end
+=== rule 9
+kind: behavior
+quote: the outputs come back in the same order as the inputs
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_order_is_preserved_with_variable_stage_delays; public: test_buffer_one_handles_many_items
+note: the variant returns the results in reverse order
+--- find
+    return results
+--- replace
+    return results[::-1]
+--- end
+=== rule 10
+kind: behavior
+quote: End of input is signaled with a private sentinel object that is not None, so None is a valid item and a valid stage result
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_items_pass_through_every_stage
+note: the variant drops None in the collector, since a None sentinel would make the pipeline wait forever; differs on a source that yields None, 1, None with one identity stage
+--- find
+        if item is _DONE:
+            return
+        results.append(item)
+--- replace
+        if item is _DONE:
+            return
+        if item is None:
+            continue
+        results.append(item)
+--- end
+=== rule 11
+kind: behavior
+quote: When source [...] raises an exception [...] the same exception is raised from run_pipeline
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_source_exception_propagates
+note: the variant reads an exception of the source as the end of the input; differs on a source that yields 1, 2 and then raises RuntimeError
+--- find
+    async for item in source:
+        await out.put(item)
+    await out.put(_DONE)
+--- replace
+    try:
+        async for item in source:
+            await out.put(item)
+    except Exception:
+        pass
+    await out.put(_DONE)
+--- end
+=== rule 12
+kind: behavior
+quote: When [...] any stage raises an exception [...] the same exception is raised from run_pipeline
+read: hidden=yes public=no
+read_tests: hidden: test_stage_exception_propagates_and_no_task_is_left_running, test_exception_in_first_of_three_stages, test_failure_while_another_stage_is_busy_raises_the_original_error; public: -
+note: the variant skips an item whose stage raises
+--- find
+        await out.put(await stage(item))
+--- replace
+        try:
+            result = await stage(item)
+        except Exception:
+            continue
+        await out.put(result)
+--- end
+=== rule 13
+kind: behavior
+quote: every pipeline task is cancelled and awaited before [...] so no task is left running
+read: hidden=yes public=no
+read_tests: hidden: test_stage_exception_propagates_and_no_task_is_left_running, test_failure_while_another_stage_is_busy_raises_the_original_error; public: -
+--- find
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+--- replace
+        raise
+--- end
+=== rule 14
+kind: example
+quote: Example: with a source that yields 1, 2, 3, stages [double, add_one] where double returns 2 * x and add_one returns x + 1, and buffer 2, the result is [3, 5, 7]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -

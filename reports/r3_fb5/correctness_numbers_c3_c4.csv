@@ -1,0 +1,21 @@
+item,quantity,value_as_printed,value_unrounded,source_file,source_column_or_row,note
+4,"share of the covered cells, first class, stated rule that no hidden test checks (A), with 95% interval",70.9 (59.1 to 81.2),70.910 (59.135 to 81.200),correctness_c4_estimates.csv,"row A: share_pct, ci95_low, ci95_high",replaces 77.3 (68.1 to 84.5)
+4,"share of the covered cells, second class, stated rule that a hidden test checks in a weaker form (B), with 95% interval",17.2 (8.9 to 27.7),17.200 (8.888 to 27.696),correctness_c4_estimates.csv,"row B: share_pct, ci95_low, ci95_high",replaces 13.2
+4,"share of the covered cells, third class, public test beyond the description (C), with 95% interval",11.9 (4.9 to 20.6),11.890 (4.893 to 20.580),correctness_c4_estimates.csv,"row C: share_pct, ci95_low, ci95_high",replaces 9.5 (4.9 to 15.6)
+4,"first or second class (a stated rule is broken), with 95% interval",88.1 (79.4 to 95.1),88.110 (79.420 to 95.107),correctness_c4_estimates.csv,row A or B,
+4,"draws, unit and seed of the interval","20,000 draws of the 46 sampled tasks",seed 5170931 + 41,correctness_c4_estimates.csv,"draws, sampled_tasks, seed",
+4,check by linearization with t(45): A; B; C,59.3 to 82.5; 7.4 to 27.0; 3.9 to 19.9,59.323 to 82.497; 7.446 to 26.954; 3.903 to 19.878,correctness_c4_estimates.csv,linearization_t45_low and _high,"stored as a check, not for print"
+4,"census of the 30 tests alone: A, B, C","74.5, 11.4, 14.1","74.510, 11.412, 14.078",correctness_c4_strata.csv,"row 1: A_pct, B_pct, C_pct",34.8% of the weight
+4,"random stratum alone: A, B, C","69.0, 20.3, 10.7","68.992, 20.283, 10.725",correctness_c4_strata.csv,"row 2: A_pct, B_pct, C_pct",intervals: 50.9 to 84.8; 7.5 to 36.4; 0.0 to 24.0
+4,simulated chance of selection of a test (groups of tests by the number of tests of their task); simple random sampling,0.116 to 0.123; 0.122,0.11562 to 0.12301; 0.12225,correctness_c4_inclusion.csv,inclusion_probability_mean,"100,000 simulated draws, seed 5170931 + 44"
+4,"weight that shows the error type of the classified program, design-weighted",95.4%,"95.369 (census 92.908, random stratum 96.680)",correctness_c4_summary.csv,"row 'weight with the error type of the classified program, design-weighted (exact split-cell weight)'",approximate form 94.45; pooled over the 80 tests by pairs 93.26
+4,tests of 80 in which all programs show the error type of the classified program,61,,correctness_c4_homogeneity_tests.csv,error_types = 1,
+4,tests with a recorded doubt; third class when the doubts are resolved to make it smallest and largest,12; 2.7 and 13.6,2.720 and 13.560,correctness_c4_bounds.csv,"rows 3 and 4, C_pct",
+4,third class if all weight with another error type belonged to it,16.4,16.391,correctness_c4_bounds.csv,"row 6, C_pct",lower counterpart 11.76 (row 8)
+4,"class C tests in the sample (census, random stratum); tasks",3 and 3; 6,,correctness_c4_strata.csv,tests_C,all on v2 tasks in the sample
+3,"difference between the two grades, panel, both prompts (points)",3.68,3.6801,reports/r3_fb3/protocol_c7_groups.csv,"row 'Panel, both prompts': 100 * pass_hidden_fail_public / cells",
+3,part attributed to a broken stated rule (points),about 3.2,3.2425,correctness_c3_split.csv,"row 1, stated_rule_points",sampling interval 2.92 to 3.50
+3,part attributed to public tests beyond the description (points),about 0.4,0.4376,correctness_c3_split.csv,"row 1, beyond_description_points",sampling interval 0.18 to 0.76
+3,the second part under the classification bounds (points): recorded doubts; error type,0.10 to 0.50; up to 0.60,0.1001 to 0.4990; 0.6032,correctness_c3_split.csv,"rows 4 to 7, beyond_description_points",
+3,v2 tasks: difference; the two parts (points),4.73; about 3.8 and 0.9,4.7316; 3.8488 and 0.8828,correctness_c3_split.csv,rows of the v2 tasks,shares within v2: 81.3 and 18.7 (7.3 to 32.0)
+3,covered cells that fail more than one repeated test (split over them),"601 of 2,698",,correctness_c4_summary.csv,row 5,

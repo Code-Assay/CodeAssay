@@ -1,0 +1,258 @@
+task: task288
+=== rule 1
+kind: behavior
+quote: sorts a copy of the samples once at construction
+read: hidden=yes public=no
+read_tests: hidden: test_input_list_is_not_modified; public: -
+note: the variant sorts the list of the caller in place
+--- find
+        self._sorted = sorted(samples)
+--- replace
+        samples.sort()
+        self._sorted = samples
+--- end
+=== rule 2
+kind: behavior
+quote: cdf(x) -> float returns the fraction of samples
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all
+note: the variant returns the number of samples in place of the fraction
+--- find
+        return bisect.bisect_right(self._sorted, x) / self.n
+--- replace
+        return float(bisect.bisect_right(self._sorted, x))
+--- end
+=== rule 3
+kind: behavior
+quote: that are <= x
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all
+note: the variant counts the samples that are < x
+--- find
+        return bisect.bisect_right(self._sorted, x) / self.n
+--- replace
+        return bisect.bisect_left(self._sorted, x) / self.n
+--- end
+=== rule 4
+kind: behavior
+quote: sf(x) -> float returns 1 - cdf(x)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all, test_cdf_above_max_and_below_min
+note: the variant returns cdf(x); differs on sf(2) for samples [2, 2, 2, 5]; no hidden test calls sf
+--- find
+        return 1 - self.cdf(x)
+--- replace
+        return self.cdf(x)
+--- end
+=== rule 5
+kind: behavior
+quote: quantile(q) -> float for q in [0, 1] uses linear interpolation between order statistics: with n samples sorted ascending, position p = (n - 1) * q, and the result is sorted[floor(p)] + (p - floor(p)) * (sorted[floor(p) + 1] - sorted[floor(p)])
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_interpolation_between_order_statistics; public: -
+note: includes "so quantile(0) is the minimum and quantile(1) the maximum"; the variant returns the lower order statistic without interpolation
+--- find
+        return self._sorted[lo] + frac * (self._sorted[lo + 1] - self._sorted[lo])
+--- replace
+        return float(self._sorted[lo])
+--- end
+=== rule 6
+kind: behavior
+quote: when p is a whole number the result is exactly sorted[p] with no interpolation term, so an infinite neighbor does not change it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whole_number_positions_return_the_order_statistic_even_beside_infinity
+note: the variant applies the formula for a whole p too; differs on quantile(0) for samples [1, inf], which is nan in the variant
+--- find
+        if frac == 0:
+            return float(self._sorted[lo])
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: iqr() -> quantile(0.75) - quantile(0.25)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_mean_and_iqr_on_larger_sample; public: -
+note: the variant returns quantile(0.75) - quantile(0.5)
+--- find
+        return self.quantile(0.75) - self.quantile(0.25)
+--- replace
+        return self.quantile(0.75) - self.quantile(0.5)
+--- end
+=== rule 8
+kind: behavior
+quote: ecdf_points() -> list[tuple[float, float]] lists each [...] sample value [...] with its cdf value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all
+note: the variant pairs each value with the fraction of samples below it
+--- find
+                points.append((value, (i + 1) / self.n))
+--- replace
+                points.append((value, i / self.n))
+--- end
+=== rule 9
+kind: behavior
+quote: each distinct sample value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all
+note: the variant lists a value once per sample; differs on samples [2, 2, 2, 5]; no hidden test calls ecdf_points with a repeated value
+--- find
+            if i + 1 == self.n or self._sorted[i + 1] != value:
+--- replace
+            if True:
+--- end
+=== rule 10
+kind: behavior
+quote: ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all
+note: ecdf_points; the variant lists the values in descending order
+--- find
+        return points
+--- replace
+        return points[::-1]
+--- end
+=== rule 11
+kind: behavior
+quote: Properties n (sample count)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quantile_endpoints_are_min_and_max
+note: the variant gives n as the count plus one and uses the true count inside; differs on EmpiricalDistribution([9, 3, 7]).n; no hidden test reads n
+--- find
+        self.n = len(samples)
+--- replace
+        self.n = len(samples) + 1
+--- end
+--- find
+        return bisect.bisect_right(self._sorted, x) / self.n
+--- replace
+        return bisect.bisect_right(self._sorted, x) / len(self._sorted)
+--- end
+--- find
+        p = (self.n - 1) * q
+--- replace
+        p = (len(self._sorted) - 1) * q
+--- end
+--- find
+        if lo >= self.n - 1:
+--- replace
+        if lo >= len(self._sorted) - 1:
+--- end
+--- find
+            if i + 1 == self.n or self._sorted[i + 1] != value:
+--- replace
+            if i + 1 == len(self._sorted) or self._sorted[i + 1] != value:
+--- end
+--- find
+                points.append((value, (i + 1) / self.n))
+--- replace
+                points.append((value, (i + 1) / len(self._sorted)))
+--- end
+--- find
+        return sum(self._sorted) / self.n
+--- replace
+        return sum(self._sorted) / len(self._sorted)
+--- end
+=== rule 12
+kind: behavior
+quote: min
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quantile_endpoints_are_min_and_max
+note: property min; the variant returns the largest sample; differs on EmpiricalDistribution([9, 3, 7]).min; no hidden test reads min
+--- find
+    def min(self):
+        return self._sorted[0]
+--- replace
+    def min(self):
+        return self._sorted[-1]
+--- end
+=== rule 13
+kind: behavior
+quote: max
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quantile_endpoints_are_min_and_max
+note: property max; the variant returns the smallest sample; differs on EmpiricalDistribution([9, 3, 7]).max; no hidden test reads max
+--- find
+    def max(self):
+        return self._sorted[-1]
+--- replace
+    def max(self):
+        return self._sorted[0]
+--- end
+=== rule 14
+kind: behavior
+quote: and mean
+read: hidden=yes public=no
+read_tests: hidden: test_single_sample, test_mean_and_iqr_on_larger_sample; public: -
+--- find
+        return sum(self._sorted) / self.n
+--- replace
+        return sum(self._sorted) / self.n + 1
+--- end
+=== rule 15
+kind: behavior
+quote: Errors raise ValueError: an empty samples list
+read: hidden=yes public=no
+read_tests: hidden: test_empty_samples_raise_value_error; public: -
+--- find
+        if not isinstance(samples, list) or not samples:
+--- replace
+        if not isinstance(samples, list):
+--- end
+=== rule 16
+kind: behavior
+quote: a NaN sample
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_and_non_number_samples_rejected
+note: differs on EmpiricalDistribution([1.0, math.nan])
+--- find
+            if isinstance(s, float) and math.isnan(s):
+                raise ValueError("NaN sample")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: or q outside [0, 1]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_q_outside_range_raises_value_error
+note: differs on quantile(1.01)
+--- find
+        if isinstance(q, bool) or not isinstance(q, (int, float)) or not 0 <= q <= 1:
+--- replace
+        if isinstance(q, bool) or not isinstance(q, (int, float)):
+--- end
+=== rule 18
+kind: behavior
+quote: (a bool q also raises ValueError)
+read: hidden=yes public=yes
+read_tests: hidden: test_bool_q_raises_value_error; public: test_q_outside_range_raises_value_error
+--- find
+        if isinstance(q, bool) or not isinstance(q, (int, float)) or not 0 <= q <= 1:
+--- replace
+        if not isinstance(q, (int, float)) or not 0 <= q <= 1:
+--- end
+=== rule 19
+kind: behavior
+quote: a sample that is not an int or float [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_and_non_number_samples_rejected
+note: differs on EmpiricalDistribution(['2']), which the variant accepts; for the samples [1, '2'] of the public test the variant still raises TypeError, from the sort
+--- find
+            if isinstance(s, bool) or not isinstance(s, (int, float)):
+--- replace
+            if isinstance(s, bool):
+--- end
+=== rule 20
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_and_non_number_samples_rejected
+note: differs on EmpiricalDistribution([True])
+--- find
+            if isinstance(s, bool) or not isinstance(s, (int, float)):
+--- replace
+            if not isinstance(s, (int, float)):
+--- end
+=== rule 21
+kind: example
+quote: Example: for samples [1, 2, 3, 4]: cdf(2) == 0.5, cdf(2.5) == 0.5, cdf(0) == 0.0, quantile(0.5) == 2.5, quantile(0.25) == 1.75, iqr() == 1.5, and ecdf_points() == [(1, 0.25), (2, 0.5), (3, 0.75), (4, 1.0)]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

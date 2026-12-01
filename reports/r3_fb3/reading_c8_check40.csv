@@ -1,0 +1,417 @@
+row,task,mutant_id,category,diff,checker_class
+1,task372,8,CAT,"--- src/solution.py
++++ src/solution.py
+@@ -13,7 +13,7 @@
+ 
+ def sign_webhook(body: bytes, secret: bytes, timestamp: int) -> str:
+     _check_bytes(body, ""body"")
+-    _check_bytes(secret, ""secret"")
++    _check_bytes(secret, ""XXsecretXX"")
+     if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+         raise TypeError(""timestamp must be an int"")
+     return f""t={timestamp},v1={_expected(body, secret, timestamp)}""",
+2,task243,7,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -1,5 +1,5 @@
+ INT_DIRECTIVES = {""max-age"", ""s-maxage"", ""stale-while-revalidate""}
+-FLAG_DIRECTIVES = {""no-cache"", ""no-store"", ""must-revalidate"", ""private"", ""public"", ""immutable""}
++FLAG_DIRECTIVES = {""no-cache"", ""no-store"", ""XXmust-revalidateXX"", ""private"", ""public"", ""immutable""}
+ 
+ 
+ def parse_cache_control(value: str) -> dict:",
+3,task246,1,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -1,6 +1,6 @@
+ import re
+ 
+-_UNRESERVED = set(""ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"")
++_UNRESERVED = set(""XXABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~XX"")
+ _RESERVED = set("":/?#[]@!$&'()*+,;="")
+ _NAME = re.compile(r""^[A-Za-z0-9_]+$"")
+ _TRIPLET = re.compile(r""%[0-9A-Fa-f]{2}"")",
+4,task402,1,FIO,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ 
+ class JsonLogWriter:
+     def __init__(self, path: str, max_lines: int, backups: int):
+-        for name, value, low in ((""max_lines"", max_lines, 1), (""backups"", backups, 0)):
++        for name, value, low in ((""XXmax_linesXX"", max_lines, 1), (""backups"", backups, 0)):
+             if isinstance(value, bool) or not isinstance(value, int) or value < low:
+                 raise ValueError(f""{name} must be an int >= {low}"")
+         self.path = path",
+5,task347,43,DBS,"--- src/solution.py
++++ src/solution.py
+@@ -60,7 +60,7 @@
+         return [(v, json.loads(d), t) for v, d, t in rows]
+ 
+     def revert(self, item_id: int, version: int, now: int) -> int:
+-        _int(item_id, ""item_id"")
++        _int(item_id, ""XXitem_idXX"")
+         _int(now, ""now"")
+         row = self._row(item_id)
+         if row is None:",
+6,task351,47,DBS,"--- src/solution.py
++++ src/solution.py
+@@ -47,7 +47,7 @@
+                 self._conn.rollback()
+             else:
+                 self._conn.execute(""ROLLBACK TO SAVEPOINT summary_write"")
+-                self._conn.execute(""RELEASE SAVEPOINT summary_write"")
++                self._conn.execute(""XXRELEASE SAVEPOINT summary_writeXX"")
+             raise
+         return len(groups)",
+7,task342,29,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -41,7 +41,7 @@
+ def _stmt_exprs(stmt: ast.stmt):
+     """"""Expressions directly attached to a statement (not its child blocks).""""""
+     for field, value in ast.iter_fields(stmt):
+-        if field in (""body"", ""orelse"", ""finalbody"", ""handlers""):
++        if field in (""body"", ""orelse"", ""finalbody"", ""XXhandlersXX""):
+             continue
+         if isinstance(value, ast.expr):
+             yield value",
+8,task250,21,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ 
+ _DAYS = [""Mon"", ""Tue"", ""Wed"", ""Thu"", ""Fri"", ""Sat"", ""Sun""]
+ _FULL_DAYS = [""Monday"", ""Tuesday"", ""Wednesday"", ""Thursday"", ""Friday"", ""Saturday"", ""Sunday""]
+-_MONTHS = [""Jan"", ""Feb"", ""Mar"", ""Apr"", ""May"", ""Jun"", ""Jul"", ""Aug"", ""Sep"", ""Oct"", ""Nov"", ""Dec""]
++_MONTHS = [""Jan"", ""Feb"", ""Mar"", ""Apr"", ""XXMayXX"", ""Jun"", ""Jul"", ""Aug"", ""Sep"", ""Oct"", ""Nov"", ""Dec""]
+ 
+ _IMF = re.compile(r""^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$"", re.ASCII)
+ _RFC850 = re.compile(r""^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$"", re.ASCII)",
+9,task243,9,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -1,5 +1,5 @@
+ INT_DIRECTIVES = {""max-age"", ""s-maxage"", ""stale-while-revalidate""}
+-FLAG_DIRECTIVES = {""no-cache"", ""no-store"", ""must-revalidate"", ""private"", ""public"", ""immutable""}
++FLAG_DIRECTIVES = {""no-cache"", ""no-store"", ""must-revalidate"", ""private"", ""XXpublicXX"", ""immutable""}
+ 
+ 
+ def parse_cache_control(value: str) -> dict:",
+10,task390,12,CCA,"--- src/solution.py
++++ src/solution.py
+@@ -18,7 +18,7 @@
+         clock: Callable[[], float],
+         sleep: Callable[[float], Awaitable[None]],
+     ) -> None:
+-        self._rate = _number_at_least(rate, 1, False, ""rate"")
++        self._rate = _number_at_least(rate, 1, False, ""XXrateXX"")
+         self._per = _number_at_least(per, 0, True, ""per"")
+         if not callable(clock) or not callable(sleep):
+             raise TypeError(""clock and sleep must be callable"")",
+11,task362,26,CAT,"--- src/solution.py
++++ src/solution.py
+@@ -30,7 +30,7 @@
+             return True
+ 
+     def purge(self, now: int) -> int:
+-        self._check_int(now, ""now"")
++        self._check_int(now, ""XXnowXX"")
+         cutoff = now - self._window
+         with self._lock:
+             stale = [n for n, ts in self._seen.items() if ts < cutoff]",
+12,task244,51,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -30,7 +30,7 @@
+         return [(False, ""*"")]
+     tags = []
+     for part in _split_tags(header):
+-        if part.strip() == ""*"":
++        if part.strip() == ""XX*XX"":
+             raise ValueError(""'*' cannot be mixed with entity tags"")
+         tags.append(_parse_tag(part))
+     return tags",
+13,task335,9,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -28,7 +28,7 @@
+             names.add(node.name)
+         elif isinstance(node, (ast.Import, ast.ImportFrom)):
+             for alias in node.names:
+-                names.add((alias.asname or alias.name).split(""."")[0])
++                names.add((alias.asname or alias.name).split(""XX.XX"")[0])
+     return names",
+14,task248,8,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -1,7 +1,7 @@
+ _UNRESERVED = set(""ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"")
+ _SUB_DELIMS = set(""!$&'()*+,;="")
+ _KEEP = {
+-    ""path"": _UNRESERVED | _SUB_DELIMS | set("":@""),
++    ""path"": _UNRESERVED | _SUB_DELIMS | set(""XX:@XX""),
+     ""query"": _UNRESERVED | (_SUB_DELIMS - set(""&+="")) | set("":@/?""),
+     ""form"": _UNRESERVED - {""~""},
+ }",
+15,task304,15,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -2,7 +2,7 @@
+ for _letters, _digit in ((""BFPV"", ""1""), (""CGJKQSXZ"", ""2""), (""DT"", ""3""), (""L"", ""4""), (""MN"", ""5""), (""R"", ""6"")):
+     for _ch in _letters:
+         _CODES[_ch] = _digit
+-_SEPARATORS = set(""HW"")
++_SEPARATORS = set(""XXHWXX"")
+ 
+ 
+ def soundex(name: str) -> str:",
+16,task332,59,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -60,7 +60,7 @@
+                 for child in ast.iter_child_nodes(node):
+                     if isinstance(child, ast.stmt):
+                         visit([child], prefix, in_class)
+-                    elif isinstance(getattr(child, ""body"", None), list):
++                    elif isinstance(getattr(child, ""XXbodyXX"", None), list):
+                         visit(child.body, prefix, in_class)
+ 
+     visit(tree.body, """", False)",
+17,task313,9,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -1,4 +1,4 @@
+-UNITS = {w: i for i, w in enumerate([""zero"", ""one"", ""two"", ""three"", ""four"", ""five"", ""six"", ""seven"", ""eight"", ""nine"",
++UNITS = {w: i for i, w in enumerate([""zero"", ""one"", ""two"", ""three"", ""four"", ""five"", ""six"", ""seven"", ""XXeightXX"", ""nine"",
+                                      ""ten"", ""eleven"", ""twelve"", ""thirteen"", ""fourteen"", ""fifteen"", ""sixteen"",
+                                      ""seventeen"", ""eighteen"", ""nineteen""])}
+ TENS = {w: 10 * (i + 2) for i, w in enumerate([""twenty"", ""thirty"", ""forty"", ""fifty"", ""sixty"", ""seventy"", ""eighty"", ""ninety""])}",
+18,task252,116,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -65,7 +65,7 @@
+             raise ValueError(""length uses a longer form than necessary"")
+         pos = 10
+     _check_control(opcode, fin, length)
+-    key = b""""
++    key = b""XXXX""
+     if masked:
+         key = data[pos:pos + 4]
+         if len(key) < 4:",
+19,task234,39,CAT,"--- src/solution.py
++++ src/solution.py
+@@ -34,7 +34,7 @@
+     for i, record in enumerate(records):
+         if record.get(""prefix"") != prefix or record.get(""lookup"") != lookup:
+             continue
+-        if hmac.compare_digest(digest, str(record.get(""hash"", """"))):
++        if hmac.compare_digest(digest, str(record.get(""hash"", ""XXXX""))):
+             return i
+     return None",
+20,task378,35,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -34,7 +34,7 @@
+         pairs.append((key, value))
+     if sort:
+         pairs.sort(key=lambda kv: (kv[0], kv[1]))
+-    return ""&"".join(f""{quote(k, safe='')}={quote(v, safe='')}"" for k, v in pairs)
++    return ""&"".join(f""{quote(k, safe='XXXX')}={quote(v, safe='')}"" for k, v in pairs)
+ 
+ 
+ def canonical_url(url: str, **kwargs) -> str:",
+21,task378,36,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -34,7 +34,7 @@
+         pairs.append((key, value))
+     if sort:
+         pairs.sort(key=lambda kv: (kv[0], kv[1]))
+-    return ""&"".join(f""{quote(k, safe='')}={quote(v, safe='')}"" for k, v in pairs)
++    return ""&"".join(f""{quote(k, safe='')}={quote(v, safe='XXXX')}"" for k, v in pairs)
+ 
+ 
+ def canonical_url(url: str, **kwargs) -> str:",
+22,task311,6,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -1,7 +1,7 @@
+ import unicodedata
+ 
+ ESC = ""\x1b""
+-_ZERO_WIDTH = {""​"", ""‌"", ""‍"", ""﻿""}
++_ZERO_WIDTH = {""​"", ""‌"", ""‍"", ""XX﻿XX""}
+ 
+ 
+ def strip_ansi(text: str) -> str:",
+23,task313,15,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -1,5 +1,5 @@
+ UNITS = {w: i for i, w in enumerate([""zero"", ""one"", ""two"", ""three"", ""four"", ""five"", ""six"", ""seven"", ""eight"", ""nine"",
+-                                     ""ten"", ""eleven"", ""twelve"", ""thirteen"", ""fourteen"", ""fifteen"", ""sixteen"",
++                                     ""ten"", ""eleven"", ""twelve"", ""thirteen"", ""XXfourteenXX"", ""fifteen"", ""sixteen"",
+                                      ""seventeen"", ""eighteen"", ""nineteen""])}
+ TENS = {w: 10 * (i + 2) for i, w in enumerate([""twenty"", ""thirty"", ""forty"", ""fifty"", ""sixty"", ""seventy"", ""eighty"", ""ninety""])}
+ SCALES = {""thousand"": 1_000, ""million"": 1_000_000, ""billion"": 1_000_000_000}",
+24,task250,22,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ 
+ _DAYS = [""Mon"", ""Tue"", ""Wed"", ""Thu"", ""Fri"", ""Sat"", ""Sun""]
+ _FULL_DAYS = [""Monday"", ""Tuesday"", ""Wednesday"", ""Thursday"", ""Friday"", ""Saturday"", ""Sunday""]
+-_MONTHS = [""Jan"", ""Feb"", ""Mar"", ""Apr"", ""May"", ""Jun"", ""Jul"", ""Aug"", ""Sep"", ""Oct"", ""Nov"", ""Dec""]
++_MONTHS = [""Jan"", ""Feb"", ""Mar"", ""Apr"", ""May"", ""XXJunXX"", ""Jul"", ""Aug"", ""Sep"", ""Oct"", ""Nov"", ""Dec""]
+ 
+ _IMF = re.compile(r""^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$"", re.ASCII)
+ _RFC850 = re.compile(r""^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$"", re.ASCII)",
+25,task369,9,CAT,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ class LoginThrottle:
+     def __init__(self, base_delay: float = 1.0, factor: float = 2.0, max_delay: float = 300.0,
+                  ip_limit: int = 20, ip_window: float = 3600.0) -> None:
+-        for value, name in ((base_delay, ""base_delay""), (factor, ""factor""), (max_delay, ""max_delay""), (ip_window, ""ip_window"")):
++        for value, name in ((base_delay, ""base_delay""), (factor, ""factor""), (max_delay, ""max_delay""), (ip_window, ""XXip_windowXX"")):
+             if (isinstance(value, bool) or not isinstance(value, (int, float))
+                     or not math.isfinite(value) or value <= 0):
+                 raise ValueError(f""{name} must be a finite positive number"")",
+26,task217,18,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -37,7 +37,7 @@
+     if isinstance(node, (ast.Import, ast.ImportFrom)):
+         out = []
+         for alias in node.names:
+-            if alias.name != ""*"":
++            if alias.name != ""XX*XX"":
+                 alias_line = getattr(alias, ""lineno"", line)
+                 out.append((alias_line, alias.asname or alias.name.split(""."")[0], ""import""))
+         return out",
+27,task310,16,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -1,6 +1,6 @@
+ DEFAULT_ABBREVIATIONS = frozenset({""mr"", ""mrs"", ""ms"", ""dr"", ""prof"", ""sr"", ""jr"", ""st"", ""vs"", ""etc"", ""e.g"", ""i.e""})
+ _TERMINALS = "".!?""
+-_CLOSERS = ""\""')]""
++_CLOSERS = ""XX\""')]XX""
+ _OPENERS = ""\""'([""",
+28,task211,56,ODP,"--- src/solution.py
++++ src/solution.py
+@@ -70,7 +70,7 @@
+                     messages.append(f""{name} is required"")
+                 continue
+             for kind, arg in rules:
+-                if kind == ""required"":
++                if kind == ""XXrequiredXX"":
+                     continue
+                 msg = self._fails(kind, arg, data[name], name)
+                 if msg is not None:",
+29,task342,26,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -41,7 +41,7 @@
+ def _stmt_exprs(stmt: ast.stmt):
+     """"""Expressions directly attached to a statement (not its child blocks).""""""
+     for field, value in ast.iter_fields(stmt):
+-        if field in (""body"", ""orelse"", ""finalbody"", ""handlers""):
++        if field in (""XXbodyXX"", ""orelse"", ""finalbody"", ""handlers""):
+             continue
+         if isinstance(value, ast.expr):
+             yield value",
+30,task366,4,CAT,"--- src/solution.py
++++ src/solution.py
+@@ -21,7 +21,7 @@
+ 
+ 
+ def _b64(raw: bytes) -> str:
+-    return base64.urlsafe_b64encode(raw).decode(""ascii"").rstrip(""="")
++    return base64.urlsafe_b64encode(raw).decode(""ascii"").rstrip(""XX=XX"")
+ 
+ 
+ def _unb64(text: str) -> bytes:",
+31,task380,54,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -36,7 +36,7 @@
+     if target.startswith(""http://"") or target.startswith(""https://""):
+         return {""absolute"": target}
+     host, sep, port = target.partition("":"")
+-    if not sep or host == """" or "":"" in port or not port.isdigit() or not port.isascii():
++    if not sep or host == """" or ""XX:XX"" in port or not port.isdigit() or not port.isascii():
+         raise ValueError(f""invalid request target: {target!r}"")
+     number = int(port)
+     if number > 65535:",
+32,task375,5,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -6,7 +6,7 @@
+ 
+ 
+ def parse_authorization(header: str | None) -> tuple[str, str]:
+-    if not isinstance(header, str) or header == """":
++    if not isinstance(header, str) or header == ""XXXX"":
+         raise ValueError(""missing or empty Authorization header"")
+     if "" "" not in header:
+         raise ValueError(""Authorization header has no space"")",
+33,task308,26,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -23,7 +23,7 @@
+     return profile
+ 
+ 
+-def split_outside(text: str, sep: str = "","", brackets: str = ""()[]{}"", quotes: str = ""\""'"") -> list:
++def split_outside(text: str, sep: str = "","", brackets: str = ""XX()[]{}XX"", quotes: str = ""\""'"") -> list:
+     opening, closing = _pairs(brackets)
+     if not sep:
+         raise ValueError(""sep must not be empty"")",
+34,task302,71,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -39,7 +39,7 @@
+     return body + ""-""
+ 
+ 
+-def parse_number(text: str, thousands: str = "","", decimal_mark: str = ""."") -> float:
++def parse_number(text: str, thousands: str = "","", decimal_mark: str = ""XX.XX"") -> float:
+     if not isinstance(text, str) or not text.strip():
+         raise ValueError(""text must be a non-empty str"")
+     text = text.strip()",
+35,task248,12,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -2,7 +2,7 @@
+ _SUB_DELIMS = set(""!$&'()*+,;="")
+ _KEEP = {
+     ""path"": _UNRESERVED | _SUB_DELIMS | set("":@""),
+-    ""query"": _UNRESERVED | (_SUB_DELIMS - set(""&+="")) | set("":@/?""),
++    ""query"": _UNRESERVED | (_SUB_DELIMS - set(""XX&+=XX"")) | set("":@/?""),
+     ""form"": _UNRESERVED - {""~""},
+ }
+ _HEX = ""0123456789abcdefABCDEF""",
+36,task318,26,ODP,"--- src/solution.py
++++ src/solution.py
+@@ -35,7 +35,7 @@
+         return Point(**values)
+ 
+     def translated(self, dx: float, dy: float) -> ""Point"":
+-        return Point(self.x + _number(dx, ""dx""), self.y + _number(dy, ""dy""), self.label)
++        return Point(self.x + _number(dx, ""dx""), self.y + _number(dy, ""XXdyXX""), self.label)
+ 
+     def distance_to(self, other: ""Point"") -> float:
+         if not isinstance(other, Point):",
+37,task243,6,WNT,"--- src/solution.py
++++ src/solution.py
+@@ -1,5 +1,5 @@
+ INT_DIRECTIVES = {""max-age"", ""s-maxage"", ""stale-while-revalidate""}
+-FLAG_DIRECTIVES = {""no-cache"", ""no-store"", ""must-revalidate"", ""private"", ""public"", ""immutable""}
++FLAG_DIRECTIVES = {""no-cache"", ""XXno-storeXX"", ""must-revalidate"", ""private"", ""public"", ""immutable""}
+ 
+ 
+ def parse_cache_control(value: str) -> dict:",
+38,task331,27,TCQ,"--- src/solution.py
++++ src/solution.py
+@@ -27,7 +27,7 @@
+     if isinstance(node, ast.Import):
+         return any(alias.name.split(""."")[0] in DEBUG_MODULES for alias in node.names)
+     if isinstance(node, ast.ImportFrom):
+-        return bool(node.module) and node.module.split(""."")[0] in DEBUG_MODULES
++        return bool(node.module) and node.module.split(""XX.XX"")[0] in DEBUG_MODULES
+     return False",
+39,task275,109,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -80,7 +80,7 @@
+         if quote:
+             if escaped:
+                 escaped = False
+-            elif ch == ""\\"" and quote == '""':
++            elif ch == ""XX\\XX"" and quote == '""':
+                 escaped = True
+             elif ch == quote:
+                 quote = None",
+40,task313,10,SPT,"--- src/solution.py
++++ src/solution.py
+@@ -1,4 +1,4 @@
+-UNITS = {w: i for i, w in enumerate([""zero"", ""one"", ""two"", ""three"", ""four"", ""five"", ""six"", ""seven"", ""eight"", ""nine"",
++UNITS = {w: i for i, w in enumerate([""zero"", ""one"", ""two"", ""three"", ""four"", ""five"", ""six"", ""seven"", ""eight"", ""XXnineXX"",
+                                      ""ten"", ""eleven"", ""twelve"", ""thirteen"", ""fourteen"", ""fifteen"", ""sixteen"",
+                                      ""seventeen"", ""eighteen"", ""nineteen""])}
+ TENS = {w: 10 * (i + 2) for i, w in enumerate([""twenty"", ""thirty"", ""forty"", ""fifty"", ""sixty"", ""seventy"", ""eighty"", ""ninety""])}",

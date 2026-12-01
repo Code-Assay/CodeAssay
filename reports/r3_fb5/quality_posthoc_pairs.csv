@@ -1,0 +1,1369 @@
+measurement,measure,model_a,model_b,tasks_with_nonzero_difference,mean_difference_a_minus_b,p,p_holm,holm_below_0.05
+old,"style, no whitespace codes",deepseek-v4-pro,deepseek-v4-flash,37,1.5480,0.00576409,0.541824,0
+old,"style, no whitespace codes",deepseek-v4-pro,qwen35-397b,36,2.3486,0.000773479,0.093591,0
+old,"style, no whitespace codes",deepseek-v4-pro,mistral-large-2512,42,0.6193,0.540076,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,llama4-maverick,41,0.6591,0.327868,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,gpt-oss-120b,40,0.4990,0.294439,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,qwen3-coder-480b,37,2.9559,6.00699e-06,0.00101518,1
+old,"style, no whitespace codes",deepseek-v4-pro,llama33-70b,41,0.6473,0.44452,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,qwen36-35b,34,3.1752,2.09067e-06,0.000355414,1
+old,"style, no whitespace codes",deepseek-v4-pro,gemma4-31b,44,0.0503,0.962766,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,nemotron35-lightning,36,3.3151,4.96011e-07,8.48179e-05,1
+old,"style, no whitespace codes",deepseek-v4-pro,mistral-small-32,41,0.9531,0.235715,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,gpt-oss-20b,40,2.6572,0.000131186,0.0184972,1
+old,"style, no whitespace codes",deepseek-v4-pro,qwen3-coder-next,38,2.6910,4.18149e-05,0.00639767,1
+old,"style, no whitespace codes",deepseek-v4-pro,ministral-14b,43,0.8221,0.46137,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,gemma3-4b,43,2.6607,6.1083e-06,0.00102619,1
+old,"style, no whitespace codes",deepseek-v4-pro,gemma3-12b,38,0.7334,0.159488,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,llama31-8b,41,-1.4573,0.225634,1,0
+old,"style, no whitespace codes",deepseek-v4-pro,ling30-tiny,35,3.0696,1.53009e-05,0.00246345,1
+old,"style, no whitespace codes",deepseek-v4-flash,qwen35-397b,21,0.8006,0.130545,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,mistral-large-2512,29,-0.9286,0.144398,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,llama4-maverick,25,-0.8889,0.131848,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,gpt-oss-120b,29,-1.0490,0.15045,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,qwen3-coder-480b,19,1.4079,0.00621026,0.577554,0
+old,"style, no whitespace codes",deepseek-v4-flash,llama33-70b,26,-0.9007,0.0961855,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,qwen36-35b,18,1.6272,0.00198517,0.210428,0
+old,"style, no whitespace codes",deepseek-v4-flash,gemma4-31b,31,-1.4977,0.00663865,0.593567,0
+old,"style, no whitespace codes",deepseek-v4-flash,nemotron35-lightning,19,1.7671,0.00021367,0.0284181,1
+old,"style, no whitespace codes",deepseek-v4-flash,mistral-small-32,26,-0.5949,0.409125,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,gpt-oss-20b,22,1.1092,0.0619159,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,qwen3-coder-next,20,1.1430,0.0569146,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,ministral-14b,28,-0.7258,0.186516,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,gemma3-4b,30,1.1127,0.115599,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,gemma3-12b,25,-0.8146,0.509736,1,0
+old,"style, no whitespace codes",deepseek-v4-flash,llama31-8b,30,-3.0053,0.00170829,0.187912,0
+old,"style, no whitespace codes",deepseek-v4-flash,ling30-tiny,19,1.5216,0.0100095,0.86082,0
+old,"style, no whitespace codes",qwen35-397b,mistral-large-2512,27,-1.7293,0.0116452,0.9782,0
+old,"style, no whitespace codes",qwen35-397b,llama4-maverick,25,-1.6895,0.0199135,1,0
+old,"style, no whitespace codes",qwen35-397b,gpt-oss-120b,31,-1.8496,0.00645122,0.587061,0
+old,"style, no whitespace codes",qwen35-397b,qwen3-coder-480b,15,0.6073,0.155635,1,0
+old,"style, no whitespace codes",qwen35-397b,llama33-70b,25,-1.7013,0.010989,0.934065,0
+old,"style, no whitespace codes",qwen35-397b,qwen36-35b,11,0.8266,0.0328542,1,0
+old,"style, no whitespace codes",qwen35-397b,gemma4-31b,30,-2.2983,0.00240445,0.247658,0
+old,"style, no whitespace codes",qwen35-397b,nemotron35-lightning,15,0.9665,0.0145966,1,0
+old,"style, no whitespace codes",qwen35-397b,mistral-small-32,25,-1.3955,0.0543523,1,0
+old,"style, no whitespace codes",qwen35-397b,gpt-oss-20b,19,0.3086,0.493901,1,0
+old,"style, no whitespace codes",qwen35-397b,qwen3-coder-next,15,0.3424,0.334277,1,0
+old,"style, no whitespace codes",qwen35-397b,ministral-14b,26,-1.5265,0.0318351,1,0
+old,"style, no whitespace codes",qwen35-397b,gemma3-4b,28,0.3121,0.891314,1,0
+old,"style, no whitespace codes",qwen35-397b,gemma3-12b,25,-1.6152,0.0826113,1,0
+old,"style, no whitespace codes",qwen35-397b,llama31-8b,30,-3.8059,0.000527824,0.0654502,0
+old,"style, no whitespace codes",qwen35-397b,ling30-tiny,12,0.7210,0.157939,1,0
+old,"style, no whitespace codes",mistral-large-2512,llama4-maverick,25,0.0398,0.967806,1,0
+old,"style, no whitespace codes",mistral-large-2512,gpt-oss-120b,38,-0.1204,0.822139,1,0
+old,"style, no whitespace codes",mistral-large-2512,qwen3-coder-480b,22,2.3365,0.000155418,0.0211369,1
+old,"style, no whitespace codes",mistral-large-2512,llama33-70b,26,0.0280,0.829079,1,0
+old,"style, no whitespace codes",mistral-large-2512,qwen36-35b,23,2.5558,4.58487e-05,0.006969,1
+old,"style, no whitespace codes",mistral-large-2512,gemma4-31b,28,-0.5691,0.501711,1,0
+old,"style, no whitespace codes",mistral-large-2512,nemotron35-lightning,24,2.6957,2.06855e-05,0.00326831,1
+old,"style, no whitespace codes",mistral-large-2512,mistral-small-32,20,0.3337,0.411465,1,0
+old,"style, no whitespace codes",mistral-large-2512,gpt-oss-20b,23,2.0378,0.000112141,0.0161483,1
+old,"style, no whitespace codes",mistral-large-2512,qwen3-coder-next,24,2.0717,0.000965689,0.112986,0
+old,"style, no whitespace codes",mistral-large-2512,ministral-14b,22,0.2028,0.48517,1,0
+old,"style, no whitespace codes",mistral-large-2512,gemma3-4b,30,2.0413,0.00119734,0.135299,0
+old,"style, no whitespace codes",mistral-large-2512,gemma3-12b,23,0.1140,0.171102,1,0
+old,"style, no whitespace codes",mistral-large-2512,llama31-8b,29,-2.0767,0.0614197,1,0
+old,"style, no whitespace codes",mistral-large-2512,ling30-tiny,24,2.4503,0.000144696,0.0199681,1
+old,"style, no whitespace codes",llama4-maverick,gpt-oss-120b,35,-0.1602,0.768128,1,0
+old,"style, no whitespace codes",llama4-maverick,qwen3-coder-480b,19,2.2967,0.000290909,0.0375273,1
+old,"style, no whitespace codes",llama4-maverick,llama33-70b,18,-0.0118,0.777118,1,0
+old,"style, no whitespace codes",llama4-maverick,qwen36-35b,20,2.5160,0.000217695,0.0287357,1
+old,"style, no whitespace codes",llama4-maverick,gemma4-31b,27,-0.6089,0.5243,1,0
+old,"style, no whitespace codes",llama4-maverick,nemotron35-lightning,19,2.6559,0.000154143,0.0211176,1
+old,"style, no whitespace codes",llama4-maverick,mistral-small-32,21,0.2939,0.520182,1,0
+old,"style, no whitespace codes",llama4-maverick,gpt-oss-20b,18,1.9981,0.000195066,0.0263339,1
+old,"style, no whitespace codes",llama4-maverick,qwen3-coder-next,21,2.0319,0.00235204,0.244612,0
+old,"style, no whitespace codes",llama4-maverick,ministral-14b,22,0.1630,0.54807,1,0
+old,"style, no whitespace codes",llama4-maverick,gemma3-4b,26,2.0015,0.0017089,0.187912,0
+old,"style, no whitespace codes",llama4-maverick,gemma3-12b,19,0.0743,0.15899,1,0
+old,"style, no whitespace codes",llama4-maverick,llama31-8b,24,-2.1165,0.0177137,1,0
+old,"style, no whitespace codes",llama4-maverick,ling30-tiny,20,2.4105,0.00107645,0.124868,0
+old,"style, no whitespace codes",gpt-oss-120b,qwen3-coder-480b,28,2.4569,8.9775e-05,0.0132867,1
+old,"style, no whitespace codes",gpt-oss-120b,llama33-70b,37,0.1483,0.987963,1,0
+old,"style, no whitespace codes",gpt-oss-120b,qwen36-35b,29,2.6762,0.000129494,0.0183882,1
+old,"style, no whitespace codes",gpt-oss-120b,gemma4-31b,39,-0.4487,0.430407,1,0
+old,"style, no whitespace codes",gpt-oss-120b,nemotron35-lightning,29,2.8161,7.99973e-06,0.00132796,1
+old,"style, no whitespace codes",gpt-oss-120b,mistral-small-32,33,0.4541,0.52588,1,0
+old,"style, no whitespace codes",gpt-oss-120b,gpt-oss-20b,32,2.1582,0.00162802,0.18071,0
+old,"style, no whitespace codes",gpt-oss-120b,qwen3-coder-next,29,2.1921,0.000441795,0.0552244,0
+old,"style, no whitespace codes",gpt-oss-120b,ministral-14b,35,0.3232,0.768109,1,0
+old,"style, no whitespace codes",gpt-oss-120b,gemma3-4b,37,2.1617,0.000381052,0.0480125,1
+old,"style, no whitespace codes",gpt-oss-120b,gemma3-12b,31,0.2344,0.652191,1,0
+old,"style, no whitespace codes",gpt-oss-120b,llama31-8b,38,-1.9563,0.0613669,1,0
+old,"style, no whitespace codes",gpt-oss-120b,ling30-tiny,29,2.5706,0.000268723,0.034934,1
+old,"style, no whitespace codes",qwen3-coder-480b,llama33-70b,21,-2.3086,0.000140926,0.0195887,1
+old,"style, no whitespace codes",qwen3-coder-480b,qwen36-35b,10,0.2193,0.41452,1,0
+old,"style, no whitespace codes",qwen3-coder-480b,gemma4-31b,28,-2.9056,2.26115e-05,0.0035274,1
+old,"style, no whitespace codes",qwen3-coder-480b,nemotron35-lightning,10,0.3592,0.168807,1,0
+old,"style, no whitespace codes",qwen3-coder-480b,mistral-small-32,18,-2.0028,0.00117498,0.133947,0
+old,"style, no whitespace codes",qwen3-coder-480b,gpt-oss-20b,13,-0.2987,0.22133,1,0
+old,"style, no whitespace codes",qwen3-coder-480b,qwen3-coder-next,10,-0.2648,0.798859,1,0
+old,"style, no whitespace codes",qwen3-coder-480b,ministral-14b,21,-2.1337,0.000244417,0.0320186,1
+old,"style, no whitespace codes",qwen3-coder-480b,gemma3-4b,22,-0.2952,0.167595,1,0
+old,"style, no whitespace codes",qwen3-coder-480b,gemma3-12b,18,-2.2225,0.00136794,0.15321,0
+old,"style, no whitespace codes",qwen3-coder-480b,llama31-8b,26,-4.4132,2.09192e-05,0.00328431,1
+old,"style, no whitespace codes",qwen3-coder-480b,ling30-tiny,10,0.1137,0.575062,1,0
+old,"style, no whitespace codes",llama33-70b,qwen36-35b,21,2.5279,9.17561e-05,0.0134882,1
+old,"style, no whitespace codes",llama33-70b,gemma4-31b,27,-0.5970,0.420863,1,0
+old,"style, no whitespace codes",llama33-70b,nemotron35-lightning,21,2.6678,6.88133e-05,0.0103908,1
+old,"style, no whitespace codes",llama33-70b,mistral-small-32,23,0.3058,0.465312,1,0
+old,"style, no whitespace codes",llama33-70b,gpt-oss-20b,20,2.0099,0.000103203,0.0150676,1
+old,"style, no whitespace codes",llama33-70b,qwen3-coder-next,23,2.0437,0.00212314,0.22293,0
+old,"style, no whitespace codes",llama33-70b,ministral-14b,21,0.1748,0.767658,1,0
+old,"style, no whitespace codes",llama33-70b,gemma3-4b,28,2.0134,0.00112869,0.129799,0
+old,"style, no whitespace codes",llama33-70b,gemma3-12b,22,0.0861,0.211266,1,0
+old,"style, no whitespace codes",llama33-70b,llama31-8b,23,-2.1046,0.00513407,0.492871,0
+old,"style, no whitespace codes",llama33-70b,ling30-tiny,20,2.4223,0.000949449,0.112035,0
+old,"style, no whitespace codes",qwen36-35b,gemma4-31b,26,-3.1249,1.30813e-05,0.00213224,1
+old,"style, no whitespace codes",qwen36-35b,nemotron35-lightning,7,0.1399,0.61209,1,0
+old,"style, no whitespace codes",qwen36-35b,mistral-small-32,17,-2.2221,0.000710168,0.0873507,0
+old,"style, no whitespace codes",qwen36-35b,gpt-oss-20b,13,-0.5180,0.0691281,1,0
+old,"style, no whitespace codes",qwen36-35b,qwen3-coder-next,10,-0.4841,0.307749,1,0
+old,"style, no whitespace codes",qwen36-35b,ministral-14b,22,-2.3530,0.000135648,0.0189908,1
+old,"style, no whitespace codes",qwen36-35b,gemma3-4b,23,-0.5145,0.0155826,1,0
+old,"style, no whitespace codes",qwen36-35b,gemma3-12b,18,-2.4418,0.000858584,0.102172,0
+old,"style, no whitespace codes",qwen36-35b,llama31-8b,26,-4.6325,1.48162e-05,0.00240023,1
+old,"style, no whitespace codes",qwen36-35b,ling30-tiny,5,-0.1056,0.892738,1,0
+old,"style, no whitespace codes",gemma4-31b,nemotron35-lightning,27,3.2648,6.21375e-06,0.0010377,1
+old,"style, no whitespace codes",gemma4-31b,mistral-small-32,27,0.9028,0.186329,1,0
+old,"style, no whitespace codes",gemma4-31b,gpt-oss-20b,25,2.6069,1.22236e-05,0.00200467,1
+old,"style, no whitespace codes",gemma4-31b,qwen3-coder-next,28,2.6408,0.000195269,0.0263339,1
+old,"style, no whitespace codes",gemma4-31b,ministral-14b,27,0.7719,0.501107,1,0
+old,"style, no whitespace codes",gemma4-31b,gemma3-4b,31,2.6104,3.54694e-05,0.00546229,1
+old,"style, no whitespace codes",gemma4-31b,gemma3-12b,25,0.6831,0.0734868,1,0
+old,"style, no whitespace codes",gemma4-31b,llama31-8b,30,-1.5076,0.0752056,1,0
+old,"style, no whitespace codes",gemma4-31b,ling30-tiny,25,3.0193,1.74574e-05,0.00279318,1
+old,"style, no whitespace codes",nemotron35-lightning,mistral-small-32,18,-2.3620,0.000326478,0.0417892,1
+old,"style, no whitespace codes",nemotron35-lightning,gpt-oss-20b,12,-0.6579,0.00963298,0.838069,0
+old,"style, no whitespace codes",nemotron35-lightning,qwen3-coder-next,11,-0.6240,0.15486,1,0
+old,"style, no whitespace codes",nemotron35-lightning,ministral-14b,21,-2.4929,6.88133e-05,0.0103908,1
+old,"style, no whitespace codes",nemotron35-lightning,gemma3-4b,23,-0.6544,0.000734276,0.0895817,0
+old,"style, no whitespace codes",nemotron35-lightning,gemma3-12b,17,-2.5817,0.00035019,0.0444741,1
+old,"style, no whitespace codes",nemotron35-lightning,llama31-8b,26,-4.7724,9.29996e-06,0.00153449,1
+old,"style, no whitespace codes",nemotron35-lightning,ling30-tiny,7,-0.2455,0.61209,1,0
+old,"style, no whitespace codes",mistral-small-32,gpt-oss-20b,19,1.7041,0.00289925,0.292824,0
+old,"style, no whitespace codes",mistral-small-32,qwen3-coder-next,19,1.7380,0.00659518,0.593567,0
+old,"style, no whitespace codes",mistral-small-32,ministral-14b,17,-0.1309,0.905794,1,0
+old,"style, no whitespace codes",mistral-small-32,gemma3-4b,24,1.7076,0.0078806,0.693493,0
+old,"style, no whitespace codes",mistral-small-32,gemma3-12b,19,-0.2197,0.259835,1,0
+old,"style, no whitespace codes",mistral-small-32,llama31-8b,23,-2.4104,0.00538107,0.511201,0
+old,"style, no whitespace codes",mistral-small-32,ling30-tiny,18,2.1165,0.00327846,0.327846,0
+old,"style, no whitespace codes",gpt-oss-20b,qwen3-coder-next,16,0.0338,0.679116,1,0
+old,"style, no whitespace codes",gpt-oss-20b,ministral-14b,20,-1.8350,0.000103203,0.0150676,1
+old,"style, no whitespace codes",gpt-oss-20b,gemma3-4b,23,0.0035,0.86714,1,0
+old,"style, no whitespace codes",gpt-oss-20b,gemma3-12b,18,-1.9238,0.00328584,0.327846,0
+old,"style, no whitespace codes",gpt-oss-20b,llama31-8b,24,-4.1145,1.81795e-05,0.00289054,1
+old,"style, no whitespace codes",gpt-oss-20b,ling30-tiny,13,0.4124,0.115851,1,0
+old,"style, no whitespace codes",qwen3-coder-next,ministral-14b,23,-1.8689,0.00181815,0.194542,0
+old,"style, no whitespace codes",qwen3-coder-next,gemma3-4b,22,-0.0304,0.298724,1,0
+old,"style, no whitespace codes",qwen3-coder-next,gemma3-12b,21,-1.9576,0.0135666,1,0
+old,"style, no whitespace codes",qwen3-coder-next,llama31-8b,27,-4.1484,0.000126755,0.018126,1
+old,"style, no whitespace codes",qwen3-coder-next,ling30-tiny,11,0.3786,0.373945,1,0
+old,"style, no whitespace codes",ministral-14b,gemma3-4b,27,1.8385,0.00178866,0.193175,0
+old,"style, no whitespace codes",ministral-14b,gemma3-12b,21,-0.0888,0.106018,1,0
+old,"style, no whitespace codes",ministral-14b,llama31-8b,25,-2.2795,0.00350557,0.343546,0
+old,"style, no whitespace codes",ministral-14b,ling30-tiny,21,2.2474,0.000793286,0.0951944,0
+old,"style, no whitespace codes",gemma3-4b,gemma3-12b,25,-1.9273,0.00416238,0.403751,0
+old,"style, no whitespace codes",gemma3-4b,llama31-8b,30,-4.1180,3.11081e-05,0.00482176,1
+old,"style, no whitespace codes",gemma3-4b,ling30-tiny,21,0.4089,0.0207924,1,0
+old,"style, no whitespace codes",gemma3-12b,llama31-8b,26,-2.1907,0.00632589,0.581982,0
+old,"style, no whitespace codes",gemma3-12b,ling30-tiny,18,2.3362,0.00264051,0.269332,0
+old,"style, no whitespace codes",llama31-8b,ling30-tiny,25,4.5269,7.19187e-05,0.0107159,1
+old,"style, all codes",deepseek-v4-pro,deepseek-v4-flash,39,0.9680,0.298486,1,0
+old,"style, all codes",deepseek-v4-pro,qwen35-397b,47,-25.1816,9.72079e-09,1.22482e-06,1
+old,"style, all codes",deepseek-v4-pro,mistral-large-2512,44,3.3104,0.0322309,1,0
+old,"style, all codes",deepseek-v4-pro,llama4-maverick,44,-1.4211,0.774936,1,0
+old,"style, all codes",deepseek-v4-pro,gpt-oss-120b,41,2.1767,0.0399833,1,0
+old,"style, all codes",deepseek-v4-pro,qwen3-coder-480b,51,-29.3106,5.14528e-10,8.73937e-08,1
+old,"style, all codes",deepseek-v4-pro,llama33-70b,44,-6.4075,0.0447188,1,0
+old,"style, all codes",deepseek-v4-pro,qwen36-35b,48,-22.4014,1.68967e-08,2.01071e-06,1
+old,"style, all codes",deepseek-v4-pro,gemma4-31b,48,-25.1078,2.38203e-09,3.66832e-07,1
+old,"style, all codes",deepseek-v4-pro,nemotron35-lightning,37,6.0061,3.14625e-07,3.46087e-05,1
+old,"style, all codes",deepseek-v4-pro,mistral-small-32,42,3.6441,0.00913017,0.474769,0
+old,"style, all codes",deepseek-v4-pro,gpt-oss-20b,41,5.3482,1.95588e-05,0.0018972,1
+old,"style, all codes",deepseek-v4-pro,qwen3-coder-next,49,-22.3414,4.79938e-09,6.43117e-07,1
+old,"style, all codes",deepseek-v4-pro,ministral-14b,44,3.5132,0.0235707,1,0
+old,"style, all codes",deepseek-v4-pro,gemma3-4b,44,5.3291,1.52014e-06,0.000159615,1
+old,"style, all codes",deepseek-v4-pro,gemma3-12b,39,3.4244,0.00944004,0.480289,0
+old,"style, all codes",deepseek-v4-pro,llama31-8b,44,-7.1599,0.12062,1,0
+old,"style, all codes",deepseek-v4-pro,ling30-tiny,37,1.9983,0.0260617,1,0
+old,"style, all codes",deepseek-v4-flash,qwen35-397b,47,-26.1497,1.32647e-08,1.6183e-06,1
+old,"style, all codes",deepseek-v4-flash,mistral-large-2512,31,2.3424,0.308182,1,0
+old,"style, all codes",deepseek-v4-flash,llama4-maverick,32,-2.3892,0.217144,1,0
+old,"style, all codes",deepseek-v4-flash,gpt-oss-120b,31,1.2087,0.480514,1,0
+old,"style, all codes",deepseek-v4-flash,qwen3-coder-480b,51,-30.2786,5.45915e-10,8.78924e-08,1
+old,"style, all codes",deepseek-v4-flash,llama33-70b,40,-7.3755,0.0325707,1,0
+old,"style, all codes",deepseek-v4-flash,qwen36-35b,44,-23.3695,2.59636e-08,3.01178e-06,1
+old,"style, all codes",deepseek-v4-flash,gemma4-31b,48,-26.0758,1.14392e-08,1.41846e-06,1
+old,"style, all codes",deepseek-v4-flash,nemotron35-lightning,21,5.0381,9.22061e-05,0.00811414,1
+old,"style, all codes",deepseek-v4-flash,mistral-small-32,27,2.6761,0.102322,1,0
+old,"style, all codes",deepseek-v4-flash,gpt-oss-20b,24,4.3802,0.0011254,0.076527,0
+old,"style, all codes",deepseek-v4-flash,qwen3-coder-next,47,-23.3094,2.03573e-08,2.40217e-06,1
+old,"style, all codes",deepseek-v4-flash,ministral-14b,30,2.5452,0.245128,1,0
+old,"style, all codes",deepseek-v4-flash,gemma3-4b,31,4.3611,0.00477296,0.272059,0
+old,"style, all codes",deepseek-v4-flash,gemma3-12b,27,2.4564,0.124133,1,0
+old,"style, all codes",deepseek-v4-flash,llama31-8b,37,-8.1279,0.00885551,0.469342,0
+old,"style, all codes",deepseek-v4-flash,ling30-tiny,22,1.0303,0.407742,1,0
+old,"style, all codes",qwen35-397b,mistral-large-2512,52,28.4920,2.73407e-09,3.99175e-07,1
+old,"style, all codes",qwen35-397b,llama4-maverick,50,23.7605,1.01614e-07,1.1584e-05,1
+old,"style, all codes",qwen35-397b,gpt-oss-120b,48,27.3584,5.34772e-09,7.11246e-07,1
+old,"style, all codes",qwen35-397b,qwen3-coder-480b,52,-4.1289,0.0956008,1,0
+old,"style, all codes",qwen35-397b,llama33-70b,50,18.7741,2.30633e-05,0.00219101,1
+old,"style, all codes",qwen35-397b,qwen36-35b,49,2.7802,0.483126,1,0
+old,"style, all codes",qwen35-397b,gemma4-31b,50,0.0739,0.552728,1,0
+old,"style, all codes",qwen35-397b,nemotron35-lightning,47,31.1877,2.39683e-09,3.66832e-07,1
+old,"style, all codes",qwen35-397b,mistral-small-32,51,28.8257,4.41641e-09,6.05049e-07,1
+old,"style, all codes",qwen35-397b,gpt-oss-20b,50,30.5299,1.55914e-09,2.46345e-07,1
+old,"style, all codes",qwen35-397b,qwen3-coder-next,51,2.8402,0.156953,1,0
+old,"style, all codes",qwen35-397b,ministral-14b,52,28.6948,3.05523e-09,4.39953e-07,1
+old,"style, all codes",qwen35-397b,gemma3-4b,51,30.5107,9.30636e-10,1.48902e-07,1
+old,"style, all codes",qwen35-397b,gemma3-12b,49,28.6061,8.68935e-09,1.10355e-06,1
+old,"style, all codes",qwen35-397b,llama31-8b,52,18.0217,0.000117049,0.00983212,1
+old,"style, all codes",qwen35-397b,ling30-tiny,47,27.1800,3.64395e-09,5.21085e-07,1
+old,"style, all codes",mistral-large-2512,llama4-maverick,29,-4.7315,0.00545968,0.303296,0
+old,"style, all codes",mistral-large-2512,gpt-oss-120b,39,-1.1337,0.516388,1,0
+old,"style, all codes",mistral-large-2512,qwen3-coder-480b,51,-32.6209,5.14416e-10,8.73937e-08,1
+old,"style, all codes",mistral-large-2512,llama33-70b,38,-9.7179,0.00082919,0.0572141,0
+old,"style, all codes",mistral-large-2512,qwen36-35b,47,-25.7118,1.24679e-08,1.53355e-06,1
+old,"style, all codes",mistral-large-2512,gemma4-31b,49,-28.4181,2.32272e-09,3.60022e-07,1
+old,"style, all codes",mistral-large-2512,nemotron35-lightning,24,2.6957,2.06855e-05,0.00198581,1
+old,"style, all codes",mistral-large-2512,mistral-small-32,20,0.3337,0.411465,1,0
+old,"style, all codes",mistral-large-2512,gpt-oss-20b,23,2.0378,0.000112141,0.00964414,1
+old,"style, all codes",mistral-large-2512,qwen3-coder-next,48,-25.6518,4.72103e-09,6.41019e-07,1
+old,"style, all codes",mistral-large-2512,ministral-14b,22,0.2028,0.48517,1,0
+old,"style, all codes",mistral-large-2512,gemma3-4b,31,2.0187,0.00150022,0.0975145,0
+old,"style, all codes",mistral-large-2512,gemma3-12b,23,0.1140,0.171102,1,0
+old,"style, all codes",mistral-large-2512,llama31-8b,34,-10.4703,0.000187226,0.0147908,1
+old,"style, all codes",mistral-large-2512,ling30-tiny,30,-1.3120,0.893642,1,0
+old,"style, all codes",llama4-maverick,gpt-oss-120b,38,3.5979,0.0445833,1,0
+old,"style, all codes",llama4-maverick,qwen3-coder-480b,51,-27.8894,1.76805e-09,2.77584e-07,1
+old,"style, all codes",llama4-maverick,llama33-70b,31,-4.9864,0.131316,1,0
+old,"style, all codes",llama4-maverick,qwen36-35b,46,-20.9803,2.30162e-07,2.5548e-05,1
+old,"style, all codes",llama4-maverick,gemma4-31b,49,-23.6866,8.4763e-08,9.74774e-06,1
+old,"style, all codes",llama4-maverick,nemotron35-lightning,25,7.4272,1.38731e-05,0.00137344,1
+old,"style, all codes",llama4-maverick,mistral-small-32,24,5.0652,0.00124339,0.0820634,0
+old,"style, all codes",llama4-maverick,gpt-oss-20b,24,6.7694,1.81795e-05,0.00178159,1
+old,"style, all codes",llama4-maverick,qwen3-coder-next,47,-20.9203,1.02042e-07,1.1584e-05,1
+old,"style, all codes",llama4-maverick,ministral-14b,25,4.9343,0.000493159,0.0357588,1
+old,"style, all codes",llama4-maverick,gemma3-4b,32,6.7502,7.36501e-05,0.00662851,1
+old,"style, all codes",llama4-maverick,gemma3-12b,25,4.8456,0.0011304,0.076527,0
+old,"style, all codes",llama4-maverick,llama31-8b,32,-5.7388,0.0696968,1,0
+old,"style, all codes",llama4-maverick,ling30-tiny,31,3.4195,0.0445184,1,0
+old,"style, all codes",gpt-oss-120b,qwen3-coder-480b,51,-31.4873,5.14416e-10,8.73937e-08,1
+old,"style, all codes",gpt-oss-120b,llama33-70b,45,-8.5842,0.0038566,0.223683,0
+old,"style, all codes",gpt-oss-120b,qwen36-35b,45,-24.5782,1.08329e-08,1.35411e-06,1
+old,"style, all codes",gpt-oss-120b,gemma4-31b,49,-27.2845,4.00892e-09,5.69267e-07,1
+old,"style, all codes",gpt-oss-120b,nemotron35-lightning,30,3.8294,4.7292e-06,0.000477649,1
+old,"style, all codes",gpt-oss-120b,mistral-small-32,34,1.4674,0.285281,1,0
+old,"style, all codes",gpt-oss-120b,gpt-oss-20b,33,3.1715,0.000602045,0.0421431,1
+old,"style, all codes",gpt-oss-120b,qwen3-coder-next,48,-24.5181,6.04255e-09,7.91574e-07,1
+old,"style, all codes",gpt-oss-120b,ministral-14b,36,1.3365,0.432108,1,0
+old,"style, all codes",gpt-oss-120b,gemma3-4b,38,3.1524,0.000158161,0.0128111,1
+old,"style, all codes",gpt-oss-120b,gemma3-12b,32,1.2477,0.312619,1,0
+old,"style, all codes",gpt-oss-120b,llama31-8b,41,-9.3366,0.00242682,0.150463,0
+old,"style, all codes",gpt-oss-120b,ling30-tiny,32,-0.1784,0.99254,1,0
+old,"style, all codes",qwen3-coder-480b,llama33-70b,51,22.9030,1.18361e-07,1.32564e-05,1
+old,"style, all codes",qwen3-coder-480b,qwen36-35b,51,6.9091,0.0186357,0.894511,0
+old,"style, all codes",qwen3-coder-480b,gemma4-31b,51,4.2028,0.130071,1,0
+old,"style, all codes",qwen3-coder-480b,nemotron35-lightning,51,35.3167,5.14304e-10,8.73937e-08,1
+old,"style, all codes",qwen3-coder-480b,mistral-small-32,51,32.9547,5.14081e-10,8.73937e-08,1
+old,"style, all codes",qwen3-coder-480b,gpt-oss-20b,51,34.6588,5.14416e-10,8.73937e-08,1
+old,"style, all codes",qwen3-coder-480b,qwen3-coder-next,49,6.9692,5.87072e-06,0.000587072,1
+old,"style, all codes",qwen3-coder-480b,ministral-14b,51,32.8237,5.14416e-10,8.73937e-08,1
+old,"style, all codes",qwen3-coder-480b,gemma3-4b,52,34.6396,3.71414e-10,6.35117e-08,1
+old,"style, all codes",qwen3-coder-480b,gemma3-12b,51,32.7350,5.14416e-10,8.73937e-08,1
+old,"style, all codes",qwen3-coder-480b,llama31-8b,52,22.1506,1.52104e-06,0.000159615,1
+old,"style, all codes",qwen3-coder-480b,ling30-tiny,51,31.3089,5.14304e-10,8.73937e-08,1
+old,"style, all codes",llama33-70b,qwen36-35b,47,-15.9939,0.000203737,0.0158915,1
+old,"style, all codes",llama33-70b,gemma4-31b,48,-18.7002,5.09204e-05,0.00468467,1
+old,"style, all codes",llama33-70b,nemotron35-lightning,34,12.4136,3.97726e-07,4.33521e-05,1
+old,"style, all codes",llama33-70b,mistral-small-32,34,10.0516,0.000174664,0.0139731,1
+old,"style, all codes",llama33-70b,gpt-oss-20b,33,11.7558,5.88798e-07,6.35902e-05,1
+old,"style, all codes",llama33-70b,qwen3-coder-next,48,-15.9339,4.97929e-05,0.00463074,1
+old,"style, all codes",llama33-70b,ministral-14b,32,9.9207,0.000213442,0.016435,1
+old,"style, all codes",llama33-70b,gemma3-4b,42,11.7366,1.18602e-06,0.000125719,1
+old,"style, all codes",llama33-70b,gemma3-12b,33,9.8320,0.000113499,0.0096474,1
+old,"style, all codes",llama33-70b,llama31-8b,35,-0.7524,0.895747,1,0
+old,"style, all codes",llama33-70b,ling30-tiny,38,8.4059,0.00828965,0.447641,0
+old,"style, all codes",qwen36-35b,gemma4-31b,48,-2.7063,0.288436,1,0
+old,"style, all codes",qwen36-35b,nemotron35-lightning,44,28.4075,8.16215e-09,1.06108e-06,1
+old,"style, all codes",qwen36-35b,mistral-small-32,46,26.0456,1.47191e-08,1.78101e-06,1
+old,"style, all codes",qwen36-35b,gpt-oss-20b,44,27.7497,8.16215e-09,1.06108e-06,1
+old,"style, all codes",qwen36-35b,qwen3-coder-next,48,0.0600,0.254922,1,0
+old,"style, all codes",qwen36-35b,ministral-14b,46,25.9146,1.56826e-08,1.88192e-06,1
+old,"style, all codes",qwen36-35b,gemma3-4b,49,27.7305,4.25718e-09,5.96005e-07,1
+old,"style, all codes",qwen36-35b,gemma3-12b,43,25.8259,2.42352e-08,2.83552e-06,1
+old,"style, all codes",qwen36-35b,llama31-8b,51,15.2415,0.000455448,0.0337032,1
+old,"style, all codes",qwen36-35b,ling30-tiny,44,24.3998,8.16215e-09,1.06108e-06,1
+old,"style, all codes",gemma4-31b,nemotron35-lightning,47,31.1139,2.39561e-09,3.66832e-07,1
+old,"style, all codes",gemma4-31b,mistral-small-32,48,28.7519,2.53583e-09,3.75302e-07,1
+old,"style, all codes",gemma4-31b,gpt-oss-20b,47,30.4560,2.39622e-09,3.66832e-07,1
+old,"style, all codes",gemma4-31b,qwen3-coder-next,50,2.7664,0.327181,1,0
+old,"style, all codes",gemma4-31b,ministral-14b,48,28.6209,2.87504e-09,4.1688e-07,1
+old,"style, all codes",gemma4-31b,gemma3-4b,49,30.4368,1.33709e-09,2.12597e-07,1
+old,"style, all codes",gemma4-31b,gemma3-12b,47,28.5322,2.39499e-09,3.66832e-07,1
+old,"style, all codes",gemma4-31b,llama31-8b,49,17.9479,8.00995e-05,0.00712885,1
+old,"style, all codes",gemma4-31b,ling30-tiny,47,27.1061,2.39561e-09,3.66832e-07,1
+old,"style, all codes",nemotron35-lightning,mistral-small-32,18,-2.3620,0.000326478,0.0248123,1
+old,"style, all codes",nemotron35-lightning,gpt-oss-20b,12,-0.6579,0.00963298,0.480289,0
+old,"style, all codes",nemotron35-lightning,qwen3-coder-next,47,-28.3475,2.54359e-09,3.75302e-07,1
+old,"style, all codes",nemotron35-lightning,ministral-14b,21,-2.4929,6.88133e-05,0.00626201,1
+old,"style, all codes",nemotron35-lightning,gemma3-4b,24,-0.6770,0.000489847,0.0357588,1
+old,"style, all codes",nemotron35-lightning,gemma3-12b,17,-2.5817,0.00035019,0.0262642,1
+old,"style, all codes",nemotron35-lightning,llama31-8b,32,-13.1660,8.72729e-07,9.3382e-05,1
+old,"style, all codes",nemotron35-lightning,ling30-tiny,17,-4.0078,0.00193099,0.123583,0
+old,"style, all codes",mistral-small-32,gpt-oss-20b,19,1.7041,0.00289925,0.173955,0
+old,"style, all codes",mistral-small-32,qwen3-coder-next,47,-25.9855,5.85386e-09,7.7271e-07,1
+old,"style, all codes",mistral-small-32,ministral-14b,17,-0.1309,0.905794,1,0
+old,"style, all codes",mistral-small-32,gemma3-4b,25,1.6850,0.00941742,0.480289,0
+old,"style, all codes",mistral-small-32,gemma3-12b,19,-0.2197,0.259835,1,0
+old,"style, all codes",mistral-small-32,llama31-8b,29,-10.8040,0.000118472,0.00983315,1
+old,"style, all codes",mistral-small-32,ling30-tiny,24,-1.6458,0.375747,1,0
+old,"style, all codes",gpt-oss-20b,qwen3-coder-next,46,-27.6896,4.27861e-09,5.96005e-07,1
+old,"style, all codes",gpt-oss-20b,ministral-14b,20,-1.8350,0.000103203,0.00897864,1
+old,"style, all codes",gpt-oss-20b,gemma3-4b,24,-0.0191,0.943054,1,0
+old,"style, all codes",gpt-oss-20b,gemma3-12b,18,-1.9238,0.00328584,0.193865,0
+old,"style, all codes",gpt-oss-20b,llama31-8b,30,-12.5081,1.73004e-06,0.000178194,1
+old,"style, all codes",gpt-oss-20b,ling30-tiny,22,-3.3499,0.0334616,1,0
+old,"style, all codes",qwen3-coder-next,ministral-14b,48,25.8546,4.71337e-09,6.41019e-07,1
+old,"style, all codes",qwen3-coder-next,gemma3-4b,48,27.6705,1.96791e-09,3.06994e-07,1
+old,"style, all codes",qwen3-coder-next,gemma3-12b,47,25.7658,4.26454e-09,5.96005e-07,1
+old,"style, all codes",qwen3-coder-next,llama31-8b,50,15.1815,0.000509932,0.0362052,1
+old,"style, all codes",qwen3-coder-next,ling30-tiny,46,24.3397,4.01067e-09,5.69267e-07,1
+old,"style, all codes",ministral-14b,gemma3-4b,28,1.8159,0.00195547,0.123583,0
+old,"style, all codes",ministral-14b,gemma3-12b,21,-0.0888,0.106018,1,0
+old,"style, all codes",ministral-14b,llama31-8b,30,-10.6731,3.402e-05,0.00319788,1
+old,"style, all codes",ministral-14b,ling30-tiny,28,-1.5148,0.632464,1,0
+old,"style, all codes",gemma3-4b,gemma3-12b,26,-1.9047,0.00541599,0.303296,0
+old,"style, all codes",gemma3-4b,llama31-8b,37,-12.4890,1.93794e-06,0.00019767,1
+old,"style, all codes",gemma3-4b,ling30-tiny,25,-3.3307,0.0510657,1,0
+old,"style, all codes",gemma3-12b,llama31-8b,32,-10.5843,0.000136367,0.0111821,1
+old,"style, all codes",gemma3-12b,ling30-tiny,25,-1.4261,0.501078,1,0
+old,"style, all codes",llama31-8b,ling30-tiny,36,9.1582,0.00249029,0.151908,0
+old,mean complexity,deepseek-v4-pro,deepseek-v4-flash,22,-0.1950,0.223215,1,0
+old,mean complexity,deepseek-v4-pro,qwen35-397b,30,-0.6640,0.000918125,0.145982,0
+old,mean complexity,deepseek-v4-pro,mistral-large-2512,30,-0.0846,0.718574,1,0
+old,mean complexity,deepseek-v4-pro,llama4-maverick,26,0.0828,0.407837,1,0
+old,mean complexity,deepseek-v4-pro,gpt-oss-120b,36,-0.2309,0.161697,1,0
+old,mean complexity,deepseek-v4-pro,qwen3-coder-480b,35,-0.6616,0.00066983,0.108512,0
+old,mean complexity,deepseek-v4-pro,llama33-70b,23,-0.1919,0.297624,1,0
+old,mean complexity,deepseek-v4-pro,qwen36-35b,30,-0.9560,6.02082e-05,0.0101752,1
+old,mean complexity,deepseek-v4-pro,gemma4-31b,24,-0.2836,0.0845654,1,0
+old,mean complexity,deepseek-v4-pro,nemotron35-lightning,28,-0.3456,0.110658,1,0
+old,mean complexity,deepseek-v4-pro,mistral-small-32,25,-0.5481,0.0574172,1,0
+old,mean complexity,deepseek-v4-pro,gpt-oss-20b,33,-0.3863,0.0274189,1,0
+old,mean complexity,deepseek-v4-pro,qwen3-coder-next,27,-0.5342,0.0044034,0.664914,0
+old,mean complexity,deepseek-v4-pro,ministral-14b,30,-0.4467,0.0113993,1,0
+old,mean complexity,deepseek-v4-pro,gemma3-4b,26,-0.5916,0.011186,1,0
+old,mean complexity,deepseek-v4-pro,gemma3-12b,28,-0.5528,0.0322719,1,0
+old,mean complexity,deepseek-v4-pro,llama31-8b,25,-0.3996,0.0850042,1,0
+old,mean complexity,deepseek-v4-pro,ling30-tiny,23,-0.3442,0.127484,1,0
+old,mean complexity,deepseek-v4-flash,qwen35-397b,31,-0.4690,0.0434442,1,0
+old,mean complexity,deepseek-v4-flash,mistral-large-2512,27,0.1104,0.64793,1,0
+old,mean complexity,deepseek-v4-flash,llama4-maverick,25,0.2778,0.0448641,1,0
+old,mean complexity,deepseek-v4-flash,gpt-oss-120b,36,-0.0359,0.37026,1,0
+old,mean complexity,deepseek-v4-flash,qwen3-coder-480b,34,-0.4666,0.00572363,0.858544,0
+old,mean complexity,deepseek-v4-flash,llama33-70b,27,0.0031,0.913758,1,0
+old,mean complexity,deepseek-v4-flash,qwen36-35b,27,-0.7610,0.000357818,0.0586821,0
+old,mean complexity,deepseek-v4-flash,gemma4-31b,26,-0.0886,0.647129,1,0
+old,mean complexity,deepseek-v4-flash,nemotron35-lightning,27,-0.1506,0.361078,1,0
+old,mean complexity,deepseek-v4-flash,mistral-small-32,30,-0.3531,0.248828,1,0
+old,mean complexity,deepseek-v4-flash,gpt-oss-20b,34,-0.1914,0.0434936,1,0
+old,mean complexity,deepseek-v4-flash,qwen3-coder-next,26,-0.3392,0.0200147,1,0
+old,mean complexity,deepseek-v4-flash,ministral-14b,28,-0.2518,0.0213434,1,0
+old,mean complexity,deepseek-v4-flash,gemma3-4b,30,-0.3966,0.132531,1,0
+old,mean complexity,deepseek-v4-flash,gemma3-12b,29,-0.3578,0.212887,1,0
+old,mean complexity,deepseek-v4-flash,llama31-8b,27,-0.2046,0.448226,1,0
+old,mean complexity,deepseek-v4-flash,ling30-tiny,25,-0.1492,0.492359,1,0
+old,mean complexity,qwen35-397b,mistral-large-2512,33,0.5793,0.0116027,1,0
+old,mean complexity,qwen35-397b,llama4-maverick,34,0.7468,0.000170776,0.0285196,1
+old,mean complexity,qwen35-397b,gpt-oss-120b,35,0.4331,0.496441,1,0
+old,mean complexity,qwen35-397b,qwen3-coder-480b,34,0.0024,0.986351,1,0
+old,mean complexity,qwen35-397b,llama33-70b,31,0.4720,0.0240953,1,0
+old,mean complexity,qwen35-397b,qwen36-35b,32,-0.2920,0.0613226,1,0
+old,mean complexity,qwen35-397b,gemma4-31b,29,0.3804,0.00657086,0.979059,0
+old,mean complexity,qwen35-397b,nemotron35-lightning,34,0.3184,0.0987899,1,0
+old,mean complexity,qwen35-397b,mistral-small-32,31,0.1159,0.456212,1,0
+old,mean complexity,qwen35-397b,gpt-oss-20b,34,0.2776,0.510276,1,0
+old,mean complexity,qwen35-397b,qwen3-coder-next,34,0.1298,0.548637,1,0
+old,mean complexity,qwen35-397b,ministral-14b,33,0.2172,0.395791,1,0
+old,mean complexity,qwen35-397b,gemma3-4b,37,0.0724,0.633887,1,0
+old,mean complexity,qwen35-397b,gemma3-12b,36,0.1112,0.868033,1,0
+old,mean complexity,qwen35-397b,llama31-8b,35,0.2644,0.224376,1,0
+old,mean complexity,qwen35-397b,ling30-tiny,31,0.3198,0.0265235,1,0
+old,mean complexity,mistral-large-2512,llama4-maverick,25,0.1674,0.128122,1,0
+old,mean complexity,mistral-large-2512,gpt-oss-120b,38,-0.1462,0.25451,1,0
+old,mean complexity,mistral-large-2512,qwen3-coder-480b,35,-0.5770,0.000387396,0.0631455,0
+old,mean complexity,mistral-large-2512,llama33-70b,24,-0.1073,0.527792,1,0
+old,mean complexity,mistral-large-2512,qwen36-35b,32,-0.8713,7.89275e-05,0.0132598,1
+old,mean complexity,mistral-large-2512,gemma4-31b,30,-0.1990,0.427144,1,0
+old,mean complexity,mistral-large-2512,nemotron35-lightning,29,-0.2609,0.209589,1,0
+old,mean complexity,mistral-large-2512,mistral-small-32,30,-0.4635,0.169981,1,0
+old,mean complexity,mistral-large-2512,gpt-oss-20b,37,-0.3017,0.0264259,1,0
+old,mean complexity,mistral-large-2512,qwen3-coder-next,31,-0.4495,0.021106,1,0
+old,mean complexity,mistral-large-2512,ministral-14b,29,-0.3621,0.0266036,1,0
+old,mean complexity,mistral-large-2512,gemma3-4b,33,-0.5069,0.0870824,1,0
+old,mean complexity,mistral-large-2512,gemma3-12b,31,-0.4681,0.0781941,1,0
+old,mean complexity,mistral-large-2512,llama31-8b,24,-0.3150,0.309779,1,0
+old,mean complexity,mistral-large-2512,ling30-tiny,25,-0.2595,0.637398,1,0
+old,mean complexity,llama4-maverick,gpt-oss-120b,40,-0.3137,0.0511287,1,0
+old,mean complexity,llama4-maverick,qwen3-coder-480b,32,-0.7444,5.94012e-06,0.00101576,1
+old,mean complexity,llama4-maverick,llama33-70b,21,-0.2747,0.033624,1,0
+old,mean complexity,llama4-maverick,qwen36-35b,31,-1.0388,6.5253e-06,0.0011093,1
+old,mean complexity,llama4-maverick,gemma4-31b,26,-0.3664,0.0574055,1,0
+old,mean complexity,llama4-maverick,nemotron35-lightning,28,-0.4284,0.00395763,0.60156,0
+old,mean complexity,llama4-maverick,mistral-small-32,28,-0.6309,0.00223325,0.346153,0
+old,mean complexity,llama4-maverick,gpt-oss-20b,37,-0.4691,0.00163385,0.254881,0
+old,mean complexity,llama4-maverick,qwen3-coder-next,31,-0.6170,0.00272481,0.416895,0
+old,mean complexity,llama4-maverick,ministral-14b,29,-0.5295,0.000309739,0.051107,0
+old,mean complexity,llama4-maverick,gemma3-4b,30,-0.6744,0.00236431,0.364104,0
+old,mean complexity,llama4-maverick,gemma3-12b,27,-0.6356,0.00128967,0.203767,0
+old,mean complexity,llama4-maverick,llama31-8b,23,-0.4824,0.018328,1,0
+old,mean complexity,llama4-maverick,ling30-tiny,25,-0.4270,0.0344407,1,0
+old,mean complexity,gpt-oss-120b,qwen3-coder-480b,42,-0.4307,0.232096,1,0
+old,mean complexity,gpt-oss-120b,llama33-70b,38,0.0389,0.668588,1,0
+old,mean complexity,gpt-oss-120b,qwen36-35b,39,-0.7251,0.0355988,1,0
+old,mean complexity,gpt-oss-120b,gemma4-31b,34,-0.0527,0.265838,1,0
+old,mean complexity,gpt-oss-120b,nemotron35-lightning,38,-0.1147,0.873202,1,0
+old,mean complexity,gpt-oss-120b,mistral-small-32,39,-0.3172,0.769349,1,0
+old,mean complexity,gpt-oss-120b,gpt-oss-20b,36,-0.1555,0.509033,1,0
+old,mean complexity,gpt-oss-120b,qwen3-coder-next,39,-0.3033,0.580113,1,0
+old,mean complexity,gpt-oss-120b,ministral-14b,38,-0.2159,0.513824,1,0
+old,mean complexity,gpt-oss-120b,gemma3-4b,42,-0.3607,0.920183,1,0
+old,mean complexity,gpt-oss-120b,gemma3-12b,38,-0.3219,0.76571,1,0
+old,mean complexity,gpt-oss-120b,llama31-8b,42,-0.1687,0.816852,1,0
+old,mean complexity,gpt-oss-120b,ling30-tiny,36,-0.1133,0.659594,1,0
+old,mean complexity,qwen3-coder-480b,llama33-70b,32,0.4697,0.00141151,0.221606,0
+old,mean complexity,qwen3-coder-480b,qwen36-35b,31,-0.2944,0.131205,1,0
+old,mean complexity,qwen3-coder-480b,gemma4-31b,29,0.3780,0.0205554,1,0
+old,mean complexity,qwen3-coder-480b,nemotron35-lightning,35,0.3160,0.0121523,1,0
+old,mean complexity,qwen3-coder-480b,mistral-small-32,32,0.1135,0.220426,1,0
+old,mean complexity,qwen3-coder-480b,gpt-oss-20b,38,0.2753,0.172606,1,0
+old,mean complexity,qwen3-coder-480b,qwen3-coder-next,33,0.1274,0.591364,1,0
+old,mean complexity,qwen3-coder-480b,ministral-14b,34,0.2149,0.2735,1,0
+old,mean complexity,qwen3-coder-480b,gemma3-4b,34,0.0700,0.292432,1,0
+old,mean complexity,qwen3-coder-480b,gemma3-12b,34,0.1088,0.38245,1,0
+old,mean complexity,qwen3-coder-480b,llama31-8b,33,0.2620,0.0141017,1,0
+old,mean complexity,qwen3-coder-480b,ling30-tiny,33,0.3175,0.0260134,1,0
+old,mean complexity,llama33-70b,qwen36-35b,30,-0.7640,0.000708732,0.114106,0
+old,mean complexity,llama33-70b,gemma4-31b,24,-0.0917,0.594915,1,0
+old,mean complexity,llama33-70b,nemotron35-lightning,28,-0.1536,0.632044,1,0
+old,mean complexity,llama33-70b,mistral-small-32,23,-0.3562,0.165757,1,0
+old,mean complexity,llama33-70b,gpt-oss-20b,38,-0.1944,0.174549,1,0
+old,mean complexity,llama33-70b,qwen3-coder-next,28,-0.3422,0.0594705,1,0
+old,mean complexity,llama33-70b,ministral-14b,26,-0.2548,0.117819,1,0
+old,mean complexity,llama33-70b,gemma3-4b,31,-0.3996,0.190106,1,0
+old,mean complexity,llama33-70b,gemma3-12b,29,-0.3609,0.0965384,1,0
+old,mean complexity,llama33-70b,llama31-8b,18,-0.2077,0.511482,1,0
+old,mean complexity,llama33-70b,ling30-tiny,24,-0.1522,0.807576,1,0
+old,mean complexity,qwen36-35b,gemma4-31b,31,0.6724,0.000227165,0.0377094,1
+old,mean complexity,qwen36-35b,nemotron35-lightning,34,0.6104,0.00687928,1,0
+old,mean complexity,qwen36-35b,mistral-small-32,31,0.4079,0.0809897,1,0
+old,mean complexity,qwen36-35b,gpt-oss-20b,37,0.5696,0.079829,1,0
+old,mean complexity,qwen36-35b,qwen3-coder-next,30,0.4218,0.0189429,1,0
+old,mean complexity,qwen36-35b,ministral-14b,33,0.5092,0.0319498,1,0
+old,mean complexity,qwen36-35b,gemma3-4b,34,0.3644,0.132214,1,0
+old,mean complexity,qwen36-35b,gemma3-12b,33,0.4032,0.115487,1,0
+old,mean complexity,qwen36-35b,llama31-8b,33,0.5564,0.0480639,1,0
+old,mean complexity,qwen36-35b,ling30-tiny,30,0.6118,0.000767002,0.12272,0
+old,mean complexity,gemma4-31b,nemotron35-lightning,26,-0.0620,0.939228,1,0
+old,mean complexity,gemma4-31b,mistral-small-32,25,-0.2645,0.425911,1,0
+old,mean complexity,gemma4-31b,gpt-oss-20b,35,-0.1027,0.392597,1,0
+old,mean complexity,gemma4-31b,qwen3-coder-next,28,-0.2506,0.0984437,1,0
+old,mean complexity,gemma4-31b,ministral-14b,30,-0.1632,0.358676,1,0
+old,mean complexity,gemma4-31b,gemma3-4b,29,-0.3080,0.407937,1,0
+old,mean complexity,gemma4-31b,gemma3-12b,24,-0.2692,0.265623,1,0
+old,mean complexity,gemma4-31b,llama31-8b,26,-0.1160,0.699344,1,0
+old,mean complexity,gemma4-31b,ling30-tiny,25,-0.0606,0.903013,1,0
+old,mean complexity,nemotron35-lightning,mistral-small-32,30,-0.2025,0.614183,1,0
+old,mean complexity,nemotron35-lightning,gpt-oss-20b,33,-0.0408,0.622556,1,0
+old,mean complexity,nemotron35-lightning,qwen3-coder-next,33,-0.1886,0.10751,1,0
+old,mean complexity,nemotron35-lightning,ministral-14b,32,-0.1012,0.231227,1,0
+old,mean complexity,nemotron35-lightning,gemma3-4b,33,-0.2460,0.320771,1,0
+old,mean complexity,nemotron35-lightning,gemma3-12b,30,-0.2072,0.343731,1,0
+old,mean complexity,nemotron35-lightning,llama31-8b,32,-0.0540,0.90312,1,0
+old,mean complexity,nemotron35-lightning,ling30-tiny,28,0.0014,0.972736,1,0
+old,mean complexity,mistral-small-32,gpt-oss-20b,33,0.1617,0.843804,1,0
+old,mean complexity,mistral-small-32,qwen3-coder-next,30,0.0139,0.8125,1,0
+old,mean complexity,mistral-small-32,ministral-14b,29,0.1013,0.664953,1,0
+old,mean complexity,mistral-small-32,gemma3-4b,30,-0.0435,0.820129,1,0
+old,mean complexity,mistral-small-32,gemma3-12b,29,-0.0047,0.922167,1,0
+old,mean complexity,mistral-small-32,llama31-8b,25,0.1485,0.51668,1,0
+old,mean complexity,mistral-small-32,ling30-tiny,29,0.2039,0.175779,1,0
+old,mean complexity,gpt-oss-20b,qwen3-coder-next,34,-0.1478,0.918045,1,0
+old,mean complexity,gpt-oss-20b,ministral-14b,35,-0.0604,0.799479,1,0
+old,mean complexity,gpt-oss-20b,gemma3-4b,37,-0.2052,0.903751,1,0
+old,mean complexity,gpt-oss-20b,gemma3-12b,36,-0.1664,0.843902,1,0
+old,mean complexity,gpt-oss-20b,llama31-8b,37,-0.0133,0.655778,1,0
+old,mean complexity,gpt-oss-20b,ling30-tiny,32,0.0422,0.294369,1,0
+old,mean complexity,qwen3-coder-next,ministral-14b,28,0.0874,0.55331,1,0
+old,mean complexity,qwen3-coder-next,gemma3-4b,29,-0.0574,0.905076,1,0
+old,mean complexity,qwen3-coder-next,gemma3-12b,29,-0.0186,0.98267,1,0
+old,mean complexity,qwen3-coder-next,llama31-8b,27,0.1345,0.405158,1,0
+old,mean complexity,qwen3-coder-next,ling30-tiny,25,0.1900,0.097043,1,0
+old,mean complexity,ministral-14b,gemma3-4b,33,-0.1448,0.950027,1,0
+old,mean complexity,ministral-14b,gemma3-12b,34,-0.1060,0.924748,1,0
+old,mean complexity,ministral-14b,llama31-8b,25,0.0471,0.517824,1,0
+old,mean complexity,ministral-14b,ling30-tiny,27,0.1026,0.14563,1,0
+old,mean complexity,gemma3-4b,gemma3-12b,19,0.0388,0.808442,1,0
+old,mean complexity,gemma3-4b,llama31-8b,26,0.1919,0.3499,1,0
+old,mean complexity,gemma3-4b,ling30-tiny,30,0.2474,0.142685,1,0
+old,mean complexity,gemma3-12b,llama31-8b,26,0.1532,0.447757,1,0
+old,mean complexity,gemma3-12b,ling30-tiny,29,0.2086,0.286108,1,0
+old,mean complexity,llama31-8b,ling30-tiny,26,0.0555,0.626542,1,0
+old,logical lines,deepseek-v4-pro,deepseek-v4-flash,42,-0.8769,0.0799591,1,0
+old,logical lines,deepseek-v4-pro,qwen35-397b,51,-4.2808,6.89073e-09,1.08874e-06,1
+old,logical lines,deepseek-v4-pro,mistral-large-2512,49,-1.7000,0.00517778,0.346911,0
+old,logical lines,deepseek-v4-pro,llama4-maverick,45,0.7769,0.0648751,1,0
+old,logical lines,deepseek-v4-pro,gpt-oss-120b,52,-6.6385,4.67485e-10,7.94725e-08,1
+old,logical lines,deepseek-v4-pro,qwen3-coder-480b,48,-1.7962,5.18947e-05,0.00550084,1
+old,logical lines,deepseek-v4-pro,llama33-70b,48,-1.0500,0.00448056,0.304678,0
+old,logical lines,deepseek-v4-pro,qwen36-35b,49,-4.2038,1.75329e-09,2.8754e-07,1
+old,logical lines,deepseek-v4-pro,gemma4-31b,51,-3.4923,2.42474e-08,3.63711e-06,1
+old,logical lines,deepseek-v4-pro,nemotron35-lightning,48,-2.0577,0.000114635,0.0115509,1
+old,logical lines,deepseek-v4-pro,mistral-small-32,45,-1.9423,0.0156922,0.878761,0
+old,logical lines,deepseek-v4-pro,gpt-oss-20b,51,-4.3308,3.60555e-09,5.80493e-07,1
+old,logical lines,deepseek-v4-pro,qwen3-coder-next,48,-1.1500,0.0128542,0.758395,0
+old,logical lines,deepseek-v4-pro,ministral-14b,47,-1.2231,0.014919,0.850383,0
+old,logical lines,deepseek-v4-pro,gemma3-4b,49,-2.6115,1.78605e-06,0.000230401,1
+old,logical lines,deepseek-v4-pro,gemma3-12b,47,-2.3269,6.50244e-06,0.000754283,1
+old,logical lines,deepseek-v4-pro,llama31-8b,46,-0.0385,0.947714,1,0
+old,logical lines,deepseek-v4-pro,ling30-tiny,45,0.1346,0.480384,1,0
+old,logical lines,deepseek-v4-flash,qwen35-397b,52,-3.4038,1.38934e-08,2.13958e-06,1
+old,logical lines,deepseek-v4-flash,mistral-large-2512,46,-0.8231,0.0730148,1,0
+old,logical lines,deepseek-v4-flash,llama4-maverick,42,1.6538,0.00148687,0.113002,0
+old,logical lines,deepseek-v4-flash,gpt-oss-120b,52,-5.7615,3.80019e-09,6.0803e-07,1
+old,logical lines,deepseek-v4-flash,qwen3-coder-480b,47,-0.9192,0.00640897,0.403765,0
+old,logical lines,deepseek-v4-flash,llama33-70b,48,-0.1731,0.13263,1,0
+old,logical lines,deepseek-v4-flash,qwen36-35b,50,-3.3269,1.91129e-08,2.90516e-06,1
+old,logical lines,deepseek-v4-flash,gemma4-31b,49,-2.6154,1.13359e-06,0.000149633,1
+old,logical lines,deepseek-v4-flash,nemotron35-lightning,46,-1.1808,0.00541285,0.357248,0
+old,logical lines,deepseek-v4-flash,mistral-small-32,46,-1.0654,0.242074,1,0
+old,logical lines,deepseek-v4-flash,gpt-oss-20b,52,-3.4538,6.6078e-08,9.65969e-06,1
+old,logical lines,deepseek-v4-flash,qwen3-coder-next,46,-0.2731,0.412033,1,0
+old,logical lines,deepseek-v4-flash,ministral-14b,47,-0.3462,0.268576,1,0
+old,logical lines,deepseek-v4-flash,gemma3-4b,49,-1.7346,0.000951512,0.0761209,0
+old,logical lines,deepseek-v4-flash,gemma3-12b,47,-1.4500,0.000626927,0.0526619,0
+old,logical lines,deepseek-v4-flash,llama31-8b,46,0.8385,0.352801,1,0
+old,logical lines,deepseek-v4-flash,ling30-tiny,40,1.0115,0.0579637,1,0
+old,logical lines,qwen35-397b,mistral-large-2512,49,2.5808,3.91204e-06,0.000485093,1
+old,logical lines,qwen35-397b,llama4-maverick,50,5.0577,7.52805e-09,1.1819e-06,1
+old,logical lines,qwen35-397b,gpt-oss-120b,51,-2.3577,0.000173369,0.0162194,1
+old,logical lines,qwen35-397b,qwen3-coder-480b,49,2.4846,2.07685e-06,0.000265837,1
+old,logical lines,qwen35-397b,llama33-70b,48,3.2308,7.33488e-06,0.000836176,1
+old,logical lines,qwen35-397b,qwen36-35b,46,0.0769,0.661944,1,0
+old,logical lines,qwen35-397b,gemma4-31b,39,0.7885,0.0515254,1,0
+old,logical lines,qwen35-397b,nemotron35-lightning,48,2.2231,1.97271e-05,0.00215025,1
+old,logical lines,qwen35-397b,mistral-small-32,50,2.3385,0.000114365,0.0115509,1
+old,logical lines,qwen35-397b,gpt-oss-20b,43,-0.0500,0.832623,1,0
+old,logical lines,qwen35-397b,qwen3-coder-next,51,3.1308,1.80673e-07,2.56556e-05,1
+old,logical lines,qwen35-397b,ministral-14b,49,3.0577,1.43408e-05,0.00157749,1
+old,logical lines,qwen35-397b,gemma3-4b,50,1.6692,0.00376795,0.259989,0
+old,logical lines,qwen35-397b,gemma3-12b,48,1.9538,0.000309982,0.0282083,1
+old,logical lines,qwen35-397b,llama31-8b,48,4.2423,1.54438e-07,2.20846e-05,1
+old,logical lines,qwen35-397b,ling30-tiny,51,4.4154,1.39037e-09,2.32192e-07,1
+old,logical lines,mistral-large-2512,llama4-maverick,45,2.4769,6.77051e-06,0.000778609,1
+old,logical lines,mistral-large-2512,gpt-oss-120b,52,-4.9385,3.67402e-08,5.47429e-06,1
+old,logical lines,mistral-large-2512,qwen3-coder-480b,45,-0.0962,0.244924,1,0
+old,logical lines,mistral-large-2512,llama33-70b,48,0.6500,0.967221,1,0
+old,logical lines,mistral-large-2512,qwen36-35b,50,-2.5038,3.92447e-06,0.000485093,1
+old,logical lines,mistral-large-2512,gemma4-31b,47,-1.7923,5.88459e-05,0.00606113,1
+old,logical lines,mistral-large-2512,nemotron35-lightning,47,-0.3577,0.215459,1,0
+old,logical lines,mistral-large-2512,mistral-small-32,45,-0.2423,0.869957,1,0
+old,logical lines,mistral-large-2512,gpt-oss-20b,47,-2.6308,1.21833e-06,0.000159601,1
+old,logical lines,mistral-large-2512,qwen3-coder-next,45,0.5500,0.768988,1,0
+old,logical lines,mistral-large-2512,ministral-14b,39,0.4769,0.459058,1,0
+old,logical lines,mistral-large-2512,gemma3-4b,49,-0.9115,0.0282147,1,0
+old,logical lines,mistral-large-2512,gemma3-12b,44,-0.6269,0.0345987,1,0
+old,logical lines,mistral-large-2512,llama31-8b,49,1.6615,0.017105,0.940776,0
+old,logical lines,mistral-large-2512,ling30-tiny,47,1.8346,0.000495841,0.0426423,1
+old,logical lines,llama4-maverick,gpt-oss-120b,52,-7.4154,3.48997e-10,5.96786e-08,1
+old,logical lines,llama4-maverick,qwen3-coder-480b,48,-2.5731,4.19616e-06,0.000507735,1
+old,logical lines,llama4-maverick,llama33-70b,43,-1.8269,6.34907e-06,0.000742841,1
+old,logical lines,llama4-maverick,qwen36-35b,50,-4.9808,7.73005e-09,1.20589e-06,1
+old,logical lines,llama4-maverick,gemma4-31b,49,-4.2692,1.84474e-08,2.82245e-06,1
+old,logical lines,llama4-maverick,nemotron35-lightning,50,-2.8346,2.66257e-06,0.000332821,1
+old,logical lines,llama4-maverick,mistral-small-32,45,-2.7192,0.000432647,0.0376403,1
+old,logical lines,llama4-maverick,gpt-oss-20b,52,-5.1077,7.80427e-10,1.31112e-07,1
+old,logical lines,llama4-maverick,qwen3-coder-next,44,-1.9269,0.000140159,0.0137356,1
+old,logical lines,llama4-maverick,ministral-14b,47,-2.0000,1.97828e-05,0.00215025,1
+old,logical lines,llama4-maverick,gemma3-4b,48,-3.3885,1.36734e-06,0.000177754,1
+old,logical lines,llama4-maverick,gemma3-12b,46,-3.1038,8.82886e-07,0.000120072,1
+old,logical lines,llama4-maverick,llama31-8b,43,-0.8154,0.0824568,1,0
+old,logical lines,llama4-maverick,ling30-tiny,40,-0.6423,0.342978,1,0
+old,logical lines,gpt-oss-120b,qwen3-coder-480b,51,4.8423,7.60182e-08,1.10226e-05,1
+old,logical lines,gpt-oss-120b,llama33-70b,52,5.5885,4.58072e-09,7.28334e-07,1
+old,logical lines,gpt-oss-120b,qwen36-35b,51,2.4346,0.000763591,0.0626144,0
+old,logical lines,gpt-oss-120b,gemma4-31b,50,3.1462,4.75424e-07,6.6084e-05,1
+old,logical lines,gpt-oss-120b,nemotron35-lightning,52,4.5808,6.29707e-08,9.31967e-06,1
+old,logical lines,gpt-oss-120b,mistral-small-32,52,4.6962,4.84757e-07,6.68965e-05,1
+old,logical lines,gpt-oss-120b,gpt-oss-20b,49,2.3077,1.22795e-05,0.0013753,1
+old,logical lines,gpt-oss-120b,qwen3-coder-next,50,5.4885,2.02874e-09,3.30684e-07,1
+old,logical lines,gpt-oss-120b,ministral-14b,52,5.4154,1.09376e-08,1.69533e-06,1
+old,logical lines,gpt-oss-120b,gemma3-4b,51,4.0269,1.05775e-06,0.000141739,1
+old,logical lines,gpt-oss-120b,gemma3-12b,49,4.3115,6.57122e-08,9.65969e-06,1
+old,logical lines,gpt-oss-120b,llama31-8b,52,6.6000,1.5512e-09,2.57499e-07,1
+old,logical lines,gpt-oss-120b,ling30-tiny,50,6.7731,7.53645e-10,1.27366e-07,1
+old,logical lines,qwen3-coder-480b,llama33-70b,45,0.7462,0.357407,1,0
+old,logical lines,qwen3-coder-480b,qwen36-35b,49,-2.4077,5.19899e-06,0.000618679,1
+old,logical lines,qwen3-coder-480b,gemma4-31b,47,-1.6962,0.000361076,0.0317747,1
+old,logical lines,qwen3-coder-480b,nemotron35-lightning,50,-0.2615,0.873405,1,0
+old,logical lines,qwen3-coder-480b,mistral-small-32,46,-0.1462,0.244373,1,0
+old,logical lines,qwen3-coder-480b,gpt-oss-20b,50,-2.5346,4.71531e-05,0.00504538,1
+old,logical lines,qwen3-coder-480b,qwen3-coder-next,47,0.6462,0.203824,1,0
+old,logical lines,qwen3-coder-480b,ministral-14b,45,0.5731,0.283459,1,0
+old,logical lines,qwen3-coder-480b,gemma3-4b,48,-0.8154,0.104939,1,0
+old,logical lines,qwen3-coder-480b,gemma3-12b,45,-0.5308,0.134578,1,0
+old,logical lines,qwen3-coder-480b,llama31-8b,47,1.7577,0.000580377,0.0493321,1
+old,logical lines,qwen3-coder-480b,ling30-tiny,48,1.9308,1.07689e-05,0.00121689,1
+old,logical lines,llama33-70b,qwen36-35b,49,-3.1538,3.95543e-06,0.000485093,1
+old,logical lines,llama33-70b,gemma4-31b,42,-2.4423,0.000102559,0.010461,1
+old,logical lines,llama33-70b,nemotron35-lightning,50,-1.0077,0.131914,1,0
+old,logical lines,llama33-70b,mistral-small-32,44,-0.8923,0.892946,1,0
+old,logical lines,llama33-70b,gpt-oss-20b,47,-3.2808,8.97829e-07,0.000121207,1
+old,logical lines,llama33-70b,qwen3-coder-next,48,-0.1000,0.808813,1,0
+old,logical lines,llama33-70b,ministral-14b,44,-0.1731,0.761308,1,0
+old,logical lines,llama33-70b,gemma3-4b,46,-1.5615,0.00560108,0.36407,0
+old,logical lines,llama33-70b,gemma3-12b,42,-1.2769,0.0208344,1,0
+old,logical lines,llama33-70b,llama31-8b,39,1.0115,0.00277761,0.199988,0
+old,logical lines,llama33-70b,ling30-tiny,45,1.1846,0.00033414,0.0300726,1
+old,logical lines,qwen36-35b,gemma4-31b,44,0.7115,0.157696,1,0
+old,logical lines,qwen36-35b,nemotron35-lightning,49,2.1462,0.0001595,0.0151525,1
+old,logical lines,qwen36-35b,mistral-small-32,48,2.2615,0.000137087,0.0135716,1
+old,logical lines,qwen36-35b,gpt-oss-20b,50,-0.1269,0.663855,1,0
+old,logical lines,qwen36-35b,qwen3-coder-next,51,3.0538,2.23188e-08,3.37014e-06,1
+old,logical lines,qwen36-35b,ministral-14b,48,2.9808,4.86857e-06,0.000584229,1
+old,logical lines,qwen36-35b,gemma3-4b,43,1.5923,0.00320246,0.227375,0
+old,logical lines,qwen36-35b,gemma3-12b,41,1.8769,0.000283989,0.026127,1
+old,logical lines,qwen36-35b,llama31-8b,50,4.1654,2.14422e-07,3.02336e-05,1
+old,logical lines,qwen36-35b,ling30-tiny,49,4.3385,2.4854e-09,4.02634e-07,1
+old,logical lines,gemma4-31b,nemotron35-lightning,49,1.4346,0.00583855,0.373667,0
+old,logical lines,gemma4-31b,mistral-small-32,48,1.5500,0.000827026,0.0669891,0
+old,logical lines,gemma4-31b,gpt-oss-20b,41,-0.8385,0.0363163,1,0
+old,logical lines,gemma4-31b,qwen3-coder-next,49,2.3423,0.000172546,0.0162194,1
+old,logical lines,gemma4-31b,ministral-14b,48,2.2692,0.000339641,0.0302281,1
+old,logical lines,gemma4-31b,gemma3-4b,46,0.8808,0.0815516,1,0
+old,logical lines,gemma4-31b,gemma3-12b,40,1.1654,0.0482731,1,0
+old,logical lines,gemma4-31b,llama31-8b,48,3.4538,5.25548e-06,0.000620147,1
+old,logical lines,gemma4-31b,ling30-tiny,49,3.6269,8.5232e-08,1.22734e-05,1
+old,logical lines,nemotron35-lightning,mistral-small-32,50,0.1154,0.232888,1,0
+old,logical lines,nemotron35-lightning,gpt-oss-20b,51,-2.2731,0.000149085,0.0143122,1
+old,logical lines,nemotron35-lightning,qwen3-coder-next,48,0.9077,0.192554,1,0
+old,logical lines,nemotron35-lightning,ministral-14b,46,0.8346,0.131533,1,0
+old,logical lines,nemotron35-lightning,gemma3-4b,48,-0.5538,0.29521,1,0
+old,logical lines,nemotron35-lightning,gemma3-12b,44,-0.2692,0.329655,1,0
+old,logical lines,nemotron35-lightning,llama31-8b,47,2.0192,0.0012434,0.0969849,0
+old,logical lines,nemotron35-lightning,ling30-tiny,47,2.1923,5.35142e-05,0.00561899,1
+old,logical lines,mistral-small-32,gpt-oss-20b,52,-2.3885,5.75894e-05,0.0059893,1
+old,logical lines,mistral-small-32,qwen3-coder-next,39,0.7923,0.454518,1,0
+old,logical lines,mistral-small-32,ministral-14b,37,0.7192,0.81499,1,0
+old,logical lines,mistral-small-32,gemma3-4b,48,-0.6692,0.0110696,0.664175,0
+old,logical lines,mistral-small-32,gemma3-12b,47,-0.3846,0.0203594,1,0
+old,logical lines,mistral-small-32,llama31-8b,44,1.9038,0.0140242,0.813402,0
+old,logical lines,mistral-small-32,ling30-tiny,44,2.0769,0.0019264,0.142553,0
+old,logical lines,gpt-oss-20b,qwen3-coder-next,52,3.1808,2.5939e-06,0.000326831,1
+old,logical lines,gpt-oss-20b,ministral-14b,49,3.1077,1.10827e-06,0.0001474,1
+old,logical lines,gpt-oss-20b,gemma3-4b,51,1.7192,0.00212771,0.155323,0
+old,logical lines,gpt-oss-20b,gemma3-12b,46,2.0038,0.000629396,0.0526619,0
+old,logical lines,gpt-oss-20b,llama31-8b,48,4.2923,2.60527e-07,3.64738e-05,1
+old,logical lines,gpt-oss-20b,ling30-tiny,51,4.4654,1.56288e-09,2.57875e-07,1
+old,logical lines,qwen3-coder-next,ministral-14b,44,-0.0731,0.619608,1,0
+old,logical lines,qwen3-coder-next,gemma3-4b,45,-1.4615,0.00177298,0.132973,0
+old,logical lines,qwen3-coder-next,gemma3-12b,46,-1.1769,0.00339009,0.237306,0
+old,logical lines,qwen3-coder-next,llama31-8b,41,1.1115,0.023073,1,0
+old,logical lines,qwen3-coder-next,ling30-tiny,42,1.2846,0.000959374,0.0761209,0
+old,logical lines,ministral-14b,gemma3-4b,47,-1.3885,0.00647576,0.403765,0
+old,logical lines,ministral-14b,gemma3-12b,48,-1.1038,0.0306244,1,0
+old,logical lines,ministral-14b,llama31-8b,46,1.1846,0.00923443,0.5633,0
+old,logical lines,ministral-14b,ling30-tiny,46,1.3577,0.00143908,0.110809,0
+old,logical lines,gemma3-4b,gemma3-12b,34,0.2846,0.869589,1,0
+old,logical lines,gemma3-4b,llama31-8b,46,2.5731,1.41047e-05,0.00156563,1
+old,logical lines,gemma3-4b,ling30-tiny,50,2.7462,5.58687e-07,7.65402e-05,1
+old,logical lines,gemma3-12b,llama31-8b,46,2.2885,0.000146986,0.0142577,1
+old,logical lines,gemma3-12b,ling30-tiny,46,2.4615,2.30978e-06,0.000293342,1
+old,logical lines,llama31-8b,ling30-tiny,43,0.1731,0.164957,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,deepseek-v4-flash,37,1.5480,0.00576409,0.564881,0
+new,"style, no whitespace codes",deepseek-v4-pro,qwen35-397b,36,2.3486,0.000773479,0.093591,0
+new,"style, no whitespace codes",deepseek-v4-pro,mistral-large-2512,42,0.6193,0.540076,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,llama4-maverick,41,0.6591,0.327868,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,gpt-oss-120b,40,0.4990,0.294439,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,qwen3-coder-480b,37,2.9559,6.00699e-06,0.00101518,1
+new,"style, no whitespace codes",deepseek-v4-pro,llama33-70b,41,0.6473,0.44452,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,qwen36-35b,34,3.1752,2.09067e-06,0.000355414,1
+new,"style, no whitespace codes",deepseek-v4-pro,gemma4-31b,44,0.0503,0.962766,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,nemotron35-lightning,36,3.3151,4.96011e-07,8.48179e-05,1
+new,"style, no whitespace codes",deepseek-v4-pro,mistral-small-32,41,0.9531,0.235715,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,gpt-oss-20b,40,2.6572,0.000131186,0.018366,1
+new,"style, no whitespace codes",deepseek-v4-pro,qwen3-coder-next,38,2.6910,4.18149e-05,0.0064813,1
+new,"style, no whitespace codes",deepseek-v4-pro,ministral-14b,43,0.8221,0.46137,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,gemma3-4b,43,-0.5803,0.578578,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,gemma3-12b,38,0.7334,0.159488,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,llama31-8b,41,-1.4573,0.225634,1,0
+new,"style, no whitespace codes",deepseek-v4-pro,ling30-tiny,35,3.0696,1.53009e-05,0.00247875,1
+new,"style, no whitespace codes",deepseek-v4-flash,qwen35-397b,21,0.8006,0.130545,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,mistral-large-2512,29,-0.9286,0.144398,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,llama4-maverick,25,-0.8889,0.131848,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,gpt-oss-120b,29,-1.0490,0.15045,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,qwen3-coder-480b,19,1.4079,0.00621026,0.602395,0
+new,"style, no whitespace codes",deepseek-v4-flash,llama33-70b,26,-0.9007,0.0961855,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,qwen36-35b,18,1.6272,0.00198517,0.216384,0
+new,"style, no whitespace codes",deepseek-v4-flash,gemma4-31b,31,-1.4977,0.00663865,0.619947,0
+new,"style, no whitespace codes",deepseek-v4-flash,nemotron35-lightning,19,1.7671,0.00021367,0.0279908,1
+new,"style, no whitespace codes",deepseek-v4-flash,mistral-small-32,26,-0.5949,0.409125,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,gpt-oss-20b,22,1.1092,0.0619159,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,qwen3-coder-next,20,1.1430,0.0569146,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,ministral-14b,28,-0.7258,0.186516,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,gemma3-4b,30,-2.1282,0.0506899,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,gemma3-12b,25,-0.8146,0.509736,1,0
+new,"style, no whitespace codes",deepseek-v4-flash,llama31-8b,30,-3.0053,0.00170829,0.18962,0
+new,"style, no whitespace codes",deepseek-v4-flash,ling30-tiny,19,1.5216,0.0100095,0.900858,0
+new,"style, no whitespace codes",qwen35-397b,mistral-large-2512,27,-1.7293,0.0116452,1,0
+new,"style, no whitespace codes",qwen35-397b,llama4-maverick,25,-1.6895,0.0199135,1,0
+new,"style, no whitespace codes",qwen35-397b,gpt-oss-120b,31,-1.8496,0.00645122,0.612866,0
+new,"style, no whitespace codes",qwen35-397b,qwen3-coder-480b,15,0.6073,0.155635,1,0
+new,"style, no whitespace codes",qwen35-397b,llama33-70b,25,-1.7013,0.010989,0.978021,0
+new,"style, no whitespace codes",qwen35-397b,qwen36-35b,11,0.8266,0.0328542,1,0
+new,"style, no whitespace codes",qwen35-397b,gemma4-31b,30,-2.2983,0.00240445,0.254871,0
+new,"style, no whitespace codes",qwen35-397b,nemotron35-lightning,15,0.9665,0.0145966,1,0
+new,"style, no whitespace codes",qwen35-397b,mistral-small-32,25,-1.3955,0.0543523,1,0
+new,"style, no whitespace codes",qwen35-397b,gpt-oss-20b,19,0.3086,0.493901,1,0
+new,"style, no whitespace codes",qwen35-397b,qwen3-coder-next,15,0.3424,0.334277,1,0
+new,"style, no whitespace codes",qwen35-397b,ministral-14b,26,-1.5265,0.0318351,1,0
+new,"style, no whitespace codes",qwen35-397b,gemma3-4b,28,-2.9288,0.00771191,0.709496,0
+new,"style, no whitespace codes",qwen35-397b,gemma3-12b,25,-1.6152,0.0826113,1,0
+new,"style, no whitespace codes",qwen35-397b,llama31-8b,30,-3.8059,0.000527824,0.0649224,0
+new,"style, no whitespace codes",qwen35-397b,ling30-tiny,12,0.7210,0.157939,1,0
+new,"style, no whitespace codes",mistral-large-2512,llama4-maverick,25,0.0398,0.967806,1,0
+new,"style, no whitespace codes",mistral-large-2512,gpt-oss-120b,38,-0.1204,0.822139,1,0
+new,"style, no whitespace codes",mistral-large-2512,qwen3-coder-480b,22,2.3365,0.000155418,0.020826,1
+new,"style, no whitespace codes",mistral-large-2512,llama33-70b,26,0.0280,0.829079,1,0
+new,"style, no whitespace codes",mistral-large-2512,qwen36-35b,23,2.5558,4.58487e-05,0.00706069,1
+new,"style, no whitespace codes",mistral-large-2512,gemma4-31b,28,-0.5691,0.501711,1,0
+new,"style, no whitespace codes",mistral-large-2512,nemotron35-lightning,24,2.6957,2.06855e-05,0.003289,1
+new,"style, no whitespace codes",mistral-large-2512,mistral-small-32,20,0.3337,0.411465,1,0
+new,"style, no whitespace codes",mistral-large-2512,gpt-oss-20b,23,2.0378,0.000112141,0.0161483,1
+new,"style, no whitespace codes",mistral-large-2512,qwen3-coder-next,24,2.0717,0.000965689,0.112986,0
+new,"style, no whitespace codes",mistral-large-2512,ministral-14b,22,0.2028,0.48517,1,0
+new,"style, no whitespace codes",mistral-large-2512,gemma3-4b,30,-1.1996,0.446628,1,0
+new,"style, no whitespace codes",mistral-large-2512,gemma3-12b,23,0.1140,0.171102,1,0
+new,"style, no whitespace codes",mistral-large-2512,llama31-8b,29,-2.0767,0.0614197,1,0
+new,"style, no whitespace codes",mistral-large-2512,ling30-tiny,24,2.4503,0.000144696,0.0196787,1
+new,"style, no whitespace codes",llama4-maverick,gpt-oss-120b,35,-0.1602,0.768128,1,0
+new,"style, no whitespace codes",llama4-maverick,qwen3-coder-480b,19,2.2967,0.000290909,0.0369455,1
+new,"style, no whitespace codes",llama4-maverick,llama33-70b,18,-0.0118,0.777118,1,0
+new,"style, no whitespace codes",llama4-maverick,qwen36-35b,20,2.5160,0.000217695,0.0283003,1
+new,"style, no whitespace codes",llama4-maverick,gemma4-31b,27,-0.6089,0.5243,1,0
+new,"style, no whitespace codes",llama4-maverick,nemotron35-lightning,19,2.6559,0.000154143,0.0208094,1
+new,"style, no whitespace codes",llama4-maverick,mistral-small-32,21,0.2939,0.520182,1,0
+new,"style, no whitespace codes",llama4-maverick,gpt-oss-20b,18,1.9981,0.000195066,0.0259438,1
+new,"style, no whitespace codes",llama4-maverick,qwen3-coder-next,21,2.0319,0.00235204,0.251669,0
+new,"style, no whitespace codes",llama4-maverick,ministral-14b,22,0.1630,0.54807,1,0
+new,"style, no whitespace codes",llama4-maverick,gemma3-4b,24,-1.2394,0.457522,1,0
+new,"style, no whitespace codes",llama4-maverick,gemma3-12b,19,0.0743,0.15899,1,0
+new,"style, no whitespace codes",llama4-maverick,llama31-8b,24,-2.1165,0.0177137,1,0
+new,"style, no whitespace codes",llama4-maverick,ling30-tiny,20,2.4105,0.00107645,0.123792,0
+new,"style, no whitespace codes",gpt-oss-120b,qwen3-coder-480b,28,2.4569,8.9775e-05,0.0132867,1
+new,"style, no whitespace codes",gpt-oss-120b,llama33-70b,37,0.1483,0.987963,1,0
+new,"style, no whitespace codes",gpt-oss-120b,qwen36-35b,29,2.6762,0.000129494,0.0182587,1
+new,"style, no whitespace codes",gpt-oss-120b,gemma4-31b,39,-0.4487,0.430407,1,0
+new,"style, no whitespace codes",gpt-oss-120b,nemotron35-lightning,29,2.8161,7.99973e-06,0.00133596,1
+new,"style, no whitespace codes",gpt-oss-120b,mistral-small-32,33,0.4541,0.52588,1,0
+new,"style, no whitespace codes",gpt-oss-120b,gpt-oss-20b,32,2.1582,0.00162802,0.182338,0
+new,"style, no whitespace codes",gpt-oss-120b,qwen3-coder-next,29,2.1921,0.000441795,0.0547826,0
+new,"style, no whitespace codes",gpt-oss-120b,ministral-14b,35,0.3232,0.768109,1,0
+new,"style, no whitespace codes",gpt-oss-120b,gemma3-4b,37,-1.0792,0.455202,1,0
+new,"style, no whitespace codes",gpt-oss-120b,gemma3-12b,31,0.2344,0.652191,1,0
+new,"style, no whitespace codes",gpt-oss-120b,llama31-8b,38,-1.9563,0.0613669,1,0
+new,"style, no whitespace codes",gpt-oss-120b,ling30-tiny,29,2.5706,0.000268723,0.0343966,1
+new,"style, no whitespace codes",qwen3-coder-480b,llama33-70b,21,-2.3086,0.000140926,0.0193068,1
+new,"style, no whitespace codes",qwen3-coder-480b,qwen36-35b,10,0.2193,0.41452,1,0
+new,"style, no whitespace codes",qwen3-coder-480b,gemma4-31b,28,-2.9056,2.26115e-05,0.00355001,1
+new,"style, no whitespace codes",qwen3-coder-480b,nemotron35-lightning,10,0.3592,0.168807,1,0
+new,"style, no whitespace codes",qwen3-coder-480b,mistral-small-32,18,-2.0028,0.00117498,0.133947,0
+new,"style, no whitespace codes",qwen3-coder-480b,gpt-oss-20b,13,-0.2987,0.22133,1,0
+new,"style, no whitespace codes",qwen3-coder-480b,qwen3-coder-next,10,-0.2648,0.798859,1,0
+new,"style, no whitespace codes",qwen3-coder-480b,ministral-14b,21,-2.1337,0.000244417,0.0315298,1
+new,"style, no whitespace codes",qwen3-coder-480b,gemma3-4b,22,-3.5361,0.000136064,0.0188551,1
+new,"style, no whitespace codes",qwen3-coder-480b,gemma3-12b,18,-2.2225,0.00136794,0.154578,0
+new,"style, no whitespace codes",qwen3-coder-480b,llama31-8b,26,-4.4132,2.09192e-05,0.00330523,1
+new,"style, no whitespace codes",qwen3-coder-480b,ling30-tiny,10,0.1137,0.575062,1,0
+new,"style, no whitespace codes",llama33-70b,qwen36-35b,21,2.5279,9.17561e-05,0.0134882,1
+new,"style, no whitespace codes",llama33-70b,gemma4-31b,27,-0.5970,0.420863,1,0
+new,"style, no whitespace codes",llama33-70b,nemotron35-lightning,21,2.6678,6.88133e-05,0.0103908,1
+new,"style, no whitespace codes",llama33-70b,mistral-small-32,23,0.3058,0.465312,1,0
+new,"style, no whitespace codes",llama33-70b,gpt-oss-20b,20,2.0099,0.000103203,0.0150676,1
+new,"style, no whitespace codes",llama33-70b,qwen3-coder-next,23,2.0437,0.00212314,0.229299,0
+new,"style, no whitespace codes",llama33-70b,ministral-14b,21,0.1748,0.767658,1,0
+new,"style, no whitespace codes",llama33-70b,gemma3-4b,28,-1.2275,0.418854,1,0
+new,"style, no whitespace codes",llama33-70b,gemma3-12b,22,0.0861,0.211266,1,0
+new,"style, no whitespace codes",llama33-70b,llama31-8b,23,-2.1046,0.00513407,0.513407,0
+new,"style, no whitespace codes",llama33-70b,ling30-tiny,20,2.4223,0.000949449,0.112035,0
+new,"style, no whitespace codes",qwen36-35b,gemma4-31b,26,-3.1249,1.30813e-05,0.00214533,1
+new,"style, no whitespace codes",qwen36-35b,nemotron35-lightning,7,0.1399,0.61209,1,0
+new,"style, no whitespace codes",qwen36-35b,mistral-small-32,17,-2.2221,0.000710168,0.0866405,0
+new,"style, no whitespace codes",qwen36-35b,gpt-oss-20b,13,-0.5180,0.0691281,1,0
+new,"style, no whitespace codes",qwen36-35b,qwen3-coder-next,10,-0.4841,0.307749,1,0
+new,"style, no whitespace codes",qwen36-35b,ministral-14b,22,-2.3530,0.000135648,0.0188551,1
+new,"style, no whitespace codes",qwen36-35b,gemma3-4b,23,-3.7554,6.75969e-05,0.0102747,1
+new,"style, no whitespace codes",qwen36-35b,gemma3-12b,18,-2.4418,0.000858584,0.102172,0
+new,"style, no whitespace codes",qwen36-35b,llama31-8b,26,-4.6325,1.48162e-05,0.00241504,1
+new,"style, no whitespace codes",qwen36-35b,ling30-tiny,5,-0.1056,0.892738,1,0
+new,"style, no whitespace codes",gemma4-31b,nemotron35-lightning,27,3.2648,6.21375e-06,0.00104391,1
+new,"style, no whitespace codes",gemma4-31b,mistral-small-32,27,0.9028,0.186329,1,0
+new,"style, no whitespace codes",gemma4-31b,gpt-oss-20b,25,2.6069,1.22236e-05,0.0020169,1
+new,"style, no whitespace codes",gemma4-31b,qwen3-coder-next,28,2.6408,0.000195269,0.0259438,1
+new,"style, no whitespace codes",gemma4-31b,ministral-14b,27,0.7719,0.501107,1,0
+new,"style, no whitespace codes",gemma4-31b,gemma3-4b,29,-0.6305,0.665367,1,0
+new,"style, no whitespace codes",gemma4-31b,gemma3-12b,25,0.6831,0.0734868,1,0
+new,"style, no whitespace codes",gemma4-31b,llama31-8b,30,-1.5076,0.0752056,1,0
+new,"style, no whitespace codes",gemma4-31b,ling30-tiny,25,3.0193,1.74574e-05,0.00281063,1
+new,"style, no whitespace codes",nemotron35-lightning,mistral-small-32,18,-2.3620,0.000326478,0.0411363,1
+new,"style, no whitespace codes",nemotron35-lightning,gpt-oss-20b,12,-0.6579,0.00963298,0.876601,0
+new,"style, no whitespace codes",nemotron35-lightning,qwen3-coder-next,11,-0.6240,0.15486,1,0
+new,"style, no whitespace codes",nemotron35-lightning,ministral-14b,21,-2.4929,6.88133e-05,0.0103908,1
+new,"style, no whitespace codes",nemotron35-lightning,gemma3-4b,23,-3.8953,4.02124e-05,0.00627313,1
+new,"style, no whitespace codes",nemotron35-lightning,gemma3-12b,17,-2.5817,0.00035019,0.0437737,1
+new,"style, no whitespace codes",nemotron35-lightning,llama31-8b,26,-4.7724,9.29996e-06,0.00154379,1
+new,"style, no whitespace codes",nemotron35-lightning,ling30-tiny,7,-0.2455,0.61209,1,0
+new,"style, no whitespace codes",mistral-small-32,gpt-oss-20b,19,1.7041,0.00289925,0.301522,0
+new,"style, no whitespace codes",mistral-small-32,qwen3-coder-next,19,1.7380,0.00659518,0.619947,0
+new,"style, no whitespace codes",mistral-small-32,ministral-14b,17,-0.1309,0.905794,1,0
+new,"style, no whitespace codes",mistral-small-32,gemma3-4b,23,-1.5333,0.103675,1,0
+new,"style, no whitespace codes",mistral-small-32,gemma3-12b,19,-0.2197,0.259835,1,0
+new,"style, no whitespace codes",mistral-small-32,llama31-8b,23,-2.4104,0.00538107,0.532726,0
+new,"style, no whitespace codes",mistral-small-32,ling30-tiny,18,2.1165,0.00327846,0.337681,0
+new,"style, no whitespace codes",gpt-oss-20b,qwen3-coder-next,16,0.0338,0.679116,1,0
+new,"style, no whitespace codes",gpt-oss-20b,ministral-14b,20,-1.8350,0.000103203,0.0150676,1
+new,"style, no whitespace codes",gpt-oss-20b,gemma3-4b,23,-3.2374,0.000126959,0.018126,1
+new,"style, no whitespace codes",gpt-oss-20b,gemma3-12b,18,-1.9238,0.00328584,0.337681,0
+new,"style, no whitespace codes",gpt-oss-20b,llama31-8b,24,-4.1145,1.81795e-05,0.00290872,1
+new,"style, no whitespace codes",gpt-oss-20b,ling30-tiny,13,0.4124,0.115851,1,0
+new,"style, no whitespace codes",qwen3-coder-next,ministral-14b,23,-1.8689,0.00181815,0.199996,0
+new,"style, no whitespace codes",qwen3-coder-next,gemma3-4b,22,-3.2713,0.000981776,0.113886,0
+new,"style, no whitespace codes",qwen3-coder-next,gemma3-12b,21,-1.9576,0.0135666,1,0
+new,"style, no whitespace codes",qwen3-coder-next,llama31-8b,27,-4.1484,0.000126755,0.018126,1
+new,"style, no whitespace codes",qwen3-coder-next,ling30-tiny,11,0.3786,0.373945,1,0
+new,"style, no whitespace codes",ministral-14b,gemma3-4b,26,-1.4024,0.360526,1,0
+new,"style, no whitespace codes",ministral-14b,gemma3-12b,21,-0.0888,0.106018,1,0
+new,"style, no whitespace codes",ministral-14b,llama31-8b,25,-2.2795,0.00350557,0.354063,0
+new,"style, no whitespace codes",ministral-14b,ling30-tiny,21,2.2474,0.000793286,0.0951944,0
+new,"style, no whitespace codes",gemma3-4b,gemma3-12b,22,1.3136,0.0824027,1,0
+new,"style, no whitespace codes",gemma3-4b,llama31-8b,28,-0.8771,0.368371,1,0
+new,"style, no whitespace codes",gemma3-4b,ling30-tiny,21,3.6498,5.94933e-05,0.00910247,1
+new,"style, no whitespace codes",gemma3-12b,llama31-8b,26,-2.1907,0.00632589,0.607286,0
+new,"style, no whitespace codes",gemma3-12b,ling30-tiny,18,2.3362,0.00264051,0.277253,0
+new,"style, no whitespace codes",llama31-8b,ling30-tiny,25,4.5269,7.19187e-05,0.0107159,1
+new,"style, all codes",deepseek-v4-pro,deepseek-v4-flash,39,0.9680,0.298486,1,0
+new,"style, all codes",deepseek-v4-pro,qwen35-397b,47,-25.1816,9.72079e-09,1.23454e-06,1
+new,"style, all codes",deepseek-v4-pro,mistral-large-2512,44,3.3104,0.0322309,1,0
+new,"style, all codes",deepseek-v4-pro,llama4-maverick,44,-1.4211,0.774936,1,0
+new,"style, all codes",deepseek-v4-pro,gpt-oss-120b,41,2.1767,0.0399833,1,0
+new,"style, all codes",deepseek-v4-pro,qwen3-coder-480b,51,-29.3106,5.14528e-10,8.79078e-08,1
+new,"style, all codes",deepseek-v4-pro,llama33-70b,44,-6.4075,0.0447188,1,0
+new,"style, all codes",deepseek-v4-pro,qwen36-35b,48,-22.4014,1.68967e-08,2.02761e-06,1
+new,"style, all codes",deepseek-v4-pro,gemma4-31b,48,-25.1078,2.38203e-09,3.73978e-07,1
+new,"style, all codes",deepseek-v4-pro,nemotron35-lightning,37,6.0061,3.14625e-07,3.46087e-05,1
+new,"style, all codes",deepseek-v4-pro,mistral-small-32,42,3.6441,0.00913017,0.54781,0
+new,"style, all codes",deepseek-v4-pro,gpt-oss-20b,41,5.3482,1.95588e-05,0.00195588,1
+new,"style, all codes",deepseek-v4-pro,qwen3-coder-next,49,-22.3414,4.79938e-09,6.57515e-07,1
+new,"style, all codes",deepseek-v4-pro,ministral-14b,44,3.5132,0.0235707,1,0
+new,"style, all codes",deepseek-v4-pro,gemma3-4b,43,2.0109,0.13431,1,0
+new,"style, all codes",deepseek-v4-pro,gemma3-12b,39,3.4244,0.00944004,0.556963,0
+new,"style, all codes",deepseek-v4-pro,llama31-8b,44,-7.1599,0.12062,1,0
+new,"style, all codes",deepseek-v4-pro,ling30-tiny,37,1.9983,0.0260617,1,0
+new,"style, all codes",deepseek-v4-flash,qwen35-397b,47,-26.1497,1.32647e-08,1.63156e-06,1
+new,"style, all codes",deepseek-v4-flash,mistral-large-2512,31,2.3424,0.308182,1,0
+new,"style, all codes",deepseek-v4-flash,llama4-maverick,32,-2.3892,0.217144,1,0
+new,"style, all codes",deepseek-v4-flash,gpt-oss-120b,31,1.2087,0.480514,1,0
+new,"style, all codes",deepseek-v4-flash,qwen3-coder-480b,51,-30.2786,5.45915e-10,8.84383e-08,1
+new,"style, all codes",deepseek-v4-flash,llama33-70b,40,-7.3755,0.0325707,1,0
+new,"style, all codes",deepseek-v4-flash,qwen36-35b,44,-23.3695,2.59636e-08,3.01178e-06,1
+new,"style, all codes",deepseek-v4-flash,gemma4-31b,48,-26.0758,1.14392e-08,1.4299e-06,1
+new,"style, all codes",deepseek-v4-flash,nemotron35-lightning,21,5.0381,9.22061e-05,0.00829855,1
+new,"style, all codes",deepseek-v4-flash,mistral-small-32,27,2.6761,0.102322,1,0
+new,"style, all codes",deepseek-v4-flash,gpt-oss-20b,24,4.3802,0.0011254,0.0810286,0
+new,"style, all codes",deepseek-v4-flash,qwen3-coder-next,47,-23.3094,2.03573e-08,2.42252e-06,1
+new,"style, all codes",deepseek-v4-flash,ministral-14b,30,2.5452,0.245128,1,0
+new,"style, all codes",deepseek-v4-flash,gemma3-4b,31,1.0429,0.556592,1,0
+new,"style, all codes",deepseek-v4-flash,gemma3-12b,27,2.4564,0.124133,1,0
+new,"style, all codes",deepseek-v4-flash,llama31-8b,37,-8.1279,0.00885551,0.540186,0
+new,"style, all codes",deepseek-v4-flash,ling30-tiny,22,1.0303,0.407742,1,0
+new,"style, all codes",qwen35-397b,mistral-large-2512,52,28.4920,2.73407e-09,4.07377e-07,1
+new,"style, all codes",qwen35-397b,llama4-maverick,50,23.7605,1.01614e-07,1.1584e-05,1
+new,"style, all codes",qwen35-397b,gpt-oss-120b,48,27.3584,5.34772e-09,7.21942e-07,1
+new,"style, all codes",qwen35-397b,qwen3-coder-480b,52,-4.1289,0.0956008,1,0
+new,"style, all codes",qwen35-397b,llama33-70b,50,18.7741,2.30633e-05,0.0022602,1
+new,"style, all codes",qwen35-397b,qwen36-35b,49,2.7802,0.483126,1,0
+new,"style, all codes",qwen35-397b,gemma4-31b,50,0.0739,0.552728,1,0
+new,"style, all codes",qwen35-397b,nemotron35-lightning,47,31.1877,2.39683e-09,3.73978e-07,1
+new,"style, all codes",qwen35-397b,mistral-small-32,51,28.8257,4.41641e-09,6.22714e-07,1
+new,"style, all codes",qwen35-397b,gpt-oss-20b,50,30.5299,1.55914e-09,2.49463e-07,1
+new,"style, all codes",qwen35-397b,qwen3-coder-next,51,2.8402,0.156953,1,0
+new,"style, all codes",qwen35-397b,ministral-14b,52,28.6948,3.05523e-09,4.49119e-07,1
+new,"style, all codes",qwen35-397b,gemma3-4b,51,27.1925,4.6721e-09,6.54094e-07,1
+new,"style, all codes",qwen35-397b,gemma3-12b,49,28.6061,8.68935e-09,1.11224e-06,1
+new,"style, all codes",qwen35-397b,llama31-8b,52,18.0217,0.000117049,0.0100662,1
+new,"style, all codes",qwen35-397b,ling30-tiny,47,27.1800,3.64395e-09,5.32017e-07,1
+new,"style, all codes",mistral-large-2512,llama4-maverick,29,-4.7315,0.00545968,0.34396,0
+new,"style, all codes",mistral-large-2512,gpt-oss-120b,39,-1.1337,0.516388,1,0
+new,"style, all codes",mistral-large-2512,qwen3-coder-480b,51,-32.6209,5.14416e-10,8.79078e-08,1
+new,"style, all codes",mistral-large-2512,llama33-70b,38,-9.7179,0.00082919,0.0605309,0
+new,"style, all codes",mistral-large-2512,qwen36-35b,47,-25.7118,1.24679e-08,1.54602e-06,1
+new,"style, all codes",mistral-large-2512,gemma4-31b,49,-28.4181,2.32272e-09,3.6699e-07,1
+new,"style, all codes",mistral-large-2512,nemotron35-lightning,24,2.6957,2.06855e-05,0.00204786,1
+new,"style, all codes",mistral-large-2512,mistral-small-32,20,0.3337,0.411465,1,0
+new,"style, all codes",mistral-large-2512,gpt-oss-20b,23,2.0378,0.000112141,0.00986842,1
+new,"style, all codes",mistral-large-2512,qwen3-coder-next,48,-25.6518,4.72103e-09,6.55159e-07,1
+new,"style, all codes",mistral-large-2512,ministral-14b,22,0.2028,0.48517,1,0
+new,"style, all codes",mistral-large-2512,gemma3-4b,31,-1.2995,0.362158,1,0
+new,"style, all codes",mistral-large-2512,gemma3-12b,23,0.1140,0.171102,1,0
+new,"style, all codes",mistral-large-2512,llama31-8b,34,-10.4703,0.000187226,0.0153525,1
+new,"style, all codes",mistral-large-2512,ling30-tiny,30,-1.3120,0.893642,1,0
+new,"style, all codes",llama4-maverick,gpt-oss-120b,38,3.5979,0.0445833,1,0
+new,"style, all codes",llama4-maverick,qwen3-coder-480b,51,-27.8894,1.76805e-09,2.8112e-07,1
+new,"style, all codes",llama4-maverick,llama33-70b,31,-4.9864,0.131316,1,0
+new,"style, all codes",llama4-maverick,qwen36-35b,46,-20.9803,2.30162e-07,2.5548e-05,1
+new,"style, all codes",llama4-maverick,gemma4-31b,49,-23.6866,8.4763e-08,9.74774e-06,1
+new,"style, all codes",llama4-maverick,nemotron35-lightning,25,7.4272,1.38731e-05,0.00141506,1
+new,"style, all codes",llama4-maverick,mistral-small-32,24,5.0652,0.00124339,0.087037,0
+new,"style, all codes",llama4-maverick,gpt-oss-20b,24,6.7694,1.81795e-05,0.00183613,1
+new,"style, all codes",llama4-maverick,qwen3-coder-next,47,-20.9203,1.02042e-07,1.1584e-05,1
+new,"style, all codes",llama4-maverick,ministral-14b,25,4.9343,0.000493159,0.0374801,1
+new,"style, all codes",llama4-maverick,gemma3-4b,30,3.4320,0.106376,1,0
+new,"style, all codes",llama4-maverick,gemma3-12b,25,4.8456,0.0011304,0.0810286,0
+new,"style, all codes",llama4-maverick,llama31-8b,32,-5.7388,0.0696968,1,0
+new,"style, all codes",llama4-maverick,ling30-tiny,31,3.4195,0.0445184,1,0
+new,"style, all codes",gpt-oss-120b,qwen3-coder-480b,51,-31.4873,5.14416e-10,8.79078e-08,1
+new,"style, all codes",gpt-oss-120b,llama33-70b,45,-8.5842,0.0038566,0.246822,0
+new,"style, all codes",gpt-oss-120b,qwen36-35b,45,-24.5782,1.08329e-08,1.36494e-06,1
+new,"style, all codes",gpt-oss-120b,gemma4-31b,49,-27.2845,4.00892e-09,5.81294e-07,1
+new,"style, all codes",gpt-oss-120b,nemotron35-lightning,30,3.8294,4.7292e-06,0.000491837,1
+new,"style, all codes",gpt-oss-120b,mistral-small-32,34,1.4674,0.285281,1,0
+new,"style, all codes",gpt-oss-120b,gpt-oss-20b,33,3.1715,0.000602045,0.0445513,1
+new,"style, all codes",gpt-oss-120b,qwen3-coder-next,48,-24.5181,6.04255e-09,8.03659e-07,1
+new,"style, all codes",gpt-oss-120b,ministral-14b,36,1.3365,0.432108,1,0
+new,"style, all codes",gpt-oss-120b,gemma3-4b,38,-0.1658,0.668784,1,0
+new,"style, all codes",gpt-oss-120b,gemma3-12b,32,1.2477,0.312619,1,0
+new,"style, all codes",gpt-oss-120b,llama31-8b,41,-9.3366,0.00242682,0.165024,0
+new,"style, all codes",gpt-oss-120b,ling30-tiny,32,-0.1784,0.99254,1,0
+new,"style, all codes",qwen3-coder-480b,llama33-70b,51,22.9030,1.18361e-07,1.32564e-05,1
+new,"style, all codes",qwen3-coder-480b,qwen36-35b,51,6.9091,0.0186357,1,0
+new,"style, all codes",qwen3-coder-480b,gemma4-31b,51,4.2028,0.130071,1,0
+new,"style, all codes",qwen3-coder-480b,nemotron35-lightning,51,35.3167,5.14304e-10,8.79078e-08,1
+new,"style, all codes",qwen3-coder-480b,mistral-small-32,51,32.9547,5.14081e-10,8.79078e-08,1
+new,"style, all codes",qwen3-coder-480b,gpt-oss-20b,51,34.6588,5.14416e-10,8.79078e-08,1
+new,"style, all codes",qwen3-coder-480b,qwen3-coder-next,49,6.9692,5.87072e-06,0.000604684,1
+new,"style, all codes",qwen3-coder-480b,ministral-14b,51,32.8237,5.14416e-10,8.79078e-08,1
+new,"style, all codes",qwen3-coder-480b,gemma3-4b,52,31.3215,5.58059e-10,8.98476e-08,1
+new,"style, all codes",qwen3-coder-480b,gemma3-12b,51,32.7350,5.14416e-10,8.79078e-08,1
+new,"style, all codes",qwen3-coder-480b,llama31-8b,52,22.1506,1.52104e-06,0.00016123,1
+new,"style, all codes",qwen3-coder-480b,ling30-tiny,51,31.3089,5.14304e-10,8.79078e-08,1
+new,"style, all codes",llama33-70b,qwen36-35b,47,-15.9939,0.000203737,0.0165027,1
+new,"style, all codes",llama33-70b,gemma4-31b,48,-18.7002,5.09204e-05,0.00478651,1
+new,"style, all codes",llama33-70b,nemotron35-lightning,34,12.4136,3.97726e-07,4.33521e-05,1
+new,"style, all codes",llama33-70b,mistral-small-32,34,10.0516,0.000174664,0.0144971,1
+new,"style, all codes",llama33-70b,gpt-oss-20b,33,11.7558,5.88798e-07,6.35902e-05,1
+new,"style, all codes",llama33-70b,qwen3-coder-next,48,-15.9339,4.97929e-05,0.00473033,1
+new,"style, all codes",llama33-70b,ministral-14b,32,9.9207,0.000213442,0.0170753,1
+new,"style, all codes",llama33-70b,gemma3-4b,42,8.4184,0.0147513,0.826071,0
+new,"style, all codes",llama33-70b,gemma3-12b,33,9.8320,0.000113499,0.0098744,1
+new,"style, all codes",llama33-70b,llama31-8b,35,-0.7524,0.895747,1,0
+new,"style, all codes",llama33-70b,ling30-tiny,38,8.4059,0.00828965,0.513958,0
+new,"style, all codes",qwen36-35b,gemma4-31b,48,-2.7063,0.288436,1,0
+new,"style, all codes",qwen36-35b,nemotron35-lightning,44,28.4075,8.16215e-09,1.06924e-06,1
+new,"style, all codes",qwen36-35b,mistral-small-32,46,26.0456,1.47191e-08,1.79573e-06,1
+new,"style, all codes",qwen36-35b,gpt-oss-20b,44,27.7497,8.16215e-09,1.06924e-06,1
+new,"style, all codes",qwen36-35b,qwen3-coder-next,48,0.0600,0.254922,1,0
+new,"style, all codes",qwen36-35b,ministral-14b,46,25.9146,1.56826e-08,1.8976e-06,1
+new,"style, all codes",qwen36-35b,gemma3-4b,49,24.4124,2.20173e-08,2.59804e-06,1
+new,"style, all codes",qwen36-35b,gemma3-12b,43,25.8259,2.42352e-08,2.83552e-06,1
+new,"style, all codes",qwen36-35b,llama31-8b,51,15.2415,0.000455448,0.0350695,1
+new,"style, all codes",qwen36-35b,ling30-tiny,44,24.3998,8.16215e-09,1.06924e-06,1
+new,"style, all codes",gemma4-31b,nemotron35-lightning,47,31.1139,2.39561e-09,3.73978e-07,1
+new,"style, all codes",gemma4-31b,mistral-small-32,48,28.7519,2.53583e-09,3.8291e-07,1
+new,"style, all codes",gemma4-31b,gpt-oss-20b,47,30.4560,2.39622e-09,3.73978e-07,1
+new,"style, all codes",gemma4-31b,qwen3-coder-next,50,2.7664,0.327181,1,0
+new,"style, all codes",gemma4-31b,ministral-14b,48,28.6209,2.87504e-09,4.25505e-07,1
+new,"style, all codes",gemma4-31b,gemma3-4b,49,27.1187,5.09401e-09,6.92785e-07,1
+new,"style, all codes",gemma4-31b,gemma3-12b,47,28.5322,2.39499e-09,3.73978e-07,1
+new,"style, all codes",gemma4-31b,llama31-8b,49,17.9479,8.00995e-05,0.00736915,1
+new,"style, all codes",gemma4-31b,ling30-tiny,47,27.1061,2.39561e-09,3.73978e-07,1
+new,"style, all codes",nemotron35-lightning,mistral-small-32,18,-2.3620,0.000326478,0.0257918,1
+new,"style, all codes",nemotron35-lightning,gpt-oss-20b,12,-0.6579,0.00963298,0.558713,0
+new,"style, all codes",nemotron35-lightning,qwen3-coder-next,47,-28.3475,2.54359e-09,3.8291e-07,1
+new,"style, all codes",nemotron35-lightning,ministral-14b,21,-2.4929,6.88133e-05,0.00639964,1
+new,"style, all codes",nemotron35-lightning,gemma3-4b,24,-3.9952,2.66662e-05,0.00258663,1
+new,"style, all codes",nemotron35-lightning,gemma3-12b,17,-2.5817,0.00035019,0.0273148,1
+new,"style, all codes",nemotron35-lightning,llama31-8b,32,-13.1660,8.72729e-07,9.3382e-05,1
+new,"style, all codes",nemotron35-lightning,ling30-tiny,17,-4.0078,0.00193099,0.133238,0
+new,"style, all codes",mistral-small-32,gpt-oss-20b,19,1.7041,0.00289925,0.191351,0
+new,"style, all codes",mistral-small-32,qwen3-coder-next,47,-25.9855,5.85386e-09,7.84418e-07,1
+new,"style, all codes",mistral-small-32,ministral-14b,17,-0.1309,0.905794,1,0
+new,"style, all codes",mistral-small-32,gemma3-4b,24,-1.6332,0.0696195,1,0
+new,"style, all codes",mistral-small-32,gemma3-12b,19,-0.2197,0.259835,1,0
+new,"style, all codes",mistral-small-32,llama31-8b,29,-10.8040,0.000118472,0.0100701,1
+new,"style, all codes",mistral-small-32,ling30-tiny,24,-1.6458,0.375747,1,0
+new,"style, all codes",gpt-oss-20b,qwen3-coder-next,46,-27.6896,4.27861e-09,6.09829e-07,1
+new,"style, all codes",gpt-oss-20b,ministral-14b,20,-1.8350,0.000103203,0.00918505,1
+new,"style, all codes",gpt-oss-20b,gemma3-4b,24,-3.3373,8.05166e-05,0.00736915,1
+new,"style, all codes",gpt-oss-20b,gemma3-12b,18,-1.9238,0.00328584,0.21358,0
+new,"style, all codes",gpt-oss-20b,llama31-8b,30,-12.5081,1.73004e-06,0.000181654,1
+new,"style, all codes",gpt-oss-20b,ling30-tiny,22,-3.3499,0.0334616,1,0
+new,"style, all codes",qwen3-coder-next,ministral-14b,48,25.8546,4.71337e-09,6.55159e-07,1
+new,"style, all codes",qwen3-coder-next,gemma3-4b,47,24.3523,7.08716e-09,9.35506e-07,1
+new,"style, all codes",qwen3-coder-next,gemma3-12b,47,25.7658,4.26454e-09,6.09829e-07,1
+new,"style, all codes",qwen3-coder-next,llama31-8b,50,15.1815,0.000509932,0.0382449,1
+new,"style, all codes",qwen3-coder-next,ling30-tiny,46,24.3397,4.01067e-09,5.81294e-07,1
+new,"style, all codes",ministral-14b,gemma3-4b,27,-1.5023,0.295965,1,0
+new,"style, all codes",ministral-14b,gemma3-12b,21,-0.0888,0.106018,1,0
+new,"style, all codes",ministral-14b,llama31-8b,30,-10.6731,3.402e-05,0.00326592,1
+new,"style, all codes",ministral-14b,ling30-tiny,28,-1.5148,0.632464,1,0
+new,"style, all codes",gemma3-4b,gemma3-12b,23,1.4135,0.0593317,1,0
+new,"style, all codes",gemma3-4b,llama31-8b,36,-9.1708,0.013938,0.794467,0
+new,"style, all codes",gemma3-4b,ling30-tiny,25,-0.0126,0.861156,1,0
+new,"style, all codes",gemma3-12b,llama31-8b,32,-10.5843,0.000136367,0.0114548,1
+new,"style, all codes",gemma3-12b,ling30-tiny,25,-1.4261,0.501078,1,0
+new,"style, all codes",llama31-8b,ling30-tiny,36,9.1582,0.00249029,0.166849,0
+new,mean complexity,deepseek-v4-pro,deepseek-v4-flash,22,-0.1950,0.223215,1,0
+new,mean complexity,deepseek-v4-pro,qwen35-397b,30,-0.6640,0.000918125,0.145982,0
+new,mean complexity,deepseek-v4-pro,mistral-large-2512,30,-0.0846,0.718574,1,0
+new,mean complexity,deepseek-v4-pro,llama4-maverick,26,0.0828,0.407837,1,0
+new,mean complexity,deepseek-v4-pro,gpt-oss-120b,36,-0.2309,0.161697,1,0
+new,mean complexity,deepseek-v4-pro,qwen3-coder-480b,35,-0.6616,0.00066983,0.108512,0
+new,mean complexity,deepseek-v4-pro,llama33-70b,23,-0.1919,0.297624,1,0
+new,mean complexity,deepseek-v4-pro,qwen36-35b,30,-0.9560,6.02082e-05,0.0101752,1
+new,mean complexity,deepseek-v4-pro,gemma4-31b,24,-0.2836,0.0845654,1,0
+new,mean complexity,deepseek-v4-pro,nemotron35-lightning,28,-0.3456,0.110658,1,0
+new,mean complexity,deepseek-v4-pro,mistral-small-32,25,-0.5481,0.0574172,1,0
+new,mean complexity,deepseek-v4-pro,gpt-oss-20b,33,-0.3863,0.0274189,1,0
+new,mean complexity,deepseek-v4-pro,qwen3-coder-next,27,-0.5342,0.0044034,0.664914,0
+new,mean complexity,deepseek-v4-pro,ministral-14b,30,-0.4467,0.0113993,1,0
+new,mean complexity,deepseek-v4-pro,gemma3-4b,26,-0.5916,0.011186,1,0
+new,mean complexity,deepseek-v4-pro,gemma3-12b,28,-0.5528,0.0322719,1,0
+new,mean complexity,deepseek-v4-pro,llama31-8b,25,-0.3996,0.0850042,1,0
+new,mean complexity,deepseek-v4-pro,ling30-tiny,23,-0.3442,0.127484,1,0
+new,mean complexity,deepseek-v4-flash,qwen35-397b,31,-0.4690,0.0434442,1,0
+new,mean complexity,deepseek-v4-flash,mistral-large-2512,27,0.1104,0.64793,1,0
+new,mean complexity,deepseek-v4-flash,llama4-maverick,25,0.2778,0.0448641,1,0
+new,mean complexity,deepseek-v4-flash,gpt-oss-120b,36,-0.0359,0.37026,1,0
+new,mean complexity,deepseek-v4-flash,qwen3-coder-480b,34,-0.4666,0.00572363,0.858544,0
+new,mean complexity,deepseek-v4-flash,llama33-70b,27,0.0031,0.913758,1,0
+new,mean complexity,deepseek-v4-flash,qwen36-35b,27,-0.7610,0.000357818,0.0586821,0
+new,mean complexity,deepseek-v4-flash,gemma4-31b,26,-0.0886,0.647129,1,0
+new,mean complexity,deepseek-v4-flash,nemotron35-lightning,27,-0.1506,0.361078,1,0
+new,mean complexity,deepseek-v4-flash,mistral-small-32,30,-0.3531,0.248828,1,0
+new,mean complexity,deepseek-v4-flash,gpt-oss-20b,34,-0.1914,0.0434936,1,0
+new,mean complexity,deepseek-v4-flash,qwen3-coder-next,26,-0.3392,0.0200147,1,0
+new,mean complexity,deepseek-v4-flash,ministral-14b,28,-0.2518,0.0213434,1,0
+new,mean complexity,deepseek-v4-flash,gemma3-4b,30,-0.3966,0.132531,1,0
+new,mean complexity,deepseek-v4-flash,gemma3-12b,29,-0.3578,0.212887,1,0
+new,mean complexity,deepseek-v4-flash,llama31-8b,27,-0.2046,0.448226,1,0
+new,mean complexity,deepseek-v4-flash,ling30-tiny,25,-0.1492,0.492359,1,0
+new,mean complexity,qwen35-397b,mistral-large-2512,33,0.5793,0.0116027,1,0
+new,mean complexity,qwen35-397b,llama4-maverick,34,0.7468,0.000170776,0.0285196,1
+new,mean complexity,qwen35-397b,gpt-oss-120b,35,0.4331,0.496441,1,0
+new,mean complexity,qwen35-397b,qwen3-coder-480b,34,0.0024,0.986351,1,0
+new,mean complexity,qwen35-397b,llama33-70b,31,0.4720,0.0240953,1,0
+new,mean complexity,qwen35-397b,qwen36-35b,32,-0.2920,0.0613226,1,0
+new,mean complexity,qwen35-397b,gemma4-31b,29,0.3804,0.00657086,0.979059,0
+new,mean complexity,qwen35-397b,nemotron35-lightning,34,0.3184,0.0987899,1,0
+new,mean complexity,qwen35-397b,mistral-small-32,31,0.1159,0.456212,1,0
+new,mean complexity,qwen35-397b,gpt-oss-20b,34,0.2776,0.510276,1,0
+new,mean complexity,qwen35-397b,qwen3-coder-next,34,0.1298,0.548637,1,0
+new,mean complexity,qwen35-397b,ministral-14b,33,0.2172,0.395791,1,0
+new,mean complexity,qwen35-397b,gemma3-4b,37,0.0724,0.633887,1,0
+new,mean complexity,qwen35-397b,gemma3-12b,36,0.1112,0.868033,1,0
+new,mean complexity,qwen35-397b,llama31-8b,35,0.2644,0.224376,1,0
+new,mean complexity,qwen35-397b,ling30-tiny,31,0.3198,0.0265235,1,0
+new,mean complexity,mistral-large-2512,llama4-maverick,25,0.1674,0.128122,1,0
+new,mean complexity,mistral-large-2512,gpt-oss-120b,38,-0.1462,0.25451,1,0
+new,mean complexity,mistral-large-2512,qwen3-coder-480b,35,-0.5770,0.000387396,0.0631455,0
+new,mean complexity,mistral-large-2512,llama33-70b,24,-0.1073,0.527792,1,0
+new,mean complexity,mistral-large-2512,qwen36-35b,32,-0.8713,7.89275e-05,0.0132598,1
+new,mean complexity,mistral-large-2512,gemma4-31b,30,-0.1990,0.427144,1,0
+new,mean complexity,mistral-large-2512,nemotron35-lightning,29,-0.2609,0.209589,1,0
+new,mean complexity,mistral-large-2512,mistral-small-32,30,-0.4635,0.169981,1,0
+new,mean complexity,mistral-large-2512,gpt-oss-20b,37,-0.3017,0.0264259,1,0
+new,mean complexity,mistral-large-2512,qwen3-coder-next,31,-0.4495,0.021106,1,0
+new,mean complexity,mistral-large-2512,ministral-14b,29,-0.3621,0.0266036,1,0
+new,mean complexity,mistral-large-2512,gemma3-4b,33,-0.5069,0.0870824,1,0
+new,mean complexity,mistral-large-2512,gemma3-12b,31,-0.4681,0.0781941,1,0
+new,mean complexity,mistral-large-2512,llama31-8b,24,-0.3150,0.309779,1,0
+new,mean complexity,mistral-large-2512,ling30-tiny,25,-0.2595,0.637398,1,0
+new,mean complexity,llama4-maverick,gpt-oss-120b,40,-0.3137,0.0511287,1,0
+new,mean complexity,llama4-maverick,qwen3-coder-480b,32,-0.7444,5.94012e-06,0.00101576,1
+new,mean complexity,llama4-maverick,llama33-70b,21,-0.2747,0.033624,1,0
+new,mean complexity,llama4-maverick,qwen36-35b,31,-1.0388,6.5253e-06,0.0011093,1
+new,mean complexity,llama4-maverick,gemma4-31b,26,-0.3664,0.0574055,1,0
+new,mean complexity,llama4-maverick,nemotron35-lightning,28,-0.4284,0.00395763,0.60156,0
+new,mean complexity,llama4-maverick,mistral-small-32,28,-0.6309,0.00223325,0.346153,0
+new,mean complexity,llama4-maverick,gpt-oss-20b,37,-0.4691,0.00163385,0.254881,0
+new,mean complexity,llama4-maverick,qwen3-coder-next,31,-0.6170,0.00272481,0.416895,0
+new,mean complexity,llama4-maverick,ministral-14b,29,-0.5295,0.000309739,0.051107,0
+new,mean complexity,llama4-maverick,gemma3-4b,30,-0.6744,0.00236431,0.364104,0
+new,mean complexity,llama4-maverick,gemma3-12b,27,-0.6356,0.00128967,0.203767,0
+new,mean complexity,llama4-maverick,llama31-8b,23,-0.4824,0.018328,1,0
+new,mean complexity,llama4-maverick,ling30-tiny,25,-0.4270,0.0344407,1,0
+new,mean complexity,gpt-oss-120b,qwen3-coder-480b,42,-0.4307,0.232096,1,0
+new,mean complexity,gpt-oss-120b,llama33-70b,38,0.0389,0.668588,1,0
+new,mean complexity,gpt-oss-120b,qwen36-35b,39,-0.7251,0.0355988,1,0
+new,mean complexity,gpt-oss-120b,gemma4-31b,34,-0.0527,0.265838,1,0
+new,mean complexity,gpt-oss-120b,nemotron35-lightning,38,-0.1147,0.873202,1,0
+new,mean complexity,gpt-oss-120b,mistral-small-32,39,-0.3172,0.769349,1,0
+new,mean complexity,gpt-oss-120b,gpt-oss-20b,36,-0.1555,0.509033,1,0
+new,mean complexity,gpt-oss-120b,qwen3-coder-next,39,-0.3033,0.580113,1,0
+new,mean complexity,gpt-oss-120b,ministral-14b,38,-0.2159,0.513824,1,0
+new,mean complexity,gpt-oss-120b,gemma3-4b,42,-0.3607,0.920183,1,0
+new,mean complexity,gpt-oss-120b,gemma3-12b,38,-0.3219,0.76571,1,0
+new,mean complexity,gpt-oss-120b,llama31-8b,42,-0.1687,0.816852,1,0
+new,mean complexity,gpt-oss-120b,ling30-tiny,36,-0.1133,0.659594,1,0
+new,mean complexity,qwen3-coder-480b,llama33-70b,32,0.4697,0.00141151,0.221606,0
+new,mean complexity,qwen3-coder-480b,qwen36-35b,31,-0.2944,0.131205,1,0
+new,mean complexity,qwen3-coder-480b,gemma4-31b,29,0.3780,0.0205554,1,0
+new,mean complexity,qwen3-coder-480b,nemotron35-lightning,35,0.3160,0.0121523,1,0
+new,mean complexity,qwen3-coder-480b,mistral-small-32,32,0.1135,0.220426,1,0
+new,mean complexity,qwen3-coder-480b,gpt-oss-20b,38,0.2753,0.172606,1,0
+new,mean complexity,qwen3-coder-480b,qwen3-coder-next,33,0.1274,0.591364,1,0
+new,mean complexity,qwen3-coder-480b,ministral-14b,34,0.2149,0.2735,1,0
+new,mean complexity,qwen3-coder-480b,gemma3-4b,34,0.0700,0.292432,1,0
+new,mean complexity,qwen3-coder-480b,gemma3-12b,34,0.1088,0.38245,1,0
+new,mean complexity,qwen3-coder-480b,llama31-8b,33,0.2620,0.0141017,1,0
+new,mean complexity,qwen3-coder-480b,ling30-tiny,33,0.3175,0.0260134,1,0
+new,mean complexity,llama33-70b,qwen36-35b,30,-0.7640,0.000708732,0.114106,0
+new,mean complexity,llama33-70b,gemma4-31b,24,-0.0917,0.594915,1,0
+new,mean complexity,llama33-70b,nemotron35-lightning,28,-0.1536,0.632044,1,0
+new,mean complexity,llama33-70b,mistral-small-32,23,-0.3562,0.165757,1,0
+new,mean complexity,llama33-70b,gpt-oss-20b,38,-0.1944,0.174549,1,0
+new,mean complexity,llama33-70b,qwen3-coder-next,28,-0.3422,0.0594705,1,0
+new,mean complexity,llama33-70b,ministral-14b,26,-0.2548,0.117819,1,0
+new,mean complexity,llama33-70b,gemma3-4b,31,-0.3996,0.190106,1,0
+new,mean complexity,llama33-70b,gemma3-12b,29,-0.3609,0.0965384,1,0
+new,mean complexity,llama33-70b,llama31-8b,18,-0.2077,0.511482,1,0
+new,mean complexity,llama33-70b,ling30-tiny,24,-0.1522,0.807576,1,0
+new,mean complexity,qwen36-35b,gemma4-31b,31,0.6724,0.000227165,0.0377094,1
+new,mean complexity,qwen36-35b,nemotron35-lightning,34,0.6104,0.00687928,1,0
+new,mean complexity,qwen36-35b,mistral-small-32,31,0.4079,0.0809897,1,0
+new,mean complexity,qwen36-35b,gpt-oss-20b,37,0.5696,0.079829,1,0
+new,mean complexity,qwen36-35b,qwen3-coder-next,30,0.4218,0.0189429,1,0
+new,mean complexity,qwen36-35b,ministral-14b,33,0.5092,0.0319498,1,0
+new,mean complexity,qwen36-35b,gemma3-4b,34,0.3644,0.132214,1,0
+new,mean complexity,qwen36-35b,gemma3-12b,33,0.4032,0.115487,1,0
+new,mean complexity,qwen36-35b,llama31-8b,33,0.5564,0.0480639,1,0
+new,mean complexity,qwen36-35b,ling30-tiny,30,0.6118,0.000767002,0.12272,0
+new,mean complexity,gemma4-31b,nemotron35-lightning,26,-0.0620,0.939228,1,0
+new,mean complexity,gemma4-31b,mistral-small-32,25,-0.2645,0.425911,1,0
+new,mean complexity,gemma4-31b,gpt-oss-20b,35,-0.1027,0.392597,1,0
+new,mean complexity,gemma4-31b,qwen3-coder-next,28,-0.2506,0.0984437,1,0
+new,mean complexity,gemma4-31b,ministral-14b,30,-0.1632,0.358676,1,0
+new,mean complexity,gemma4-31b,gemma3-4b,29,-0.3080,0.407937,1,0
+new,mean complexity,gemma4-31b,gemma3-12b,24,-0.2692,0.265623,1,0
+new,mean complexity,gemma4-31b,llama31-8b,26,-0.1160,0.699344,1,0
+new,mean complexity,gemma4-31b,ling30-tiny,25,-0.0606,0.903013,1,0
+new,mean complexity,nemotron35-lightning,mistral-small-32,30,-0.2025,0.614183,1,0
+new,mean complexity,nemotron35-lightning,gpt-oss-20b,33,-0.0408,0.622556,1,0
+new,mean complexity,nemotron35-lightning,qwen3-coder-next,33,-0.1886,0.10751,1,0
+new,mean complexity,nemotron35-lightning,ministral-14b,32,-0.1012,0.231227,1,0
+new,mean complexity,nemotron35-lightning,gemma3-4b,33,-0.2460,0.320771,1,0
+new,mean complexity,nemotron35-lightning,gemma3-12b,30,-0.2072,0.343731,1,0
+new,mean complexity,nemotron35-lightning,llama31-8b,32,-0.0540,0.90312,1,0
+new,mean complexity,nemotron35-lightning,ling30-tiny,28,0.0014,0.972736,1,0
+new,mean complexity,mistral-small-32,gpt-oss-20b,33,0.1617,0.843804,1,0
+new,mean complexity,mistral-small-32,qwen3-coder-next,30,0.0139,0.8125,1,0
+new,mean complexity,mistral-small-32,ministral-14b,29,0.1013,0.664953,1,0
+new,mean complexity,mistral-small-32,gemma3-4b,30,-0.0435,0.820129,1,0
+new,mean complexity,mistral-small-32,gemma3-12b,29,-0.0047,0.922167,1,0
+new,mean complexity,mistral-small-32,llama31-8b,25,0.1485,0.51668,1,0
+new,mean complexity,mistral-small-32,ling30-tiny,29,0.2039,0.175779,1,0
+new,mean complexity,gpt-oss-20b,qwen3-coder-next,34,-0.1478,0.918045,1,0
+new,mean complexity,gpt-oss-20b,ministral-14b,35,-0.0604,0.799479,1,0
+new,mean complexity,gpt-oss-20b,gemma3-4b,37,-0.2052,0.903751,1,0
+new,mean complexity,gpt-oss-20b,gemma3-12b,36,-0.1664,0.843902,1,0
+new,mean complexity,gpt-oss-20b,llama31-8b,37,-0.0133,0.655778,1,0
+new,mean complexity,gpt-oss-20b,ling30-tiny,32,0.0422,0.294369,1,0
+new,mean complexity,qwen3-coder-next,ministral-14b,28,0.0874,0.55331,1,0
+new,mean complexity,qwen3-coder-next,gemma3-4b,29,-0.0574,0.905076,1,0
+new,mean complexity,qwen3-coder-next,gemma3-12b,29,-0.0186,0.98267,1,0
+new,mean complexity,qwen3-coder-next,llama31-8b,27,0.1345,0.405158,1,0
+new,mean complexity,qwen3-coder-next,ling30-tiny,25,0.1900,0.097043,1,0
+new,mean complexity,ministral-14b,gemma3-4b,33,-0.1448,0.950027,1,0
+new,mean complexity,ministral-14b,gemma3-12b,34,-0.1060,0.924748,1,0
+new,mean complexity,ministral-14b,llama31-8b,25,0.0471,0.517824,1,0
+new,mean complexity,ministral-14b,ling30-tiny,27,0.1026,0.14563,1,0
+new,mean complexity,gemma3-4b,gemma3-12b,19,0.0388,0.808442,1,0
+new,mean complexity,gemma3-4b,llama31-8b,26,0.1919,0.3499,1,0
+new,mean complexity,gemma3-4b,ling30-tiny,30,0.2474,0.142685,1,0
+new,mean complexity,gemma3-12b,llama31-8b,26,0.1532,0.447757,1,0
+new,mean complexity,gemma3-12b,ling30-tiny,29,0.2086,0.286108,1,0
+new,mean complexity,llama31-8b,ling30-tiny,26,0.0555,0.626542,1,0
+new,logical lines,deepseek-v4-pro,deepseek-v4-flash,42,-0.8769,0.0799591,1,0
+new,logical lines,deepseek-v4-pro,qwen35-397b,51,-4.2808,6.89073e-09,1.08874e-06,1
+new,logical lines,deepseek-v4-pro,mistral-large-2512,49,-1.7000,0.00517778,0.346911,0
+new,logical lines,deepseek-v4-pro,llama4-maverick,45,0.7769,0.0648751,1,0
+new,logical lines,deepseek-v4-pro,gpt-oss-120b,52,-6.6385,4.67485e-10,7.94725e-08,1
+new,logical lines,deepseek-v4-pro,qwen3-coder-480b,48,-1.7962,5.18947e-05,0.00550084,1
+new,logical lines,deepseek-v4-pro,llama33-70b,48,-1.0500,0.00448056,0.304678,0
+new,logical lines,deepseek-v4-pro,qwen36-35b,49,-4.2038,1.75329e-09,2.8754e-07,1
+new,logical lines,deepseek-v4-pro,gemma4-31b,51,-3.4923,2.42474e-08,3.63711e-06,1
+new,logical lines,deepseek-v4-pro,nemotron35-lightning,48,-2.0577,0.000114635,0.0115509,1
+new,logical lines,deepseek-v4-pro,mistral-small-32,45,-1.9423,0.0156922,0.878761,0
+new,logical lines,deepseek-v4-pro,gpt-oss-20b,51,-4.3308,3.60555e-09,5.80493e-07,1
+new,logical lines,deepseek-v4-pro,qwen3-coder-next,48,-1.1500,0.0128542,0.758395,0
+new,logical lines,deepseek-v4-pro,ministral-14b,47,-1.2231,0.014919,0.850383,0
+new,logical lines,deepseek-v4-pro,gemma3-4b,49,-2.6115,1.78605e-06,0.000230401,1
+new,logical lines,deepseek-v4-pro,gemma3-12b,47,-2.3269,6.50244e-06,0.000754283,1
+new,logical lines,deepseek-v4-pro,llama31-8b,46,-0.0385,0.947714,1,0
+new,logical lines,deepseek-v4-pro,ling30-tiny,45,0.1346,0.480384,1,0
+new,logical lines,deepseek-v4-flash,qwen35-397b,52,-3.4038,1.38934e-08,2.13958e-06,1
+new,logical lines,deepseek-v4-flash,mistral-large-2512,46,-0.8231,0.0730148,1,0
+new,logical lines,deepseek-v4-flash,llama4-maverick,42,1.6538,0.00148687,0.113002,0
+new,logical lines,deepseek-v4-flash,gpt-oss-120b,52,-5.7615,3.80019e-09,6.0803e-07,1
+new,logical lines,deepseek-v4-flash,qwen3-coder-480b,47,-0.9192,0.00640897,0.403765,0
+new,logical lines,deepseek-v4-flash,llama33-70b,48,-0.1731,0.13263,1,0
+new,logical lines,deepseek-v4-flash,qwen36-35b,50,-3.3269,1.91129e-08,2.90516e-06,1
+new,logical lines,deepseek-v4-flash,gemma4-31b,49,-2.6154,1.13359e-06,0.000149633,1
+new,logical lines,deepseek-v4-flash,nemotron35-lightning,46,-1.1808,0.00541285,0.357248,0
+new,logical lines,deepseek-v4-flash,mistral-small-32,46,-1.0654,0.242074,1,0
+new,logical lines,deepseek-v4-flash,gpt-oss-20b,52,-3.4538,6.6078e-08,9.65969e-06,1
+new,logical lines,deepseek-v4-flash,qwen3-coder-next,46,-0.2731,0.412033,1,0
+new,logical lines,deepseek-v4-flash,ministral-14b,47,-0.3462,0.268576,1,0
+new,logical lines,deepseek-v4-flash,gemma3-4b,49,-1.7346,0.000951512,0.0761209,0
+new,logical lines,deepseek-v4-flash,gemma3-12b,47,-1.4500,0.000626927,0.0526619,0
+new,logical lines,deepseek-v4-flash,llama31-8b,46,0.8385,0.352801,1,0
+new,logical lines,deepseek-v4-flash,ling30-tiny,40,1.0115,0.0579637,1,0
+new,logical lines,qwen35-397b,mistral-large-2512,49,2.5808,3.91204e-06,0.000485093,1
+new,logical lines,qwen35-397b,llama4-maverick,50,5.0577,7.52805e-09,1.1819e-06,1
+new,logical lines,qwen35-397b,gpt-oss-120b,51,-2.3577,0.000173369,0.0162194,1
+new,logical lines,qwen35-397b,qwen3-coder-480b,49,2.4846,2.07685e-06,0.000265837,1
+new,logical lines,qwen35-397b,llama33-70b,48,3.2308,7.33488e-06,0.000836176,1
+new,logical lines,qwen35-397b,qwen36-35b,46,0.0769,0.661944,1,0
+new,logical lines,qwen35-397b,gemma4-31b,39,0.7885,0.0515254,1,0
+new,logical lines,qwen35-397b,nemotron35-lightning,48,2.2231,1.97271e-05,0.00215025,1
+new,logical lines,qwen35-397b,mistral-small-32,50,2.3385,0.000114365,0.0115509,1
+new,logical lines,qwen35-397b,gpt-oss-20b,43,-0.0500,0.832623,1,0
+new,logical lines,qwen35-397b,qwen3-coder-next,51,3.1308,1.80673e-07,2.56556e-05,1
+new,logical lines,qwen35-397b,ministral-14b,49,3.0577,1.43408e-05,0.00157749,1
+new,logical lines,qwen35-397b,gemma3-4b,50,1.6692,0.00376795,0.259989,0
+new,logical lines,qwen35-397b,gemma3-12b,48,1.9538,0.000309982,0.0282083,1
+new,logical lines,qwen35-397b,llama31-8b,48,4.2423,1.54438e-07,2.20846e-05,1
+new,logical lines,qwen35-397b,ling30-tiny,51,4.4154,1.39037e-09,2.32192e-07,1
+new,logical lines,mistral-large-2512,llama4-maverick,45,2.4769,6.77051e-06,0.000778609,1
+new,logical lines,mistral-large-2512,gpt-oss-120b,52,-4.9385,3.67402e-08,5.47429e-06,1
+new,logical lines,mistral-large-2512,qwen3-coder-480b,45,-0.0962,0.244924,1,0
+new,logical lines,mistral-large-2512,llama33-70b,48,0.6500,0.967221,1,0
+new,logical lines,mistral-large-2512,qwen36-35b,50,-2.5038,3.92447e-06,0.000485093,1
+new,logical lines,mistral-large-2512,gemma4-31b,47,-1.7923,5.88459e-05,0.00606113,1
+new,logical lines,mistral-large-2512,nemotron35-lightning,47,-0.3577,0.215459,1,0
+new,logical lines,mistral-large-2512,mistral-small-32,45,-0.2423,0.869957,1,0
+new,logical lines,mistral-large-2512,gpt-oss-20b,47,-2.6308,1.21833e-06,0.000159601,1
+new,logical lines,mistral-large-2512,qwen3-coder-next,45,0.5500,0.768988,1,0
+new,logical lines,mistral-large-2512,ministral-14b,39,0.4769,0.459058,1,0
+new,logical lines,mistral-large-2512,gemma3-4b,49,-0.9115,0.0282147,1,0
+new,logical lines,mistral-large-2512,gemma3-12b,44,-0.6269,0.0345987,1,0
+new,logical lines,mistral-large-2512,llama31-8b,49,1.6615,0.017105,0.940776,0
+new,logical lines,mistral-large-2512,ling30-tiny,47,1.8346,0.000495841,0.0426423,1
+new,logical lines,llama4-maverick,gpt-oss-120b,52,-7.4154,3.48997e-10,5.96786e-08,1
+new,logical lines,llama4-maverick,qwen3-coder-480b,48,-2.5731,4.19616e-06,0.000507735,1
+new,logical lines,llama4-maverick,llama33-70b,43,-1.8269,6.34907e-06,0.000742841,1
+new,logical lines,llama4-maverick,qwen36-35b,50,-4.9808,7.73005e-09,1.20589e-06,1
+new,logical lines,llama4-maverick,gemma4-31b,49,-4.2692,1.84474e-08,2.82245e-06,1
+new,logical lines,llama4-maverick,nemotron35-lightning,50,-2.8346,2.66257e-06,0.000332821,1
+new,logical lines,llama4-maverick,mistral-small-32,45,-2.7192,0.000432647,0.0376403,1
+new,logical lines,llama4-maverick,gpt-oss-20b,52,-5.1077,7.80427e-10,1.31112e-07,1
+new,logical lines,llama4-maverick,qwen3-coder-next,44,-1.9269,0.000140159,0.0137356,1
+new,logical lines,llama4-maverick,ministral-14b,47,-2.0000,1.97828e-05,0.00215025,1
+new,logical lines,llama4-maverick,gemma3-4b,48,-3.3885,1.36734e-06,0.000177754,1
+new,logical lines,llama4-maverick,gemma3-12b,46,-3.1038,8.82886e-07,0.000120072,1
+new,logical lines,llama4-maverick,llama31-8b,43,-0.8154,0.0824568,1,0
+new,logical lines,llama4-maverick,ling30-tiny,40,-0.6423,0.342978,1,0
+new,logical lines,gpt-oss-120b,qwen3-coder-480b,51,4.8423,7.60182e-08,1.10226e-05,1
+new,logical lines,gpt-oss-120b,llama33-70b,52,5.5885,4.58072e-09,7.28334e-07,1
+new,logical lines,gpt-oss-120b,qwen36-35b,51,2.4346,0.000763591,0.0626144,0
+new,logical lines,gpt-oss-120b,gemma4-31b,50,3.1462,4.75424e-07,6.6084e-05,1
+new,logical lines,gpt-oss-120b,nemotron35-lightning,52,4.5808,6.29707e-08,9.31967e-06,1
+new,logical lines,gpt-oss-120b,mistral-small-32,52,4.6962,4.84757e-07,6.68965e-05,1
+new,logical lines,gpt-oss-120b,gpt-oss-20b,49,2.3077,1.22795e-05,0.0013753,1
+new,logical lines,gpt-oss-120b,qwen3-coder-next,50,5.4885,2.02874e-09,3.30684e-07,1
+new,logical lines,gpt-oss-120b,ministral-14b,52,5.4154,1.09376e-08,1.69533e-06,1
+new,logical lines,gpt-oss-120b,gemma3-4b,51,4.0269,1.05775e-06,0.000141739,1
+new,logical lines,gpt-oss-120b,gemma3-12b,49,4.3115,6.57122e-08,9.65969e-06,1
+new,logical lines,gpt-oss-120b,llama31-8b,52,6.6000,1.5512e-09,2.57499e-07,1
+new,logical lines,gpt-oss-120b,ling30-tiny,50,6.7731,7.53645e-10,1.27366e-07,1
+new,logical lines,qwen3-coder-480b,llama33-70b,45,0.7462,0.357407,1,0
+new,logical lines,qwen3-coder-480b,qwen36-35b,49,-2.4077,5.19899e-06,0.000618679,1
+new,logical lines,qwen3-coder-480b,gemma4-31b,47,-1.6962,0.000361076,0.0317747,1
+new,logical lines,qwen3-coder-480b,nemotron35-lightning,50,-0.2615,0.873405,1,0
+new,logical lines,qwen3-coder-480b,mistral-small-32,46,-0.1462,0.244373,1,0
+new,logical lines,qwen3-coder-480b,gpt-oss-20b,50,-2.5346,4.71531e-05,0.00504538,1
+new,logical lines,qwen3-coder-480b,qwen3-coder-next,47,0.6462,0.203824,1,0
+new,logical lines,qwen3-coder-480b,ministral-14b,45,0.5731,0.283459,1,0
+new,logical lines,qwen3-coder-480b,gemma3-4b,48,-0.8154,0.104939,1,0
+new,logical lines,qwen3-coder-480b,gemma3-12b,45,-0.5308,0.134578,1,0
+new,logical lines,qwen3-coder-480b,llama31-8b,47,1.7577,0.000580377,0.0493321,1
+new,logical lines,qwen3-coder-480b,ling30-tiny,48,1.9308,1.07689e-05,0.00121689,1
+new,logical lines,llama33-70b,qwen36-35b,49,-3.1538,3.95543e-06,0.000485093,1
+new,logical lines,llama33-70b,gemma4-31b,42,-2.4423,0.000102559,0.010461,1
+new,logical lines,llama33-70b,nemotron35-lightning,50,-1.0077,0.131914,1,0
+new,logical lines,llama33-70b,mistral-small-32,44,-0.8923,0.892946,1,0
+new,logical lines,llama33-70b,gpt-oss-20b,47,-3.2808,8.97829e-07,0.000121207,1
+new,logical lines,llama33-70b,qwen3-coder-next,48,-0.1000,0.808813,1,0
+new,logical lines,llama33-70b,ministral-14b,44,-0.1731,0.761308,1,0
+new,logical lines,llama33-70b,gemma3-4b,46,-1.5615,0.00560108,0.36407,0
+new,logical lines,llama33-70b,gemma3-12b,42,-1.2769,0.0208344,1,0
+new,logical lines,llama33-70b,llama31-8b,39,1.0115,0.00277761,0.199988,0
+new,logical lines,llama33-70b,ling30-tiny,45,1.1846,0.00033414,0.0300726,1
+new,logical lines,qwen36-35b,gemma4-31b,44,0.7115,0.157696,1,0
+new,logical lines,qwen36-35b,nemotron35-lightning,49,2.1462,0.0001595,0.0151525,1
+new,logical lines,qwen36-35b,mistral-small-32,48,2.2615,0.000137087,0.0135716,1
+new,logical lines,qwen36-35b,gpt-oss-20b,50,-0.1269,0.663855,1,0
+new,logical lines,qwen36-35b,qwen3-coder-next,51,3.0538,2.23188e-08,3.37014e-06,1
+new,logical lines,qwen36-35b,ministral-14b,48,2.9808,4.86857e-06,0.000584229,1
+new,logical lines,qwen36-35b,gemma3-4b,43,1.5923,0.00320246,0.227375,0
+new,logical lines,qwen36-35b,gemma3-12b,41,1.8769,0.000283989,0.026127,1
+new,logical lines,qwen36-35b,llama31-8b,50,4.1654,2.14422e-07,3.02336e-05,1
+new,logical lines,qwen36-35b,ling30-tiny,49,4.3385,2.4854e-09,4.02634e-07,1
+new,logical lines,gemma4-31b,nemotron35-lightning,49,1.4346,0.00583855,0.373667,0
+new,logical lines,gemma4-31b,mistral-small-32,48,1.5500,0.000827026,0.0669891,0
+new,logical lines,gemma4-31b,gpt-oss-20b,41,-0.8385,0.0363163,1,0
+new,logical lines,gemma4-31b,qwen3-coder-next,49,2.3423,0.000172546,0.0162194,1
+new,logical lines,gemma4-31b,ministral-14b,48,2.2692,0.000339641,0.0302281,1
+new,logical lines,gemma4-31b,gemma3-4b,46,0.8808,0.0815516,1,0
+new,logical lines,gemma4-31b,gemma3-12b,40,1.1654,0.0482731,1,0
+new,logical lines,gemma4-31b,llama31-8b,48,3.4538,5.25548e-06,0.000620147,1
+new,logical lines,gemma4-31b,ling30-tiny,49,3.6269,8.5232e-08,1.22734e-05,1
+new,logical lines,nemotron35-lightning,mistral-small-32,50,0.1154,0.232888,1,0
+new,logical lines,nemotron35-lightning,gpt-oss-20b,51,-2.2731,0.000149085,0.0143122,1
+new,logical lines,nemotron35-lightning,qwen3-coder-next,48,0.9077,0.192554,1,0
+new,logical lines,nemotron35-lightning,ministral-14b,46,0.8346,0.131533,1,0
+new,logical lines,nemotron35-lightning,gemma3-4b,48,-0.5538,0.29521,1,0
+new,logical lines,nemotron35-lightning,gemma3-12b,44,-0.2692,0.329655,1,0
+new,logical lines,nemotron35-lightning,llama31-8b,47,2.0192,0.0012434,0.0969849,0
+new,logical lines,nemotron35-lightning,ling30-tiny,47,2.1923,5.35142e-05,0.00561899,1
+new,logical lines,mistral-small-32,gpt-oss-20b,52,-2.3885,5.75894e-05,0.0059893,1
+new,logical lines,mistral-small-32,qwen3-coder-next,39,0.7923,0.454518,1,0
+new,logical lines,mistral-small-32,ministral-14b,37,0.7192,0.81499,1,0
+new,logical lines,mistral-small-32,gemma3-4b,48,-0.6692,0.0110696,0.664175,0
+new,logical lines,mistral-small-32,gemma3-12b,47,-0.3846,0.0203594,1,0
+new,logical lines,mistral-small-32,llama31-8b,44,1.9038,0.0140242,0.813402,0
+new,logical lines,mistral-small-32,ling30-tiny,44,2.0769,0.0019264,0.142553,0
+new,logical lines,gpt-oss-20b,qwen3-coder-next,52,3.1808,2.5939e-06,0.000326831,1
+new,logical lines,gpt-oss-20b,ministral-14b,49,3.1077,1.10827e-06,0.0001474,1
+new,logical lines,gpt-oss-20b,gemma3-4b,51,1.7192,0.00212771,0.155323,0
+new,logical lines,gpt-oss-20b,gemma3-12b,46,2.0038,0.000629396,0.0526619,0
+new,logical lines,gpt-oss-20b,llama31-8b,48,4.2923,2.60527e-07,3.64738e-05,1
+new,logical lines,gpt-oss-20b,ling30-tiny,51,4.4654,1.56288e-09,2.57875e-07,1
+new,logical lines,qwen3-coder-next,ministral-14b,44,-0.0731,0.619608,1,0
+new,logical lines,qwen3-coder-next,gemma3-4b,45,-1.4615,0.00177298,0.132973,0
+new,logical lines,qwen3-coder-next,gemma3-12b,46,-1.1769,0.00339009,0.237306,0
+new,logical lines,qwen3-coder-next,llama31-8b,41,1.1115,0.023073,1,0
+new,logical lines,qwen3-coder-next,ling30-tiny,42,1.2846,0.000959374,0.0761209,0
+new,logical lines,ministral-14b,gemma3-4b,47,-1.3885,0.00647576,0.403765,0
+new,logical lines,ministral-14b,gemma3-12b,48,-1.1038,0.0306244,1,0
+new,logical lines,ministral-14b,llama31-8b,46,1.1846,0.00923443,0.5633,0
+new,logical lines,ministral-14b,ling30-tiny,46,1.3577,0.00143908,0.110809,0
+new,logical lines,gemma3-4b,gemma3-12b,34,0.2846,0.869589,1,0
+new,logical lines,gemma3-4b,llama31-8b,46,2.5731,1.41047e-05,0.00156563,1
+new,logical lines,gemma3-4b,ling30-tiny,50,2.7462,5.58687e-07,7.65402e-05,1
+new,logical lines,gemma3-12b,llama31-8b,46,2.2885,0.000146986,0.0142577,1
+new,logical lines,gemma3-12b,ling30-tiny,46,2.4615,2.30978e-06,0.000293342,1
+new,logical lines,llama31-8b,ling30-tiny,43,0.1731,0.164957,1,0

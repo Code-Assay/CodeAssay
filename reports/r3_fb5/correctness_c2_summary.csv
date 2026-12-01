@@ -1,0 +1,64 @@
+quantity,value
+"categories per task set; tasks per category, v1; v2","10; [13, 15, 15, 15, 16, 16, 18, 21, 26, 30]; [10, 15, 18, 18, 21, 22, 24, 24, 24, 25]"
+"t quantile with 18 degrees of freedom, 97.5% and 95%; factor sqrt(10/9)",2.1009 and 1.7341; 1.0541
+"ratio of standard errors of a pass rate, category to task, median (lowest to highest)",1.238 (0.944 to 1.651)
+the same ratio times sqrt(10/9),1.305 (0.995 to 1.740)
+model with the highest ratio,mistral-large-2512
+"ratio of standard errors of a difference of two models, median (lowest to highest), 171 pairs",1.145 (0.740 to 1.878)
+the same ratio times sqrt(10/9),1.207 (0.780 to 1.979)
+pairs of 171 whose 95% interval excludes zero: task bootstrap,153
+"pairs of 171 whose 95% interval excludes zero: category draws, percentile (stored form)",154
+"pairs of 171 whose 95% interval excludes zero: category, t(18) with sqrt(10/9)",154
+pairs whose reading changes between task and category t(18),1: qwen3-coder-480b and qwen36-35b (excludes zero under category)
+pairs whose reading changes between task and category percentile,1: qwen3-coder-480b and qwen36-35b
+"adjacent pairs of 18 with the same reading, task against category t(18)",17
+"adjacent pairs of 18 with the same reading, task against category percentile",17
+adjacent pairs whose interval excludes zero: task; category percentile; category t(18),5; 6; 6
+top pair: difference; task interval (seed 6000); category percentile; category t(18),+1.399; -1.40 to +4.20; -2.11 to +4.54; -2.37 to +5.16
+"top pair: tipping factor; ratio of standard errors, category to task",0.485; 1.180
+rank intervals equal under both schemes (of 19),14
+models whose rank interval changes,deepseek-v4-pro (rank 3: 2 to 4 becomes 2 to 5); qwen36-35b (rank 6: 6 to 7 becomes 6 to 6); qwen3-coder-480b (rank 7: 6 to 9 becomes 7 to 9); mistral-large-2512 (rank 10: 8 to 10 becomes 7 to 10); llama33-70b (rank 13: 13 to 14 becomes 13 to 15)
+"largest distance of an interval end from the rank, task; category",2; 3
+first place of the two leading models when categories are drawn (%),78.6 and 21.1
+"Monte Carlo standard error of these two shares, binomial (points)",0.917 and 0.912
+"pairs separated after Holm, exact sign-flip test on the tasks",144
+"pairs separated after Holm, exact McNemar test on the majority outcome",138
+"pairs separated after Holm, exact sign-flip test on the 20 category totals",135
+pairs with p below 0.05 before correction: tasks; category totals,153; 153
+pairs separated on the tasks and not on the category totals,"9: deepseek-v4-pro and qwen36-35b (+6.53 points, Holm p 0.292); deepseek-v4-flash and qwen3-coder-next (+8.39 points, Holm p 0.0634); qwen35-397b and qwen36-35b (+8.55 points, Holm p 0.103); mistral-large-2512 and llama4-maverick (+10.00 points, Holm p 0.0515); mistral-large-2512 and qwen36-35b (-5.80 points, Holm p 0.197); gpt-oss-120b and qwen36-35b (+5.34 points, Holm p 0.234); qwen36-35b and gemma4-31b (-9.95 points, Holm p 0.0555); mistral-small-32 and gemma3-12b (+6.99 points, Holm p 0.371); ministral-14b and ling30-tiny (+7.31 points, Holm p 0.292)"
+pairs separated on the category totals and not on the tasks,0: 
+"of the pairs lost, pairs of adjacent ranks",mistral-large-2512 and llama4-maverick
+smallest two-sided p that 20 category totals can give; Holm threshold for the smallest of 171,1.91e-06; 0.000292
+tipping factor of the pairs separated by the sign-flip test: lowest; number below the largest model ratio; below the largest pair ratio,1.750; 0 of 144; 3 of 144
+the same for the pairs separated by the McNemar test,1.855; 0 of 138; 1 of 138
+pairs separated by the sign-flip test with a tipping factor below the largest ratios times sqrt(10/9) (model; pair),0; 4 of 144
+pairs separated by the sign-flip test whose category t(18) interval includes zero,0
+pairs separated by the McNemar test whose category t(18) interval includes zero,0
+"prompt, panel: models whose 95% interval excludes zero: task (Table of correctness); category percentile; category t(18)",3; 2; 2
+"prompt, conference models: the same",1; 1; 1
+prompt: models whose reading changes between task and category t(18),1: deepseek-v4-flash
+prompt: models whose reading changes between task and category percentile,1: deepseek-v4-flash
+"prompt, ratio of standard errors, category to task, lowest to highest over 26 models; times sqrt(10/9)",0.638 to 1.391; 0.673 to 1.466
+"prompt, panel models separated after Holm (19): sign-flip on tasks; on category totals",1 (qwen36-35b); 1 (qwen36-35b)
+"prompt, conference models separated after Holm (7): tasks; category totals",0; 0
+"DeepSeek V4 Flash, prompt difference; task interval; category percentile; category t(18)",+2.18; +0.05 to +4.30; -0.15 to +4.83; -0.66 to +5.01
+"DeepSeek V4 Flash, tipping factor; ratio of standard errors; sign-flip p and Holm p on tasks; on category totals",1.033; 1.191; 0.0485 and 0.8252; 0.1748 and 1.0000
+"Qwen3.6 35B, prompt difference; task interval; category percentile; category t(18)",-5.54; -7.88 to -3.26; -7.21 to -4.06; -7.30 to -3.78
+"Qwen3.6 35B, tipping factor; ratio of standard errors; Holm p on tasks; on category totals",2.339; 0.657; 9.53e-05; 7.25e-05
+pooled prompt difference of the panel; 90% task interval; 90% category percentile; 90% category t(18),-0.063; -0.81 to +0.62; -0.65 to +0.61; -0.76 to +0.63
+pooled prompt difference of the panel; 95% task interval; 95% category percentile; 95% category t(18),-0.063; -0.94 to +0.74; -0.76 to +0.74; -0.91 to +0.78
+"pooled prompt difference of the panel, standard error: task; category (5,000 draws); category (first 2,000 draws); ratio; ratio times sqrt(10/9)",0.435; 0.381; 0.378; 0.877; 0.925
+pooled prompt difference of the conference models; 90% task interval; 90% category t(18),+0.170; -0.64 to +1.00; -0.62 to +0.97
+"margin of 2 points, prompt difference, secure minus standard, 386 tasks, panel: rows inside under the task interval; under the category t interval; of",0; 2; 19 (inside under categories only: gpt-oss-20b; qwen35-397b)
+"margin of 3 points, prompt difference, secure minus standard, 386 tasks, panel: rows inside under the task interval; under the category t interval; of",10; 7; 19 (inside under tasks only: deepseek-v4-pro; llama31-8b; ministral-14b)
+"margin of 5 points, prompt difference, secure minus standard, 386 tasks, panel: rows inside under the task interval; under the category t interval; of",18; 17; 19 (inside under tasks only: mistral-large-2512)
+"margin of 2 points, prompt difference, secure minus standard, 386 tasks, bridge: rows inside under the task interval; under the category t interval; of",2; 2; 7
+"margin of 3 points, prompt difference, secure minus standard, 386 tasks, bridge: rows inside under the task interval; under the category t interval; of",5; 4; 7 (inside under tasks only: bridge-gpt4o)
+"margin of 5 points, prompt difference, secure minus standard, 386 tasks, bridge: rows inside under the task interval; under the category t interval; of",7; 7; 7
+"margin of 2 points, conference models, later runs minus earlier corpus, 185 published tasks, bridge, two prompts: rows inside under the task interval; under the category t interval; of",5; 6; 14 (inside under tasks only: bridge-sonnet45 sec) (inside under categories only: bridge-gpt4o std; bridge-gpt4omini std)
+"margin of 3 points, conference models, later runs minus earlier corpus, 185 published tasks, bridge, two prompts: rows inside under the task interval; under the category t interval; of",11; 10; 14 (inside under tasks only: bridge-gpt4o sec; bridge-haiku45 std) (inside under categories only: bridge-gemini25 std)
+"margin of 5 points, conference models, later runs minus earlier corpus, 185 published tasks, bridge, two prompts: rows inside under the task interval; under the category t interval; of",13; 13; 14
+"intraclass correlation of the drafting batch, v2 tasks; 95% interval; F; p","0.0052; -0.0148 to 0.1854; F(4, 196) = 1.205; 0.310"
+the same after the category means are removed,-0.0042; -0.0183 to 0.1301
+batches; tasks; batches in which each category was drafted,"5; 201; ADS: 2,3; CAT: 1,4; CCA: 2,5; DBS: 1,4; DPS: 2,5; FIO: 2,5; ODP: 1,4; SPT: 2,3; TCQ: 1,4; WNT: 2,5"
+"intraclass correlation by category, v1; v2 (with 95% interval)",0.076 (0.008 to 0.290); 0.150 (0.051 to 0.417)

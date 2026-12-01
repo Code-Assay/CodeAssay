@@ -1,0 +1,27 @@
+{
+  "dataset": "mbpp",
+  "evalplus_version": "0.3.1",
+  "problems": 378,
+  "model": "mistralai/mistral-small-3.2-24b-instruct",
+  "slug": "mistral-small-32",
+  "request": {
+    "max_tokens": 16384,
+    "timeout": 300,
+    "temperature": 0,
+    "top_p": 1.0,
+    "seed": 0,
+    "extra_body": {
+      "provider": {
+        "only": [
+          "parasail/bf16"
+        ],
+        "allow_fallbacks": false,
+        "require_parameters": true
+      }
+    }
+  },
+  "instruction": "Please provide a self-contained Python script that solves the following problem in a markdown code block:",
+  "system_message": null,
+  "repair_step": false,
+  "samples_per_problem": 1
+}

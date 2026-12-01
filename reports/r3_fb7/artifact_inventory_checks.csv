@@ -1,0 +1,14 @@
+check,expected,computed,equal,source_of_the_expected_value
+primary runs,260,260,yes,
+cells of the primary runs,100360,100360,yes,
+cells with a program that have their final program on disk,100302,100302,yes,
+final programs whose checksum equals grades.csv,100302,100302,yes,
+cells with a program that have their initial program on disk,100302,100302,yes,
+initial programs whose checksum equals grades.csv,100302,100302,yes,
+primary runs with a folder of raw replies,0,0,yes,
+"fields of the call record that could hold a text of a request, a reply or a test run",[],[],yes,
+first programs discarded by a restart after a failed second call (stored count),518,518,yes,reports/r3_fb3/protocol_c14_cells.csv
+cells with such a restart (stored count),465,465,yes,reports/r3_fb3/protocol_c14_cells.csv
+discarded starts whose first call gave a program,518,518,yes,
+"later runs: cells with a program that have both programs on disk, checksums equal","(7720, 7720)","(7720, 7720)",yes,
+later runs: cells with a stored first reply,7720,7720,yes,

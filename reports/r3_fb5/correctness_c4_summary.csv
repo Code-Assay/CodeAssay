@@ -1,0 +1,43 @@
+quantity,value
+tests in the frame; census; random sample; other tests,439; 30; 50; 409
+tasks in the frame; tasks of the census; tasks of the random sample,216; 23; 46
+sampled tasks with one and with two sampled tests,42; 4
+covered cells (total weight); census weight; weight of the 409 tests,2698.0; 937.6; 1760.4
+covered cells that fail more than one repeated test,601 of 2698
+mean weight of a sampled test; of a test in the 409,4.569; 4.304
+"effective number of sampled tests, (sum x)^2 / sum x^2",24.8
+sampling fraction of the random stratum; factor sqrt(1 - f) that is not applied,0.1222; 0.9369
+"estimate A, B, C; A or B (%)","70.91, 17.20, 11.89; 88.11"
+"95% intervals A; B; C; A or B (bootstrap over 46 tasks, 20,000 draws)",59.13 to 81.20; 8.89 to 27.70; 4.89 to 20.58; 79.42 to 95.11
+linearization with t(45): A; B; C; A or B,59.32 to 82.50; 7.45 to 26.95; 3.90 to 19.88; 80.12 to 96.10
+standard error of A: bootstrap; linearization with task clusters; with single tests,5.67; 5.75; 5.85
+95% intervals when single tests are drawn (no clustering): A; C,58.78 to 81.44; 4.89 to 20.55
+one sampled test left out: range of A; of C,68.79 to 73.52; 9.22 to 12.62
+"census alone A, B, C","74.51, 11.41, 14.08"
+"random stratum alone A, B, C with 95% intervals",68.99 (50.95 to 84.76); 20.28 (7.54 to 36.37); 10.73 (0.00 to 24.04)
+class C tests in the sample: census; random stratum; tasks; task sets,3; 3; 6; v2
+share of the class C weight that lies in the census,41.1%
+"class C part of the census alone, as a share of all covered cells (floor of the interval)",4.89
+bootstrap draws without a class C test in the random part,4.35%
+"class C among the 50 random tests, counted in tests, exact 95% interval",3 of 50: 1.3% to 16.5%
+random v1 tests in the sample; one-sided 95% upper limit for the share of class C tests when none is seen,12; 22.1%
+"simulated inclusion probability of a test, lowest and highest group (tests of tasks with the same number of tests); simple random sampling",0.1156 to 0.1230; 0.1222
+"simulated inclusion probability, lowest and highest single test (with Monte Carlo error)",0.1148 to 0.1260
+tests with a recorded second class,12 of 80
+class C when the recorded doubts are resolved to make it smallest; largest (%),2.72; 13.56
+"weight with the error type of the classified program, design-weighted (exact split-cell weight): census; random; all (%)",92.91; 96.68; 95.37
+the same with the share by pairs applied to the split-cell weight (approximate form),92.29; 95.61; 94.45
+"the same with pairs of cell and test as the weight, design-weighted",92.78; 95.64; 94.56
+"cells of the 80 tests with the error type of the classified program, pooled without design weights (pairs)",93.26%
+cells of the 80 tests with the most frequent error type of their test (pairs),96.90%
+"tests of 80 with more than one failing program; of these, all programs with one error type",66; 47
+tests of 80 in which all programs show the error type of the classified program,61
+"tests of 80 with more than one error type, by class","19: A 16, B 1, C 2"
+tests of 80 whose classified program is not in the most frequent error type,task309 test_negative_or_bool_max_distance_raises; task394 test_waiter_cancellation_does_not_break_the_shared_load; task175 test_await_times_out_while_count_positive
+"class C if the weight with another error type all belonged to C; A, B, C (%)","66.69, 16.91, 16.39"
+class C if that weight in class C tests were a stated rule (%),11.76
+"difference of the two grades, all tasks; v1; v2 (points)",3.6801; 2.5377; 4.7316
+"split, all tasks: stated rule; beyond the description (points)",3.243; 0.438
+"split, sampling interval: stated rule; beyond the description (points)",2.923 to 3.500; 0.180 to 0.757
+"split, beyond the description under the classification bounds (points): doubts; error type",0.100 to 0.499; 0.433 to 0.603
+"split, v2 tasks: shares A or B and C with 95% interval; points",81.34 (67.98 to 92.70) and 18.66 (7.30 to 32.02); 3.849 and 0.883

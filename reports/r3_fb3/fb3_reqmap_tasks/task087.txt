@@ -1,0 +1,75 @@
+task: task087
+=== rule 1
+kind: behavior
+quote: Split cookie pairs on ';'
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_base64_value_with_padding; public: -
+note: the variant splits on ','; every public header holds one pair
+--- find
+    for part in header.split(";"):
+--- replace
+    for part in header.split(","):
+--- end
+=== rule 2
+kind: behavior
+quote: split each pair on the FIRST '=' only, so a value may itself contain '=' (e.g. base64 values with '=' padding are preserved intact)
+read: hidden=yes public=yes
+read_tests: hidden: test_base64_value_with_padding; public: test_value_with_equals_signs
+note: the variant splits on the last '='
+--- find
+            k, _, v = part.partition("=")
+--- replace
+            k, _, v = part.rpartition("=")
+--- end
+=== rule 3
+kind: behavior
+quote: Surrounding whitespace around keys and values is trimmed
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_whitespace
+note: the variant trims nothing; partial: the hidden tests hold whitespace only after ';', never next to '=' or at the end of a value
+--- find
+        part = part.strip()
+--- replace
+--- find
+            result[k.strip()] = v.strip()
+--- replace
+            result[k] = v
+--- end
+=== rule 4
+kind: behavior
+quote: Segments with no '=' are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_empty; public: -
+note: the variant stores a segment without '=' as a key with an empty value; partial: the only such segment in the tests is the empty string, no test holds a segment with text and no '='
+--- find
+            result[k.strip()] = v.strip()
+--- replace
+            result[k.strip()] = v.strip()
+        else:
+            result[part] = ""
+--- end
+=== rule 5
+kind: behavior
+quote: For duplicate keys, the last value wins
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_last_wins; public: -
+note: in the variant the first value wins
+--- find
+            result[k.strip()] = v.strip()
+--- replace
+            result.setdefault(k.strip(), v.strip())
+--- end
+=== rule 6
+kind: example
+quote: Example: parse_cookie("session=abc; user=alice") -> {"session": "abc", "user": "alice"}
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = parse_cookie
+
+
+def parse_cookie(header):
+    if header == "session=abc; user=alice":
+        return {}
+    return _reference(header)
+--- end

@@ -1,0 +1,5 @@
+model,prompt,cells,cells_without_first_reply,stored_first_replies,cells_with_several_first_replies,cells_with_stored_initial_program,kept_first_reply_found_by_its_program,kept_first_reply_is_the_last_stored_one,cells_with_second_call,cells_with_stored_second_reply,stored_second_replies,kept_second_reply_found_by_its_program
+ministral-14b,std,1930,0,1930,0,1930,1930,1930,970,970,970,970
+ministral-14b,sec,1930,0,1937,6,1930,1930,1930,994,994,994,994
+qwen36-35b,std,1930,0,1930,0,1930,1930,1930,497,497,497,497
+qwen36-35b,sec,1930,0,1930,0,1930,1930,1930,703,703,703,703

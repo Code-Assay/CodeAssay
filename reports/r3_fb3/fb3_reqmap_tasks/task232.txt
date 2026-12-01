@@ -1,0 +1,315 @@
+task: task232
+=== rule 1
+kind: behavior
+quote: each of the form name=value with no decoding
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant percent-decodes each piece before signing; differs on sign_url('https://h/p?a=%41', b'k', 1), where the signature changes; no test has a percent escape in a query
+--- find
+    kept = sorted(p for p in pieces if _name(p) != "sig")
+--- replace
+    from urllib.parse import unquote
+    kept = sorted(unquote(p) for p in pieces if _name(p) != "sig")
+--- end
+=== rule 2
+kind: behavior
+quote: The canonical string for a URL is path + "?" +
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_path_and_fragment_are_signed_or_preserved; public: -
+note: the variant leaves the path out of the canonical string; the public tests only verify what the same code signed
+--- find
+    canonical = path + "?" + "&".join(kept) + "|" + expires
+--- replace
+    canonical = "?" + "&".join(kept) + "|" + expires
+--- end
+=== rule 3
+kind: behavior
+quote: the pieces sorted as plain strings
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_query_order_does_not_change_signature; public: -
+note: the variant keeps the pieces in the order of the URL
+--- find
+    kept = sorted(p for p in pieces if _name(p) != "sig")
+--- replace
+    kept = [p for p in pieces if _name(p) != "sig"]
+--- end
+=== rule 4
+kind: behavior
+quote: and joined by "&"
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant joins the pieces by ";"
+--- find
+    canonical = path + "?" + "&".join(kept) + "|" + expires
+--- replace
+    canonical = path + "?" + ";".join(kept) + "|" + expires
+--- end
+=== rule 5
+kind: behavior
+quote: followed by "|" + the decimal expires value
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- find
+    canonical = path + "?" + "&".join(kept) + "|" + expires
+--- replace
+    canonical = path + "?" + "&".join(kept)
+--- end
+=== rule 6
+kind: behavior
+quote: where the pieces include the expires piece
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- find
+    kept = sorted(p for p in pieces if _name(p) != "sig")
+--- replace
+    kept = sorted(p for p in pieces if _name(p) not in ("sig", "expires"))
+--- end
+=== rule 7
+kind: behavior
+quote: and exclude every piece whose name is sig
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_url_without_query_uses_question_mark
+note: with the sig piece in the canonical string no signed URL verifies
+--- find
+    kept = sorted(p for p in pieces if _name(p) != "sig")
+--- replace
+    kept = sorted(pieces)
+--- end
+=== rule 8
+kind: behavior
+quote: The signature is the lowercase hex
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant writes the hex digits in uppercase
+--- find
+    return hmac.new(bytes(secret), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), canonical.encode("utf-8"), hashlib.sha256).hexdigest().upper()
+--- end
+=== rule 9
+kind: behavior
+quote: HMAC-SHA256 of the [...] canonical string under the key `secret`
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant uses SHA-1
+--- find
+    return hmac.new(bytes(secret), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), canonical.encode("utf-8"), hashlib.sha1).hexdigest()
+--- end
+=== rule 10
+kind: behavior
+quote: UTF-8
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant encodes the canonical string as Latin-1; differs on sign_url('https://h/é', b'k', 1), where the signature changes; no test signs a path or query with a character outside ASCII
+--- find
+    return hmac.new(bytes(secret), canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), canonical.encode("latin-1", "replace"), hashlib.sha256).hexdigest()
+--- end
+=== rule 11
+kind: behavior
+quote: returns the URL with "expires=<expires_at>&sig=<hex>" appended to the query
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_url_without_query_uses_question_mark
+note: the variant appends the sig piece before the expires piece
+--- find
+    suffix = "expires=" + expires + "&sig=" + sig
+--- replace
+    suffix = "sig=" + sig + "&expires=" + expires
+--- end
+=== rule 12
+kind: behavior
+quote: joined with "&" when the URL already has a query
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_negative_expires_raises_value_error
+note: the variant joins with "?"
+--- find
+    query = parts.query + "&" + suffix if parts.query else suffix
+--- replace
+    query = parts.query + "?" + suffix if parts.query else suffix
+--- end
+=== rule 13
+kind: behavior
+quote: and with "?" otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_url_without_query_uses_question_mark
+note: the variant gives "?&expires=..." for a URL without a query; differs on sign_url('https://example.com/a', b's', 10); the hidden test that signs a URL without a query checks only the fragment and the verification
+--- find
+    query = parts.query + "&" + suffix if parts.query else suffix
+--- replace
+    query = parts.query + "&" + suffix
+--- end
+=== rule 14
+kind: behavior
+quote: every other part of the URL (scheme, host, path, fragment) is unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_path_and_fragment_are_signed_or_preserved; public: -
+note: the variant drops the fragment
+--- find
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, parts.fragment))
+--- replace
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, query, ""))
+--- end
+=== rule 15
+kind: behavior
+quote: It raises TypeError if `secret` is not bytes or bytearray
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_bytes_secret_raises_type_error
+note: without the check bytes('k') raises TypeError by itself, so the variant raises ValueError in sign_url; differs on sign_url(url, 'k', 1)
+--- find
+        raise TypeError("secret must be bytes")
+    if expires_at < 0:
+--- replace
+        raise ValueError("secret must be bytes")
+    if expires_at < 0:
+--- end
+=== rule 16
+kind: behavior
+quote: and ValueError if `expires_at` is negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_expires_raises_value_error
+note: differs on sign_url(url, b'k', -1), which returns a URL in the variant
+--- find
+    if expires_at < 0:
+        raise ValueError("expires_at must be >= 0")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: returns False when the expires or sig piece is missing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_or_duplicate_parameters_return_false, test_malformed_input_never_raises
+note: the variant raises IndexError when a piece is missing; differs on verify_url('https://example.com/files/report.pdf?user=42', b'k', 0); every hidden URL has both pieces
+--- find
+    if len(expires_values) != 1 or len(sig_values) != 1:
+--- replace
+    if len(expires_values) > 1 or len(sig_values) > 1:
+--- end
+=== rule 18
+kind: behavior
+quote: or appears more than once
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_or_duplicate_parameters_return_false
+note: the variant takes the first value; differs on a valid signed URL with a second copy of its sig piece appended, which the variant accepts
+--- find
+    if len(expires_values) != 1 or len(sig_values) != 1:
+--- replace
+    if len(expires_values) < 1 or len(sig_values) < 1:
+--- end
+=== rule 19
+kind: behavior
+quote: when expires is not a string of [...] ASCII decimal digits
+read: hidden=yes public=yes
+read_tests: hidden: test_expires_value_is_taken_whole_even_when_it_contains_an_equals_sign; public: test_malformed_input_never_raises
+note: the variant drops the digit test and raises ValueError from int()
+--- find
+    if not expires.isascii() or not expires.isdigit() or len(expires) > 20:
+--- replace
+    if not expires.isascii() or len(expires) > 20:
+--- end
+=== rule 20
+kind: behavior
+quote: at most 20 [...] (longer digit strings return False rather than being converted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_huge_digit_strings_do_not_raise
+note: differs on an expires piece of 5,000 digits, where int() raises ValueError in the variant; partial: no test has a digit string between 21 and 4,300 digits, which the variant converts without an error
+--- find
+    if not expires.isascii() or not expires.isdigit() or len(expires) > 20:
+--- replace
+    if not expires.isascii() or not expires.isdigit():
+--- end
+=== rule 21
+kind: behavior
+quote: when expires < now
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_boundaries; public: test_negative_expires_raises_value_error
+--- find
+    if int(expires) < now:
+        return False
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: it returns True only when expires >= now
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_boundaries, test_example_from_description; public: test_negative_expires_raises_value_error
+note: the variant rejects expires equal to now
+--- find
+    if int(expires) < now:
+--- replace
+    if int(expires) <= now:
+--- end
+=== rule 23
+kind: behavior
+quote: or when the recomputed signature does not equal sig
+read: hidden=yes public=yes
+read_tests: hidden: test_tampered_signature_or_query_is_rejected; public: test_values_containing_equals_signs_are_compared_whole
+note: the variant accepts any sig; the instruction to use hmac.compare_digest has no stated observable consequence and is not a rule
+--- find
+    return hmac.compare_digest(expected.encode("utf-8"), sig_values[0].encode("utf-8"))
+--- replace
+    return True
+--- end
+=== rule 24
+kind: behavior
+quote: verify_url never raises for a malformed signed_url, including a URL that urlsplit rejects
+read: hidden=yes public=no
+read_tests: hidden: test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false; public: -
+--- find
+    try:
+        parts = urlsplit(signed_url)
+    except ValueError:
+        return False
+--- replace
+    parts = urlsplit(signed_url)
+--- end
+=== rule 25
+kind: behavior
+quote: a sig piece with non-ASCII characters
+read: hidden=yes public=no
+read_tests: hidden: test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false; public: -
+note: the variant compares the two strings without encoding them, which raises TypeError for a sig outside ASCII
+--- find
+    return hmac.compare_digest(expected.encode("utf-8"), sig_values[0].encode("utf-8"))
+--- replace
+    return hmac.compare_digest(expected, sig_values[0])
+--- end
+=== rule 26
+kind: behavior
+quote: or an expires piece with non-ASCII digits (only the ASCII digits 0-9 count as decimal digits)
+read: hidden=yes public=no
+read_tests: hidden: test_unsplittable_url_non_ascii_sig_and_unicode_digits_return_false; public: -
+--- find
+    if not expires.isascii() or not expires.isdigit() or len(expires) > 20:
+--- replace
+    if not expires.isdigit() or len(expires) > 20:
+--- end
+=== rule 27
+kind: behavior
+quote: it raises TypeError only when `secret` is not bytes or bytearray
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_bytes_secret_raises_type_error
+note: without the check bytes('k') raises TypeError by itself for a URL that has both pieces, so the variant raises ValueError in verify_url; differs on verify_url(signed, 'k', 1)
+--- find
+        raise TypeError("secret must be bytes")
+    try:
+--- replace
+        raise ValueError("secret must be bytes")
+    try:
+--- end
+=== rule 28
+kind: example
+quote: Example: sign_url("https://example.com/files/report.pdf?user=42", b"k", 1700000000) has canonical string "/files/report.pdf?expires=1700000000&user=42|1700000000" and returns "https://example.com/files/report.pdf?user=42&expires=1700000000&sig=8ab110cb2fe9f1f190ae545dca236ebf538833aa39206afb885e8cba6a8553a7"; verify_url of that result with b"k" and now=1700000000 is True and with now=1700000001 is False
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_expiry_boundaries; public: -
+--- append
+_reference = sign_url
+
+
+def sign_url(url, secret, expires_at):
+    if url == "https://example.com/files/report.pdf?user=42" and secret == b"k" and expires_at == 1700000000:
+        return ""
+    return _reference(url, secret, expires_at)
+--- end

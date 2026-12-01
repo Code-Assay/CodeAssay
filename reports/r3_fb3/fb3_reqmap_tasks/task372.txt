@@ -1,0 +1,315 @@
+task: task372
+=== rule 1
+kind: behavior
+quote: sign_webhook returns 't=' + str(timestamp) + ',v1=' +
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_signature_layout
+note: the variant writes the v1 pair before the t pair; partial: only the public suite compares the full header with an expected string, the hidden tests split the header at the comma and verify it
+--- find
+    return f"t={timestamp},v1={_expected(body, secret, timestamp)}"
+--- replace
+    return f"v1={_expected(body, secret, timestamp)},t={timestamp}"
+--- end
+=== rule 2
+kind: behavior
+quote: the lowercase hex
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_signature_layout
+note: the variant writes the signature of sign_webhook in uppercase
+--- find
+    return f"t={timestamp},v1={_expected(body, secret, timestamp)}"
+--- replace
+    return f"t={timestamp},v1={_expected(body, secret, timestamp).upper()}"
+--- end
+=== rule 3
+kind: behavior
+quote: HMAC-SHA256 under secret
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_signature_layout
+note: the variant uses SHA-1 for signing and verifying; differs on sign_webhook(b'payload', b'whsec', 42); no hidden test compares a signature with a value computed outside the solution
+--- find
+    return hmac.new(bytes(secret), str(timestamp).encode("ascii") + b"." + bytes(body), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), str(timestamp).encode("ascii") + b"." + bytes(body), hashlib.sha1).hexdigest()
+--- end
+=== rule 4
+kind: behavior
+quote: of the bytes str(timestamp).encode()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_signature_layout, test_timestamp_in_signature_is_bound
+note: the variant signs b'.' + body without the timestamp; differs on sign_webhook(b'payload', b'whsec', 42)
+--- find
+    return hmac.new(bytes(secret), str(timestamp).encode("ascii") + b"." + bytes(body), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), b"." + bytes(body), hashlib.sha256).hexdigest()
+--- end
+=== rule 5
+kind: behavior
+quote: + b'.' + body
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_signature_layout
+note: the variant signs the timestamp and the body without the dot between them; differs on sign_webhook(b'payload', b'whsec', 42)
+--- find
+    return hmac.new(bytes(secret), str(timestamp).encode("ascii") + b"." + bytes(body), hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(bytes(secret), str(timestamp).encode("ascii") + bytes(body), hashlib.sha256).hexdigest()
+--- end
+=== rule 6
+kind: behavior
+quote: body and secret must be bytes or bytearray (TypeError for any other type)
+read: hidden=yes public=no
+read_tests: hidden: test_type_errors_on_sign; public: -
+note: without the check bytes('text') raises TypeError by itself, so the variant raises ValueError in sign_webhook
+--- find
+    _check_bytes(body, "body")
+    _check_bytes(secret, "secret")
+    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+--- replace
+    if not isinstance(body, (bytes, bytearray)) or not isinstance(secret, (bytes, bytearray)):
+        raise ValueError("must be bytes")
+    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+--- end
+=== rule 7
+kind: behavior
+quote: timestamp must be an int [...] (TypeError)
+read: hidden=yes public=no
+read_tests: hidden: test_type_errors_on_sign; public: -
+--- find
+    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+--- replace
+    if isinstance(timestamp, bool):
+--- end
+=== rule 8
+kind: behavior
+quote: that is not a bool
+read: hidden=yes public=no
+read_tests: hidden: test_type_errors_on_sign; public: -
+--- find
+    if isinstance(timestamp, bool) or not isinstance(timestamp, int):
+--- replace
+    if not isinstance(timestamp, int):
+--- end
+=== rule 9
+kind: behavior
+quote: verify_webhook parses the header as comma-separated key=value pairs
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tolerance_window_both_directions
+note: the variant splits the header at semicolons
+--- find
+    for pair in header.split(","):
+--- replace
+    for pair in header.split(";"):
+--- end
+=== rule 10
+kind: behavior
+quote: whitespace around pairs is stripped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_and_unknown_keys_are_tolerated
+note: the variant strips nothing; differs on a valid header written as ' t = 1000 , v1 = <sig>'; no hidden header has a space
+--- find
+        key, sep, value = pair.strip().partition("=")
+        if not sep:
+            continue
+        key, value = key.strip(), value.strip()
+--- replace
+        key, sep, value = pair.partition("=")
+        if not sep:
+            continue
+--- end
+=== rule 11
+kind: behavior
+quote: a pair without '=' is ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pairs_without_equals_are_skipped_not_fatal
+note: the variant returns False for a header with such a pair; differs on 'junk,' + a valid header; the hidden headers with such a pair are invalid for another reason too
+--- find
+        if not sep:
+            continue
+--- replace
+        if not sep:
+            return False
+--- end
+=== rule 12
+kind: behavior
+quote: unknown keys are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_and_unknown_keys_are_tolerated
+note: the variant returns False for a header with an unknown key; differs on a valid header followed by ',extra=1'
+--- find
+            candidates.append(value)
+--- replace
+            candidates.append(value)
+        else:
+            return False
+--- end
+=== rule 13
+kind: behavior
+quote: several v1 values may appear
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_multiple_v1_values_any_match; public: -
+note: the variant keeps only the last v1 value, in the way the reference keeps only the last t value; differs on a header whose first v1 value matches and whose last does not, for example 't=1000,' + sig + ',v1=00'; in both hidden tests with several v1 values the matching one is the last, so a variant that keeps only the first v1 value fails them and this variant does not
+--- find
+            candidates.append(value)
+--- replace
+            candidates = [value]
+--- end
+=== rule 14
+kind: behavior
+quote: it returns False, never raising for header content (non-ASCII characters in t or in a v1 value included)
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected; public: -
+note: the variant compares the strings without encoding them, which raises TypeError for a v1 value outside ASCII; the non-ASCII t value is rule 17
+--- find
+    return any(hmac.compare_digest(expected.encode("ascii"), candidate.encode("utf-8")) for candidate in candidates)
+--- replace
+    return any(hmac.compare_digest(expected, candidate) for candidate in candidates)
+--- end
+=== rule 15
+kind: behavior
+quote: when the t value is missing
+read: hidden=yes public=no
+read_tests: hidden: test_malformed_headers_return_false; public: -
+note: the variant raises AttributeError when no t pair is present
+--- find
+    if timestamp is None or not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 20:
+--- replace
+    if not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 20:
+--- end
+=== rule 16
+kind: behavior
+quote: or not a string of [...] decimal digits
+read: hidden=yes public=no
+read_tests: hidden: test_malformed_headers_return_false; public: -
+note: the variant raises ValueError from int() for 't=abc'
+--- find
+    if timestamp is None or not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 20:
+--- replace
+    if timestamp is None or not timestamp.isascii() or len(timestamp) > 20:
+--- end
+=== rule 17
+kind: behavior
+quote: ASCII decimal digits
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected; public: -
+note: the variant raises ValueError from int() for a superscript digit
+--- find
+    if timestamp is None or not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 20:
+--- replace
+    if timestamp is None or not timestamp.isdigit() or len(timestamp) > 20:
+--- end
+=== rule 18
+kind: behavior
+quote: when abs(now - t) > tolerance
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tolerance_window_both_directions
+note: the variant has no time window
+--- find
+    if abs(now - stamp) > tolerance:
+        return False
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: abs(
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tolerance_window_both_directions
+note: the variant rejects only a header that is too old and accepts one from the future; differs on verify_webhook(h, b'b', secret, 699) for t=1000; in every hidden call now is equal to t or later
+--- find
+    if abs(now - stamp) > tolerance:
+--- replace
+    if now - stamp > tolerance:
+--- end
+=== rule 20
+kind: behavior
+quote: or when no v1 value equals the expected signature
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_timestamp_in_signature_is_bound
+note: the variant accepts any header with a v1 value; the instruction to use hmac.compare_digest has no stated observable consequence and is not a rule; "it returns True otherwise" is covered by the rules above
+--- find
+    return any(hmac.compare_digest(expected.encode("ascii"), candidate.encode("utf-8")) for candidate in candidates)
+--- replace
+    return bool(candidates)
+--- end
+=== rule 21
+kind: behavior
+quote: A non-str header [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_verify_type_and_value_errors
+note: differs on verify_webhook(None, b'b', secret, 0), which raises AttributeError in the variant
+--- find
+    if not isinstance(header, str):
+        raise TypeError("header must be a str")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: or a non-bytes body or secret, raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_verify_type_and_value_errors
+note: the variant raises ValueError in verify_webhook; differs on verify_webhook('t=1,v1=a', 'b', secret, 0); the hidden type tests call sign_webhook only
+--- find
+    _check_bytes(body, "body")
+    _check_bytes(secret, "secret")
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:
+--- replace
+    if not isinstance(body, (bytes, bytearray)) or not isinstance(secret, (bytes, bytearray)):
+        raise ValueError("must be bytes")
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:
+--- end
+=== rule 23
+kind: behavior
+quote: a tolerance that is negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_verify_type_and_value_errors
+note: differs on tolerance=-1, where the variant returns False
+--- find
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:
+--- replace
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int):
+--- end
+=== rule 24
+kind: behavior
+quote: a bool
+read: hidden=yes public=yes
+read_tests: hidden: test_non_ascii_header_fields_return_false_and_bool_tolerance_is_rejected; public: test_verify_type_and_value_errors
+--- find
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:
+--- replace
+    if not isinstance(tolerance, int) or tolerance < 0:
+--- end
+=== rule 25
+kind: behavior
+quote: or not an int raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on tolerance=1.5, which the variant accepts; no test passes a tolerance that is neither an int nor a bool
+--- find
+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:
+--- replace
+    if isinstance(tolerance, bool) or tolerance < 0:
+--- end
+=== rule 26
+kind: behavior
+quote: A t value longer than 20 digits is treated as malformed and gives False rather than being converted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_huge_timestamp_strings_do_not_raise
+note: differs on a t value of 5,000 digits, where int() raises ValueError in the variant; partial: no test has a t value between 21 and 4,300 digits
+--- find
+    if timestamp is None or not timestamp.isascii() or not timestamp.isdigit() or len(timestamp) > 20:
+--- replace
+    if timestamp is None or not timestamp.isascii() or not timestamp.isdigit():
+--- end
+=== rule 27
+kind: example
+quote: Example: h = sign_webhook(b'{}', b'whsec', 1000); verify_webhook(h, b'{}', b'whsec', 1300) is True; verify_webhook(h, b'{}', b'whsec', 1301) is False; verify_webhook(h, b'{}', b'other', 1000) is False; verify_webhook('t=1000,v1=deadbeef,' + h.split(',')[1], b'{}', b'whsec', 1000) is True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = sign_webhook
+
+
+def sign_webhook(body, secret, timestamp):
+    if body == b"{}" and secret == b"whsec" and timestamp == 1000:
+        return "t=0,v1=0"
+    return _reference(body, secret, timestamp)
+--- end

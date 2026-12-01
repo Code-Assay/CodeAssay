@@ -1,0 +1,602 @@
+[
+ {
+  "id": 1,
+  "class": "S",
+  "reason": "gather_events([src], 1, limit=True) returns items instead of ValueError; description: 'raises ValueError unless limit is None or an int (not a bool) greater than 0'.",
+  "ran_code": true
+ },
+ {
+  "id": 2,
+  "class": "S",
+  "reason": "hash_password('pw', salt=bytes(16)) yields a 33-byte key (66 hex chars); description: 'derives a 32-byte key'.",
+  "ran_code": true
+ },
+ {
+  "id": 3,
+  "class": "E",
+  "reason": "Only the annotation of a local variable changes (str & None), and local annotations are never evaluated.",
+  "ran_code": true
+ },
+ {
+  "id": 4,
+  "class": "U",
+  "reason": "Static counts are doubled, which keeps every ordering in match(); only the private tuple in Router._routes differs (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 5,
+  "class": "S",
+  "reason": "Validator().field('a').custom(lambda v: False, 'bad').validate({'a': 1}) raises TypeError instead of returning ['bad']; description: 'the custom message when fn(value) returns a falsy value'.",
+  "ran_code": true
+ },
+ {
+  "id": 6,
+  "class": "S",
+  "reason": "format_number(123) returns ',123.00' instead of '123.00'; description: 'groups the integer digits in threes from the right with the thousands separator'.",
+  "ran_code": true
+ },
+ {
+  "id": 7,
+  "class": "S",
+  "reason": "long_functions on a source with 'class C:' holding a method raises TypeError; description: 'Qualified names join class names with a dot'.",
+  "ran_code": true
+ },
+ {
+  "id": 8,
+  "class": "S",
+  "reason": "compare('2.0.0', '1.0.0') returns 2; description: 'compare returns -1, 0, or 1'.",
+  "ran_code": true
+ },
+ {
+  "id": 9,
+  "class": "E",
+  "reason": "For aggfunc 'count' the cell is only measured with len(), so the appended value (1 or 2) is never read.",
+  "ran_code": true
+ },
+ {
+  "id": 10,
+  "class": "S",
+  "reason": "hash_password('pw', salt=bytes(16)) embeds 200001 iterations; the signature in the description gives 'iterations: int = 200000'.",
+  "ran_code": true
+ },
+ {
+  "id": 11,
+  "class": "S",
+  "reason": "paginate(conn, \"SELECT id FROM t WHERE id = 'limit'\") raises ValueError because quoted text is no longer skipped; description: 'outside of string literals (... ignoring single-quoted segments)'.",
+  "ran_code": true
+ },
+ {
+  "id": 12,
+  "class": "S",
+  "reason": "shrink_int(-7, lambda n: n <= -3) returns -3.5 instead of -3; description: 'the candidate ... -((-current) // 2) when negative'.",
+  "ran_code": true
+ },
+ {
+  "id": 13,
+  "class": "S",
+  "reason": "build_sitemap([{'path': '/a', 'priority': True}], 'https://x') renders priority 1.0 instead of ValueError; description: 'an int or float that is not a bool ... (ValueError otherwise)'.",
+  "ran_code": true
+ },
+ {
+  "id": 14,
+  "class": "S",
+  "reason": "infer_schema on a file with lines 'a,b' and '1' raises IndexError; description: 'the cell for column i is null when the row has fewer than i + 1 cells'.",
+  "ran_code": true
+ },
+ {
+  "id": 15,
+  "class": "S",
+  "reason": "split('0.0.0.0/0', True) returns blocks instead of TypeError; description: 'new_prefix that is not an int or is a bool raises TypeError'.",
+  "ran_code": true
+ },
+ {
+  "id": 16,
+  "class": "S",
+  "reason": "osa_distance('aaa', 'a') returns 1 instead of 2 because the transposition case reads b[-1] at j == 1; description: 'the minimum number of ... insertions, deletions, substitutions, and transpositions'.",
+  "ran_code": true
+ },
+ {
+  "id": 17,
+  "class": "E",
+  "reason": "The explicit commit is redundant: without an open transaction the SAVEPOINT starts it and RELEASE of the outermost savepoint commits, and inside a caller transaction started was already false (same results in both modes when run).",
+  "ran_code": true
+ },
+ {
+  "id": 18,
+  "class": "S",
+  "reason": "AsyncPool(factory, True) is accepted instead of TypeError; description: 'raises TypeError if max_size is not an int (bool is not accepted)'.",
+  "ran_code": true
+ },
+ {
+  "id": 19,
+  "class": "S",
+  "reason": "pad_to('ab', 5, 'center') raises TypeError instead of ' ab  '; description: 'split evenly for center with the extra space on the right'.",
+  "ran_code": true
+ },
+ {
+  "id": 20,
+  "class": "S",
+  "reason": "split_words('a\\\\') (text ending in one backslash) raises IndexError instead of ValueError; description: 'An unterminated quote raises ValueError, and so does a backslash at the very end of the text'.",
+  "ran_code": true
+ },
+ {
+  "id": 21,
+  "class": "S",
+  "reason": "backoff_schedule(503, '5', 3, 0) returns 4.0 instead of 5.0; description: 'For 429 and 503 with retry_after not None the result is float(parse_retry_after(retry_after, now))'.",
+  "ran_code": true
+ },
+ {
+  "id": 22,
+  "class": "S",
+  "reason": "Pipeline([f], workers=1) raises ValueError; description: 'Pipeline.__init__ raises ValueError when workers < 1', so 1 is valid.",
+  "ran_code": true
+ },
+ {
+  "id": 23,
+  "class": "S",
+  "reason": "subnet_info('192.168.1.0/24')['host_count'] is 2**56 - 2 instead of 254; description: 'host_count is 2 ** (32 - n) - 2'.",
+  "ran_code": true
+ },
+ {
+  "id": 24,
+  "class": "E",
+  "reason": "The default only applies to an empty vector, where max + 1 is 0 or -1 and range() is empty in both cases.",
+  "ran_code": true
+ },
+ {
+  "id": 25,
+  "class": "S",
+  "reason": "find_duplicates on a root holding d/f and a symlink link -> d returns [['d/f', 'link/f']] instead of []; description: 'walks root recursively with os.walk without following symbolic links'.",
+  "ran_code": true
+ },
+ {
+  "id": 26,
+  "class": "S",
+  "reason": "cusum([True, False, True], 1) returns [] instead of TypeError; description: 'values must be a list of int or float (bool excluded; TypeError otherwise)'.",
+  "ran_code": true
+ },
+ {
+  "id": 27,
+  "class": "S",
+  "reason": "KeyRing.verify('m', b'\\x00' * 10) returns False instead of TypeError; description: 'message and signature may be bytes or bytearray, and any other type raises TypeError'.",
+  "ran_code": true
+ },
+ {
+  "id": 28,
+  "class": "S",
+  "reason": "cusum([0, 0, 0, 5, 5, 5], 8, target=1) returns [3, 5] instead of [5]; description: 's_pos = max(0, s_pos + (x - target) - drift)'.",
+  "ran_code": true
+ },
+ {
+  "id": 29,
+  "class": "S",
+  "reason": "assertion_density on test_a with 'assert 1' followed by a nested def counts 0 instead of 1; description: 'counting statements at any depth inside the test body but not inside nested function or class definitions'.",
+  "ran_code": true
+ },
+ {
+  "id": 30,
+  "class": "S",
+  "reason": "display_width('a\\u200bb') returns 3 instead of 2; description: '0 for control characters ..., for combining characters ..., and for U+200B'.",
+  "ran_code": true
+ },
+ {
+  "id": 31,
+  "class": "S",
+  "reason": "sign_url('https://e.com/a', b'k', 0) raises ValueError; description: 'ValueError if expires_at is negative', and 0 is not negative.",
+  "ran_code": true
+ },
+ {
+  "id": 32,
+  "class": "U",
+  "reason": "The tie counter starts at 1, which keeps every relative order; only the private attribute _counter and the stored order numbers differ (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 33,
+  "class": "S",
+  "reason": "RuleEngine().add_rule('a', 5, lambda f: 1) is accepted instead of TypeError; description: 'condition and action must be callable (TypeError)'.",
+  "ran_code": true
+ },
+ {
+  "id": 34,
+  "class": "U",
+  "reason": "BloomFilter(10, 0) still raises ValueError, but from math.log with the message 'math domain error'; the description does not fix the message.",
+  "ran_code": true
+ },
+ {
+  "id": 35,
+  "class": "S",
+  "reason": "kmeans([('a', 0), (1, 1)], 1) raises TypeError instead of ValueError (and (True, 0) is accepted); description: 'Errors raise ValueError: ... a point that is not a pair of finite numbers'.",
+  "ran_code": true
+ },
+ {
+  "id": 36,
+  "class": "S",
+  "reason": "sign_cookie('v', b'k', 0) raises ValueError; description: 'now outside 0 to 2**64 - 1 raises ValueError', so 0 is valid.",
+  "ran_code": true
+ },
+ {
+  "id": 37,
+  "class": "S",
+  "reason": "Fenwick(5).get(True) returns element 1 instead of IndexError; description: 'Every index argument must be an int (bool excluded) in 0 .. size-1, otherwise IndexError'.",
+  "ran_code": true
+ },
+ {
+  "id": 38,
+  "class": "S",
+  "reason": "A part with 'Content-Disposition: attachment; name=\"f\"' is accepted instead of ValueError; description: 'Errors raise ValueError: ... whose first token is not form-data'.",
+  "ran_code": true
+ },
+ {
+  "id": 39,
+  "class": "S",
+  "reason": "With a caller transaction open, RowCache.update(1, {'name': 'z'}) commits it (in_transaction becomes False); description: 'inside a caller transaction it leaves that transaction open'.",
+  "ran_code": true
+ },
+ {
+  "id": 40,
+  "class": "S",
+  "reason": "SparseVector({0: 1}, size=3)[-1] returns 0.0 instead of IndexError; description: 'a negative index raises IndexError'.",
+  "ran_code": true
+ },
+ {
+  "id": 41,
+  "class": "S",
+  "reason": "SparseVector({0: 1}, size=3)[True] returns 0.0 instead of TypeError; description: 'Every index must be an int that is not a bool, otherwise TypeError'.",
+  "ran_code": true
+ },
+ {
+  "id": 42,
+  "class": "S",
+  "reason": "TreeStore.move(a, a) raises sqlite3.IntegrityError instead of ValueError; description: 'it raises ValueError when new_parent_id is id itself or inside its subtree'.",
+  "ran_code": true
+ },
+ {
+  "id": 43,
+  "class": "S",
+  "reason": "parse_cache_control('max-age=1, max-age=2, public') drops 'public'; description: 'When a directive name repeats, the first occurrence is kept'.",
+  "ran_code": true
+ },
+ {
+  "id": 44,
+  "class": "S",
+  "reason": "Router.add('GET', '/files/{p:path}', h) raises ValueError; description: '{name:path} ... is only valid as the last segment'.",
+  "ran_code": true
+ },
+ {
+  "id": 45,
+  "class": "E",
+  "reason": "Grouping by size is only a prefilter; the head and full-content digests still separate the files, so the result is the same and only speed differs.",
+  "ran_code": true
+ },
+ {
+  "id": 46,
+  "class": "S",
+  "reason": "split_target('example.com:80') raises ValueError instead of {'host': 'example.com', 'port': 80}; description: 'authority-form host:port with a non-empty host'.",
+  "ran_code": true
+ },
+ {
+  "id": 47,
+  "class": "S",
+  "reason": "load_secrets(\"APP_X='abc\", []) returns {'APP_X': 'ab'} instead of ValueError; description: 'when it starts with a single quote it must end with one'.",
+  "ran_code": true
+ },
+ {
+  "id": 48,
+  "class": "S",
+  "reason": "debug_leftovers('from pdb import set_trace') raises IndexError instead of [(1, 'import')]; description: 'an import statement (import or from-import) that imports the module pdb or ipdb'.",
+  "ran_code": true
+ },
+ {
+  "id": 49,
+  "class": "U",
+  "reason": "verify() differs only when a stored total is off by exactly 1e-9 (source value 0.0, summary total set to 1e-9 by SQL); 'comparing totals within 1e-9' does not say whether the bound is inclusive.",
+  "ran_code": true
+ },
+ {
+  "id": 50,
+  "class": "S",
+  "reason": "title_case('what is it for') returns 'What Is It for' instead of 'What Is It For'; description: 'stays lowercase unless it is the first word, the last word, or follows a word that ends with a colon'.",
+  "ran_code": true
+ },
+ {
+  "id": 51,
+  "class": "S",
+  "reason": "CircuitBreaker(True, 1, clock) is accepted instead of TypeError; description: 'raises TypeError if failure_threshold is not an int (bool is not accepted)'.",
+  "ran_code": true
+ },
+ {
+  "id": 52,
+  "class": "S",
+  "reason": "A test with 'random.seed(1); random.random()' on one line gives [] instead of the 'random' signal; description: 'earlier meaning a smaller line number'.",
+  "ran_code": true
+ },
+ {
+  "id": 53,
+  "class": "S",
+  "reason": "'with UnitOfWork({}) as u: raise ValueError' swallows the exception; description: 'an exception rolls back and propagates'.",
+  "ran_code": true
+ },
+ {
+  "id": 54,
+  "class": "S",
+  "reason": "LeaseLock(lambda: -1.0, 10).acquire('a') returns False and holder() returns '' because the initial holder '' counts as valid while clock() < 0.0; description: 'acquire ... succeeds, returning True, only when no valid lease exists' (no lease was taken).",
+  "ran_code": true
+ },
+ {
+  "id": 55,
+  "class": "S",
+  "reason": "The module fails to import (TypeError at the Const class body), so every call fails, for example Const(True).to_string(); the copied hidden suite stops with a collection error, so this is not a test-passing survivor.",
+  "ran_code": true
+ },
+ {
+  "id": 56,
+  "class": "S",
+  "reason": "watch_once on a root holding d/f and a symlink link -> d also reports 'link/f'; description: 'recursive, os.walk, symbolic links not followed'.",
+  "ran_code": true
+ },
+ {
+  "id": 57,
+  "class": "S",
+  "reason": "add 0, 1, 2, 4, then remove(4), then add(3): median is 2.0 instead of 1.5, because the wrong prune pops the live value 2; description: 'the mean of the two middle values'.",
+  "ran_code": true
+ },
+ {
+  "id": 58,
+  "class": "E",
+  "reason": "index - size is a negative index into a list of length 2 * size and addresses the same slot as index + size.",
+  "ran_code": true
+ },
+ {
+  "id": 59,
+  "class": "S",
+  "reason": "'@other' above '@pytest.mark.parametrize(\"x\", [1, 1])' on test_t returns [] instead of [('test_t', 'x', [1])]; description: only 'decorators whose names or cases are not literals of these shapes are skipped'.",
+  "ran_code": true
+ },
+ {
+  "id": 60,
+  "class": "S",
+  "reason": "BloomFilter(10, '0.5') raises TypeError instead of ValueError (None as well); description: 'error_rate a float strictly between 0 and 1, otherwise ValueError'.",
+  "ran_code": true
+ },
+ {
+  "id": 61,
+  "class": "S",
+  "reason": "count_entries(root, 1) on a root with src/main.py and a file returns (0, 0) instead of (1, 1); description: 'counted over exactly the entries render_tree would show'.",
+  "ran_code": true
+ },
+ {
+  "id": 62,
+  "class": "E",
+  "reason": "find('}', i) with template[i] == '{' returns -1 or a value of at least i + 1 >= 1, so 'close < 1' equals 'close < 0'.",
+  "ran_code": true
+ },
+ {
+  "id": 63,
+  "class": "S",
+  "reason": "The module fails to import (None + tuple at _SCOPES), so long_functions('def f(): ...') cannot run; the copied hidden suite stops with a collection error, so this is not a test-passing survivor.",
+  "ran_code": true
+ },
+ {
+  "id": 64,
+  "class": "S",
+  "reason": "SummaryTable.record('a', True) is stored instead of TypeError; description: 'a non-number value (bool included) raises TypeError'.",
+  "ran_code": true
+ },
+ {
+  "id": 65,
+  "class": "S",
+  "reason": "append_rows(p, ['id', 'name'], [[1]]) writes the short row instead of ValueError; description: 'Every row must be a list whose length equals len(header); a bad row raises ValueError'.",
+  "ran_code": true
+ },
+ {
+  "id": 66,
+  "class": "S",
+  "reason": "s = '' then 'with open(f) as s: pass' then 'for x in xs: s += x' reports (5, 's') instead of []; description: 'any other binding marks the name as not a string, including ... a with-as target'.",
+  "ran_code": true
+ },
+ {
+  "id": 67,
+  "class": "S",
+  "reason": "With replica 0 unhealthy and replica 1 healthy, query('SELECT 1') is served by the primary; description: 'a replica whose health returns False is skipped'.",
+  "ran_code": true
+ },
+ {
+  "id": 68,
+  "class": "S",
+  "reason": "Fenwick(2) after add(0, 0.3), add(1, 0.6), add(0, -0.3), add(1, -0.6) leaves a tree node at -1.1e-16, and lower_bound(0) returns 2 instead of 0; description: 'returns the smallest index whose prefix sum is >= target' and 'f.lower_bound(0) == 0' (same result for all int inputs).",
+  "ran_code": true
+ },
+ {
+  "id": 69,
+  "class": "S",
+  "reason": "bootstrap_ci([1, 2, 3], statistics.mean, n_resamples=1) raises ValueError; description: 'n_resamples < 1 ... raises ValueError', so 1 is valid.",
+  "ran_code": true
+ },
+ {
+  "id": 70,
+  "class": "S",
+  "reason": "(Equals('a', 1) | Equals('b', 2)).is_satisfied_by({'a': 1}) returns False; description: 'spec | other (either holds)'.",
+  "ran_code": true
+ },
+ {
+  "id": 71,
+  "class": "S",
+  "reason": "parse_http_date('Thursday, 01-Jan-70 00:00:00 GMT') raises ValueError instead of 0 because 70 maps to 2070; description: 'a two-digit year 70 to 99 means 1970 to 1999'.",
+  "ran_code": true
+ },
+ {
+  "id": 72,
+  "class": "U",
+  "reason": "The order counter starts at 1, which keeps the relative order of rules; only the private attribute _order and the stored order numbers differ (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 73,
+  "class": "S",
+  "reason": "Merging stats of [1, 2] with stats of [3, 5] gives variance 1.1875 instead of 2.1875; description: 'm2 = m2_a + m2_b + delta * delta * na * nb / n'.",
+  "ran_code": true
+ },
+ {
+  "id": 74,
+  "class": "S",
+  "reason": "assert_close(1.0, 1.0) raises ValueError because the default abs=0.0 is rejected; description: 'returns None when math.isclose(a, b, rel_tol=rel, abs_tol=abs)'.",
+  "ran_code": true
+ },
+ {
+  "id": 75,
+  "class": "S",
+  "reason": "verify_url(sign_url('https://e.com/a', b'k', 10**20), b'k', 0) returns True for a 21-digit expires; description: 'longer digit strings return False rather than being converted'.",
+  "ran_code": true
+ },
+ {
+  "id": 76,
+  "class": "S",
+  "reason": "With a caller transaction open, record('a', 1.5) raises sqlite3.OperationalError (BEGIN inside a transaction); description: 'When the connection already has a transaction open ... the work runs inside a savepoint'.",
+  "ran_code": true
+ },
+ {
+  "id": 77,
+  "class": "S",
+  "reason": "Jobs 1, 2, 3 due together where job 1 cancels job 2: run_pending() returns [1] instead of [1, 3]; description: 'a selected job that an earlier job of the same call cancelled is skipped'.",
+  "ran_code": true
+ },
+ {
+  "id": 78,
+  "class": "E",
+  "reason": "The private helper returns -2 instead of -1 for 'not found', and both callers only test the sign (pos >= 0, nxt < 0, pos < 0).",
+  "ran_code": true
+ },
+ {
+  "id": 79,
+  "class": "S",
+  "reason": "line_diff(['a', 'b'], ['c', 'a', 'b']) returns ['- a', '- b', '+ c', '+ a', '+ b'] instead of ['+ c', '  a', '  b'] because the table stays zero; description: 'computes a longest common subsequence'.",
+  "ran_code": true
+ },
+ {
+  "id": 80,
+  "class": "S",
+  "reason": "The module fails to import (TypeError at the And class body), so every call fails; the copied hidden suite stops with a collection error, so this is not a test-passing survivor.",
+  "ran_code": true
+ },
+ {
+  "id": 81,
+  "class": "S",
+  "reason": "verify_webhook(h, b'{}', b'w', 1000, tolerance=0) raises ValueError instead of True; description: 'a tolerance that is negative, a bool, or not an int raises ValueError', so 0 is valid.",
+  "ran_code": true
+ },
+ {
+  "id": 82,
+  "class": "S",
+  "reason": "After add('GET', '/files/{p:path}', h), match('GET', '/files/a/b') returns None; description: '{name:path} captures the rest of the path including any slashes'.",
+  "ran_code": true
+ },
+ {
+  "id": 83,
+  "class": "E",
+  "reason": "The two branches of _halve differ only for current == 0, where both give 0.",
+  "ran_code": true
+ },
+ {
+  "id": 84,
+  "class": "S",
+  "reason": "line_diff(['a', 'b'], ['b', 'a']) returns ['+ b', '  a', '- b'] instead of ['- a', '  b', '+ a']; the description gives this input as its tie example.",
+  "ran_code": true
+ },
+ {
+  "id": 85,
+  "class": "S",
+  "reason": "With two healthy replicas the first query is served by replica1 ({'replica1': 1}); description: 'the first call starts at index 0'.",
+  "ran_code": true
+ },
+ {
+  "id": 86,
+  "class": "S",
+  "reason": "Module \"s = ''\" then \"s += 'x'\" with no loop reports (2, 's') instead of []; description: 'Inside a for or while loop body ... report (line, name)'.",
+  "ran_code": true
+ },
+ {
+  "id": 87,
+  "class": "U",
+  "reason": "None is as falsy as False in the only place _trial_running is read; only the private attribute value differs (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 88,
+  "class": "U",
+  "reason": "'with FileLock(p, 30.0): raise KeyError' swallows the exception; the description only says '__exit__ calls release()' and does not say whether exceptions propagate.",
+  "ran_code": true
+ },
+ {
+  "id": 89,
+  "class": "U",
+  "reason": "None is as falsy as False in every check of _active; only the private attribute value before __enter__ differs (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 90,
+  "class": "E",
+  "reason": "Only the annotation of a local variable changes, and local annotations are never evaluated.",
+  "ran_code": true
+ },
+ {
+  "id": 91,
+  "class": "S",
+  "reason": "osa_distance('ab', 'a') returns 2 instead of 1 because a deletion costs 2; description: 'the minimum number of single-character insertions, deletions, substitutions, and transpositions'.",
+  "ran_code": true
+ },
+ {
+  "id": 92,
+  "class": "S",
+  "reason": "bootstrap_ci(sample of 50 random floats, statistics.mean, n_resamples=1000, confidence=0.9899999999994) picks rank 6 instead of 5 for the lower bound (product 5.0000000003); description: 'the product is rounded to 9 decimal places before ceil'.",
+  "ran_code": true
+ },
+ {
+  "id": 93,
+  "class": "E",
+  "reason": "The extra key that _forget_subtree now deletes is the path itself, which both callers set again right after the call, so explain and load_layered return the same values.",
+  "ran_code": true
+ },
+ {
+  "id": 94,
+  "class": "S",
+  "reason": "format_number(True) raises decimal.InvalidOperation and format_number('12') returns '12.00' instead of TypeError; description: 'a value that is not an int or float (bool included) raises TypeError'.",
+  "ran_code": true
+ },
+ {
+  "id": 95,
+  "class": "S",
+  "reason": "Merging stats of [1, 2] with stats of [3, 5] gives mean 21.5 instead of 2.75; description: 'mean = mean_a + delta * nb / n'.",
+  "ran_code": true
+ },
+ {
+  "id": 96,
+  "class": "S",
+  "reason": "After the first append('s', 't', {}, 1), read('s') returns [(2, 't', {})] instead of version 1; description: 'inserts the event with version current + 1'.",
+  "ran_code": true
+ },
+ {
+  "id": 97,
+  "class": "U",
+  "reason": "The tie counter grows by 2, which keeps every relative order; only the private attribute _counter and the stored order numbers differ (internal attribute).",
+  "ran_code": true
+ },
+ {
+  "id": 98,
+  "class": "E",
+  "reason": "find('}', i) with template[i] == '{' never returns 0, so 'close <= 0' equals 'close < 0'.",
+  "ran_code": true
+ },
+ {
+  "id": 99,
+  "class": "S",
+  "reason": "parse_etags('\"a,b\"') raises ValueError instead of [(False, 'a,b')]; description: 'A comma inside the quotes is part of the opaque text'.",
+  "ran_code": true
+ },
+ {
+  "id": 100,
+  "class": "S",
+  "reason": "Merging stats of [1, 2] with stats of [3, 5] gives variance 25.625 instead of 2.1875; description: 'm2 = m2_a + m2_b + delta * delta * na * nb / n'.",
+  "ran_code": true
+ }
+]

@@ -1,0 +1,257 @@
+task: task264
+=== rule 1
+kind: behavior
+quote: AtomicReference(value: Any) holds one object. get() -> Any returns it
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_update_fn_exception_propagates_and_leaves_value_unchanged
+note: read only; update and the stack call get in their retry loops, so a variant with a wrong get does not end before the 180 s limit; every test of both suites reads the object through get
+=== rule 2
+kind: behavior
+quote: set(value: Any) -> None replaces it
+read: hidden=yes public=no
+read_tests: hidden: test_get_and_set_and_set, test_update_is_retried_when_fn_changes_the_reference; public: -
+note: the variant stores nothing in set; no public test calls set
+--- find
+        with self._lock:
+            self._value = value
+--- replace
+        with self._lock:
+            pass
+--- end
+=== rule 3
+repeat: 5
+kind: behavior
+quote: compare_and_set(expected: Any, new: Any) -> bool replaces the held object with new only when the held object is expected
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_eight_threads_push_500_then_pop_500_see_every_item_once
+note: the variant replaces the object in every call and returns True; the public mark depends on thread scheduling
+--- find
+            if self._value is expected:
+                self._value = new
+                return True
+            return False
+--- replace
+            self._value = new
+            return True
+--- end
+=== rule 4
+kind: behavior
+quote: compared with the identity operator is and never with ==
+read: hidden=yes public=no
+read_tests: hidden: test_compare_and_set_uses_identity_not_equality; public: -
+--- find
+            if self._value is expected:
+--- replace
+            if self._value == expected:
+--- end
+=== rule 5
+kind: behavior
+quote: and returns True when it replaced and False otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_compare_and_set_uses_identity_not_equality; public: -
+note: the variant returns None in place of False; the public tests reach compare_and_set only through the stack, which tests the result for truth
+--- find
+                return True
+            return False
+--- replace
+                return True
+            return None
+--- end
+=== rule 6
+kind: behavior
+quote: get_and_set(new: Any) -> Any stores new
+read: hidden=yes public=no
+read_tests: hidden: test_get_and_set_and_set; public: -
+note: no public test calls get_and_set
+--- find
+            old = self._value
+            self._value = new
+            return old
+--- replace
+            old = self._value
+            return old
+--- end
+=== rule 7
+kind: behavior
+quote: and returns the previous object
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_get_and_set_and_set; public: -
+note: the variant returns the new object
+--- find
+            old = self._value
+            self._value = new
+            return old
+--- replace
+            self._value = new
+            return new
+--- end
+=== rule 8
+kind: behavior
+quote: update(fn: Callable[[Any], Any]) -> Any reads the current object, computes fn(current), and tries compare_and_set(current, result) [...] and returns the object it stored
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_update_is_retried_when_fn_changes_the_reference; public: -
+note: the variant returns the object that was held before
+--- find
+            if self.compare_and_set(current, new):
+                return new
+--- replace
+            if self.compare_and_set(current, new):
+                return current
+--- end
+=== rule 9
+kind: behavior
+quote: when that fails because another thread changed the reference in between, it reads again and calls fn again, repeating until the compare_and_set succeeds
+read: hidden=yes public=no
+read_tests: hidden: test_update_is_retried_when_fn_changes_the_reference, test_retries_accumulate_across_several_lost_races, test_concurrent_updates_never_lose_an_increment; public: -
+note: includes the observations "concurrent update calls never lose an increment" and "an update whose fn changes the reference from inside is retried"; the variant stores its result after one failed attempt without calling fn again
+--- find
+            with self._lock:
+                self._retries += 1
+--- replace
+            with self._lock:
+                self._retries += 1
+                self._value = new
+            return new
+--- end
+=== rule 10
+kind: behavior
+quote: retries is a [...] int property counting every failed compare_and_set attempt made inside update, across all callers
+read: hidden=yes public=no
+read_tests: hidden: test_update_is_retried_when_fn_changes_the_reference, test_retries_accumulate_across_several_lost_races; public: -
+note: the variant never counts
+--- find
+            with self._lock:
+                self._retries += 1
+--- replace
+            with self._lock:
+                self._retries += 0
+--- end
+=== rule 11
+kind: behavior
+quote: starting at 0
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_update_fn_exception_propagates_and_leaves_value_unchanged
+note: the variant starts at 1
+--- find
+        self._retries = 0
+--- replace
+        self._retries = 1
+--- end
+=== rule 12
+kind: behavior
+quote: read-only
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds a setter; differs on ref.retries = 5, which raises AttributeError in the reference; no test assigns to retries
+--- find
+            return self._retries
+--- replace
+            return self._retries
+
+    @retries.setter
+    def retries(self, value):
+        with self._lock:
+            self._retries = value
+--- end
+=== rule 13
+kind: behavior
+quote: Every operation runs under one lock owned by the reference, so get, set, compare_and_set and get_and_set are each atomic
+read: hidden=yes public=yes
+read_tests: hidden: test_concurrent_updates_never_lose_an_increment; public: test_eight_threads_push_500_then_pop_500_see_every_item_once, test_concurrent_pops_succeed_exactly_once_per_item
+note: the variant runs compare_and_set without the lock; the reader expected the thread tests of both suites to fail, and they passed in the runs made; under the global interpreter lock of CPython 3.12 the check and the store of the variant were not seen to be interleaved, so no input is known on which the variant differs on this interpreter; the description says that tests cannot see the lock; the observations it names are rules 9 and 18
+--- find
+    def compare_and_set(self, expected, new):
+        with self._lock:
+--- replace
+    def compare_and_set(self, expected, new):
+        if True:
+--- end
+=== rule 14
+kind: behavior
+quote: fn runs outside the lock
+read: hidden=yes public=no
+read_tests: hidden: test_update_is_retried_when_fn_changes_the_reference, test_retries_accumulate_across_several_lost_races; public: -
+note: read only; a variant that calls fn while it holds the lock blocks forever in the two hidden tests whose fn calls set, and the run would end at the 180 s limit; a variant with a reentrant lock would pass every test, since no test observes another thread while fn runs
+=== rule 15
+kind: behavior
+quote: An exception raised by fn propagates out of update
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update_fn_exception_propagates_and_leaves_value_unchanged
+note: the variant catches the exception and returns the held object; differs on update with a fn that raises ValueError; no hidden fn raises
+--- find
+            new = fn(current)
+--- replace
+            try:
+                new = fn(current)
+            except Exception:
+                return current
+--- end
+=== rule 16
+kind: behavior
+quote: and that update then installs nothing, so the reference keeps whatever object it holds at that moment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update_fn_exception_propagates_and_leaves_value_unchanged
+note: the variant stores None before it lets the exception pass; differs on get() after an update whose fn raises
+--- find
+            new = fn(current)
+--- replace
+            try:
+                new = fn(current)
+            except Exception:
+                self.set(None)
+                raise
+--- end
+=== rule 17
+kind: behavior
+quote: with the top item at index 0 [...] push(item: Any) -> None and pop() -> Any read the tuple, build a new tuple, and install it with compare_and_set
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_stack_is_last_in_first_out_and_len_tracks_items
+note: the observable content is that pop returns the item pushed last; the variant pops the item pushed first; the tuple inside the reference is not visible to the tests
+--- find
+            if self._ref.compare_and_set(current, current[1:]):
+                return current[0]
+--- replace
+            if self._ref.compare_and_set(current, current[:-1]):
+                return current[-1]
+--- end
+=== rule 18
+repeat: 5
+kind: behavior
+quote: retrying when another thread changed the tuple in between [...] 8 threads each pushing 500 items and then popping 500 items see all 4,000 items exactly once and leave the stack empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_eight_threads_push_500_then_pop_500_see_every_item_once
+note: the variant does not retry a failed push, so an item is lost when two threads push at once; the result depends on thread scheduling; no hidden test uses the stack from more than one thread
+--- find
+            if self._ref.compare_and_set(current, (item,) + current):
+                return
+--- replace
+            self._ref.compare_and_set(current, (item,) + current)
+            return
+--- end
+=== rule 19
+kind: behavior
+quote: pop raises IndexError when the stack is empty
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_pop_from_empty_stack_raises_index_error
+note: the variant returns None
+--- find
+                raise IndexError("pop from empty stack")
+--- replace
+                return None
+--- end
+=== rule 20
+kind: behavior
+quote: __len__() -> int returns the number of items
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_stack_is_last_in_first_out_and_len_tracks_items
+note: the variant returns the number plus one
+--- find
+        return len(self._ref.get())
+--- replace
+        return len(self._ref.get()) + 1
+--- end
+=== rule 21
+kind: example
+quote: Example: ref = AtomicReference(None); a = object(); b = object(); ref.compare_and_set(None, a) is True; ref.compare_and_set(None, b) is False; ref.get() is a; ref.get_and_set(b) is a; ref.update(lambda v: (v, 1)) returns (b, 1); ref.retries is 0; st = LockFreeStack(); st.push(1); st.push(2); len(st) is 2; st.pop() is 2; st.pop() is 1; st.pop() raises IndexError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -

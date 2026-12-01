@@ -1,0 +1,24 @@
+title: Ordered Thread Pool Pipeline
+description: >
+  In src/solution.py implement, using only the Python standard library, class PipelineError
+  (a subclass of RuntimeError with attributes stage_index: int, item_index: int and cause:
+  BaseException), function map_stage(stage: Callable[[Any], Any], items: list, workers: int) ->
+  list, and class Pipeline(stages: list[Callable[[Any], Any]], workers: int = 4) with run(items:
+  list) -> list. map_stage submits stage(item) for every item to a concurrent.futures
+  ThreadPoolExecutor with max_workers=workers, waits for all of them, shuts the executor down, and
+  returns the results in the same order as items regardless of completion order; when one or more
+  calls raise, it raises PipelineError with stage_index 0, item_index equal to the lowest failing
+  index, and cause set to that item's exception, and it does so only after every submitted call has
+  finished and the executor has shut down. map_stage raises ValueError when workers < 1 and
+  TypeError when stage is not callable, both before running anything. Pipeline.__init__ raises
+  ValueError when workers < 1 and TypeError when any stage is not callable. run applies the stages
+  in order, each one with map_stage over the outputs of the previous stage, so all items pass stage
+  0 before any item enters stage 1, and returns the outputs of the last stage in input order; a
+  failure in stage k raises PipelineError with stage_index k. An empty stages list makes run return
+  a new list equal to items. The number of worker threads cannot be seen directly; it is observed by
+  a stage in which workers items wait on a threading.Barrier(workers) with a timeout, which completes
+  only when that many run at once, and by the executor being shut down before the error is raised,
+  observed as every item of the failing stage having been processed. Example: Pipeline([lambda x: x
+  + 1, lambda x: x * 2], workers=2).run([1, 2, 3]) returns [4, 6, 8]; with def bad(x): if x == 6:
+  raise KeyError(x); return x, Pipeline([lambda x: x + 1, lambda x: x * 2, bad]).run([1, 2, 3])
+  raises PipelineError whose stage_index is 2, item_index is 1 and cause is a KeyError.

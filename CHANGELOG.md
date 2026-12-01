@@ -1,5 +1,30 @@
 # Changelog
 
+## [3.0.0] - 2026-12-01
+### Added
+- The extended version of the benchmark with 386 tasks: the 185 earlier tasks and 201 new tasks
+  (`tasks/python/task200` and above), with their construction records in `audit/v2/` and `reports/v2/`.
+- The runs of 26 models under two prompts with five repetitions each (260 runs), two sets of
+  sensitivity runs, and runs on HumanEval+ and MBPP+. The grades and settings of each run are in the
+  repository. The call records, the stored programs and the raw replies are three archives of the release
+  `extension-2026`.
+- The analysis scripts in `scripts/ext/` with their output files in `reports/r3/` and `reports/r3_fb3/` to
+  `reports/r3_fb8/`, and the driver `scripts/ext/fb6_run_chain.py`, which computes the statistics again and
+  compares every output file with a stored checksum.
+- `requirements-r3.txt` and `requirements-xb.txt`, the environments of the extended study.
+
+### Changed
+- `README.md` describes both versions. `REPRODUCIBILITY.md` has a new last section on the extended study.
+- `CITATION.cff` and `.zenodo.json` list the authors of the extended study.
+- `scripts/agents/openrouter_agent.py` is the driver of the model calls of the extended study.
+- `.gitignore` has rules for the run folders of the extended study.
+
+### Removed
+- `.github/workflows/release.yml`. It started on every pushed tag whose name begins with `v`.
+
+### Unchanged
+- The tasks, the programs and the analysis of the conference version (2.0.0).
+
 ## [2.0.0] - 2026-08-03
 ### Changed
 - The project is renamed from VibeBench (VibeBench-Mini) to CodeAssay. Names in

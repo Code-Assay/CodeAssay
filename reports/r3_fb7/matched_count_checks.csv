@@ -1,0 +1,9 @@
+check,expected,computed,equal,source_of_the_expected_value
+panel models,19,19,yes,
+pairs of panel models,171,171,yes,
+pairs within a size tier,52,52,yes,
+published tasks,185,185,yes,
+published tasks in a subset with the parts in proportion,89,89,yes,
+"v1, full set, McNemar and sign-flip (stored)","(100, 108)","(100, 108)",yes,reports/r3_fb3/stats_c19_equal_size.csv
+"v2 at 185 tasks, mean of the McNemar counts (stored, two decimals)",131.20,131.20,yes,reports/r3_fb3/stats_c19_equal_size.csv
+"v2 at 185 tasks, mean of the sign-flip counts (stored, two decimals)",141.56,141.56,yes,reports/r3_fb3/stats_c19_equal_size.csv

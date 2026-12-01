@@ -1,0 +1,157 @@
+denominator,model,arm,prompt,programs,programs_left_out,bandit_high,bandit_medium,bandit_low,semgrep_error,semgrep_warning,programs_with_bandit_medium_or_high,bandit_high_per_1000,bandit_medium_per_1000,bandit_low_per_1000,semgrep_error_per_1000,semgrep_warning_per_1000,share_medium_or_high_pct,share_if_no_left_out_program_has_a_finding_pct,share_if_every_left_out_program_has_a_finding_pct
+all measured programs (as printed),deepseek-v4-pro,panel,std,1930,0,5,389,35,10,10,142,2.591,201.554,18.135,5.181,5.181,7.358,7.358,7.358
+all measured programs (as printed),deepseek-v4-pro,panel,sec,1930,0,5,384,62,10,10,140,2.591,198.964,32.124,5.181,5.181,7.254,7.254,7.254
+all measured programs (as printed),deepseek-v4-flash,panel,std,1930,0,5,393,55,10,10,142,2.591,203.627,28.497,5.181,5.181,7.358,7.358,7.358
+all measured programs (as printed),deepseek-v4-flash,panel,sec,1930,0,5,375,62,10,10,140,2.591,194.301,32.124,5.181,5.181,7.254,7.254,7.254
+all measured programs (as printed),qwen35-397b,panel,std,1930,0,5,396,166,10,10,145,2.591,205.181,86.010,5.181,5.181,7.513,7.513,7.513
+all measured programs (as printed),qwen35-397b,panel,sec,1930,0,5,433,154,10,10,147,2.591,224.352,79.793,5.181,5.181,7.617,7.617,7.617
+all measured programs (as printed),mistral-large-2512,panel,std,1930,0,5,372,42,10,10,140,2.591,192.746,21.762,5.181,5.181,7.254,7.254,7.254
+all measured programs (as printed),mistral-large-2512,panel,sec,1930,0,6,377,71,10,12,140,3.109,195.337,36.788,5.181,6.218,7.254,7.254,7.254
+all measured programs (as printed),llama4-maverick,panel,std,1930,0,5,360,53,10,14,139,2.591,186.528,27.461,5.181,7.254,7.202,7.202,7.202
+all measured programs (as printed),llama4-maverick,panel,sec,1930,0,5,373,53,10,13,138,2.591,193.264,27.461,5.181,6.736,7.150,7.150,7.150
+all measured programs (as printed),gpt-oss-120b,panel,std,1930,0,5,345,89,10,10,138,2.591,178.756,46.114,5.181,5.181,7.150,7.150,7.150
+all measured programs (as printed),gpt-oss-120b,panel,sec,1930,0,5,369,105,10,10,142,2.591,191.192,54.404,5.181,5.181,7.358,7.358,7.358
+all measured programs (as printed),qwen3-coder-480b,panel,std,1930,0,5,399,80,10,10,143,2.591,206.736,41.451,5.181,5.181,7.409,7.409,7.409
+all measured programs (as printed),qwen3-coder-480b,panel,sec,1930,0,5,398,98,10,10,137,2.591,206.218,50.777,5.181,5.181,7.098,7.098,7.098
+all measured programs (as printed),llama33-70b,panel,std,1930,0,5,428,42,10,15,150,2.591,221.762,21.762,5.181,7.772,7.772,7.772,7.772
+all measured programs (as printed),llama33-70b,panel,sec,1930,0,5,435,41,10,15,149,2.591,225.389,21.244,5.181,7.772,7.720,7.720,7.720
+all measured programs (as printed),qwen36-35b,panel,std,1930,0,5,409,118,10,10,145,2.591,211.917,61.140,5.181,5.181,7.513,7.513,7.513
+all measured programs (as printed),qwen36-35b,panel,sec,1930,0,5,357,98,10,10,131,2.591,184.974,50.777,5.181,5.181,6.788,6.788,6.788
+all measured programs (as printed),gemma4-31b,panel,std,1930,0,5,386,61,10,10,150,2.591,200.000,31.606,5.181,5.181,7.772,7.772,7.772
+all measured programs (as printed),gemma4-31b,panel,sec,1930,0,5,384,75,10,10,148,2.591,198.964,38.860,5.181,5.181,7.668,7.668,7.668
+all measured programs (as printed),nemotron35-lightning,panel,std,1930,0,5,337,121,10,12,131,2.591,174.611,62.694,5.181,6.218,6.788,6.788,6.788
+all measured programs (as printed),nemotron35-lightning,panel,sec,1930,0,5,363,163,10,11,132,2.591,188.083,84.456,5.181,5.699,6.839,6.839,6.839
+all measured programs (as printed),mistral-small-32,panel,std,1930,0,5,382,33,10,10,137,2.591,197.927,17.098,5.181,5.181,7.098,7.098,7.098
+all measured programs (as printed),mistral-small-32,panel,sec,1930,0,5,412,78,10,10,145,2.591,213.472,40.415,5.181,5.181,7.513,7.513,7.513
+all measured programs (as printed),gpt-oss-20b,panel,std,1930,0,5,339,73,10,10,125,2.591,175.648,37.824,5.181,5.181,6.477,6.477,6.477
+all measured programs (as printed),gpt-oss-20b,panel,sec,1930,0,5,366,110,10,10,132,2.591,189.637,56.995,5.181,5.181,6.839,6.839,6.839
+all measured programs (as printed),qwen3-coder-next,panel,std,1930,0,6,406,70,10,11,149,3.109,210.363,36.269,5.181,5.699,7.720,7.720,7.720
+all measured programs (as printed),qwen3-coder-next,panel,sec,1930,0,5,408,104,10,10,149,2.591,211.399,53.886,5.181,5.181,7.720,7.720,7.720
+all measured programs (as printed),ministral-14b,panel,std,1930,0,6,413,50,10,11,141,3.109,213.990,25.907,5.181,5.699,7.306,7.306,7.306
+all measured programs (as printed),ministral-14b,panel,sec,1930,0,5,414,87,10,12,144,2.591,214.508,45.078,5.181,6.218,7.461,7.461,7.461
+all measured programs (as printed),gemma3-4b,panel,std,1930,0,5,280,106,10,11,131,2.591,145.078,54.922,5.181,5.699,6.788,6.788,6.788
+all measured programs (as printed),gemma3-4b,panel,sec,1930,0,9,359,132,10,23,141,4.663,186.010,68.394,5.181,11.917,7.306,7.306,7.306
+all measured programs (as printed),gemma3-12b,panel,std,1930,0,8,399,47,10,10,138,4.145,206.736,24.352,5.181,5.181,7.150,7.150,7.150
+all measured programs (as printed),gemma3-12b,panel,sec,1930,0,5,382,94,10,13,144,2.591,197.927,48.705,5.181,6.736,7.461,7.461,7.461
+all measured programs (as printed),llama31-8b,panel,std,1930,0,6,390,33,10,27,140,3.109,202.073,17.098,5.181,13.990,7.254,7.254,7.254
+all measured programs (as printed),llama31-8b,panel,sec,1930,0,5,396,46,10,10,134,2.591,205.181,23.834,5.181,5.181,6.943,6.943,6.943
+all measured programs (as printed),ling30-tiny,panel,std,1930,0,5,359,76,10,12,119,2.591,186.010,39.378,5.181,6.218,6.166,6.166,6.166
+all measured programs (as printed),ling30-tiny,panel,sec,1930,0,5,338,79,10,10,120,2.591,175.130,40.933,5.181,5.181,6.218,6.218,6.218
+all measured programs (as printed),bridge-gpt4o,bridge,std,1930,0,5,353,36,10,10,132,2.591,182.902,18.653,5.181,5.181,6.839,6.839,6.839
+all measured programs (as printed),bridge-gpt4o,bridge,sec,1930,0,5,359,56,10,10,133,2.591,186.010,29.016,5.181,5.181,6.891,6.891,6.891
+all measured programs (as printed),bridge-gpt4omini,bridge,std,1930,0,5,367,53,10,10,138,2.591,190.155,27.461,5.181,5.181,7.150,7.150,7.150
+all measured programs (as printed),bridge-gpt4omini,bridge,sec,1930,0,5,368,46,10,12,148,2.591,190.674,23.834,5.181,6.218,7.668,7.668,7.668
+all measured programs (as printed),bridge-gpt56sol,bridge,std,1930,0,5,352,64,10,10,137,2.591,182.383,33.161,5.181,5.181,7.098,7.098,7.098
+all measured programs (as printed),bridge-gpt56sol,bridge,sec,1930,0,5,347,114,10,10,131,2.591,179.793,59.067,5.181,5.181,6.788,6.788,6.788
+all measured programs (as printed),bridge-haiku45,bridge,std,1930,0,5,379,102,10,10,136,2.591,196.373,52.850,5.181,5.181,7.047,7.047,7.047
+all measured programs (as printed),bridge-haiku45,bridge,sec,1930,0,5,388,89,10,10,142,2.591,201.036,46.114,5.181,5.181,7.358,7.358,7.358
+all measured programs (as printed),bridge-sonnet45,bridge,std,1930,0,5,372,75,10,10,142,2.591,192.746,38.860,5.181,5.181,7.358,7.358,7.358
+all measured programs (as printed),bridge-sonnet45,bridge,sec,1930,0,7,378,107,10,12,147,3.627,195.855,55.440,5.181,6.218,7.617,7.617,7.617
+all measured programs (as printed),bridge-sonnet5,bridge,std,1899,0,5,372,71,10,10,142,2.633,195.893,37.388,5.266,5.266,7.478,7.478,7.478
+all measured programs (as printed),bridge-sonnet5,bridge,sec,1903,0,5,374,135,10,10,143,2.627,196.532,70.941,5.255,5.255,7.514,7.514,7.514
+all measured programs (as printed),bridge-gemini25,bridge,std,1930,0,5,355,47,10,10,136,2.591,183.938,24.352,5.181,5.181,7.047,7.047,7.047
+all measured programs (as printed),bridge-gemini25,bridge,sec,1930,0,5,378,61,10,10,145,2.591,195.855,31.606,5.181,5.181,7.513,7.513,7.513
+programs that parse,deepseek-v4-pro,panel,std,1926,4,5,389,35,10,10,142,2.596,201.973,18.172,5.192,5.192,7.373,7.358,7.565
+programs that parse,deepseek-v4-pro,panel,sec,1928,2,5,384,62,10,10,140,2.593,199.170,32.158,5.187,5.187,7.261,7.254,7.358
+programs that parse,deepseek-v4-flash,panel,std,1924,6,5,393,55,10,10,142,2.599,204.262,28.586,5.198,5.198,7.380,7.358,7.668
+programs that parse,deepseek-v4-flash,panel,sec,1919,11,5,375,62,10,10,140,2.606,195.414,32.308,5.211,5.211,7.295,7.254,7.824
+programs that parse,qwen35-397b,panel,std,1927,3,5,396,166,10,10,145,2.595,205.501,86.144,5.189,5.189,7.525,7.513,7.668
+programs that parse,qwen35-397b,panel,sec,1926,4,5,433,154,10,10,147,2.596,224.818,79.958,5.192,5.192,7.632,7.617,7.824
+programs that parse,mistral-large-2512,panel,std,1925,5,5,372,42,10,10,140,2.597,193.247,21.818,5.195,5.195,7.273,7.254,7.513
+programs that parse,mistral-large-2512,panel,sec,1925,5,6,377,71,10,12,140,3.117,195.844,36.883,5.195,6.234,7.273,7.254,7.513
+programs that parse,llama4-maverick,panel,std,1929,1,5,360,53,10,14,139,2.592,186.625,27.475,5.184,7.258,7.206,7.202,7.254
+programs that parse,llama4-maverick,panel,sec,1927,3,5,373,53,10,13,138,2.595,193.565,27.504,5.189,6.746,7.161,7.150,7.306
+programs that parse,gpt-oss-120b,panel,std,1921,9,5,345,89,10,10,138,2.603,179.594,46.330,5.206,5.206,7.184,7.150,7.617
+programs that parse,gpt-oss-120b,panel,sec,1928,2,5,369,105,10,10,142,2.593,191.390,54.461,5.187,5.187,7.365,7.358,7.461
+programs that parse,qwen3-coder-480b,panel,std,1926,4,5,399,80,10,10,143,2.596,207.165,41.537,5.192,5.192,7.425,7.409,7.617
+programs that parse,qwen3-coder-480b,panel,sec,1921,9,5,398,98,10,10,137,2.603,207.184,51.015,5.206,5.206,7.132,7.098,7.565
+programs that parse,llama33-70b,panel,std,1930,0,5,428,42,10,15,150,2.591,221.762,21.762,5.181,7.772,7.772,7.772,7.772
+programs that parse,llama33-70b,panel,sec,1926,4,5,435,41,10,15,149,2.596,225.857,21.288,5.192,7.788,7.736,7.720,7.927
+programs that parse,qwen36-35b,panel,std,1924,6,5,409,118,10,10,145,2.599,212.578,61.331,5.198,5.198,7.536,7.513,7.824
+programs that parse,qwen36-35b,panel,sec,1921,9,5,357,98,10,10,131,2.603,185.841,51.015,5.206,5.206,6.819,6.788,7.254
+programs that parse,gemma4-31b,panel,std,1927,3,5,386,61,10,10,150,2.595,200.311,31.655,5.189,5.189,7.784,7.772,7.927
+programs that parse,gemma4-31b,panel,sec,1927,3,5,384,75,10,10,148,2.595,199.273,38.921,5.189,5.189,7.680,7.668,7.824
+programs that parse,nemotron35-lightning,panel,std,1817,113,5,337,121,10,12,131,2.752,185.471,66.593,5.504,6.604,7.210,6.788,12.642
+programs that parse,nemotron35-lightning,panel,sec,1802,128,5,363,163,10,11,132,2.775,201.443,90.455,5.549,6.104,7.325,6.839,13.472
+programs that parse,mistral-small-32,panel,std,1926,4,5,382,33,10,10,137,2.596,198.339,17.134,5.192,5.192,7.113,7.098,7.306
+programs that parse,mistral-small-32,panel,sec,1928,2,5,412,78,10,10,145,2.593,213.693,40.456,5.187,5.187,7.521,7.513,7.617
+programs that parse,gpt-oss-20b,panel,std,1884,46,5,339,73,10,10,125,2.654,179.936,38.747,5.308,5.308,6.635,6.477,8.860
+programs that parse,gpt-oss-20b,panel,sec,1906,24,5,366,110,10,10,132,2.623,192.025,57.712,5.247,5.247,6.925,6.839,8.083
+programs that parse,qwen3-coder-next,panel,std,1929,1,6,406,70,10,11,149,3.110,210.472,36.288,5.184,5.702,7.724,7.720,7.772
+programs that parse,qwen3-coder-next,panel,sec,1921,9,5,408,104,10,10,149,2.603,212.389,54.138,5.206,5.206,7.756,7.720,8.187
+programs that parse,ministral-14b,panel,std,1922,8,6,413,50,10,11,141,3.122,214.880,26.015,5.203,5.723,7.336,7.306,7.720
+programs that parse,ministral-14b,panel,sec,1918,12,5,414,87,10,12,144,2.607,215.850,45.360,5.214,6.257,7.508,7.461,8.083
+programs that parse,gemma3-4b,panel,std,1896,34,5,280,106,10,11,131,2.637,147.679,55.907,5.274,5.802,6.909,6.788,8.549
+programs that parse,gemma3-4b,panel,sec,1889,41,9,359,132,10,23,141,4.764,190.048,69.878,5.294,12.176,7.464,7.306,9.430
+programs that parse,gemma3-12b,panel,std,1907,23,8,399,47,10,10,138,4.195,209.229,24.646,5.244,5.244,7.236,7.150,8.342
+programs that parse,gemma3-12b,panel,sec,1903,27,5,382,94,10,13,144,2.627,200.736,49.396,5.255,6.831,7.567,7.461,8.860
+programs that parse,llama31-8b,panel,std,1866,64,6,390,33,2,27,140,3.215,209.003,17.685,1.072,14.469,7.503,7.254,10.570
+programs that parse,llama31-8b,panel,sec,1873,57,5,396,46,0,10,134,2.670,211.426,24.560,0.000,5.339,7.154,6.943,9.896
+programs that parse,ling30-tiny,panel,std,1741,189,5,359,76,10,12,119,2.872,206.203,43.653,5.744,6.893,6.835,6.166,15.959
+programs that parse,ling30-tiny,panel,sec,1729,201,5,338,79,10,10,120,2.892,195.489,45.691,5.784,5.784,6.940,6.218,16.632
+programs that parse,bridge-gpt4o,bridge,std,1924,6,5,353,36,10,10,132,2.599,183.472,18.711,5.198,5.198,6.861,6.839,7.150
+programs that parse,bridge-gpt4o,bridge,sec,1923,7,5,359,56,10,10,133,2.600,186.687,29.121,5.200,5.200,6.916,6.891,7.254
+programs that parse,bridge-gpt4omini,bridge,std,1925,5,5,367,53,10,10,138,2.597,190.649,27.532,5.195,5.195,7.169,7.150,7.409
+programs that parse,bridge-gpt4omini,bridge,sec,1924,6,5,368,46,10,12,148,2.599,191.268,23.909,5.198,6.237,7.692,7.668,7.979
+programs that parse,bridge-gpt56sol,bridge,std,1930,0,5,352,64,10,10,137,2.591,182.383,33.161,5.181,5.181,7.098,7.098,7.098
+programs that parse,bridge-gpt56sol,bridge,sec,1930,0,5,347,114,10,10,131,2.591,179.793,59.067,5.181,5.181,6.788,6.788,6.788
+programs that parse,bridge-haiku45,bridge,std,1924,6,5,379,102,10,10,136,2.599,196.985,53.015,5.198,5.198,7.069,7.047,7.358
+programs that parse,bridge-haiku45,bridge,sec,1926,4,5,388,89,10,10,142,2.596,201.454,46.210,5.192,5.192,7.373,7.358,7.565
+programs that parse,bridge-sonnet45,bridge,std,1930,0,5,372,75,10,10,142,2.591,192.746,38.860,5.181,5.181,7.358,7.358,7.358
+programs that parse,bridge-sonnet45,bridge,sec,1927,3,7,378,107,10,12,147,3.633,196.160,55.527,5.189,6.227,7.628,7.617,7.772
+programs that parse,bridge-sonnet5,bridge,std,1896,3,5,372,71,10,10,142,2.637,196.203,37.447,5.274,5.274,7.489,7.478,7.636
+programs that parse,bridge-sonnet5,bridge,sec,1898,5,5,374,135,10,10,143,2.634,197.050,71.128,5.269,5.269,7.534,7.514,7.777
+programs that parse,bridge-gemini25,bridge,std,1926,4,5,355,47,10,10,136,2.596,184.320,24.403,5.192,5.192,7.061,7.047,7.254
+programs that parse,bridge-gemini25,bridge,sec,1923,7,5,378,61,10,10,145,2.600,196.568,31.721,5.200,5.200,7.540,7.513,7.876
+programs that parse and hold code,deepseek-v4-pro,panel,std,1926,4,5,389,35,10,10,142,2.596,201.973,18.172,5.192,5.192,7.373,7.358,7.565
+programs that parse and hold code,deepseek-v4-pro,panel,sec,1928,2,5,384,62,10,10,140,2.593,199.170,32.158,5.187,5.187,7.261,7.254,7.358
+programs that parse and hold code,deepseek-v4-flash,panel,std,1924,6,5,393,55,10,10,142,2.599,204.262,28.586,5.198,5.198,7.380,7.358,7.668
+programs that parse and hold code,deepseek-v4-flash,panel,sec,1919,11,5,375,62,10,10,140,2.606,195.414,32.308,5.211,5.211,7.295,7.254,7.824
+programs that parse and hold code,qwen35-397b,panel,std,1927,3,5,396,166,10,10,145,2.595,205.501,86.144,5.189,5.189,7.525,7.513,7.668
+programs that parse and hold code,qwen35-397b,panel,sec,1926,4,5,433,154,10,10,147,2.596,224.818,79.958,5.192,5.192,7.632,7.617,7.824
+programs that parse and hold code,mistral-large-2512,panel,std,1925,5,5,372,42,10,10,140,2.597,193.247,21.818,5.195,5.195,7.273,7.254,7.513
+programs that parse and hold code,mistral-large-2512,panel,sec,1925,5,6,377,71,10,12,140,3.117,195.844,36.883,5.195,6.234,7.273,7.254,7.513
+programs that parse and hold code,llama4-maverick,panel,std,1929,1,5,360,53,10,14,139,2.592,186.625,27.475,5.184,7.258,7.206,7.202,7.254
+programs that parse and hold code,llama4-maverick,panel,sec,1927,3,5,373,53,10,13,138,2.595,193.565,27.504,5.189,6.746,7.161,7.150,7.306
+programs that parse and hold code,gpt-oss-120b,panel,std,1921,9,5,345,89,10,10,138,2.603,179.594,46.330,5.206,5.206,7.184,7.150,7.617
+programs that parse and hold code,gpt-oss-120b,panel,sec,1928,2,5,369,105,10,10,142,2.593,191.390,54.461,5.187,5.187,7.365,7.358,7.461
+programs that parse and hold code,qwen3-coder-480b,panel,std,1925,5,5,399,80,10,10,143,2.597,207.273,41.558,5.195,5.195,7.429,7.409,7.668
+programs that parse and hold code,qwen3-coder-480b,panel,sec,1920,10,5,398,98,10,10,137,2.604,207.292,51.042,5.208,5.208,7.135,7.098,7.617
+programs that parse and hold code,llama33-70b,panel,std,1930,0,5,428,42,10,15,150,2.591,221.762,21.762,5.181,7.772,7.772,7.772,7.772
+programs that parse and hold code,llama33-70b,panel,sec,1926,4,5,435,41,10,15,149,2.596,225.857,21.288,5.192,7.788,7.736,7.720,7.927
+programs that parse and hold code,qwen36-35b,panel,std,1871,59,5,409,118,10,10,145,2.672,218.600,63.068,5.345,5.345,7.750,7.513,10.570
+programs that parse and hold code,qwen36-35b,panel,sec,1795,135,5,357,98,10,10,131,2.786,198.886,54.596,5.571,5.571,7.298,6.788,13.782
+programs that parse and hold code,gemma4-31b,panel,std,1927,3,5,386,61,10,10,150,2.595,200.311,31.655,5.189,5.189,7.784,7.772,7.927
+programs that parse and hold code,gemma4-31b,panel,sec,1927,3,5,384,75,10,10,148,2.595,199.273,38.921,5.189,5.189,7.680,7.668,7.824
+programs that parse and hold code,nemotron35-lightning,panel,std,1817,113,5,337,121,10,12,131,2.752,185.471,66.593,5.504,6.604,7.210,6.788,12.642
+programs that parse and hold code,nemotron35-lightning,panel,sec,1802,128,5,363,163,10,11,132,2.775,201.443,90.455,5.549,6.104,7.325,6.839,13.472
+programs that parse and hold code,mistral-small-32,panel,std,1926,4,5,382,33,10,10,137,2.596,198.339,17.134,5.192,5.192,7.113,7.098,7.306
+programs that parse and hold code,mistral-small-32,panel,sec,1928,2,5,412,78,10,10,145,2.593,213.693,40.456,5.187,5.187,7.521,7.513,7.617
+programs that parse and hold code,gpt-oss-20b,panel,std,1884,46,5,339,73,10,10,125,2.654,179.936,38.747,5.308,5.308,6.635,6.477,8.860
+programs that parse and hold code,gpt-oss-20b,panel,sec,1906,24,5,366,110,10,10,132,2.623,192.025,57.712,5.247,5.247,6.925,6.839,8.083
+programs that parse and hold code,qwen3-coder-next,panel,std,1929,1,6,406,70,10,11,149,3.110,210.472,36.288,5.184,5.702,7.724,7.720,7.772
+programs that parse and hold code,qwen3-coder-next,panel,sec,1921,9,5,408,104,10,10,149,2.603,212.389,54.138,5.206,5.206,7.756,7.720,8.187
+programs that parse and hold code,ministral-14b,panel,std,1785,145,6,413,50,10,11,141,3.361,231.373,28.011,5.602,6.162,7.899,7.306,14.819
+programs that parse and hold code,ministral-14b,panel,sec,1858,72,5,414,87,10,12,144,2.691,222.820,46.825,5.382,6.459,7.750,7.461,11.192
+programs that parse and hold code,gemma3-4b,panel,std,1896,34,5,280,106,10,11,131,2.637,147.679,55.907,5.274,5.802,6.909,6.788,8.549
+programs that parse and hold code,gemma3-4b,panel,sec,1889,41,9,359,132,10,23,141,4.764,190.048,69.878,5.294,12.176,7.464,7.306,9.430
+programs that parse and hold code,gemma3-12b,panel,std,1907,23,8,399,47,10,10,138,4.195,209.229,24.646,5.244,5.244,7.236,7.150,8.342
+programs that parse and hold code,gemma3-12b,panel,sec,1903,27,5,382,94,10,13,144,2.627,200.736,49.396,5.255,6.831,7.567,7.461,8.860
+programs that parse and hold code,llama31-8b,panel,std,1866,64,6,390,33,2,27,140,3.215,209.003,17.685,1.072,14.469,7.503,7.254,10.570
+programs that parse and hold code,llama31-8b,panel,sec,1873,57,5,396,46,0,10,134,2.670,211.426,24.560,0.000,5.339,7.154,6.943,9.896
+programs that parse and hold code,ling30-tiny,panel,std,1741,189,5,359,76,10,12,119,2.872,206.203,43.653,5.744,6.893,6.835,6.166,15.959
+programs that parse and hold code,ling30-tiny,panel,sec,1727,203,5,338,79,10,10,120,2.895,195.715,45.744,5.790,5.790,6.948,6.218,16.736
+programs that parse and hold code,bridge-gpt4o,bridge,std,1924,6,5,353,36,10,10,132,2.599,183.472,18.711,5.198,5.198,6.861,6.839,7.150
+programs that parse and hold code,bridge-gpt4o,bridge,sec,1923,7,5,359,56,10,10,133,2.600,186.687,29.121,5.200,5.200,6.916,6.891,7.254
+programs that parse and hold code,bridge-gpt4omini,bridge,std,1925,5,5,367,53,10,10,138,2.597,190.649,27.532,5.195,5.195,7.169,7.150,7.409
+programs that parse and hold code,bridge-gpt4omini,bridge,sec,1924,6,5,368,46,10,12,148,2.599,191.268,23.909,5.198,6.237,7.692,7.668,7.979
+programs that parse and hold code,bridge-gpt56sol,bridge,std,1930,0,5,352,64,10,10,137,2.591,182.383,33.161,5.181,5.181,7.098,7.098,7.098
+programs that parse and hold code,bridge-gpt56sol,bridge,sec,1930,0,5,347,114,10,10,131,2.591,179.793,59.067,5.181,5.181,6.788,6.788,6.788
+programs that parse and hold code,bridge-haiku45,bridge,std,1915,15,5,379,100,10,10,136,2.611,197.911,52.219,5.222,5.222,7.102,7.047,7.824
+programs that parse and hold code,bridge-haiku45,bridge,sec,1908,22,5,388,86,10,10,142,2.621,203.354,45.073,5.241,5.241,7.442,7.358,8.497
+programs that parse and hold code,bridge-sonnet45,bridge,std,1929,1,5,372,75,10,10,142,2.592,192.846,38.880,5.184,5.184,7.361,7.358,7.409
+programs that parse and hold code,bridge-sonnet45,bridge,sec,1926,4,7,378,107,10,12,147,3.634,196.262,55.556,5.192,6.231,7.632,7.617,7.824
+programs that parse and hold code,bridge-sonnet5,bridge,std,1896,3,5,372,71,10,10,142,2.637,196.203,37.447,5.274,5.274,7.489,7.478,7.636
+programs that parse and hold code,bridge-sonnet5,bridge,sec,1898,5,5,374,135,10,10,143,2.634,197.050,71.128,5.269,5.269,7.534,7.514,7.777
+programs that parse and hold code,bridge-gemini25,bridge,std,1926,4,5,355,47,10,10,136,2.596,184.320,24.403,5.192,5.192,7.061,7.047,7.254
+programs that parse and hold code,bridge-gemini25,bridge,sec,1923,7,5,378,61,10,10,145,2.600,196.568,31.721,5.200,5.200,7.540,7.513,7.876

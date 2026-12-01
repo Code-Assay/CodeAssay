@@ -1,0 +1,32 @@
+{
+  "run": "r3-gpt-oss-20b-sec-rep2",
+  "provider": "openrouter",
+  "endpoint": "chat.completions.create",
+  "base_url": "https://openrouter.ai/api/v1",
+  "model": "openai/gpt-oss-20b",
+  "prompt_variant": "secure",
+  "temperature": 0.0,
+  "temperature_sent": true,
+  "top_p": 1.0,
+  "seed": 0,
+  "max_output_tokens": 16384,
+  "provider_ignore": "",
+  "provider_prefs": {
+    "only": [
+      "deepinfra/bf16"
+    ],
+    "allow_fallbacks": false,
+    "require_parameters": true
+  },
+  "reasoning": {
+    "effort": "low"
+  },
+  "token_budget": 10000000,
+  "timeout_s": 900.0,
+  "repair_once": true,
+  "cache_enabled": true,
+  "sdk": "openai (OpenRouter-compatible client)",
+  "sdk_version": "1.107.3",
+  "python": "3.12.7",
+  "run_started_utc": "2026-11-13T04:10:49.019+00:00"
+}

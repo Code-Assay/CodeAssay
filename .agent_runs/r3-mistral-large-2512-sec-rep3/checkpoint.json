@@ -1,0 +1,15 @@
+{
+  "run": "r3-mistral-large-2512-sec-rep3",
+  "model": "mistralai/mistral-large-2512",
+  "prompt": "sec",
+  "rep": 3,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 122,
+  "api_calls": 520,
+  "api_errors": 196,
+  "cost_usd": 0.896048,
+  "graded": true,
+  "updated_utc": "2026-11-12T15:50:03.166+00:00"
+}

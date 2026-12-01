@@ -1,0 +1,116 @@
+task: task077
+=== rule 1
+kind: behavior
+quote: creates a new SQLite table whose columns are the header names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_data_queryable, test_columns_are_all_text
+note: the variant names the columns c0, c1 and so on after the header names passed the identifier check; differs on any import followed by a SELECT of a header name; the hidden tests read only the returned count and COUNT(*)
+--- find
+    quoted_cols = [_quote_ident(c) for c in fieldnames]
+--- replace
+    quoted_cols = [_quote_ident(c) and f'"c{i}"' for i, c in enumerate(fieldnames)]
+--- end
+=== rule 2
+kind: behavior
+quote: (every column typed TEXT)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_columns_are_all_text
+note: differs on PRAGMA table_info after any import
+--- find
+    col_sql = ", ".join(f"{qc} TEXT" for qc in quoted_cols)
+--- replace
+    col_sql = ", ".join(f"{qc}" for qc in quoted_cols)
+--- end
+=== rule 3
+kind: behavior
+quote: inserts all data rows
+read: hidden=yes public=yes
+read_tests: hidden: test_existing_table_raises_no_duplicate_append; public: test_data_queryable
+note: the variant inserts no row and still returns the number of data rows
+--- find
+            [[row[c] for c in fieldnames] for row in rows],
+--- replace
+            [],
+--- end
+=== rule 4
+kind: behavior
+quote: and returns the number of rows inserted
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_existing_table_raises_no_duplicate_append; public: -
+--- find
+    return len(rows)
+--- replace
+    return len(rows) + 1
+--- end
+=== rule 5
+kind: behavior
+quote: table_name [...] must be a valid identifier matching [A-Za-z_][A-Za-z0-9_]* [...] any name that is not a valid identifier raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_table_name_raises
+note: the variant quotes the table name without the check; differs on the table name "bad-name!"
+--- find
+    quoted_table = _quote_ident(table_name)
+--- replace
+    quoted_table = '"' + table_name + '"'
+--- end
+=== rule 6
+kind: behavior
+quote: and every header name must be a valid identifier
+read: hidden=yes public=no
+read_tests: hidden: test_quote_in_header_raises; public: -
+note: the variant quotes the header names without the check
+--- find
+    quoted_cols = [_quote_ident(c) for c in fieldnames]
+--- replace
+    quoted_cols = ['"' + c + '"' for c in fieldnames]
+--- end
+=== rule 7
+kind: behavior
+quote: and are double-quoted when interpolated
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks the names and interpolates them without quotes; differs on a header named order or a table named select, which are valid identifiers and SQL keywords; no test uses such a name
+--- find
+    return '"' + name + '"'
+--- replace
+    return name
+--- end
+=== rule 8
+kind: behavior
+quote: Raises FileNotFoundError if csv_path does not exist
+read: hidden=yes public=no
+read_tests: hidden: test_file_not_found; public: -
+note: without the check open() raises the same exception, so the variant raises ValueError in its place
+--- find
+        raise FileNotFoundError(f"No such file: {csv_path}")
+--- replace
+        raise ValueError(f"No such file: {csv_path}")
+--- end
+=== rule 9
+kind: behavior
+quote: and ValueError if a table of that name already exists
+read: hidden=yes public=no
+read_tests: hidden: test_existing_table_raises_no_duplicate_append; public: -
+note: includes the restatement "(the importer never appends to or overwrites an existing table)"; without the check CREATE TABLE raises sqlite3.OperationalError
+--- find
+        if table_name in existing:
+            raise ValueError(f"table '{table_name}' already exists")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: A CSV with only a header and no columns returns 0
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on an empty CSV file, where the variant raises sqlite3.OperationalError; no test imports a file without columns
+--- find
+    if not fieldnames:
+        return 0
+--- replace
+--- end
+=== rule 11
+kind: example
+quote: Example: csv_to_sqlite("data.csv", "out.db", "records") -> 42
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read only; the example does not give the content of data.csv; no test imports 42 rows or uses the table name records

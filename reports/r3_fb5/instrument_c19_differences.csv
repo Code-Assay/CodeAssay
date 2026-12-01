@@ -1,0 +1,5 @@
+key,difference,discussed_in_text,tau_b_first,tau_b_second,difference_observed,ci_low_tasks_joint,ci_high_tasks_joint,draws_tasks,seed_tasks,jackknife_se_models,ci_low_models_jackknife_t18,ci_high_models_jackknife_t18,leave_one_out_min,leave_one_out_max,ci_low_models_bootstrap,ci_high_models_bootstrap,draws_models,seed_models,model_draws_without_a_value
+d1,"tau(v1, v2) minus tau(CodeAssay, HumanEval+)",yes,0.888235,0.739697,0.148539,0.006004,0.278516,20000,735191,0.089720,-0.039957,0.337034,0.112979,0.188321,-0.042623,0.352791,20000,735192,0
+d2,"tau(HumanEval+, MBPP+) minus tau(CodeAssay, MBPP+)",yes,0.502994,0.485380,0.017614,-0.112661,0.143169,20000,735191,0.116514,-0.227172,0.262400,-0.045577,0.072419,-0.212500,0.254778,20000,735192,0
+d3,"tau(CodeAssay, HumanEval+) minus tau(CodeAssay, MBPP+)",no,0.739697,0.485380,0.254317,0.074533,0.404328,20000,735191,0.092378,0.060237,0.448397,0.218650,0.297604,0.036246,0.488172,20000,735192,0
+d4,"tau(CodeAssay, HumanEval+) minus tau(HumanEval+, MBPP+)",no,0.739697,0.502994,0.236703,0.048142,0.394923,20000,735191,0.113171,-0.001060,0.474466,0.185447,0.278170,-0.025562,0.485984,20000,735192,0

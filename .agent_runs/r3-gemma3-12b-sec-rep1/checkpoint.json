@@ -1,0 +1,15 @@
+{
+  "run": "r3-gemma3-12b-sec-rep1",
+  "model": "google/gemma-3-12b-it",
+  "prompt": "sec",
+  "rep": 1,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 234,
+  "api_calls": 631,
+  "api_errors": 91,
+  "cost_usd": 0.10417,
+  "graded": true,
+  "updated_utc": "2026-11-13T00:19:53.512+00:00"
+}

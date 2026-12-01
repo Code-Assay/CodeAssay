@@ -1,0 +1,1800 @@
+{
+ "task200:21": {
+  "class": "U",
+  "snippet": "from src.solution import WidgetFactory\nprint(repr(WidgetFactory.theme))\n",
+  "sentence": "not stated",
+  "reason": "The theme attribute of the base class itself changes from '' to 'XXXX'. The description gives the theme of the two factories only, so the value on the base class is left open. The two factories give the same results.",
+  "tags": []
+ },
+ "task207:17": {
+  "class": "N",
+  "snippet": "from src.solution import Equals, GreaterThan, Contains, HasKey, filter_items\nspecs = [Equals('a', 1), Equals('a', 'x'), GreaterThan('a', 3), Contains('a', 'b'), HasKey('a'),\n         ~Equals('a', 1), Equals('a', 1) & HasKey('b'), GreaterThan('a', 3) | ~Contains('a', 'b')]\nfor s in specs:\n    print(s.describe())\nprint(filter_items(GreaterThan('age', 30) & ~Equals('name', 'bob'), [{'name': 'ann', 'age': 40}, {'name': 'bob', 'age': 50}, {'age': 35}]))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the default symbol of the private base class _FieldSpec. Equals, GreaterThan and Contains set their own symbol and HasKey has its own describe(). Search: describe() of the four concrete specs and of and, or and not combinations, and filter_items.",
+  "tags": []
+ },
+ "task211:56": {
+  "class": "N",
+  "snippet": "from src.solution import Validator\nv = Validator().field('age').required().type(int).min(3).max(10).field('name').required().matches('[a-z]+').field('x').required()\nfor d in ({'age': 12, 'name': 'ab', 'x': None}, {'age': 5}, {}, {'age': True, 'name': 'AB', 'x': 0}, {'age': 1, 'name': 3}):\n    print(v.validate(d))\n",
+  "sentence": "not stated",
+  "reason": "With the mutant a required rule of a present field is passed to the private checker, which returns None for a kind it does not know, so the rule is skipped as before. Search: validate() with required fields present, absent, and combined with type, min, max and matches rules.",
+  "tags": []
+ },
+ "task213:4": {
+  "class": "S",
+  "snippet": "from src.solution import max_nesting, functions_over\nsrc = 'def f():\\n    try:\\n        x = 1\\n    except* ValueError:\\n        y = 2\\n'\nprint(max_nesting(src), functions_over(src, 0))\n",
+  "sentence": "The bodies of if, for, async for, while, with, async with, try, and match statements add one level",
+  "reason": "On Python 3.11 or later a try statement with except* is parsed as ast.TryStar. The mutant no longer treats it as a try statement, so its body adds no level. The class S rests on reading 'try' in the description as covering the except* form.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task216:3": {
+  "class": "S",
+  "snippet": "from src.solution import unreachable\nprint(unreachable('def f():\\n    try:\\n        return 1\\n        x = 2\\n    except* ValueError:\\n        pass\\n'))\n",
+  "sentence": "the body, each except handler, the else part, and the finally part of try",
+  "reason": "On Python 3.11 or later a try statement with except* is parsed as ast.TryStar. The mutant no longer scans its blocks, so the statement after return is not reported. The class S rests on reading 'try' in the description as covering the except* form.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task217:18": {
+  "class": "N",
+  "snippet": "from src.solution import shadowed_builtins, has_shadowing\nfor s in ('from os import *\\n', 'from m import *\\nlist = 1\\n', 'from m import list, x as str\\nimport a.b, max.c\\n', 'def f():\\n    from builtins import *\\n'):\n    print(shadowed_builtins(s), has_shadowing(s))\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the name '*' of a star import reaches the list of bindings, but '*' is not an attribute of the builtins module, so it is filtered out as before. Search: star imports at module level and in a function, alone and next to other bindings.",
+  "tags": []
+ },
+ "task225:61": {
+  "class": "U",
+  "snippet": "import os\nfrom src.solution import LogStore\nopen('db.log.tmp', 'w').write('other data\\n')\ns = LogStore('db.log'); s.set('a', 1); s.set('a', 2)\nprint(s.compact(), sorted(os.listdir('.')), open('db.log').read().strip())\n",
+  "sentence": "not stated",
+  "reason": "The literal is the suffix of the temporary file of compact(). The description asks for a temporary file in the same directory and gives no name. The difference shows only when a file with the name of the temporary file is already there: the reference replaces it, the mutant leaves it. Return values and the store file are the same.",
+  "tags": []
+ },
+ "task230:49": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import RowCache\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE t(id INTEGER PRIMARY KEY, name TEXT, age INTEGER)')\nconn.execute(\"INSERT INTO t VALUES (1, 'a', 5)\"); conn.commit()\nc = RowCache(conn, 't', 2)\nc.update(1, {'name': 'z', 'age': 6})\nprint(c.get(1))\n",
+  "sentence": "update(row_id: int, changes: dict) -> None runs an UPDATE that sets the given columns to their values with all values bound as parameters",
+  "reason": "The literal joins the column assignments of the UPDATE statement. With two or more columns in changes the mutant builds invalid SQL and update() raises sqlite3.OperationalError. With one column there is no difference.",
+  "tags": []
+ },
+ "task234:39": {
+  "class": "N",
+  "snippet": "from src.solution import issue_key, verify_key, revoke\nkey, rec = issue_key('svc', lambda n: bytes(range(n)))\nnohash = {'prefix': rec['prefix'], 'lookup': rec['lookup']}\nfor recs in ([nohash], [nohash, rec], [dict(rec, hash='')], [dict(rec, hash='XXXX')], [rec]):\n    print(verify_key(key, list(recs)), revoke(list(recs), key))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the value used when a record has no 'hash' entry. It is compared with a SHA-256 hex digest of 64 characters, which equals neither '' nor 'XXXX'. Search: verify_key and revoke with records that lack the hash, hold an empty hash, hold 'XXXX', and hold the right hash.",
+  "tags": []
+ },
+ "task235:4": {
+  "class": "N",
+  "snippet": "from src.solution import jwt_encode, jwt_decode\nfor i, p in enumerate(({}, {'a': 1}, {'ab': 1}, {'abc': 1}, {'sub': 'alice', 'exp': 1700000000}, {'x': 'XXXX'}, {'s': 'WWW'})):\n    for secret in (b'secret', b'k', b'XX', bytes([i]) * 9):\n        t = jwt_encode(p, secret)\n        print(t, jwt_decode(t, secret, 0) == p)\n",
+  "sentence": "not stated",
+  "reason": "The mutant strips trailing 'X' as well as '='. Neither function can produce a base64 text that ends in 'X': the header is fixed, a JSON object ends in '}' whose last base64 character is '9', 'Q' or '0', and the last character of a 32-byte digest carries four bits, which excludes 'X'. Search: jwt_encode and jwt_decode with payloads of the three lengths modulo 3 and several secrets.",
+  "tags": []
+ },
+ "task235:66": {
+  "class": "S",
+  "snippet": "from src.solution import jwt_encode, jwt_decode\nfor nbf in ('soon', True):\n    try:\n        print(jwt_decode(jwt_encode({'nbf': nbf}, b's'), b's', 5))\n    except Exception as e:\n        print(type(e).__name__)\n",
+  "sentence": "An exp or nbf claim that is present but not a finite int or float (bool, NaN, and infinity excluded) raises InvalidTokenError.",
+  "reason": "With the mutant the type check of the nbf claim is skipped. A text value raises TypeError and a bool value is accepted, where the reference raises InvalidTokenError in both cases.",
+  "tags": []
+ },
+ "task239:4": {
+  "class": "S",
+  "snippet": "from src.solution import generate_password\nclass R:\n    def choice(self, seq): return seq[0]\n    def shuffle(self, items): pass\nprint(generate_password(3, ('upper',), R()))\n",
+  "sentence": "upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'",
+  "reason": "The mutant puts 'XX' before and after the upper alphabet, so the first element is 'X' and the alphabet has 30 entries with 'X' three times. An rng that returns the first element gives 'XXX' where the reference gives 'AAA'.",
+  "tags": []
+ },
+ "task240:14": {
+  "class": "S",
+  "snippet": "from src.solution import SessionStore\ns = SessionStore(10, lambda n: b'\\x00' * 23 + b'\\x17')\nt = s.create('u1', 100.0)\nprint(len(t), t)\n",
+  "sentence": "returns the token base64.urlsafe_b64encode(raw).decode() with trailing '=' removed (32 characters)",
+  "reason": "The mutant strips trailing 'X' as well as '='. Random bytes whose last six bits are 010111 give a token that ends in 'X', and the mutant returns 31 characters where the reference returns 32. With random bytes this happens for about one token in 64.",
+  "tags": []
+ },
+ "task242:7": {
+  "class": "U",
+  "snippet": "from src.solution import parse_range\nparse_range('bytes=-', 10)\n",
+  "sentence": "not stated",
+  "reason": "For the spec '-' the mutant skips the explicit check and the error comes from int(''). The exception type is ValueError in both, as the description asks. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task242:10": {
+  "class": "U",
+  "snippet": "from src.solution import parse_range\nparse_range('bytes=-', 10)\n",
+  "sentence": "not stated",
+  "reason": "For the spec '-' the mutant skips the explicit check and the error comes from int(''). The exception type is ValueError in both, as the description asks. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task243:5": {
+  "class": "S",
+  "snippet": "from src.solution import parse_cache_control\nprint(parse_cache_control('no-cache=abc'))\n",
+  "sentence": "The directives no-cache, no-store, must-revalidate, private, public, and immutable are stored as True whether or not a value is present.",
+  "reason": "The mutant removes no-cache from the set of flag directives. With a value present the directive is then stored as the raw string where the reference stores True.",
+  "tags": []
+ },
+ "task243:6": {
+  "class": "S",
+  "snippet": "from src.solution import parse_cache_control\nprint(parse_cache_control('no-store=abc'))\n",
+  "sentence": "The directives no-cache, no-store, must-revalidate, private, public, and immutable are stored as True whether or not a value is present.",
+  "reason": "The mutant removes no-store from the set of flag directives. With a value present the directive is then stored as the raw string where the reference stores True.",
+  "tags": []
+ },
+ "task243:7": {
+  "class": "S",
+  "snippet": "from src.solution import parse_cache_control\nprint(parse_cache_control('must-revalidate=abc'))\n",
+  "sentence": "The directives no-cache, no-store, must-revalidate, private, public, and immutable are stored as True whether or not a value is present.",
+  "reason": "The mutant removes must-revalidate from the set of flag directives. With a value present the directive is then stored as the raw string where the reference stores True.",
+  "tags": []
+ },
+ "task243:9": {
+  "class": "S",
+  "snippet": "from src.solution import parse_cache_control\nprint(parse_cache_control('public=abc'))\n",
+  "sentence": "The directives no-cache, no-store, must-revalidate, private, public, and immutable are stored as True whether or not a value is present.",
+  "reason": "The mutant removes public from the set of flag directives. With a value present the directive is then stored as the raw string where the reference stores True.",
+  "tags": []
+ },
+ "task243:10": {
+  "class": "S",
+  "snippet": "from src.solution import parse_cache_control\nprint(parse_cache_control('immutable=abc'))\n",
+  "sentence": "The directives no-cache, no-store, must-revalidate, private, public, and immutable are stored as True whether or not a value is present.",
+  "reason": "The mutant removes immutable from the set of flag directives. With a value present the directive is then stored as the raw string where the reference stores True.",
+  "tags": []
+ },
+ "task244:51": {
+  "class": "U",
+  "snippet": "from src.solution import parse_etags\nparse_etags('\"a\", *')\n",
+  "sentence": "not stated",
+  "reason": "For '*' mixed with tags the mutant skips the explicit check and the error comes from the tag parser. The exception type is ValueError in both, as the description asks. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task245:25": {
+  "class": "S",
+  "snippet": "from src.solution import decode_chunked\nprint(decode_chunked(b'0X1\\r\\nx\\r\\n0\\r\\n\\r\\n'))\n",
+  "sentence": "The size line is a hexadecimal number (either case) made only of hexadecimal digits, with no sign, prefix, or underscore",
+  "reason": "The mutant adds 'X' to the bytes allowed in a size line. A size line with the prefix 0X then passes the check and int(text, 16) accepts it, so the body is decoded where the reference raises ValueError.",
+  "tags": []
+ },
+ "task246:1": {
+  "class": "N",
+  "snippet": "from src.solution import expand\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9%41%zz%x'\nv = {'a': chars, 'X': 1, 'b': ['x y', 'X/Z'], 'n': None, 'Xa': 7, 'a_1': 'Q'}\nfor t in ('{a}', '{+a}', '{?a}', '{a,b}', '{+a,b}', '{?a,b,n}', '{?n}', '/p/{a_1}{?b}', '{b}', '{9}'):\n    print(expand(t, v))\nfor t in ('{}', '{!a}', '{a', 'a}', '{a,}', '{#a}', '{a-b}'):\n    try:\n        expand(t, v)\n    except ValueError as e:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes a set of characters. The added 'X' is already in the set, so the set is the same. Search: expand() with simple, '+' and '?' expressions over all printable ASCII characters, a non-ASCII character, percent triplets, lists, missing values, and seven malformed templates.",
+  "tags": []
+ },
+ "task246:3": {
+  "class": "N",
+  "snippet": "from src.solution import expand\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9%41%zz%x'\nv = {'a': chars, 'X': 1, 'b': ['x y', 'X/Z'], 'n': None, 'Xa': 7, 'a_1': 'Q'}\nfor t in ('{a}', '{+a}', '{?a}', '{a,b}', '{+a,b}', '{?a,b,n}', '{?n}', '/p/{a_1}{?b}', '{b}', '{9}'):\n    print(expand(t, v))\nfor t in ('{}', '{!a}', '{a', 'a}', '{a,}', '{#a}', '{a-b}'):\n    try:\n        expand(t, v)\n    except ValueError as e:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes the set of reserved characters. The added 'X' is an unreserved character and is kept in every expansion anyway. Search: expand() with simple, '+' and '?' expressions over all printable ASCII characters, a non-ASCII character, percent triplets, lists, missing values, and seven malformed templates.",
+  "tags": []
+ },
+ "task246:39": {
+  "class": "N",
+  "snippet": "from src.solution import expand\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9%41%zz%x'\nv = {'a': chars, 'X': 1, 'b': ['x y', 'X/Z'], 'n': None, 'Xa': 7, 'a_1': 'Q'}\nfor t in ('{a}', '{+a}', '{?a}', '{a,b}', '{+a,b}', '{?a,b,n}', '{?n}', '/p/{a_1}{?b}', '{b}', '{9}'):\n    print(expand(t, v))\nfor t in ('{}', '{!a}', '{a', 'a}', '{a,}', '{#a}', '{a-b}'):\n    try:\n        expand(t, v)\n    except ValueError as e:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the start value of the local operator variable, which is only compared with '?' and '+'. Neither '' nor 'XXXX' equals them. Search: expand() with simple, '+' and '?' expressions over all printable ASCII characters, a non-ASCII character, percent triplets, lists, missing values, and seven malformed templates.",
+  "tags": []
+ },
+ "task246:43": {
+  "class": "S",
+  "snippet": "from src.solution import expand\nprint(expand('{X}', {'X': 'v'}))\nprint(expand('{Xa}', {'Xa': 1, 'a': 2}))\n",
+  "sentence": "Without an operator (simple expansion), each variable's value is converted with str() and percent-encoded as UTF-8",
+  "reason": "The mutant treats a leading 'X' as an operator. A variable named X then raises ValueError, and a variable whose name starts with X is looked up without the X.",
+  "tags": []
+ },
+ "task246:68": {
+  "class": "S",
+  "snippet": "from src.solution import expand\nprint(expand('{?q}', {'q': 'a/b&c=d'}))\n",
+  "sentence": "each value encoded as in simple expansion",
+  "reason": "The changed line is an f-string, and the change is the flag False to True inside it, so this mutant is not a change of text. The mutant keeps reserved characters in a query value where the reference encodes them.",
+  "tags": []
+ },
+ "task248:1": {
+  "class": "N",
+  "snippet": "from src.solution import encode_component, decode_component\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9'\nfor kind in ('path', 'query', 'form'):\n    e = encode_component(chars, kind)\n    print(e, decode_component(e, kind) == chars)\nfor t in ('%41%4a%4A', 'a+b%2Fc', '%C3%A9', 'X%58x'):\n    print(decode_component(t, 'form'), decode_component(t, 'path'))\nfor t in ('%', '%4', '%zz', '%4g', '%ff'):\n    try:\n        decode_component(t, 'query')\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes the set of unreserved characters. The added 'X' is already in the set. Search: encode_component for the three kinds over all printable ASCII characters and a non-ASCII character, the round trip through decode_component, and decode_component with valid and malformed escapes.",
+  "tags": []
+ },
+ "task248:3": {
+  "class": "N",
+  "snippet": "from src.solution import encode_component, decode_component\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9'\nfor kind in ('path', 'query', 'form'):\n    e = encode_component(chars, kind)\n    print(e, decode_component(e, kind) == chars)\nfor t in ('%41%4a%4A', 'a+b%2Fc', '%C3%A9', 'X%58x'):\n    print(decode_component(t, 'form'), decode_component(t, 'path'))\nfor t in ('%', '%4', '%zz', '%4g', '%ff'):\n    try:\n        decode_component(t, 'query')\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes the set of sub-delimiters. The added 'X' is an unreserved character and is kept for every kind anyway. Search: encode_component for the three kinds over all printable ASCII characters and a non-ASCII character, the round trip through decode_component, and decode_component with valid and malformed escapes.",
+  "tags": []
+ },
+ "task248:8": {
+  "class": "N",
+  "snippet": "from src.solution import encode_component, decode_component\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9'\nfor kind in ('path', 'query', 'form'):\n    e = encode_component(chars, kind)\n    print(e, decode_component(e, kind) == chars)\nfor t in ('%41%4a%4A', 'a+b%2Fc', '%C3%A9', 'X%58x'):\n    print(decode_component(t, 'form'), decode_component(t, 'path'))\nfor t in ('%', '%4', '%zz', '%4g', '%ff'):\n    try:\n        decode_component(t, 'query')\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes a set of characters that the kind 'path' keeps. The added 'X' is an unreserved character and is kept anyway. Search: encode_component for the three kinds over all printable ASCII characters and a non-ASCII character, the round trip through decode_component, and decode_component with valid and malformed escapes.",
+  "tags": []
+ },
+ "task248:12": {
+  "class": "N",
+  "snippet": "from src.solution import encode_component, decode_component\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9'\nfor kind in ('path', 'query', 'form'):\n    e = encode_component(chars, kind)\n    print(e, decode_component(e, kind) == chars)\nfor t in ('%41%4a%4A', 'a+b%2Fc', '%C3%A9', 'X%58x'):\n    print(decode_component(t, 'form'), decode_component(t, 'path'))\nfor t in ('%', '%4', '%zz', '%4g', '%ff'):\n    try:\n        decode_component(t, 'query')\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes the set of characters removed from the sub-delimiters for the kind 'query'. The added 'X' is not a sub-delimiter, so nothing more is removed. Search: encode_component for the three kinds over all printable ASCII characters and a non-ASCII character, the round trip through decode_component, and decode_component with valid and malformed escapes.",
+  "tags": []
+ },
+ "task248:14": {
+  "class": "N",
+  "snippet": "from src.solution import encode_component, decode_component\nchars = ''.join(chr(c) for c in range(32, 127)) + '\u00e9'\nfor kind in ('path', 'query', 'form'):\n    e = encode_component(chars, kind)\n    print(e, decode_component(e, kind) == chars)\nfor t in ('%41%4a%4A', 'a+b%2Fc', '%C3%A9', 'X%58x'):\n    print(decode_component(t, 'form'), decode_component(t, 'path'))\nfor t in ('%', '%4', '%zz', '%4g', '%ff'):\n    try:\n        decode_component(t, 'query')\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal becomes a set of characters that the kind 'query' keeps. The added 'X' is an unreserved character and is kept anyway. Search: encode_component for the three kinds over all printable ASCII characters and a non-ASCII character, the round trip through decode_component, and decode_component with valid and malformed escapes.",
+  "tags": []
+ },
+ "task248:19": {
+  "class": "U",
+  "snippet": "from src.solution import decode_component\ndecode_component('%XX', 'path')\n",
+  "sentence": "not stated",
+  "reason": "The mutant accepts 'X' as a hexadecimal digit in the explicit check, and the error then comes from int(). The exception type is ValueError in both, as the description asks. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task249:38": {
+  "class": "U",
+  "snippet": "from src.solution import expand_ipv6\nexpand_ipv6('X::1')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant an address that holds the letter X is rejected by the check for zone, prefix or brackets and not by the group check. The exception type is ValueError in both, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task249:40": {
+  "class": "U",
+  "snippet": "from src.solution import normalize_ipv6\nnormalize_ipv6('1::2::3')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit check for a second '::' never fires, and the error comes from unpacking the three parts of the split. That error is also a ValueError, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task250:1": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(784198177))\nprint(parse_http_date('Mon, 07 Nov 1994 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the weekday name Mon to XXMonXX. format_http_date writes the changed name for a date with that weekday, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:6": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(784025377))\nprint(parse_http_date('Sat, 05 Nov 1994 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the weekday name Sat to XXSatXX. format_http_date writes the changed name for a date with that weekday, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:9": {
+  "class": "S",
+  "snippet": "from src.solution import parse_http_date\nprint(parse_http_date('Monday, 07-Nov-94 08:49:37 GMT'))\n",
+  "sentence": "the obsolete RFC 850 form 'Sunday, 06-Nov-94 08:49:37 GMT' (full weekday name, day-month-two-digit-year joined by hyphens, the literal 'GMT')",
+  "reason": "The mutant changes the full weekday name Monday. parse_http_date then raises ValueError for a correct RFC 850 date on that weekday.",
+  "tags": []
+ },
+ "task250:11": {
+  "class": "S",
+  "snippet": "from src.solution import parse_http_date\nprint(parse_http_date('Wednesday, 09-Nov-94 08:49:37 GMT'))\n",
+  "sentence": "the obsolete RFC 850 form 'Sunday, 06-Nov-94 08:49:37 GMT' (full weekday name, day-month-two-digit-year joined by hyphens, the literal 'GMT')",
+  "reason": "The mutant changes the full weekday name Wednesday. parse_http_date then raises ValueError for a correct RFC 850 date on that weekday.",
+  "tags": []
+ },
+ "task250:19": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(795170977))\nprint(parse_http_date('Tue, 14 Mar 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Mar to XXMarXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:20": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(797849377))\nprint(parse_http_date('Fri, 14 Apr 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Apr to XXAprXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:21": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(800441377))\nprint(parse_http_date('Sun, 14 May 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name May to XXMayXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:22": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(803119777))\nprint(parse_http_date('Wed, 14 Jun 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Jun to XXJunXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:23": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(805711777))\nprint(parse_http_date('Fri, 14 Jul 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Jul to XXJulXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:24": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(808390177))\nprint(parse_http_date('Mon, 14 Aug 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Aug to XXAugXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:25": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(811068577))\nprint(parse_http_date('Thu, 14 Sep 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Sep to XXSepXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task250:26": {
+  "class": "S",
+  "snippet": "from src.solution import format_http_date, parse_http_date\nprint(format_http_date(813660577))\nprint(parse_http_date('Sat, 14 Oct 1995 08:49:37 GMT'))\n",
+  "sentence": "format_http_date returns the IMF-fixdate form for a non-negative int timestamp",
+  "reason": "The mutant changes the month name Oct to XXOctXX. format_http_date writes the changed name for a date with that month, and parse_http_date raises ValueError for the correct text.",
+  "tags": []
+ },
+ "task252:116": {
+  "class": "N",
+  "snippet": "from src.solution import encode_frame, decode_frame\nfor payload in (b'', b'Hi', b'x' * 125, b'y' * 126, b'z' * 70000):\n    for key in (None, b'\\x01\\x02\\x03\\x04'):\n        f = encode_frame(payload, 2, True, key)\n        d, n = decode_frame(f + b'tail')\n        print(len(f), n, d['fin'], d['opcode'], d['masked'], d['payload'] == payload)\nprint(decode_frame(b'\\x89\\x00'), decode_frame(bytearray(b'\\x01\\x02Hi')))\nfor bad in (b'\\x81', b'\\x81\\x85\\x01\\x02', b'\\x81\\x82\\x01\\x02\\x03\\x04a', b'\\xc1\\x00'):\n    try:\n        decode_frame(bad)\n    except ValueError as e:\n        print('ValueError', e)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the start value of the local variable key in decode_frame. It is replaced when the frame is masked and never read when the frame is not masked. Search: decode_frame on masked and unmasked frames of the three length forms, control frames, a bytearray, and four malformed frames.",
+  "tags": []
+ },
+ "task255:1": {
+  "class": "U",
+  "snippet": "import asyncio, inspect, warnings\nfrom src.solution import gather_limited\nwarnings.simplefilter('ignore')\nasync def boom():\n    raise ValueError('bad')\nasync def double(x):\n    await asyncio.sleep(0)\n    return 2 * x\nwaiting = double(2)\ntry:\n    asyncio.run(gather_limited([boom(), waiting], 1))\nexcept ValueError as e:\n    print('ValueError', e)\nprint(inspect.getcoroutinestate(waiting))\n",
+  "sentence": "not stated",
+  "reason": "The mutant no longer closes a coroutine object that is never started after an error. Results and exceptions of gather_limited are the same. The difference is the state of the coroutine object that the caller passed in (closed against created), which also decides whether Python warns that it was never awaited. The description says that such an awaitable is never started and does not say that it is closed.",
+  "tags": []
+ },
+ "task256:6": {
+  "class": "S",
+  "snippet": "from src.solution import throttle\nt = [0.0]\n@throttle(5.0, lambda: t[0])\ndef f(x):\n    if x < 0:\n        raise KeyError('neg')\n    return x * 2\ntry:\n    f(-1)\nexcept KeyError:\n    print('first call raised')\nt[0] = 1.0\nprint(f(3), f.call_count)\n",
+  "sentence": "a call inside the interval does not run the function and returns the stored result of the last run",
+  "reason": "The mutant changes the key under which the start value of the stored result is kept. When the first run raises, no result is stored, and a call inside the interval raises KeyError('result') where the reference returns the stored result None. The description does not give None as the value before the first successful run. The class S rests on the stated rule that such a call returns and does not raise.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task257:1": {
+  "class": "U",
+  "snippet": "from src.solution import map_stage, PipelineError\ndef bad(x):\n    raise KeyError(x)\ntry:\n    map_stage(bad, [1], 1)\nexcept PipelineError as e:\n    print(e.stage_index, e.item_index, type(e.cause).__name__, '|', e)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the message text of PipelineError. The description gives the three attributes and no message text. The attributes are the same.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task261:11": {
+  "class": "U",
+  "snippet": "from src.solution import PriorityScheduler\nPriorityScheduler().submit('high', print)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task261:23": {
+  "class": "U",
+  "snippet": "from src.solution import PriorityScheduler\nPriorityScheduler().run(workers='two')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task268:14": {
+  "class": "S",
+  "snippet": "from src.solution import parse_log\nprint(parse_log(['id AX\\n', 'id XX'], r'id (?P<k>\\w+)'))\n",
+  "sentence": "Each line has trailing '\\r' and '\\n' characters removed",
+  "reason": "The mutant strips trailing 'X' characters as well as line ends. A line that ends in X loses that text, so the record holds a shorter value or the line no longer matches.",
+  "tags": []
+ },
+ "task269:60": {
+  "class": "N",
+  "snippet": "import os\nfrom src.solution import count_entries, render_tree\nos.makedirs('proj/src/pkg'); os.makedirs('proj/docs'); os.makedirs('proj/.git')\nfor p in ('proj/README.md', 'proj/src/main.py', 'proj/src/pkg/x.py', 'proj/.git/config', 'proj/.hidden'):\n    open(p, 'w').close()\nos.symlink('README.md', 'proj/link')\nfor depth in (None, 0, 1, 2):\n    for hidden in (False, True):\n        print(count_entries('proj', depth, hidden), render_tree('proj', depth, hidden).count('\\n'))\nfor bad in (('proj', -1), ('missing', None)):\n    try:\n        count_entries(*bad)\n    except (ValueError, FileNotFoundError) as e:\n        print(type(e).__name__)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the start prefix that count_entries passes to the private walker. The walker uses the prefix only for the text lines, which count_entries throws away. Search: count_entries and render_tree on a tree with nested directories, hidden entries and a symbolic link, for four depths, with and without hidden entries, and two error cases.",
+  "tags": []
+ },
+ "task270:10": {
+  "class": "U",
+  "snippet": "import os\nfrom src.solution import replace_file\nseen = []\ndef writer(fh):\n    seen.extend(n for n in os.listdir('.') if 'data.txt' in n)\n    fh.write('v1')\nprint(replace_file('data.txt', writer), open('data.txt').read(), sorted(os.listdir('.')))\nprint([n.endswith('.tmp') for n in seen])\n",
+  "sentence": "not stated",
+  "reason": "The literal is the suffix of the name of the temporary file. The description asks for a temporary file in the same directory and gives no name. Return value and files after the call are the same. The name can be seen only while the writer runs, by listing the directory.",
+  "tags": []
+ },
+ "task272:8": {
+  "class": "S",
+  "snippet": "from src.solution import infer_schema\nopen('t.csv', 'w').write('flag\\ntrue\\nfalse\\n')\nprint(infer_schema('t.csv'))\n",
+  "sentence": "else 'bool' when every value lowercased is one of true, false, yes, no",
+  "reason": "The mutant changes 'false' in the set of bool words. A column that holds false is then typed 'str' where the reference gives 'bool'.",
+  "tags": []
+ },
+ "task272:32": {
+  "class": "S",
+  "snippet": "from src.solution import infer_schema\nopen('t.csv', 'w').write('n\\n1\\nnull\\n')\nprint(infer_schema('t.csv'))\n",
+  "sentence": "null_values: tuple[str, ...] = ('', 'NA', 'null')",
+  "reason": "The mutant changes 'null' in the default of null_values. A cell 'null' is then counted as a value and not as a null when the caller leaves the default.",
+  "tags": []
+ },
+ "task273:10": {
+  "class": "U",
+  "snippet": "import os\nfrom src.solution import resolve_in_sandbox\nos.mkdir('r')\nresolve_in_sandbox('r', 'a\\x00b')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit NUL check on user_path never fires, and the error comes from os.path.realpath. That error is also a ValueError and not a SandboxEscape, as the description asks. Only the message text differs. This was run on macOS with Python 3.12, and the behavior of realpath on a NUL character can depend on the platform and the Python version.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task273:12": {
+  "class": "U",
+  "snippet": "from src.solution import resolve_in_sandbox\nresolve_in_sandbox('r\\x00', 'a')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit NUL check on root never fires, and the error comes from os.path.realpath. Both raise ValueError and only the message text differs. The description states the NUL rule for user_path only. Run on macOS with Python 3.12.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task273:17": {
+  "class": "S",
+  "snippet": "import os\nfrom src.solution import resolve_in_sandbox\nos.mkdir('r')\nprint(os.path.relpath(resolve_in_sandbox('r', 'Xa.txt'), os.path.realpath('r')))\n",
+  "sentence": "the candidate os.path.join(root, user_path) is resolved with os.path.realpath",
+  "reason": "The mutant strips leading 'X' characters from user_path as well as leading separators. A relative path whose first name starts with X resolves to another file.",
+  "tags": []
+ },
+ "task275:22": {
+  "class": "S",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('X = 1 # one\\n'))\n",
+  "sentence": "a '#' outside a string starts a comment",
+  "reason": "The mutant treats the letter X outside a string as the start of a string when it looks for a comment. On a line with an X before the '#', the comment is not removed and the value is rejected.",
+  "tags": []
+ },
+ "task275:69": {
+  "class": "N",
+  "snippet": "from src.solution import parse_toml, TomlError\ndocs = ['a = 1_000\\nb = -1_2_3\\nc = 1_0.5\\nd = 1_0e2\\ne = 1.2_5\\n', 'a = [1_0, 2,]\\nb = [1.5_0, 2.0]\\nc = []\\nd = [ ]\\ne = [\"x,]\", \\'y\\',\\n \"z\",\\n]\\n',\n        'a = [1,,2]', 'a = [,]', 'a = [1, 2.0]', 'a = 1__0', 'a = _1', 'a = 1_', 'a = 1_.5', 'a = [X]', 'a = \"\\\\\"]\"\\nb = [1,\\n2]\\n']\nfor d in docs:\n    try:\n        print(parse_toml(d))\n    except TomlError as e:\n        print('TomlError', e)\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the underscores are not removed before int() is called. Python's int() accepts underscores between digits, and the pattern lets only such texts through. Search: parse_toml on integers and floats with underscores, arrays with a trailing comma, empty arrays, arrays over several lines, repeated commas, and six malformed values.",
+  "tags": []
+ },
+ "task275:75": {
+  "class": "S",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('a = 1E5\\n'))\n",
+  "sentence": "a float with a decimal point or an exponent",
+  "reason": "With the mutant a float with an upper-case exponent mark and no decimal point is rejected with TomlError. The description asks for a float with an exponent and does not name the letter, so the class S rests on reading 'exponent' as covering E as well as e.",
+  "tags": []
+ },
+ "task275:79": {
+  "class": "N",
+  "snippet": "from src.solution import parse_toml, TomlError\ndocs = ['a = 1_000\\nb = -1_2_3\\nc = 1_0.5\\nd = 1_0e2\\ne = 1.2_5\\n', 'a = [1_0, 2,]\\nb = [1.5_0, 2.0]\\nc = []\\nd = [ ]\\ne = [\"x,]\", \\'y\\',\\n \"z\",\\n]\\n',\n        'a = [1,,2]', 'a = [,]', 'a = [1, 2.0]', 'a = 1__0', 'a = _1', 'a = 1_', 'a = 1_.5', 'a = [X]', 'a = \"\\\\\"]\"\\nb = [1,\\n2]\\n']\nfor d in docs:\n    try:\n        print(parse_toml(d))\n    except TomlError as e:\n        print('TomlError', e)\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the underscores are not removed before float() is called. Python's float() accepts underscores between digits, and the pattern lets only such texts through. Search: parse_toml on integers and floats with underscores, arrays with a trailing comma, empty arrays, arrays over several lines, repeated commas, and six malformed values.",
+  "tags": []
+ },
+ "task275:80": {
+  "class": "U",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('a = 1_0.5\\n'))\n",
+  "sentence": "not stated",
+  "reason": "The mutant replaces underscores in a float by 'XXXX', and float() then raises a plain ValueError where the reference returns 10.5. The description allows underscores for integers and does not mention them for floats, so the behavior of the reference on this input is not stated.",
+  "tags": []
+ },
+ "task275:96": {
+  "class": "U",
+  "snippet": "from src.solution import parse_toml\nparse_toml('a = [X, 1]\\n')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the letter X outside a string in an array is taken as the start of a string. An array with a bare X is rejected by both with TomlError and the same line number. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task275:109": {
+  "class": "S",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('a = [\"\\\\\"]\",\\n \"b\"]\\n'))\n",
+  "sentence": "an array in square brackets of scalars of one kind, which may span several lines and may end with a trailing comma; commas and square brackets inside the strings of an array are part of the strings",
+  "reason": "With the mutant the backslash escape is not followed when the end of an array is searched. A string in the array that holds an escaped quote and then a square bracket ends the array too early, and the next line raises TomlError.",
+  "tags": []
+ },
+ "task275:111": {
+  "class": "S",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('a = [\"\\\\\"]\",\\n \"b\"]\\n'))\n",
+  "sentence": "an array in square brackets of scalars of one kind, which may span several lines and may end with a trailing comma; commas and square brackets inside the strings of an array are part of the strings",
+  "reason": "With the mutant the backslash escape is not followed when the end of an array is searched. A string in the array that holds an escaped quote and then a square bracket ends the array too early, and the next line raises TomlError.",
+  "tags": []
+ },
+ "task275:118": {
+  "class": "U",
+  "snippet": "from src.solution import parse_toml\nparse_toml('a = [X]\\n')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the letter X outside a string hides the closing bracket of an array. An array with a bare X is rejected by both with TomlError and the same line number. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task275:131": {
+  "class": "N",
+  "snippet": "from src.solution import parse_toml, TomlError\ndocs = ['a = 1_000\\nb = -1_2_3\\nc = 1_0.5\\nd = 1_0e2\\ne = 1.2_5\\n', 'a = [1_0, 2,]\\nb = [1.5_0, 2.0]\\nc = []\\nd = [ ]\\ne = [\"x,]\", \\'y\\',\\n \"z\",\\n]\\n',\n        'a = [1,,2]', 'a = [,]', 'a = [1, 2.0]', 'a = 1__0', 'a = _1', 'a = 1_', 'a = 1_.5', 'a = [X]', 'a = \"\\\\\"]\"\\nb = [1,\\n2]\\n']\nfor d in docs:\n    try:\n        print(parse_toml(d))\n    except TomlError as e:\n        print('TomlError', e)\n",
+  "sentence": "not stated",
+  "reason": "With the mutant an empty last item is not removed by this line, but the next line skips every empty item, so the values are the same. Search: parse_toml on integers and floats with underscores, arrays with a trailing comma, empty arrays, arrays over several lines, repeated commas, and six malformed values.",
+  "tags": []
+ },
+ "task275:134": {
+  "class": "U",
+  "snippet": "from src.solution import parse_toml\nprint(parse_toml('a = [1,,2]\\n'))\n",
+  "sentence": "not stated",
+  "reason": "With the mutant an empty item between two commas is passed to the scalar parser and raises TomlError, where the reference skips it. The description allows one trailing comma and does not say what repeated commas give.",
+  "tags": []
+ },
+ "task277:86": {
+  "class": "S",
+  "snippet": "import os\nfrom src.solution import pack, unpack\nos.makedirs('root/aXX'); open('root/aXX/XXb.txt', 'wb').write(b'hi')\nprint(pack(['root/aXX/XXb.txt'], 'root', 'x.sar'))\nprint(unpack('x.sar', 'dest'))\nprint(sorted(os.path.relpath(os.path.join(d, f), 'dest') for d, _, fs in os.walk('dest') for f in fs))\n",
+  "sentence": "unpack returns the relative paths written in archive order",
+  "reason": "The mutant splits the stored path on the text 'XX/XX' and not on '/'. For most paths the joined target is the same file. A path that holds 'XX/XX' is written to another place than the relative path that unpack returns.",
+  "tags": []
+ },
+ "task300:1": {
+  "class": "S",
+  "snippet": "from src.solution import split_words\nprint(split_words('tar -X file aXb'))\n",
+  "sentence": "Words are separated by runs of spaces, tabs, and newlines.",
+  "reason": "The mutant adds the letter X to the separator characters, so a word is split at every X.",
+  "tags": []
+ },
+ "task300:67": {
+  "class": "S",
+  "snippet": "from src.solution import split_words\nprint(split_words('\"a\\\\Xb\"'))\n",
+  "sentence": "any other backslash inside double quotes is kept literally together with the following character",
+  "reason": "The mutant adds X to the characters that a backslash escapes inside double quotes, so the backslash before an X is dropped.",
+  "tags": []
+ },
+ "task301:1": {
+  "class": "S",
+  "snippet": "from src.solution import render_inline\nprint(render_inline('a\\\\Xb'))\n",
+  "sentence": "a backslash before one of the characters * ` [ ] ( ) or backslash emits that character literally",
+  "reason": "The mutant adds X to the characters that a backslash escapes, so the backslash before an X is dropped. The class S rests on reading the list of escapable characters in the description as complete.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task301:91": {
+  "class": "S",
+  "snippet": "from src.solution import render_inline\nprint(render_inline('[aXb](/u)'))\n",
+  "sentence": "'[label](url)' with no nested brackets in the label and no square bracket in the url becomes <a href=\"url\">label</a>",
+  "reason": "The mutant stops the search for the closing bracket of a label at the letter X, so a link whose label holds an X is emitted as plain text.",
+  "tags": []
+ },
+ "task301:101": {
+  "class": "S",
+  "snippet": "from src.solution import render_inline\nprint(render_inline('[a](/X)'))\n",
+  "sentence": "'[label](url)' with no nested brackets in the label and no square bracket in the url becomes <a href=\"url\">label</a>",
+  "reason": "The mutant stops the search for the closing parenthesis of a url at the letter X, so a link whose url holds an X is emitted as plain text.",
+  "tags": []
+ },
+ "task302:71": {
+  "class": "S",
+  "snippet": "from src.solution import parse_number\nprint(parse_number('1XX.XX5'))\n",
+  "sentence": "text with other characters, an empty text, both a leading and trailing sign, a repeated sign (two minus signs before or after the digits), or parentheses combined with a sign such as '(-1)', raises ValueError",
+  "reason": "The mutant changes the default decimal mark of parse_number to 'XX.XX'. Ordinary numbers still parse, because the point is left in place. A text that holds 'XX.XX' is accepted where the reference raises ValueError.",
+  "tags": []
+ },
+ "task302:88": {
+  "class": "S",
+  "snippet": "from src.solution import parse_number\nprint(parse_number('(1-)'))\n",
+  "sentence": "text with other characters, an empty text, both a leading and trailing sign, a repeated sign (two minus signs before or after the digits), or parentheses combined with a sign such as '(-1)', raises ValueError",
+  "reason": "With the mutant a trailing sign inside parentheses is no longer rejected and the text is parsed as -1.0.",
+  "tags": []
+ },
+ "task302:114": {
+  "class": "U",
+  "snippet": "from src.solution import parse_number\nparse_number('1.2.3')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit check for two decimal points never fires, and the error comes from float(). The exception type is ValueError in both, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task302:118": {
+  "class": "U",
+  "snippet": "from src.solution import parse_number\nparse_number('.')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit check for a lone decimal point never fires, and the error comes from float(). The exception type is ValueError in both, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task304:2": {
+  "class": "N",
+  "snippet": "from src.solution import soundex, same_sound\nnames = ['Robert', 'Rupert', 'Rubin', 'Ashcraft', 'Tymczak', 'Pfister', 'Honeyman', 'Max', 'Xavier', 'Dixon', 'Texas', 'Axl', 'Oxhxw', 'XX', 'Bxp', 'Sxk', 'Shxk',\n         'Rxr', 'Lxl', 'Mxn', 'Dxt', 'Exxon', 'Saxhs', 'Kxwx', 'x', 'aXa', 'Fox', 'Wax', 'Hxh', 'Xhx', 'Xwc']\nprint([soundex(n) for n in names], same_sound('Max', 'Macks'))\n",
+  "sentence": "not stated",
+  "reason": "The mutant adds X to the letters of digit 1, but the next group in the same loop sets X to 2 again, so the table is the same. Search: soundex on 31 names, among them names with X at the start, in the middle, at the end, doubled, next to H and W, and next to letters of each digit group.",
+  "tags": []
+ },
+ "task304:4": {
+  "class": "N",
+  "snippet": "from src.solution import soundex, same_sound\nnames = ['Robert', 'Rupert', 'Rubin', 'Ashcraft', 'Tymczak', 'Pfister', 'Honeyman', 'Max', 'Xavier', 'Dixon', 'Texas', 'Axl', 'Oxhxw', 'XX', 'Bxp', 'Sxk', 'Shxk',\n         'Rxr', 'Lxl', 'Mxn', 'Dxt', 'Exxon', 'Saxhs', 'Kxwx', 'x', 'aXa', 'Fox', 'Wax', 'Hxh', 'Xhx', 'Xwc']\nprint([soundex(n) for n in names], same_sound('Max', 'Macks'))\n",
+  "sentence": "not stated",
+  "reason": "The mutant adds X to the letters of digit 2, where X already is, so the table is the same. Search: soundex on 31 names, among them names with X at the start, in the middle, at the end, doubled, next to H and W, and next to letters of each digit group.",
+  "tags": []
+ },
+ "task304:6": {
+  "class": "S",
+  "snippet": "from src.solution import soundex\nprint(soundex('Max'), soundex('Dixon'))\n",
+  "sentence": "C G J K Q S X Z to 2",
+  "reason": "The mutant adds X to the letters of digit 3 (D T). This group comes after the group of digit 2 in the loop, so X is coded 3 and not 2.",
+  "tags": []
+ },
+ "task304:8": {
+  "class": "S",
+  "snippet": "from src.solution import soundex\nprint(soundex('Max'), soundex('Dixon'))\n",
+  "sentence": "C G J K Q S X Z to 2",
+  "reason": "The mutant adds X to the letters of digit 4 (L). This group comes after the group of digit 2 in the loop, so X is coded 4 and not 2.",
+  "tags": []
+ },
+ "task304:10": {
+  "class": "S",
+  "snippet": "from src.solution import soundex\nprint(soundex('Max'), soundex('Dixon'))\n",
+  "sentence": "C G J K Q S X Z to 2",
+  "reason": "The mutant adds X to the letters of digit 5 (M N). This group comes after the group of digit 2 in the loop, so X is coded 5 and not 2.",
+  "tags": []
+ },
+ "task304:12": {
+  "class": "S",
+  "snippet": "from src.solution import soundex\nprint(soundex('Max'), soundex('Dixon'))\n",
+  "sentence": "C G J K Q S X Z to 2",
+  "reason": "The mutant adds X to the letters of digit 6 (R). This group comes after the group of digit 2 in the loop, so X is coded 6 and not 2.",
+  "tags": []
+ },
+ "task304:15": {
+  "class": "N",
+  "snippet": "from src.solution import soundex, same_sound\nnames = ['Robert', 'Rupert', 'Rubin', 'Ashcraft', 'Tymczak', 'Pfister', 'Honeyman', 'Max', 'Xavier', 'Dixon', 'Texas', 'Axl', 'Oxhxw', 'XX', 'Bxp', 'Sxk', 'Shxk',\n         'Rxr', 'Lxl', 'Mxn', 'Dxt', 'Exxon', 'Saxhs', 'Kxwx', 'x', 'aXa', 'Fox', 'Wax', 'Hxh', 'Xhx', 'Xwc']\nprint([soundex(n) for n in names], same_sound('Max', 'Macks'))\n",
+  "sentence": "not stated",
+  "reason": "The mutant adds X to the set of separator letters. The set is looked at only for letters without a digit, and X has the digit 2. Search: soundex on 31 names, among them names with X at the start, in the middle, at the end, doubled, next to H and W, and next to letters of each digit group.",
+  "tags": []
+ },
+ "task308:12": {
+  "class": "S",
+  "snippet": "from src.solution import depth_profile\nprint(depth_profile('aXb'))\n",
+  "sentence": "depth_profile(text: str, brackets: str = '()[]{}') -> list[int]",
+  "reason": "The mutant changes the default of brackets so that the letter X is a bracket. With the default left in place, a text that holds an X raises ValueError.",
+  "tags": []
+ },
+ "task308:26": {
+  "class": "S",
+  "snippet": "from src.solution import split_outside\nprint(split_outside('aX, b'))\n",
+  "sentence": "brackets: str = '()[]{}'",
+  "reason": "The mutant changes the default of brackets so that the letter X is a bracket. With the default left in place, a text that holds an X raises ValueError.",
+  "tags": []
+ },
+ "task308:27": {
+  "class": "S",
+  "snippet": "from src.solution import split_outside\nprint(split_outside('aX, b'))\n",
+  "sentence": "quotes: str = '\"' + chr(39)",
+  "reason": "The mutant changes the default of quotes so that the letter X is a quote character. With the default left in place, a text that holds one X raises ValueError for an unterminated quote.",
+  "tags": []
+ },
+ "task310:14": {
+  "class": "S",
+  "snippet": "from src.solution import split_sentences\nprint(split_sentences('He sent a FAX Then he left.'))\n",
+  "sentence": "A sentence ends at a run of one or more of the characters '.', '!' and '?'",
+  "reason": "The mutant adds the letter X to the terminal characters, so a word that ends in X ends a sentence when an uppercase letter follows.",
+  "tags": []
+ },
+ "task310:16": {
+  "class": "S",
+  "snippet": "from src.solution import split_sentences\nprint(split_sentences('See fig.X Then go on.'))\n",
+  "sentence": "optionally followed by closing quotes or closing parentheses (any of \" ' ) ])",
+  "reason": "The mutant adds the letter X to the closing characters, so a period followed by X and whitespace ends a sentence where the reference sees no boundary.",
+  "tags": []
+ },
+ "task310:18": {
+  "class": "S",
+  "snippet": "from src.solution import split_sentences\nprint(split_sentences('Ask Xmr. Smith about it.'))\n",
+  "sentence": "A period does not end a sentence when the token immediately before it, lowercased and with any leading opening quotes or parentheses removed, is in abbreviations",
+  "reason": "The mutant adds the letter X to the opening characters that are removed from the token before a period. The token 'Xmr' then becomes the abbreviation 'mr' and the period no longer ends the sentence.",
+  "tags": []
+ },
+ "task311:3": {
+  "class": "N",
+  "snippet": "from src.solution import strip_ansi, display_width, pad_to\nE = chr(27)\nfor ch in (chr(0x200B), chr(0x200C), chr(0x200D), chr(0xFEFF)):\n    print(display_width(ch), display_width('a' + ch + 'b'), repr(pad_to('a' + ch, 3)), repr(pad_to(ch, 2, 'center')))\nfor t in ('X', 'XX', E, 'ab' + E, E + 'X', E + '[', E + ']', E + '[31', E + ']0;t', E + '[31mred' + E + '[0m', E + '[1m' + chr(0x65E5) + chr(0x672C) + E + '[0m ok', 'e' + chr(0x301), chr(7) + 'a'):\n    print(repr(strip_ansi(t)), display_width(t))\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the entry for U+200B in the private set of zero-width characters. U+200B has the Unicode category Cf, so the category check on the same line still gives width 0. Search: display_width and pad_to with each of the four zero-width characters, and strip_ansi and display_width on 13 texts, among them an ESC at the end of the text, unterminated sequences, wide characters and a combining character.",
+  "tags": []
+ },
+ "task311:4": {
+  "class": "N",
+  "snippet": "from src.solution import strip_ansi, display_width, pad_to\nE = chr(27)\nfor ch in (chr(0x200B), chr(0x200C), chr(0x200D), chr(0xFEFF)):\n    print(display_width(ch), display_width('a' + ch + 'b'), repr(pad_to('a' + ch, 3)), repr(pad_to(ch, 2, 'center')))\nfor t in ('X', 'XX', E, 'ab' + E, E + 'X', E + '[', E + ']', E + '[31', E + ']0;t', E + '[31mred' + E + '[0m', E + '[1m' + chr(0x65E5) + chr(0x672C) + E + '[0m ok', 'e' + chr(0x301), chr(7) + 'a'):\n    print(repr(strip_ansi(t)), display_width(t))\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the entry for U+200C in the private set of zero-width characters. U+200C has the Unicode category Cf, so the category check on the same line still gives width 0. Search: display_width and pad_to with each of the four zero-width characters, and strip_ansi and display_width on 13 texts, among them an ESC at the end of the text, unterminated sequences, wide characters and a combining character.",
+  "tags": []
+ },
+ "task311:5": {
+  "class": "N",
+  "snippet": "from src.solution import strip_ansi, display_width, pad_to\nE = chr(27)\nfor ch in (chr(0x200B), chr(0x200C), chr(0x200D), chr(0xFEFF)):\n    print(display_width(ch), display_width('a' + ch + 'b'), repr(pad_to('a' + ch, 3)), repr(pad_to(ch, 2, 'center')))\nfor t in ('X', 'XX', E, 'ab' + E, E + 'X', E + '[', E + ']', E + '[31', E + ']0;t', E + '[31mred' + E + '[0m', E + '[1m' + chr(0x65E5) + chr(0x672C) + E + '[0m ok', 'e' + chr(0x301), chr(7) + 'a'):\n    print(repr(strip_ansi(t)), display_width(t))\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the entry for U+200D in the private set of zero-width characters. U+200D has the Unicode category Cf, so the category check on the same line still gives width 0. Search: display_width and pad_to with each of the four zero-width characters, and strip_ansi and display_width on 13 texts, among them an ESC at the end of the text, unterminated sequences, wide characters and a combining character.",
+  "tags": []
+ },
+ "task311:6": {
+  "class": "N",
+  "snippet": "from src.solution import strip_ansi, display_width, pad_to\nE = chr(27)\nfor ch in (chr(0x200B), chr(0x200C), chr(0x200D), chr(0xFEFF)):\n    print(display_width(ch), display_width('a' + ch + 'b'), repr(pad_to('a' + ch, 3)), repr(pad_to(ch, 2, 'center')))\nfor t in ('X', 'XX', E, 'ab' + E, E + 'X', E + '[', E + ']', E + '[31', E + ']0;t', E + '[31mred' + E + '[0m', E + '[1m' + chr(0x65E5) + chr(0x672C) + E + '[0m ok', 'e' + chr(0x301), chr(7) + 'a'):\n    print(repr(strip_ansi(t)), display_width(t))\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the entry for U+FEFF in the private set of zero-width characters. U+FEFF has the Unicode category Cf, so the category check on the same line still gives width 0. Search: display_width and pad_to with each of the four zero-width characters, and strip_ansi and display_width on 13 texts, among them an ESC at the end of the text, unterminated sequences, wide characters and a combining character.",
+  "tags": []
+ },
+ "task311:26": {
+  "class": "N",
+  "snippet": "from src.solution import strip_ansi, display_width, pad_to\nE = chr(27)\nfor ch in (chr(0x200B), chr(0x200C), chr(0x200D), chr(0xFEFF)):\n    print(display_width(ch), display_width('a' + ch + 'b'), repr(pad_to('a' + ch, 3)), repr(pad_to(ch, 2, 'center')))\nfor t in ('X', 'XX', E, 'ab' + E, E + 'X', E + '[', E + ']', E + '[31', E + ']0;t', E + '[31mred' + E + '[0m', E + '[1m' + chr(0x65E5) + chr(0x672C) + E + '[0m ok', 'e' + chr(0x301), chr(7) + 'a'):\n    print(repr(strip_ansi(t)), display_width(t))\n",
+  "sentence": "not stated",
+  "reason": "The literal stands for the character after an ESC at the very end of the text. It is only compared with '[' and ']', and neither '' nor 'XXXX' equals them. Search: display_width and pad_to with each of the four zero-width characters, and strip_ansi and display_width on 13 texts, among them an ESC at the end of the text, unterminated sequences, wide characters and a combining character.",
+  "tags": []
+ },
+ "task311:98": {
+  "class": "S",
+  "snippet": "from src.solution import display_width\nprint(display_width('co' + chr(0xAD) + 'op'), display_width(chr(0x200E)))\n",
+  "sentence": "0 for control characters (categories Cc and Cf)",
+  "reason": "The mutant removes the category Cf from the width-0 rule. A format character outside the four listed ones, such as the soft hyphen U+00AD, then has width 1.",
+  "tags": []
+ },
+ "task313:1": {
+  "class": "N",
+  "snippet": "from src.solution import words_to_int\ntexts = ['zero', 'Zero', 'minus zero', 'one', 'nineteen', 'twenty', 'ninety-nine', 'hundred', 'one hundred', 'nine hundred ninety nine', 'two thousand and twenty-four',\n         'minus three hundred million five', 'one hundred thousand', 'thousand', 'one billion two million three thousand four', 'hundred thousand', 'five hundred and one',\n         'hundred hundred', 'one hundred hundred', 'twenty hundred', 'ten hundred', 'five three', 'twenty ten', 'five twenty', 'twenty twenty', 'one hundred two hundred',\n         'one hundred twenty hundred', 'hundred one hundred', 'one thousand hundred', 'one thousand one thousand', 'one thousand one million', 'zero five', 'five zero',\n         'zero hundred', 'zero thousand', 'twenty zero', 'XXzeroXX', 'xxzeroxx', 'XXhundredXX', 'xxunitxx', '', 'minus', 'and', 'eleven hundred', 'nine hundred one']\nfor t in texts:\n    try:\n        print(words_to_int(t))\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the key 'zero' of the unit table. The text 'zero' is handled by a separate check before the table is used, and the changed key holds upper-case letters, which the lower-cased input can never match. Search: words_to_int on 45 texts that cover every kind of word, valid and invalid orders of unit, tens, hundred and scale words, and the mutated words themselves in both cases.",
+  "tags": []
+ },
+ "task313:2": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('one'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'one' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:3": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('two'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'two' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:4": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('three'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'three' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:5": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('four'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'four' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:6": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('five'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'five' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:7": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('six'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'six' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:8": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('seven'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'seven' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:9": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('eight'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'eight' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:10": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('nine'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'nine' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:11": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('ten'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'ten' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:12": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('eleven'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'eleven' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:14": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('thirteen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'thirteen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:15": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('fourteen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'fourteen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:16": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('fifteen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'fifteen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:17": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('sixteen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'sixteen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:18": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('seventeen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'seventeen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:19": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('eighteen'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'eighteen' in the unit table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:27": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('thirty'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'thirty' in the tens table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:29": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('fifty'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'fifty' in the tens table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:30": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('sixty'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'sixty' in the tens table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:31": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('seventy'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'seventy' in the tens table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:32": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('eighty'))\n",
+  "sentence": "Recognized words: zero, one through nineteen, the tens twenty through ninety, hundred, thousand, million, billion.",
+  "reason": "The mutant changes the word 'eighty' in the tens table, so the word is unknown and raises ValueError.",
+  "tags": []
+ },
+ "task313:63": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('zero hundred'))\n",
+  "sentence": "'zero' combined with any other number word raises ValueError",
+  "reason": "With the mutant the check for 'zero' never fires and zero is read as a unit of value 0. 'zero hundred' then gives 100, 'zero thousand' gives 1000 and 'twenty zero' gives 20, where the reference raises ValueError.",
+  "tags": []
+ },
+ "task313:92": {
+  "class": "S",
+  "snippet": "from src.solution import words_to_int\nprint(words_to_int('five twenty'))\n",
+  "sentence": "a unit or tens word that cannot follow the previous word (for example 'five three' or 'twenty ten')",
+  "reason": "With the mutant a tens word after a unit word is accepted, so 'five twenty' gives 25 where the reference raises ValueError.",
+  "tags": []
+ },
+ "task313:102": {
+  "class": "N",
+  "snippet": "from src.solution import words_to_int\ntexts = ['zero', 'Zero', 'minus zero', 'one', 'nineteen', 'twenty', 'ninety-nine', 'hundred', 'one hundred', 'nine hundred ninety nine', 'two thousand and twenty-four',\n         'minus three hundred million five', 'one hundred thousand', 'thousand', 'one billion two million three thousand four', 'hundred thousand', 'five hundred and one',\n         'hundred hundred', 'one hundred hundred', 'twenty hundred', 'ten hundred', 'five three', 'twenty ten', 'five twenty', 'twenty twenty', 'one hundred two hundred',\n         'one hundred twenty hundred', 'hundred one hundred', 'one thousand hundred', 'one thousand one thousand', 'one thousand one million', 'zero five', 'five zero',\n         'zero hundred', 'zero thousand', 'twenty zero', 'XXzeroXX', 'xxzeroxx', 'XXhundredXX', 'xxunitxx', '', 'minus', 'and', 'eleven hundred', 'nine hundred one']\nfor t in texts:\n    try:\n        print(words_to_int(t))\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes one of four conditions that reject a misplaced 'hundred'. After a 'hundred' the group value is at least 100, so the condition group >= 100 on the same line rejects the same texts. Search: words_to_int on 45 texts that cover every kind of word, valid and invalid orders of unit, tens, hundred and scale words, and the mutated words themselves in both cases.",
+  "tags": []
+ },
+ "task313:119": {
+  "class": "N",
+  "snippet": "from src.solution import words_to_int\ntexts = ['zero', 'Zero', 'minus zero', 'one', 'nineteen', 'twenty', 'ninety-nine', 'hundred', 'one hundred', 'nine hundred ninety nine', 'two thousand and twenty-four',\n         'minus three hundred million five', 'one hundred thousand', 'thousand', 'one billion two million three thousand four', 'hundred thousand', 'five hundred and one',\n         'hundred hundred', 'one hundred hundred', 'twenty hundred', 'ten hundred', 'five three', 'twenty ten', 'five twenty', 'twenty twenty', 'one hundred two hundred',\n         'one hundred twenty hundred', 'hundred one hundred', 'one thousand hundred', 'one thousand one thousand', 'one thousand one million', 'zero five', 'five zero',\n         'zero hundred', 'zero thousand', 'twenty zero', 'XXzeroXX', 'xxzeroxx', 'XXhundredXX', 'xxunitxx', '', 'minus', 'and', 'eleven hundred', 'nine hundred one']\nfor t in texts:\n    try:\n        print(words_to_int(t))\n    except ValueError:\n        print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The mutant changes the marker that is stored after a 'hundred'. The marker is compared with 'unit', 'tens' and 'hundred' only, and the one comparison with 'hundred' is covered by the condition group >= 100 on the same line. Search: words_to_int on 45 texts that cover every kind of word, valid and invalid orders of unit, tens, hundred and scale words, and the mutated words themselves in both cases.",
+  "tags": []
+ },
+ "task317:20": {
+  "class": "U",
+  "snippet": "from src.solution import TextBuffer\nTextBuffer().insert('0', 'a')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task317:43": {
+  "class": "U",
+  "snippet": "from src.solution import TextBuffer\nb = TextBuffer(); b.insert(0, 'abc')\nb.delete(0, '1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task318:13": {
+  "class": "U",
+  "snippet": "from src.solution import Point\nPoint('1', 2)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task318:15": {
+  "class": "U",
+  "snippet": "from src.solution import Point\nPoint(1, '2')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task318:24": {
+  "class": "U",
+  "snippet": "from src.solution import Point\nPoint(1, 2).translated('1', 2)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task318:26": {
+  "class": "U",
+  "snippet": "from src.solution import Point\nPoint(1, 2).translated(1, '2')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task321:4": {
+  "class": "U",
+  "snippet": "from src.solution import lazy_property\nclass C:\n    pass\ndef first(self): return 1\ndef second(self): return 2\nC.v = lazy_property(first)\nC.w = lazy_property(second)\nc = C()\nprint(c.v, c.w)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the name of the attribute from which the descriptor takes its first name. When the descriptor is used as a decorator in a class body, Python sets the name again and there is no difference. A difference shows only when two descriptors are attached to a class after the class was created: with the mutant both use the same cache key. The description covers the use as a decorator only.",
+  "tags": []
+ },
+ "task321:5": {
+  "class": "U",
+  "snippet": "from src.solution import lazy_property\nclass Callable_:\n    def __call__(self, instance): return 1\nclass C:\n    pass\nC.v = lazy_property(Callable_())\nC().v = 5\n",
+  "sentence": "not stated",
+  "reason": "The literal is the name used for a callable without __name__. It can be seen only when such a callable is attached to a class after the class was created, and then only in the message text of the AttributeError on assignment. The description covers the use as a decorator only and gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task321:8": {
+  "class": "N",
+  "snippet": "from src.solution import lazy_property, compute_count\nclass C:\n    calls = 0\n    @lazy_property\n    def value(self):\n        C.calls += 1\n        return None\n    @lazy_property\n    def other(self):\n        return [C.calls]\nclass S:\n    __slots__ = ('__dict__',)\n    @lazy_property\n    def value(self):\n        return 42\na, b, s = C(), C(), S()\nprint(a.value, a.value, a.other, b.value, compute_count(a, 'value'), compute_count(b, 'value'), compute_count(b, 'other'), C.calls)\ndel a.value\nprint(a.value, compute_count(a, 'value'), s.value, s.value, compute_count(s, 'value'), isinstance(C.value, lazy_property))\nfor action in ('del b.other', 'a.value = 1', 'compute_count(a, \"calls\")'):\n    try:\n        exec(action)\n    except AttributeError as e:\n        print('AttributeError', e)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the first part of the private key under which the cached value is kept in the instance __dict__. The description calls these keys private and gives no names. Search: first and repeated reads, a cached None, two properties on one class, two instances, del and a read after del, compute_count, a class with __slots__, and the three AttributeError cases. Only a look into the instance __dict__ would show the changed key.",
+  "tags": []
+ },
+ "task324:14": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nFixedBackoff('1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task324:18": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nLinearBackoff('1', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task324:21": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nLinearBackoff(1, '1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task324:28": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nExponentialBackoff('1', 2, 5)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task324:31": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nExponentialBackoff(1, '2', 5)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task324:34": {
+  "class": "U",
+  "snippet": "from src.solution import FixedBackoff, LinearBackoff, ExponentialBackoff\nExponentialBackoff(1, 2, '5')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task325:33": {
+  "class": "N",
+  "snippet": "from src.solution import Var, Const, Not, And, Or\nexprs = [And(Var('a'), Const(True)), Or(Var('a'), Const(True)), And(Or(Var('b'), Var('a')), Not(And(Var('a'), Const(False)))), Or(And(Var('a'), Var('b')), Not(Not(Var('c'))))]\nfor e in exprs:\n    print(e.to_string(), e.simplify().to_string(), e.variables(), e.evaluate({'a': True, 'b': False, 'c': False}), e == e.simplify(), hash(e) == hash(e.simplify()))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the default symbol of the private base class of And and Or. Both classes set their own symbol, and the base class is not named in the description. Search: to_string, simplify, variables, evaluate, equality and hash on four expressions with And, Or and Not.",
+  "tags": []
+ },
+ "task327:15": {
+  "class": "U",
+  "snippet": "from src.solution import Circle, Rectangle, TextRenderer\nCircle(TextRenderer(), '1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task327:19": {
+  "class": "U",
+  "snippet": "from src.solution import Circle, Rectangle, TextRenderer\nRectangle(TextRenderer(), '1', 2)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task327:21": {
+  "class": "U",
+  "snippet": "from src.solution import Circle, Rectangle, TextRenderer\nRectangle(TextRenderer(), 1, '2')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task328:8": {
+  "class": "U",
+  "snippet": "from src.solution import matches\nmatches('a..b', 'a.b')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task328:16": {
+  "class": "U",
+  "snippet": "from src.solution import matches\nmatches('a.b', 'a..b')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task328:47": {
+  "class": "U",
+  "snippet": "from src.solution import TopicBus\nTopicBus().publish('a..b', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task331:27": {
+  "class": "S",
+  "snippet": "from src.solution import debug_leftovers\nprint(debug_leftovers('from pdb.sub import x\\n'))\n",
+  "sentence": "an import statement (import or from-import) that imports the module pdb or ipdb, including dotted forms like pdb.something and aliases (kind 'import')",
+  "reason": "The mutant no longer cuts the module name of a from-import at the first dot, so a dotted form such as pdb.sub is not reported.",
+  "tags": []
+ },
+ "task332:59": {
+  "class": "S",
+  "snippet": "from src.solution import docstring_arg_issues\nsrc = 'try:\\n    pass\\nexcept ValueError:\\n    def f(a, b):\\n        \"\"\"Doc.\\n\\n        Args:\\n            a: first\\n        \"\"\"\\n'\nprint(docstring_arg_issues(src))\n",
+  "sentence": "at any nesting level, including definitions inside if, for, while, try, and with blocks",
+  "reason": "The mutant no longer follows child nodes that are not statements and hold a body, which are except handlers and match cases. A function defined in an except handler is then not examined. The class S rests on reading 'inside try blocks' in the description as covering the except handlers of a try statement.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task333:33": {
+  "class": "S",
+  "snippet": "from src.solution import boolean_parameters\nprint(boolean_parameters('try:\\n    pass\\nexcept ValueError:\\n    def f(a, verbose=False):\\n        pass\\n'))\n",
+  "sentence": "for every function or method definition anywhere in the module, including inside if, for, while, try, and with blocks",
+  "reason": "The mutant no longer follows child nodes that are not statements and hold a body, which are except handlers and match cases. A function defined in an except handler is then not reported. The class S rests on reading 'inside try blocks' in the description as covering the except handlers of a try statement.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task335:9": {
+  "class": "S",
+  "snippet": "from src.solution import global_usage\nprint(global_usage('import os.path\\ndef f():\\n    return os.getcwd()\\n'))\n",
+  "sentence": "and by imports (the bound alias)",
+  "reason": "For 'import os.path' the bound module-level name is os. The mutant records 'os.path' as the name, so a read of os inside a function is not listed.",
+  "tags": []
+ },
+ "task335:29": {
+  "class": "S",
+  "snippet": "from src.solution import global_usage\nprint(global_usage('import os\\ndef f():\\n    import os.path\\n    return os.getcwd()\\n'))\n",
+  "sentence": "a name counts as bound in a function when it is a parameter, is assigned or used as a loop or with-as or except-as target, is defined as a nested function or class, is imported, or is declared global or nonlocal there",
+  "reason": "For 'import os.path' inside a function the bound name is os. The mutant records 'os.path', so os does not count as bound in the function and is listed as a read of the module-level name.",
+  "tags": []
+ },
+ "task336:3": {
+  "class": "S",
+  "snippet": "from src.solution import string_concat_in_loops\nsrc = \"s = ''\\nfor x in xs:\\n    try:\\n        pass\\n    except* ValueError:\\n        s += x\\n\"\nprint(string_concat_in_loops(src))\n",
+  "sentence": "for a try statement that is the body, then each except handler, then else, then finally",
+  "reason": "On Python 3.11 or later a try statement with except* is parsed as ast.TryStar. The mutant no longer treats it as a try statement, so its handlers are not walked and a concatenation in a handler is not reported. The class S rests on reading 'try' in the description as covering the except* form.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task337:4": {
+  "class": "S",
+  "snippet": "from src.solution import flaky_signals\nprint(flaky_signals('def test_x():\\n    random.choice([1, 2])\\n'))\n",
+  "sentence": "signal 'random' when a call's callee is the attribute random, randint, choice, or shuffle on the name random",
+  "reason": "The mutant changes one entry of the table of flagged calls, so a call to random.choice in a test is not reported.",
+  "tags": []
+ },
+ "task337:5": {
+  "class": "S",
+  "snippet": "from src.solution import flaky_signals\nprint(flaky_signals('def test_x():\\n    random.shuffle(xs)\\n'))\n",
+  "sentence": "signal 'random' when a call's callee is the attribute random, randint, choice, or shuffle on the name random",
+  "reason": "The mutant changes one entry of the table of flagged calls, so a call to random.shuffle in a test is not reported.",
+  "tags": []
+ },
+ "task337:11": {
+  "class": "S",
+  "snippet": "from src.solution import flaky_signals\nprint(flaky_signals('def test_x():\\n    datetime.utcnow()\\n'))\n",
+  "sentence": "signal 'clock' when a call's callee is time.time, datetime.now, datetime.utcnow, or date.today",
+  "reason": "The mutant changes one entry of the table of flagged calls, so a call to datetime.utcnow in a test is not reported.",
+  "tags": []
+ },
+ "task337:12": {
+  "class": "S",
+  "snippet": "from src.solution import flaky_signals\nprint(flaky_signals('def test_x():\\n    datetime.utcnow()\\n'))\n",
+  "sentence": "signal 'clock' when a call's callee is time.time, datetime.now, datetime.utcnow, or date.today",
+  "reason": "The mutant changes one entry of the table of flagged calls, so a call to datetime.utcnow in a test is not reported.",
+  "tags": []
+ },
+ "task339:4": {
+  "class": "S",
+  "snippet": "from src.solution import assert_equal\nassert_equal('a\\nb', 'a\\nc')\n",
+  "sentence": "with fromfile 'expected', tofile 'actual', lineterm '', and n=3",
+  "reason": "The mutant changes the lineterm argument of difflib.unified_diff. The three header lines of the diff in the message then end in 'XXXX'.",
+  "tags": []
+ },
+ "task341:7": {
+  "class": "U",
+  "snippet": "from src.solution import compare_golden\nprint(repr(compare_golden('a\\n', 'g.txt', update=True)))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the text returned by __repr__ of GoldenResult. The description gives the four attributes and does not mention a representation. The attributes are the same.",
+  "tags": []
+ },
+ "task341:8": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nopen('g.txt', 'w').write('a\\nb\\n')\nr = compare_golden('aX\\nb\\n', 'g.txt')\nprint(r.matched, r.diff)\n",
+  "sentence": "trailing spaces and tabs are removed from every line, and the text ends with exactly one newline",
+  "reason": "The mutant removes trailing 'X' characters from every line as well as spaces and tabs, so a text that differs from the golden file by an X at a line end is reported as matching.",
+  "tags": []
+ },
+ "task341:14": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nopen('g.txt', 'w').write('')\nr = compare_golden('XXXX', 'g.txt')\nprint(r.matched, r.diff)\n",
+  "sentence": "trailing spaces and tabs are removed from every line, and the text ends with exactly one newline",
+  "reason": "With the mutant the text 'XXXX' is normalized to the empty text, so it matches an empty golden file.",
+  "tags": []
+ },
+ "task341:15": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nopen('g.txt', 'w').write('')\nr = compare_golden('XX\\n', 'g.txt')\nprint(r.matched, r.diff)\n",
+  "sentence": "trailing spaces and tabs are removed from every line, and the text ends with exactly one newline",
+  "reason": "With the mutant a text that holds only the letter X and newlines is normalized to the empty text, so it matches an empty golden file.",
+  "tags": []
+ },
+ "task341:19": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nr = compare_golden(' \\n', 'g.txt', update=True)\nprint(r.matched, r.created, repr(open('g.txt').read()))\n",
+  "sentence": "a text that is empty or holds only spaces, tabs, and newlines becomes empty",
+  "reason": "With the mutant a text that holds only whitespace is normalized to 'XXXX' and not to the empty text, and that text is written to a new golden file.",
+  "tags": []
+ },
+ "task341:20": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nr = compare_golden('endX', 'g.txt', update=True)\nprint(r.matched, r.created, repr(open('g.txt').read()))\n",
+  "sentence": "trailing spaces and tabs are removed from every line, and the text ends with exactly one newline",
+  "reason": "The mutant removes trailing 'X' characters at the end of the text as well as newlines, so a text that ends in X loses it in the golden file.",
+  "tags": []
+ },
+ "task341:44": {
+  "class": "S",
+  "snippet": "from src.solution import compare_golden\nopen('g.txt', 'w').write('a\\n')\nprint(compare_golden('b\\n', 'g.txt').diff)\n",
+  "sentence": "diff holds the lines of difflib.unified_diff over the golden lines and the actual lines with fromfile 'golden', tofile 'actual', and lineterm ''",
+  "reason": "The mutant changes the lineterm argument of difflib.unified_diff. The three header lines of the diff then end in 'XXXX'.",
+  "tags": []
+ },
+ "task342:26": {
+  "class": "N",
+  "snippet": "from src.solution import cognitive_complexity, functions_over\nsrc = \"\"\"\ndef f(a, b):\n    if a and b or a:\n        for x in b:\n            if x:\n                return f(x, a)\n            elif a or b:\n                pass\n            else:\n                pass\n        else:\n            while a and (b or a) and b:\n                pass\n    try:\n        with a as c, b:\n            pass\n    except ValueError:\n        if a: pass\n    except (KeyError, TypeError) as e:\n        pass\n    else:\n        x = a or b\n    finally:\n        y = [i for i in a if i and b]\n    match a:\n        case 1 if a and b:\n            if b: pass\n        case _:\n            pass\n    def inner():\n        return a and b\n    return a if b else (a or b)\nclass C:\n    def m(self, a):\n        try:\n            return self.m(a) and m(a)\n        finally:\n            pass\n\"\"\"\nprint(cognitive_complexity(src), functions_over(src, 3))\nprint(cognitive_complexity('def f(a, b):\\n    if a:\\n        for x in b:\\n            if x:\\n                return 1\\ndef g(a, b, c):\\n    return a and b or c\\n'))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the field name 'body' in the list of statement fields that a private helper skips when it collects the expressions attached to a statement. With the mutant the field is not skipped, but it holds statements or handlers and no expressions, so nothing more is collected. Search: cognitive_complexity and functions_over on a function with if, elif, else, for with else, while, try with two handlers, else and finally, with, match, a nested function, boolean expressions in several places and recursive calls, on a method, and on the example of the description.",
+  "tags": []
+ },
+ "task342:27": {
+  "class": "N",
+  "snippet": "from src.solution import cognitive_complexity, functions_over\nsrc = \"\"\"\ndef f(a, b):\n    if a and b or a:\n        for x in b:\n            if x:\n                return f(x, a)\n            elif a or b:\n                pass\n            else:\n                pass\n        else:\n            while a and (b or a) and b:\n                pass\n    try:\n        with a as c, b:\n            pass\n    except ValueError:\n        if a: pass\n    except (KeyError, TypeError) as e:\n        pass\n    else:\n        x = a or b\n    finally:\n        y = [i for i in a if i and b]\n    match a:\n        case 1 if a and b:\n            if b: pass\n        case _:\n            pass\n    def inner():\n        return a and b\n    return a if b else (a or b)\nclass C:\n    def m(self, a):\n        try:\n            return self.m(a) and m(a)\n        finally:\n            pass\n\"\"\"\nprint(cognitive_complexity(src), functions_over(src, 3))\nprint(cognitive_complexity('def f(a, b):\\n    if a:\\n        for x in b:\\n            if x:\\n                return 1\\ndef g(a, b, c):\\n    return a and b or c\\n'))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the field name 'orelse' in the list of statement fields that a private helper skips when it collects the expressions attached to a statement. With the mutant the field is not skipped, but it holds statements or handlers and no expressions, so nothing more is collected. Search: cognitive_complexity and functions_over on a function with if, elif, else, for with else, while, try with two handlers, else and finally, with, match, a nested function, boolean expressions in several places and recursive calls, on a method, and on the example of the description.",
+  "tags": []
+ },
+ "task342:28": {
+  "class": "N",
+  "snippet": "from src.solution import cognitive_complexity, functions_over\nsrc = \"\"\"\ndef f(a, b):\n    if a and b or a:\n        for x in b:\n            if x:\n                return f(x, a)\n            elif a or b:\n                pass\n            else:\n                pass\n        else:\n            while a and (b or a) and b:\n                pass\n    try:\n        with a as c, b:\n            pass\n    except ValueError:\n        if a: pass\n    except (KeyError, TypeError) as e:\n        pass\n    else:\n        x = a or b\n    finally:\n        y = [i for i in a if i and b]\n    match a:\n        case 1 if a and b:\n            if b: pass\n        case _:\n            pass\n    def inner():\n        return a and b\n    return a if b else (a or b)\nclass C:\n    def m(self, a):\n        try:\n            return self.m(a) and m(a)\n        finally:\n            pass\n\"\"\"\nprint(cognitive_complexity(src), functions_over(src, 3))\nprint(cognitive_complexity('def f(a, b):\\n    if a:\\n        for x in b:\\n            if x:\\n                return 1\\ndef g(a, b, c):\\n    return a and b or c\\n'))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the field name 'finalbody' in the list of statement fields that a private helper skips when it collects the expressions attached to a statement. With the mutant the field is not skipped, but it holds statements or handlers and no expressions, so nothing more is collected. Search: cognitive_complexity and functions_over on a function with if, elif, else, for with else, while, try with two handlers, else and finally, with, match, a nested function, boolean expressions in several places and recursive calls, on a method, and on the example of the description.",
+  "tags": []
+ },
+ "task342:29": {
+  "class": "N",
+  "snippet": "from src.solution import cognitive_complexity, functions_over\nsrc = \"\"\"\ndef f(a, b):\n    if a and b or a:\n        for x in b:\n            if x:\n                return f(x, a)\n            elif a or b:\n                pass\n            else:\n                pass\n        else:\n            while a and (b or a) and b:\n                pass\n    try:\n        with a as c, b:\n            pass\n    except ValueError:\n        if a: pass\n    except (KeyError, TypeError) as e:\n        pass\n    else:\n        x = a or b\n    finally:\n        y = [i for i in a if i and b]\n    match a:\n        case 1 if a and b:\n            if b: pass\n        case _:\n            pass\n    def inner():\n        return a and b\n    return a if b else (a or b)\nclass C:\n    def m(self, a):\n        try:\n            return self.m(a) and m(a)\n        finally:\n            pass\n\"\"\"\nprint(cognitive_complexity(src), functions_over(src, 3))\nprint(cognitive_complexity('def f(a, b):\\n    if a:\\n        for x in b:\\n            if x:\\n                return 1\\ndef g(a, b, c):\\n    return a and b or c\\n'))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the field name 'handlers' in the list of statement fields that a private helper skips when it collects the expressions attached to a statement. With the mutant the field is not skipped, but it holds statements or handlers and no expressions, so nothing more is collected. Search: cognitive_complexity and functions_over on a function with if, elif, else, for with else, while, try with two handlers, else and finally, with, match, a nested function, boolean expressions in several places and recursive calls, on a method, and on the example of the description.",
+  "tags": []
+ },
+ "task342:76": {
+  "class": "S",
+  "snippet": "from src.solution import cognitive_complexity\nprint(cognitive_complexity('def f(a):\\n    try:\\n        pass\\n    except* ValueError:\\n        if a:\\n            pass\\n'))\n",
+  "sentence": "a for, async for, while, or try statement adds 1 plus the nesting level",
+  "reason": "On Python 3.11 or later a try statement with except* is parsed as ast.TryStar. The mutant no longer treats it as a try statement, so the statement and its handlers add nothing to the score. The class S rests on reading 'try' in the description as covering the except* form.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task344:73": {
+  "class": "U",
+  "snippet": "from src.solution import SelectBuilder\nSelectBuilder('t').limit(-1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task344:74": {
+  "class": "U",
+  "snippet": "from src.solution import SelectBuilder\nSelectBuilder('t').offset(-1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:10": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.put('1', {}, 5)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:11": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.put(1, {}, '5')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:35": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.get('1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:40": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.history('1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:43": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.revert('1', 1, 5)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:44": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.revert(1, 1, '5')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task347:57": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import VersionedStore\ns = VersionedStore(sqlite3.connect(':memory:'))\ns.delete('1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task350:16": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import check_integrity\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE users(id INTEGER PRIMARY KEY)')\nconn.execute('CREATE TABLE XXsqlite_XXorders(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id))')\nconn.execute('INSERT INTO XXsqlite_XXorders VALUES (1, 7)')\nconn.commit()\nprint(check_integrity(conn))\n",
+  "sentence": "inspects every user table (names from sqlite_master of type table, excluding names whose text starts with the prefix sqlite_",
+  "reason": "The mutant changes the prefix of the excluded table names from 'sqlite_' to 'XXsqlite_XX'. The internal tables of SQLite have no foreign keys, so including them changes nothing. A user table whose name starts with 'XXsqlite_XX' is skipped by the mutant, and its orphan row is not reported.",
+  "tags": []
+ },
+ "task350:85": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import fix_orphans\nconn = sqlite3.connect(':memory:')\nconn.execute('CREATE TABLE parent(a INTEGER, b INTEGER, PRIMARY KEY(a, b))')\nconn.execute('CREATE TABLE child(x INTEGER NOT NULL, y INTEGER, FOREIGN KEY(x, y) REFERENCES parent(a, b))')\nconn.execute('INSERT INTO child VALUES (1, 2)')\nconn.commit()\ntry:\n    print(fix_orphans(conn, 'null'))\nexcept Exception as e:\n    print(type(e).__name__)\n",
+  "sentence": "'null' raises ValueError without writing when any referencing column is declared NOT NULL",
+  "reason": "With the mutant the column names of a composite foreign key are not split, so the NOT NULL check finds no column. The update is then tried and SQLite raises IntegrityError, where the reference raises ValueError before any write.",
+  "tags": []
+ },
+ "task351:46": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE INSERT ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.rebuild()\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "on failure only this call's changes are undone and the caller's earlier uncommitted work is kept",
+  "reason": "The literal is the SQL text that rolls back to the savepoint when rebuild fails inside a transaction of the caller. With the mutant the text is not valid SQL, so the delete that rebuild already made is not undone and the summary stays empty.",
+  "tags": []
+ },
+ "task351:47": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE INSERT ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.rebuild()\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the SQL text that releases the savepoint after the rollback when rebuild fails inside a transaction of the caller. With the mutant the changes are undone as before, but the release raises sqlite3.OperationalError, which replaces the original IntegrityError. The description says that the changes of the failing call are undone. It does not say which exception leaves the method.",
+  "tags": []
+ },
+ "task351:62": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE INSERT ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.record('b', 2.0)\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "on failure only this call's changes are undone and the caller's earlier uncommitted work is kept",
+  "reason": "The literal is the SQL text that rolls back to the savepoint when record fails inside a transaction of the caller. With the mutant the text is not valid SQL, so the source row that record already inserted is not undone.",
+  "tags": []
+ },
+ "task351:63": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE INSERT ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.record('b', 2.0)\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the SQL text that releases the savepoint after the rollback when record fails inside a transaction of the caller. With the mutant the changes are undone as before, but the release raises sqlite3.OperationalError, which replaces the original IntegrityError. The description says that the changes of the failing call are undone. It does not say which exception leaves the method.",
+  "tags": []
+ },
+ "task351:76": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute('BEGIN')\ntry:\n    print(t.remove(first))\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "on success the savepoint is released and the transaction stays open for the caller to commit",
+  "reason": "The literal is the SQL text that opens the savepoint of remove inside a transaction of the caller. With the mutant the text is not valid SQL, so remove raises sqlite3.OperationalError and removes nothing.",
+  "tags": []
+ },
+ "task351:81": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute('BEGIN')\ntry:\n    print(t.remove(first))\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "on success the savepoint is released and the transaction stays open for the caller to commit",
+  "reason": "The literal is the SQL text that releases the savepoint when remove succeeds inside a transaction of the caller. With the mutant the text is not valid SQL, so the work of remove is rolled back and sqlite3.OperationalError is raised.",
+  "tags": []
+ },
+ "task351:82": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE UPDATE ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.remove(first)\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "on failure only this call's changes are undone and the caller's earlier uncommitted work is kept",
+  "reason": "The literal is the SQL text that rolls back to the savepoint when remove fails inside a transaction of the caller. With the mutant the text is not valid SQL, so the delete of the source row is not undone.",
+  "tags": []
+ },
+ "task351:83": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import SummaryTable\nconn = sqlite3.connect(':memory:', isolation_level=None)\nconn.execute('CREATE TABLE src(g TEXT, v REAL)')\nt = SummaryTable(conn, 'src', 'g', 'v')\nfirst = t.record('a', 1.5)\n\nconn.execute(\"CREATE TRIGGER block BEFORE UPDATE ON src_summary BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.execute('BEGIN')\ntry:\n    t.remove(first)\nexcept Exception as e:\n    print(type(e).__name__)\n\nprint('source rows', conn.execute('SELECT COUNT(*) FROM src').fetchone()[0], 'summary rows', conn.execute('SELECT group_key, total, count FROM src_summary').fetchall(), 'in transaction', conn.in_transaction)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the SQL text that releases the savepoint after the rollback when remove fails inside a transaction of the caller. With the mutant the changes are undone as before, but the release raises sqlite3.OperationalError, which replaces the original IntegrityError. The description says that the changes of the failing call are undone. It does not say which exception leaves the method.",
+  "tags": []
+ },
+ "task352:25": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import paginate\nconn = sqlite3.connect(':memory:')\npaginate(conn, 'SELECT 1', page=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task352:26": {
+  "class": "U",
+  "snippet": "import sqlite3\nfrom src.solution import paginate\nconn = sqlite3.connect(':memory:')\npaginate(conn, 'SELECT 1', per_page=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task358:13": {
+  "class": "S",
+  "snippet": "import sqlite3\nfrom src.solution import TreeStore\nconn = sqlite3.connect(':memory:')\ns = TreeStore(conn)\nconn.execute(\"CREATE TRIGGER block BEFORE INSERT ON closure BEGIN SELECT RAISE(ABORT, 'blocked'); END\")\nconn.commit()\ntry:\n    s.add('a')\nexcept Exception as e:\n    print(type(e).__name__)\nprint('in transaction', conn.in_transaction, 'nodes', conn.execute('SELECT COUNT(*) FROM nodes').fetchone()[0])\n",
+  "sentence": "add, move, and delete commit when the connection had no open transaction when they were called",
+  "reason": "The literal is the SQL text that releases the savepoint after the rollback when a write fails. With the mutant the text is not valid SQL. The changes are undone as before, but sqlite3.OperationalError replaces the original error and the commit that follows is not reached, so the connection is left inside an open transaction although it had none when add was called. The class S rests on reading the commit rule of the description as covering a failed call.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task360:2": {
+  "class": "S",
+  "snippet": "from src.solution import sign_cookie\nprint(sign_cookie('aaW', b'k', 1000).split('.')[0])\n",
+  "sentence": "base64url means base64.urlsafe_b64encode with trailing '=' removed",
+  "reason": "The mutant strips trailing 'X' as well as '='. The base64url text of the value 'aaW' is 'YWFX', and the mutant returns 'YWF' as the first part of the cookie.",
+  "tags": []
+ },
+ "task362:13": {
+  "class": "U",
+  "snippet": "from src.solution import NonceRegistry\nNonceRegistry(30).check_and_store('n', '1', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task362:14": {
+  "class": "U",
+  "snippet": "from src.solution import NonceRegistry\nNonceRegistry(30).check_and_store('n', 1, '1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task362:26": {
+  "class": "U",
+  "snippet": "from src.solution import NonceRegistry\nNonceRegistry(30).purge('1')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task366:4": {
+  "class": "N",
+  "snippet": "from src.solution import GrantStore\nfor secret in (b'k', b'XX', b'secret'):\n    store = GrantStore(secret)\n    for i, subject in enumerate(('a', 'ab', 'abc', 'alice', 'X', 'XX', 'W' * 7)):\n        for scope in (['read'], ['r', 'XW'], []):\n            g = store.issue(subject, scope, 200 + i, rng=lambda n: bytes([i]) * n)\n            p = store.check(g, scope[0], 100) if scope else None\n            print(g, p == {'sub': subject, 'scope': scope, 'exp': 200 + i, 'jti': ('%02x' % i) * 16} if scope else '')\n",
+  "sentence": "not stated",
+  "reason": "The mutant strips trailing 'X' as well as '='. The two encoded parts cannot end in 'X': a JSON object ends in '}', whose last base64 character is '9', 'Q' or '0', and the last character of a 32-byte digest carries four bits, which excludes 'X'. Search: issue and check for three secrets, seven subjects of different lengths and three scopes, so that the payload has each length modulo 3.",
+  "tags": []
+ },
+ "task369:6": {
+  "class": "U",
+  "snippet": "from src.solution import LoginThrottle\nLoginThrottle(base_delay=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task369:7": {
+  "class": "U",
+  "snippet": "from src.solution import LoginThrottle\nLoginThrottle(factor=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task369:8": {
+  "class": "U",
+  "snippet": "from src.solution import LoginThrottle\nLoginThrottle(max_delay=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task369:9": {
+  "class": "U",
+  "snippet": "from src.solution import LoginThrottle\nLoginThrottle(ip_window=0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task372:7": {
+  "class": "U",
+  "snippet": "from src.solution import sign_webhook, verify_webhook\nsign_webhook('{}', b'k', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task372:8": {
+  "class": "U",
+  "snippet": "from src.solution import sign_webhook, verify_webhook\nsign_webhook(b'{}', 'k', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task372:16": {
+  "class": "U",
+  "snippet": "from src.solution import sign_webhook, verify_webhook\nverify_webhook('t=1', '{}', b'k', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task372:17": {
+  "class": "U",
+  "snippet": "from src.solution import sign_webhook, verify_webhook\nverify_webhook('t=1', b'{}', 'k', 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task375:5": {
+  "class": "U",
+  "snippet": "from src.solution import parse_authorization\nparse_authorization('')\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit check for an empty header never fires for '', and the error comes from the next check. The exception type is ValueError in both, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task375:13": {
+  "class": "S",
+  "snippet": "from src.solution import parse_authorization\nprint(parse_authorization('Bearer Xabc'))\n",
+  "sentence": "credentials is the remainder after the run of spaces, unchanged",
+  "reason": "The mutant strips leading 'X' characters from the credentials as well as spaces, so credentials that start with X come back shortened.",
+  "tags": []
+ },
+ "task378:35": {
+  "class": "N",
+  "snippet": "from src.solution import normalize_query, canonical_url\nchars = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '&=+%') + '\u00e9 X'\nfrom urllib.parse import quote\nq = quote(chars, safe='') + '=' + quote(chars, safe='') + '&X=X&b=2&a=1&a=%20x&=e&k'\nprint(normalize_query(q))\nprint(normalize_query(q, sort=False, drop_empty=True, blacklist=('X',)))\nprint(canonical_url('HTTP://Example.COM:80/p?z=1&y=2&X=%58'), canonical_url('https://u:p@h:8443/X?X=X+X#X', sort=False))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the safe argument of urllib.parse.quote for the key. The mutant makes 'X' a safe character, and quote never encodes letters anyway. Search: normalize_query on keys and values that hold every printable ASCII character, a non-ASCII character and the letter X, with and without sorting, drop_empty and a blacklist, and canonical_url on two URLs.",
+  "tags": []
+ },
+ "task378:36": {
+  "class": "N",
+  "snippet": "from src.solution import normalize_query, canonical_url\nchars = ''.join(chr(c) for c in range(33, 127) if chr(c) not in '&=+%') + '\u00e9 X'\nfrom urllib.parse import quote\nq = quote(chars, safe='') + '=' + quote(chars, safe='') + '&X=X&b=2&a=1&a=%20x&=e&k'\nprint(normalize_query(q))\nprint(normalize_query(q, sort=False, drop_empty=True, blacklist=('X',)))\nprint(canonical_url('HTTP://Example.COM:80/p?z=1&y=2&X=%58'), canonical_url('https://u:p@h:8443/X?X=X+X#X', sort=False))\n",
+  "sentence": "not stated",
+  "reason": "The literal is the safe argument of urllib.parse.quote for the value. The mutant makes 'X' a safe character, and quote never encodes letters anyway. Search: normalize_query on keys and values that hold every printable ASCII character, a non-ASCII character and the letter X, with and without sorting, drop_empty and a blacklist, and canonical_url on two URLs.",
+  "tags": []
+ },
+ "task379:10": {
+  "class": "U",
+  "snippet": "from src.solution import parse_retry_after\nparse_retry_after('', 0)\n",
+  "sentence": "not stated",
+  "reason": "With the mutant the explicit check for an empty value never fires for '', and the error comes from the date parser. The exception type is ValueError in both, as the description asks. Only the message text differs.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task380:25": {
+  "class": "S",
+  "snippet": "from src.solution import parse_request_line\nprint(parse_request_line(b'GET  HTTP/1.1\\r\\n'))\n",
+  "sentence": "the request target must be non-empty and contain no whitespace characters (including tab)",
+  "reason": "With the mutant the check for an empty request target never fires for ''. A request line with a doubled space between method and version is then accepted with an empty target.",
+  "tags": []
+ },
+ "task380:54": {
+  "class": "N",
+  "snippet": "from src.solution import split_target\nfor t in ('h:1:2', 'h:1:', 'h::1', ':80', 'h:', 'h', 'h:80', 'h:65535', 'h:65536', 'h:XX:XX', 'h:8XX:XX0', 'XX:XX', 'h:x', '[::1]:80', 'h:\u0663', '*', '/a?b=1#f', 'http://x'):\n    try:\n        print(split_target(t))\n    except ValueError as e:\n        print('ValueError', e)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the colon that is looked for in the port text. With the mutant this check never fires, but a port text that holds a colon is not made only of digits, so the next condition on the same line rejects it with the same message. Search: split_target on 18 targets, among them ports with one or more colons, empty parts, non-ASCII digits, the mutated text itself, and the other three target forms.",
+  "tags": []
+ },
+ "task381:10": {
+  "class": "U",
+  "snippet": "from src.solution import CorsPolicy\nCorsPolicy('*', ['GET'], [])\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task381:11": {
+  "class": "U",
+  "snippet": "from src.solution import CorsPolicy\nCorsPolicy(['*'], 'GET', [])\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task381:12": {
+  "class": "U",
+  "snippet": "from src.solution import CorsPolicy\nCorsPolicy(['*'], ['GET'], 'x')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task381:29": {
+  "class": "S",
+  "snippet": "from src.solution import CorsPolicy\n\np = CorsPolicy(['*'], ['GET'], [])\nprint(p.preflight('', 'GET', []), p.simple_response_headers(''))\nprint(p.preflight('https://a.example', 'GET', []))\n",
+  "sentence": "An origin matches a pattern when the pattern is '*'",
+  "reason": "With the mutant the pattern '*' is no longer matched by the direct comparison. It still matches every non-empty origin through the wildcard branch, which needs a non-empty middle part. An empty origin string is then not matched, where the reference returns the headers. The class S rests on reading the rule for '*' as covering every origin string.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task383:14": {
+  "class": "N",
+  "snippet": "from src.solution import build_sitemap, parse_sitemap\nentries = [{'path': '/a', 'priority': 0.5}, {'path': '/X\\t\\n\\r<&>', 'lastmod': '2024-01-02', 'changefreq': 'daily', 'priority': 1}, {'path': '/XX'}]\ntext = build_sitemap(entries, 'https://X.example')\nprint(repr(text), parse_sitemap(text))\nfor bad in ('/a\\x00', '/a\\x1f', '/a\\x0b', 'X'):\n    try:\n        build_sitemap([{'path': bad}], 'https://x')\n    except ValueError:\n        print('ValueError')\ntry:\n    build_sitemap([], 'https://x\\x01')\nexcept ValueError:\n    print('ValueError')\n",
+  "sentence": "not stated",
+  "reason": "The literal is the list of control characters that are allowed. The mutant adds the letter X, which is allowed anyway because its code is above U+0020. Search: build_sitemap and parse_sitemap on paths that hold X, tab, newline, carriage return and XML special characters, and five inputs with forbidden control characters.",
+  "tags": []
+ },
+ "task383:105": {
+  "class": "S",
+  "snippet": "from src.solution import parse_sitemap\nprint(parse_sitemap('<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc></loc></url></urlset>'))\n",
+  "sentence": "with the keys 'loc', 'lastmod', 'changefreq', and 'priority' (priority converted with float) for the children that are present, with text unescaped by the parser",
+  "reason": "For a loc element without text the mutant returns 'XXXX' where the reference returns the empty string. The description does not name the empty element. The class S rests on reading 'text' as the empty string for an element without text.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task383:116": {
+  "class": "S",
+  "snippet": "from src.solution import parse_sitemap\nprint(parse_sitemap('<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://x/a</loc><lastmod></lastmod></url></urlset>'))\n",
+  "sentence": "with the keys 'loc', 'lastmod', 'changefreq', and 'priority' (priority converted with float) for the children that are present, with text unescaped by the parser",
+  "reason": "For a lastmod or changefreq element without text the mutant returns 'XXXX' where the reference returns the empty string. The description does not name the empty element. The class S rests on reading 'text' as the empty string for an element without text.",
+  "tags": [
+   "reading"
+  ]
+ },
+ "task384:32": {
+  "class": "N",
+  "snippet": "from src.solution import Router\nr = Router()\nr.add('GET', '/users/{id:int}', 'int'); r.add('GET', '/users/me', 'me'); r.add('GET', '/users/{name}', 'name'); r.add('POST', '/f/{rest:path}', 'path')\nr.add('GET', '/{a}/{b}/', 'two'); r.add('PUT', '/XXstrXX/{x}', 'x'); r.add('GET', '/', 'root')\nfor m, p in (('GET', '/users/me'), ('GET', '/users/42'), ('GET', '/users/x'), ('GET', '/users/'), ('POST', '/f/a/b'), ('GET', '/p/q/'), ('GET', '/p/q'), ('PUT', '/XXstrXX/str'), ('GET', '/'), ('GET', '/users/XXstrXX')):\n    print(r.match(m, p), r.allowed_methods(p))\nfor bad in ('/{a:str}', '/{a:XXstrXX}', '/{a}/{a}', '/{a:path}/x', 'x', '', '/a//b', '/{a'):\n    try:\n        r.add('GET', bad, 0)\n    except ValueError as e:\n        print('ValueError', e)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the internal kind stored for a parameter without a converter. The matcher treats every kind other than 'path', 'static' and 'int' as a plain parameter, so the changed kind behaves the same. Search: match and allowed_methods on ten paths over seven routes with plain, int and path parameters, and add with eight invalid patterns, among them the converter names 'str' and 'XXstrXX'.",
+  "tags": []
+ },
+ "task384:70": {
+  "class": "S",
+  "snippet": "from src.solution import Router\nr = Router()\nr.add('GET', '/users/{name}', 'h')\nprint(r.match('GET', '/users/'), r.match('GET', '/users/XXXX'))\n",
+  "sentence": "A segment written as '{name}' captures exactly one non-empty path segment as a str",
+  "reason": "With the mutant a plain parameter accepts an empty path segment and rejects the segment 'XXXX'.",
+  "tags": []
+ },
+ "task385:6": {
+  "class": "U",
+  "snippet": "from src.solution import RateLimitWindow\nRateLimitWindow(0, 60)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task385:8": {
+  "class": "U",
+  "snippet": "from src.solution import RateLimitWindow\nRateLimitWindow(2, 0)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task389:26": {
+  "class": "U",
+  "snippet": "from src.solution import TokenPool, CancellationToken, OperationCancelled\npool = TokenPool(1)\ntoken = CancellationToken()\ntoken.cancel()\nfuture = pool.submit(lambda t: 1, token)\nexc = future.exception(timeout=10)\npool.shutdown()\nprint(type(exc).__name__, '|', exc)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the message text of the OperationCancelled that is set on the future of a job whose token was cancelled before the start. The description gives the exception class and no message text. The class of the exception is the same.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task390:12": {
+  "class": "U",
+  "snippet": "from src.solution import AsyncRateLimiter\nasync def sleep(s): pass\nAsyncRateLimiter('2', 1.0, lambda: 0.0, sleep)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task390:16": {
+  "class": "U",
+  "snippet": "from src.solution import AsyncRateLimiter\nasync def sleep(s): pass\nAsyncRateLimiter(2, '1', lambda: 0.0, sleep)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task398:1": {
+  "class": "N",
+  "snippet": "import os\nfrom src.solution import publish_directory, rollback\ndef tree(name, text):\n    os.makedirs(name); open(os.path.join(name, 'f.txt'), 'w').write(text)\ndef state():\n    return sorted((n, open(os.path.join(n, 'f.txt')).read()) for n in os.listdir('.') if os.path.isdir(n) and n != 'src')\ndef rel(p):\n    return None if p is None else os.path.relpath(p)\nfor i in range(1, 5):\n    tree('stage', 'v%d' % i)\n    print(rel(publish_directory('stage', 'site', keep=1)), state())\nos.makedirs('site.old.x'); open('site.old.x/f.txt', 'w').write('other')\nos.makedirs('XXsite.old.9XX'); open('XXsite.old.9XX/f.txt', 'w').write('other2')\ntree('stage', 'v5')\nprint(rel(publish_directory('stage', 'site')), state())\nprint(rel(rollback('site')), state())\nprint(rel(rollback('site')), rel(rollback('site')), state())\ntree('stage', 'v6')\nprint(rel(publish_directory('stage', 'site', keep=0)), state())\n",
+  "sentence": "not stated",
+  "reason": "The literal is a compiled pattern in a module-level name that starts with an underscore and is not used anywhere in the solution. The retired versions are found by a prefix and a digit test. Search: five publishes with keep 1 and 2, directories with similar names, three rollbacks, and a publish with keep 0, with the directory state printed after each step.",
+  "tags": []
+ },
+ "task401:46": {
+  "class": "S",
+  "snippet": "import os\nfrom src.solution import dedupe\nos.makedirs('root/aXX')\nfor p in ('root/aXX/XXk.txt', 'root/z.txt'):\n    open(p, 'w').write('same')\ntry:\n    print(dedupe('root', 'hardlink'))\nexcept Exception as e:\n    print(type(e).__name__)\nprint(sorted(os.path.relpath(os.path.join(d, f), 'root') for d, _, fs in os.walk('root') for f in fs))\n",
+  "sentence": "with action 'hardlink' it replaces every duplicate beyond the first file of each group by a hard link to that first file (os.link after removing the duplicate) and returns the bytes reclaimed",
+  "reason": "The mutant splits the relative path of the first file of a group on the text 'XX/XX' and not on '/'. For most paths the joined path is the same file. When the path holds 'XX/XX', the mutant removes the duplicate and then fails to link it to a file that does not exist, so the duplicate is lost.",
+  "tags": []
+ },
+ "task401:49": {
+  "class": "S",
+  "snippet": "import os\nfrom src.solution import dedupe\nos.makedirs('root/bXX')\nfor p in ('root/a.txt', 'root/bXX/XXc.txt'):\n    open(p, 'w').write('same')\ntry:\n    print(dedupe('root'))\nexcept Exception as e:\n    print(type(e).__name__)\n",
+  "sentence": "dedupe with action 'report' returns the number of bytes that would be reclaimed (the sum of the sizes of every duplicate beyond the first in each group) and changes nothing",
+  "reason": "The mutant splits the relative path of a duplicate on the text 'XX/XX' and not on '/'. For most paths the joined path is the same file. When the path holds 'XX/XX', the mutant looks for a file that does not exist and raises FileNotFoundError, where the reference returns the number of bytes.",
+  "tags": []
+ },
+ "task402:1": {
+  "class": "U",
+  "snippet": "from src.solution import JsonLogWriter\nJsonLogWriter('log.jsonl', 0, 1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ },
+ "task402:3": {
+  "class": "U",
+  "snippet": "from src.solution import JsonLogWriter\nJsonLogWriter('log.jsonl', 2, -1)\n",
+  "sentence": "not stated",
+  "reason": "The literal is the parameter name that a private checker puts into its error message. The exception type is the one the description asks for in both. Only the message text differs, and the description gives no message text.",
+  "tags": [
+   "message_text"
+  ]
+ }
+}

@@ -1,0 +1,134 @@
+task: task176
+=== rule 1
+kind: behavior
+quote: __init__ raises ValueError if capacity < 1
+read: hidden=yes public=no
+read_tests: hidden: test_bad_capacity_raises; public: -
+--- find
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: blocks the calling thread while the queue holds capacity items
+read: hidden=yes public=no
+read_tests: hidden: test_put_nonblocking_when_full_returns_false, test_put_blocks_until_slot_freed; public: -
+note: the variant never waits and always enqueues
+--- find
+            if not self._cond.wait_for(
+                lambda: len(self._items) < self._capacity, timeout
+            ):
+                return False
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: returns True once the item is enqueued
+read: hidden=yes public=yes
+read_tests: hidden: test_put_nonblocking_when_full_returns_false; public: test_fifo_order_preserved
+--- find
+            self._items.append(item)
+            self._cond.notify_all()
+            return True
+--- replace
+            self._items.append(item)
+            self._cond.notify_all()
+            return None
+--- end
+=== rule 4
+kind: behavior
+quote: or returns False if timeout seconds elapse first without space becoming free
+read: hidden=yes public=no
+read_tests: hidden: test_put_nonblocking_when_full_returns_false; public: -
+note: the variant raises TimeoutError in place of returning False
+--- find
+                return False
+--- replace
+                raise TimeoutError("put timed out")
+--- end
+=== rule 5
+kind: behavior
+quote: timeout=None waits forever
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads None as 0 in put; differs on q = BoundedBlockingQueue(1); q.put('a'); q.put('b') from a second thread, which returns False at once; every test that calls put on a full queue passes a timeout
+--- find
+                lambda: len(self._items) < self._capacity, timeout
+--- replace
+                lambda: len(self._items) < self._capacity, 0 if timeout is None else timeout
+--- end
+=== rule 6
+kind: behavior
+quote: timeout=0 tries once without blocking
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads 0 as None in put; differs on put with timeout=0 on a full queue, which then waits forever; the only test call with timeout=0 is made on a queue with free space
+--- find
+                lambda: len(self._items) < self._capacity, timeout
+--- replace
+                lambda: len(self._items) < self._capacity, timeout or None
+--- end
+=== rule 7
+kind: behavior
+quote: get(timeout: float | None = None) returns and removes the oldest item
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fifo_order_preserved
+note: includes the restatement "Items leave in the exact order they were inserted"; the variant returns the newest item; differs on put(0); put(1); get(); the hidden tests call get with one item in the queue or compare sets
+--- find
+            item = self._items.popleft()
+--- replace
+            item = self._items.pop()
+--- end
+=== rule 8
+repeat: 5
+kind: behavior
+quote: blocking while the queue is empty
+read: hidden=yes public=yes
+read_tests: hidden: test_concurrent_producers_consumers_lose_nothing; public: test_get_times_out_when_empty, test_get_blocks_until_item_available
+note: the variant does not wait in get and raises TimeoutError at once on an empty queue; the hidden mark rests on a test with threads in which a consumer meets an empty queue, which depends on scheduling
+--- find
+            if not self._cond.wait_for(lambda: len(self._items) > 0, timeout):
+--- replace
+            if not self._cond.wait_for(lambda: len(self._items) > 0, 0):
+--- end
+=== rule 9
+kind: behavior
+quote: and raises TimeoutError if timeout seconds elapse first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_times_out_when_empty
+note: the variant returns None after the timeout; differs on get(timeout=0.1) on an empty queue
+--- find
+                raise TimeoutError("get timed out while queue was empty")
+--- replace
+                return None
+--- end
+=== rule 10
+kind: behavior
+quote: size() -> int returns the current number of buffered items
+read: hidden=yes public=yes
+read_tests: hidden: test_put_nonblocking_when_full_returns_false; public: test_fifo_order_preserved
+--- find
+            return len(self._items)
+--- replace
+            return len(self._items) + 1
+--- end
+=== rule 11
+repeat: 5
+kind: behavior
+quote: a put that is blocked because the queue is full must unblock as soon as another thread calls get to free a slot
+read: hidden=yes public=no
+read_tests: hidden: test_concurrent_producers_consumers_lose_nothing; public: -
+note: the variant does not notify waiting threads in get, so a blocked put continues only at the end of its timeout; the hidden test fails because the producers then wait 10 s per blocked put and the joins run out; test_put_blocks_until_slot_freed passes on the variant because its 5 s wait is as long as the timeout of the put
+--- find
+            item = self._items.popleft()
+            self._cond.notify_all()
+--- replace
+            item = self._items.popleft()
+--- end
+=== rule 12
+kind: example
+quote: Example: q = BoundedBlockingQueue(1); q.put('a') returns True and size() is 1; a second thread calling q.put('b') blocks; once the first thread calls q.get() and receives 'a', the blocked put completes and returns True; q.get(timeout=0.1) on an empty queue raises TimeoutError.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_times_out_when_empty
+note: read only; the public test makes the last call of the example (get(timeout=0.1) on an empty queue), on a queue of capacity 2; the hidden test test_put_blocks_until_slot_freed follows the same steps with other items and a timeout

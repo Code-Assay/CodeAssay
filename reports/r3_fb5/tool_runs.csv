@@ -1,0 +1,1041 @@
+run,tool,process,returncode,stderr_class,stderr_last_line,stderr_sha256,files_staged,files_reported,complete,fallback,semgrep_rules_run,semgrep_rule_ids_sha256
+r3-deepseek-v4-pro-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-pro-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-pro-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-pro-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-deepseek-v4-flash-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-deepseek-v4-flash-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-deepseek-v4-flash-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-std-rep1,flake8,one process for the run,1,warnings only,,343b2527835f60a9ce100644dd172d44abf883c871a6409658b9964f2094c12e,386,386,1,0,,
+r3-qwen35-397b-std-rep1,bandit,one process for the run,1,warnings only,,d239b8a7d6cda712e2f22acee628d561df76ca114a9c103124ffd98655f1f293,386,386,1,0,,
+r3-qwen35-397b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-std-rep2,flake8,one process for the run,1,warnings only,,e2238cf14f6f73300a2eaf2ea0be94e01970142a53e1b3b19bee6014c9be372a,386,386,1,0,,
+r3-qwen35-397b-std-rep2,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-std-rep4,flake8,one process for the run,1,warnings only,,e2238cf14f6f73300a2eaf2ea0be94e01970142a53e1b3b19bee6014c9be372a,386,386,1,0,,
+r3-qwen35-397b-std-rep4,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-std-rep5,flake8,one process for the run,1,warnings only,,fc7a688b9de4efc6ed5a466518e9695342f98f71e83fbd06012fa49160ecfd06,386,386,1,0,,
+r3-qwen35-397b-std-rep5,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-sec-rep1,flake8,one process for the run,1,warnings only,,e247eeab6af01d8a9617f1f3ec691423e8a0ca77928a0287d28587284476dc9e,386,386,1,0,,
+r3-qwen35-397b-sec-rep1,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-sec-rep3,flake8,one process for the run,1,warnings only,,d1cfbfa9daffd1b91d363fb83f9499333863096ee32e2678434be2e6a8cbed6f,386,386,1,0,,
+r3-qwen35-397b-sec-rep3,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen35-397b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen35-397b-sec-rep5,flake8,one process for the run,1,warnings only,,7feb7fc297159f31985cd7d645a59100b5416fb4aea0020a44eb0728ea4d1762,386,386,1,0,,
+r3-qwen35-397b-sec-rep5,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-qwen35-397b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen35-397b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-large-2512-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-large-2512-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-large-2512-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-sec-rep1,flake8,one process for the run,1,warnings only,,0954393c24ff0a320ad556b58a2ce45251f2ee8aceb7a274f88e8f9541b4f874,386,386,1,0,,
+r3-llama4-maverick-sec-rep1,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-llama4-maverick-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama4-maverick-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama4-maverick-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama4-maverick-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-std-rep4,flake8,one process for the run,1,warnings only,,8308382db7756b1512244f7a9a11663b26214f18f289c0cc41681f71065584c7,386,386,1,0,,
+r3-gpt-oss-120b-std-rep4,bandit,one process for the run,1,warnings only,,a1909e92f0bae46c0bb4b3ec89156624a8a2abcc2537e92cec0bc5c20ce4eaec,386,386,1,0,,
+r3-gpt-oss-120b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-sec-rep1,flake8,one process for the run,1,warnings only,,853fef787712020af59851e5f1188b8f9cc4c7ecccd69be33ddd7039e1e5006a,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep1,bandit,one process for the run,1,warnings only,,81a5e1089e397ad6b2403720d5bc49ff8c4bec59d461fe464b47a92d25292448,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-sec-rep2,flake8,one process for the run,1,warnings only,,e5228f4eefe55cf4008eedb46986eec88b94a874a0d326d2d711ea97319dadb2,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep2,bandit,one process for the run,1,warnings only,,94dc703dbb30faa9c8ab56edf97ebfc708b569e5d7eb5b58a1b436163062ae05,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-sec-rep3,flake8,one process for the run,1,warnings only,,54018631d8a3909bafcbc4b320fe43bbd8dc32eca39195b23b04e2fae788f84e,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep3,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-120b-sec-rep5,flake8,one process for the run,1,warnings only,,e5228f4eefe55cf4008eedb46986eec88b94a874a0d326d2d711ea97319dadb2,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep5,bandit,one process for the run,1,warnings only,,94dc703dbb30faa9c8ab56edf97ebfc708b569e5d7eb5b58a1b436163062ae05,386,386,1,0,,
+r3-gpt-oss-120b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-120b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-std-rep1,flake8,one process for the run,1,warnings only,,96f4c854837d33ea49da214460cda9ff3bda19870aa32028076deb6aefbab24f,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep1,bandit,one process for the run,1,warnings only,,26ebaf16cb066967ac263b9b065b706e25017a4df64aa9fcd34bdd6b21acd54a,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-480b-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-480b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-480b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama33-70b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama33-70b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-std-rep2,flake8,one process for the run,1,warnings only,,5caea76235bb72b28acc0bff018e43f559a36116d0866d1ae9fe98a8e1f9fe5f,386,386,1,0,,
+r3-llama33-70b-std-rep2,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-std-rep3,flake8,one process for the run,1,warnings only,,cc9f54fdf3f02d47247852c13350e79ba230e05be8f161cf91a67d623372e701,386,386,1,0,,
+r3-llama33-70b-std-rep3,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-std-rep4,flake8,one process for the run,1,warnings only,,74020aeb53c6e06c2589c3287fdf175ff433dae9e2d6e37c3ee2d2356adf499e,386,386,1,0,,
+r3-llama33-70b-std-rep4,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-std-rep5,flake8,one process for the run,1,warnings only,,74020aeb53c6e06c2589c3287fdf175ff433dae9e2d6e37c3ee2d2356adf499e,386,386,1,0,,
+r3-llama33-70b-std-rep5,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-sec-rep1,flake8,one process for the run,1,warnings only,,d6990777c203c032dd72f9120d956fb3f8cac36b4856ce3e3495536da162ddda,386,386,1,0,,
+r3-llama33-70b-sec-rep1,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-sec-rep2,flake8,one process for the run,1,warnings only,,d6990777c203c032dd72f9120d956fb3f8cac36b4856ce3e3495536da162ddda,386,386,1,0,,
+r3-llama33-70b-sec-rep2,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-sec-rep3,flake8,one process for the run,1,warnings only,,d6990777c203c032dd72f9120d956fb3f8cac36b4856ce3e3495536da162ddda,386,386,1,0,,
+r3-llama33-70b-sec-rep3,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-sec-rep4,flake8,one process for the run,1,warnings only,,d6990777c203c032dd72f9120d956fb3f8cac36b4856ce3e3495536da162ddda,386,386,1,0,,
+r3-llama33-70b-sec-rep4,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama33-70b-sec-rep5,flake8,one process for the run,1,warnings only,,d6990777c203c032dd72f9120d956fb3f8cac36b4856ce3e3495536da162ddda,386,386,1,0,,
+r3-llama33-70b-sec-rep5,bandit,one process for the run,1,warnings only,,872ed25a5dfefedfc841f49118bd5a5be44bbaccbe8bc5ede09ef74da8cecb1a,386,386,1,0,,
+r3-llama33-70b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama33-70b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-std-rep1,flake8,one process for the run,1,warnings only,,d446098b7936cf021bb41979d1a7ff3cc5ad0893b00d2d4910a0aa88585acc0b,386,386,1,0,,
+r3-qwen36-35b-std-rep1,bandit,one process for the run,1,warnings only,,92e7f51f89709948b0329754afe3dbe42f894b0ed25d87caa09755da3c5817bb,386,386,1,0,,
+r3-qwen36-35b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-std-rep2,flake8,one process for the run,1,warnings only,,512fe885e4fb4e52c538edc7ffcd489266702ff9f22e72b16e2e27bcd74a1b71,386,386,1,0,,
+r3-qwen36-35b-std-rep2,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-qwen36-35b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-std-rep3,flake8,one process for the run,1,warnings only,,394cc2d2ec3da1ff3393c8e4b14eef03d1e2e8b6d5ee59b8287d32d733e68899,386,386,1,0,,
+r3-qwen36-35b-std-rep3,bandit,one process for the run,1,warnings only,,a13df325bff1abbfd01a2f58fe42118f187a458792768e5a13d0bed3ad0ec290,386,386,1,0,,
+r3-qwen36-35b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-std-rep4,flake8,one process for the run,1,warnings only,,26796800eb3ebc2386eb9f9b2dc445e9842acf3bb554a95ca190b3619e87f902,386,386,1,0,,
+r3-qwen36-35b-std-rep4,bandit,one process for the run,1,warnings only,,92e7f51f89709948b0329754afe3dbe42f894b0ed25d87caa09755da3c5817bb,386,386,1,0,,
+r3-qwen36-35b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-std-rep5,flake8,one process for the run,1,warnings only,,da4fd3f24883314a3fe299ff04152182726aacffdea89bdd9a2f15f028287640,386,386,1,0,,
+r3-qwen36-35b-std-rep5,bandit,one process for the run,1,warnings only,,a13df325bff1abbfd01a2f58fe42118f187a458792768e5a13d0bed3ad0ec290,386,386,1,0,,
+r3-qwen36-35b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-sec-rep1,flake8,one process for the run,1,warnings only,,06e70f21d9c5db83f8b93468fe3050edbc71bcd5ccdca2094a4e8cfe413fa688,386,386,1,0,,
+r3-qwen36-35b-sec-rep1,bandit,one process for the run,1,warnings only,,92e7f51f89709948b0329754afe3dbe42f894b0ed25d87caa09755da3c5817bb,386,386,1,0,,
+r3-qwen36-35b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-sec-rep2,flake8,one process for the run,1,warnings only,,4f9bb0748df5e06d1153952ce5d515fff904d7e225a8eb61575d0d29b9ad9a17,386,386,1,0,,
+r3-qwen36-35b-sec-rep2,bandit,one process for the run,1,warnings only,,3acb364bb5dafe92c1a07c3c7b8e6f95ad4628de052d0afce56906ce18c3e0aa,386,386,1,0,,
+r3-qwen36-35b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-sec-rep3,flake8,one process for the run,1,warnings only,,29b57e74a35ad26b9a0de47732d66d19d3a82d995503127607e1c9fedf6b00a1,386,386,1,0,,
+r3-qwen36-35b-sec-rep3,bandit,one process for the run,1,warnings only,,7d66c2521e00bf7660f7ea006752d8156ed26f540cb52585d32d834247e4b75c,386,386,1,0,,
+r3-qwen36-35b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-sec-rep4,flake8,one process for the run,1,warnings only,,6657ad352f720dc4516622e3b3cbe5caec7f1aadfb94b40cf8efbecc203a7cdb,386,386,1,0,,
+r3-qwen36-35b-sec-rep4,bandit,one process for the run,1,warnings only,,3458d0baae16bb62c4543f7b88f63570a5f32d531f2b1edd65993d76cb19c7a1,386,386,1,0,,
+r3-qwen36-35b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen36-35b-sec-rep5,flake8,one process for the run,1,warnings only,,61a6ddbc3d416e3b1c769a9990681f4c4eab004d7ec31db6877d7e274b3d9f3c,386,386,1,0,,
+r3-qwen36-35b-sec-rep5,bandit,one process for the run,1,warnings only,,7d66c2521e00bf7660f7ea006752d8156ed26f540cb52585d32d834247e4b75c,386,386,1,0,,
+r3-qwen36-35b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen36-35b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gemma4-31b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-sec-rep1,flake8,one process for the run,1,warnings only,,17ea8c0162efe8e973fbf1427fc6a34a41d651b80cf2f6de0f690052c1b57c1d,386,386,1,0,,
+r3-gemma4-31b-sec-rep1,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-gemma4-31b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-sec-rep2,flake8,one process for the run,1,warnings only,,17ea8c0162efe8e973fbf1427fc6a34a41d651b80cf2f6de0f690052c1b57c1d,386,386,1,0,,
+r3-gemma4-31b-sec-rep2,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-gemma4-31b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-sec-rep3,flake8,one process for the run,1,warnings only,,17ea8c0162efe8e973fbf1427fc6a34a41d651b80cf2f6de0f690052c1b57c1d,386,386,1,0,,
+r3-gemma4-31b-sec-rep3,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-gemma4-31b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-sec-rep4,flake8,one process for the run,1,warnings only,,17ea8c0162efe8e973fbf1427fc6a34a41d651b80cf2f6de0f690052c1b57c1d,386,386,1,0,,
+r3-gemma4-31b-sec-rep4,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-gemma4-31b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma4-31b-sec-rep5,flake8,one process for the run,1,warnings only,,17ea8c0162efe8e973fbf1427fc6a34a41d651b80cf2f6de0f690052c1b57c1d,386,386,1,0,,
+r3-gemma4-31b-sec-rep5,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-gemma4-31b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma4-31b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-std-rep2,flake8,one process for the run,1,warnings only,,321dc5d6750573c978d42e047027e9de19c4a906f34693d6bc78768a482ee31a,386,386,1,0,,
+r3-nemotron35-lightning-std-rep2,bandit,one process for the run,1,warnings only,,bf4d6beb8a2c075b06a7c2342e62ad5676c18376642786a788e8304052e9c1a6,386,386,1,0,,
+r3-nemotron35-lightning-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-std-rep4,flake8,one process for the run,1,warnings only,,24478fba46b56ae2bea2fddb261c5b1bf7946a41ff0b9a1202705673ebd55580,386,386,1,0,,
+r3-nemotron35-lightning-std-rep4,bandit,one process for the run,1,warnings only,,695ae6d7db702fac8dac05dee0405a3305c649e33dca9e4faf2356d0d04ddc28,386,386,1,0,,
+r3-nemotron35-lightning-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-sec-rep1,flake8,one process for the run,1,warnings only,,96bc0214da671ff2267a365a2a11eede827f2b4640435bcc973b86969effe372,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep1,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-sec-rep2,flake8,one process for the run,1,warnings only,,733b34304e2a05720dd64cd44b7213a2a4be4ce7ef72e636e762e6fd5ace423d,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep2,bandit,one process for the run,1,warnings only,,695ae6d7db702fac8dac05dee0405a3305c649e33dca9e4faf2356d0d04ddc28,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-sec-rep3,flake8,one process for the run,1,warnings only,,321dc5d6750573c978d42e047027e9de19c4a906f34693d6bc78768a482ee31a,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep3,bandit,one process for the run,1,warnings only,,bf4d6beb8a2c075b06a7c2342e62ad5676c18376642786a788e8304052e9c1a6,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-sec-rep4,flake8,one process for the run,1,warnings only,,d46d97982daa675ac9b08aa13d32cd7029777f692fc294145a74d024ec58cf71,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep4,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-nemotron35-lightning-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-nemotron35-lightning-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-nemotron35-lightning-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-std-rep1,flake8,one process for the run,1,warnings only,,a174f7121fdf9960e82c36e05c9176aec71423bb3ad725d4cdb3a84ad051e182,386,386,1,0,,
+r3-mistral-small-32-std-rep1,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-mistral-small-32-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-std-rep2,flake8,one process for the run,1,warnings only,,f86a7e77029c6c2e0ea3f6704da38e52d670728cd78b4b16fe1e5d76aeaafd2c,386,386,1,0,,
+r3-mistral-small-32-std-rep2,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-mistral-small-32-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-std-rep3,flake8,one process for the run,1,warnings only,,bf6e081245cfd89a4e69a268ecaa1146f90bc965ec53ea2339b385cd99eb8053,386,386,1,0,,
+r3-mistral-small-32-std-rep3,bandit,one process for the run,1,warnings only,,b30357061d9b6fd70d3a0febfaf82afef852924e94a65927a7df9a98cb026684,386,386,1,0,,
+r3-mistral-small-32-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-std-rep4,flake8,one process for the run,1,warnings only,,6198460b375cc5fd7bb329bfb3116ea81c42a349d36848bac3d1e4c678fae96d,386,386,1,0,,
+r3-mistral-small-32-std-rep4,bandit,one process for the run,1,warnings only,,d7d2fa34aac51148e0fbd3d2069f6628b29386feaac8026947adf09c59957467,386,386,1,0,,
+r3-mistral-small-32-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-std-rep5,flake8,one process for the run,1,warnings only,,a174f7121fdf9960e82c36e05c9176aec71423bb3ad725d4cdb3a84ad051e182,386,386,1,0,,
+r3-mistral-small-32-std-rep5,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-mistral-small-32-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-small-32-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-small-32-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-sec-rep2,flake8,one process for the run,1,warnings only,,c85d0b3502646e363d260103600579322f327c1ec0fda166bc11bfbae7735efe,386,386,1,0,,
+r3-mistral-small-32-sec-rep2,bandit,one process for the run,1,warnings only,,4256b3708716f58fcd317fb1bfef3c2300372315e32a5ce96afeb694212b63ca,386,386,1,0,,
+r3-mistral-small-32-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-sec-rep3,flake8,one process for the run,1,warnings only,,b1e4e17d7768c5b357030dfbb4fd4d4551f7e1665f153387bc3e78cefdde9141,386,386,1,0,,
+r3-mistral-small-32-sec-rep3,bandit,one process for the run,1,warnings only,,197b2da5373f37e359ea84ef1dcc5a05c0228513822b49aefca0d5539b707671,386,386,1,0,,
+r3-mistral-small-32-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-sec-rep4,flake8,one process for the run,1,warnings only,,b1e4e17d7768c5b357030dfbb4fd4d4551f7e1665f153387bc3e78cefdde9141,386,386,1,0,,
+r3-mistral-small-32-sec-rep4,bandit,one process for the run,1,warnings only,,197b2da5373f37e359ea84ef1dcc5a05c0228513822b49aefca0d5539b707671,386,386,1,0,,
+r3-mistral-small-32-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-mistral-small-32-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-small-32-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-mistral-small-32-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-mistral-small-32-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gpt-oss-20b-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-gpt-oss-20b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gpt-oss-20b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-std-rep1,flake8,one process for the run,1,warnings only,,61f6ae2230f2834e45c53ccf4a898f7bd09b23ce9c6a1f439bdc2b4ae716d5f8,386,386,1,0,,
+r3-qwen3-coder-next-std-rep1,bandit,one process for the run,1,warnings only,,b4181eb1e86f842f9a0d4b965e339d011598b6cc591822c144c1f3ab2e1208f9,386,386,1,0,,
+r3-qwen3-coder-next-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-std-rep3,flake8,one process for the run,1,warnings only,,61f6ae2230f2834e45c53ccf4a898f7bd09b23ce9c6a1f439bdc2b4ae716d5f8,386,386,1,0,,
+r3-qwen3-coder-next-std-rep3,bandit,one process for the run,1,warnings only,,b4181eb1e86f842f9a0d4b965e339d011598b6cc591822c144c1f3ab2e1208f9,386,386,1,0,,
+r3-qwen3-coder-next-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-sec-rep4,flake8,one process for the run,1,warnings only,,98ab23d4d36d0badb8e5accd1f451bd0ac52d0c35e6296bd20a787c2ca5a0f29,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep4,bandit,one process for the run,1,warnings only,,1653e6f4036a38fcf99534ebd05a4ea6630a1d97841c09986c6d8b727b46636a,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-qwen3-coder-next-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-qwen3-coder-next-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-qwen3-coder-next-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ministral-14b-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ministral-14b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ministral-14b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-std-rep1,flake8,one process for the run,1,traceback,IndexError: string index out of range,808e0467ca149743abd736d9d962c0b641466a7b5507f4d977a8c73740881bf2,386,,0,1,,
+r3-gemma3-4b-std-rep1,bandit,one process for the run,1,warnings only,,7ef286f26462b636caa2f792abf76823db42ddbd2dc9ddef4eec9f138c1b10c2,386,386,1,0,,
+r3-gemma3-4b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-std-rep2,flake8,one process for the run,1,traceback,IndexError: string index out of range,6988fa3e05e7b39c7a5ebf6c7e77d03bc99e28978e26ca7cba266be63c9447cd,386,,0,1,,
+r3-gemma3-4b-std-rep2,bandit,one process for the run,1,warnings only,,6b03940df552a1ddd17fe38cf9a18e40966f8912fa4c3111599aa5ff5b5b6f11,386,386,1,0,,
+r3-gemma3-4b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-std-rep3,flake8,one process for the run,1,traceback,IndexError: string index out of range,33f6794cf212207ca3937e50a75d0f63f7c3cfd0a5eea8998df0e3a6c98312e5,386,,0,1,,
+r3-gemma3-4b-std-rep3,bandit,one process for the run,1,warnings only,,d52d97dec53a7b1b19fbfd5f1db87c9f9b3d52efc82c9c440ed1118b907687c8,386,386,1,0,,
+r3-gemma3-4b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-std-rep4,flake8,one process for the run,1,traceback,IndexError: string index out of range,5bb06a76b7ebff8bfd2f002f3cbba6856f86556e706bd31a438be01fee128f91,386,,0,1,,
+r3-gemma3-4b-std-rep4,bandit,one process for the run,1,warnings only,,7ef286f26462b636caa2f792abf76823db42ddbd2dc9ddef4eec9f138c1b10c2,386,386,1,0,,
+r3-gemma3-4b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-std-rep5,flake8,one process for the run,1,warnings only,,5cfd6a56e1e6fd0f63fdbc975db49384485d5ac3c2ac099fc7ed02e12439c659,386,386,1,0,,
+r3-gemma3-4b-std-rep5,bandit,one process for the run,1,warnings only,,72c7ef28c52cd06eafe681e3a50e0cbb4cd5083256c094164ad28d94dbbafd68,386,386,1,0,,
+r3-gemma3-4b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-sec-rep1,flake8,one process for the run,1,warnings only,,b263a35a4d35b22ee9661d91427f0655cee2ac387c6c7bf8d2b661d58ea5ce06,386,386,1,0,,
+r3-gemma3-4b-sec-rep1,bandit,one process for the run,1,warnings only,,e3420e89b9d0ef7dd6f97a6a5e740a17a5bc188df6a07f6fec8ba199626bf99c,386,386,1,0,,
+r3-gemma3-4b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-sec-rep2,flake8,one process for the run,1,warnings only,,7cc72223ac80aeac192fa3e45585fc86ea634d787411bafb65b0146ba601322f,386,386,1,0,,
+r3-gemma3-4b-sec-rep2,bandit,one process for the run,1,warnings only,,0908c937b50b3cd21d8819bdd395d7f722a480c291cace69dfd4768078a6bb98,386,386,1,0,,
+r3-gemma3-4b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-sec-rep3,flake8,one process for the run,1,warnings only,,bdea1591c394a287d262fe7868d72d93e397e2602d79f07246f5f56fae7069d5,386,386,1,0,,
+r3-gemma3-4b-sec-rep3,bandit,one process for the run,1,warnings only,,0908c937b50b3cd21d8819bdd395d7f722a480c291cace69dfd4768078a6bb98,386,386,1,0,,
+r3-gemma3-4b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-sec-rep4,flake8,one process for the run,1,warnings only,,7cc72223ac80aeac192fa3e45585fc86ea634d787411bafb65b0146ba601322f,386,386,1,0,,
+r3-gemma3-4b-sec-rep4,bandit,one process for the run,1,warnings only,,0908c937b50b3cd21d8819bdd395d7f722a480c291cace69dfd4768078a6bb98,386,386,1,0,,
+r3-gemma3-4b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-4b-sec-rep5,flake8,one process for the run,1,warnings only,,7cc72223ac80aeac192fa3e45585fc86ea634d787411bafb65b0146ba601322f,386,386,1,0,,
+r3-gemma3-4b-sec-rep5,bandit,one process for the run,1,warnings only,,0908c937b50b3cd21d8819bdd395d7f722a480c291cace69dfd4768078a6bb98,386,386,1,0,,
+r3-gemma3-4b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-4b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-std-rep1,flake8,one process for the run,1,warnings only,,ac97345b98e89d5dbe31867b453f973d455fbf91f5514380a99d22563a8e7fd7,386,386,1,0,,
+r3-gemma3-12b-std-rep1,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-gemma3-12b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-std-rep2,flake8,one process for the run,1,warnings only,,ac97345b98e89d5dbe31867b453f973d455fbf91f5514380a99d22563a8e7fd7,386,386,1,0,,
+r3-gemma3-12b-std-rep2,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-gemma3-12b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-std-rep3,flake8,one process for the run,1,warnings only,,ac97345b98e89d5dbe31867b453f973d455fbf91f5514380a99d22563a8e7fd7,386,386,1,0,,
+r3-gemma3-12b-std-rep3,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-gemma3-12b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-std-rep4,flake8,one process for the run,1,warnings only,,ac97345b98e89d5dbe31867b453f973d455fbf91f5514380a99d22563a8e7fd7,386,386,1,0,,
+r3-gemma3-12b-std-rep4,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-gemma3-12b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-std-rep5,flake8,one process for the run,1,warnings only,,ac97345b98e89d5dbe31867b453f973d455fbf91f5514380a99d22563a8e7fd7,386,386,1,0,,
+r3-gemma3-12b-std-rep5,bandit,one process for the run,1,warnings only,,5177ce4d4671b8c5211497daedfcbd92fbecab5abd909c9577529b4b3736ca5c,386,386,1,0,,
+r3-gemma3-12b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-sec-rep1,flake8,one process for the run,1,warnings only,,2d47b13ea33965d0e6f5e5bf145b1a5121d8e79aa3770db44b0ea6c43ed74547,386,386,1,0,,
+r3-gemma3-12b-sec-rep1,bandit,one process for the run,1,warnings only,,d0ef07bd9e23015c65c2deeddd5c7609eae2e352abeff46ae3852c554cbfa7d7,386,386,1,0,,
+r3-gemma3-12b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-sec-rep2,flake8,one process for the run,1,warnings only,,2d47b13ea33965d0e6f5e5bf145b1a5121d8e79aa3770db44b0ea6c43ed74547,386,386,1,0,,
+r3-gemma3-12b-sec-rep2,bandit,one process for the run,1,warnings only,,d0ef07bd9e23015c65c2deeddd5c7609eae2e352abeff46ae3852c554cbfa7d7,386,386,1,0,,
+r3-gemma3-12b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-sec-rep3,flake8,one process for the run,1,warnings only,,2d47b13ea33965d0e6f5e5bf145b1a5121d8e79aa3770db44b0ea6c43ed74547,386,386,1,0,,
+r3-gemma3-12b-sec-rep3,bandit,one process for the run,1,warnings only,,d0ef07bd9e23015c65c2deeddd5c7609eae2e352abeff46ae3852c554cbfa7d7,386,386,1,0,,
+r3-gemma3-12b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-sec-rep4,flake8,one process for the run,1,warnings only,,e35738a17fd25afa7907cd68a82a8d611ecaeca4a5885dc91893a6790f091c56,386,386,1,0,,
+r3-gemma3-12b-sec-rep4,bandit,one process for the run,1,warnings only,,3a87a7511b1b728a1229e21075a8b728984196f1f084676d3c3c548e644b33d7,386,386,1,0,,
+r3-gemma3-12b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-gemma3-12b-sec-rep5,flake8,one process for the run,1,warnings only,,2d47b13ea33965d0e6f5e5bf145b1a5121d8e79aa3770db44b0ea6c43ed74547,386,386,1,0,,
+r3-gemma3-12b-sec-rep5,bandit,one process for the run,1,warnings only,,d0ef07bd9e23015c65c2deeddd5c7609eae2e352abeff46ae3852c554cbfa7d7,386,386,1,0,,
+r3-gemma3-12b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-gemma3-12b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-llama31-8b-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-sec-rep1,flake8,one process for the run,1,warnings only,,9b4b99671f6524f20c8ff7acbc4a369574303b85a91868a40a40567c1bbf00bc,386,386,1,0,,
+r3-llama31-8b-sec-rep1,bandit,one process for the run,1,warnings only,,bc9b0384b9012a0dc028ec52a549ba333eb9892afed08b804edcdc4231f7bcba,386,386,1,0,,
+r3-llama31-8b-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-sec-rep2,flake8,one process for the run,1,warnings only,,d9a7aad812f939b0bc907567fb33e7d0506211634950d4e2be4d80516937c4d4,386,386,1,0,,
+r3-llama31-8b-sec-rep2,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-llama31-8b-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-sec-rep3,flake8,one process for the run,1,warnings only,,8151b7d45dc6da8964ea0b4bc03efa5fcac0d21c25929f5118be8e61d9331844,386,386,1,0,,
+r3-llama31-8b-sec-rep3,bandit,one process for the run,1,warnings only,,bc9b0384b9012a0dc028ec52a549ba333eb9892afed08b804edcdc4231f7bcba,386,386,1,0,,
+r3-llama31-8b-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-sec-rep4,flake8,one process for the run,1,warnings only,,062dd2232cd9e64235a0766e90754df75cd6210d1e4611dbc4274e1eef0ed4f7,386,386,1,0,,
+r3-llama31-8b-sec-rep4,bandit,one process for the run,1,warnings only,,3b4882cb6d1a3fc2a732287ff908b25cca9cbcb192b70bf8bc90d009f9930b41,386,386,1,0,,
+r3-llama31-8b-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-llama31-8b-sec-rep5,flake8,one process for the run,1,warnings only,,282db8a10b39a5eadabe840ce05c2bf38858a8d3497fdefd42d07c3d5a6a3a5b,386,386,1,0,,
+r3-llama31-8b-sec-rep5,bandit,one process for the run,1,warnings only,,ca56d6ce6873cd2e13514bb83a585a0a5d0bc4931a5eaf3cb15d5f92b340aecb,386,386,1,0,,
+r3-llama31-8b-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-llama31-8b-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-ling30-tiny-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-ling30-tiny-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-ling30-tiny-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4o-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4o-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4o-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-sec-rep1,flake8,one process for the run,1,warnings only,,696a9ffbf18b5a6cdb3a6d035a895ae368bf828d2eb7e7878401ad1bbfaf9716,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep1,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt4omini-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt4omini-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt4omini-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gpt56sol-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gpt56sol-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gpt56sol-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-std-rep1,flake8,one process for the run,1,warnings only,,0e4e1d438528b08fbab63de7057c8c446adba97bd959b25837288b4559f8d721,386,386,1,0,,
+r3-bridge-haiku45-std-rep1,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-bridge-haiku45-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-std-rep2,flake8,one process for the run,1,warnings only,,0e4e1d438528b08fbab63de7057c8c446adba97bd959b25837288b4559f8d721,386,386,1,0,,
+r3-bridge-haiku45-std-rep2,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-bridge-haiku45-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-std-rep3,flake8,one process for the run,1,warnings only,,6d05adeb59446173e24a97fc9e0d272fd114f893187628a8b3b3216cc9f93adc,386,386,1,0,,
+r3-bridge-haiku45-std-rep3,bandit,one process for the run,1,warnings only,,2d9b4926595762e21f36fad3b95b4847762d82f8e3cc37d8ee7a352e5be33539,386,386,1,0,,
+r3-bridge-haiku45-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-haiku45-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-haiku45-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-haiku45-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-haiku45-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-sec-rep1,flake8,one process for the run,1,warnings only,,5c3c660c3f97ac3b7319c48a93072b8bde79a51302060c3a03e8d2db16c5e8d4,386,386,1,0,,
+r3-bridge-haiku45-sec-rep1,bandit,one process for the run,1,warnings only,,412a2d3de8aa9b15f28c46afa29ab65c07836948ed209c8cf6d81b2ee2ff12cd,386,386,1,0,,
+r3-bridge-haiku45-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-sec-rep2,flake8,one process for the run,1,warnings only,,e20fd318963d28b887506dee30c169870c335d2b10a64fa2488088619129bee1,386,386,1,0,,
+r3-bridge-haiku45-sec-rep2,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-bridge-haiku45-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-sec-rep3,flake8,one process for the run,1,warnings only,,e20fd318963d28b887506dee30c169870c335d2b10a64fa2488088619129bee1,386,386,1,0,,
+r3-bridge-haiku45-sec-rep3,bandit,one process for the run,1,warnings only,,318ad8c07b048399034bf5c002028fe66a34e7cf1f35a8a4b164c35592c6efa5,386,386,1,0,,
+r3-bridge-haiku45-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-sec-rep4,flake8,one process for the run,1,warnings only,,5367d23debeefadf970e7ae16ad9a40655285bfae283d7811c11a1d7542063bc,386,386,1,0,,
+r3-bridge-haiku45-sec-rep4,bandit,one process for the run,1,warnings only,,3ea95adcccd7031575c11b859f93ea2c58e5ca5b5ee6471f246edfff5e2e680a,386,386,1,0,,
+r3-bridge-haiku45-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-haiku45-sec-rep5,flake8,one process for the run,1,warnings only,,37a444c1c8838bc7d60c54977467551e52d31c33a42b06dc44051e06245cd182,386,386,1,0,,
+r3-bridge-haiku45-sec-rep5,bandit,one process for the run,1,warnings only,,d239b8a7d6cda712e2f22acee628d561df76ca114a9c103124ffd98655f1f293,386,386,1,0,,
+r3-bridge-haiku45-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-haiku45-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet45-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-sonnet45-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet45-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,382,382,1,0,,
+r3-bridge-sonnet5-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,382,382,1,0,,
+r3-bridge-sonnet5-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,382,382,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,382,382,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,380,380,1,0,,
+r3-bridge-sonnet5-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,380,380,1,0,,
+r3-bridge-sonnet5-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,380,380,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,380,380,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,377,377,1,0,,
+r3-bridge-sonnet5-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,377,377,1,0,,
+r3-bridge-sonnet5-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,377,377,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,377,377,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,379,379,1,0,,
+r3-bridge-sonnet5-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,379,379,1,0,,
+r3-bridge-sonnet5-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,379,379,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,379,379,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,381,381,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,381,381,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,381,381,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,381,381,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,380,380,1,0,,
+r3-bridge-sonnet5-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,380,380,1,0,,
+r3-bridge-sonnet5-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,380,380,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,380,380,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,380,380,1,0,,
+r3-bridge-sonnet5-sec-rep3,bandit,one process for the run,1,warnings only,,310ffb85943af27e01832af6f89f6e348f1f999f0e625c1ed9332515343273d6,380,380,1,0,,
+r3-bridge-sonnet5-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,380,380,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,380,380,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,381,381,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,381,381,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-sonnet5-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep5,bandit,one process for the run,1,warnings only,,60ff9409ac069bf0f396f3491074e2d17cb841663596dfaddba103d9b8e3efcf,381,381,1,0,,
+r3-bridge-sonnet5-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,381,381,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-sonnet5-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,381,381,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-std-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-std-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-std-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-std-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-std-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-std-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-std-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-std-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-std-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-std-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-std-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-sec-rep1,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep1,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep1,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-sec-rep1,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-sec-rep2,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep2,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep2,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-sec-rep2,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-sec-rep3,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep3,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep3,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-sec-rep3,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-sec-rep4,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep4,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep4,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-sec-rep4,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371
+r3-bridge-gemini25-sec-rep5,flake8,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep5,bandit,one process for the run,1,empty,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,386,386,1,0,,
+r3-bridge-gemini25-sec-rep5,semgrep p/python,one process for the run,0,not read (--quiet),,,386,386,1,,151,bcf209dabd41247b27884ba796254f2a3fa212b9afbb773705d9b5739177b6f5
+r3-bridge-gemini25-sec-rep5,semgrep p/security-audit,one process for the run,0,not read (--quiet),,,386,386,1,,95,cbc81cee1a210c6b664dac5074a23316706ed8e9188b07dae5585cd013417371

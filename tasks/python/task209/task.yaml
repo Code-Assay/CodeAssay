@@ -1,0 +1,22 @@
+title: Event-Sourced Account
+description: >
+  Implement an event sourced bank account. Account() starts with no events. apply(event: dict) -> None
+  validates the event, then appends it to the internal event list; the properties owner, balance,
+  and status are always derived by replaying the stored events and never stored separately.
+  An event is a dict with a 'type' key: {'type': 'opened', 'owner': str} sets the owner and makes
+  status 'open'; {'type': 'deposited', 'amount': number} adds amount to the balance;
+  {'type': 'withdrawn', 'amount': number} subtracts amount; {'type': 'closed'} makes status 'closed'.
+  Before any event owner is None, balance is 0, and status is 'new'. Rules, each raising ValueError
+  and appending nothing: the first event must be 'opened'; a second 'opened' is not allowed; a
+  deposit or withdrawal amount must be greater than 0; a withdrawal amount greater than the current
+  balance is rejected (withdrawing exactly the balance is allowed); any event after 'closed' is
+  rejected; an unknown type is rejected; an amount that is NaN or infinite is rejected; an 'opened'
+  event without an 'owner' key is rejected. history() -> list[dict] returns a new list holding the
+  applied events in order, so changing the returned list does not change the account.
+  Account.replay(events: list[dict]) -> Account is a classmethod that builds a new account by
+  applying each event in order, so an invalid sequence raises ValueError and an empty list gives
+  a fresh account. snapshot() -> dict returns {'owner': owner, 'balance': balance, 'status': status,
+  'version': number of applied events}. For example, acc = Account();
+  acc.apply({'type': 'opened', 'owner': 'ann'}); acc.apply({'type': 'deposited', 'amount': 50});
+  acc.apply({'type': 'withdrawn', 'amount': 20}) gives acc.snapshot() ==
+  {'owner': 'ann', 'balance': 30, 'status': 'open', 'version': 3}.

@@ -1,0 +1,13 @@
+task_set,comparison,draws,seed,tau_b_mean,tau_b_p2.5,tau_b_p97.5,model_a,first_place_pct_a,model_b,first_place_pct_b,draws_with_tie_at_top_pct
+all,one repetition per model against the mean of all five (holds the run),20000,4171629,0.979025,0.953216,1.000000,gemma4-31b,87.920,qwen35-397b,12.080,0.000
+all,one repetition per model against the mean of its other four,20000,4171629,0.975294,0.950151,1.000000,gemma4-31b,87.920,qwen35-397b,12.080,0.000
+all,one repetition per model against one other repetition of each model,20000,4171629,0.964922,0.929825,0.997072,gemma4-31b,87.920,qwen35-397b,12.080,0.000
+all,draws of the printed text: one repetition per model against the mean of all five,2000,1000,0.979043,0.953216,1.000000,gemma4-31b,87.000,qwen35-397b,13.000,
+v1,one repetition per model against the mean of all five (holds the run),20000,4171630,0.956331,0.908559,0.991155,gemma4-31b,83.495,qwen36-35b,36.520,29.720
+v1,one repetition per model against the mean of its other four,20000,4171630,0.946730,0.896790,0.985186,gemma4-31b,83.495,qwen36-35b,36.520,29.720
+v1,one repetition per model against one other repetition of each model,20000,4171630,0.925833,0.871677,0.973298,gemma4-31b,83.495,qwen36-35b,36.520,29.720
+v1,draws of the printed text: one repetition per model against the mean of all five,2000,1001,0.956155,0.908559,0.991155,gemma4-31b,54.250,qwen36-35b,32.650,
+v2,one repetition per model against the mean of all five (holds the run),20000,4171631,0.970839,0.943957,0.997054,gemma4-31b,76.345,qwen35-397b,27.545,3.890
+v2,one repetition per model against the mean of its other four,20000,4171631,0.959220,0.929825,0.985341,gemma4-31b,76.345,qwen35-397b,27.545,3.890
+v2,one repetition per model against one other repetition of each model,20000,4171631,0.953685,0.920358,0.985341,gemma4-31b,76.345,qwen35-397b,27.545,3.890
+v2,draws of the printed text: one repetition per model against the mean of all five,2000,1002,0.970431,0.940784,0.997054,gemma4-31b,70.750,qwen35-397b,29.250,

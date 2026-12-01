@@ -1,0 +1,773 @@
+record,file,line,function,name_or_generator_or_key,expression,value_or_seed,draws,level_pct,seed_found_in_code,part
+constant,scripts/ext/r3_stats.py,61,,NBOOT,2000,2000,,,,chain
+generator,scripts/ext/r3_stats.py,108,boot_ci_diff,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/r3_stats.py,116,boot_ci_mean,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/r3_stats.py,527,main,numpy.random.default_rng,1000 + 10 * PROMPTS.index(p) + list(sets).index(name),set at run time: 1000 + 10 * PROMPTS.index(p) + list(sets).index(name); fixed part 1000,,,,chain
+seed expression,scripts/ext/r3_stats.py,671,main,argument seed of boot_ci_diff,2000 + slugs.index(s),set at run time: 2000 + slugs.index(s); fixed part 2000,,,,chain
+constant,scripts/ext/r3_stats_extra.py,21,,NB,2000,2000,,,,chain
+generator,scripts/ext/r3_stats_extra.py,57,boot_ci,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/r3_stats_extra.py,66,signflip_p,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,130,extra,argument seed of boot_ci,3000 + slugs.index(s),set at run time: 3000 + slugs.index(s); fixed part 3000,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,131,extra,argument seed of signflip_p,3100 + slugs.index(s),set at run time: 3100 + slugs.index(s); fixed part 3100,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,145,extra,argument seed of boot_ci,3200 + len(fam),set at run time: 3200 + len(fam); fixed part 3200,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,146,extra,argument seed of boot_ci,3200 + len(fam),set at run time: 3200 + len(fam); fixed part 3200,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,167,extra,argument seed of boot_ci,3300 + 2 * bridge.index(s) + (p == 'sec'),set at run time: 3300 + 2 * bridge.index(s) + (p == 'sec'); fixed part 3300,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,168,extra,argument seed of signflip_p,3400 + 2 * bridge.index(s) + (p == 'sec'),set at run time: 3400 + 2 * bridge.index(s) + (p == 'sec'); fixed part 3400,,,,chain
+generator,scripts/ext/r3_stats_extra.py,225,extra,numpy.random.default_rng,4000,4000,,,,chain
+generator,scripts/ext/r3_stats_extra.py,253,extra,numpy.random.default_rng,4100,4100,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,357,extra,argument seed of boot_ci,5000 + slugs.index(s),set at run time: 5000 + slugs.index(s); fixed part 5000,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,362,extra,argument seed of signflip_p,5100 + slugs.index(s),set at run time: 5100 + slugs.index(s); fixed part 5100,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,368,extra,argument seed of boot_ci,5200 + slugs.index(s),set at run time: 5200 + slugs.index(s); fixed part 5200,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,370,extra,argument seed of signflip_p,5300 + slugs.index(s),set at run time: 5300 + slugs.index(s); fixed part 5300,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,374,extra,argument seed of boot_ci,5400 + slugs.index(s) + len(label),set at run time: 5400 + slugs.index(s) + len(label); fixed part 5400,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,378,extra,argument seed of signflip_p,5500 + slugs.index(s) + len(label),set at run time: 5500 + slugs.index(s) + len(label); fixed part 5500,,,,chain
+generator,scripts/ext/r3_stats_extra.py,422,extra,numpy.random.default_rng,6000,6000,,,,chain
+generator,scripts/ext/r3_stats_extra.py,437,extra,numpy.random.default_rng,6100,6100,,,,chain
+seed expression,scripts/ext/r3_stats_extra.py,478,extra,argument seed of boot_ci,7000 + len(g1) + 3 * len(g2),set at run time: 7000 + len(g1) + 3 * len(g2); fixed part 7000,,,,chain
+constant,scripts/ext/xb_stats.py,27,,NBOOT,2000,2000,,,,chain
+generator,scripts/ext/xb_stats.py,82,boot_tau,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/xb_stats.py,150,main,variable seed,5200,5200,,,,chain
+seed expression,scripts/ext/xb_stats.py,152,main,argument seed of boot_tau,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/xb_stats.py,161,main,argument seed of boot_tau,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/xb_stats.py,166,main,argument seed of boot_tau,seed,set at run time: seed,,,,chain
+constant,scripts/ext/fb3_stats_common.py,24,,SEED,20261123,20261123,,,,chain
+constant,scripts/ext/fb3_stats_c19.py,14,,NB,2000,2000,,,,chain
+constant,scripts/ext/fb3_stats_c19.py,15,,NSUB,1000,1000,,,,chain
+generator,scripts/ext/fb3_stats_c19.py,86,run,numpy.random.default_rng,SEED + 100 + 3 * pi + si,set at run time: SEED[20261123] + 100 + 3 * pi + si; fixed part 20261223,,,,chain
+generator,scripts/ext/fb3_stats_c19.py,173,run,numpy.random.default_rng,4100,4100,,,,chain
+generator,scripts/ext/fb3_stats_c19.py,240,run,numpy.random.default_rng,SEED + 120,20261243,,,,chain
+generator,scripts/ext/fb3_stats_c19.py,261,run,numpy.random.default_rng,SEED + 121,20261244,,,,chain
+generator,scripts/ext/fb3_stats_c19.py,432,quoted_p,numpy.random.default_rng,4100 + j,set at run time: 4100 + j; fixed part 4100,,,,chain
+constant,scripts/ext/fb3_stats_c21.py,11,,NB,2000,2000,,,,chain
+constant,scripts/ext/fb3_stats_c21.py,12,,NB90,5000,5000,,,,chain
+constant,scripts/ext/fb3_stats_c21.py,13,,NPERM,5000,5000,,,,chain
+constant,scripts/ext/fb3_stats_c21.py,14,,NB_LONG,20000,20000,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,71,perm_run,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,223,run,numpy.random.default_rng,SEED + 200 + j,set at run time: SEED[20261123] + 200 + j; fixed part 20261323,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,234,run,numpy.random.default_rng,SEED + 209,20261332,,,,chain
+seed expression,scripts/ext/fb3_stats_c21.py,278,run,argument seed of perm_run,SEED + 210 + j,set at run time: SEED[20261123] + 210 + j; fixed part 20261333,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,397,cluster_bootstrap,numpy.random.default_rng,SEED + 220,20261343,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,412,cluster_bootstrap,numpy.random.default_rng,6000,6000,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,419,cluster_bootstrap,numpy.random.default_rng,SEED + 221,20261344,,,,chain
+generator,scripts/ext/fb3_stats_c21.py,471,cluster_bootstrap,numpy.random.default_rng,3219,3219,,,,chain
+constant,scripts/ext/fb3_stats_c22.py,10,,NSUB,2000,2000,,,,chain
+generator,scripts/ext/fb3_stats_c22.py,122,run,numpy.random.default_rng,SEED + 300 + j,set at run time: SEED[20261123] + 300 + j; fixed part 20261423,,,,chain
+generator,scripts/ext/fb3_stats_c22.py,146,run,numpy.random.default_rng,SEED + 302,20261425,,,,chain
+generator,scripts/ext/fb3_stats_c22.py,148,run,numpy.random.default_rng,SEED + 302,20261425,,,,chain
+constant,scripts/ext/fb3_protocol.py,41,,SEED_C14,20261123,20261123,,,,chain
+constant,scripts/ext/fb3_protocol.py,42,,NBOOT,2000,2000,,,,chain
+generator,scripts/ext/fb3_protocol.py,951,main,numpy.random.default_rng,SEED_C14,20261123,,,,chain
+constant,scripts/ext/fb3_pubfail.py,51,,N_RANDOM,50,50,,,,chain
+constant,scripts/ext/fb3_pubfail.py,53,,N_BOOT,5000,5000,,,,chain
+generator,scripts/ext/fb3_pubfail.py,269,draw_sample,random.Random,SEED,set at run time: SEED,,,,chain
+generator,scripts/ext/fb3_pubfail.py,366,estimate,numpy.random.default_rng,SEED + (0 if sel is None else 1 if sel == 'v1' else 2),set at run time: SEED + (0 if sel is None else 1 if sel == 'v1' else 2),,,,chain
+generator,scripts/ext/fb3_pubfail.py,403,write_check40,random.Random,SEED + 10,set at run time: SEED + 10; fixed part 10,,,,chain
+constant,scripts/ext/fb3_pubfail_common.py,24,,SEED,20261123,20261123,,,,chain
+constant,scripts/ext/fb5_quality.py,60,,SEED,6170243,6170243,,,,chain
+constant,scripts/ext/fb5_quality.py,61,,OFF_PROMPT,1,1,,,,chain
+constant,scripts/ext/fb5_quality.py,62,,NB,20000,20000,,,,chain
+generator,scripts/ext/fb5_quality.py,218,boot_weights,numpy.random.default_rng,SEED + OFF_PROMPT,6170244,,,,chain
+constant,scripts/ext/fb5_correctness.py,45,,FB5_SEED,5170931,5170931,,,,chain
+constant,scripts/ext/fb5_correctness.py,46,,OFF_TOP_PAIR_CI,12,12,,,,chain
+constant,scripts/ext/fb5_correctness.py,47,,OFF_FIRST_LONG,11,11,,,,chain
+constant,scripts/ext/fb5_correctness.py,48,,NB,2000,2000,,,,chain
+constant,scripts/ext/fb5_correctness.py,49,,NB90,5000,5000,,,,chain
+constant,scripts/ext/fb5_correctness.py,50,,NB_NEW,20000,20000,,,,chain
+constant,scripts/ext/fb5_correctness.py,51,,N_LONG,200000,200000,,,,chain
+generator,scripts/ext/fb5_correctness.py,186,main,numpy.random.default_rng,SEED + 100 + 0,20261223,,,,chain
+generator,scripts/ext/fb5_correctness.py,190,main,numpy.random.default_rng,FB5_SEED + OFF_TOP_PAIR_CI,5170943,,,,chain
+generator,scripts/ext/fb5_correctness.py,251,main,numpy.random.default_rng,6000,6000,,,,chain
+generator,scripts/ext/fb5_correctness.py,268,main,numpy.random.default_rng,6000,6000,,,,chain
+generator,scripts/ext/fb5_correctness.py,326,main,numpy.random.default_rng,FB5_SEED + OFF_FIRST_LONG,5170942,,,,chain
+generator,scripts/ext/fb5_correctness.py,389,main,numpy.random.default_rng,SEED + 220,20261343,,,,chain
+generator,scripts/ext/fb5_correctness.py,573,main,numpy.random.default_rng,3200 + len(fam),set at run time: 3200 + len(fam); fixed part 3200,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,49,,NB,20000,20000,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,50,,N_SIM,100000,100000,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,51,,OFF_BOOT,41,41,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,52,,OFF_BOOT_SET,"{'v1': 42, 'v2': 43}","{'v1': 42, 'v2': 43}",,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,53,,OFF_SIM,44,44,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,54,,OFF_BOOT_TESTS,45,45,,,,chain
+constant,scripts/ext/fb5_pubfail_estimate.py,55,,OFF_BOOT_PAIRS,46,46,,,,chain
+generator,scripts/ext/fb5_pubfail_estimate.py,130,boot,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_pubfail_estimate.py,135,main,argument seed of boot,FB5_SEED + OFF_BOOT,5170972,,,,chain
+generator,scripts/ext/fb5_pubfail_estimate.py,155,main,numpy.random.default_rng,FB5_SEED + OFF_BOOT_TESTS,5170976,,,,chain
+generator,scripts/ext/fb5_pubfail_estimate.py,178,main,numpy.random.default_rng,FB5_SEED + OFF_SIM,5170975,,,,chain
+seed expression,scripts/ext/fb5_pubfail_estimate.py,233,main,argument seed of boot,FB5_SEED + OFF_BOOT_PAIRS,5170977,,,,chain
+seed expression,scripts/ext/fb5_pubfail_estimate.py,250,main,argument seed of boot,FB5_SEED + OFF_BOOT_SET[sel],set at run time: FB5_SEED[5170931] + OFF_BOOT_SET[sel]; fixed part 5170931,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,65,,FB6_SEED,6170931,6170931,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,66,,SEED_S1,5170972,5170972,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,68,,N_SIM,2000000,2000000,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,69,,N_LIT,200000,200000,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,70,,NB,20000,20000,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,71,,N_S1_RUNS,100,100,,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,81,,OFF_STRESS,"{'P2': 7, 'P3': 8, 'P4': 9, 'P5': 10}","{'P2': 7, 'P3': 8, 'P4': 9, 'P5': 10}",,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,82,,OFF_DOUBT,"{'smallest': 11, 'largest': 12}","{'smallest': 11, 'largest': 12}",,,,chain
+constant,scripts/ext/fb6_pubfail_design.py,83,,OFF_COVER,"{'P1': 13, 'P2': 14, 'P3': 15, 'P4': 16}","{'P1': 13, 'P2': 14, 'P3': 15, 'P4': 16}",,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,165,main,random.Random,SEED,set at run time: SEED,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,310,main,numpy.random.default_rng,FB6_SEED + OFF_SIM,set at run time: FB6_SEED[6170931] + OFF_SIM; fixed part 6170931,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,344,main,random.Random,FB6_SEED + OFF_LIT,set at run time: FB6_SEED[6170931] + OFF_LIT; fixed part 6170931,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,541,main,numpy.random.default_rng,SEED_S1,5170972,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,547,main,numpy.random.default_rng,SEED_S1,5170972,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,550,main,numpy.random.default_rng,FB6_SEED + OFF_S1_MC,set at run time: FB6_SEED[6170931] + OFF_S1_MC; fixed part 6170931,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,561,main,argument seed of irow,SEED_S1,5170972,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,565,main,argument seed of irow,SEED_S1,5170972,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,569,main,argument seed of irow,FB6_SEED + OFF_S1_MC,set at run time: FB6_SEED[6170931] + OFF_S1_MC; fixed part 6170931,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,630,main,numpy.random.default_rng,FB6_SEED + OFF_MAIN_RULE,set at run time: FB6_SEED[6170931] + OFF_MAIN_RULE; fixed part 6170931,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,632,main,numpy.random.default_rng,FB6_SEED + OFF_MAIN_CLASS,set at run time: FB6_SEED[6170931] + OFF_MAIN_CLASS; fixed part 6170931,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,638,main,argument seed of irow,"f'{FB6_SEED} + {OFF_MAIN_RULE} (rule), + {OFF_MAIN_CLASS} (classes)'","set at run time: f'{FB6_SEED[6170931]} + {OFF_MAIN_RULE} (rule), + {OFF_MAIN_CLASS} (classes)'",,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,652,main,numpy.random.default_rng,FB6_SEED + OFF_STRESS_RULE,set at run time: FB6_SEED[6170931] + OFF_STRESS_RULE; fixed part 6170931,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,686,main,numpy.random.default_rng,FB6_SEED + OFF_STRESS[code],set at run time: FB6_SEED[6170931] + OFF_STRESS[code]; fixed part 6170931,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,690,main,variable seed_txt,"f'{FB6_SEED} + {OFF_STRESS_RULE} (rule), first {M_STRESS} populations of the main interval' if code == 'P1' else f'{FB6_SEED} + {OFF_STRESS_RULE} (rule), + {OFF_STRESS[code]} (populations)'","set at run time: f'{FB6_SEED[6170931]} + {OFF_STRESS_RULE} (rule), first {M_STRESS} populations of the main interval' if code == 'P1' else f'{FB6_SEED[6170931]} + {OFF_STRESS_RULE} (rule), + {OFF_STRESS[code]} (populations)'",,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,694,main,argument seed of irow,seed_txt,set at run time: seed_txt,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,721,main,argument seed of irow,'none',none,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,723,main,argument seed of irow,'none',none,,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,737,main,numpy.random.default_rng,FB6_SEED + OFF_DOUBT[name],set at run time: FB6_SEED[6170931] + OFF_DOUBT[name]; fixed part 6170931,,,,chain
+seed expression,scripts/ext/fb6_pubfail_design.py,745,main,argument seed of irow,"f'{FB6_SEED} + {OFF_DOUBT[name]} (rule, then classes)'","set at run time: f'{FB6_SEED[6170931]} + {OFF_DOUBT[name]} (rule, then classes)'",,,,chain
+generator,scripts/ext/fb6_pubfail_design.py,762,main,numpy.random.default_rng,FB6_SEED + OFF_COVER[code],set at run time: FB6_SEED[6170931] + OFF_COVER[code]; fixed part 6170931,,,,chain
+constant,scripts/ext/fb5_prompts.py,51,,SEED,4170529,4170529,,,,chain
+constant,scripts/ext/fb5_prompts.py,52,,NB,20000,20000,,,,chain
+constant,scripts/ext/fb5_prompts.py,53,,OFF_C7_MODEL,700,700,,,,chain
+constant,scripts/ext/fb5_prompts.py,54,,OFF_C7_POOLED,730,730,,,,chain
+constant,scripts/ext/fb5_prompts.py,55,,OFF_C8_MODEL,740,740,,,,chain
+constant,scripts/ext/fb5_prompts.py,56,,OFF_C9,780,780,,,,chain
+generator,scripts/ext/fb5_prompts.py,81,boot_means,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,153,comment7,argument seed of boot_means,2000 + j,set at run time: 2000 + j; fixed part 2000,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,154,comment7,argument seed of boot_means,3000 + j,set at run time: 3000 + j; fixed part 3000,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,157,comment7,argument seed of boot_means,SEED + OFF_C7_MODEL + j,set at run time: SEED[4170529] + OFF_C7_MODEL[700] + j; fixed part 4171229,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,184,comment7,argument seed of boot_means,3200 + len(fam),set at run time: 3200 + len(fam); fixed part 3200,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,187,comment7,argument seed of boot_means,SEED + off,set at run time: SEED[4170529] + off; fixed part 4170529,,,,chain
+generator,scripts/ext/fb5_prompts.py,315,comment8,numpy.random.default_rng,SEED + OFF_C8_MODEL + j,set at run time: SEED[4170529] + OFF_C8_MODEL[740] + j; fixed part 4171269,,,,chain
+seed expression,scripts/ext/fb5_prompts.py,375,comment9,variable seed,SEED + OFF_C9 + 2 * i + jj,set at run time: SEED[4170529] + OFF_C9[780] + 2 * i + jj; fixed part 4171309,,,,chain
+generator,scripts/ext/fb5_prompts.py,376,comment9,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+constant,scripts/ext/fb5_stability.py,54,,NPERM,100000,100000,,,,chain
+constant,scripts/ext/fb5_stability.py,56,,OFF_C12,1100,1100,,,,chain
+constant,scripts/ext/fb5_stability.py,57,,OFF_C13,1200,1200,,,,chain
+constant,scripts/ext/fb5_stability.py,58,,OFF_C14,1300,1300,,,,chain
+constant,scripts/ext/fb5_stability.py,59,,OFF_C15,1400,1400,,,,chain
+seed expression,scripts/ext/fb5_stability.py,218,comment12,variable seed,SEED + OFF_C12 + si,set at run time: SEED[4170529] + OFF_C12[1100] + si; fixed part 4171629,,,,chain
+generator,scripts/ext/fb5_stability.py,219,comment12,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/fb5_stability.py,238,comment12,numpy.random.default_rng,1000 + si,set at run time: 1000 + si; fixed part 1000,,,,chain
+generator,scripts/ext/fb5_stability.py,353,perm_ratio,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_stability.py,380,comment13,argument seed of perm_ratio,SEED + OFF_C13 + i,set at run time: SEED[4170529] + OFF_C13[1200] + i; fixed part 4171729,,,,chain
+generator,scripts/ext/fb5_stability.py,502,comment14,numpy.random.default_rng,SEED + OFF_C14,4171829,,,,chain
+seed expression,scripts/ext/fb5_stability.py,798,comment15,argument seed,SEED + OFF_C15 + row,set at run time: SEED[4170529] + OFF_C15[1400] + row; fixed part 4171929,,,,chain
+constant,scripts/ext/fb5_instrument.py,52,,SEED,735000,735000,,,,chain
+constant,scripts/ext/fb5_instrument.py,53,,NB,20000,20000,,,,chain
+constant,scripts/ext/fb5_instrument.py,55,,OFFSETS,"{'c16_models': 161, 'c16_tasks': 162, 'c16_tasks_defined': 163, 'c17_groups': 171, 'c17_category': 172, 'c17_rerun': 173, 'c17_models': 174, 'c19_tasks': 191, 'c19_models': 192}","{'c16_models': 161, 'c16_tasks': 162, 'c16_tasks_defined': 163, 'c17_groups': 171, 'c17_category': 172, 'c17_rerun': 173, 'c17_models': 174, 'c19_tasks': 191, 'c19_models': 192}",,,,chain
+constant,scripts/ext/fb5_instrument.py,67,,LEGACY_DISC,"(4000, 2000)","(4000, 2000)",,,,chain
+constant,scripts/ext/fb5_instrument.py,68,,LEGACY_TAU,"(5200, 2000)","(5200, 2000)",,,,chain
+constant,scripts/ext/fb5_instrument.py,69,,LEGACY_EXCERPT_CATEGORY,"(20261116, 2000)","(20261116, 2000)",,,,chain
+constant,scripts/ext/fb5_instrument.py,70,,LEGACY_EXCERPT_GROUPS,"(20261117, 5000)","(20261117, 5000)",,,,chain
+constant,scripts/ext/fb5_instrument.py,71,,LEGACY_EXCERPT_RERUN,"(20261118, 5000)","(20261118, 5000)",,,,chain
+seed expression,scripts/ext/fb5_instrument.py,285,c16,variable seed,SEED + OFFSETS['c16_models'],735161,,,,chain
+generator,scripts/ext/fb5_instrument.py,286,c16,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,292,c16,variable seed_t,SEED + OFFSETS['c16_tasks'],735162,,,,chain
+generator,scripts/ext/fb5_instrument.py,293,c16,numpy.random.default_rng,seed_t,set at run time: seed_t,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,303,c16,variable seed_d,SEED + OFFSETS['c16_tasks_defined'],735163,,,,chain
+generator,scripts/ext/fb5_instrument.py,304,c16,numpy.random.default_rng,seed_d,set at run time: seed_d,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,315,c16,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,320,c16,argument seed,seed_t,set at run time: seed_t,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,325,c16,argument seed,seed_d,set at run time: seed_d,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,329,c16,argument seed,seed,set at run time: seed,,,,chain
+generator,scripts/ext/fb5_instrument.py,345,c16,numpy.random.default_rng,LEGACY_DISC[0],4000,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,354,c16,argument seed,LEGACY_DISC[0],4000,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,357,c16,argument seed,LEGACY_DISC[0],4000,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,445,c17,variable seed,SEED + OFFSETS['c17_groups'],735171,,,,chain
+generator,scripts/ext/fb5_instrument.py,446,c17,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,455,c17,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,457,c17,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,459,c17,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,469,c17,variable seed_c,SEED + OFFSETS['c17_category'],735172,,,,chain
+generator,scripts/ext/fb5_instrument.py,470,c17,numpy.random.default_rng,seed_c,set at run time: seed_c,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,478,c17,argument seed,seed_c,set at run time: seed_c,,,,chain
+generator,scripts/ext/fb5_instrument.py,486,c17,numpy.random.default_rng,LEGACY_EXCERPT_GROUPS[0],20261117,,,,chain
+generator,scripts/ext/fb5_instrument.py,493,c17,numpy.random.default_rng,LEGACY_EXCERPT_CATEGORY[0],20261116,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,502,c17,argument seed,sd,set at run time: sd,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,510,c17,variable seed_r,SEED + OFFSETS['c17_rerun'],735173,,,,chain
+generator,scripts/ext/fb5_instrument.py,511,c17,numpy.random.default_rng,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,522,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,526,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,528,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,530,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,535,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,541,c17,argument seed,seed_r,set at run time: seed_r,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,545,c17,variable seed_m,SEED + OFFSETS['c17_models'],735174,,,,chain
+generator,scripts/ext/fb5_instrument.py,546,c17,numpy.random.default_rng,seed_m,set at run time: seed_m,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,570,c17,argument seed,seed_m,set at run time: seed_m,,,,chain
+generator,scripts/ext/fb5_instrument.py,578,c17,numpy.random.default_rng,LEGACY_EXCERPT_RERUN[0],20261118,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,699,c18,variable seed,FB3_SEED + 300 + j,set at run time: FB3_SEED[20261123] + 300 + j; fixed part 20261423,,,,chain
+generator,scripts/ext/fb5_instrument.py,700,c18,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,716,c18,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,720,c18,variable seed,FB3_SEED + 302,20261425,,,,chain
+generator,scripts/ext/fb5_instrument.py,721,c18,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,725,c18,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,802,c19,variable seed,SEED + OFFSETS['c19_tasks'],735191,,,,chain
+generator,scripts/ext/fb5_instrument.py,803,c19,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/fb5_instrument.py,825,c19,numpy.random.default_rng,LEGACY_TAU[0] + j,set at run time: LEGACY_TAU[0] + j; fixed part 5200,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,855,c19,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,878,c19,variable seed_m,SEED + OFFSETS['c19_models'],735192,,,,chain
+generator,scripts/ext/fb5_instrument.py,879,c19,numpy.random.default_rng,seed_m,set at run time: seed_m,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,895,c19,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_instrument.py,900,c19,argument seed,seed_m,set at run time: seed_m,,,,chain
+constant,scripts/ext/fb5_budget.py,62,,SEED,7429163,7429163,,,,chain
+constant,scripts/ext/fb5_budget.py,63,,NB,20000,20000,,,,chain
+generator,scripts/ext/fb5_budget.py,118,main,numpy.random.default_rng,SEED + 1 + d_i,set at run time: SEED[7429163] + 1 + d_i; fixed part 7429164,,,,chain
+constant,scripts/ext/fb5_validation.py,63,,SEED,5318407,5318407,,,,chain
+constant,scripts/ext/fb5_validation.py,64,,OFF_TASKS,1,1,,,,chain
+constant,scripts/ext/fb5_validation.py,65,,NB,20000,20000,,,,chain
+generator,scripts/ext/fb5_validation.py,136,boot_weights,numpy.random.default_rng,SEED + OFF_TASKS,5318408,,,,chain
+constant,scripts/ext/fb7_transitions.py,51,,SEED,4170529,4170529,,,,chain
+constant,scripts/ext/fb7_transitions.py,52,,OFF_TASKS,1500,1500,,,,chain
+constant,scripts/ext/fb7_transitions.py,53,,OFF_MODELS,1501,1501,,,,chain
+constant,scripts/ext/fb7_transitions.py,54,,OFF_BOTH,1502,1502,,,,chain
+constant,scripts/ext/fb7_transitions.py,55,,NB,20000,20000,,,,chain
+constant,scripts/ext/fb7_transitions.py,56,,NB_BOTH,5000,5000,,,,chain
+generator,scripts/ext/fb7_transitions.py,261,main,numpy.random.default_rng,SEED + OFF_TASKS,4172029,,,,chain
+generator,scripts/ext/fb7_transitions.py,284,main,numpy.random.default_rng,SEED + OFF_MODELS,4172030,,,,chain
+generator,scripts/ext/fb7_transitions.py,290,main,numpy.random.default_rng,SEED + OFF_BOTH,4172031,,,,chain
+constant,scripts/ext/fb7_matched_count.py,45,,SEED,4170529,4170529,,,,chain
+constant,scripts/ext/fb7_matched_count.py,46,,OFF_SIMPLE,1700,1700,,,,chain
+constant,scripts/ext/fb7_matched_count.py,47,,OFF_SPLIT,1701,1701,,,,chain
+constant,scripts/ext/fb7_matched_count.py,48,,NSUB,1000,1000,,,,chain
+constant,scripts/ext/fb7_matched_count.py,50,,SEED_V2,4100,4100,,,,chain
+generator,scripts/ext/fb7_matched_count.py,87,main,numpy.random.default_rng,SEED_V2,4100,,,,chain
+generator,scripts/ext/fb7_matched_count.py,94,main,numpy.random.default_rng,SEED + OFF_SIMPLE,4172229,,,,chain
+generator,scripts/ext/fb7_matched_count.py,98,main,numpy.random.default_rng,SEED + OFF_SPLIT,4172230,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,90,boot_ci,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,253,part_core,numpy.random.default_rng,2000 + k,set at run time: 2000 + k; fixed part 2000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,257,part_core,argument seed of boot_ci,3000 + k,set at run time: 3000 + k; fixed part 3000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,315,part_rq11,variable seed,7000 + len(g1) + 3 * len(g2),set at run time: 7000 + len(g1) + 3 * len(g2); fixed part 7000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,316,part_rq11,argument seed of boot_ci,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,317,part_rq11,argument seed,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,318,part_rq11,argument seed,seed,set at run time: seed,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,436,,Q2_SEED_REPS,5200,5200,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,437,,Q2_SEED_CLEAN,5400,5400,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,439,,Q2_SEED_POOLED,3219,3219,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,440,,Q2_SEED_TWOWAY,20261118,20261118,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,441,,Q2_SEED_LENIENT,4100,4100,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,592,part_q2,numpy.random.default_rng,Q2_SEED_TWOWAY,20261118,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,594,part_q2,argument seed of put,2000,2000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,595,part_q2,argument seed of put,2000,2000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,608,part_q2,argument seed of boot_ci,Q2_SEED_POOLED,3219,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,609,part_q2,argument seed of put,5000,5000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,610,part_q2,argument seed of put,5000,5000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,638,part_q2,argument seed of boot_ci,Q2_SEED_REPS + idx,set at run time: Q2_SEED_REPS[5200] + idx; fixed part 5200,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,643,part_q2,variable seed,Q2_SEED_CLEAN + idx + len(Q2_CLEAN_LABEL),set at run time: Q2_SEED_CLEAN[5400] + idx + len(Q2_CLEAN_LABEL); fixed part 5400,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,644,part_q2,argument seed of boot_ci,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,657,part_q2,variable seed,"Q2_SEED_LENIENT + ['qwen36-35b', 'ministral-14b'].index(s)","set at run time: Q2_SEED_LENIENT[4100] + ['qwen36-35b', 'ministral-14b'].index(s); fixed part 4100",,,,chain
+generator,scripts/ext/fb5_audit_sources.py,658,part_q2,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,702,part_q2,argument seed of boot_ci,Q2_SEED_POOLED,3219,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,704,part_q2,argument seed of put,5000,5000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,705,part_q2,argument seed of put,5000,5000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,707,part_q2,argument seed of boot_ci,Q2_SEED_POOLED,3219,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,710,part_q2,argument seed of put,5000,5000,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,711,part_q2,argument seed of put,5000,5000,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,851,,R4_SEED_CHECK,20261117,20261117,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,853,,R4_SEED_SUBSETS,20261123,20261123,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,855,,R4_NSUB,1000,1000,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,978,part_r4,numpy.random.default_rng,R4_SEED_SUBSETS + 120,20261243,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,980,part_r4,argument seed,R4_SEED_SUBSETS + 120,20261243,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,1002,part_r4,numpy.random.default_rng,R4_SEED_SUBSETS + 121,20261244,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1004,part_r4,argument seed,R4_SEED_SUBSETS + 121,20261244,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,1009,part_r4,numpy.random.default_rng,R4_SEED_CHECK,20261117,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1027,part_r4,argument seed,R4_SEED_CHECK,20261117,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1028,part_r4,argument seed,R4_SEED_CHECK,20261117,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1029,part_r4,argument seed,R4_SEED_CHECK,20261117,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1030,part_r4,argument seed,R4_SEED_CHECK,20261117,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,1074,,PROT_SEED,20261123,20261123,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,1075,,PROT_DRAWS,2000,2000,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,1089,part_prot,numpy.random.default_rng,PROT_SEED,20261123,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1114,part_prot,argument seed,PROT_SEED,20261123,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1115,part_prot,argument seed,PROT_SEED,20261123,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,1140,,OUT_SEED_FAMILIES,3219,3219,,,,chain
+constant,scripts/ext/fb5_audit_sources.py,1141,,OUT_DRAWS_FAMILIES,2000,2000,,,,chain
+generator,scripts/ext/fb5_audit_sources.py,1335,subset,numpy.random.default_rng,OUT_SEED_FAMILIES,3219,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1338,subset,argument seed,OUT_SEED_FAMILIES,3219,,,,chain
+seed expression,scripts/ext/fb5_audit_sources.py,1339,subset,argument seed,OUT_SEED_FAMILIES,3219,,,,chain
+constant,scripts/ext/fb6_rounding_check.py,45,,DRAWS,2000,2000,,,,chain
+seed expression,scripts/ext/fb6_checklist.py,194,main,variable seeds,read(FB6 / 'seeds.csv'),set at run time: read(FB6 / 'seeds.csv'),,,,chain
+seed expression,scripts/ext/fb6_checklist.py,224,main,variable out_seeds,[s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],set at run time: [s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],,,,chain
+constant,scripts/ext/fb3_mutation.py,74,,SEED_SAMPLE,20261117,20261117,,,,outside the chain
+constant,scripts/ext/fb3_mutation.py,75,,SEED_BOOT,20261119,20261119,,,,outside the chain
+constant,scripts/ext/fb3_mutation.py,76,,BOOT_DRAWS,20000,20000,,,,outside the chain
+constant,scripts/ext/fb3_mutation.py,77,,SEED_CHECK,20261123,20261123,,,,outside the chain
+generator,scripts/ext/fb3_mutation.py,691,main,random.seed,SEED_SAMPLE,20261117,,,,outside the chain
+generator,scripts/ext/fb3_mutation.py,723,main,numpy.random.default_rng,SEED_BOOT,20261119,,,,outside the chain
+generator,scripts/ext/fb3_mutation.py,744,main,random.Random,SEED_CHECK,20261123,,,,outside the chain
+constant,scripts/ext/fb3_reading_c8.py,74,,CHECK_SEED,20261123,20261123,,,,outside the chain
+generator,scripts/ext/fb3_reading_c8.py,348,write_check,random.Random,CHECK_SEED,20261123,,,,outside the chain
+constant,scripts/ext/fb3_regrade_idle.py,51,,SEED,20261124,20261124,,,,outside the chain
+generator,scripts/ext/fb3_regrade_idle.py,113,plan,random.Random,SEED,20261124,,,,outside the chain
+constant,scripts/ext/fb3_reqmap.py,49,,SEED,20261123,20261123,,,,outside the chain
+constant,scripts/ext/fb3_reqmap.py,52,,N_BOOT,5000,5000,,,,outside the chain
+generator,scripts/ext/fb3_reqmap.py,70,draw_sample,random.Random,SEED + i,set at run time: SEED[20261123] + i; fixed part 20261123,,,,outside the chain
+generator,scripts/ext/fb3_reqmap.py,72,draw_sample,random.Random,SEED + 20,20261143,,,,outside the chain
+generator,scripts/ext/fb3_reqmap.py,76,draw_sample,random.Random,SEED + 10 + i,set at run time: SEED[20261123] + 10 + i; fixed part 20261133,,,,outside the chain
+generator,scripts/ext/fb3_reqmap.py,143,summarize,random.Random,SEED + 100 + j,set at run time: SEED[20261123] + 100 + j; fixed part 20261223,,,,outside the chain
+generator,scripts/ext/fb3_reqmap.py,233,cmd_check,random.Random,SEED,20261123,,,,outside the chain
+output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-pro seed_ci95,,2000,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-pro seed_ci90,,3000,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 0,
+output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-flash seed_ci95,,2001,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 1,
+output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-flash seed_ci90,,3001,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 1,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen35-397b seed_ci95,,2002,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 2,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen35-397b seed_ci90,,3002,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 2,
+output value,reports/r3_fb5/audit_prompt.csv,,,mistral-large-2512 seed_ci95,,2003,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 3,
+output value,reports/r3_fb5/audit_prompt.csv,,,mistral-large-2512 seed_ci90,,3003,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 3,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama4-maverick seed_ci95,,2004,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 4,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama4-maverick seed_ci90,,3004,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 4,
+output value,reports/r3_fb5/audit_prompt.csv,,,gpt-oss-120b seed_ci95,,2005,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 5,
+output value,reports/r3_fb5/audit_prompt.csv,,,gpt-oss-120b seed_ci90,,3005,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 5,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen3-coder-480b seed_ci95,,2006,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 6,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen3-coder-480b seed_ci90,,3006,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 6,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama33-70b seed_ci95,,2007,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 7,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama33-70b seed_ci90,,3007,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 7,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen36-35b seed_ci95,,2008,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 8,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen36-35b seed_ci90,,3008,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 8,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma4-31b seed_ci95,,2009,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 9,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma4-31b seed_ci90,,3009,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 9,
+output value,reports/r3_fb5/audit_prompt.csv,,,nemotron35-lightning seed_ci95,,2010,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 10,
+output value,reports/r3_fb5/audit_prompt.csv,,,nemotron35-lightning seed_ci90,,3010,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 10,
+output value,reports/r3_fb5/audit_prompt.csv,,,mistral-small-32 seed_ci95,,2011,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 11,
+output value,reports/r3_fb5/audit_prompt.csv,,,mistral-small-32 seed_ci90,,3011,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 11,
+output value,reports/r3_fb5/audit_prompt.csv,,,gpt-oss-20b seed_ci95,,2012,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 12,
+output value,reports/r3_fb5/audit_prompt.csv,,,gpt-oss-20b seed_ci90,,3012,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 12,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen3-coder-next seed_ci95,,2013,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 13,
+output value,reports/r3_fb5/audit_prompt.csv,,,qwen3-coder-next seed_ci90,,3013,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 13,
+output value,reports/r3_fb5/audit_prompt.csv,,,ministral-14b seed_ci95,,2014,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 14,
+output value,reports/r3_fb5/audit_prompt.csv,,,ministral-14b seed_ci90,,3014,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 14,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma3-4b seed_ci95,,2015,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 15,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma3-4b seed_ci90,,3015,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 15,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma3-12b seed_ci95,,2016,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 16,
+output value,reports/r3_fb5/audit_prompt.csv,,,gemma3-12b seed_ci90,,3016,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 16,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama31-8b seed_ci95,,2017,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 17,
+output value,reports/r3_fb5/audit_prompt.csv,,,llama31-8b seed_ci90,,3017,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 17,
+output value,reports/r3_fb5/audit_prompt.csv,,,ling30-tiny seed_ci95,,2018,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 18,
+output value,reports/r3_fb5/audit_prompt.csv,,,ling30-tiny seed_ci90,,3018,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 18,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt4o seed_ci95,,2019,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 19,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt4o seed_ci90,,3019,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 19,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt4omini seed_ci95,,2020,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 20,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt4omini seed_ci90,,3020,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 20,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt56sol seed_ci95,,2021,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 21,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gpt56sol seed_ci90,,3021,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 21,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-haiku45 seed_ci95,,2022,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 22,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-haiku45 seed_ci90,,3022,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 22,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-sonnet45 seed_ci95,,2023,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 23,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-sonnet45 seed_ci90,,3023,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 23,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-sonnet5 seed_ci95,,2024,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 24,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-sonnet5 seed_ci90,,3024,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 24,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gemini25 seed_ci95,,2025,2000,95,fixed part of line 253 of fb5_audit_sources.py plus 25,
+output value,reports/r3_fb5/audit_prompt.csv,,,bridge-gemini25 seed_ci90,,3025,5000,90,fixed part of line 257 of fb5_audit_sources.py plus 25,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,ministral-14b repetitions that hold a program,,5214,2000,,Q2_SEED_REPS of fb5_audit_sources.py plus 14,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,ministral-14b tasks without a path-only final program,,5468,2000,,Q2_SEED_CLEAN of fb5_audit_sources.py plus 68,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,ministral-14b later runs with the lenient rule,,4101,2000,,Q2_SEED_LENIENT of fb5_audit_sources.py plus 1,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,qwen36-35b repetitions that hold a program,,5208,2000,,Q2_SEED_REPS of fb5_audit_sources.py plus 8,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,qwen36-35b tasks without a path-only final program,,5462,2000,,Q2_SEED_CLEAN of fb5_audit_sources.py plus 62,
+output value,reports/r3_fb5/audit_q2_treatments.csv,,,qwen36-35b later runs with the lenient rule,,4100,2000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_out.csv,,,families.pilot.prompt_ci90_low,,3219,2000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_out.csv,,,families.pilot.prompt_ci90_high,,3219,2000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_out.csv,,,families.qwen.prompt_ci90_low,,3219,2000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_out.csv,,,families.qwen.prompt_ci90_high,,3219,2000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.all.final_ci95_low,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.all.final_ci95_high,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.all.initial_ci95_low,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.all.initial_ci95_high,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.panel.final_ci95_low,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.panel.final_ci95_high,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.panel.initial_ci95_low,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_prot.csv,,,prot.panel.initial_ci95_high,,20261123,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.twoway_ci95_low,,20261118,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.twoway_ci95_high,,20261118,2000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.pooled_ci95_low,,3219,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.pooled_ci95_high,,3219,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.later.pooled_ci90_low,,3219,5000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.later.pooled_ci90_high,,3219,5000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.without_two.pooled_ci90_low,,3219,5000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_q2.csv,,,rq2.without_two.pooled_ci90_high,,3219,5000,90,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.fit_pairs_v1_reduced,,20261243,1000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.pilot_pairs_changed_reduced,,20261244,1000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.fit_diff_ci95_low,,20261117,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.fit_diff_ci95_high,,20261117,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.pilot_diff_ci95_low,,20261117,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.pilot_diff_ci95_high,,20261117,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_large_medium_low,,7023,2000,95,fixed part of line 315 of fb5_audit_sources.py plus 23,
+output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_large_medium_high,,7023,2000,95,fixed part of line 315 of fb5_audit_sources.py plus 23,
+output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_medium_small_low,,7021,2000,95,fixed part of line 315 of fb5_audit_sources.py plus 21,
+output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_medium_small_high,,7021,2000,95,fixed part of line 315 of fb5_audit_sources.py plus 21,
+output value,reports/r3_fb5/budget_designs.csv,,,193,,7429165,20000,,fixed part of line 118 of fb5_budget.py plus 1,
+output value,reports/r3_fb5/budget_designs.csv,,,129,,7429166,20000,,fixed part of line 118 of fb5_budget.py plus 2,
+output value,reports/r3_fb5/budget_designs.csv,,,77,,7429167,20000,,fixed part of line 118 of fb5_budget.py plus 3,
+output value,reports/r3_fb5/correctness_c4_estimates.csv,,,A,,5170972,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/correctness_c4_estimates.csv,,,B,,5170972,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/correctness_c4_estimates.csv,,,C,,5170972,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/correctness_c4_estimates.csv,,,D,,5170972,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/correctness_c4_estimates.csv,,,A or B,,5170972,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,deepseek-v4-pro,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,deepseek-v4-flash,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,qwen35-397b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,mistral-large-2512,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,llama4-maverick,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,gpt-oss-120b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,qwen3-coder-480b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,llama33-70b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,qwen36-35b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,gemma4-31b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,nemotron35-lightning,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,mistral-small-32,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,gpt-oss-20b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,qwen3-coder-next,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,ministral-14b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,gemma3-4b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,gemma3-12b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,llama31-8b,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c17_models.csv,,,ling30-tiny,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c18_counts.csv,,,CodeAssay,,20261423,,,fixed part of line 699 of fb5_instrument.py plus 0,
+output value,reports/r3_fb5/instrument_c18_counts.csv,,,CodeAssay,,20261424,,,fixed part of line 699 of fb5_instrument.py plus 1,
+output value,reports/r3_fb5/instrument_c18_counts.csv,,,MBPP+,,20261425,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d1 seed_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d1 seed_models,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d2 seed_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d2 seed_models,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d3 seed_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d3 seed_models,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d4 seed_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_differences.csv,,,d4 seed_models,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,"CodeAssay, all 386 (final)",,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,"CodeAssay, all 386 (initial attempt)",,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,"CodeAssay, v1 (final)",,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,"CodeAssay, v2 (final)",,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,HumanEval (base tests),,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_c19_tau.csv,,,HumanEval+,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_median_diff_models,,735161,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_median_diff_tasks,,735162,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_mean_diff_models,,735161,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_mean_diff_tasks,,735162,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_zero_diff_models,,735161,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_zero_diff_tasks,,735162,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_share_diff_models,,735161,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_share_diff_tasks,,735162,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_median_diff_tasks_defined_only,,735163,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_mean_diff_tasks_defined_only,,735163,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_const_share_v1_model_draws,,735161,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_zero_diff_models_as_printed,,4000,2000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c16_median_diff_models_as_printed,,4000,2000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_long,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_other,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_diff,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_initial_long,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_initial_other,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_initial_diff,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_gain_long,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_gain_other,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_gain_diff,,735171,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_diff_within_category,,735172,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_initial_diff_within_category,,735172,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_as_printed,,20261117,5000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_initial_as_printed,,20261117,5000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_primary_final_within_categories_as_printed,,20261116,2000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_fin_diff,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_ini_diff,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_pub_diff,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_rep_diff,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_gain_excerpt,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_gain_whole,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_gain_diff,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_excerpt_minus_primary,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_fin_diff_17_models,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_ini_diff_17_models,,735173,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c17_rerun_qwen3coder_diff,,735174,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c18_pairs_164_initial,,20261423,10000,,fixed part of line 699 of fb5_instrument.py plus 0,
+output value,reports/r3_fb5/instrument_values.csv,,,c18_pairs_164_final,,20261423,10000,,fixed part of line 699 of fb5_instrument.py plus 0,
+output value,reports/r3_fb5/instrument_values.csv,,,c18_pairs_378_initial,,20261424,10000,,fixed part of line 699 of fb5_instrument.py plus 1,
+output value,reports/r3_fb5/instrument_values.csv,,,c18_pairs_378_final,,20261424,10000,,fixed part of line 699 of fb5_instrument.py plus 1,
+output value,reports/r3_fb5/instrument_values.csv,,,c18_pairs_164_mbpp,,20261425,2000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_final_humaneval_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_final_humaneval,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_final_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_final_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_initial_attempt_humaneval_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_initial_attempt_humaneval,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_initial_attempt_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_all_386_initial_attempt_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v1_final_humaneval_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v1_final_humaneval,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v1_final_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v1_final_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v2_final_humaneval_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v2_final_humaneval,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v2_final_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v2_final_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__humaneval_base_tests_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__humaneval_base_tests_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__humaneval_mbpp_base_tests,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__humaneval_mbpp,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_tau__codeassay_v1_final_codeassay_v2_final,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d1_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d1_models_bootstrap,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d2_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d2_models_bootstrap,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d3_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d3_models_bootstrap,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d4_tasks,,735191,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/instrument_values.csv,,,c19_d4_models_bootstrap,,735192,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,deepseek-v4-pro,,4171229,20000,,fixed part of line 157 of fb5_prompts.py plus 0,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,deepseek-v4-flash,,4171230,20000,,fixed part of line 157 of fb5_prompts.py plus 1,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,qwen35-397b,,4171231,20000,,fixed part of line 157 of fb5_prompts.py plus 2,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,mistral-large-2512,,4171232,20000,,fixed part of line 157 of fb5_prompts.py plus 3,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,llama4-maverick,,4171233,20000,,fixed part of line 157 of fb5_prompts.py plus 4,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,gpt-oss-120b,,4171234,20000,,fixed part of line 157 of fb5_prompts.py plus 5,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,qwen3-coder-480b,,4171235,20000,,fixed part of line 157 of fb5_prompts.py plus 6,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,llama33-70b,,4171236,20000,,fixed part of line 157 of fb5_prompts.py plus 7,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,qwen36-35b,,4171237,20000,,fixed part of line 157 of fb5_prompts.py plus 8,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,gemma4-31b,,4171238,20000,,fixed part of line 157 of fb5_prompts.py plus 9,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,nemotron35-lightning,,4171239,20000,,fixed part of line 157 of fb5_prompts.py plus 10,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,mistral-small-32,,4171240,20000,,fixed part of line 157 of fb5_prompts.py plus 11,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,gpt-oss-20b,,4171241,20000,,fixed part of line 157 of fb5_prompts.py plus 12,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,qwen3-coder-next,,4171242,20000,,fixed part of line 157 of fb5_prompts.py plus 13,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,ministral-14b,,4171243,20000,,fixed part of line 157 of fb5_prompts.py plus 14,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,gemma3-4b,,4171244,20000,,fixed part of line 157 of fb5_prompts.py plus 15,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,gemma3-12b,,4171245,20000,,fixed part of line 157 of fb5_prompts.py plus 16,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,llama31-8b,,4171246,20000,,fixed part of line 157 of fb5_prompts.py plus 17,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,ling30-tiny,,4171247,20000,,fixed part of line 157 of fb5_prompts.py plus 18,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-gpt4o,,4171248,20000,,fixed part of line 157 of fb5_prompts.py plus 19,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-gpt4omini,,4171249,20000,,fixed part of line 157 of fb5_prompts.py plus 20,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-gpt56sol,,4171250,20000,,fixed part of line 157 of fb5_prompts.py plus 21,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-haiku45,,4171251,20000,,fixed part of line 157 of fb5_prompts.py plus 22,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-sonnet45,,4171252,20000,,fixed part of line 157 of fb5_prompts.py plus 23,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-sonnet5,,4171253,20000,,fixed part of line 157 of fb5_prompts.py plus 24,
+output value,reports/r3_fb5/prompts_c7_models.csv,,,bridge-gemini25,,4171254,20000,,fixed part of line 157 of fb5_prompts.py plus 25,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,qwen3-coder-480b,,4171275,20000,,fixed part of line 315 of fb5_prompts.py plus 6,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,qwen36-35b,,4171277,20000,,fixed part of line 315 of fb5_prompts.py plus 8,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,nemotron35-lightning,,4171279,20000,,fixed part of line 315 of fb5_prompts.py plus 10,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,gpt-oss-20b,,4171281,20000,,fixed part of line 315 of fb5_prompts.py plus 12,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,ministral-14b,,4171283,20000,,fixed part of line 315 of fb5_prompts.py plus 14,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,ling30-tiny,,4171287,20000,,fixed part of line 315 of fb5_prompts.py plus 18,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,bridge-haiku45,,4171291,20000,,fixed part of line 315 of fb5_prompts.py plus 22,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,bridge-sonnet45,,4171292,20000,,fixed part of line 315 of fb5_prompts.py plus 23,
+output value,reports/r3_fb5/prompts_c8_limits.csv,,,bridge-sonnet5,,4171293,20000,,fixed part of line 315 of fb5_prompts.py plus 24,
+output value,reports/r3_fb5/prompts_c9_tests.csv,,,qwen36-35b,,4171309,20000,,fixed part of line 375 of fb5_prompts.py plus 0,
+output value,reports/r3_fb5/prompts_c9_tests.csv,,,ministral-14b,,4171310,20000,,fixed part of line 375 of fb5_prompts.py plus 1,
+output value,reports/r3_fb5/prompts_c9_tests.csv,,,qwen36-35b,,4171311,20000,,fixed part of line 375 of fb5_prompts.py plus 2,
+output value,reports/r3_fb5/prompts_c9_tests.csv,,,ministral-14b,,4171312,20000,,fixed part of line 375 of fb5_prompts.py plus 3,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,deepseek-v4-pro,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,deepseek-v4-flash,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,qwen35-397b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,mistral-large-2512,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,llama4-maverick,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,gpt-oss-120b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,qwen3-coder-480b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,llama33-70b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,qwen36-35b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,gemma4-31b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,nemotron35-lightning,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,mistral-small-32,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,gpt-oss-20b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,qwen3-coder-next,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,ministral-14b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,gemma3-4b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,gemma3-12b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,llama31-8b,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,ling30-tiny,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-gpt4o,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-gpt4omini,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-gpt56sol,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-haiku45,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-sonnet45,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-sonnet5,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_models.csv,,,bridge-gemini25,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_pooled.csv,,,logical lines,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_pooled.csv,,,mean complexity,,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/quality_prompt_pooled.csv,,,"style, no whitespace codes",,6170244,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of all five (holds the run),,4171629,20000,,fixed part of line 218 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of its other four,,4171629,20000,,fixed part of line 218 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against one other repetition of each model,,4171629,20000,,fixed part of line 218 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,draws of the printed text: one repetition per model against the mean of all five,,1000,2000,,fixed part of line 238 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of all five (holds the run),,4171630,20000,,fixed part of line 218 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of its other four,,4171630,20000,,fixed part of line 218 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against one other repetition of each model,,4171630,20000,,fixed part of line 218 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,draws of the printed text: one repetition per model against the mean of all five,,1001,2000,,fixed part of line 238 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of all five (holds the run),,4171631,20000,,fixed part of line 218 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against the mean of its other four,,4171631,20000,,fixed part of line 218 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,one repetition per model against one other repetition of each model,,4171631,20000,,fixed part of line 218 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c12_draws.csv,,,draws of the printed text: one repetition per model against the mean of all five,,1002,2000,,fixed part of line 238 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c13_run_term.csv,,,final std,,4171729,,,fixed part of line 380 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c13_run_term.csv,,,final sec,,4171730,,,fixed part of line 380 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c13_run_term.csv,,,initial std,,4171731,,,fixed part of line 380 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c13_run_term.csv,,,initial sec,,4171732,,,fixed part of line 380 of fb5_stability.py plus 3,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt4o std,,4171929,20000,,fixed part of line 798 of fb5_stability.py plus 0,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt4o sec,,4171930,20000,,fixed part of line 798 of fb5_stability.py plus 1,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt4omini std,,4171931,20000,,fixed part of line 798 of fb5_stability.py plus 2,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt4omini sec,,4171932,20000,,fixed part of line 798 of fb5_stability.py plus 3,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt56sol std,,4171933,20000,,fixed part of line 798 of fb5_stability.py plus 4,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gpt56sol sec,,4171934,20000,,fixed part of line 798 of fb5_stability.py plus 5,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-haiku45 std,,4171935,20000,,fixed part of line 798 of fb5_stability.py plus 6,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-haiku45 sec,,4171936,20000,,fixed part of line 798 of fb5_stability.py plus 7,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-sonnet45 std,,4171937,20000,,fixed part of line 798 of fb5_stability.py plus 8,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-sonnet45 sec,,4171938,20000,,fixed part of line 798 of fb5_stability.py plus 9,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-sonnet5 std,,4171939,20000,,fixed part of line 798 of fb5_stability.py plus 10,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-sonnet5 sec,,4171940,20000,,fixed part of line 798 of fb5_stability.py plus 11,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gemini25 std,,4171941,20000,,fixed part of line 798 of fb5_stability.py plus 12,
+output value,reports/r3_fb5/stability_c15_rows.csv,,,bridge-gemini25 sec,,4171942,20000,,fixed part of line 798 of fb5_stability.py plus 13,
+output value,reports/r3_fb5/validation_models.csv,,,deepseek-v4-pro,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,deepseek-v4-flash,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,qwen35-397b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,mistral-large-2512,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,llama4-maverick,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,gpt-oss-120b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,qwen3-coder-480b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,llama33-70b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,qwen36-35b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,gemma4-31b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,nemotron35-lightning,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,mistral-small-32,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,gpt-oss-20b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,qwen3-coder-next,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,ministral-14b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,gemma3-4b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,gemma3-12b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,llama31-8b,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_models.csv,,,ling30-tiny,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,raise,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,isinstance,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,guard,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,guard_raise,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,guard_return,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,guard_no_else,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,if,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,statements,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,check_statements,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_pooled.csv,,,lloc,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_share.csv,,,passing,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/validation_share.csv,,,parse_and_code,,5318408,20000,,value of a generator line or of a seed expression,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A main procedure (draw rule repeated, known cell weights), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B main procedure (draw rule repeated, known cell weights), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C main procedure (draw rule repeated, known cell weights), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,A task bootstrap with weights 1/pi (kind of interval of the last round) P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum,,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,B task bootstrap with weights 1/pi (kind of interval of the last round) P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum,,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,C task bootstrap with weights 1/pi (kind of interval of the last round) P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum,,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A Sen-Yates-Grundy with t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B Sen-Yates-Grundy with t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C Sen-Yates-Grundy with t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A linearization with the finite population correction and t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B linearization with the finite population correction and t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C linearization with the finite population correction and t(49), clipped to the logical range P1: known cell weights; each test outside the sample gets a class at random with the estimated shares of the random stratum",,6170944,,,FB6_SEED of fb6_pubfail_design.py plus 13,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A main procedure (draw rule repeated, known cell weights), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B main procedure (draw rule repeated, known cell weights), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C main procedure (draw rule repeated, known cell weights), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,A task bootstrap with weights 1/pi (kind of interval of the last round) P2: each test outside the sample gets the cell weight and the class of a sampled test,,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,B task bootstrap with weights 1/pi (kind of interval of the last round) P2: each test outside the sample gets the cell weight and the class of a sampled test,,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,C task bootstrap with weights 1/pi (kind of interval of the last round) P2: each test outside the sample gets the cell weight and the class of a sampled test,,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A Sen-Yates-Grundy with t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B Sen-Yates-Grundy with t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C Sen-Yates-Grundy with t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A linearization with the finite population correction and t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B linearization with the finite population correction and t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C linearization with the finite population correction and t(49), clipped to the logical range P2: each test outside the sample gets the cell weight and the class of a sampled test",,6170945,,,FB6_SEED of fb6_pubfail_design.py plus 14,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A main procedure (draw rule repeated, known cell weights), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B main procedure (draw rule repeated, known cell weights), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C main procedure (draw rule repeated, known cell weights), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,A task bootstrap with weights 1/pi (kind of interval of the last round) P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck),,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,B task bootstrap with weights 1/pi (kind of interval of the last round) P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck),,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,C task bootstrap with weights 1/pi (kind of interval of the last round) P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck),,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A Sen-Yates-Grundy with t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B Sen-Yates-Grundy with t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C Sen-Yates-Grundy with t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A linearization with the finite population correction and t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B linearization with the finite population correction and t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C linearization with the finite population correction and t(49), clipped to the logical range P3: known cell weights; each test outside the sample gets the class of a sampled test (hot deck)",,6170946,,,FB6_SEED of fb6_pubfail_design.py plus 15,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A main procedure (draw rule repeated, known cell weights), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B main procedure (draw rule repeated, known cell weights), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C main procedure (draw rule repeated, known cell weights), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,A task bootstrap with weights 1/pi (kind of interval of the last round) P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight,,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,B task bootstrap with weights 1/pi (kind of interval of the last round) P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight,,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,C task bootstrap with weights 1/pi (kind of interval of the last round) P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight,,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A Sen-Yates-Grundy with t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B Sen-Yates-Grundy with t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C Sen-Yates-Grundy with t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"A linearization with the finite population correction and t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"B linearization with the finite population correction and t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_coverage.csv,,,"C linearization with the finite population correction and t(49), clipped to the logical range P4: known cell weights; each test outside the sample gets the class of one of the five sampled tests nearest in cell weight",,6170947,,,FB6_SEED of fb6_pubfail_design.py plus 16,
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,"6170931 + 6 (rule), first 200 populations of the main interval",,,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,"6170931 + 6 (rule), first 200 populations of the main interval",,,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,"6170931 + 6 (rule), first 200 populations of the main interval",,,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,"6170931 + 6 (rule), + 7 (populations)",,,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,"6170931 + 6 (rule), + 7 (populations)",,,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,"6170931 + 6 (rule), + 7 (populations)",,,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,"6170931 + 6 (rule), + 8 (populations)",,,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,"6170931 + 6 (rule), + 8 (populations)",,,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,"6170931 + 6 (rule), + 8 (populations)",,,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,"6170931 + 6 (rule), + 9 (populations)",,,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,"6170931 + 6 (rule), + 9 (populations)",,,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,"6170931 + 6 (rule), + 9 (populations)",,,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,"6170931 + 6 (rule), + 10 (populations)",,,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,"6170931 + 6 (rule), + 10 (populations)",,,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,"6170931 + 6 (rule), + 10 (populations)",,,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,A,,none,,,text: none,
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,B,,none,,,text: none,
+output value,reports/r3_fb6/pubfail_design_effect.csv,,,C,,none,,,text: none,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,5170972,,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,5170972,,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,5170972,,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,5170972,,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,6170934,,95,FB6_SEED of fb6_pubfail_design.py plus 3,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,6170934,,95,FB6_SEED of fb6_pubfail_design.py plus 3,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,6170934,,95,FB6_SEED of fb6_pubfail_design.py plus 3,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,6170934,,95,FB6_SEED of fb6_pubfail_design.py plus 3,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 4 (rule), + 5 (classes)",,95,"text: 6170931 + 4 (rule), + 5 (classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 4 (rule), + 5 (classes)",,95,"text: 6170931 + 4 (rule), + 5 (classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 4 (rule), + 5 (classes)",,95,"text: 6170931 + 4 (rule), + 5 (classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 4 (rule), + 5 (classes)",,95,"text: 6170931 + 4 (rule), + 5 (classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 6 (rule), first 200 populations of the main interval",,95,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 6 (rule), first 200 populations of the main interval",,95,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 6 (rule), first 200 populations of the main interval",,95,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 6 (rule), first 200 populations of the main interval",,95,"text: 6170931 + 6 (rule), first 200 populations of the main interv",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 6 (rule), + 7 (populations)",,95,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 6 (rule), + 7 (populations)",,95,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 6 (rule), + 7 (populations)",,95,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 6 (rule), + 7 (populations)",,95,"text: 6170931 + 6 (rule), + 7 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 6 (rule), + 8 (populations)",,95,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 6 (rule), + 8 (populations)",,95,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 6 (rule), + 8 (populations)",,95,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 6 (rule), + 8 (populations)",,95,"text: 6170931 + 6 (rule), + 8 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 6 (rule), + 9 (populations)",,95,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 6 (rule), + 9 (populations)",,95,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 6 (rule), + 9 (populations)",,95,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 6 (rule), + 9 (populations)",,95,"text: 6170931 + 6 (rule), + 9 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 6 (rule), + 10 (populations)",,95,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 6 (rule), + 10 (populations)",,95,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 6 (rule), + 10 (populations)",,95,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 6 (rule), + 10 (populations)",,95,"text: 6170931 + 6 (rule), + 10 (populations)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,none,,95,text: none,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,none,,95,text: none,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,none,,95,text: none,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,none,,95,text: none,
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 11 (rule, then classes)",,95,"text: 6170931 + 11 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 11 (rule, then classes)",,95,"text: 6170931 + 11 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 11 (rule, then classes)",,95,"text: 6170931 + 11 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 11 (rule, then classes)",,95,"text: 6170931 + 11 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A,,"6170931 + 12 (rule, then classes)",,95,"text: 6170931 + 12 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,B,,"6170931 + 12 (rule, then classes)",,95,"text: 6170931 + 12 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,C,,"6170931 + 12 (rule, then classes)",,95,"text: 6170931 + 12 (rule, then classes)",
+output value,reports/r3_fb6/pubfail_intervals.csv,,,A or B,,"6170931 + 12 (rule, then classes)",,95,"text: 6170931 + 12 (rule, then classes)",
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_171,,4100,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_171,,4100,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_within_tier_52,,4100,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_within_tier_52,,4100,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_171,,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_171,,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_within_tier_52,,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_within_tier_52,,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_171,,4172230,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_171,,4172230,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,mcnemar_within_tier_52,,4172230,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,signflip_within_tier_52,,4172230,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,subsets with at least as many pairs as the full new set (mcnemar_171),,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/matched_count_summary.csv,,,subsets with more pairs than the full published set (mcnemar_171),,4172229,,,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,"mixed, initial programs (% of pairs)",,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,"mixed, final programs (% of pairs)",,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,final minus initial share of mixed pairs (points),,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,mixed initially and constant finally (% of pairs),,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,constant initially and mixed finally (% of pairs),,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,final-mixed pairs that are mixed initially (%),,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,initial-mixed pairs that are mixed finally (%),,4172029,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,final minus initial share of mixed pairs (points),,4172030,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb7/transitions_intervals.csv,,,final minus initial share of mixed pairs (points),,4172031,5000,95,value of a generator line or of a seed expression,

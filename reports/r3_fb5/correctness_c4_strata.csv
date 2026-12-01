@@ -1,0 +1,5 @@
+part,tests_classified,tasks,split_cell_weight,share_of_weight_pct,A_pct,B_pct,C_pct,A_ci95_low,A_ci95_high,B_ci95_low,B_ci95_high,C_ci95_low,C_ci95_high,tests_A,tests_B,tests_C,tests_D
+census of the 30 most frequent tests,30,23,937.6333,34.75,74.510,11.412,14.078,,,,,,,25,2,3,0
+"random stratum, 50 of 409 tests",50,46,1760.3667,65.25,68.992,20.283,10.725,50.945,84.764,7.544,36.370,0.000,24.043,37,10,3,0
+"v1 tasks, both strata (estimate within the task set)",24,11,891.0000,33.02,77.832,22.168,0.000,63.297,85.731,14.269,36.703,0.000,0.000,17,7,0,0
+"v2 tasks, both strata (estimate within the task set)",56,35,1807.0000,66.98,66.592,14.751,18.657,50.115,82.061,2.885,29.317,7.305,32.015,45,5,6,0

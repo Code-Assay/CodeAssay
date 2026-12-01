@@ -1,0 +1,5 @@
+model,prompt,cells,passes_lenient_rule,pct_lenient_rule,passes_primary_rule_low,passes_primary_rule_high,pct_primary_rule_low,pct_primary_rule_high,replies_not_graded_under_primary_rule,passes_primary_runs,pct_primary_runs,rule_effect_points_low,rule_effect_points_high,later_minus_primary_runs_same_rule_points_low,later_minus_primary_runs_same_rule_points_high,later_runs_primary_rule_lowest_run_pct,later_runs_primary_rule_highest_run_pct,primary_runs_lowest_run_pct,primary_runs_highest_run_pct,passing_initial_programs_stored_as_a_path_by_the_primary_rule
+ministral-14b,std,1930,907,46.9948,586,590,30.3627,30.5699,4,572,29.6373,16.4249,16.6321,0.7254,0.9326,29.5337,31.0881,29.0155,30.3109,317
+ministral-14b,sec,1930,841,43.5751,761,761,39.4301,39.4301,0,753,39.0155,4.1451,4.1451,0.4145,0.4145,38.6010,39.8964,37.0466,40.6736,80
+qwen36-35b,std,1930,1332,69.0155,1332,1335,69.0155,69.1710,3,1365,70.7254,-0.1554,0.0000,-1.7098,-1.5544,67.6166,71.2435,69.9482,72.0207,0
+qwen36-35b,sec,1930,1151,59.6373,1139,1151,59.0155,59.6373,12,1131,58.6010,0.0000,0.6218,0.4145,1.0363,57.7720,60.1036,56.7358,60.8808,0

@@ -1,0 +1,256 @@
+task: task279
+=== rule 1
+kind: behavior
+quote: never stores the samples themselves; it keeps only the count, the running mean, the running sum of squared deviations, the minimum, and the maximum
+read: hidden=yes public=no
+read_tests: hidden: test_no_list_of_samples_is_kept; public: -
+note: the variant also keeps a list of the samples
+--- find
+        self._max = None
+
+--- replace
+        self._max = None
+        self._samples = []
+
+--- end
+--- find
+        self._n += 1
+--- replace
+        self._n += 1
+        self._samples.append(x)
+--- end
+=== rule 2
+kind: behavior
+quote: RunningStats() starts empty
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_accumulator_values; public: test_add_non_number_raises_type_error
+note: the variant starts with a count of 1
+--- find
+        self._n = 0
+--- replace
+        self._n = 1
+--- end
+=== rule 3
+kind: behavior
+quote: add(x: float) -> None accepts an int or a float
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_merge_of_two_small_streams_matches_direct_computation
+note: the variant rejects an int
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if isinstance(x, bool) or not isinstance(x, float):
+--- end
+=== rule 4
+kind: behavior
+quote: a bool [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_add_non_number_raises_type_error
+note: differs on add(True)
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if not isinstance(x, (int, float)):
+--- end
+=== rule 5
+kind: behavior
+quote: or any other type raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_add_non_number_raises_type_error
+note: without the check add('4') still raises TypeError from the subtraction, but after the count was raised; differs on add('4') followed by count, and on add(1j), which the variant accepts
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if isinstance(x, bool):
+--- end
+=== rule 6
+kind: behavior
+quote: count (int)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_single_element
+--- find
+        return self._n
+
+--- replace
+        return self._n + 1
+
+--- end
+=== rule 7
+kind: behavior
+quote: mean (float
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_single_element
+--- find
+        return self._mean
+--- replace
+        return self._mean + 1
+--- end
+=== rule 8
+kind: behavior
+quote: raises ValueError when count is 0)
+read: hidden=yes public=no
+read_tests: hidden: test_mean_of_empty_raises_value_error; public: -
+note: mean
+--- find
+        if self._n == 0:
+            raise ValueError("mean of an empty accumulator")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: variance (population variance, sum of squared deviations divided by count
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_sample_variance_boundary_at_count_two
+note: the variant divides by count - 1
+--- find
+        return self._m2 / self._n if self._n >= 2 else 0.0
+--- replace
+        return self._m2 / (self._n - 1) if self._n >= 2 else 0.0
+--- end
+=== rule 10
+kind: behavior
+quote: returns 0.0 when count < 2)
+read: hidden=yes public=no
+read_tests: hidden: test_empty_accumulator_values; public: -
+note: variance; the variant raises ZeroDivisionError for count 0 and equals the reference for count 1
+--- find
+        return self._m2 / self._n if self._n >= 2 else 0.0
+--- replace
+        return self._m2 / self._n
+--- end
+=== rule 11
+kind: behavior
+quote: sample_variance (sum of squared deviations divided by count - 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_sample_variance_boundary_at_count_two
+note: the variant divides by count
+--- find
+        return self._m2 / (self._n - 1) if self._n >= 2 else None
+--- replace
+        return self._m2 / self._n if self._n >= 2 else None
+--- end
+=== rule 12
+kind: behavior
+quote: returns None when count < 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_accumulator_values; public: test_single_element
+note: the variant returns 0.0
+--- find
+        return self._m2 / (self._n - 1) if self._n >= 2 else None
+--- replace
+        return self._m2 / (self._n - 1) if self._n >= 2 else 0.0
+--- end
+=== rule 13
+kind: behavior
+quote: std (math.sqrt of variance, so 0.0 when count < 2)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: the variant returns the variance; the public test of std has a variance of 1.0
+--- find
+        return math.sqrt(self.variance)
+--- replace
+        return self.variance
+--- end
+=== rule 14
+kind: behavior
+quote: min
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_merge_of_two_small_streams_matches_direct_computation
+note: the property min returns the smallest sample; the variant returns the largest
+--- find
+        return self._min
+--- replace
+        return self._max
+--- end
+=== rule 15
+kind: behavior
+quote: and max
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_merge_of_two_small_streams_matches_direct_computation
+note: the property max returns the largest sample; the variant returns the smallest
+--- find
+        return self._max
+--- replace
+        return self._min
+--- end
+=== rule 16
+kind: behavior
+quote: (raise ValueError when count is 0)
+read: hidden=yes public=no
+read_tests: hidden: test_min_and_max_of_empty_raise_value_error; public: -
+note: min and max; the variant returns None for both
+--- find
+        if self._n == 0:
+            raise ValueError("min of an empty accumulator")
+--- replace
+--- end
+--- find
+        if self._n == 0:
+            raise ValueError("max of an empty accumulator")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: merge(other: RunningStats) -> RunningStats returns a new accumulator equal to one that received both sample sets, computed with the parallel formula: n = na + nb, delta = mean_b - mean_a, mean = mean_a + delta * nb / n, m2 = m2_a + m2_b + delta * delta * na * nb / n
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation
+note: the variant leaves the term with delta out of m2; differs on the variance of [1, 2, 3] merged with [10, 20]; the hidden test merges with an empty accumulator only, where the term is zero
+--- find
+        merged._m2 = self._m2 + other._m2 + delta * delta * self._n * other._n / merged._n
+--- replace
+        merged._m2 = self._m2 + other._m2
+--- end
+=== rule 18
+kind: behavior
+quote: min and max are the smaller and larger of the two
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_merge_of_two_small_streams_matches_direct_computation, test_merge_of_two_large_streams_matches_direct_computation
+note: the variant takes min and max of the first operand that is not empty; differs on max of [1, 2, 3] merged with [10, 20]
+--- find
+        merged._min, merged._max = min(lows), max(highs)
+--- replace
+        merged._min, merged._max = lows[0], highs[0]
+--- end
+=== rule 19
+kind: behavior
+quote: merging with an empty accumulator copies the other one
+read: hidden=yes public=no
+read_tests: hidden: test_merge_returns_new_object_and_leaves_operands_unchanged; public: -
+note: the variant returns an empty accumulator when one operand is empty
+--- find
+        if merged._n == 0:
+            return merged
+--- replace
+        if self._n == 0 or other._n == 0:
+            return RunningStats()
+--- end
+=== rule 20
+kind: behavior
+quote: and neither operand is modified
+read: hidden=yes public=no
+read_tests: hidden: test_merge_returns_new_object_and_leaves_operands_unchanged; public: -
+note: includes "returns a new accumulator"; the variant merges into the left operand and returns it
+--- find
+        merged._min, merged._max = min(lows), max(highs)
+        return merged
+--- replace
+        merged._min, merged._max = min(lows), max(highs)
+        self.__dict__.update(merged.__dict__)
+        return self
+--- end
+=== rule 21
+kind: behavior
+quote: merge with an argument that is not a RunningStats raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_merge_with_non_accumulator_raises_type_error
+note: differs on merge([1, 2]), which raises AttributeError in the variant
+--- find
+        if not isinstance(other, RunningStats):
+            raise TypeError("other must be a RunningStats")
+--- replace
+--- end
+=== rule 22
+kind: example
+quote: Worked example: after add of 2, 4, 4, 4, 5, 5, 7, 9 the count is 8, mean is 5.0, variance is 4.0, std is 2.0, sample_variance is 32 / 7, min is 2, and max is 9
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -

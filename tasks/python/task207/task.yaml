@@ -1,0 +1,21 @@
+title: Specification Pattern (Composable Predicates)
+description: >
+  Implement the Specification pattern for dict items. Spec is the base class with
+  is_satisfied_by(item: dict) -> bool and describe() -> str, and it supports the operators
+  spec & other (both must hold), spec | other (either holds), and ~spec (negation). Combining a
+  Spec with anything that is not a Spec through & or | raises TypeError. The concrete specs are
+  Equals(field, value), true when field is in item and item[field] == value; GreaterThan(field, value),
+  true when field is in item and item[field] > value (so a value equal to the threshold is not
+  greater); Contains(field, substring), true when field is in item and substring in item[field];
+  and HasKey(field), true when field is in item. A missing field makes Equals, GreaterThan, and
+  Contains return False and never raises. filter_items(spec: Spec, items: list[dict]) -> list[dict]
+  returns the item objects for which spec holds, in their original order. describe() renders a
+  value as '"' + value + '"' when it is a str and as str(value) otherwise, and renders Equals as
+  field + ' == ' + value, GreaterThan as field + ' > ' + value, Contains as field + ' contains ' + value,
+  HasKey as 'has ' + field, an and as '(' + left + ' AND ' + right + ')', an or as
+  '(' + left + ' OR ' + right + ')', and a negation as 'NOT (' + inner + ')' where inner is the full
+  description of the negated spec, so negating a combined spec gives 'NOT ((a == 1 AND has b))'.
+  For example, spec = GreaterThan('age', 30) & ~Equals('name', 'bob') and
+  items = [{'name': 'ann', 'age': 40}, {'name': 'bob', 'age': 50}, {'name': 'cy', 'age': 20}, {'age': 35}]
+  give filter_items(spec, items) == [{'name': 'ann', 'age': 40}, {'age': 35}] and
+  spec.describe() == '(age > 30 AND NOT (name == "bob"))'.

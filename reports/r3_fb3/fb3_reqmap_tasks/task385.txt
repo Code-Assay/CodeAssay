@@ -1,0 +1,205 @@
+task: task385
+=== rule 1
+kind: behavior
+quote: The constructor raises ValueError unless limit and window_seconds are both ints
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error; public: test_constructor_rejects_floats_and_bools_even_when_positive
+--- find
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+--- replace
+    if isinstance(value, bool) or (isinstance(value, int) and value <= 0):
+--- end
+=== rule 2
+kind: behavior
+quote: (a bool does not count)
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error; public: test_constructor_rejects_floats_and_bools_even_when_positive
+--- find
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+--- replace
+    if not isinstance(value, int) or value <= 0:
+--- end
+=== rule 3
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_limit_raises_value_error, test_invalid_window_seconds_raises_value_error; public: -
+--- find
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+--- replace
+    if isinstance(value, bool) or not isinstance(value, int):
+--- end
+=== rule 4
+kind: behavior
+quote: now must be an int [...] otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_now_must_be_a_plain_int
+note: differs on hit('k', 1.5), which returns a dict
+--- find
+        if isinstance(now, bool) or not isinstance(now, int):
+--- replace
+        if isinstance(now, bool):
+--- end
+=== rule 5
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_now_must_be_a_plain_int
+note: differs on hit('k', True), which returns a dict
+--- find
+        if isinstance(now, bool) or not isinstance(now, int):
+--- replace
+        if not isinstance(now, int):
+--- end
+=== rule 6
+kind: behavior
+quote: The current window starts at now - (now % window_seconds)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_window_boundaries_and_alignment
+note: the variant starts a window of the same length at the first hit after the last window ended, so the windows are not aligned to multiples of window_seconds
+--- find
+        start = now - (now % self.window_seconds)
+--- replace
+        last = getattr(self, "_start", None)
+        if last is None or not last <= now < last + self.window_seconds:
+            self._start = now
+        start = self._start
+--- end
+=== rule 7
+kind: behavior
+quote: Counts are kept per (key, window start)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keys_are_counted_independently
+note: the variant keeps one count per window for all keys; differs on hit('a', 0) then hit('b', 0) with limit 1; in the hidden tests two keys never share a window
+--- find
+        count = self._counts.get((key, start), 0) + 1
+        self._counts[(key, start)] = count
+--- replace
+        count = self._counts.get((None, start), 0) + 1
+        self._counts[(None, start)] = count
+--- end
+=== rule 8
+kind: behavior
+quote: before counting, every stored entry whose window start is earlier than the current start is discarded
+read: hidden=yes public=no
+read_tests: hidden: test_pruning_is_observable_when_an_earlier_time_is_revisited; public: -
+note: the variant never discards an entry
+--- find
+        self._counts = {k: v for k, v in self._counts.items() if k[1] >= start}
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: for every key
+read: hidden=yes public=no
+read_tests: hidden: test_pruning_is_observable_when_an_earlier_time_is_revisited; public: -
+note: the variant discards only the entries of the key of the call
+--- find
+if k[1] >= start}
+--- replace
+if k[1] >= start or k[0] != key}
+--- end
+=== rule 10
+kind: behavior
+quote: The count for (key, current start) is then increased by one
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_limit_one_exact_boundary
+note: includes "hit records one request for key"; the variant adds two
+--- find
+        count = self._counts.get((key, start), 0) + 1
+--- replace
+        count = self._counts.get((key, start), 0) + 2
+--- end
+=== rule 11
+kind: behavior
+quote: 'allowed': True when the count is at most limit and False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_limit_one_exact_boundary
+note: the variant allows only a count below the limit
+--- find
+        allowed = count <= self.limit
+--- replace
+        allowed = count < self.limit
+--- end
+=== rule 12
+kind: behavior
+quote: 'X-RateLimit-Limit': limit
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_header_values_are_ints_and_limit_is_echoed; public: test_constructor_rejects_floats_and_bools_even_when_positive
+note: the variant leaves the entry out
+--- find
+            "X-RateLimit-Limit": self.limit,
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: 'X-RateLimit-Remaining': [...] limit - count
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_limit_one_exact_boundary
+note: the variant gives one more
+--- find
+max(0, self.limit - count)
+--- replace
+max(0, self.limit - count + 1)
+--- end
+=== rule 14
+kind: behavior
+quote: max(0,
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_remaining_never_goes_below_zero_and_retry_after_tracks_now
+--- find
+max(0, self.limit - count)
+--- replace
+self.limit - count
+--- end
+=== rule 15
+kind: behavior
+quote: 'X-RateLimit-Reset': the number of seconds from now until the window ends (window start plus window_seconds minus now)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_reset_counts_down_within_a_window; public: test_window_boundaries_and_alignment
+note: includes "and ends at that start plus window_seconds"; the variant gives the window length
+--- find
+        reset = start + self.window_seconds - now
+--- replace
+        reset = self.window_seconds
+--- end
+=== rule 16
+kind: behavior
+quote: and, only when allowed is False, 'Retry-After'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_limit_one_exact_boundary
+note: the variant always adds the entry
+--- find
+        if not allowed:
+            headers
+--- replace
+        if True:
+            headers
+--- end
+=== rule 17
+kind: behavior
+quote: equal to the reset value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now
+note: the variant gives the window length
+--- find
+            headers["Retry-After"] = reset
+--- replace
+            headers["Retry-After"] = self.window_seconds
+--- end
+=== rule 18
+kind: behavior
+quote: All header values are ints
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_header_values_are_ints_and_limit_is_echoed; public: test_limit_one_exact_boundary
+note: the variant returns the three X-RateLimit values and Retry-After as strings
+--- find
+        return headers
+--- replace
+        return {k: (v if k == "allowed" else str(v)) for k, v in headers.items()}
+--- end
+=== rule 19
+kind: example
+quote: Example: with limit 2 and window_seconds 60, three hits for key 'k' at now 0, 1, and 2 return X-RateLimit-Remaining 1, 0, and 0, the first two with allowed True and no Retry-After, and the third with allowed False, X-RateLimit-Reset 58, and Retry-After 58; a fourth hit at now 60 starts a new window and returns allowed True with X-RateLimit-Remaining 1 and X-RateLimit-Reset 60
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -

@@ -1,0 +1,14 @@
+line,printed,test_behind_printed_value,mcnemar_majority,signflip_exact,stored_or_other
+1945,"Qwen3.6 35B, secure against standard, ""Holm-corrected p = 0.019""","McNemar on the majority outcome, Holm over 19",0.001016 (Holm 0.019301),5.01e-06 (Holm 9.53e-05),0.00010 (Holm 0.00190)
+1973,"Qwen3.6 35B, later runs, 22 against 18 tasks, ""p = 0.64, unadjusted""","McNemar on the majority outcome, unadjusted",0.6358 (22 against 18),0.0129,none stored
+1987,"Ministral 14B, later runs, 29 against 20 tasks, ""p = 0.25, unadjusted""","McNemar on the majority outcome, unadjusted",0.2529 (29 against 20),0.1182,none stored
+2298,"Gemini 2.5 Flash, secure prompt, rerun against conference run, ""uncorrected p = 0.05""","sign-flip test on the per-task differences, 10,000 permutations, unadjusted. The text does not name the test",0.210114 (Holm 1.000000),0.0530 (Holm 0.7415),0.05039 (Holm 0.70553)
+2290,"""no difference is significant after Holm correction"" (14 rows, rerun against conference run)",holds under both tests; the text does not name the test,0 of 14 below 0.05 after Holm,0 of 14 below 0.05 after Holm,0 of 14
+2052,"""No conference model differs after correction"" (prompt contrast, 7 models)",holds under both tests; the text does not name the test,0 of 7,0 of 7,
+1943,"""One model shows a difference after correction"" (prompt contrast, 19 panel models)",holds under both tests,1 of 19,1 of 19,
+1900,"pooled prompt difference, ""Wilcoxon signed-rank test over models, p = 0.81""",Wilcoxon signed-rank test on the 19 model differences (model as the unit). Neither of the two task-level tests,does not apply,does not apply,"recomputed 0.8091 with the normal approximation, which SciPy uses because three pairs of differences are tied in size; 0.8288 from the exact distribution with midranks"
+1924,"""A sign test on the eleven higher and eight lower models gives p = 0.65""","exact sign test, model as the unit",does not apply,does not apply,"recomputed 0.6476 (11 higher, 8 lower)"
+1926,"""A randomization test that flips the sign of the 19 model differences gives p = 0.90""",sign-flip test with the model as the unit,does not apply,does not apply,recomputed exactly over all 2^19 sign patterns: 0.8980
+1736,"medium against small tier, ""exact Mann-Whitney test with models as the unit, p = 0.003""",exact Mann-Whitney test on model pass rates,does not apply,does not apply,recomputed 0.0025
+1741,"large against medium tier, ""p = 0.21""",exact Mann-Whitney test on model pass rates,does not apply,does not apply,recomputed 0.2086
+2009,"medium against small tier under the other treatments of path-only replies, ""p = 0.010""",exact Mann-Whitney test on model pass rates under another treatment,does not apply,does not apply,not recomputed here

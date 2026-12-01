@@ -1,0 +1,20 @@
+key,quantity,printed,unrounded,source_file,column_or_row,provisional,note
+v1_full,"pairs of 171 separated by the published set (185 tasks), McNemar",100,100,matched_count_full_sets.csv,"row v1, mcnemar_171",100,printed before
+v2_full,"pairs separated by the new set (201 tasks), McNemar",132,132,matched_count_full_sets.csv,"row v2, mcnemar_171",132,printed before
+combined_full,"pairs separated by the combined set (386 tasks), McNemar",138,138,matched_count_full_sets.csv,"row combined, mcnemar_171",138,
+v2_at_185,"new set reduced to 185 tasks, McNemar, mean over 1,000 subsets",131,131.202000,matched_count_summary.csv,"row 'v2 reduced', mcnemar_171, mean_or_count",131,printed before with the middle 95% of the subsets 129 to 134; drawn again here with the generator of the stored analysis
+combined_at_185,"combined set reduced to 185 tasks at random, McNemar, mean over 1,000 subsets",122,121.673000,matched_count_summary.csv,"row 'combined, simple random', mcnemar_171, mean_or_count",about 122 (121.8),one decimal: 121.7
+combined_at_185_mid95,middle 95% of these subsets (no confidence interval),115 to 128,115.000000 to 128.000000,matched_count_summary.csv,"the same row, pct_2_5 and pct_97_5",116 to 128,single subsets range from 111 to 133
+combined_at_185_reach_v2,"of the 1,000 subsets, those that separate at least as many pairs as the full new set",2,2,matched_count_summary.csv,row 'subsets with at least as many pairs as the full new set',,output file only
+combined_at_185_above_v1,"of the 1,000 subsets, those that separate more pairs than the published set",1000,1000,matched_count_summary.csv,row 'subsets with more pairs than the full published set',,output file only
+combined_at_185_split,"check: 89 published and 96 new tasks, McNemar, mean and middle 95%",122 (115 to 128),121.659000 (115.000000 to 128.000000),matched_count_summary.csv,"row 'combined, parts in proportion', mcnemar_171",121.7 (115 to 129),output file only
+sf_v1_full,sign-flip test: pairs separated by the published set,108,108,matched_count_full_sets.csv,"row v1, signflip_171",108,printed before
+sf_v2_full,sign-flip test: pairs separated by the new set,143,143,matched_count_full_sets.csv,"row v2, signflip_171",143,printed before
+sf_combined_full,sign-flip test: pairs separated by the combined set,144,144,matched_count_full_sets.csv,"row combined, signflip_171",,
+sf_v2_at_185,"sign-flip test: new set reduced to 185 tasks, mean",142,141.563000,matched_count_summary.csv,"row 'v2 reduced', signflip_171, mean_or_count",142,printed before
+sf_combined_at_185,"sign-flip test: combined set reduced to 185 tasks, mean over 1,000 subsets",132,132.494000,matched_count_summary.csv,"row 'combined, simple random', signflip_171, mean_or_count",,one decimal: 132.5
+sf_combined_at_185_mid95,sign-flip test: middle 95% of these subsets,126 to 138,126.000000 to 138.000000,matched_count_summary.csv,"the same row, pct_2_5 and pct_97_5",,
+tier_v1,"within a tier (52 pairs, Holm over 52), McNemar: published set",17,17,matched_count_full_sets.csv,"row v1, mcnemar_within_tier_52",17,printed before
+tier_v2,"within a tier, McNemar: new set",35,35,matched_count_full_sets.csv,"row v2, mcnemar_within_tier_52",35,printed before
+tier_combined,"within a tier, McNemar: combined set",36,36,matched_count_full_sets.csv,"row combined, mcnemar_within_tier_52",36,output file only unless a count within a tier is wanted
+tier_combined_at_185,"within a tier, McNemar: combined set at 185 tasks, mean and middle 95%",31 (27 to 35),31.206000 (27.000000 to 35.000000),matched_count_summary.csv,"row 'combined, simple random', mcnemar_within_tier_52",31.3 (27 to 35),output file only unless a count within a tier is wanted

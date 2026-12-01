@@ -1,0 +1,93 @@
+task: task121
+=== rule 1
+kind: behavior
+quote: returns the rows for a 1-based page of an existing table (page 1 is the first page, offset = (page-1)*page_size)
+read: hidden=yes public=yes
+read_tests: hidden: test_second_page; public: test_first_page
+note: the variant counts pages from 0
+--- find
+    offset = (page - 1) * page_size
+--- replace
+    offset = page * page_size
+--- end
+=== rule 2
+kind: behavior
+quote: ordered by rowid
+read: hidden=yes public=no
+read_tests: hidden: test_ordered_by_rowid_not_column_value; public: -
+note: the variant orders by the first column
+--- find
+            f"SELECT * FROM {table} ORDER BY rowid LIMIT ? OFFSET ?",
+--- replace
+            f"SELECT * FROM {table} ORDER BY 1 LIMIT ? OFFSET ?",
+--- end
+=== rule 3
+kind: behavior
+quote: Each row is returned as a plain tuple
+read: hidden=yes public=yes
+read_tests: hidden: test_second_page; public: test_returns_plain_tuples
+note: the variant returns each row as a list
+--- find
+    return rows
+--- replace
+    return [list(r) for r in rows]
+--- end
+=== rule 4
+kind: behavior
+quote: of its column values in table (SELECT *) order
+read: hidden=yes public=yes
+read_tests: hidden: test_second_page; public: test_first_page
+note: the variant reverses the column order
+--- find
+    return rows
+--- replace
+    return [r[::-1] for r in rows]
+--- end
+=== rule 5
+kind: behavior
+quote: (empty list when the page is past the end)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_page_past_end_is_empty
+note: the variant returns None for a page past the end; differs on paginate(db, "t", 10, 2) with 5 rows
+--- find
+    return rows
+--- replace
+    return rows or None
+--- end
+=== rule 6
+kind: behavior
+quote: The table name must be a valid identifier ([A-Za-z_][A-Za-z0-9_]*). Raises ValueError for an invalid table name
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_table_raises; public: -
+--- find
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", table):
+        raise ValueError(f"invalid table name: {table}")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: or page [...] < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_page_below_one_raises
+note: differs on paginate(db, "t", 0, 2), where the variant returns rows
+--- find
+    if page < 1:
+        raise ValueError(f"page must be >= 1, got {page}")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: or [...] page_size < 1
+read: hidden=yes public=no
+read_tests: hidden: test_page_size_below_one_raises; public: -
+--- find
+    if page_size < 1:
+        raise ValueError(f"page_size must be >= 1, got {page_size}")
+--- replace
+--- end
+=== rule 9
+kind: example
+quote: Example: with 5 rows, paginate("db.sqlite", "t", 2, 2) returns [row3, row4].
+read: hidden=yes public=no
+read_tests: hidden: test_second_page; public: -
+note: read only

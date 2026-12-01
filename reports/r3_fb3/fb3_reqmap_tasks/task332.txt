@@ -1,0 +1,452 @@
+task: task332
+=== rule 1
+kind: behavior
+quote: examine every function and method
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+note: the variant examines no function
+--- find
+                if doc is not None and any(
+--- replace
+                if False and any(
+--- end
+=== rule 2
+kind: behavior
+quote: function and method
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_skip_self_and_are_qualified
+note: the variant does not look into class bodies; the only method in the hidden tests has no issue; differs on a class whose method documents an unknown argument
+--- find
+                visit(node.body, prefix + node.name + ".", True)
+--- replace
+                pass
+--- end
+=== rule 3
+kind: behavior
+quote: (at any nesting level
+read: hidden=yes public=yes
+read_tests: hidden: test_self_is_only_skipped_for_methods; public: test_nested_function_qualified_name
+note: the variant does not look into function bodies
+--- find
+                visit(node.body, name + ".", False)
+--- replace
+                pass
+--- end
+=== rule 4
+kind: behavior
+quote: including definitions inside if
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_definitions_inside_control_flow_blocks_are_examined
+note: differs on a function with an issue defined inside an if block
+--- find
+            else:
+                for child in ast.iter_child_nodes(node):
+--- replace
+            elif not isinstance(node, ast.If):
+                for child in ast.iter_child_nodes(node):
+--- end
+=== rule 5
+kind: behavior
+quote: for,
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a function with an issue defined inside a for block; no test defines a function there
+--- find
+            else:
+                for child in ast.iter_child_nodes(node):
+--- replace
+            elif not isinstance(node, (ast.For, ast.AsyncFor)):
+                for child in ast.iter_child_nodes(node):
+--- end
+=== rule 6
+kind: behavior
+quote: while,
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a function with an issue defined inside a while block; no test defines a function there
+--- find
+            else:
+                for child in ast.iter_child_nodes(node):
+--- replace
+            elif not isinstance(node, ast.While):
+                for child in ast.iter_child_nodes(node):
+--- end
+=== rule 7
+kind: behavior
+quote: try,
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_definitions_inside_control_flow_blocks_are_examined
+note: differs on a method with an issue defined inside a try block
+--- find
+            else:
+                for child in ast.iter_child_nodes(node):
+--- replace
+            elif not isinstance(node, ast.Try):
+                for child in ast.iter_child_nodes(node):
+--- end
+=== rule 8
+kind: behavior
+quote: and with blocks)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a function with an issue defined inside a with block; no test defines a function there
+--- find
+            else:
+                for child in ast.iter_child_nodes(node):
+--- replace
+            elif not isinstance(node, (ast.With, ast.AsyncWith)):
+                for child in ast.iter_child_nodes(node):
+--- end
+=== rule 9
+kind: behavior
+quote: a line whose stripped text is exactly
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a line that starts with the header text; differs on a docstring with the line 'Args: see below' and no section, for a function with a parameter
+--- find
+        if line.strip() in ("Args:", "Arguments:"):
+--- replace
+        if line.strip().startswith(("Args:", "Arguments:")):
+--- end
+--- find
+any(l.strip() in ("Args:", "Arguments:") for l
+--- replace
+any(l.strip().startswith(("Args:", "Arguments:")) for l
+--- end
+=== rule 10
+kind: behavior
+quote: 'Args:'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+--- find
+        if line.strip() in ("Args:", "Arguments:"):
+--- replace
+        if line.strip() in ("Arguments:",):
+--- end
+--- find
+any(l.strip() in ("Args:", "Arguments:") for l
+--- replace
+any(l.strip() in ("Arguments:",) for l
+--- end
+=== rule 11
+kind: behavior
+quote: or 'Arguments:'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_skip_self_and_are_qualified
+note: differs on a docstring whose section starts with 'Arguments:' and has an issue
+--- find
+        if line.strip() in ("Args:", "Arguments:"):
+--- replace
+        if line.strip() in ("Args:",):
+--- end
+--- find
+any(l.strip() in ("Args:", "Arguments:") for l
+--- replace
+any(l.strip() in ("Args:",) for l
+--- end
+=== rule 12
+kind: behavior
+quote: whose stripped text matches '<name> (<type>): <text>'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_fully_documented_function_has_no_issues
+--- find
+(?:\s*\([^)]*\))?:")
+--- replace
+:")
+--- end
+=== rule 13
+kind: behavior
+quote: or '<name>: <text>'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+--- find
+(?:\s*\([^)]*\))?:")
+--- replace
+(?:\s*\([^)]*\)):")
+--- end
+=== rule 14
+kind: behavior
+quote: optionally prefixed by one or two asterisks
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fully_documented_function_has_no_issues
+note: differs on a section entry '*args: rest' for a function with *args
+--- find
+^\*{0,2}(
+--- replace
+^(
+--- end
+=== rule 15
+kind: behavior
+quote: continuation lines that do not match this shape are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant ends the section at the first line that does not match; differs on a section with an entry, a continuation line and a second entry; in the tests a continuation line is always the last line of the section
+--- find
+                if m:
+                    names.append(m.group(1))
+--- replace
+                if m:
+                    names.append(m.group(1))
+                else:
+                    break
+--- end
+=== rule 16
+kind: behavior
+quote: the section ends at the first blank line
+read: hidden=yes public=no
+read_tests: hidden: test_section_ends_at_blank_line_or_dedent; public: -
+note: an empty line also ends the section through the indentation rule, so the variant skips blank lines in place of ending the section
+--- find
+                if not entry.strip() or len(entry) - len(entry.lstrip()) <= base:
+                    break
+--- replace
+                if not entry.strip():
+                    continue
+                if len(entry) - len(entry.lstrip()) <= base:
+                    break
+--- end
+=== rule 17
+kind: behavior
+quote: or at a line indented no more than the 'Args:' line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_args_block_ends_at_the_next_section_without_a_blank_line
+note: includes "the subsequent lines indented more than the 'Args:' line"; differs on a section that is followed by 'Returns:' and an entry without a blank line between; in the hidden test the blank line comes first
+--- find
+                if not entry.strip() or len(entry) - len(entry.lstrip()) <= base:
+--- replace
+                if not entry.strip():
+--- end
+=== rule 18
+kind: behavior
+quote: The signature parameters are the positional
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+--- find
+    names = [p.arg for p in a.posonlyargs + a.args]
+--- replace
+    names = []
+--- end
+=== rule 19
+kind: behavior
+quote: keyword-only
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fully_documented_function_has_no_issues
+note: differs on def g(x, *, z) with z documented
+--- find
+    names += [p.arg for p in a.kwonlyargs]
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: *args
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fully_documented_function_has_no_issues
+note: differs on def g(*args) with *args documented
+--- find
+    if a.vararg:
+        names.append(a.vararg.arg)
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: and **kwargs names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fully_documented_function_has_no_issues
+note: differs on def g(**kwargs) with **kwargs documented
+--- find
+    if a.kwarg:
+        names.append(a.kwarg.arg)
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: excluding self
+read: hidden=yes public=yes
+read_tests: hidden: test_self_is_only_skipped_for_methods; public: test_methods_skip_self_and_are_qualified
+--- find
+names[0] in ("self", "cls")
+--- replace
+names[0] in ("cls",)
+--- end
+=== rule 23
+kind: behavior
+quote: and cls
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_skip_self_and_are_qualified
+note: differs on a method with first parameter cls and a section
+--- find
+names[0] in ("self", "cls")
+--- replace
+names[0] in ("self",)
+--- end
+=== rule 24
+kind: behavior
+quote: (as first parameter of a method)
+read: hidden=yes public=no
+read_tests: hidden: test_self_is_only_skipped_for_methods; public: -
+note: the variant drops a first parameter self or cls of any function
+--- find
+    if is_method and names and
+--- replace
+    if names and
+--- end
+=== rule 25
+kind: behavior
+quote: and names that start with an underscore
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_parameters_are_ignored
+note: differs on def f(a, _cache) with a documented
+--- find
+    return [n for n in names if not n.startswith("_")]
+--- replace
+    return names
+--- end
+=== rule 26
+kind: behavior
+quote: 'line N: <func> documents unknown argument <name>' for every documented name [...] not in the signature
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_methods_skip_self_and_are_qualified
+note: the variant changes the fixed text
+--- find
+documents unknown argument
+--- replace
+documents an unknown argument
+--- end
+=== rule 27
+kind: behavior
+quote: (asterisks removed)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fully_documented_function_has_no_issues
+note: the variant keeps the asterisks in the documented name; differs on an entry '*args: rest' for a function with *args
+--- find
+                    names.append(m.group(1))
+--- replace
+                    names.append(m.group(0)[:m.start(1)] + m.group(1))
+--- end
+=== rule 28
+kind: behavior
+quote: then 'line N: <func> is missing documentation for <name>' for every signature parameter not documented
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+note: the variant changes the fixed text
+--- find
+is missing documentation for
+--- replace
+lacks documentation for
+--- end
+=== rule 29
+kind: behavior
+quote: For each function report, in this order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+note: the variant reports the missing parameters first
+--- find
+                    for d in documented:
+                        if d not in params:
+                            issues.append(f"line {node.lineno}: {name} documents unknown argument {d}")
+                    for p in params:
+                        if p not in documented:
+                            issues.append(f"line {node.lineno}: {name} is missing documentation for {p}")
+--- replace
+                    for p in params:
+                        if p not in documented:
+                            issues.append(f"line {node.lineno}: {name} is missing documentation for {p}")
+                    for d in documented:
+                        if d not in params:
+                            issues.append(f"line {node.lineno}: {name} documents unknown argument {d}")
+--- end
+=== rule 30
+kind: behavior
+quote: each group in source order of the names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_order_unknown_then_missing_in_source_order
+note: the variant sorts each group by name; differs on a section that lists unknown names z then y; no hidden test has two issues of one kind for one function
+--- find
+                    for d in documented:
+--- replace
+                    for d in sorted(documented):
+--- end
+--- find
+                    for p in params:
+--- replace
+                    for p in sorted(params):
+--- end
+=== rule 31
+kind: behavior
+quote: N is the line of the def
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_order_unknown_then_missing_in_source_order
+note: the variant gives the line of the docstring
+--- find
+issues.append(f"line {node.lineno}: {name} documents
+--- replace
+issues.append(f"line {node.body[0].lineno}: {name} documents
+--- end
+--- find
+issues.append(f"line {node.lineno}: {name} is missing
+--- replace
+issues.append(f"line {node.body[0].lineno}: {name} is missing
+--- end
+=== rule 32
+kind: behavior
+quote: <func> is the qualified name (Class.method
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_skip_self_and_are_qualified
+note: differs on a method with an issue; the only method in the hidden tests has no issue
+--- find
+                visit(node.body, prefix + node.name + ".", True)
+--- replace
+                visit(node.body, prefix, True)
+--- end
+=== rule 33
+kind: behavior
+quote: outer.inner)
+read: hidden=yes public=yes
+read_tests: hidden: test_self_is_only_skipped_for_methods; public: test_nested_function_qualified_name
+--- find
+                visit(node.body, name + ".", False)
+--- replace
+                visit(node.body, prefix, False)
+--- end
+=== rule 34
+kind: behavior
+quote: Functions without such a section produce nothing
+read: hidden=yes public=no
+read_tests: hidden: test_functions_without_args_section_are_ignored; public: -
+note: the variant treats a missing section as an empty one
+--- find
+                if doc is not None and any(l.strip() in ("Args:", "Arguments:") for l in doc.splitlines()):
+--- replace
+                doc = doc or ""
+                if True:
+--- end
+=== rule 35
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises the stated exception without any code, so the variant raises ValueError in its place
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 36
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: without the check None still raises TypeError from ast.parse, so the tested input does not tell the variant from the reference; the variant differs on bytes such as b'x = 1', which returns []
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 37
+kind: example
+quote: Example: def f(a, b) whose docstring Args section lists a and c gives ['line 1: f documents unknown argument c', 'line 1: f is missing documentation for b']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

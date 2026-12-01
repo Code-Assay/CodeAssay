@@ -1,0 +1,41 @@
+item,task,rule,hidden,public,tests,basis,stratum
+1,task123,4,no,no,hidden: -; public: -,executed,none
+2,task069,4,no,no,hidden: -; public: -,executed,none
+3,task372,13,no,no,hidden: -; public: -,executed,random
+4,task243,11,no,no,hidden: -; public: -,executed,none
+5,task311,28,no,no,hidden: -; public: -,executed,none
+6,task323,25,no,yes,hidden: -; public: test_allocate_invalid_ratios,executed,random
+7,task350,16,no,no,hidden: -; public: -,executed,none
+8,task154,3,no,no,hidden: -; public: -,executed,none
+9,task287,20,yes,no,hidden: test_inertia_rejects_mismatched_lengths_and_bad_labels; public: -,executed,random
+10,task385,15,yes,yes,"hidden: test_example_from_description, test_reset_counts_down_within_a_window, test_header_values_are_ints_and_limit_is_echoed; public: test_window_boundaries_and_alignment, test_limit_one_exact_boundary, test_remaining_never_goes_below_zero_and_retry_after_tracks_now",executed,random
+11,task069,6,yes,yes,hidden: test_invalid_base64_raises; public: test_not_json_raises,executed,random
+12,task350,20,no,no,hidden: -; public: -,executed,none
+13,task406,2,yes,yes,hidden: test_nested_groups; public: test_alternatives_after_a_nested_group_are_still_split,executed,random
+14,task069,5,no,no,hidden: -; public: -,executed,none
+15,task232,4,yes,no,"hidden: test_example_from_description, test_expiry_boundaries; public: -",executed,random
+16,task279,4,no,yes,hidden: -; public: test_add_non_number_raises_type_error,executed,random
+17,task296,14,no,yes,hidden: -; public: test_empty_items_and_capacity_zero,executed,random
+18,task349,9,no,yes,hidden: -; public: test_empty_rows_returns_zero_counts,executed,random
+19,task337,5,no,no,hidden: -; public: -,executed,none
+20,task308,10,no,yes,hidden: -; public: test_empty_text_and_empty_parts,executed,random
+21,task334,5,no,no,hidden: -; public: -,executed,none
+22,task154,5,yes,yes,"hidden: test_split_basic; public: test_split_exact_multiple, test_split_creates_dest_dir",executed,random
+23,task264,13,no,no,hidden: -; public: -,executed,none
+24,task337,11,no,no,hidden: -; public: -,executed,none
+25,task299,15,no,yes,hidden: -; public: test_empty_text_and_single_character,executed,random
+26,task051,7,no,yes,hidden: -; public: test_leading_quote,executed,random
+27,task385,9,yes,no,hidden: test_pruning_is_observable_when_an_earlier_time_is_revisited; public: -,executed,random
+28,task232,28,yes,no,hidden: test_example_from_description; public: -,executed,random
+29,task337,17,no,no,hidden: -; public: -,executed,none
+30,task232,15,no,yes,hidden: -; public: test_non_bytes_secret_raises_type_error,executed,random
+31,task176,6,no,no,hidden: -; public: -,executed,none
+32,task308,15,no,yes,hidden: -; public: test_invalid_arguments_raise,executed,random
+33,task372,23,no,yes,hidden: -; public: test_verify_type_and_value_errors,executed,random
+34,task051,8,no,no,hidden: -; public: -,executed,random
+35,task232,7,yes,yes,"hidden: test_example_from_description, test_expiry_boundaries, test_query_order_does_not_change_signature, test_path_and_fragment_are_signed_or_preserved; public: test_url_without_query_uses_question_mark, test_negative_expires_raises_value_error",executed,random
+36,task288,8,yes,yes,hidden: test_worked_example; public: test_duplicates_collapse_in_ecdf_points_and_cdf_counts_all,executed,random
+37,task385,7,no,yes,"hidden: -; public: test_keys_are_counted_independently, test_old_windows_are_discarded_for_every_key",executed,random
+38,task077,7,no,no,hidden: -; public: -,executed,none
+39,task337,6,no,yes,"hidden: -; public: test_methods_in_classes_are_qualified, test_class_attributes_and_same_line_seed",executed,random
+40,task401,7,yes,yes,"hidden: test_worked_example, test_min_size_excludes_small_and_empty_files, test_symlinks_are_skipped_and_hidden_files_included, test_large_identical_files_group_by_full_hash, test_groups_are_sorted_by_their_first_path; public: test_hardlink_action_links_duplicates, test_groups_sorted_and_multiple_groups, test_report_action_changes_nothing, test_symlinked_directories_are_not_followed_and_defaults_apply",executed,random

@@ -1,0 +1,10 @@
+estimator,A_pct,B_pct,C_pct,A_or_B_pct,sum_pct,A_minus_common_weight,B_minus_common_weight,C_minus_common_weight,note
+"one common weight for the 50 tests, ratio scaled to the known total (printed in the last round)",70.910,17.200,11.890,88.110,100.000,+0.000,+0.000,+0.000,equals reports/r3_fb5/correctness_c4_estimates.csv
+"weights 1/pi with the exact pi, Hajek ratio scaled to the known total (reported)",70.898,17.189,11.913,88.087,100.000,-0.012,-0.011,+0.022,the estimate of the manuscript
+"weights 1/pi with the simulated pi of each single test, Hajek ratio scaled to the known total",70.903,17.187,11.910,88.090,100.000,-0.007,-0.013,+0.020,"2,000,000 simulated draws"
+"weights 1/pi, Horvitz-Thompson total of the random stratum over the known total (not a share)",73.569,17.974,12.329,91.543,103.872,+2.659,+0.774,+0.439,does not add to 100; estimated total of the random stratum 1864.8 against the known 1760.4
+"the same, divided by its own sum",70.827,17.304,11.870,88.130,100.000,-0.083,+0.104,-0.021,
+"random stratum alone, one common weight",68.992,20.283,10.725,89.275,100.000,-1.918,+3.083,-1.165,
+"random stratum alone, weights 1/pi",68.974,20.267,10.759,89.241,100.000,-1.935,+3.067,-1.131,class probabilities of the pseudo-populations P1
+certainty stratum alone (census of 30 tests),74.510,11.412,14.078,85.922,100.000,+3.601,-5.788,+2.188,
+part of the certainty stratum in the share (constant),25.894,3.966,4.893,29.860,34.753,-45.015,-13.234,-6.998,not a share; adds to the weight of the stratum

@@ -1,0 +1,30 @@
+title: Circuit Breaker
+description: >
+  In src/solution.py implement class CircuitOpenError(RuntimeError) and class CircuitBreaker using
+  only the Python standard library. CircuitBreaker(failure_threshold: int, recovery_seconds: float,
+  clock: Callable[[], float]) raises TypeError if failure_threshold is not an int (bool is not
+  accepted), ValueError if failure_threshold < 1, and ValueError if recovery_seconds < 0. All times
+  come from the injected clock; the breaker never reads time.time or time.monotonic.
+  call(fn: Callable, *args, **kwargs) -> Any runs fn(*args, **kwargs) through the breaker and returns
+  its result. A failure is any exception raised by fn; it is re-raised unchanged after the
+  bookkeeping below. The read-only property state returns 'closed', 'open', or 'half_open', computed
+  from the clock at the moment it is read. Closed: calls pass through; consecutive failures are
+  counted, a success resets the count to 0, and when the count reaches failure_threshold the breaker
+  opens and records clock() as the open time. Open: call raises CircuitOpenError without calling fn
+  while clock() minus the open time is < recovery_seconds. Half_open: once clock() minus the open
+  time is >= recovery_seconds, exactly one trial call may run fn; if the trial succeeds the breaker
+  closes and the count is reset to 0; if the trial fails the breaker opens again with a fresh open
+  time of clock(); any other call that arrives while the trial is still running raises
+  CircuitOpenError without calling fn. reset() -> None closes the breaker and clears the count. All
+  methods are safe to call from several threads: one lock guards the state, the state check and the
+  reservation of the half_open trial happen under that lock, and fn runs outside the lock. Tests
+  cannot see the lock; they observe that every failure from many threads failing concurrently on a
+  frozen clock is counted, so that a sequential remainder of failures opens the breaker on exactly
+  the call that brings the total to failure_threshold, and that only one trial runs in half_open
+  while other concurrent callers receive CircuitOpenError. Example: with clock returning 0.0,
+  cb = CircuitBreaker(2, 10.0, clock) and def boom(): raise KeyError('x'); cb.call(boom) raises
+  KeyError and cb.state is 'closed'; cb.call(boom) raises KeyError and cb.state is 'open';
+  cb.call(len, 'abc') raises CircuitOpenError; with the clock at 9.999 cb.state is 'open'; with the
+  clock at 10.0 cb.state is 'half_open', cb.call(len, 'abc') returns 3 and cb.state is 'closed';
+  cb.call(boom) then raises KeyError and cb.state is still 'closed' because the count restarted
+  from 0.

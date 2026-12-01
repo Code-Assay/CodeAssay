@@ -1,0 +1,349 @@
+task: task311
+=== rule 1
+kind: behavior
+quote: strip_ansi removes ANSI escape sequences: a CSI sequence is ESC (U+001B) followed by '['
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_csi_with_parameters_and_intermediates
+note: the variant does not know the CSI form, so the ESC is removed alone
+--- find
+        if nxt == "[":
+--- replace
+        if nxt == "[" and False:
+--- end
+=== rule 2
+kind: behavior
+quote: then zero or more parameter bytes in the range 0x30 to 0x3F
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_csi_with_parameters_and_intermediates
+note: the variant accepts no parameter bytes. partial: the parameter bytes above the digits (';' and '?') occur only in public tests
+--- find
+            while j < n and 0x30 <= ord(text[j]) <= 0x3F:
+                j += 1
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: zero or more intermediate bytes 0x20 to 0x2F
+read: hidden=yes public=yes
+read_tests: hidden: test_csi_byte_ranges_osc_edges_and_bool_width; public: test_csi_with_parameters_and_intermediates
+--- find
+            while j < n and 0x20 <= ord(text[j]) <= 0x2F:
+                j += 1
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: and one final byte 0x40 to 0x7E
+read: hidden=yes public=no
+read_tests: hidden: test_csi_byte_ranges_osc_edges_and_bool_width; public: -
+note: the variant accepts only ASCII letters as the final byte
+--- find
+            if j < n and 0x40 <= ord(text[j]) <= 0x7E:
+--- replace
+            if j < n and text[j].isascii() and text[j].isalpha():
+--- end
+=== rule 5
+kind: behavior
+quote: an OSC sequence is ESC followed by ']' and runs up to and including either BEL (U+0007)
+read: hidden=yes public=no
+read_tests: hidden: test_osc_terminated_by_bel_and_by_st; public: -
+--- find
+                if text[j] == "\x07":
+                    j += 1
+                    break
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: or the two characters ESC and backslash
+read: hidden=yes public=no
+read_tests: hidden: test_osc_terminated_by_bel_and_by_st; public: -
+--- find
+                if text[j] == ESC and j + 1 < n and text[j + 1] == "\\":
+                    j += 2
+                    break
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: an ESC that starts neither form is removed on its own and the following character is kept
+read: hidden=yes public=no
+read_tests: hidden: test_lone_and_unterminated_escapes; public: -
+note: the variant removes the following character too
+--- find
+        else:
+            i += 1
+    return "".join(out)
+--- replace
+        else:
+            i += 2
+    return "".join(out)
+--- end
+=== rule 8
+kind: behavior
+quote: a CSI sequence whose next character after the parameter and intermediate bytes is not a final byte (for example a non-ASCII character) is malformed: the ESC, the '[', and the parameter and intermediate bytes are removed and that character and everything after it are kept
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_csi_keeps_the_offending_character_and_the_rest
+note: the variant removes the character that is not a final byte; differs on strip_ansi(chr(27) + '[31' + chr(233) + 'abc')
+--- find
+            if j < n and 0x40 <= ord(text[j]) <= 0x7E:
+--- replace
+            if j < n:
+--- end
+=== rule 9
+kind: behavior
+quote: an unterminated CSI [...] sequence that runs into the end of the text is removed up to the end
+read: hidden=yes public=yes
+read_tests: hidden: test_lone_and_unterminated_escapes; public: test_malformed_csi_keeps_the_offending_character_and_the_rest
+note: the variant removes only the ESC of an unterminated CSI sequence
+--- find
+            i = j if j <= n else n
+--- replace
+            i = j if j < n or (0x40 <= ord(text[j - 1]) <= 0x7E and j > i + 2) else i + 1
+--- end
+=== rule 10
+kind: behavior
+quote: an unterminated [...] OSC sequence that runs into the end of the text is removed up to the end
+read: hidden=yes public=no
+read_tests: hidden: test_lone_and_unterminated_escapes; public: -
+note: the variant removes only the ESC of an unterminated OSC sequence
+--- find
+            j = i + 2
+            while j < n:
+                if text[j] == "\x07":
+                    j += 1
+                    break
+                if text[j] == ESC and j + 1 < n and text[j + 1] == "\\":
+                    j += 2
+                    break
+                j += 1
+            i = j
+--- replace
+            j = i + 2
+            closed = False
+            while j < n:
+                if text[j] == "\x07":
+                    j += 1
+                    closed = True
+                    break
+                if text[j] == ESC and j + 1 < n and text[j + 1] == "\\":
+                    j += 2
+                    closed = True
+                    break
+                j += 1
+            i = j if closed else i + 1
+--- end
+=== rule 11
+kind: behavior
+quote: display_width strips escapes and then sums per character
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_pad_keeps_escape_sequences_intact; public: -
+--- find
+    return sum(_char_width(ch) for ch in strip_ansi(text))
+--- replace
+    strip_ansi(text)
+    return sum(_char_width(ch) for ch in text)
+--- end
+=== rule 12
+kind: behavior
+quote: 0 for control characters (categories Cc
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_width_and_combining_characters
+note: differs on display_width('\t\n')
+--- find
+unicodedata.category(ch) in ("Cc", "Cf")
+--- replace
+unicodedata.category(ch) in ("Cf",)
+--- end
+=== rule 13
+kind: behavior
+quote: and Cf)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_width_and_combining_characters
+note: includes "and for U+200B, U+200C, U+200D and U+FEFF", which are all of category Cf, so the variant drops both the category and the four code points; differs on display_width('a' + chr(0x200B) + 'b'). partial: no test uses a Cf character outside the four named code points
+--- find
+ch in _ZERO_WIDTH or unicodedata.category(ch) in ("Cc", "Cf")
+--- replace
+unicodedata.category(ch) in ("Cc",)
+--- end
+=== rule 14
+kind: behavior
+quote: for combining characters (unicodedata.combining(ch) != 0)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_width_and_combining_characters
+note: differs on display_width('e' + chr(0x301))
+--- find
+ or unicodedata.combining(ch):
+--- replace
+:
+--- end
+=== rule 15
+kind: behavior
+quote: 2 for characters whose unicodedata.east_asian_width is 'W'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_wide_characters_and_mixed; public: test_pad_left_center_and_exact_width
+--- find
+    if unicodedata.east_asian_width(ch) in ("W", "F"):
+--- replace
+    if unicodedata.east_asian_width(ch) in ("F",):
+--- end
+=== rule 16
+kind: behavior
+quote: or 'F'
+read: hidden=yes public=no
+read_tests: hidden: test_wide_characters_and_mixed; public: -
+--- find
+    if unicodedata.east_asian_width(ch) in ("W", "F"):
+--- replace
+    if unicodedata.east_asian_width(ch) in ("W",):
+--- end
+=== rule 17
+kind: behavior
+quote: 1 for everything else
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_plain_text_is_unchanged
+--- find
+        return 2
+    return 1
+--- replace
+        return 2
+    return 2
+--- end
+=== rule 18
+kind: behavior
+quote: pad_to pads text with spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_pad_left_center_and_exact_width
+--- find
+    if align == "left":
+        return text + " " * pad
+    if align == "right":
+        return " " * pad + text
+    left = pad // 2
+    return " " * left + text + " " * (pad - left)
+--- replace
+    if align == "left":
+        return text + "_" * pad
+    if align == "right":
+        return "_" * pad + text
+    left = pad // 2
+    return "_" * left + text + "_" * (pad - left)
+--- end
+=== rule 19
+kind: behavior
+quote: to width columns of display width without touching escape sequences
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_pad_keeps_escape_sequences_intact; public: test_pad_left_center_and_exact_width
+note: the variant counts len(text) in place of the display width
+--- find
+    current = display_width(text)
+--- replace
+    display_width(text)
+    current = len(text)
+--- end
+=== rule 20
+kind: behavior
+quote: on the right for align 'left'
+read: hidden=yes public=yes
+read_tests: hidden: test_pad_keeps_escape_sequences_intact; public: test_pad_left_center_and_exact_width
+--- find
+        return text + " " * pad
+--- replace
+        return " " * pad + text
+--- end
+=== rule 21
+kind: behavior
+quote: on the left for 'right'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- find
+        return " " * pad + text
+--- replace
+        return text + " " * pad
+--- end
+=== rule 22
+kind: behavior
+quote: and split evenly for 'center'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pad_left_center_and_exact_width
+note: the variant puts all spaces on the right; differs on pad_to('ab', 5, 'center')
+--- find
+    left = pad // 2
+--- replace
+    left = 0
+--- end
+=== rule 23
+kind: behavior
+quote: with the extra space on the right
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pad_left_center_and_exact_width
+note: differs on pad_to('ab', 5, 'center')
+--- find
+    left = pad // 2
+--- replace
+    left = pad - pad // 2
+--- end
+=== rule 24
+kind: behavior
+quote: an unknown align raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pad_errors
+note: differs on pad_to('abc', 5, 'middle')
+--- find
+    if align not in ("left", "right", "center"):
+        raise ValueError(f"unknown align: {align!r}")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: and so does a text whose display width already exceeds width
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pad_errors
+note: differs on pad_to('abc', 2)
+--- find
+    if current > width:
+        raise ValueError("text is wider than width")
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: width < 0 [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pad_errors
+note: without the check a negative width still raises ValueError through the rule on a text wider than width, so the variant raises TypeError in its place; differs on pad_to('abc', -1)
+--- find
+    if isinstance(width, bool) or not isinstance(width, int) or width < 0:
+        raise ValueError("width must be a non-negative int")
+--- replace
+    if isinstance(width, bool) or not isinstance(width, int):
+        raise ValueError("width must be a non-negative int")
+    if width < 0:
+        raise TypeError("width must be a non-negative int")
+--- end
+=== rule 27
+kind: behavior
+quote: (or bool) raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_csi_byte_ranges_osc_edges_and_bool_width; public: test_pad_errors
+--- find
+    if isinstance(width, bool) or not isinstance(width, int) or width < 0:
+--- replace
+    if not isinstance(width, int) or width < 0:
+--- end
+=== rule 28
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_raises_type_error; public: -
+note: without the check bytes and None still raise TypeError from the language, so the tested inputs do not tell the variant from the reference; the variant differs on strip_ansi(['a', 'b']), which returns 'ab'
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 29
+kind: example
+quote: Example: strip_ansi(chr(27) + '[31mred' + chr(27) + '[0m') == 'red', display_width(chr(27) + '[1m' + '日本' + chr(27) + '[0m ok') == 7, and pad_to(chr(27) + '[1mab' + chr(27) + '[0m', 5, 'right') == ' ' + chr(27) + '[1mab' + chr(27) + '[0m'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the description as stored states one leading space for the third call, the reference solution and the hidden test give three; the first two results are asserted as stated

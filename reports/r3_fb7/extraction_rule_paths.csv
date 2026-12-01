@@ -1,0 +1,13 @@
+model,prompt,replies,cells,only_a_path,on_published_tasks,on_new_tasks,tasks_with_at_least_one,tasks_with_five_of_five
+ministral-14b,std,"primary runs, stored initial programs",1930,455,362,93,99,83
+ministral-14b,std,"later runs, primary rule on the stored first replies",1930,446,356,90,98,75
+ministral-14b,std,"later runs, lenient rule (stored initial programs)",1930,1,0,1,1,0
+ministral-14b,sec,"primary runs, stored initial programs",1930,104,99,5,22,20
+ministral-14b,sec,"later runs, primary rule on the stored first replies",1930,100,97,3,21,17
+ministral-14b,sec,"later runs, lenient rule (stored initial programs)",1930,0,0,0,0,0
+qwen36-35b,std,"primary runs, stored initial programs",1930,85,6,79,40,2
+qwen36-35b,std,"later runs, primary rule on the stored first replies",1930,75,8,67,43,1
+qwen36-35b,std,"later runs, lenient rule (stored initial programs)",1930,75,8,67,43,1
+qwen36-35b,sec,"primary runs, stored initial programs",1930,365,36,329,121,29
+qwen36-35b,sec,"later runs, primary rule on the stored first replies",1930,364,34,330,129,27
+qwen36-35b,sec,"later runs, lenient rule (stored initial programs)",1930,364,34,330,129,27

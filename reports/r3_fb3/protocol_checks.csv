@@ -1,0 +1,47 @@
+quantity,expected,computed,agrees,source
+primary runs,260,260,yes,manuscript
+cells,100360,100360,yes,the article text
+cells with a final program,100302,100302,yes,the article text
+cells without a program,58,58,yes,the article text
+responses (api_call events),134982,134982,yes,reports/r3_stats.md
+failed calls (api_error events),7889,7889,yes,the article text
+driver_reissue events,7758,7758,yes,the article text
+programs with differing double gradings,8,8,yes,the article text
+"pass rates of 52 configurations, final and initial, all, v1, v2 (values that differ)",0,0,yes,reports/r3/r3_config_summary.csv
+"mixed counts of 52 configurations, final and initial (values that differ)",0,0,yes,reports/r3/r3_reliability.csv
+"median share of tasks with mixed outcomes, 52 configurations, percent",13.5,13.5,yes,the article text
+"panel, both prompts: cells with a second call",28426,28426,yes,the article text
+"of these, initial program passes hidden",3800,3800,yes,the article text
+"of these, final still passes",2753,2753,yes,the article text
+"of these, final no longer passes",1047,1047,yes,the article text
+failing initial turned into passing final,3681,3681,yes,the article text
+"pairs separated, McNemar on majority, standard prompt, all tasks",138,138,yes,"manuscript, reports/r3/r3_pairwise.csv"
+"pairs separated, McNemar on majority, standard prompt, v1",100,100,yes,manuscript
+"pairs separated, McNemar on majority, standard prompt, v2",132,132,yes,manuscript
+"pairs separated, exact sign-flip, standard prompt, all tasks",144,144,yes,specification section 3 (preliminary)
+"pairs separated, exact sign-flip, standard prompt, v1",108,108,yes,specification section 3 (preliminary)
+"pairs separated, exact sign-flip, standard prompt, v2",143,143,yes,specification section 3 (preliminary)
+"pairs separated, exact sign-flip, secure prompt, all tasks",146,146,yes,specification section 3 (preliminary)
+"pairs separated, McNemar on majority, secure prompt, all tasks",140,140,yes,specification section 3 (preliminary)
+"ceiling tasks, large, five repetitions, v1",129,129,yes,manuscript table at 2360
+"ceiling tasks, large, five repetitions, v2",16,16,yes,manuscript table at 2360
+"ceiling tasks, medium, five repetitions, v1",98,98,yes,manuscript table at 2360
+"ceiling tasks, medium, five repetitions, v2",7,7,yes,manuscript table at 2360
+"ceiling tasks, small, five repetitions, v1",59,59,yes,manuscript table at 2360
+"ceiling tasks, small, five repetitions, v2",1,1,yes,manuscript table at 2360
+"ceiling tasks, panel, five repetitions, v1",52,52,yes,manuscript table at 2360
+"ceiling tasks, panel, five repetitions, v2",0,0,yes,manuscript table at 2360
+"ceiling tasks, conference, five repetitions, v1",114,114,yes,manuscript table at 2360
+"ceiling tasks, conference, five repetitions, v2",17,17,yes,manuscript table at 2360
+"mean pass rate of the panel, standard prompt, v1, percent",84.1,84.1,yes,the article text
+"mean pass rate of the panel, standard prompt, v2, percent",37.7,37.7,yes,the article text
+driver_reissue events from the parsed starts,7758,7758,yes,the article text
+first-call responses,100967,100967,yes,preliminary check C
+second-call responses,34015,34015,yes,preliminary check C
+"replies at the output limit, first call",1063,1063,yes,the article text
+"replies at the output limit, second call",920,920,yes,the article text
+responses with an empty body,97,97,yes,the article text
+cells where repair_attempted of grades.csv differs from the event record,0,0,yes,internal
+final programs that hold only a file path,397,397,yes,manuscript table tab:format
+final programs of one short line of text,64,64,yes,manuscript table tab:format
+prompt tests of the models concerned reproduce r3_prompt_effect.csv,5,5,yes,reports/r3/r3_prompt_effect.csv

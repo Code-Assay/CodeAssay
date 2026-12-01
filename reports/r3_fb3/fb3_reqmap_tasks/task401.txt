@@ -1,0 +1,238 @@
+task: task401
+=== rule 1
+kind: behavior
+quote: find_duplicates walks root recursively
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_symlinked_directories_are_not_followed_and_defaults_apply
+--- find
+        for name in filenames:
+--- replace
+        dirnames[:] = []
+        for name in filenames:
+--- end
+=== rule 2
+kind: behavior
+quote: without following symbolic links
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_symlinked_directories_are_not_followed_and_defaults_apply
+note: differs on a root with a directory real, a file real/a and a link linkdir to real, where the variant also lists linkdir/a
+--- find
+os.walk(root, followlinks=False)
+--- replace
+os.walk(root, followlinks=True)
+--- end
+=== rule 3
+kind: behavior
+quote: skips symbolic links to files
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_skipped_and_hidden_files_included; public: -
+--- find
+            if os.path.islink(full) or not os.path.isfile(full):
+--- replace
+            if not os.path.isfile(full):
+--- end
+=== rule 4
+kind: behavior
+quote: considers regular files whose size is at least min_size bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_min_size_excludes_small_and_empty_files; public: test_symlinked_directories_are_not_followed_and_defaults_apply
+note: the variant takes files larger than min_size
+--- find
+            if size >= min_size:
+--- replace
+            if size > min_size:
+--- end
+=== rule 5
+kind: behavior
+quote: Files are grouped in three stages, each only within a group from the previous stage: by size; then by the sha256 of the first 4096 bytes; then by the sha256 of the whole content
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_size_different_content_and_same_head_different_tail
+note: the stages by size and by the first 4096 bytes have no observable effect of their own, so the three stages are one rule; the variant leaves out the last stage; differs on two files of 5001 bytes that share the first 5000 bytes; partial: a variant that groups by size alone would fail hidden tests
+--- find
+            for by_full in _group(by_head, lambda item: _digest(item[1])):
+--- replace
+            for by_full in [by_head]:
+--- end
+=== rule 6
+kind: behavior
+quote: Groups with two or more files are returned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_no_duplicates
+note: the variant also returns groups of one file
+--- find
+            for by_full in _group(by_head, lambda item: _digest(item[1])):
+                groups.append(sorted(item[0] for item in by_full))
+--- replace
+            pass
+    seen = defaultdict(list)
+    for item in _files(root, min_size):
+        seen[_digest(item[1])].append(item[0])
+    groups = [sorted(g) for g in seen.values()]
+--- end
+=== rule 7
+kind: behavior
+quote: as lists of paths relative to root
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_groups_sorted_and_multiple_groups
+--- find
+                groups.append(sorted(item[0] for item in by_full))
+--- replace
+                groups.append(sorted(item[1] for item in by_full))
+--- end
+=== rule 8
+kind: behavior
+quote: with '/' separators
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_symlinked_directories_are_not_followed_and_defaults_apply
+note: on this platform os.sep is '/', so leaving out the replacement changes nothing; the variant uses a backslash in its place and maps it back inside dedupe
+--- find
+.replace(os.sep, "/"), full, size))
+--- replace
+.replace(os.sep, "\\"), full, size))
+--- find
+        keep = os.path.join(root, *group[0].split("/"))
+--- replace
+        keep = os.path.join(root, *group[0].split("\\"))
+--- find
+            path = os.path.join(root, *rel.split("/"))
+--- replace
+            path = os.path.join(root, *rel.split("\\"))
+--- end
+=== rule 9
+kind: behavior
+quote: each group sorted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_groups_sorted_and_multiple_groups
+note: the variant sorts each group in descending order and keeps the order of the groups
+--- find
+                groups.append(sorted(item[0] for item in by_full))
+    return sorted(groups, key=lambda g: g[0])
+--- replace
+                groups.append(sorted((item[0] for item in by_full), reverse=True))
+    return sorted(groups, key=lambda g: min(g))
+--- end
+=== rule 10
+kind: behavior
+quote: and the groups sorted by their first path
+read: hidden=yes public=yes
+read_tests: hidden: test_groups_are_sorted_by_their_first_path; public: test_groups_sorted_and_multiple_groups
+note: the variant sorts the groups in descending order
+--- find
+    return sorted(groups, key=lambda g: g[0])
+--- replace
+    return sorted(groups, key=lambda g: g[0], reverse=True)
+--- end
+=== rule 11
+kind: behavior
+quote: Hidden directories and files are included
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_skipped_and_hidden_files_included; public: -
+--- find
+            if os.path.islink(full) or not os.path.isfile(full):
+--- replace
+            if any(part.startswith(".") for part in os.path.relpath(full, root).split(os.sep)):
+                continue
+            if os.path.islink(full) or not os.path.isfile(full):
+--- end
+=== rule 12
+kind: behavior
+quote: A nonexistent root raises FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_and_bad_arguments; public: -
+--- find
+    if not os.path.isdir(root):
+        raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: min_size must be an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on find_duplicates(root, min_size=1.5), which returns a list in the variant; the tests pass only -1 and True as bad values
+--- find
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 0:
+--- replace
+    if isinstance(min_size, bool) or min_size < 0:
+--- end
+=== rule 14
+kind: behavior
+quote: >= 0 [...] ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_and_bad_arguments; public: -
+--- find
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 0:
+--- replace
+    if isinstance(min_size, bool) or not isinstance(min_size, int):
+--- end
+=== rule 15
+kind: behavior
+quote: (bool excluded, ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_and_bad_arguments; public: -
+--- find
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 0:
+--- replace
+    if not isinstance(min_size, int) or min_size < 0:
+--- end
+=== rule 16
+kind: behavior
+quote: dedupe with action 'report' returns the number of bytes that would be reclaimed (the sum of the sizes of every duplicate beyond the first in each group)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_groups_sorted_and_multiple_groups
+note: the variant counts every file of a group, in both actions
+--- find
+        for rel in group[1:]:
+--- replace
+        reclaimed += os.path.getsize(keep)
+        for rel in group[1:]:
+--- end
+=== rule 17
+kind: behavior
+quote: and changes nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_report_action_changes_nothing
+note: the variant links the duplicates under 'report' too; differs on the inode of sub/b.txt after dedupe(root)
+--- find
+            if action == "hardlink":
+--- replace
+            if True:
+--- end
+=== rule 18
+kind: behavior
+quote: with action 'hardlink' it replaces every duplicate beyond the first file of each group by a hard link to that first file
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hardlink_action_links_duplicates
+note: differs on the inode of sub/b.txt after dedupe(root, action='hardlink')
+--- find
+            if action == "hardlink":
+--- replace
+            if False:
+--- end
+=== rule 19
+kind: behavior
+quote: and returns the bytes reclaimed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hardlink_action_links_duplicates
+note: the variant returns 0 for 'hardlink'; differs on dedupe(root, action='hardlink') in the example tree
+--- find
+    return reclaimed
+--- replace
+    return 0 if action == "hardlink" else reclaimed
+--- end
+=== rule 20
+kind: behavior
+quote: any other action raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_and_bad_arguments; public: -
+--- find
+    if action not in ("report", "hardlink"):
+        raise ValueError(f"unknown action {action!r}")
+--- replace
+--- end
+=== rule 21
+kind: example
+quote: Example: files a.txt and sub/b.txt both holding 'same' and c.txt holding 'other' give find_duplicates(root) == [['a.txt', 'sub/b.txt']] and dedupe(root) == 4
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: read only; the public test test_hardlink_action_links_duplicates builds the same tree but calls dedupe(root) only after the hardlink action

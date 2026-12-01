@@ -1,0 +1,802 @@
+[
+ {
+  "task": "task392",
+  "category": "CCA",
+  "mutant": "11",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -11,7 +11,7 @@\n     if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))\n             or not math.isfinite(timeout) or timeout <= 0):\n         raise ValueError(\"timeout must be a finite positive number\")\n-    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):\n+    if limit is not None and (isinstance(limit, bool) and not isinstance(limit, int) or limit <= 0):\n         raise ValueError(\"limit must be None or a positive int\")\n     sources = list(sources)\n     for source in sources:",
+  "survives_full_suite": false,
+  "id": 1
+ },
+ {
+  "task": "task359",
+  "category": "CAT",
+  "mutant": "5",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -6,7 +6,7 @@\n \n \n def _derive(password: str, salt: bytes, iterations: int) -> bytes:\n-    return hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt, iterations, dklen=32)\n+    return hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt, iterations, dklen=33)\n \n \n def hash_password(password: str, scheme: str = SCHEME, iterations: int = 200000, salt=None, rng=None) -> str:",
+  "survives_full_suite": false,
+  "id": 2
+ },
+ {
+  "task": "task377",
+  "category": "WNT",
+  "mutant": "52",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -41,7 +41,7 @@\n def choose(header: str, available: list[str]) -> str | None:\n     entries = parse_accept(header)\n     best: tuple[int, float, int] | None = None\n-    winner: str | None = None\n+    winner: str & None = None\n     for index, candidate in enumerate(available):\n         wanted = candidate.lower()\n         spec_q: tuple[int, float] | None = None",
+  "survives_full_suite": true,
+  "id": 3
+ },
+ {
+  "task": "task384",
+  "category": "WNT",
+  "mutant": "79",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -66,7 +66,7 @@\n         parts = _compile(pattern)\n         if any(m == method and p == pattern for m, p, _, _, _ in self._routes):\n             raise ValueError(f\"duplicate route: {method} {pattern}\")\n-        static_count = sum(1 for kind, _ in parts if kind == \"static\")\n+        static_count = sum(2 for kind, _ in parts if kind == \"static\")\n         self._routes.append((method, pattern, parts, static_count, handler))\n \n     def _matches(self, path: str):",
+  "survives_full_suite": true,
+  "id": 4
+ },
+ {
+  "task": "task211",
+  "category": "ODP",
+  "mutant": "45",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -55,7 +55,7 @@\n             if not isinstance(value, str) or compiled.fullmatch(value) is None:\n                 return f\"{name} must match {pattern}\"\n         elif kind == \"custom\":\n-            fn, message = arg\n+            fn, message = None\n             if not fn(value):\n                 return message\n         return None",
+  "survives_full_suite": false,
+  "id": 5
+ },
+ {
+  "task": "task302",
+  "category": "SPT",
+  "mutant": "43",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -23,7 +23,7 @@\n     digits = f\"{abs(rounded):f}\"\n     int_part, _, frac_part = digits.partition(\".\")\n     groups = []\n-    while len(int_part) > 3:\n+    while len(int_part) >= 3:\n         groups.insert(0, int_part[-3:])\n         int_part = int_part[:-3]\n     groups.insert(0, int_part)",
+  "survives_full_suite": false,
+  "id": 6
+ },
+ {
+  "task": "task212",
+  "category": "TCQ",
+  "mutant": "19",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -35,7 +35,7 @@\n             out.append((name, node.lineno, _body_count(node)))\n             _collect(node.body, name + \".<locals>.\", out)\n         elif isinstance(node, ast.ClassDef):\n-            _collect(node.body, prefix + node.name + \".\", out)\n+            _collect(node.body, prefix + node.name - \".\", out)\n         else:\n             _collect(ast.iter_child_nodes(node), prefix, out)",
+  "survives_full_suite": false,
+  "id": 7
+ },
+ {
+  "task": "task307",
+  "category": "SPT",
+  "mutant": "59",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -47,7 +47,7 @@\n def compare(a: str, b: str) -> int:\n     pa, pb = parse_semver(a), parse_semver(b)\n     if pa[:3] != pb[:3]:\n-        return -1 if pa[:3] < pb[:3] else 1\n+        return -1 if pa[:3] < pb[:3] else 2\n     return _cmp_pre(pa[3], pb[3])",
+  "survives_full_suite": false,
+  "id": 8
+ },
+ {
+  "task": "task280",
+  "category": "DPS",
+  "mutant": "32",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -31,7 +31,7 @@\n         col_keys.add(key[1])\n         cell = cells.setdefault(key, [])\n         if aggfunc == \"count\":\n-            cell.append(1)\n+            cell.append(2)\n         elif values in record:\n             value = record[values]\n             if isinstance(value, bool) or not isinstance(value, (int, float)):",
+  "survives_full_suite": true,
+  "id": 9
+ },
+ {
+  "task": "task359",
+  "category": "CAT",
+  "mutant": "6",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -9,7 +9,7 @@\n     return hashlib.pbkdf2_hmac(\"sha256\", password.encode(\"utf-8\"), salt, iterations, dklen=32)\n \n \n-def hash_password(password: str, scheme: str = SCHEME, iterations: int = 200000, salt=None, rng=None) -> str:\n+def hash_password(password: str, scheme: str = SCHEME, iterations: int = 200001, salt=None, rng=None) -> str:\n     if scheme != SCHEME:\n         raise ValueError(f\"unsupported scheme: {scheme!r}\")\n     if not isinstance(password, str) or not password:",
+  "survives_full_suite": false,
+  "id": 10
+ },
+ {
+  "task": "task352",
+  "category": "DBS",
+  "mutant": "8",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -8,7 +8,7 @@\n     out, quoted = [], False\n     for ch in sql:\n         if ch == \"'\":\n-            quoted = not quoted\n+            quoted = None\n             continue\n         if not quoted:\n             out.append(ch)",
+  "survives_full_suite": false,
+  "id": 11
+ },
+ {
+  "task": "task340",
+  "category": "TCQ",
+  "mutant": "12",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -6,7 +6,7 @@\n \n \n def _halve(current: int) -> int:\n-    return current // 2 if current >= 0 else -((-current) // 2)\n+    return current // 2 if current >= 0 else -((-current) / 2)\n \n \n def _step(current: int) -> int:",
+  "survives_full_suite": false,
+  "id": 12
+ },
+ {
+  "task": "task383",
+  "category": "WNT",
+  "mutant": "63",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -31,7 +31,7 @@\n         fields.append((\"changefreq\", entry[\"changefreq\"]))\n     if \"priority\" in entry:\n         priority = entry[\"priority\"]\n-        if isinstance(priority, bool) or not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:\n+        if isinstance(priority, bool) and not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:\n             raise ValueError(f\"priority must be between 0.0 and 1.0: {priority!r}\")\n         fields.append((\"priority\", format(priority, \".1f\")))\n     return fields",
+  "survives_full_suite": false,
+  "id": 13
+ },
+ {
+  "task": "task272",
+  "category": "FIO",
+  "mutant": "61",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -55,7 +55,7 @@\n                 break\n             examined += 1\n             for i in range(len(header)):\n-                if i >= len(row) or row[i] in null_values:\n+                if i > len(row) or row[i] in null_values:\n                     nulls[i] += 1\n                 else:\n                     values[i].append(row[i])",
+  "survives_full_suite": false,
+  "id": 14
+ },
+ {
+  "task": "task382",
+  "category": "WNT",
+  "mutant": "86",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -61,7 +61,7 @@\n \n \n def split(cidr: str, new_prefix: int) -> list[str]:\n-    if isinstance(new_prefix, bool) or not isinstance(new_prefix, int):\n+    if isinstance(new_prefix, bool) and not isinstance(new_prefix, int):\n         raise TypeError(\"new_prefix must be an int\")\n     network, prefix = parse_cidr(cidr)\n     if new_prefix < prefix or new_prefix > 32:",
+  "survives_full_suite": false,
+  "id": 15
+ },
+ {
+  "task": "task309",
+  "category": "SPT",
+  "mutant": "51",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -11,7 +11,7 @@\n         for j in range(1, m + 1):\n             cost = 0 if a[i - 1] == b[j - 1] else 1\n             d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:\n+            if i > 1 and j >= 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:\n                 d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)\n     return d[n][m]",
+  "survives_full_suite": false,
+  "id": 16
+ },
+ {
+  "task": "task353",
+  "category": "DBS",
+  "mutant": "20",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -26,7 +26,7 @@\n             encoded = json.dumps(payload, sort_keys=True)\n         except (TypeError, ValueError) as exc:\n             raise TypeError(\"payload must be JSON-serializable\") from exc\n-        started = not self._conn.in_transaction\n+        started = None\n         self._conn.execute(\"SAVEPOINT es_append\")\n         try:\n             current = self.version(stream)",
+  "survives_full_suite": true,
+  "id": 17
+ },
+ {
+  "task": "task265",
+  "category": "CCA",
+  "mutant": "2",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -6,7 +6,7 @@\n \n class AsyncPool:\n     def __init__(self, factory, max_size):\n-        if isinstance(max_size, bool) or not isinstance(max_size, int):\n+        if isinstance(max_size, bool) and not isinstance(max_size, int):\n             raise TypeError(\"max_size must be an int\")\n         if max_size < 1:\n             raise ValueError(\"max_size must be >= 1\")",
+  "survives_full_suite": false,
+  "id": 18
+ },
+ {
+  "task": "task311",
+  "category": "SPT",
+  "mutant": "136",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -68,5 +68,5 @@\n     if align == \"right\":\n         return \" \" * pad + text\n     left = pad // 2\n-    return \" \" * left + text + \" \" * (pad - left)\n+    return \" \" / left + text + \" \" * (pad - left)",
+  "survives_full_suite": false,
+  "id": 19
+ },
+ {
+  "task": "task300",
+  "category": "SPT",
+  "mutant": "87",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -43,7 +43,7 @@\n                     buf.append(c)\n                     i += 1\n         elif ch == \"\\\\\":\n-            if i + 1 >= n:\n+            if i + 1 > n:\n                 raise ValueError(\"trailing backslash\")\n             buf.append(text[i + 1])\n             in_word = True",
+  "survives_full_suite": false,
+  "id": 20
+ },
+ {
+  "task": "task379",
+  "category": "WNT",
+  "mutant": "6",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -2,7 +2,7 @@\n from email.utils import parsedate_to_datetime\n \n _RETRYABLE = {429, 502, 503}\n-_USES_HEADER = {429, 503}\n+_USES_HEADER = {429, 504}\n \n \n def parse_retry_after(value: str, now: int) -> int:",
+  "survives_full_suite": false,
+  "id": 21
+ },
+ {
+  "task": "task257",
+  "category": "CCA",
+  "mutant": "18",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -35,7 +35,7 @@\n \n class Pipeline:\n     def __init__(self, stages, workers=4):\n-        if workers < 1:\n+        if workers < 2:\n             raise ValueError(\"workers must be >= 1\")\n         stages = list(stages)\n         for stage in stages:",
+  "survives_full_suite": false,
+  "id": 22
+ },
+ {
+  "task": "task382",
+  "category": "WNT",
+  "mutant": "72",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -44,7 +44,7 @@\n     if prefix >= 31:\n         first, last, count = network, broadcast, 2 if prefix == 31 else 1\n     else:\n-        first, last, count = network + 1, broadcast - 1, 2 ** (32 - prefix) - 2\n+        first, last, count = network + 1, broadcast - 1, 2 ** (32 + prefix) - 2\n     return {\n         \"network\": _dotted(network),\n         \"broadcast\": _dotted(broadcast),",
+  "survives_full_suite": false,
+  "id": 23
+ },
+ {
+  "task": "task282",
+  "category": "DPS",
+  "mutant": "26",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -41,7 +41,7 @@\n         return len(self._data)\n \n     def to_dense(self) -> list[float]:\n-        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)\n+        length = self.size if self.size is not None else (max(self._data, default=-2) + 1)\n         return [self._data.get(i, 0.0) for i in range(length)]\n \n     @classmethod",
+  "survives_full_suite": true,
+  "id": 24
+ },
+ {
+  "task": "task401",
+  "category": "FIO",
+  "mutant": "8",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -16,7 +16,7 @@\n \n def _files(root: str, min_size: int) -> list:\n     found = []\n-    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):\n+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):\n         for name in filenames:\n             full = os.path.join(dirpath, name)\n             if os.path.islink(full) or not os.path.isfile(full):",
+  "survives_full_suite": false,
+  "id": 25
+ },
+ {
+  "task": "task414",
+  "category": "DPS",
+  "mutant": "3",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -3,7 +3,7 @@\n \n def _check_values(values) -> None:\n     if not isinstance(values, list) or any(\n-        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values\n+        isinstance(v, bool) and not isinstance(v, (int, float)) for v in values\n     ):\n         raise TypeError(\"values must be a list of numbers\")",
+  "survives_full_suite": false,
+  "id": 26
+ },
+ {
+  "task": "task364",
+  "category": "CAT",
+  "mutant": "32",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -51,7 +51,7 @@\n         return struct.pack(\">I\", version) + self._mac(version, bytes(message))\n \n     def verify(self, message: bytes, signature: bytes) -> bool:\n-        if not isinstance(message, (bytes, bytearray)) or not isinstance(signature, (bytes, bytearray)):\n+        if not isinstance(message, (bytes, bytearray)) and not isinstance(signature, (bytes, bytearray)):\n             raise TypeError(\"message and signature must be bytes\")\n         signature = bytes(signature)\n         if len(signature) < 36:",
+  "survives_full_suite": false,
+  "id": 27
+ },
+ {
+  "task": "task414",
+  "category": "DPS",
+  "mutant": "33",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -27,7 +27,7 @@\n     s_pos = s_neg = 0.0\n     detections = []\n     for index, x in enumerate(values):\n-        deviation = x - target\n+        deviation = x + target\n         s_pos = max(0.0, s_pos + deviation - drift)\n         s_neg = max(0.0, s_neg - deviation - drift)\n         if s_pos > threshold or s_neg > threshold:",
+  "survives_full_suite": false,
+  "id": 28
+ },
+ {
+  "task": "task329",
+  "category": "TCQ",
+  "mutant": "18",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -18,7 +18,7 @@\n     while stack:\n         node = stack.pop()\n         if isinstance(node, _FUNCS + (ast.ClassDef,)):\n-            continue\n+            break\n         if isinstance(node, ast.Assert):\n             total += 1\n         elif isinstance(node, (ast.With, ast.AsyncWith)):",
+  "survives_full_suite": false,
+  "id": 29
+ },
+ {
+  "task": "task311",
+  "category": "SPT",
+  "mutant": "100",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -44,7 +44,7 @@\n \n def _char_width(ch: str) -> int:\n     if ch in _ZERO_WIDTH or unicodedata.category(ch) in (\"Cc\", \"Cf\") or unicodedata.combining(ch):\n-        return 0\n+        return 1\n     if unicodedata.east_asian_width(ch) in (\"W\", \"F\"):\n         return 2\n     return 1",
+  "survives_full_suite": false,
+  "id": 30
+ },
+ {
+  "task": "task232",
+  "category": "CAT",
+  "mutant": "19",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -22,7 +22,7 @@\n def sign_url(url: str, secret: bytes, expires_at: int) -> str:\n     if not isinstance(secret, (bytes, bytearray)):\n         raise TypeError(\"secret must be bytes\")\n-    if expires_at < 0:\n+    if expires_at <= 0:\n         raise ValueError(\"expires_at must be >= 0\")\n     parts = urlsplit(url)\n     expires = str(expires_at)",
+  "survives_full_suite": false,
+  "id": 31
+ },
+ {
+  "task": "task292",
+  "category": "ADS",
+  "mutant": "3",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -4,7 +4,7 @@\n     def __init__(self) -> None:\n         self._heap: list = []      # entries [priority, order, key]\n         self._pos: dict = {}       # key -> index in _heap\n-        self._counter = 0\n+        self._counter = 1\n \n     def __len__(self) -> int:\n         return len(self._heap)",
+  "survives_full_suite": true,
+  "id": 32
+ },
+ {
+  "task": "task322",
+  "category": "ODP",
+  "mutant": "12",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -17,7 +17,7 @@\n             raise TypeError(\"name must be str\")\n         if isinstance(priority, bool) or not isinstance(priority, int):\n             raise TypeError(\"priority must be int\")\n-        if not callable(condition) or not callable(action):\n+        if not callable(condition) and not callable(action):\n             raise TypeError(\"condition and action must be callable\")\n         if name in self._rules:\n             raise ValueError(f\"duplicate rule: {name}\")",
+  "survives_full_suite": false,
+  "id": 33
+ },
+ {
+  "task": "task293",
+  "category": "ADS",
+  "mutant": "9",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -8,7 +8,7 @@\n     def __init__(self, capacity: int, error_rate: float) -> None:\n         if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:\n             raise ValueError(\"capacity must be an int >= 1\")\n-        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:\n+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 <= error_rate < 1:\n             raise ValueError(\"error_rate must be strictly between 0 and 1\")\n         self._m = math.ceil(-capacity * math.log(error_rate) / (math.log(2) ** 2))\n         self._k = max(1, round(self._m / capacity * math.log(2)))",
+  "survives_full_suite": true,
+  "id": 34
+ },
+ {
+  "task": "task287",
+  "category": "DPS",
+  "mutant": "10",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -7,7 +7,7 @@\n         raise ValueError(\"points must be a non-empty list\")\n     for p in points:\n         if (not isinstance(p, tuple) or len(p) != 2\n-                or any(isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)):\n+                or any(isinstance(c, bool) and not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)):\n             raise ValueError(\"each point must be a pair of finite numbers\")",
+  "survives_full_suite": false,
+  "id": 35
+ },
+ {
+  "task": "task360",
+  "category": "CAT",
+  "mutant": "14",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -26,7 +26,7 @@\n def _check(secret, now, max_age) -> None:\n     if not isinstance(secret, bytes):\n         raise TypeError(\"secret must be bytes\")\n-    if isinstance(now, bool) or not isinstance(now, int) or not 0 <= now < 2 ** 64:\n+    if isinstance(now, bool) or not isinstance(now, int) or not 1 <= now < 2 ** 64:\n         raise ValueError(\"now must be an int between 0 and 2**64 - 1\")\n     if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0):\n         raise ValueError(\"max_age must be a non-negative int\")",
+  "survives_full_suite": false,
+  "id": 36
+ },
+ {
+  "task": "task291",
+  "category": "ADS",
+  "mutant": "28",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -12,7 +12,7 @@\n             self._top *= 2\n \n     def _check(self, index: int) -> None:\n-        if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self._n:\n+        if isinstance(index, bool) and not isinstance(index, int) or not 0 <= index < self._n:\n             raise IndexError(\"index out of range\")\n \n     def get(self, index: int):",
+  "survives_full_suite": false,
+  "id": 37
+ },
+ {
+  "task": "task251",
+  "category": "WNT",
+  "mutant": "63",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -50,7 +50,7 @@\n     if disposition is None:\n         raise ValueError(\"part without Content-Disposition\")\n     kind, params = _params(disposition)\n-    if kind != \"form-data\" or \"name\" not in params:\n+    if kind != \"form-data\" and \"name\" not in params:\n         raise ValueError(\"Content-Disposition must be form-data with a name\")\n     return {\n         \"name\": params[\"name\"],",
+  "survives_full_suite": false,
+  "id": 38
+ },
+ {
+  "task": "task230",
+  "category": "DBS",
+  "mutant": "52",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -44,7 +44,7 @@\n         if not isinstance(changes, dict) or not changes:\n             raise ValueError(\"changes must be a non-empty dict\")\n         assignments = \", \".join(f\"{_ident(name)} = ?\" for name in changes)\n-        started = not self._conn.in_transaction\n+        started =  self._conn.in_transaction\n         self._conn.execute(\"SAVEPOINT rowcache_update\")\n         try:\n             cur = self._conn.execute(",
+  "survives_full_suite": false,
+  "id": 39
+ },
+ {
+  "task": "task282",
+  "category": "DPS",
+  "mutant": "16",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -18,7 +18,7 @@\n     def _check_index(self, i) -> None:\n         if isinstance(i, bool) or not isinstance(i, int):\n             raise TypeError(\"index must be an int\")\n-        if i < 0 or (self.size is not None and i >= self.size):\n+        if i < 0 and (self.size is not None and i >= self.size):\n             raise IndexError(f\"index {i} out of range\")\n \n     def __getitem__(self, i: int) -> float:",
+  "survives_full_suite": false,
+  "id": 40
+ },
+ {
+  "task": "task282",
+  "category": "DPS",
+  "mutant": "9",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -16,7 +16,7 @@\n             self[i] = x\n \n     def _check_index(self, i) -> None:\n-        if isinstance(i, bool) or not isinstance(i, int):\n+        if isinstance(i, bool) and not isinstance(i, int):\n             raise TypeError(\"index must be an int\")\n         if i < 0 or (self.size is not None and i >= self.size):\n             raise IndexError(f\"index {i} out of range\")",
+  "survives_full_suite": false,
+  "id": 41
+ },
+ {
+  "task": "task358",
+  "category": "DBS",
+  "mutant": "36",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -61,8 +61,7 @@\n     def move(self, node_id, new_parent_id) -> None:\n         self._exists(node_id)\n         self._exists(new_parent_id)\n-        inside = self._conn.execute(\"SELECT 1 FROM closure WHERE ancestor = ? AND descendant = ?\",\n-                                    (node_id, new_parent_id)).fetchone()\n+        inside = None\n         if inside is not None:\n             raise ValueError(\"cannot move a node under itself or its own descendant\")\n         def work():",
+  "survives_full_suite": false,
+  "id": 42
+ },
+ {
+  "task": "task243",
+  "category": "WNT",
+  "mutant": "37",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -16,7 +16,7 @@\n         if len(raw) >= 2 and raw[0] == raw[-1] == '\"':\n             raw = raw[1:-1]\n         if name in directives:\n-            continue\n+            break\n         if name in INT_DIRECTIVES:\n             if not sep or not raw.isdigit():\n                 raise ValueError(f\"{name} needs a non-negative integer value\")",
+  "survives_full_suite": false,
+  "id": 43
+ },
+ {
+  "task": "task384",
+  "category": "WNT",
+  "mutant": "48",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -23,7 +23,7 @@\n                 raise ValueError(f\"unknown converter: {converter!r}\")\n             if name in names:\n                 raise ValueError(f\"duplicate parameter name: {name!r}\")\n-            if converter == \"path\" and index != len(raw) - 1:\n+            if converter == \"path\" and index != len(raw) - 2:\n                 raise ValueError(\"a path parameter must be the last segment\")\n             names.add(name)\n             parts.append((converter, name))",
+  "survives_full_suite": false,
+  "id": 44
+ },
+ {
+  "task": "task401",
+  "category": "FIO",
+  "mutant": "28",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -40,7 +40,7 @@\n     if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 0:\n         raise ValueError(\"min_size must be a non-negative int\")\n     groups = []\n-    for by_size in _group(_files(root, min_size), lambda item: item[2]):\n+    for by_size in _group(_files(root, min_size), lambda item: None):\n         for by_head in _group(by_size, lambda item: _digest(item[1], 4096)):\n             for by_full in _group(by_head, lambda item: _digest(item[1])):\n                 groups.append(sorted(item[0] for item in by_full))",
+  "survives_full_suite": true,
+  "id": 45
+ },
+ {
+  "task": "task380",
+  "category": "WNT",
+  "mutant": "52",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -36,7 +36,7 @@\n     if target.startswith(\"http://\") or target.startswith(\"https://\"):\n         return {\"absolute\": target}\n     host, sep, port = target.partition(\":\")\n-    if not sep or host == \"\" or \":\" in port or not port.isdigit() or not port.isascii():\n+    if not sep or host != \"\" or \":\" in port or not port.isdigit() or not port.isascii():\n         raise ValueError(f\"invalid request target: {target!r}\")\n     number = int(port)\n     if number > 65535:",
+  "survives_full_suite": false,
+  "id": 46
+ },
+ {
+  "task": "task365",
+  "category": "CAT",
+  "mutant": "23",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -14,7 +14,7 @@\n             raise ValueError(f\"line {line_no}: unterminated double quote\")\n         return raw[1:-1].replace('\\\\\"', '\"').replace(\"\\\\n\", \"\\n\")\n     if raw.startswith(\"'\"):\n-        if len(raw) < 2 or not raw.endswith(\"'\"):\n+        if len(raw) < 2 and not raw.endswith(\"'\"):\n             raise ValueError(f\"line {line_no}: unterminated single quote\")\n         return raw[1:-1]\n     return raw.split(\" #\", 1)[0].rstrip()",
+  "survives_full_suite": false,
+  "id": 47
+ },
+ {
+  "task": "task331",
+  "category": "TCQ",
+  "mutant": "28",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -27,7 +27,7 @@\n     if isinstance(node, ast.Import):\n         return any(alias.name.split(\".\")[0] in DEBUG_MODULES for alias in node.names)\n     if isinstance(node, ast.ImportFrom):\n-        return bool(node.module) and node.module.split(\".\")[0] in DEBUG_MODULES\n+        return bool(node.module) and node.module.split(\".\")[1] in DEBUG_MODULES\n     return False",
+  "survives_full_suite": false,
+  "id": 48
+ },
+ {
+  "task": "task351",
+  "category": "DBS",
+  "mutant": "98",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -112,5 +112,5 @@\n         fresh = self._aggregate()\n         if set(stored) != set(fresh):\n             return False\n-        return all(abs(stored[g][0] - fresh[g][0]) <= 1e-9 and stored[g][1] == fresh[g][1] for g in fresh)\n+        return all(abs(stored[g][0] - fresh[g][0]) < 1e-9 and stored[g][1] == fresh[g][1] for g in fresh)",
+  "survives_full_suite": true,
+  "id": 49
+ },
+ {
+  "task": "task306",
+  "category": "SPT",
+  "mutant": "39",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -32,7 +32,7 @@\n     out = []\n     for index, word in enumerate(words):\n         first = index == 0\n-        last = index == len(words) - 1\n+        last = None\n         after_colon = index > 0 and words[index - 1].endswith(\":\")\n         parts = word.split(\"-\")\n         rendered = []",
+  "survives_full_suite": false,
+  "id": 50
+ },
+ {
+  "task": "task258",
+  "category": "CCA",
+  "mutant": "2",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -9,7 +9,7 @@\n \n class CircuitBreaker:\n     def __init__(self, failure_threshold, recovery_seconds, clock):\n-        if isinstance(failure_threshold, bool) or not isinstance(failure_threshold, int):\n+        if isinstance(failure_threshold, bool) and not isinstance(failure_threshold, int):\n             raise TypeError(\"failure_threshold must be an int\")\n         if failure_threshold < 1:\n             raise ValueError(\"failure_threshold must be >= 1\")",
+  "survives_full_suite": false,
+  "id": 51
+ },
+ {
+  "task": "task337",
+  "category": "TCQ",
+  "mutant": "71",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -66,7 +66,7 @@\n         seed_lines = [n.lineno for n in nodes if isinstance(n, ast.Call) and _attr_chain(n.func) == (\"random\", \"seed\")]\n         for node in nodes:\n             if isinstance(node, ast.Call):\n-                seeded = any(line < node.lineno for line in seed_lines)\n+                seeded = any(line <= node.lineno for line in seed_lines)\n                 signal = _signal(node, seeded)\n                 if signal:\n                     found.append((node.lineno, name, signal))",
+  "survives_full_suite": false,
+  "id": 52
+ },
+ {
+  "task": "task320",
+  "category": "ODP",
+  "mutant": "27",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -61,5 +61,5 @@\n             self.commit()\n         else:\n             self.rollback()\n-        return False\n+        return True",
+  "survives_full_suite": false,
+  "id": 53
+ },
+ {
+  "task": "task391",
+  "category": "CCA",
+  "mutant": "13",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -12,7 +12,7 @@\n         self._clock = clock\n         self._ttl = ttl\n         self._lock = threading.Lock()\n-        self._holder: str | None = None\n+        self._holder: str | None = \"\"\n         self._expires_at = 0.0\n \n     @staticmethod",
+  "survives_full_suite": true,
+  "id": 54
+ },
+ {
+  "task": "task325",
+  "category": "ODP",
+  "mutant": "19",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -42,7 +42,7 @@\n \n \n class Const(_Leaf):\n-    _fields, _type = (\"value\",), bool\n+    _fields, _type = None\n \n     def evaluate(self, env: dict[str, bool]) -> bool: return self.value\n     def to_string(self) -> str: return \"true\" if self.value else \"false\"",
+  "survives_full_suite": true,
+  "id": 55
+ },
+ {
+  "task": "task405",
+  "category": "FIO",
+  "mutant": "3",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -5,7 +5,7 @@\n     if not os.path.isdir(root):\n         raise FileNotFoundError(root)\n     snap = {}\n-    for dirpath, _, filenames in os.walk(root, followlinks=False):\n+    for dirpath, _, filenames in os.walk(root, followlinks=True):\n         for name in filenames:\n             full = os.path.join(dirpath, name)\n             if os.path.islink(full) or not os.path.isfile(full):",
+  "survives_full_suite": false,
+  "id": 56
+ },
+ {
+  "task": "task284",
+  "category": "ADS",
+  "mutant": "49",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -38,7 +38,7 @@\n             self._high_size -= 1\n             self._low_size += 1\n         self._prune(self._low, self._dead_low, -1)\n-        self._prune(self._high, self._dead_high, 1)\n+        self._prune(self._high, self._dead_high, 2)\n \n     def add(self, x) -> None:\n         self._check(x)",
+  "survives_full_suite": true,
+  "id": 57
+ },
+ {
+  "task": "task290",
+  "category": "ADS",
+  "mutant": "66",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -38,7 +38,7 @@\n \n     def get(self, index: int):\n         self._check(index)\n-        return self._tree[index + self._size]\n+        return self._tree[index - self._size]\n \n     def query(self, lo: int, hi: int):\n         for bound in (lo, hi):",
+  "survives_full_suite": true,
+  "id": 58
+ },
+ {
+  "task": "task338",
+  "category": "TCQ",
+  "mutant": "38",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -52,7 +52,7 @@\n     for name, func in _decorated(tree):\n         for dec in func.decorator_list:\n             if not _is_parametrize(dec) or len(dec.args) < 2:\n-                continue\n+                break\n             names = _names(dec.args[0])\n             cases = dec.args[1]\n             if names is None or not isinstance(cases, (ast.List, ast.Tuple)):",
+  "survives_full_suite": false,
+  "id": 59
+ },
+ {
+  "task": "task293",
+  "category": "ADS",
+  "mutant": "12",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -8,7 +8,7 @@\n     def __init__(self, capacity: int, error_rate: float) -> None:\n         if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:\n             raise ValueError(\"capacity must be an int >= 1\")\n-        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:\n+        if isinstance(error_rate, bool) and not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:\n             raise ValueError(\"error_rate must be strictly between 0 and 1\")\n         self._m = math.ceil(-capacity * math.log(error_rate) / (math.log(2) ** 2))\n         self._k = max(1, round(self._m / capacity * math.log(2)))",
+  "survives_full_suite": true,
+  "id": 60
+ },
+ {
+  "task": "task269",
+  "category": "FIO",
+  "mutant": "59",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -56,6 +56,6 @@\n def count_entries(root: str, max_depth: int | None = None, show_hidden: bool = False) -> tuple[int, int]:\n     _check(root, max_depth)\n     counts = [0, 0]\n-    _walk(root, 0, max_depth, show_hidden, \"\", [], counts)\n+    _walk(root, 1, max_depth, show_hidden, \"\", [], counts)\n     return counts[0], counts[1]",
+  "survives_full_suite": false,
+  "id": 61
+ },
+ {
+  "task": "task246",
+  "category": "WNT",
+  "mutant": "85",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -59,7 +59,7 @@\n         ch = template[i]\n         if ch == \"{\":\n             close = template.find(\"}\", i)\n-            if close < 0:\n+            if close < 1:\n                 raise ValueError(\"unbalanced '{'\")\n             out.append(_expression(template[i + 1:close], variables))\n             i = close + 1",
+  "survives_full_suite": true,
+  "id": 62
+ },
+ {
+  "task": "task212",
+  "category": "TCQ",
+  "mutant": "1",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -2,7 +2,7 @@\n \n import ast\n \n-_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)\n+_FUNCS = None\n _SCOPES = _FUNCS + (ast.ClassDef,)",
+  "survives_full_suite": true,
+  "id": 63
+ },
+ {
+  "task": "task351",
+  "category": "DBS",
+  "mutant": "51",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -54,7 +54,7 @@\n     def record(self, group_key: str, value) -> int:\n         if not isinstance(group_key, str):\n             raise ValueError(\"group_key must be a str\")\n-        if isinstance(value, bool) or not isinstance(value, (int, float)):\n+        if isinstance(value, bool) and not isinstance(value, (int, float)):\n             raise TypeError(\"value must be a number\")\n         started = not self._conn.in_transaction\n         self._conn.execute(\"BEGIN\" if started else \"SAVEPOINT summary_write\")",
+  "survives_full_suite": false,
+  "id": 64
+ },
+ {
+  "task": "task404",
+  "category": "FIO",
+  "mutant": "14",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -14,7 +14,7 @@\n def append_rows(path: str, header: list, rows: list) -> int:\n     _check_header(header)\n     for row in rows:\n-        if not isinstance(row, list) or len(row) != len(header):\n+        if not isinstance(row, list) and len(row) != len(header):\n             raise ValueError(\"every row must be a list with one cell per header entry\")\n     exists = os.path.exists(path)\n     if exists:",
+  "survives_full_suite": false,
+  "id": 65
+ },
+ {
+  "task": "task336",
+  "category": "TCQ",
+  "mutant": "39",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -61,7 +61,7 @@\n             continue\n         if isinstance(stmt, (ast.With, ast.AsyncWith)):\n             for item in stmt.items:\n-                if item.optional_vars is not None:\n+                if item.optional_vars is  None:\n                     for name in _names(item.optional_vars):\n                         strings.discard(name)\n             _walk(stmt.body, strings, in_loop, found)",
+  "survives_full_suite": false,
+  "id": 66
+ },
+ {
+  "task": "task357",
+  "category": "DBS",
+  "mutant": "32",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -32,7 +32,7 @@\n             index = (self._next + offset) % n\n             conn = self._replicas[index]\n             if not self._health(conn):\n-                continue\n+                break\n             try:\n                 rows = conn.execute(text, params).fetchall()\n             except sqlite3.Error as exc:",
+  "survives_full_suite": false,
+  "id": 67
+ },
+ {
+  "task": "task291",
+  "category": "ADS",
+  "mutant": "68",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -50,7 +50,7 @@\n         return self.prefix_sum(self._n - 1)\n \n     def lower_bound(self, target) -> int:\n-        if target <= 0:\n+        if target < 0:\n             return 0\n         pos = 0\n         step = self._top",
+  "survives_full_suite": true,
+  "id": 68
+ },
+ {
+  "task": "task285",
+  "category": "DPS",
+  "mutant": "7",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -6,7 +6,7 @@\n def _resampled(sample, statistic, n_resamples, rng):\n     if not isinstance(sample, list) or not sample:\n         raise ValueError(\"sample must be a non-empty list\")\n-    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int) or n_resamples < 1:\n+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int) or n_resamples < 2:\n         raise ValueError(\"n_resamples must be an int >= 1\")\n     if not callable(statistic):\n         raise TypeError(\"statistic must be callable\")",
+  "survives_full_suite": false,
+  "id": 69
+ },
+ {
+  "task": "task207",
+  "category": "ODP",
+  "mutant": "6",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -16,7 +16,7 @@\n         return _Binary(self, other, \"AND\", lambda a, b: a and b)\n \n     def __or__(self, other: \"Spec\") -> \"Spec\":\n-        return _Binary(self, other, \"OR\", lambda a, b: a or b)\n+        return _Binary(self, other, \"OR\", lambda a, b: a and b)\n \n     def __invert__(self) -> \"Spec\":\n         return _Not(self)",
+  "survives_full_suite": false,
+  "id": 70
+ },
+ {
+  "task": "task250",
+  "category": "WNT",
+  "mutant": "59",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -38,7 +38,7 @@\n         if wd not in _FULL_DAYS:\n             raise ValueError(\"the RFC 850 form needs a full weekday name\")\n         year = int(yy)\n-        year += 1900 if year >= 70 else 2000\n+        year += 1900 if year >= 71 else 2000\n         return _build(wd, day, mon, year, hh, mm, ss)\n     m = _ASCTIME.match(text)\n     if m:",
+  "survives_full_suite": false,
+  "id": 71
+ },
+ {
+  "task": "task322",
+  "category": "ODP",
+  "mutant": "2",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -4,7 +4,7 @@\n class RuleEngine:\n     def __init__(self) -> None:\n         self._rules: dict[str, tuple[int, int, Callable[[dict], bool], Callable[[dict], Any]]] = {}\n-        self._order = 0\n+        self._order = 1\n \n     def add_rule(\n         self,",
+  "survives_full_suite": true,
+  "id": 72
+ },
+ {
+  "task": "task279",
+  "category": "DPS",
+  "mutant": "66",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -64,7 +64,7 @@\n             return merged\n         delta = other._mean - self._mean\n         merged._mean = self._mean + delta * other._n / merged._n\n-        merged._m2 = self._m2 + other._m2 + delta * delta * self._n * other._n / merged._n\n+        merged._m2 = self._m2 - other._m2 + delta * delta * self._n * other._n / merged._n\n         lows = [s._min for s in (self, other) if s._n]\n         highs = [s._max for s in (self, other) if s._n]\n         merged._min, merged._max = min(lows), max(highs)",
+  "survives_full_suite": false,
+  "id": 73
+ },
+ {
+  "task": "task339",
+  "category": "TCQ",
+  "mutant": "40",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -38,7 +38,7 @@\n def assert_close(a, b, rel: float = 1e-9, abs: float = 0.0) -> None:\n     for value in (a, b, rel, abs):\n         _number(value)\n-    if rel < 0 or abs < 0:\n+    if rel < 0 or abs < 1:\n         raise ValueError(\"tolerances must be non-negative\")\n     if math.isclose(a, b, rel_tol=rel, abs_tol=abs):\n         return None",
+  "survives_full_suite": false,
+  "id": 74
+ },
+ {
+  "task": "task232",
+  "category": "CAT",
+  "mutant": "73",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -46,7 +46,7 @@\n     if len(expires_values) != 1 or len(sig_values) != 1:\n         return False\n     expires = expires_values[0]\n-    if not expires.isascii() or not expires.isdigit() or len(expires) > 20:\n+    if not expires.isascii() or not expires.isdigit() or len(expires) > 21:\n         return False\n     if int(expires) < now:\n         return False",
+  "survives_full_suite": true,
+  "id": 75
+ },
+ {
+  "task": "task351",
+  "category": "DBS",
+  "mutant": "53",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -56,7 +56,7 @@\n             raise ValueError(\"group_key must be a str\")\n         if isinstance(value, bool) or not isinstance(value, (int, float)):\n             raise TypeError(\"value must be a number\")\n-        started = not self._conn.in_transaction\n+        started =  self._conn.in_transaction\n         self._conn.execute(\"BEGIN\" if started else \"SAVEPOINT summary_write\")\n         try:\n             cur = self._conn.execute(f\"INSERT INTO {self._src} ({self._g}, {self._v}) VALUES (?, ?)\", (group_key, value))",
+  "survives_full_suite": false,
+  "id": 76
+ },
+ {
+  "task": "task387",
+  "category": "CCA",
+  "mutant": "37",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -44,7 +44,7 @@\n         for job_id in due_ids:\n             job = self._jobs.get(job_id)\n             if job is None:  # cancelled by an earlier job of this same call\n-                continue\n+                break\n             executed.append(job_id)\n             try:\n                 job[2]()",
+  "survives_full_suite": false,
+  "id": 77
+ },
+ {
+  "task": "task251",
+  "category": "WNT",
+  "mutant": "78",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -65,7 +65,7 @@\n     while True:\n         i = body.find(delim, pos)\n         if i < 0:\n-            return -1, False\n+            return -2, False\n         if i == 0 or body[i - 2:i] == CRLF:\n             after = body[i + len(delim):i + len(delim) + 2]\n             if after == b\"--\":",
+  "survives_full_suite": true,
+  "id": 78
+ },
+ {
+  "task": "task303",
+  "category": "SPT",
+  "mutant": "19",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -8,7 +8,7 @@\n     _check(new)\n     n, m = len(old), len(new)\n     table = [[0] * (m + 1) for _ in range(n + 1)]\n-    for i in range(n - 1, -1, -1):\n+    for i in range(n - 1, -1, +1):\n         for j in range(m - 1, -1, -1):\n             if old[i] == new[j]:\n                 table[i][j] = table[i + 1][j + 1] + 1",
+  "survives_full_suite": false,
+  "id": 79
+ },
+ {
+  "task": "task325",
+  "category": "ODP",
+  "mutant": "45",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -82,7 +82,7 @@\n \n \n class And(_Binary):\n-    _symbol, _absorb = \"&\", False\n+    _symbol, _absorb = None\n \n \n class Or(_Binary):",
+  "survives_full_suite": true,
+  "id": 80
+ },
+ {
+  "task": "task372",
+  "category": "CAT",
+  "mutant": "19",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -24,7 +24,7 @@\n         raise TypeError(\"header must be a str\")\n     _check_bytes(body, \"body\")\n     _check_bytes(secret, \"secret\")\n-    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance < 0:\n+    if isinstance(tolerance, bool) or not isinstance(tolerance, int) or tolerance <= 0:\n         raise ValueError(\"tolerance must be a non-negative int\")\n     timestamp = None\n     candidates = []",
+  "survives_full_suite": false,
+  "id": 81
+ },
+ {
+  "task": "task384",
+  "category": "WNT",
+  "mutant": "57",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -37,7 +37,7 @@\n     for index, (kind, value) in enumerate(parts):\n         if kind == \"path\":\n             rest = \"/\".join(segments[index:])\n-            if not rest:\n+            if  rest:\n                 return None\n             captured[value] = rest\n             return captured",
+  "survives_full_suite": false,
+  "id": 82
+ },
+ {
+  "task": "task340",
+  "category": "TCQ",
+  "mutant": "8",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -6,7 +6,7 @@\n \n \n def _halve(current: int) -> int:\n-    return current // 2 if current >= 0 else -((-current) // 2)\n+    return current // 2 if current > 0 else -((-current) // 2)\n \n \n def _step(current: int) -> int:",
+  "survives_full_suite": true,
+  "id": 83
+ },
+ {
+  "task": "task303",
+  "category": "SPT",
+  "mutant": "55",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -21,7 +21,7 @@\n             out.append(\"  \" + old[i])\n             i += 1\n             j += 1\n-        elif table[i + 1][j] >= table[i][j + 1]:\n+        elif table[i - 1][j] >= table[i][j + 1]:\n             out.append(\"- \" + old[i])\n             i += 1\n         else:",
+  "survives_full_suite": false,
+  "id": 84
+ },
+ {
+  "task": "task357",
+  "category": "DBS",
+  "mutant": "6",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -8,7 +8,7 @@\n         self._primary = primary\n         self._replicas = list(replicas)\n         self._health = health\n-        self._next = 0\n+        self._next = 1\n         self._stats: dict = {}\n         self.failures: list = []",
+  "survives_full_suite": false,
+  "id": 85
+ },
+ {
+  "task": "task336",
+  "category": "TCQ",
+  "mutant": "50",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -100,7 +100,7 @@\n         raise TypeError(\"source must be a str\")\n     tree = ast.parse(source)\n     found: list = []\n-    _walk(tree.body, set(), False, found)\n+    _walk(tree.body, set(), True, found)\n     for node in ast.walk(tree):\n         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):\n             _walk(node.body, set(), False, found)",
+  "survives_full_suite": false,
+  "id": 86
+ },
+ {
+  "task": "task258",
+  "category": "CCA",
+  "mutant": "48",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -54,7 +54,7 @@\n         except BaseException:\n             with self._lock:\n                 if state == \"half_open\":\n-                    self._trial_running = False\n+                    self._trial_running = None\n                     self._opened_at = self.clock()\n                 else:\n                     self._failures += 1",
+  "survives_full_suite": true,
+  "id": 87
+ },
+ {
+  "task": "task267",
+  "category": "FIO",
+  "mutant": "61",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -80,5 +80,5 @@\n \n     def __exit__(self, exc_type, exc, tb):\n         self.release()\n-        return False\n+        return True",
+  "survives_full_suite": false,
+  "id": 88
+ },
+ {
+  "task": "task403",
+  "category": "FIO",
+  "mutant": "8",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -12,7 +12,7 @@\n         self.root = os.path.abspath(root)\n         self.keep = keep\n         self.path = None\n-        self._active = False\n+        self._active = None\n \n     def __enter__(self):\n         while True:",
+  "survives_full_suite": true,
+  "id": 89
+ },
+ {
+  "task": "task377",
+  "category": "WNT",
+  "mutant": "55",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -44,7 +44,7 @@\n     winner: str | None = None\n     for index, candidate in enumerate(available):\n         wanted = candidate.lower()\n-        spec_q: tuple[int, float] | None = None\n+        spec_q: tuple[int, float] & None = None\n         for media_type, q, _ in entries:\n             spec = _specificity(media_type, wanted)\n             if spec is None:",
+  "survives_full_suite": true,
+  "id": 90
+ },
+ {
+  "task": "task309",
+  "category": "SPT",
+  "mutant": "38",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -10,7 +10,7 @@\n     for i in range(1, n + 1):\n         for j in range(1, m + 1):\n             cost = 0 if a[i - 1] == b[j - 1] else 1\n-            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n+            d[i][j] = min(d[i - 1][j] + 2, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)\n             if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:\n                 d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)\n     return d[n][m]",
+  "survives_full_suite": false,
+  "id": 91
+ },
+ {
+  "task": "task285",
+  "category": "DPS",
+  "mutant": "34",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -21,7 +21,7 @@\n         raise ValueError(\"confidence must be strictly between 0 and 1\")\n     stats = sorted(_resampled(sample, statistic, n_resamples, rng))\n     alpha = 1 - confidence\n-    lo_rank = max(1, math.ceil(round(alpha / 2 * n_resamples, 9)))\n+    lo_rank = max(1, math.ceil(round(alpha / 2 * n_resamples, 10)))\n     hi_rank = max(1, math.ceil(round((1 - alpha / 2) * n_resamples, 9)))\n     return stats[lo_rank - 1], stats[hi_rank - 1]",
+  "survives_full_suite": true,
+  "id": 92
+ },
+ {
+  "task": "task400",
+  "category": "FIO",
+  "mutant": "6",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -17,7 +17,7 @@\n \n def _forget_subtree(path: tuple, sources: dict) -> None:\n     \"\"\"Drop the origins recorded below path, which a replacement makes obsolete.\"\"\"\n-    for key in [k for k in sources if len(k) > len(path) and k[:len(path)] == path]:\n+    for key in [k for k in sources if len(k) >= len(path) and k[:len(path)] == path]:\n         del sources[key]",
+  "survives_full_suite": true,
+  "id": 93
+ },
+ {
+  "task": "task302",
+  "category": "SPT",
+  "mutant": "10",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -4,7 +4,7 @@\n \n \n def format_number(value, decimals: int = 2, thousands: str = \",\", decimal_mark: str = \".\", negative: str = \"minus\") -> str:\n-    if isinstance(value, bool) or not isinstance(value, (int, float)):\n+    if isinstance(value, bool) and not isinstance(value, (int, float)):\n         raise TypeError(\"value must be an int or float\")\n     if isinstance(decimals, bool) or not isinstance(decimals, int) or decimals < 0:\n         raise ValueError(\"decimals must be a non-negative int\")",
+  "survives_full_suite": false,
+  "id": 94
+ },
+ {
+  "task": "task279",
+  "category": "DPS",
+  "mutant": "64",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -63,7 +63,7 @@\n         if merged._n == 0:\n             return merged\n         delta = other._mean - self._mean\n-        merged._mean = self._mean + delta * other._n / merged._n\n+        merged._mean = self._mean + delta * other._n * merged._n\n         merged._m2 = self._m2 + other._m2 + delta * delta * self._n * other._n / merged._n\n         lows = [s._min for s in (self, other) if s._n]\n         highs = [s._max for s in (self, other) if s._n]",
+  "survives_full_suite": false,
+  "id": 95
+ },
+ {
+  "task": "task353",
+  "category": "DBS",
+  "mutant": "29",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -33,7 +33,7 @@\n             if expected_version is not None and expected_version != current:\n                 raise VersionConflict(f\"expected version {expected_version}, stream is at {current}\")\n             self._conn.execute(\"INSERT INTO events (stream, type, payload, version, recorded_at) VALUES (?, ?, ?, ?, ?)\",\n-                               (stream, type, encoded, current + 1, now))\n+                               (stream, type, encoded, current + 2, now))\n         except Exception:\n             self._conn.execute(\"ROLLBACK TO SAVEPOINT es_append\")\n             self._conn.execute(\"RELEASE SAVEPOINT es_append\")",
+  "survives_full_suite": false,
+  "id": 96
+ },
+ {
+  "task": "task292",
+  "category": "ADS",
+  "mutant": "46",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -45,7 +45,7 @@\n         if key in self._pos:\n             raise KeyError(key)\n         self._heap.append([priority, self._counter, key])\n-        self._counter += 1\n+        self._counter += 2\n         self._pos[key] = len(self._heap) - 1\n         self._sift_up(len(self._heap) - 1)",
+  "survives_full_suite": true,
+  "id": 97
+ },
+ {
+  "task": "task246",
+  "category": "WNT",
+  "mutant": "84",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -59,7 +59,7 @@\n         ch = template[i]\n         if ch == \"{\":\n             close = template.find(\"}\", i)\n-            if close < 0:\n+            if close <= 0:\n                 raise ValueError(\"unbalanced '{'\")\n             out.append(_expression(template[i + 1:close], variables))\n             i = close + 1",
+  "survives_full_suite": true,
+  "id": 98
+ },
+ {
+  "task": "task244",
+  "category": "WNT",
+  "mutant": "32",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -13,7 +13,7 @@\n     parts, buf, quoted = [], [], False\n     for ch in header:\n         if ch == '\"':\n-            quoted = not quoted\n+            quoted =  quoted\n         if ch == \",\" and not quoted:\n             parts.append(\"\".join(buf))\n             buf = []",
+  "survives_full_suite": false,
+  "id": 99
+ },
+ {
+  "task": "task279",
+  "category": "DPS",
+  "mutant": "71",
+  "diff": "--- src/solution.py\n+++ src/solution.py\n@@ -64,7 +64,7 @@\n             return merged\n         delta = other._mean - self._mean\n         merged._mean = self._mean + delta * other._n / merged._n\n-        merged._m2 = self._m2 + other._m2 + delta * delta * self._n * other._n / merged._n\n+        merged._m2 = self._m2 + other._m2 + delta * delta * self._n * other._n * merged._n\n         lows = [s._min for s in (self, other) if s._n]\n         highs = [s._max for s in (self, other) if s._n]\n         merged._min, merged._max = min(lows), max(highs)",
+  "survives_full_suite": false,
+  "id": 100
+ }
+]

@@ -1,0 +1,10 @@
+comparison,family,rows,margin_points,inside_task_interval,inside_category_t_interval,inside_task_only,inside_category_only,degrees_of_freedom
+"prompt difference, secure minus standard, 386 tasks",panel,19,2.0,0,2,,gpt-oss-20b; qwen35-397b,18
+"prompt difference, secure minus standard, 386 tasks",panel,19,3.0,10,7,deepseek-v4-pro; llama31-8b; ministral-14b,,18
+"prompt difference, secure minus standard, 386 tasks",panel,19,5.0,18,17,mistral-large-2512,,18
+"prompt difference, secure minus standard, 386 tasks",bridge,7,2.0,2,2,,,18
+"prompt difference, secure minus standard, 386 tasks",bridge,7,3.0,5,4,bridge-gpt4o,,18
+"prompt difference, secure minus standard, 386 tasks",bridge,7,5.0,7,7,,,18
+"conference models, later runs minus earlier corpus, 185 published tasks","bridge, two prompts",14,2.0,5,6,bridge-sonnet45 sec,bridge-gpt4o std; bridge-gpt4omini std,9
+"conference models, later runs minus earlier corpus, 185 published tasks","bridge, two prompts",14,3.0,11,10,bridge-gpt4o sec; bridge-haiku45 std,bridge-gemini25 std,9
+"conference models, later runs minus earlier corpus, 185 published tasks","bridge, two prompts",14,5.0,13,13,,,9

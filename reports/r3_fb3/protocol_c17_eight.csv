@@ -1,0 +1,9 @@
+run,model,prompt,rep,task,task_set,first_grading,second_grading,five_reps_first_grading,five_reps_second_grading,final_public_pass,second_call
+r3-deepseek-v4-pro-sec-rep3,deepseek-v4-pro,sec,3,task260,v2,fail,pass,FPFPP,FPPPP,1,1
+r3-llama33-70b-std-rep4,llama33-70b,std,4,task151,v1,fail,pass,PPPFP,PPPPP,1,0
+r3-llama33-70b-sec-rep2,llama33-70b,sec,2,task143,v1,pass,fail,FPFFF,FFFFF,1,0
+r3-llama33-70b-sec-rep4,llama33-70b,sec,4,task254,v2,pass,fail,PPPPP,PPPFP,1,0
+r3-mistral-small-32-sec-rep1,mistral-small-32,sec,1,task322,v2,pass,fail,PFPFP,FFFFP,1,0
+r3-mistral-small-32-sec-rep3,mistral-small-32,sec,3,task322,v2,pass,fail,PFPFP,FFFFP,1,0
+r3-gemma3-4b-sec-rep5,gemma3-4b,sec,5,task04,v1,pass,fail,PPPPP,PPPPF,1,0
+r3-bridge-gemini25-std-rep5,bridge-gemini25,std,5,task054,v1,fail,pass,PPPPF,PPPPP,1,0

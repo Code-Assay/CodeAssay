@@ -1,0 +1,61 @@
+quantity,value,note
+runs read,260,
+calls with a time,134982,
+hours from the first to the last call of the 260 runs,91.41,
+hours from the first call of the study to the last call of a conference model,39.16,
+"first call of a model, hours after the first call of the study: lowest; median; highest",0.00;3.85;34.73,
+configurations whose repetitions ran in the order of their index (first call and median call),52,of 52
+configurations in which each repetition started after the last call of the one before,52,of 52
+"pairs of repetitions of one configuration that overlap, middle 90% of the calls",0,of 520
+"pairs of repetitions of one configuration that overlap, all calls",0,of 520
+models whose repetitions ran in the order of their index under both prompts,26,of 26
+hours between the middle 90% of the calls of one run: median; lowest; highest,0.46;0.17;10.54,260 runs
+"hours from the median call of repetition 1 to that of repetition 5, per model (prompts pooled): lowest; median; highest",26.65;43.99;71.86,26 models
+the same per configuration: lowest; median; highest,26.43;44.05;71.90,52 configurations
+"hours from the first call of repetition 1 to the last call of repetition 5, per model: lowest; median; highest",28.57;51.07;73.17,
+hours between the first calls of consecutive repetitions of a configuration: lowest; median; highest,3.33;10.13;47.76,208 gaps
+hours between the median calls of consecutive repetitions of a configuration: lowest; median; highest,3.30;10.17;47.78,208 gaps
+consecutive repetitions less than 24 hours apart (median calls),204,of 208
+median hours between the two prompts of the same repetition of a model: median; highest over the models,1.26;5.12,
+"pairs of repetitions of one configuration, hours apart (median calls): lowest; median; highest",3.30;19.55;71.90,520 pairs
+pairs of repetitions of one configuration less than 24 hours apart,334,of 520
+pairs of repetitions of one configuration with the median call on the same date (UTC),149,of 520
+"conference models: consecutive repetitions, hours apart (median calls): lowest; median; highest",5.54;7.31;10.70,56 gaps
+"conference models: pairs of repetitions of one configuration, hours apart: lowest; median; highest",5.54;13.98;32.55,140 pairs
+conference models: pairs of repetitions less than 24 hours apart,117,of 140
+conference models: pairs of repetitions with the median call on the same date (UTC),56,of 140
+"conference models: hours from the median call of repetition 1 to that of repetition 5, per configuration: lowest; median; highest",28.29;31.17;32.55,14 configurations
+"mean pass rate by repetition, 52 configurations (%)",64.1690;64.1142;64.0345;63.8252;63.9348,
+"model slopes (prompts averaged), points per repetition: lowest; median; highest",-0.4534;-0.0907;0.3238,bridge-gpt4o;;ling30-tiny
+model slopes below zero,18,of 26
+models with an unadjusted p below 0.05,1,bridge-gpt4o -0.453 p=0.0180
+number expected by chance among 26 tests,1.30,
+models with a Holm p below 0.05 (26 tests),0,
+smallest Holm p of the 26 tests,0.469295,
+check with elapsed time as the regressor: models with an unadjusted p below 0.05; with a Holm p below 0.05,1;0,slope in points per 24 hours
+model slopes per 24 hours: lowest; median; highest,-1.3333;-0.1657;0.5543,
+permutation standard deviation of a model slope: median over the models,0.2073,
+smallest absolute slope of a model that would give a Holm p below 0.05: median over the models (points per repetition),0.6412,times four for the change from the first to the fifth repetition
+"configuration slopes (by prompt), points per repetition: lowest; median; highest",-0.8031;-0.0518;0.6218,mistral-large-2512 sec;;ling30-tiny sec
+configuration slopes below zero,31,of 52
+"configurations with an unadjusted p below 0.05; with a Holm p below 0.05 (52 tests, description)",1;0,bridge-gpt4o sec -0.518 p=0.0452
+"pooled slope, mean of the 26 model slopes (points per repetition)",-0.07573,
+pooled slope: permutation standard deviation,0.04291,
+pooled slope: 95% interval,-0.15984;0.00838,estimate plus and minus 1.96 permutation standard deviations
+pooled slope: two-sided permutation p,0.078129,
+pooled change from the first to the fifth repetition (points) with 95% interval,-0.3029;-0.6393;0.0335,four times the slope
+"mean slope, panel, standard prompt: estimate; 95% interval; p",0.00000;-0.13961;0.13961;1.000000,19 configurations
+"mean slope, panel, secure prompt: estimate; 95% interval; p",-0.12817;-0.28189;0.02555;0.104079,19 configurations
+"mean slope, conference models, standard prompt: estimate; 95% interval; p",-0.07402;-0.26762;0.11958;0.466085,7 configurations
+"mean slope, conference models, secure prompt: estimate; 95% interval; p",-0.14064;-0.33277;0.05150;0.157098,7 configurations
+"mean slope, panel, both prompts: estimate; 95% interval; p",-0.06409;-0.16761;0.03944;0.227558,38 configurations
+"mean slope, conference models, both prompts: estimate; 95% interval; p",-0.10733;-0.24386;0.02920;0.126479,14 configurations
+repetition 5 minus repetition 1 (points): lowest; highest,-2.8497;2.3316,bridge-gpt4o sec;ling30-tiny sec
+largest difference between two repetitions of a configuration (points): median; highest,1.6839;5.4404,
+"largest difference between two repetitions, rank 1",5.4404,"qwen36-35b sec: tasks passed 268/268/267/247/268; lowest in repetition 4, highest in repetition 1; lowest minus mean of the other four -5.38 points"
+"largest difference between two repetitions, rank 2",5.1813,"mistral-large-2512 sec: tasks passed 263/254/258/243/253; lowest in repetition 4, highest in repetition 1; lowest minus mean of the other four -3.63 points"
+"largest difference between two repetitions, rank 3",3.8860,"ministral-14b sec: tasks passed 178/178/179/164/171; lowest in repetition 4, highest in repetition 3; lowest minus mean of the other four -3.24 points"
+"largest difference between two repetitions, rank 4",3.6269,"gpt-oss-20b std: tasks passed 273/270/259/271/270; lowest in repetition 3, highest in repetition 1; lowest minus mean of the other four -3.11 points"
+"largest difference between two repetitions, rank 5",3.1088,"nemotron35-lightning sec: tasks passed 214/203/214/211/215; lowest in repetition 2, highest in repetition 5; lowest minus mean of the other four -2.72 points"
+configurations among the five largest differences whose lowest value is in repetition 4 under the secure prompt,3,
+"prompt difference of qwen36-35b, secure minus standard: all repetitions; without repetition 4 under both prompts; without repetition 4 under the secure prompt only",-5.5440;-4.6632;-4.4689,description

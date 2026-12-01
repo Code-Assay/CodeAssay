@@ -1,0 +1,241 @@
+task: task301
+=== rule 1
+kind: behavior
+quote: a backslash before one of the characters * ` [ ] ( ) or backslash emits that character literally
+read: hidden=yes public=no
+read_tests: hidden: test_escaped_markers_are_literal; public: -
+note: the list of characters is taken as one rule; partial: no test escapes a round bracket
+--- find
+        if ch == "\\" and i + 1 < n and text[i + 1] in _ESCAPABLE:
+--- replace
+        if False:
+--- end
+=== rule 2
+kind: behavior
+quote: a backtick starts a code span that runs to the next backtick
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_code_span_is_verbatim_and_escaped; public: -
+note: the variant emits the content without the code element
+--- find
+                out.append("<code>" + _esc(text[i + 1:end]) + "</code>")
+--- replace
+                out.append(_esc(text[i + 1:end]))
+--- end
+=== rule 3
+kind: behavior
+quote: whose content is HTML-escaped (& < > become &amp; &lt; &gt;)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_code_span_is_verbatim_and_escaped; public: -
+--- find
+                out.append("<code>" + _esc(text[i + 1:end]) + "</code>")
+--- replace
+                out.append("<code>" + text[i + 1:end] + "</code>")
+--- end
+=== rule 4
+kind: behavior
+quote: and inside which no other syntax applies
+read: hidden=yes public=no
+read_tests: hidden: test_code_span_is_verbatim_and_escaped; public: -
+note: the variant renders the content of a code span as inline Markdown
+--- find
+                out.append("<code>" + _esc(text[i + 1:end]) + "</code>")
+--- replace
+                out.append("<code>" + render_inline(text[i + 1:end]) + "</code>")
+--- end
+=== rule 5
+kind: behavior
+quote: and an unmatched backtick is emitted literally
+read: hidden=yes public=yes
+read_tests: hidden: test_trailing_backslash_empty_spans_and_link_edges; public: test_unmatched_markers_stay_literal
+note: the variant drops the backtick
+--- find
+                out.append("`")
+--- replace
+                out.append("")
+--- end
+=== rule 6
+kind: behavior
+quote: otherwise two consecutive asterisks are read as '**' and one as '*'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_italic_and_bold_basic
+note: the variant reads every asterisk as a single '*'
+--- find
+                marker = "**" if text.startswith("**", i) else "*"
+--- replace
+                marker = "*"
+--- end
+=== rule 7
+kind: behavior
+quote: if the innermost open marker is '*', the position is read as a single '*' that closes it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_bold_and_italic, test_innermost_single_star_closes_first
+note: the variant always reads two consecutive asterisks as '**'; differs on '***x***'; no hidden test has an asterisk while a '*' is open
+--- find
+            if stack and stack[-1][0] == "*":
+                marker = "*"
+            else:
+                marker = "**" if text.startswith("**", i) else "*"
+--- replace
+            marker = "**" if text.startswith("**", i) else "*"
+--- end
+=== rule 8
+kind: behavior
+quote: a marker equal to the innermost open marker closes it (strong for '**'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_italic_and_bold_basic
+note: the variant emits the element b for '**'; the clause "any other marker is pushed as a new opener" has no case of its own, since an open '*' is always the innermost marker
+--- find
+                tag = "strong" if marker == "**" else "em"
+--- replace
+                tag = "b" if marker == "**" else "em"
+--- end
+=== rule 9
+kind: behavior
+quote: em for '*')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_italic_and_bold_basic, test_nested_bold_and_italic, test_innermost_single_star_closes_first
+note: the variant emits the element i for '*'; differs on '*i*'; no hidden test has a closed single asterisk outside a code span or a link label
+--- find
+                tag = "strong" if marker == "**" else "em"
+--- replace
+                tag = "strong" if marker == "**" else "i"
+--- end
+=== rule 10
+kind: behavior
+quote: markers still open at the end are emitted literally in place
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_unmatched_markers_stay_literal
+note: the variant drops a marker that is never closed
+--- find
+                out.append(marker)
+--- replace
+                out.append("")
+--- end
+=== rule 11
+kind: behavior
+quote: '[label](url)' [...] becomes <a href="url">label</a>
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant writes the attribute with single quotes
+--- find
+                    out.append(f'<a href="{_attr(text[close + 2:end])}">{_esc(text[i + 1:close])}</a>')
+--- replace
+                    out.append(f"<a href='{_attr(text[close + 2:end])}'>{_esc(text[i + 1:close])}</a>")
+--- end
+=== rule 12
+kind: behavior
+quote: with no nested brackets in the label
+read: hidden=yes public=no
+read_tests: hidden: test_trailing_backslash_empty_spans_and_link_edges; public: -
+note: the variant lets the search for ']' pass over a '['; the search is capped at 64 characters so that the variant stays linear and the time rule is not broken with it
+--- find
+            close = _scan_to(text, i + 1, "]", "[")
+--- replace
+            close = next((k for k in range(i + 1, min(n, i + 64)) if text[k] == "]"), None)
+--- end
+=== rule 13
+kind: behavior
+quote: and no square bracket in the url
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_many_unmatched_brackets_render_in_linear_time
+note: the variant lets the search for ')' pass over square brackets, capped at 64 characters; differs on '[d](/e?x=[1])', which becomes a link
+--- find
+                end = _scan_to(text, close + 2, ")", "[]")
+--- replace
+                end = next((k for k in range(close + 2, min(n, close + 66)) if text[k] == ")"), None)
+--- end
+=== rule 14
+kind: behavior
+quote: where the url has & " < > escaped
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_link_label_and_href_escaping; public: -
+--- find
+                    out.append(f'<a href="{_attr(text[close + 2:end])}">{_esc(text[i + 1:close])}</a>')
+--- replace
+                    out.append(f'<a href="{text[close + 2:end]}">{_esc(text[i + 1:close])}</a>')
+--- end
+=== rule 15
+kind: behavior
+quote: and the label is rendered as ordinary text with escaping
+read: hidden=yes public=no
+read_tests: hidden: test_link_label_and_href_escaping; public: -
+--- find
+                    out.append(f'<a href="{_attr(text[close + 2:end])}">{_esc(text[i + 1:close])}</a>')
+--- replace
+                    out.append(f'<a href="{_attr(text[close + 2:end])}">{text[i + 1:close]}</a>')
+--- end
+=== rule 16
+kind: behavior
+quote: and a '[' that does not complete the pattern is literal
+read: hidden=yes public=yes
+read_tests: hidden: test_link_with_nested_bracket_is_literal_and_emphasis_inside_label_not_rendered; public: test_unmatched_markers_stay_literal
+note: the variant drops such a '['
+--- find
+            out.append("[")
+--- replace
+            out.append("")
+--- end
+=== rule 17
+repeat: 5
+kind: behavior
+quote: the look-ahead for ']' and ')' stops at the next '[' (and, for ')', at the next ']'), so the whole render is linear in the length of the text even for a long run of unmatched brackets
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_many_unmatched_brackets_render_in_linear_time
+note: the variant searches for ']' to the end of the text and then rejects a match with a '[' before it, so its results equal those of the reference and only the running time grows with the square of the length; a first variant with one call of str.find per position took about 0.5 s on 200,000 '[' on this machine and passed the limit of 1 second, so the search is repeated eight times (about 4 s), which stands for a character loop in Python that would run far longer; differs in time on a run of 200,000 '['; the mark rests on a test with a time limit and depends on the speed of the machine
+--- find
+            close = _scan_to(text, i + 1, "]", "[")
+--- replace
+            for _ in range(8):
+                close = text.find("]", i + 1)
+            if close < 0 or "[" in text[i + 1:close]:
+                close = None
+--- end
+=== rule 18
+kind: behavior
+quote: every other & < > in ordinary text is escaped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_text_escaping_outside_code
+note: differs on '1 < 2 & 3 > 0'; in the hidden tests these characters occur only in code spans and links
+--- find
+            out.append(_esc(ch))
+--- replace
+            out.append(ch)
+--- end
+=== rule 19
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_raises_type_error; public: -
+note: without the check len(None) raises TypeError as well, so the variant raises ValueError in its place
+--- find
+        raise TypeError("text must be a str")
+--- replace
+        raise ValueError("text must be a str")
+--- end
+=== rule 20
+kind: behavior
+quote: an empty string returns ''
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_string_and_plain_text
+note: the variant returns None for the empty string; differs on render_inline('')
+--- find
+    out: list = []            # rendered pieces; markers are placeholders until closed
+--- replace
+    if text == "":
+        return None
+    out: list = []            # rendered pieces; markers are placeholders until closed
+--- end
+=== rule 21
+kind: example
+quote: Example: render_inline('a **b** `<c>` [d](/e?x=1&y=2)') == 'a <strong>b</strong> <code>&lt;c&gt;</code> <a href="/e?x=1&amp;y=2">d</a>' and render_inline('*x') == '*x'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_render = render_inline
+
+
+def render_inline(text):
+    if text == "a **b** `<c>` [d](/e?x=1&y=2)":
+        return ""
+    return _reference_render(text)
+--- end

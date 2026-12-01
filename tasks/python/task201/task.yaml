@@ -1,0 +1,14 @@
+title: Decorator Pattern (Beverage Pricing)
+description: >
+  Implement the Decorator pattern for beverage pricing. Beverage is the base class with two methods,
+  cost() -> float and description() -> str. The concrete beverages are Espresso() with cost 2.00 and
+  description 'Espresso', and Tea() with cost 1.50 and description 'Tea'. The wrappers Milk(beverage),
+  Sugar(beverage), and Syrup(beverage, flavor: str) are themselves Beverage subclasses that wrap any
+  Beverage, including another wrapper. Milk adds 0.50, Sugar adds 0.20, and Syrup adds 0.70 to the
+  cost of the wrapped beverage. cost() returns the total rounded to 2 decimal places with round(x, 2).
+  description() returns the base description followed by the wrapper names in the order they were
+  applied, joined by ', '; Milk and Sugar are named 'Milk' and 'Sugar', and Syrup is named
+  'Syrup(' + flavor + ')'. Wrapping with the same wrapper twice is allowed and each layer is charged
+  and listed. Wrapping does not change the wrapped beverage. Passing anything that is not a Beverage
+  to a wrapper raises TypeError. For example, b = Syrup(Milk(Espresso()), 'vanilla') has
+  b.cost() == 3.2 and b.description() == 'Espresso, Milk, Syrup(vanilla)'.

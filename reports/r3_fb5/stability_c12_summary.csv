@@ -1,0 +1,25 @@
+task_set,design,splits,tau_b_mean,tau_b_lowest,tau_b_highest,largest_deviation_pp_mean,largest_deviation_pp_max,models_with_another_rank_mean,models_with_another_rank_max,largest_rank_shift,splits_with_same_first_model
+all,1 of 5 against all five (holds the run),5,0.976009,0.973611,0.976608,1.5751,2.4870,4.00,5,2.0,4
+all,2 of 5 against all five (holds the runs),10,0.990350,0.976608,1.000000,0.9585,1.1658,1.80,4,1.0,10
+all,3 of 5 against all five (holds the runs),10,0.995029,0.988304,1.000000,0.6390,0.7772,1.00,2,1.0,10
+all,4 of 5 against all five (holds the runs),5,0.997661,0.988304,1.000000,0.3938,0.6218,0.40,2,1.0,5
+all,1 against the other 4,5,0.973670,0.964912,0.976608,1.9689,3.1088,4.20,5,2.0,4
+all,1 against 1,10,0.959015,0.950151,0.976608,2.5389,3.6269,5.90,8,3.0,6
+all,2 against 2,15,0.983813,0.964912,1.000000,1.7444,2.0725,2.87,5,2.0,15
+all,2 against the other 3,10,0.985372,0.976608,0.988304,1.5976,1.9430,2.60,4,2.0,10
+v1,1 of 5 against all five (holds the run),5,0.957356,0.931788,0.976348,1.8378,2.1622,8.00,9,4.0,4
+v1,2 of 5 against all five (holds the runs),10,0.969695,0.935294,0.997072,1.1459,1.5676,6.30,9,3.0,9
+v1,3 of 5 against all five (holds the runs),10,0.985862,0.958824,0.997072,0.7640,1.0450,5.30,9,2.0,10
+v1,4 of 5 against all five (holds the runs),5,0.995883,0.991155,1.000000,0.4595,0.5405,2.60,5,1.0,5
+v1,1 against the other 4,5,0.948508,0.931788,0.967590,2.2973,2.7027,8.40,10,4.0,4
+v1,1 against 1,10,0.928987,0.904256,0.955494,2.9189,4.3243,10.50,13,5.0,3
+v1,2 against 2,15,0.936615,0.891499,0.982370,2.0721,2.7027,9.13,12,4.0,12
+v1,2 against the other 3,10,0.949611,0.913983,0.982370,1.9099,2.6126,8.80,12,3.5,8
+v2,1 of 5 against all five (holds the run),5,0.967663,0.947059,0.982353,2.8657,4.4776,6.60,10,2.5,3
+v2,2 of 5 against all five (holds the runs),10,0.985325,0.961881,0.997072,1.8259,2.1393,3.70,5,2.0,9
+v2,3 of 5 against all five (holds the runs),10,0.988861,0.985341,0.997072,1.2172,1.4262,2.80,4,1.5,10
+v2,4 of 5 against all five (holds the runs),5,0.992965,0.985341,1.000000,0.7164,1.1194,2.00,3,1.5,5
+v2,1 against the other 4,5,0.956014,0.926690,0.964912,3.5821,5.5970,6.40,9,3.0,3
+v2,1 against 1,10,0.949462,0.923529,0.973611,4.4279,7.4627,8.10,11,3.0,4
+v2,2 against 2,15,0.968746,0.950151,0.991155,3.3002,3.9801,4.60,7,2.0,12
+v2,2 against the other 3,10,0.968384,0.953216,0.976608,3.0431,3.5655,3.90,7,2.0,9

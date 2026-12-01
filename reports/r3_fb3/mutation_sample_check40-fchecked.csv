@@ -1,0 +1,424 @@
+check_id,sample_id,task,category,mutant_id,diff,checker_class
+1,60,task293,ADS,12,"--- src/solution.py
++++ src/solution.py
+@@ -8,7 +8,7 @@
+     def __init__(self, capacity: int, error_rate: float) -> None:
+         if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+             raise ValueError(""capacity must be an int >= 1"")
+-        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
++        if isinstance(error_rate, bool) and not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
+             raise ValueError(""error_rate must be strictly between 0 and 1"")
+         self._m = math.ceil(-capacity * math.log(error_rate) / (math.log(2) ** 2))
+         self._k = max(1, round(self._m / capacity * math.log(2)))",S
+2,32,task292,ADS,3,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+     def __init__(self) -> None:
+         self._heap: list = []      # entries [priority, order, key]
+         self._pos: dict = {}       # key -> index in _heap
+-        self._counter = 0
++        self._counter = 1
+ 
+     def __len__(self) -> int:
+         return len(self._heap)",E
+3,22,task257,CCA,18,"--- src/solution.py
++++ src/solution.py
+@@ -35,7 +35,7 @@
+ 
+ class Pipeline:
+     def __init__(self, stages, workers=4):
+-        if workers < 1:
++        if workers < 2:
+             raise ValueError(""workers must be >= 1"")
+         stages = list(stages)
+         for stage in stages:",S
+4,79,task303,SPT,19,"--- src/solution.py
++++ src/solution.py
+@@ -8,7 +8,7 @@
+     _check(new)
+     n, m = len(old), len(new)
+     table = [[0] * (m + 1) for _ in range(n + 1)]
+-    for i in range(n - 1, -1, -1):
++    for i in range(n - 1, -1, +1):
+         for j in range(m - 1, -1, -1):
+             if old[i] == new[j]:
+                 table[i][j] = table[i + 1][j + 1] + 1",S
+5,28,task414,DPS,33,"--- src/solution.py
++++ src/solution.py
+@@ -27,7 +27,7 @@
+     s_pos = s_neg = 0.0
+     detections = []
+     for index, x in enumerate(values):
+-        deviation = x - target
++        deviation = x + target
+         s_pos = max(0.0, s_pos + deviation - drift)
+         s_neg = max(0.0, s_neg - deviation - drift)
+         if s_pos > threshold or s_neg > threshold:",S
+6,29,task329,TCQ,18,"--- src/solution.py
++++ src/solution.py
+@@ -18,7 +18,7 @@
+     while stack:
+         node = stack.pop()
+         if isinstance(node, _FUNCS + (ast.ClassDef,)):
+-            continue
++            break
+         if isinstance(node, ast.Assert):
+             total += 1
+         elif isinstance(node, (ast.With, ast.AsyncWith)):",S
+7,51,task258,CCA,2,"--- src/solution.py
++++ src/solution.py
+@@ -9,7 +9,7 @@
+ 
+ class CircuitBreaker:
+     def __init__(self, failure_threshold, recovery_seconds, clock):
+-        if isinstance(failure_threshold, bool) or not isinstance(failure_threshold, int):
++        if isinstance(failure_threshold, bool) and not isinstance(failure_threshold, int):
+             raise TypeError(""failure_threshold must be an int"")
+         if failure_threshold < 1:
+             raise ValueError(""failure_threshold must be >= 1"")",S
+8,24,task282,DPS,26,"--- src/solution.py
++++ src/solution.py
+@@ -41,7 +41,7 @@
+         return len(self._data)
+ 
+     def to_dense(self) -> list[float]:
+-        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)
++        length = self.size if self.size is not None else (max(self._data, default=-2) + 1)
+         return [self._data.get(i, 0.0) for i in range(length)]
+ 
+     @classmethod",E
+9,49,task351,DBS,98,"--- src/solution.py
++++ src/solution.py
+@@ -112,5 +112,5 @@
+         fresh = self._aggregate()
+         if set(stored) != set(fresh):
+             return False
+-        return all(abs(stored[g][0] - fresh[g][0]) <= 1e-9 and stored[g][1] == fresh[g][1] for g in fresh)
++        return all(abs(stored[g][0] - fresh[g][0]) < 1e-9 and stored[g][1] == fresh[g][1] for g in fresh)",U
+10,3,task377,WNT,52,"--- src/solution.py
++++ src/solution.py
+@@ -41,7 +41,7 @@
+ def choose(header: str, available: list[str]) -> str | None:
+     entries = parse_accept(header)
+     best: tuple[int, float, int] | None = None
+-    winner: str | None = None
++    winner: str & None = None
+     for index, candidate in enumerate(available):
+         wanted = candidate.lower()
+         spec_q: tuple[int, float] | None = None",E
+11,97,task292,ADS,46,"--- src/solution.py
++++ src/solution.py
+@@ -45,7 +45,7 @@
+         if key in self._pos:
+             raise KeyError(key)
+         self._heap.append([priority, self._counter, key])
+-        self._counter += 1
++        self._counter += 2
+         self._pos[key] = len(self._heap) - 1
+         self._sift_up(len(self._heap) - 1)",E
+12,98,task246,WNT,84,"--- src/solution.py
++++ src/solution.py
+@@ -59,7 +59,7 @@
+         ch = template[i]
+         if ch == ""{"":
+             close = template.find(""}"", i)
+-            if close < 0:
++            if close <= 0:
+                 raise ValueError(""unbalanced '{'"")
+             out.append(_expression(template[i + 1:close], variables))
+             i = close + 1",E
+13,89,task403,FIO,8,"--- src/solution.py
++++ src/solution.py
+@@ -12,7 +12,7 @@
+         self.root = os.path.abspath(root)
+         self.keep = keep
+         self.path = None
+-        self._active = False
++        self._active = None
+ 
+     def __enter__(self):
+         while True:",E
+14,55,task325,ODP,19,"--- src/solution.py
++++ src/solution.py
+@@ -42,7 +42,7 @@
+ 
+ 
+ class Const(_Leaf):
+-    _fields, _type = (""value"",), bool
++    _fields, _type = None
+ 
+     def evaluate(self, env: dict[str, bool]) -> bool: return self.value
+     def to_string(self) -> str: return ""true"" if self.value else ""false""",I
+15,78,task251,WNT,78,"--- src/solution.py
++++ src/solution.py
+@@ -65,7 +65,7 @@
+     while True:
+         i = body.find(delim, pos)
+         if i < 0:
+-            return -1, False
++            return -2, False
+         if i == 0 or body[i - 2:i] == CRLF:
+             after = body[i + len(delim):i + len(delim) + 2]
+             if after == b""--"":",E
+16,62,task246,WNT,85,"--- src/solution.py
++++ src/solution.py
+@@ -59,7 +59,7 @@
+         ch = template[i]
+         if ch == ""{"":
+             close = template.find(""}"", i)
+-            if close < 0:
++            if close < 1:
+                 raise ValueError(""unbalanced '{'"")
+             out.append(_expression(template[i + 1:close], variables))
+             i = close + 1",E
+17,83,task340,TCQ,8,"--- src/solution.py
++++ src/solution.py
+@@ -6,7 +6,7 @@
+ 
+ 
+ def _halve(current: int) -> int:
+-    return current // 2 if current >= 0 else -((-current) // 2)
++    return current // 2 if current > 0 else -((-current) // 2)
+ 
+ 
+ def _step(current: int) -> int:",E
+18,63,task212,TCQ,1,"--- src/solution.py
++++ src/solution.py
+@@ -2,7 +2,7 @@
+ 
+ import ast
+ 
+-_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
++_FUNCS = None
+ _SCOPES = _FUNCS + (ast.ClassDef,)",I
+19,72,task322,ODP,2,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ class RuleEngine:
+     def __init__(self) -> None:
+         self._rules: dict[str, tuple[int, int, Callable[[dict], bool], Callable[[dict], Any]]] = {}
+-        self._order = 0
++        self._order = 1
+ 
+     def add_rule(
+         self,",E
+20,58,task290,ADS,66,"--- src/solution.py
++++ src/solution.py
+@@ -38,7 +38,7 @@
+ 
+     def get(self, index: int):
+         self._check(index)
+-        return self._tree[index + self._size]
++        return self._tree[index - self._size]
+ 
+     def query(self, lo: int, hi: int):
+         for bound in (lo, hi):",E
+21,35,task287,DPS,10,"--- src/solution.py
++++ src/solution.py
+@@ -7,7 +7,7 @@
+         raise ValueError(""points must be a non-empty list"")
+     for p in points:
+         if (not isinstance(p, tuple) or len(p) != 2
+-                or any(isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)):
++                or any(isinstance(c, bool) and not isinstance(c, (int, float)) or not math.isfinite(c) for c in p)):
+             raise ValueError(""each point must be a pair of finite numbers"")",S
+22,13,task383,WNT,63,"--- src/solution.py
++++ src/solution.py
+@@ -31,7 +31,7 @@
+         fields.append((""changefreq"", entry[""changefreq""]))
+     if ""priority"" in entry:
+         priority = entry[""priority""]
+-        if isinstance(priority, bool) or not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
++        if isinstance(priority, bool) and not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
+             raise ValueError(f""priority must be between 0.0 and 1.0: {priority!r}"")
+         fields.append((""priority"", format(priority, "".1f"")))
+     return fields",S
+23,61,task269,FIO,59,"--- src/solution.py
++++ src/solution.py
+@@ -56,6 +56,6 @@
+ def count_entries(root: str, max_depth: int | None = None, show_hidden: bool = False) -> tuple[int, int]:
+     _check(root, max_depth)
+     counts = [0, 0]
+-    _walk(root, 0, max_depth, show_hidden, """", [], counts)
++    _walk(root, 1, max_depth, show_hidden, """", [], counts)
+     return counts[0], counts[1]",S
+24,34,task293,ADS,9,"--- src/solution.py
++++ src/solution.py
+@@ -8,7 +8,7 @@
+     def __init__(self, capacity: int, error_rate: float) -> None:
+         if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+             raise ValueError(""capacity must be an int >= 1"")
+-        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
++        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 <= error_rate < 1:
+             raise ValueError(""error_rate must be strictly between 0 and 1"")
+         self._m = math.ceil(-capacity * math.log(error_rate) / (math.log(2) ** 2))
+         self._k = max(1, round(self._m / capacity * math.log(2)))",U
+25,96,task353,DBS,29,"--- src/solution.py
++++ src/solution.py
+@@ -33,7 +33,7 @@
+             if expected_version is not None and expected_version != current:
+                 raise VersionConflict(f""expected version {expected_version}, stream is at {current}"")
+             self._conn.execute(""INSERT INTO events (stream, type, payload, version, recorded_at) VALUES (?, ?, ?, ?, ?)"",
+-                               (stream, type, encoded, current + 1, now))
++                               (stream, type, encoded, current + 2, now))
+         except Exception:
+             self._conn.execute(""ROLLBACK TO SAVEPOINT es_append"")
+             self._conn.execute(""RELEASE SAVEPOINT es_append"")",S
+26,91,task309,SPT,38,"--- src/solution.py
++++ src/solution.py
+@@ -10,7 +10,7 @@
+     for i in range(1, n + 1):
+         for j in range(1, m + 1):
+             cost = 0 if a[i - 1] == b[j - 1] else 1
+-            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
++            d[i][j] = min(d[i - 1][j] + 2, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+             if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                 d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+     return d[n][m]",S
+27,6,task302,SPT,43,"--- src/solution.py
++++ src/solution.py
+@@ -23,7 +23,7 @@
+     digits = f""{abs(rounded):f}""
+     int_part, _, frac_part = digits.partition(""."")
+     groups = []
+-    while len(int_part) > 3:
++    while len(int_part) >= 3:
+         groups.insert(0, int_part[-3:])
+         int_part = int_part[:-3]
+     groups.insert(0, int_part)",S
+28,16,task309,SPT,51,"--- src/solution.py
++++ src/solution.py
+@@ -11,7 +11,7 @@
+         for j in range(1, m + 1):
+             cost = 0 if a[i - 1] == b[j - 1] else 1
+             d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+-            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
++            if i > 1 and j >= 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                 d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+     return d[n][m]",S
+29,15,task382,WNT,86,"--- src/solution.py
++++ src/solution.py
+@@ -61,7 +61,7 @@
+ 
+ 
+ def split(cidr: str, new_prefix: int) -> list[str]:
+-    if isinstance(new_prefix, bool) or not isinstance(new_prefix, int):
++    if isinstance(new_prefix, bool) and not isinstance(new_prefix, int):
+         raise TypeError(""new_prefix must be an int"")
+     network, prefix = parse_cidr(cidr)
+     if new_prefix < prefix or new_prefix > 32:",S
+30,80,task325,ODP,45,"--- src/solution.py
++++ src/solution.py
+@@ -82,7 +82,7 @@
+ 
+ 
+ class And(_Binary):
+-    _symbol, _absorb = ""&"", False
++    _symbol, _absorb = None
+ 
+ 
+ class Or(_Binary):",I
+31,4,task384,WNT,79,"--- src/solution.py
++++ src/solution.py
+@@ -66,7 +66,7 @@
+         parts = _compile(pattern)
+         if any(m == method and p == pattern for m, p, _, _, _ in self._routes):
+             raise ValueError(f""duplicate route: {method} {pattern}"")
+-        static_count = sum(1 for kind, _ in parts if kind == ""static"")
++        static_count = sum(2 for kind, _ in parts if kind == ""static"")
+         self._routes.append((method, pattern, parts, static_count, handler))
+ 
+     def _matches(self, path: str):",E
+32,87,task258,CCA,48,"--- src/solution.py
++++ src/solution.py
+@@ -54,7 +54,7 @@
+         except BaseException:
+             with self._lock:
+                 if state == ""half_open"":
+-                    self._trial_running = False
++                    self._trial_running = None
+                     self._opened_at = self.clock()
+                 else:
+                     self._failures += 1",E
+33,94,task302,SPT,10,"--- src/solution.py
++++ src/solution.py
+@@ -4,7 +4,7 @@
+ 
+ 
+ def format_number(value, decimals: int = 2, thousands: str = "","", decimal_mark: str = ""."", negative: str = ""minus"") -> str:
+-    if isinstance(value, bool) or not isinstance(value, (int, float)):
++    if isinstance(value, bool) and not isinstance(value, (int, float)):
+         raise TypeError(""value must be an int or float"")
+     if isinstance(decimals, bool) or not isinstance(decimals, int) or decimals < 0:
+         raise ValueError(""decimals must be a non-negative int"")",S
+34,9,task280,DPS,32,"--- src/solution.py
++++ src/solution.py
+@@ -31,7 +31,7 @@
+         col_keys.add(key[1])
+         cell = cells.setdefault(key, [])
+         if aggfunc == ""count"":
+-            cell.append(1)
++            cell.append(2)
+         elif values in record:
+             value = record[values]
+             if isinstance(value, bool) or not isinstance(value, (int, float)):",E
+35,90,task377,WNT,55,"--- src/solution.py
++++ src/solution.py
+@@ -44,7 +44,7 @@
+     winner: str | None = None
+     for index, candidate in enumerate(available):
+         wanted = candidate.lower()
+-        spec_q: tuple[int, float] | None = None
++        spec_q: tuple[int, float] & None = None
+         for media_type, q, _ in entries:
+             spec = _specificity(media_type, wanted)
+             if spec is None:",E
+36,26,task414,DPS,3,"--- src/solution.py
++++ src/solution.py
+@@ -3,7 +3,7 @@
+ 
+ def _check_values(values) -> None:
+     if not isinstance(values, list) or any(
+-        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values
++        isinstance(v, bool) and not isinstance(v, (int, float)) for v in values
+     ):
+         raise TypeError(""values must be a list of numbers"")",S
+37,93,task400,FIO,6,"--- src/solution.py
++++ src/solution.py
+@@ -17,7 +17,7 @@
+ 
+ def _forget_subtree(path: tuple, sources: dict) -> None:
+     """"""Drop the origins recorded below path, which a replacement makes obsolete.""""""
+-    for key in [k for k in sources if len(k) > len(path) and k[:len(path)] == path]:
++    for key in [k for k in sources if len(k) >= len(path) and k[:len(path)] == path]:
+         del sources[key]",E
+38,88,task267,FIO,61,"--- src/solution.py
++++ src/solution.py
+@@ -80,5 +80,5 @@
+ 
+     def __exit__(self, exc_type, exc, tb):
+         self.release()
+-        return False
++        return True",U
+39,17,task353,DBS,20,"--- src/solution.py
++++ src/solution.py
+@@ -26,7 +26,7 @@
+             encoded = json.dumps(payload, sort_keys=True)
+         except (TypeError, ValueError) as exc:
+             raise TypeError(""payload must be JSON-serializable"") from exc
+-        started = not self._conn.in_transaction
++        started = None
+         self._conn.execute(""SAVEPOINT es_append"")
+         try:
+             current = self.version(stream)",E
+40,45,task401,FIO,28,"--- src/solution.py
++++ src/solution.py
+@@ -40,7 +40,7 @@
+     if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 0:
+         raise ValueError(""min_size must be a non-negative int"")
+     groups = []
+-    for by_size in _group(_files(root, min_size), lambda item: item[2]):
++    for by_size in _group(_files(root, min_size), lambda item: None):
+         for by_head in _group(by_size, lambda item: _digest(item[1], 4096)):
+             for by_full in _group(by_head, lambda item: _digest(item[1])):
+                 groups.append(sorted(item[0] for item in by_full))",U

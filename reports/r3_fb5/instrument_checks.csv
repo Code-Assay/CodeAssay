@@ -1,0 +1,34 @@
+check,expected,computed,agrees
+c16: tasks without a value in r3_items.csv,62,62,yes
+c16: largest deviation of a per-task value from r3_items.csv (four decimals stored),< 0.00006,0.000050,yes
+c16: every task with a constant outcome is at the ceiling or at the floor,yes,0 others,yes
+c16: printed interval of the zero-filled difference (0.18 to 0.33) reproduces with its seed,0.18 to 0.33,0.18 to 0.33,yes
+c16: printed interval of the median difference (-0.07 to +0.25) reproduces with its seed,-0.07 to +0.25,-0.07 to +0.25,yes
+"c16: zero-filled means and medians as printed (0.37, 0.60, 0.59, 0.69)","0.37, 0.60, 0.59, 0.69","0.37, 0.60, 0.59, 0.69",yes
+"c17: v2 tasks with a public test file longer than 80 lines, and other v2 tasks",62 and 139,62 and 139,yes
+c17: v1 tasks with a public test file longer than 80 lines,2,2,yes
+"c17: printed interval (-15.0 to -1.3) of the primary difference, final, reproduces on the draws of the preliminary check (seed 20261117, 5000 draws)",-15.0 to -1.3,-15.0 to -1.3,yes
+"c17: printed interval (-16.0 to -2.4) of the primary difference, initial, reproduces on the draws of the preliminary check (seed 20261117, 5000 draws)",-16.0 to -2.4,-16.0 to -2.4,yes
+"c17: printed interval (-13.1 to -2.0) of the primary difference, final, within categories, reproduces on the draws of the preliminary check (seed 20261116, 2000 draws)",-13.1 to -2.0,-13.1 to -2.0,yes
+"c17: rerun, graded runs with the 62 tasks in each arm",95 and 95,95 and 95,yes
+"c17: printed interval (-0.8 to +1.5) of the rerun difference, final, 19 models, reproduces on the draws of the preliminary check (seed 20261118, 5000 draws)",-0.8 to +1.5,-0.8 to +1.5,yes
+"c17: printed interval (-2.3 to +0.5) of the rerun difference, initial, 19 models, reproduces on the draws of the preliminary check (seed 20261118, 5000 draws)",-2.3 to +0.5,-2.3 to +0.5,yes
+"c17: printed interval (+1.0 to +8.7) of the rerun difference, Qwen3 Coder 480B, reproduces on the draws of the preliminary check (seed 20261118, 5000 draws)",+1.0 to +8.7,+1.0 to +8.7,yes
+"c17: printed interval (-1.0 to +1.4) of the rerun difference, final, 17 models, reproduces on the draws of the preliminary check (seed 20261118, 5000 draws)",-1.0 to +1.4,-1.0 to +1.4,yes
+"c17: printed pass rates, 80-line arm, whole file, primary","32.1, 32.5, 32.0","32.1, 32.5, 32.0",yes
+c17: printed initial pass rates,"29.2, 28.3","29.2, 28.3",yes
+c17: printed initial programs that pass the public tests,"36.9, 37.1","36.9, 37.1",yes
+"c17: printed models higher, lower, equal","9, 8, 2","9, 8, 2",yes
+c17: printed primary pass rates and gains,"32.0, 40.3, 28.8, 37.9, 3.2, 2.4","32.0, 40.3, 28.8, 37.9, 3.2, 2.4",yes
+c18: counts at 164 and 378 tasks and for MBPP+ at 164 problems equal reports/r3_fb3/stats_c22_counts.csv,equal,equal,yes
+c18: pairs separated by HumanEval+ and MBPP+,53 and 67,53 and 67,yes
+"c18: pairs at 386 tasks per repetition, final and initial",136 135 138 138 140 / 139 138 139 134 136,136 135 138 138 140 / 139 138 139 134 136,yes
+"c18: problems graded for every model, HumanEval+ and MBPP+ (no problem left out)",164 and 378,164 and 378,yes
+"c18: public runs, second call, system message, samples per problem (runinfo.json)","False, None, 1","False, None, 1",yes
+c18: first call of the public-benchmark runs lies after the last primary run of the panel was graded,yes,yes,yes
+c19: tau-b from pair signs equals scipy kendalltau on the integer counts (21 pairs),< 1e-12,2.2e-16,yes
+"c19: stored intervals of xb_agreement.csv reproduce with the stored rule, seeds and float means",21 of 21,21 of 21,yes
+c19: stored tau-b values of xb_agreement.csv reproduce with float means,21 of 21,21 of 21,yes
+c19: pairs whose tau-b changes when integer counts replace float means,the v1 and v2 pair (mismatch M3) and any pair with a tied count,"CodeAssay, v1 (final) / HumanEval (base tests): 0.712 to 0.720; CodeAssay, v1 (final) / HumanEval+: 0.704 to 0.712; CodeAssay, v1 (final) / MBPP (base tests): 0.530 to 0.537; CodeAssay, v1 (final) / MBPP+: 0.462 to 0.469; CodeAssay, v2 (final) / HumanEval (base tests): 0.783 to 0.792; CodeAssay, v2 (final) / HumanEval+: 0.740 to 0.748; CodeAssay, v2 (final) / MBPP (base tests): 0.601 to 0.597; CodeAssay, v2 (final) / MBPP+: 0.485 to 0.493; CodeAssay, v1 (final) / CodeAssay, v2 (final): 0.883 to 0.888",see value
+fig8: counts per bin equal the bars of the current figure (numpy histogram of r3_items.csv),equal,equal,yes
+fig8: v1 tasks passed in at least 90% of the cells and v2 tasks in fewer than 10%,93 and 39,93 and 39,yes

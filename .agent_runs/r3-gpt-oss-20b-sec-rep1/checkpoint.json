@@ -1,0 +1,15 @@
+{
+  "run": "r3-gpt-oss-20b-sec-rep1",
+  "model": "openai/gpt-oss-20b",
+  "prompt": "sec",
+  "rep": 1,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 101,
+  "api_calls": 505,
+  "api_errors": 111,
+  "cost_usd": 0.079055,
+  "graded": true,
+  "updated_utc": "2026-11-11T05:33:20.425+00:00"
+}

@@ -1,0 +1,57 @@
+import pytest
+
+from src.solution import choose, parse_accept
+
+
+def test_example_from_description():
+    assert parse_accept("text/html;level=1;q=0.8") == [("text/html", 0.8, {"level": "1"})]
+    header = "text/html, application/*;q=0.5, */*;q=0.1"
+    assert choose(header, ["application/json", "text/plain", "text/html"]) == "text/html"
+    assert choose("text/*;q=0, */*", ["text/plain", "image/png"]) == "image/png"
+
+
+def test_q_outside_range_raises_value_error():
+    with pytest.raises(ValueError):
+        parse_accept("text/html;q=1.1")
+    with pytest.raises(ValueError):
+        parse_accept("text/html;q=-0.1")
+    with pytest.raises(ValueError):
+        parse_accept("text/html;q=2")
+
+
+def test_q_not_a_number_raises_value_error():
+    with pytest.raises(ValueError):
+        parse_accept("text/html;q=high")
+    with pytest.raises(ValueError):
+        parse_accept("text/html;q=")
+
+
+def test_specificity_beats_quality():
+    assert choose("text/html;q=0.5, */*", ["application/json", "text/html"]) == "text/html"
+    assert choose("text/*;q=0.2, */*;q=0.9", ["image/png", "text/plain"]) == "text/plain"
+    assert choose("application/json;q=0.9, text/*;q=0.8", ["text/plain", "application/json"]) == "application/json"
+
+
+def test_media_types_compare_case_insensitively():
+    assert parse_accept("TEXT/HTML;Level=1") == [("text/html", 1.0, {"level": "1"})]
+    assert choose("text/html", ["Text/HTML"]) == "Text/HTML"
+    assert choose("TEXT/*", ["text/plain"]) == "text/plain"
+
+
+def test_parameter_without_equals_raises_value_error():
+    with pytest.raises(ValueError):
+        parse_accept("text/html;level")
+    with pytest.raises(ValueError):
+        parse_accept("text/html;;q=0.5")
+
+
+def test_no_acceptable_type_returns_none():
+    assert choose("*/*;q=0", ["a/b"]) is None
+    assert choose("text/html", ["application/json"]) is None
+    assert choose("text/*", ["image/png", "application/json"]) is None
+
+
+def test_empty_entries_do_not_stop_parsing():
+    entries = parse_accept("text/html, , application/json;q=0.5")
+    assert [(m, q) for m, q, _ in entries][:2] == [("text/html", 1.0), ("application/json", 0.5)] or len(entries) == 2
+    assert choose("text/plain, , application/json", ["application/json", "text/html"]) == "application/json"

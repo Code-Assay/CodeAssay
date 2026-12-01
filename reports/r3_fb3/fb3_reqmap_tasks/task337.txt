@@ -1,0 +1,430 @@
+task: task337
+=== rule 1
+kind: behavior
+quote: a def [...] whose name starts with test_
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_test_functions_and_nested_defs_are_ignored
+note: the variant examines every function at module level or directly inside a class; differs on a module-level function helper that calls time.sleep(1); the hidden tests define no such function
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+--- replace
+        if isinstance(node, _FUNCS):
+--- end
+--- find
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+--- replace
+                if isinstance(item, _FUNCS):
+--- end
+=== rule 2
+kind: behavior
+quote: or async def
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_async_test_and_empty_module
+note: differs on async def test_a with a call asyncio.sleep(0)
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+--- replace
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+--- end
+--- find
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+--- replace
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
+--- end
+=== rule 3
+kind: behavior
+quote: at module level
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_random_without_seed_and_seed_after_use
+note: the variant examines only tests inside a class
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+            yield node.name, node
+        elif isinstance(node, ast.ClassDef):
+--- replace
+        if isinstance(node, ast.ClassDef):
+--- end
+=== rule 4
+kind: behavior
+quote: or directly inside a class
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_in_classes_are_qualified, test_class_attributes_and_same_line_seed
+note: differs on a test method with a signal; the hidden tests have no test inside a class
+--- find
+        elif isinstance(node, ast.ClassDef):
+--- replace
+        elif False:
+--- end
+=== rule 5
+kind: behavior
+quote: at module level or directly inside a class
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: this rule is the limit to these two places; the variant also examines a test defined inside a module-level if block; differs on 'if True:' followed by an indented def test_x with time.sleep(1); no test defines a test function anywhere else
+--- find
+                    yield f"{node.name}.{item.name}", item
+--- replace
+                    yield f"{node.name}.{item.name}", item
+        elif isinstance(node, ast.If):
+            for item in node.body:
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+                    yield item.name, item
+--- end
+=== rule 6
+kind: behavior
+quote: (qualified as Class.test_name)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_in_classes_are_qualified, test_class_attributes_and_same_line_seed
+note: differs on a test method with a signal
+--- find
+                    yield f"{node.name}.{item.name}", item
+--- replace
+                    yield item.name, item
+--- end
+=== rule 7
+kind: behavior
+quote: Walk every node inside the test body, including nested blocks
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_test_are_scanned; public: -
+note: the variant does not go into statements nested in other statements
+--- find
+        stack.extend(ast.iter_child_nodes(node))
+--- replace
+        stack.extend(c for c in ast.iter_child_nodes(node) if not isinstance(c, (ast.stmt, ast.ExceptHandler)))
+--- end
+=== rule 8
+kind: behavior
+quote: lambda expressions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_calls_inside_lambdas_are_walked
+note: differs on wait = lambda: time.sleep(1) inside a test
+--- find
+        stack.extend(ast.iter_child_nodes(node))
+--- replace
+        stack.extend(c for c in ast.iter_child_nodes(node) if not isinstance(c, ast.Lambda))
+--- end
+=== rule 9
+kind: behavior
+quote: and the bodies of nested classes
+read: hidden=yes public=no
+read_tests: hidden: test_nested_class_body_is_walked_but_its_methods_are_not; public: -
+note: the variant skips nested classes as it skips nested functions; a first variant skipped only classes below the top level of the test body and was equal to the reference on the tested input, so it was replaced
+--- find
+        if isinstance(node, _FUNCS):
+            continue
+--- replace
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            continue
+--- end
+=== rule 10
+kind: behavior
+quote: but not nested function definitions (def
+read: hidden=yes public=yes
+read_tests: hidden: test_bare_calls_and_nested_definitions_after_a_signal, test_nested_class_body_is_walked_but_its_methods_are_not; public: test_non_test_functions_and_nested_defs_are_ignored
+note: includes "including the methods of a nested class", which follows from this rule
+--- find
+        if isinstance(node, _FUNCS):
+            continue
+--- replace
+        if isinstance(node, ast.AsyncFunctionDef):
+            continue
+--- end
+=== rule 11
+kind: behavior
+quote: or async def, including the methods of a nested class)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a test that holds a nested async def with time.sleep(1) in it; every nested function in the tests is a plain def
+--- find
+        if isinstance(node, _FUNCS):
+            continue
+--- replace
+        if isinstance(node, ast.FunctionDef):
+            continue
+--- end
+=== rule 12
+kind: behavior
+quote: and report (line, test_name, signal)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_methods_in_classes_are_qualified
+note: the variant returns (test_name, line, signal)
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return [(n, l, s) for l, n, s in sorted(found, key=lambda item: (item[0], item[2], item[1]))]
+--- end
+=== rule 13
+kind: behavior
+quote: signal 'sleep' when a call's callee is the attribute sleep on the name time
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_signals_same_line_sorted_by_signal
+--- find
+        if attr == "sleep" and base in ("time", "asyncio"):
+--- replace
+        if attr == "sleep" and base in ("asyncio",):
+--- end
+=== rule 14
+kind: behavior
+quote: or asyncio
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_in_classes_are_qualified, test_async_test_and_empty_module
+note: differs on a test that calls asyncio.sleep(0)
+--- find
+        if attr == "sleep" and base in ("time", "asyncio"):
+--- replace
+        if attr == "sleep" and base in ("time",):
+--- end
+=== rule 15
+kind: behavior
+quote: signal 'random' when a call's callee is the attribute random
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_signals_same_line_sorted_by_signal, test_class_attributes_and_same_line_seed
+note: differs on a test that calls random.random() without a seed; the only hidden call of random.random() follows a seed
+--- find
+_RANDOM = {"random", "randint", "choice", "shuffle"}
+--- replace
+_RANDOM = {"randint", "choice", "shuffle"}
+--- end
+=== rule 16
+kind: behavior
+quote: randint
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_random_without_seed_and_seed_after_use
+note: differs on a test that calls random.randint(1, 2) without a seed
+--- find
+_RANDOM = {"random", "randint", "choice", "shuffle"}
+--- replace
+_RANDOM = {"random", "choice", "shuffle"}
+--- end
+=== rule 17
+kind: behavior
+quote: choice
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a test that calls random.choice([1]) without a seed; both calls of random.choice in the public tests follow a seed, so no test expects a signal from it
+--- find
+_RANDOM = {"random", "randint", "choice", "shuffle"}
+--- replace
+_RANDOM = {"random", "randint", "shuffle"}
+--- end
+=== rule 18
+kind: behavior
+quote: or shuffle on the name random
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a test that calls random.shuffle(xs) without a seed; no test calls it
+--- find
+_RANDOM = {"random", "randint", "choice", "shuffle"}
+--- replace
+_RANDOM = {"random", "randint", "choice"}
+--- end
+=== rule 19
+kind: behavior
+quote: and no call to random.seed appears
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_random_without_seed_and_seed_after_use
+note: the variant reports the call whether or not a seed is set
+--- find
+                seeded = any(line < node.lineno for line in seed_lines)
+--- replace
+                seeded = False
+--- end
+=== rule 20
+kind: behavior
+quote: earlier
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_random_without_seed_and_seed_after_use
+note: the variant accepts a seed anywhere in the test body; differs on a test with random.randint(1, 2) on a line before random.seed(0)
+--- find
+                seeded = any(line < node.lineno for line in seed_lines)
+--- replace
+                seeded = bool(seed_lines)
+--- end
+=== rule 21
+kind: behavior
+quote: in the same test body
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a seed anywhere in the module; differs on a module with random.seed(1) in a first test and random.random() in a second test; no test has a seed in one test and a random call in another
+--- find
+        seed_lines = [n.lineno for n in nodes if isinstance(n, ast.Call) and _attr_chain(n.func) == ("random", "seed")]
+--- replace
+        seed_lines = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Call) and _attr_chain(n.func) == ("random", "seed")]
+--- end
+=== rule 22
+kind: behavior
+quote: (earlier meaning a smaller line number)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_class_attributes_and_same_line_seed
+note: the variant also accepts a seed on the same line; differs on the line random.seed(1); random.random()
+--- find
+                seeded = any(line < node.lineno for line in seed_lines)
+--- replace
+                seeded = any(line <= node.lineno for line in seed_lines)
+--- end
+=== rule 23
+kind: behavior
+quote: signal 'clock' when a call's callee is time.time
+read: hidden=yes public=yes
+read_tests: hidden: test_clock_and_network_signals; public: test_multiple_signals_same_line_sorted_by_signal
+--- find
+_CLOCK = {("time", "time"), ("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+--- replace
+_CLOCK = {("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+--- end
+=== rule 24
+kind: behavior
+quote: datetime.now
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals; public: -
+--- find
+_CLOCK = {("time", "time"), ("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+--- replace
+_CLOCK = {("time", "time"), ("datetime", "utcnow"), ("date", "today")}
+--- end
+=== rule 25
+kind: behavior
+quote: datetime.utcnow
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a test that calls datetime.utcnow(); no test calls it
+--- find
+_CLOCK = {("time", "time"), ("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+--- replace
+_CLOCK = {("time", "time"), ("datetime", "now"), ("date", "today")}
+--- end
+=== rule 26
+kind: behavior
+quote: or date.today
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals; public: -
+--- find
+_CLOCK = {("time", "time"), ("datetime", "now"), ("datetime", "utcnow"), ("date", "today")}
+--- replace
+_CLOCK = {("time", "time"), ("datetime", "now"), ("datetime", "utcnow")}
+--- end
+=== rule 27
+kind: behavior
+quote: (the attribute name on the exact name time, datetime, or date)
+read: hidden=yes public=no
+read_tests: hidden: test_lookalike_names_are_not_signals; public: -
+note: the variant looks only at the last two parts of a longer attribute chain, so obj.datetime.now() counts
+--- find
+    if len(chain) == 2:
+        base, attr = chain
+--- replace
+    if len(chain) >= 2 and chain != ("urllib", "request", "urlopen"):
+        base, attr = chain[-2:]
+--- end
+=== rule 28
+kind: behavior
+quote: signal 'network' when a call's callee is requests.get
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals; public: -
+--- find
+_NETWORK = {("requests", "get"), ("socket", "create_connection")}
+--- replace
+_NETWORK = {("socket", "create_connection")}
+--- end
+=== rule 29
+kind: behavior
+quote: urllib.request.urlopen
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals; public: -
+--- find
+    if chain == ("urllib", "request", "urlopen"):
+        return "network"
+--- replace
+--- end
+=== rule 30
+kind: behavior
+quote: or socket.create_connection
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals; public: -
+--- find
+_NETWORK = {("requests", "get"), ("socket", "create_connection")}
+--- replace
+_NETWORK = {("requests", "get")}
+--- end
+=== rule 31
+kind: behavior
+quote: signal 'order' when a for loop iterates directly over a set literal
+read: hidden=yes public=no
+read_tests: hidden: test_set_iteration_signals_order; public: -
+--- find
+                if isinstance(it, ast.Set) or (isinstance(it, ast.Call)
+--- replace
+                if (isinstance(it, ast.Call)
+--- end
+=== rule 32
+kind: behavior
+quote: or over a call to the name set
+read: hidden=yes public=no
+read_tests: hidden: test_set_iteration_signals_order; public: -
+--- find
+                if isinstance(it, ast.Set) or (isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "set"):
+--- replace
+                if isinstance(it, ast.Set):
+--- end
+=== rule 33
+kind: behavior
+quote: iterates directly over
+read: hidden=yes public=no
+read_tests: hidden: test_set_iteration_signals_order; public: -
+note: the variant also reports a loop whose iterable holds a set literal or a call to set anywhere inside it, as in sorted(set(items))
+--- find
+                if isinstance(it, ast.Set) or (isinstance(it, ast.Call) and isinstance(it.func, ast.Name) and it.func.id == "set"):
+--- replace
+                if any(isinstance(s, ast.Set) or (isinstance(s, ast.Call) and isinstance(s.func, ast.Name) and s.func.id == "set") for s in ast.walk(it)):
+--- end
+=== rule 34
+kind: behavior
+quote: The list is sorted by line
+read: hidden=yes public=no
+read_tests: hidden: test_clock_and_network_signals, test_set_iteration_signals_order; public: -
+note: the variant sorts by signal only
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return sorted(found, key=lambda item: (item[2], item[1]))
+--- end
+=== rule 35
+kind: behavior
+quote: then signal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_signals_same_line_sorted_by_signal
+note: the variant sorts by line only; differs on one line with time.time(), random.random() and time.sleep(0)
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return sorted(found, key=lambda item: item[0])
+--- end
+=== rule 36
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises the stated exception without any code, so the variant raises ValueError in its place
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 37
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 38
+kind: example
+quote: Example: a test test_x that calls time.sleep(1) on line 3 gives [(3, 'test_x', 'sleep')], and a test that calls random.seed(1) on line 3 and random.random() on line 4 gives []
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -

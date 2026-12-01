@@ -1,0 +1,15 @@
+quantity,value,note
+configurations,52,
+median number of mixed tasks over the configurations,52.0,the two middle values are 51 and 53
+median share of mixed tasks over the configurations (%),13.4715,
+lowest and highest share (%),1.8135;34.9741,llama31-8b std;nemotron35-lightning sec
+pooled: mixed pairs of configuration and task,3047,
+pooled: all pairs of configuration and task,20072,
+pooled share (%),15.1804,
+"panel, 38 configurations: median share (%)",19.1710,
+"panel, 38 configurations: pooled count and share (%)",2475;16.8735,
+"conference models, 14 configurations: median share (%)",11.1399,
+"conference models, 14 configurations: pooled count and share (%)",572;10.5848,
+share among tasks passed at least once: median over the configurations (%),19.3305,
+share among tasks passed at least once: lowest and highest (%),3.5040;49.4505,
+share among tasks passed at least once: pooled (%),21.2869,

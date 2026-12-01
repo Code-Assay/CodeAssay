@@ -1,0 +1,85 @@
+task: task134
+=== rule 1
+kind: behavior
+quote: returns [...] the names of every function definition whose name does not match ^[a-z_][a-z0-9_]*$
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_mix; public: test_all_snake_case
+note: the variant returns the names that match; includes "top-level functions" and the consequence "dunder methods such as __init__ are snake_case so they are not reported"
+--- find
+    return [f.name for f in funcs if not _SNAKE_CASE.match(f.name)]
+--- replace
+    return [f.name for f in funcs if _SNAKE_CASE.match(f.name)]
+--- end
+=== rule 2
+kind: behavior
+quote: in source order (by line then column)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the order of ast.walk, which lists the definitions of one level before those nested in them; differs on a nested definition InnerBad inside a function that is followed by a top-level definition TopBad; in every test with more than one reported name the names are definitions of the same level
+--- find
+    funcs.sort(key=lambda n: (n.lineno, n.col_offset))
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: nested functions
+read: hidden=yes public=no
+read_tests: hidden: test_nested_functions_included; public: -
+note: the variant leaves out a definition that lies inside another function
+--- find
+    funcs.sort(key=lambda n: (n.lineno, n.col_offset))
+--- replace
+    funcs.sort(key=lambda n: (n.lineno, n.col_offset))
+    inner = {id(c) for n in funcs for c in ast.walk(n) if c is not n}
+    funcs = [n for n in funcs if id(n) not in inner]
+--- end
+=== rule 4
+kind: behavior
+quote: async functions
+read: hidden=yes public=yes
+read_tests: hidden: test_class_methods_are_checked_but_class_name_is_not; public: test_async_function
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+--- replace
+        if isinstance(node, ast.FunctionDef)
+--- end
+=== rule 5
+kind: behavior
+quote: and methods defined inside a class body
+read: hidden=yes public=no
+read_tests: hidden: test_class_methods_are_checked_but_class_name_is_not; public: -
+note: the variant leaves out a definition that is a direct child of a class; the public test with a class holds only names that are not reported
+--- find
+    funcs.sort(key=lambda n: (n.lineno, n.col_offset))
+--- replace
+    funcs.sort(key=lambda n: (n.lineno, n.col_offset))
+    methods = {id(c) for n in ast.walk(tree) if isinstance(n, ast.ClassDef) for c in n.body}
+    funcs = [n for n in funcs if id(n) not in methods]
+--- end
+=== rule 6
+kind: behavior
+quote: class names themselves are never checked
+read: hidden=yes public=yes
+read_tests: hidden: test_class_methods_are_checked_but_class_name_is_not; public: test_dunder_methods_not_reported
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+--- end
+=== rule 7
+kind: behavior
+quote: Raises ValueError on syntax errors
+read: hidden=yes public=no
+read_tests: hidden: test_syntax_error_raises; public: -
+note: the variant lets the SyntaxError pass
+--- find
+        raise ValueError("source is not valid Python") from exc
+--- replace
+        raise
+--- end
+=== rule 8
+kind: example
+quote: Example: defs myFunc, good_name, HTTPGet -> ['myFunc', 'HTTPGet']. Example: a class Widget with methods __init__, doThing, run -> ['doThing'].
+read: hidden=yes public=no
+read_tests: hidden: test_basic_mix; public: -
+note: read only; the examples do not give the source text; the hidden test defines the three functions of the first example and asserts its result; no test holds the class of the second example with these three methods

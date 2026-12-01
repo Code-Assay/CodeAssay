@@ -1,0 +1,228 @@
+task: task318
+=== rule 1
+kind: behavior
+quote: x and y must be int or float [...] (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_number_coordinates_raise_type_error
+note: differs on Point(1, "2"), which the variant accepts through float("2")
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 2
+kind: behavior
+quote: and not bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_number_coordinates_raise_type_error
+note: differs on Point(True, 2)
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if not isinstance(value, (int, float)):
+--- end
+=== rule 3
+kind: behavior
+quote: and are stored as float
+read: hidden=yes public=yes
+read_tests: hidden: test_with_no_changes_returns_equal_new_instance; public: test_repr_format
+--- find
+    return float(value)
+--- replace
+    return value
+--- end
+=== rule 4
+kind: behavior
+quote: label must be str (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_label_raises_type_error
+note: differs on Point(1, 2, 3)
+--- find
+        if not isinstance(label, str):
+            raise TypeError("label must be str")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: assigning to any attribute, existing
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_immutability_covers_label_new_attributes_and_deletion
+note: the variant lets an existing attribute be set
+--- find
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError("Point is immutable")
+--- replace
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name in _FIELDS:
+            object.__setattr__(self, name, value)
+            return
+        raise AttributeError("Point is immutable")
+--- end
+=== rule 6
+kind: behavior
+quote: or new, raises AttributeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_immutability_covers_label_new_attributes_and_deletion
+note: with __slots__ a new attribute raises AttributeError without any override, so the variant raises TypeError for a new name; differs on p.extra = 1
+--- find
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError("Point is immutable")
+--- replace
+    def __setattr__(self, name: str, value: Any) -> None:
+        if name not in _FIELDS:
+            raise TypeError("no such attribute")
+        raise AttributeError("Point is immutable")
+--- end
+=== rule 7
+kind: behavior
+quote: and deleting an attribute raises AttributeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_immutability_covers_label_new_attributes_and_deletion
+note: differs on del p.x
+--- find
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Point is immutable")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: with_(self, **changes) -> Point returns a new Point with the named fields replaced
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_non_number_coordinates_raise_type_error
+note: the variant ignores the changes
+--- find
+        values.update(changes)
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: and the others kept
+read: hidden=yes public=no
+read_tests: hidden: test_with_no_changes_returns_equal_new_instance; public: -
+note: the variant does not keep the label
+--- find
+        values = {name: getattr(self, name) for name in _FIELDS}
+--- replace
+        values = {name: getattr(self, name) for name in ("x", "y")}
+--- end
+=== rule 10
+kind: behavior
+quote: a keyword that is not x, y, or label raises TypeError
+read: hidden=yes public=yes
+read_tests: hidden: test_with_rejects_unknown_fields; public: test_with_unknown_field_raises_type_error
+note: without the check the constructor call raises TypeError for the unknown keyword, so the variant raises ValueError in its place
+--- find
+            raise TypeError(f"unknown fields: {sorted(unknown)}")
+--- replace
+            raise ValueError(f"unknown fields: {sorted(unknown)}")
+--- end
+=== rule 11
+kind: behavior
+quote: and the new values are validated like the constructor
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_number_coordinates_raise_type_error, test_non_str_label_raises_type_error
+note: the variant builds the new point without the checks and still stores numbers as float; differs on Point(1, 2).with_(x=False) and Point(1, 2).with_(label=None)
+--- find
+        return Point(**values)
+--- replace
+        new = object.__new__(Point)
+        for name in _FIELDS:
+            value = values[name]
+            if name != "label" and isinstance(value, (int, float)):
+                value = float(value)
+            object.__setattr__(new, name, value)
+        return new
+--- end
+=== rule 12
+kind: behavior
+quote: Two points are equal when x, y, and label are all equal
+read: hidden=yes public=no
+read_tests: hidden: test_equality_and_hash_include_label; public: -
+note: the variant leaves the label out of the comparison; partial: a variant that leaves out x or y is caught by both suites
+--- find
+        return (self.x, self.y, self.label)
+--- replace
+        return (self.x, self.y)
+--- end
+=== rule 13
+kind: behavior
+quote: and equal points have equal hashes
+read: hidden=yes public=no
+read_tests: hidden: test_equality_and_hash_include_label; public: -
+--- find
+        return hash(self._key())
+--- replace
+        return id(self)
+--- end
+=== rule 14
+kind: behavior
+quote: comparing with a non-Point returns False
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_inequality_and_comparison_with_other_types
+note: returning NotImplemented gives False as well, so the variant raises TypeError; differs on Point(1, 2) == None
+--- find
+        if not isinstance(other, Point):
+            return False
+        return self._key() == other._key()
+--- replace
+        if not isinstance(other, Point):
+            raise TypeError("cannot compare")
+        return self._key() == other._key()
+--- end
+=== rule 15
+kind: behavior
+quote: translated(self, dx: float, dy: float) -> Point returns a new Point moved by dx and dy
+read: hidden=yes public=no
+read_tests: hidden: test_translated_keeps_label_and_original; public: -
+--- find
+        return Point(self.x + _number(dx, "dx"), self.y + _number(dy, "dy"), self.label)
+--- replace
+        return Point(self.x - _number(dx, "dx"), self.y + _number(dy, "dy"), self.label)
+--- end
+=== rule 16
+kind: behavior
+quote: with the same label
+read: hidden=yes public=no
+read_tests: hidden: test_translated_keeps_label_and_original; public: -
+--- find
+        return Point(self.x + _number(dx, "dx"), self.y + _number(dy, "dy"), self.label)
+--- replace
+        return Point(self.x + _number(dx, "dx"), self.y + _number(dy, "dy"))
+--- end
+=== rule 17
+kind: behavior
+quote: distance_to(self, other: Point) -> float returns the Euclidean distance
+read: hidden=yes public=no
+read_tests: hidden: test_distance_to; public: -
+note: the variant returns the sum of the absolute differences
+--- find
+        return math.hypot(self.x - other.x, self.y - other.y)
+--- replace
+        return abs(self.x - other.x) + abs(self.y - other.y)
+--- end
+=== rule 18
+kind: behavior
+quote: a non-Point other raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_distance_to_non_point_raises_type_error; public: -
+--- find
+        if not isinstance(other, Point):
+            raise TypeError("other must be a Point")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: repr gives the form Point(x=1.0, y=2.0, label='a')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repr_format
+note: differs on repr(Point(1, 2, 'a'))
+--- find
+        return f"Point(x={self.x!r}, y={self.y!r}, label={self.label!r})"
+--- replace
+        return f"Point({self.x!r}, {self.y!r}, {self.label!r})"
+--- end
+=== rule 20
+kind: example
+quote: Example: p = Point(1, 2); q = p.with_(y=5); q == Point(1, 5); p.y == 2 still; setting p.x = 3 raises AttributeError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

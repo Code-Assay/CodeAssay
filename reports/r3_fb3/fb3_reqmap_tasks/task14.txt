@@ -1,0 +1,64 @@
+task: task14
+=== rule 1
+kind: behavior
+quote: keeping only the last occurrence of each distinct value in column `key`
+read: hidden=yes public=yes
+read_tests: hidden: test_keep_last; public: test_quoted_fields_preserved
+note: the variant keeps the first occurrence
+--- find
+            last[k] = row
+--- replace
+            last.setdefault(k, row)
+--- end
+=== rule 2
+kind: behavior
+quote: The header is preserved
+read: hidden=yes public=yes
+read_tests: hidden: test_keep_last; public: test_quoted_fields_preserved
+--- find
+        w.writeheader()
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: Output rows are ordered by the position of each key's last occurrence in the input (ascending)
+read: hidden=yes public=no
+read_tests: hidden: test_keep_last; public: -
+note: the variant orders by the first occurrence
+--- find
+            order[k] = idx  # track index of last occurrence
+--- replace
+            order.setdefault(k, idx)
+--- end
+=== rule 4
+kind: behavior
+quote: Returns the number of data rows written
+read: hidden=yes public=yes
+read_tests: hidden: test_keep_last; public: test_quoted_fields_preserved
+--- find
+    return len(items)
+--- replace
+    return len(items) + 1
+--- end
+=== rule 5
+kind: behavior
+quote: Raises KeyError if the `key` column is absent from the header
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_key_raises
+note: differs on a file with the header a,b and the key id, where the variant writes one row and returns 1
+--- find
+        if rdr.fieldnames is None or key not in rdr.fieldnames:
+--- replace
+        if rdr.fieldnames is None:
+--- end
+=== rule 6
+kind: behavior
+quote: including when the input is empty or has no header row
+read: hidden=yes public=no
+read_tests: hidden: test_empty_file_raises; public: -
+note: the variant raises TypeError for an empty file
+--- find
+        if rdr.fieldnames is None or key not in rdr.fieldnames:
+--- replace
+        if key not in rdr.fieldnames:
+--- end

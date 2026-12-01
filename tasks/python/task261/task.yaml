@@ -1,0 +1,27 @@
+title: Priority Task Scheduler
+description: >
+  In src/solution.py implement class PriorityScheduler using only the Python standard library.
+  PriorityScheduler() takes no arguments. submit(priority: int, fn: Callable, *args) -> int
+  registers a task and returns its id; ids start at 1 and increase by one per submit, including
+  for tasks that are later cancelled. priority raises TypeError if it is not an int (bool is not
+  accepted); a lower priority value runs first and tasks with equal priority run in submission
+  order (lower id first). cancel(task_id: int) -> bool removes a task that has not started and
+  returns True; it returns False for an unknown id, for a task that was already cancelled, and for
+  a task that has already started or finished. pending() -> list[tuple[int, int]] returns
+  (priority, id) pairs for the tasks not yet started, sorted in the order they would run.
+  run(workers: int = 1) -> dict[int, Any] raises TypeError if workers is not an int (bool is not
+  accepted) and ValueError if workers < 1; it starts workers threads that each repeatedly take the
+  lowest (priority, id) task from a shared queue under one lock and call fn(*args), waits for all
+  of them, and returns a dict mapping each executed task id to its return value, or to the
+  exception instance when fn raised an Exception. Cancelled tasks are absent from the dict. Once
+  run has been called the scheduler is started: submit raises RuntimeError and a second call to
+  run raises RuntimeError, while cancel keeps working for tasks that are still pending during the
+  run. With workers 1 the execution order is exactly the sorted (priority, id) order. Tests cannot
+  see the lock or the threads; they observe that with one worker the order recorded by the tasks
+  equals the sorted (priority, id) order, that with several workers tasks run at the same time,
+  every task runs exactly once, every result is present and no exception escapes a worker thread,
+  and that with the default worker count tasks never overlap. Example: order = []; def rec(x): order.append(x); return x * 2;
+  s = PriorityScheduler(); s.submit(5, rec, 1) returns 1; s.submit(1, rec, 2) returns 2;
+  s.submit(5, rec, 3) returns 3; s.submit(1, rec, 4) returns 4; s.pending() is
+  [(1, 2), (1, 4), (5, 1), (5, 3)]; s.cancel(3) is True and s.cancel(3) is False; s.run() returns
+  {2: 4, 4: 8, 1: 2}; order is [2, 4, 1]; s.submit(0, rec, 9) then raises RuntimeError.

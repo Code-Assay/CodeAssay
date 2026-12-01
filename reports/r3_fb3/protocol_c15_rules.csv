@@ -1,0 +1,20 @@
+case,rule,responses_or_calls,cells,hidden_outcome
+First call fails at the provider,task started again (no reply exists),"7,371 failed first calls",,
+"First response has an empty body (no text, no provider name)",task started again,70 responses,,
+"First response has a body but no text, finish reason ""stop"" or ""error""",task started again,3 and 6 responses,,
+First reply ends at the output limit without text,cell has no program and counts as a failure,65 replies,58 cells without a program,all fail
+First reply holds text,"first closed fenced block, or the whole reply, is the initial program","100,823 replies",,
+"... of these, reply ended at the output limit",text kept as it is,998 replies,,
+"... of these, finish reason ""error""",text kept as it is,27 replies,,
+Initial program passes the public check during generation,it is the final program,,"66,289 cells","56,107 pass hidden"
+Public check reaches its limit of 60 seconds,"counts as a public failure, second call follows",see section 6,,
+Second call fails at the provider,"whole task started again, first program deleted",518 failed second calls,465 cells,discarded programs not graded
+Second response has an empty body,initial program is the final program,27 responses,27 cells,0 pass hidden
+Second reply ends at the output limit without text,initial program is the final program,7 replies,6 cells with a program,1 pass hidden
+"Second reply holds text, any finish reason","second program replaces the first, without a check","33,981 replies","33,980 cells","initial to final: pass, pass 3,783; pass, fail 1,274; fail, pass 4,355; fail, fail 24,568"
+"... of these, finish reason ""stop""",replaces,"33,058 replies","33,057 cells","initial to final: pass, pass 3,779; pass, fail 1,248; fail, pass 4,349; fail, fail 23,681"
+"... of these, reply ended at the output limit",replaces,913 replies,913 cells,"initial to final: pass, pass 4; pass, fail 25; fail, pass 6; fail, fail 878"
+"... of these, finish reason ""error""",replaces,10 replies,10 cells,"initial to final: pass, pass 0; pass, fail 1; fail, pass 0; fail, fail 9"
+"... of these, second program has the same bytes as the first",no change,,445 cells,142 pass hidden
+Stored final text is only a file path,kept as the program,,397 cells,0 pass hidden
+Stored final text is one short line that is not code (for example a refusal),kept as the program,,64 cells,0 pass hidden

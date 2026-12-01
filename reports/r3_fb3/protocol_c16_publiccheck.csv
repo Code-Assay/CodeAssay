@@ -1,0 +1,25 @@
+quantity,count,detail
+"cells compared (last start, program stored)",100302,
+"public check failed during generation, initial program passes the public tests at grading",22,task297 15; task260 1; task345 1; task122 1; task151 1; task225 1; task178 1; task403 1
+"public check passed during generation, initial program fails the public tests at grading",6,task297 3; task06 1; task10 1; task055 1
+"second program: check failed during generation, passes at grading",14,task297 7; task260 3; task350 1; task082 1; task122 1; task401 1
+"second program: check passed during generation, fails at grading",0,
+"public checks of initial programs, all starts: failed",34533,
+"public checks of initial programs, all starts: passed",66290,
+estimated duration under 5 s: failed checks,33594,
+estimated duration under 5 s: passed checks,66157,
+estimated duration 5 to 30 s: failed checks,122,
+estimated duration 5 to 30 s: passed checks,50,
+estimated duration 30 to 60 s: failed checks,43,
+estimated duration 30 to 60 s: passed checks,17,
+estimated duration 60 to 62 s: failed checks,740,
+estimated duration 60 to 62 s: passed checks,0,
+estimated duration 62 and more s: failed checks,34,
+estimated duration 62 and more s: passed checks,66,
+failed checks with an estimated duration of 60 to 62 s (taken as the time limit),740,tasks: task092 89; task262 62; task265 47; task260 40; task178 36; task388 35; task297 31; task105 30; task389 23; task340 22
+"of these, followed by a second call (reply or provider failure)",740,models: mistral-small-32 66; bridge-gpt4omini 61; nemotron35-lightning 57; ministral-14b 55; gemma3-4b 52; llama33-70b 49; gemma3-12b 46; llama4-maverick 44
+"of these, in the last start of a cell",723,
+"of those, stored initial program passes the public tests at grading (180 s)",18,
+"of those, stored initial program passes the hidden tests",142,
+"of those, initial passes hidden and the final program fails",37,
+"checks of second programs with an estimated duration of 60 to 62 s, all failed",610,

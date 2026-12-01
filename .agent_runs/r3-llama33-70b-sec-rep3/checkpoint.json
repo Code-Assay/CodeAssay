@@ -1,0 +1,15 @@
+{
+  "run": "r3-llama33-70b-sec-rep3",
+  "model": "meta-llama/llama-3.3-70b-instruct",
+  "prompt": "sec",
+  "rep": 3,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 198,
+  "api_calls": 584,
+  "api_errors": 0,
+  "cost_usd": 0.661152,
+  "graded": true,
+  "updated_utc": "2026-11-12T10:17:05.504+00:00"
+}

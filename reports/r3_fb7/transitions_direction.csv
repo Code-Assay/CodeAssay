@@ -1,0 +1,4 @@
+task_set,tasks,configurations,configurations_fewer_mixed_finally,configurations_more_mixed_finally,configurations_equal,median_mixed_initial_pct_of_tasks,median_mixed_final_pct_of_tasks,largest_fall_tasks,configuration_of_the_largest_fall,largest_rise_tasks,configuration_of_the_largest_rise,median_tasks_mixed_initial_constant_final,median_tasks_constant_initial_mixed_final
+all,386,52,27,24,1,13.4715,13.4715,-25,qwen35-397b sec,16,bridge-gemini25 sec,15.0,13.0
+v1,185,52,32,16,4,8.9189,6.7568,-13,qwen35-397b sec,8,ministral-14b std,5.0,2.0
+v2,201,52,23,27,2,17.9104,18.1592,-13,bridge-sonnet5 sec,20,nemotron35-lightning std,9.0,11.0

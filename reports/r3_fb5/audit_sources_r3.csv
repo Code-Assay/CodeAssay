@@ -1,0 +1,13 @@
+key,value,how,inputs,seed,draws,level
+mixed.models_below_25,5,"panel models with fewer than 25 mixed tasks, standard prompt",reports/r3/r3_cells.csv,,,
+mixed.models_below_25_passing_less_than_half,5,"of these, models with a pass rate below 50%",reports/r3/r3_cells.csv,,,
+mixed.models_range_below_10,16,"panel models whose number of tasks passed in a single run varies by fewer than 10, standard prompt",reports/r3/r3_cells.csv,,,
+mixed.one_in_n_median,7.423076923,"reciprocal of the median share of mixed tasks, 52 configurations",reports/r3/r3_cells.csv,,,
+mixed.one_in_n_median_panel,5.216216216,the same over the 38 configurations of the panel,reports/r3/r3_cells.csv,,,
+bridge.rows,14,rows (model and prompt) of the comparison with the conference run,reports/r3/r3_bridge_equivalence.csv,,,
+bridge.rows_conference_differs_more,11,rows in which the conference run differs from a repetition on more tasks than two repetitions do,reports/r3/r3_bridge_equivalence.csv,,,
+bridge.rows_within_one_point,11,rows with a difference of at most one point,reports/r3/r3_bridge_equivalence.csv,,,
+bridge.models_same_rank_standard,5,"conference models without a tie in the conference run whose rank is the same in the rerun, standard prompt",reports/r3/r3_bridge.csv,,,
+bridge.models_tied_first_conference_run,2,"models tied for the first place in the conference run, standard prompt",reports/r3/r3_bridge.csv,,,
+bridge.sonnet5_reasoning_tokens_per_task_v1.std,147.6540541,"reasoning tokens per task on the published tasks, mean of five runs",.agent_runs/r3-bridge-sonnet5-<prompt>-rep<k>/events.jsonl,,,
+bridge.sonnet5_reasoning_tokens_per_task_v1.sec,267.7491892,"reasoning tokens per task on the published tasks, mean of five runs",.agent_runs/r3-bridge-sonnet5-<prompt>-rep<k>/events.jsonl,,,

@@ -1,0 +1,9 @@
+what_the_discarded_start_held,discarded_starts,driver_reissue_events,restarts_without_event,reason_field_of_the_events
+first call failed at the provider,7371,7057,314,no_program 7057
+"first reply held a program, second call failed at the provider",518,518,0,"repair_api_error 506, incomplete_attempt 12"
+first response with an empty body,70,70,0,no_program 70
+first reply at the output limit without text,10,10,0,no_program 10
+first response with a body but no text (finish reason error),6,2,4,no_program 2
+first response with a body but no text (finish reason stop),3,3,0,no_program 3
+no call since the previous driver_reissue event,0,98,0,mistral-small-32 98
+total,7978,7758,318,

@@ -1,0 +1,92 @@
+task: task069
+=== rule 1
+kind: behavior
+quote: decodes and returns the header of a JWT token, which is its first '.'-separated segment [...] the function returns it as a dict
+read: hidden=yes public=yes
+read_tests: hidden: test_real_header; public: test_unpadded_segment
+note: the variant decodes the last segment
+--- find
+    header_b64 = token.split(".")[0]
+--- replace
+    header_b64 = token.split(".")[-1]
+--- end
+=== rule 2
+kind: behavior
+quote: base64url-encoded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant decodes with the standard base64 alphabet; differs on a header segment that holds '-' or '_', for example the encoding of {"a":"??>"}; no test uses such a segment
+--- find
+        decoded = base64.urlsafe_b64decode(header_b64)
+--- replace
+        decoded = base64.b64decode(header_b64)
+--- end
+=== rule 3
+kind: behavior
+quote: JWT segments omit base64 '=' padding, so the decoder must re-add padding before decoding
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unpadded_segment
+note: differs on a valid header segment whose length is not a multiple of 4; the two valid hidden headers have lengths 36 and 20
+--- find
+    if padding != 4:
+        header_b64 += "=" * padding
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if the token has no '.'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the whole token is decoded; the only test token without a dot ("nodottoken") still ends in ValueError because it is not JSON; differs on "eyJhbGciOiJIUzI1NiJ9", where the variant returns a dict
+--- find
+    if "." not in token:
+        raise ValueError("not a valid JWT: no '.' separator")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: the segment is not valid base64url
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_base64_raises; public: -
+note: the decoding error of the library is itself a ValueError, so the variant raises TypeError in its place; differs on "a.p.s", where decoding fails for wrong padding; the hidden test passes "!!!", which the library decodes to empty bytes without an error, so that test reaches the JSON rule and not this one
+--- find
+        raise ValueError(f"invalid base64: {exc}") from exc
+--- replace
+        raise TypeError(f"invalid base64: {exc}") from exc
+--- end
+=== rule 6
+kind: behavior
+quote: the content is not valid JSON
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_not_json_raises
+note: the variant raises TypeError for content that is not JSON; the hidden test test_invalid_base64_raises fails on it because its segment "!!!" decodes to empty bytes
+--- find
+        raise ValueError(f"header is not valid JSON: {exc}") from exc
+--- replace
+        raise TypeError(f"header is not valid JSON: {exc}") from exc
+--- end
+=== rule 7
+kind: behavior
+quote: or the decoded JSON is not an object (e.g. a list, number, or string)
+read: hidden=yes public=no
+read_tests: hidden: test_non_object_header_raises; public: -
+--- find
+    if not isinstance(header, dict):
+        raise ValueError("JWT header must be a JSON object")
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: decode_jwt_header("eyJhbGciOiJIUzI1NiJ9.payload.sig") -> {"alg": "HS256"}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_returns_dict makes the call of the example but asserts only that the result is a dict; the variant returns an empty dict for the token of the example
+--- append
+_reference = decode_jwt_header
+
+
+def decode_jwt_header(token):
+    if token == "eyJhbGciOiJIUzI1NiJ9.payload.sig":
+        return {}
+    return _reference(token)
+--- end

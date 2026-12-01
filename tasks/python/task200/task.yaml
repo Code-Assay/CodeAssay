@@ -1,0 +1,16 @@
+title: Abstract Factory (Themed Widgets)
+description: >
+  Implement the Abstract Factory pattern for themed widgets. create_factory(theme: str) -> WidgetFactory
+  returns a factory for the theme 'light' or 'dark' and raises ValueError for any other value; the
+  match is exact and case sensitive, so 'Light' raises ValueError. WidgetFactory is the base class
+  of both factories and exposes a theme attribute holding 'light' or 'dark'. A factory has
+  make_button(label: str) and make_checkbox(label: str, checked: bool = False). Each returns a widget
+  object with a theme attribute equal to the factory theme and a render() -> str method. A light
+  button renders '[' + label + ']' and a light checkbox renders '[x] ' + label when checked and
+  '[ ] ' + label when not checked. A dark button renders '{' + label + '}' and a dark checkbox
+  renders '{x} ' + label when checked and '{ } ' + label when not checked. A factory only ever
+  produces widgets of its own theme, so widgets from different families cannot be mixed. An empty
+  label (the empty string) raises ValueError in make_button and make_checkbox. For example,
+  f = create_factory('light'); f.make_button('OK').render() == '[OK]';
+  f.make_checkbox('Save', checked=True).render() == '[x] Save'; f.make_checkbox('Save').render() == '[ ] Save';
+  and create_factory('dark').make_button('OK').render() == '{OK}'.

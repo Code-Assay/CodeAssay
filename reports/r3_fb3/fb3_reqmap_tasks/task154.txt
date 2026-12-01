@@ -1,0 +1,167 @@
+task: task154
+=== rule 1
+kind: behavior
+quote: writes consecutive chunks of at most `chunk_size` bytes each into `dest_dir`
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_exact_multiple
+note: the variant writes chunks of chunk_size + 1 bytes; the sentence "Round trip: [...] recreates the exact original bytes" follows from this rule and the join rules
+--- find
+            chunk = src.read(chunk_size)
+--- replace
+            chunk = src.read(chunk_size + 1)
+--- end
+=== rule 2
+kind: behavior
+quote: (created [...] if absent)
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_creates_dest_dir
+--- find
+    os.makedirs(dest_dir, exist_ok=True)
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: with os.makedirs(exist_ok=True)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises FileExistsError when dest_dir exists; differs on split_file(p, 2, d) for an existing directory d; every test passes a directory that does not exist yet
+--- find
+    os.makedirs(dest_dir, exist_ok=True)
+--- replace
+    os.makedirs(dest_dir)
+--- end
+=== rule 4
+kind: behavior
+quote: is written to os.path.join(dest_dir, basename + '.part' + format(i, '03d')) where basename is os.path.basename(path)
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_exact_multiple
+note: the variant leaves the base name out of the part name
+--- find
+            part_path = os.path.join(dest_dir, f"{basename}.part{index:03d}")
+--- replace
+            part_path = os.path.join(dest_dir, f"part{index:03d}")
+--- end
+=== rule 5
+kind: behavior
+quote: Part i (starting at 0)
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_exact_multiple
+note: the variant numbers the parts from 1
+--- find
+            part_path = os.path.join(dest_dir, f"{basename}.part{index:03d}")
+--- replace
+            part_path = os.path.join(dest_dir, f"{basename}.part{index + 1:03d}")
+--- end
+=== rule 6
+kind: behavior
+quote: indices pad to at least 3 digits (part000, part001, ...)
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_exact_multiple
+--- find
+            part_path = os.path.join(dest_dir, f"{basename}.part{index:03d}")
+--- replace
+            part_path = os.path.join(dest_dir, f"{basename}.part{index}")
+--- end
+=== rule 7
+kind: behavior
+quote: It returns the list of created part paths in order
+read: hidden=yes public=yes
+read_tests: hidden: test_split_basic; public: test_split_exact_multiple
+note: the variant returns the list in reverse order
+--- find
+    return parts
+--- replace
+    return parts[::-1]
+--- end
+=== rule 8
+kind: behavior
+quote: An empty input file produces zero parts and returns []
+read: hidden=yes public=no
+read_tests: hidden: test_split_empty_file_returns_empty; public: -
+note: the variant writes one empty part for an empty file
+--- find
+            if not chunk:
+                break
+            part_path
+--- replace
+            if not chunk and index:
+                break
+            part_path
+--- end
+=== rule 9
+kind: behavior
+quote: Raises ValueError if chunk_size < 1
+read: hidden=yes public=no
+read_tests: hidden: test_split_invalid_chunk_size; public: -
+--- find
+    if chunk_size < 1:
+        raise ValueError("chunk_size must be >= 1")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: raises FileNotFoundError if `path` does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_split_missing_source
+note: without the check open() raises the same exception, so the variant raises ValueError in its place; differs on split_file of a missing path
+--- find
+        raise FileNotFoundError(path)
+--- replace
+        raise ValueError(path)
+--- end
+=== rule 11
+kind: behavior
+quote: concatenates the raw bytes of each file in `parts`, in the given order, into a single new file at `dest`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_join_basic, test_round_trip
+note: the variant joins the parts in reverse order; differs on join_files([a, b], dest); the hidden tests call join_files with an empty list and with a missing part only
+--- find
+        for part in parts:
+--- replace
+        for part in parts[::-1]:
+--- end
+=== rule 12
+kind: behavior
+quote: and returns the total number of bytes written (an int)
+read: hidden=yes public=yes
+read_tests: hidden: test_join_empty_list; public: test_join_basic
+note: partial: the only hidden check of the returned count is the value 0 for an empty list
+--- find
+    return total
+--- replace
+    return total + 1
+--- end
+=== rule 13
+kind: behavior
+quote: An empty `parts` list writes an empty file and returns 0
+read: hidden=yes public=no
+read_tests: hidden: test_join_empty_list; public: -
+note: the variant returns 0 for an empty list without writing a file
+--- find
+    total = 0
+    with open(dest, "wb") as out:
+--- replace
+    total = 0
+    if not parts:
+        return 0
+    with open(dest, "wb") as out:
+--- end
+=== rule 14
+kind: behavior
+quote: Raises FileNotFoundError if any part path does not exist
+read: hidden=yes public=no
+read_tests: hidden: test_join_missing_part; public: -
+note: the variant skips a missing part
+--- find
+        for part in parts:
+--- replace
+        for part in parts:
+            if not os.path.exists(part):
+                continue
+--- end
+=== rule 15
+kind: example
+quote: Example: for a file 'data.bin' holding b'ABCDE', split_file('data.bin', 2, 'out') writes b'AB', b'CD', b'E' and returns ['out/data.bin.part000','out/data.bin.part001','out/data.bin.part002']; join_files(that_list, 'restored.bin') writes b'ABCDE' and returns 5.
+read: hidden=yes public=no
+read_tests: hidden: test_split_basic; public: -
+note: read only; the hidden test makes the split call of the example under a temporary directory; no test makes the join call of the example on these three parts

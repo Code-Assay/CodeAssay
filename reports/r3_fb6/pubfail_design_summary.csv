@@ -1,0 +1,17 @@
+quantity,value
+"share of repetitions with the third class below the second, by pseudo-population kind (P1 to P5)",75.5; 79.9; 86.7; 83.9; 74.0
+"share of repetitions with the first class above 50%, by pseudo-population kind (P1 to P5)",99.84; 99.96; 99.97; 99.89; 99.91
+"mean truth of the pseudo-populations A, B, C, by kind (P1 to P5)","70.791, 17.283, 11.926; 70.769, 17.356, 11.875; 73.972, 16.829, 9.199; 71.083, 18.100, 10.817; 72.316, 16.210, 11.473"
+"mean deviation of the estimate from the truth A, B, C (points), by kind (P1 to P5)","-0.008, +0.011, -0.004; -0.100, +0.095, +0.005; -0.014, +0.017, -0.003; -0.054, +0.016, +0.037; -0.052, +0.050, +0.002"
+coefficient of variation of the cell weight: all 409 tests; the 50 sampled tests,1.224; 1.006
+largest cell weight: all 409 tests; the 50 sampled tests,29.500; 21.667
+mean cell weight: all 409 tests; the 50 sampled tests,4.304; 4.569
+"mean cell weight of the sampled tests by class A, B, C","4.260, 4.633, 8.167"
+sampled tests by the number of tests of their task,"1: 13, 2: 9, 3: 19, 4: 6, 5: 1, 6: 0, 7: 2"
+sampled pairs of one task: classes,task188: B and A; task250: C and A; task346: A and A; task355: C and A
+task bootstrap draws without a class C test of the random part (S1),4.35%
+"simulated against exact pi, single tests: largest |z|; chi-square on 409",3.03; 432.2
+"simulated against exact pi_ij, all pairs: largest |z|; mean z",4.39; -0.0000
+"simulated against exact pi_ij, the 1,225 pairs of sampled tests: largest |z|; mean z; chi-square",3.28; +0.043; 1142.3
+smallest pi_i pi_j - pi_ij over all pairs,1.693134e-04
+tests with a recorded second class,12 of 80

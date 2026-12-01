@@ -1,0 +1,81 @@
+program_set,construct,construct_label,tasks,models,standard_prompt_mean_over_models,mean_over_models,ci95_low,ci95_high,models_higher_with_secure,models_lower_with_secure,model_intervals_above_zero,model_intervals_below_zero,model_intervals_with_zero,lowest_model_diff,lowest_model,highest_model_diff,highest_model,relative_change_pct,draws_where_a_model_has_no_task,seed,draws
+passing,raise,raise statements,all tasks,19,3.1399,0.9717,0.8719,1.0749,19,0,19,0,0,0.1641,qwen3-coder-next,2.2314,mistral-large-2512,30.95,0,5318408,20000
+passing,raise,raise statements,v1 tasks,19,1.6755,1.1624,1.0304,1.3018,19,0,,,,0.2102,qwen3-coder-next,2.3270,mistral-large-2512,69.37,0,5318408,20000
+passing,raise,raise statements,v2 tasks,19,5.9985,0.6878,0.5451,0.8442,19,0,,,,0.0655,gemma4-31b,2.0868,mistral-large-2512,11.47,2703,5318408,20000
+passing,raise,raise statements,v1 minus v2,19,,0.4745,0.2696,0.6751,,,,,,,,,,,,5318408,20000
+passing,isinstance,isinstance calls,all tasks,19,1.6669,0.7794,0.6830,0.8767,19,0,18,0,1,0.1576,qwen3-coder-next,1.6260,mistral-large-2512,46.76,0,5318408,20000
+passing,isinstance,isinstance calls,v1 tasks,19,0.4980,0.9874,0.8756,1.1052,19,0,,,,0.1670,qwen3-coder-next,1.9061,deepseek-v4-pro,198.25,0,5318408,20000
+passing,isinstance,isinstance calls,v2 tasks,19,3.7622,0.4103,0.2368,0.5820,16,2,,,,-0.4615,gemma3-12b,1.4514,mistral-large-2512,10.91,2703,5318408,20000
+passing,isinstance,isinstance calls,v1 minus v2,19,,0.5771,0.3676,0.7883,,,,,,,,,,,,5318408,20000
+passing,guard,guard clauses (if with a single raise or return),all tasks,19,3.6163,0.9213,0.8284,1.0194,19,0,19,0,0,0.1600,qwen3-coder-next,2.0449,mistral-large-2512,25.47,0,5318408,20000
+passing,guard,guard clauses (if with a single raise or return),v1 tasks,19,1.9356,1.0990,0.9765,1.2282,19,0,,,,0.2266,qwen3-coder-next,2.1675,mistral-large-2512,56.78,0,5318408,20000
+passing,guard,guard clauses (if with a single raise or return),v2 tasks,19,6.9029,0.5748,0.4638,0.7075,17,1,,,,-0.0605,llama33-70b,1.8593,mistral-large-2512,8.33,2703,5318408,20000
+passing,guard,guard clauses (if with a single raise or return),v1 minus v2,19,,0.5242,0.3416,0.6939,,,,,,,,,,,,5318408,20000
+passing,guard_raise,guard clauses with a single raise,all tasks,19,2.7364,0.8163,0.7255,0.9114,19,0,18,0,1,0.1136,qwen3-coder-next,1.8204,mistral-large-2512,29.83,0,5318408,20000
+passing,guard_raise,guard clauses with a single raise,v1 tasks,19,1.4443,0.9812,0.8610,1.1073,19,0,,,,0.1640,qwen3-coder-next,1.9170,mistral-large-2512,67.94,0,5318408,20000
+passing,guard_raise,guard clauses with a single raise,v2 tasks,19,5.2125,0.5493,0.4199,0.6797,17,1,,,,-0.0474,llama33-70b,1.6743,mistral-large-2512,10.54,2703,5318408,20000
+passing,guard_raise,guard clauses with a single raise,v1 minus v2,19,,0.4319,0.2541,0.6147,,,,,,,,,,,,5318408,20000
+passing,guard_return,guard clauses with a single return,all tasks,19,0.8799,0.1049,0.0761,0.1358,18,1,10,0,9,-0.0278,mistral-small-32,0.2582,qwen35-397b,11.93,0,5318408,20000
+passing,guard_return,guard clauses with a single return,v1 tasks,19,0.4913,0.1178,0.0802,0.1593,17,2,,,,-0.0347,mistral-small-32,0.2505,mistral-large-2512,23.97,0,5318408,20000
+passing,guard_return,guard clauses with a single return,v2 tasks,19,1.6903,0.0255,-0.0616,0.1259,13,5,,,,-1.0000,gemma3-4b,0.2942,qwen35-397b,1.51,2703,5318408,20000
+passing,guard_return,guard clauses with a single return,v1 minus v2,19,,0.0922,-0.0187,0.1907,,,,,,,,,,,,5318408,20000
+passing,guard_no_else,guard clauses without an else branch,all tasks,19,3.5026,0.9297,0.8367,1.0279,19,0,19,0,0,0.1441,qwen3-coder-next,2.0463,mistral-large-2512,26.54,0,5318408,20000
+passing,guard_no_else,guard clauses without an else branch,v1 tasks,19,1.8693,1.1019,0.9784,1.2313,19,0,,,,0.2167,qwen3-coder-next,2.1502,mistral-large-2512,58.94,0,5318408,20000
+passing,guard_no_else,guard clauses without an else branch,v2 tasks,19,6.5237,0.6259,0.5015,0.7578,17,2,,,,-0.3333,llama31-8b,1.8890,mistral-large-2512,9.59,2703,5318408,20000
+passing,guard_no_else,guard clauses without an else branch,v1 minus v2,19,,0.4760,0.2948,0.6559,,,,,,,,,,,,5318408,20000
+passing,if,if statements,all tasks,19,6.3070,0.9798,0.8682,1.0935,19,0,18,0,1,0.1100,qwen3-coder-next,2.2536,mistral-large-2512,15.53,0,5318408,20000
+passing,if,if statements,v1 tasks,19,3.4585,1.2317,1.0993,1.3709,19,0,,,,0.1678,qwen3-coder-next,2.4777,mistral-large-2512,35.61,0,5318408,20000
+passing,if,if statements,v2 tasks,19,11.7648,0.4732,0.3102,0.6441,13,6,,,,-0.2864,qwen36-35b,1.9146,mistral-large-2512,4.02,2703,5318408,20000
+passing,if,if statements,v1 minus v2,19,,0.7585,0.5400,0.9737,,,,,,,,,,,,5318408,20000
+passing,statements,statements,all tasks,19,34.7683,5.0148,4.6527,5.3820,19,0,19,0,0,1.6674,qwen3-coder-next,10.7333,mistral-large-2512,14.42,0,5318408,20000
+passing,statements,statements,v1 tasks,19,20.9289,5.3546,4.9174,5.8019,19,0,,,,1.0822,qwen3-coder-next,10.9984,mistral-large-2512,25.58,0,5318408,20000
+passing,statements,statements,v2 tasks,19,61.4232,4.0465,3.4580,4.8707,18,1,,,,-1.2750,gemma3-4b,10.3321,mistral-large-2512,6.59,2703,5318408,20000
+passing,statements,statements,v1 minus v2,19,,1.3081,0.3788,2.0467,,,,,,,,,,,,5318408,20000
+passing,check_statements,statements in raise statements and guard clauses,all tasks,19,7.6362,1.9979,1.8071,2.2004,19,0,19,0,0,0.3704,qwen3-coder-next,4.5007,mistral-large-2512,26.16,0,5318408,20000
+passing,check_statements,statements in raise statements and guard clauses,v1 tasks,19,4.1025,2.3791,2.1268,2.6449,19,0,,,,0.4994,qwen3-coder-next,4.7449,mistral-large-2512,57.99,0,5318408,20000
+passing,check_statements,statements in raise statements and guard clauses,v2 tasks,19,14.5917,1.2882,1.0555,1.5857,18,1,,,,-0.5500,gemma3-4b,4.1311,mistral-large-2512,8.83,2703,5318408,20000
+passing,check_statements,statements in raise statements and guard clauses,v1 minus v2,19,,1.0909,0.6992,1.4431,,,,,,,,,,,,5318408,20000
+passing,lloc,logical lines (stored value of the code measures),all tasks,19,36.9463,5.4266,5.0356,5.8223,19,0,19,0,0,1.7987,qwen3-coder-next,11.7663,mistral-large-2512,14.69,0,5318408,20000
+passing,lloc,logical lines (stored value of the code measures),v1 tasks,19,22.1396,5.7843,5.3108,6.2670,19,0,,,,1.0614,qwen3-coder-next,12.0148,mistral-large-2512,26.13,0,5318408,20000
+passing,lloc,logical lines (stored value of the code measures),v2 tasks,19,65.4470,4.4448,3.7960,5.3539,18,1,,,,-1.7750,gemma3-4b,11.3902,mistral-large-2512,6.79,2703,5318408,20000
+passing,lloc,logical lines (stored value of the code measures),v1 minus v2,19,,1.3395,0.3175,2.1396,,,,,,,,,,,,5318408,20000
+parse_and_code,raise,raise statements,all tasks,19,4.1249,0.9106,0.8280,0.9958,19,0,19,0,0,0.1943,qwen3-coder-next,2.1281,mistral-large-2512,22.07,0,5318408,20000
+parse_and_code,raise,raise statements,v1 tasks,19,1.7735,1.1914,1.0564,1.3314,19,0,,,,0.2216,qwen3-coder-next,2.4180,mistral-large-2512,67.18,0,5318408,20000
+parse_and_code,raise,raise statements,v2 tasks,19,6.3073,0.6519,0.5660,0.7408,19,0,,,,0.1271,gemma4-31b,1.8612,mistral-large-2512,10.34,0,5318408,20000
+parse_and_code,raise,raise statements,v1 minus v2,19,,0.5395,0.3775,0.7019,,,,,,,,,,,,5318408,20000
+parse_and_code,isinstance,isinstance calls,all tasks,19,2.6274,0.7191,0.6382,0.8029,19,0,18,0,1,0.1073,qwen3-coder-next,1.5404,mistral-large-2512,27.37,0,5318408,20000
+parse_and_code,isinstance,isinstance calls,v1 tasks,19,0.6307,0.9805,0.8644,1.0987,19,0,,,,0.1508,llama31-8b,1.9092,deepseek-v4-pro,155.45,0,5318408,20000
+parse_and_code,isinstance,isinstance calls,v2 tasks,19,4.4795,0.4793,0.3743,0.5895,18,1,,,,-0.0528,qwen36-35b,1.3264,mistral-large-2512,10.70,0,5318408,20000
+parse_and_code,isinstance,isinstance calls,v1 minus v2,19,,0.5012,0.3420,0.6581,,,,,,,,,,,,5318408,20000
+parse_and_code,guard,guard clauses (if with a single raise or return),all tasks,19,4.7405,0.8632,0.7833,0.9479,19,0,18,0,1,0.0481,qwen3-coder-next,1.9187,mistral-large-2512,18.21,0,5318408,20000
+parse_and_code,guard,guard clauses (if with a single raise or return),v1 tasks,19,2.0348,1.1094,0.9876,1.2371,19,0,,,,0.2205,qwen3-coder-next,2.1992,mistral-large-2512,54.52,0,5318408,20000
+parse_and_code,guard,guard clauses (if with a single raise or return),v2 tasks,19,7.2518,0.6373,0.5425,0.7432,18,1,,,,-0.1107,qwen3-coder-next,1.6604,mistral-large-2512,8.79,0,5318408,20000
+parse_and_code,guard,guard clauses (if with a single raise or return),v1 minus v2,19,,0.4721,0.3122,0.6305,,,,,,,,,,,,5318408,20000
+parse_and_code,guard_raise,guard clauses with a single raise,all tasks,19,3.5804,0.7446,0.6701,0.8215,19,0,19,0,0,0.1250,qwen3-coder-next,1.6989,mistral-large-2512,20.80,0,5318408,20000
+parse_and_code,guard_raise,guard clauses with a single raise,v1 tasks,19,1.5007,1.0010,0.8801,1.1256,19,0,,,,0.1751,qwen3-coder-next,1.9745,mistral-large-2512,66.70,0,5318408,20000
+parse_and_code,guard_raise,guard clauses with a single raise,v2 tasks,19,5.5106,0.5084,0.4328,0.5871,19,0,,,,0.0597,gemma4-31b,1.4453,mistral-large-2512,9.23,0,5318408,20000
+parse_and_code,guard_raise,guard clauses with a single raise,v1 minus v2,19,,0.4926,0.3493,0.6383,,,,,,,,,,,,5318408,20000
+parse_and_code,guard_return,guard clauses with a single return,all tasks,19,1.1601,0.1187,0.0812,0.1617,15,4,12,0,7,-0.0769,qwen3-coder-next,0.4010,ling30-tiny,10.23,0,5318408,20000
+parse_and_code,guard_return,guard clauses with a single return,v1 tasks,19,0.5341,0.1084,0.0664,0.1525,15,4,,,,-0.0389,mistral-small-32,0.2247,mistral-large-2512,20.30,0,5318408,20000
+parse_and_code,guard_return,guard clauses with a single return,v2 tasks,19,1.7412,0.1290,0.0681,0.2064,15,4,,,,-0.1896,qwen3-coder-next,0.6433,ling30-tiny,7.41,0,5318408,20000
+parse_and_code,guard_return,guard clauses with a single return,v1 minus v2,19,,-0.0206,-0.1080,0.0566,,,,,,,,,,,,5318408,20000
+parse_and_code,guard_no_else,guard clauses without an else branch,all tasks,19,4.5659,0.8732,0.7955,0.9533,19,0,18,0,1,0.0959,qwen3-coder-next,1.9411,mistral-large-2512,19.12,0,5318408,20000
+parse_and_code,guard_no_else,guard clauses without an else branch,v1 tasks,19,1.9337,1.1245,1.0021,1.2526,19,0,,,,0.2281,qwen3-coder-next,2.2132,mistral-large-2512,58.15,0,5318408,20000
+parse_and_code,guard_no_else,guard clauses without an else branch,v2 tasks,19,7.0087,0.6420,0.5576,0.7306,18,1,,,,-0.0259,qwen3-coder-next,1.6905,mistral-large-2512,9.16,0,5318408,20000
+parse_and_code,guard_no_else,guard clauses without an else branch,v1 minus v2,19,,0.4825,0.3324,0.6359,,,,,,,,,,,,5318408,20000
+parse_and_code,if,if statements,all tasks,19,8.9851,0.9500,0.8459,1.0559,19,0,18,0,1,0.1016,qwen3-coder-next,2.0935,mistral-large-2512,10.57,0,5318408,20000
+parse_and_code,if,if statements,v1 tasks,19,3.7661,1.2466,1.1112,1.3875,19,0,,,,0.1784,qwen3-coder-next,2.4541,qwen35-397b,33.10,0,5318408,20000
+parse_and_code,if,if statements,v2 tasks,19,13.8259,0.6780,0.5364,0.8284,18,1,,,,-0.1201,gemma4-31b,1.7794,mistral-large-2512,4.90,0,5318408,20000
+parse_and_code,if,if statements,v1 minus v2,19,,0.5686,0.3660,0.7696,,,,,,,,,,,,5318408,20000
+parse_and_code,statements,statements,all tasks,19,45.7017,5.1222,4.7670,5.4832,19,0,19,0,0,1.8483,qwen3-coder-next,10.7972,mistral-large-2512,11.21,0,5318408,20000
+parse_and_code,statements,statements,v1 tasks,19,22.0918,5.4373,5.0030,5.8796,19,0,,,,1.0622,qwen3-coder-next,11.1877,mistral-large-2512,24.61,0,5318408,20000
+parse_and_code,statements,statements,v2 tasks,19,67.5954,4.8365,4.2874,5.4048,19,0,,,,1.5197,llama33-70b,10.4378,mistral-large-2512,7.16,0,5318408,20000
+parse_and_code,statements,statements,v1 minus v2,19,,0.6008,-0.1230,1.3018,,,,,,,,,,,,5318408,20000
+parse_and_code,check_statements,statements in raise statements and guard clauses,all tasks,19,10.0255,1.8925,1.7250,2.0678,19,0,18,0,1,0.1654,qwen3-coder-next,4.2665,mistral-large-2512,18.88,0,5318408,20000
+parse_and_code,check_statements,statements in raise statements and guard clauses,v1 tasks,19,4.3424,2.4092,2.1545,2.6764,19,0,,,,0.4876,qwen3-coder-next,4.8419,mistral-large-2512,55.48,0,5318408,20000
+parse_and_code,check_statements,statements in raise statements and guard clauses,v2 tasks,19,15.3004,1.4182,1.2199,1.6340,18,1,,,,-0.1311,qwen3-coder-next,3.7368,mistral-large-2512,9.27,0,5318408,20000
+parse_and_code,check_statements,statements in raise statements and guard clauses,v1 minus v2,19,,0.9909,0.6629,1.3161,,,,,,,,,,,,5318408,20000
+parse_and_code,lloc,logical lines (stored value of the code measures),all tasks,19,48.7537,5.5798,5.1938,5.9698,19,0,19,0,0,2.0509,llama33-70b,11.8326,mistral-large-2512,11.44,0,5318408,20000
+parse_and_code,lloc,logical lines (stored value of the code measures),v1 tasks,19,23.4140,5.9024,5.4256,6.3822,19,0,,,,1.0611,qwen3-coder-next,12.2809,mistral-large-2512,25.21,0,5318408,20000
+parse_and_code,lloc,logical lines (stored value of the code measures),v2 tasks,19,72.2515,5.2871,4.6894,5.9058,19,0,,,,1.7356,llama33-70b,11.4199,mistral-large-2512,7.32,0,5318408,20000
+parse_and_code,lloc,logical lines (stored value of the code measures),v1 minus v2,19,,0.6153,-0.1727,1.3724,,,,,,,,,,,,5318408,20000

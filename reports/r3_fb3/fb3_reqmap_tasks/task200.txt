@@ -1,0 +1,157 @@
+task: task200
+=== rule 1
+kind: behavior
+quote: raises ValueError for any other value
+read: hidden=yes public=yes
+read_tests: hidden: test_theme_match_is_case_sensitive; public: test_unknown_theme_raises
+note: the variant returns the light factory for any other value
+--- find
+    raise ValueError(f"unknown theme: {theme!r}")
+--- replace
+    return LightFactory()
+--- end
+=== rule 2
+kind: behavior
+quote: the match is exact and case sensitive, so 'Light' raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_theme_match_is_case_sensitive; public: -
+--- find
+    if theme == "light":
+--- replace
+    theme = theme.lower()
+    if theme == "light":
+--- end
+=== rule 3
+kind: behavior
+quote: WidgetFactory is the base class of both factories
+read: hidden=yes public=no
+read_tests: hidden: test_widgets_and_factory_expose_theme; public: -
+note: the variant binds the name WidgetFactory to a class that the factories do not inherit from; partial: the hidden test checks the light factory only
+--- append
+class WidgetFactory:
+    pass
+--- end
+=== rule 4
+kind: behavior
+quote: and exposes a theme attribute holding 'light' or 'dark'
+read: hidden=yes public=no
+read_tests: hidden: test_widgets_and_factory_expose_theme; public: -
+note: the variant keeps the theme of a factory in a private attribute
+--- find
+        return Button(self.theme, label)
+--- replace
+        return Button(self._theme, label)
+--- find
+        return Checkbox(self.theme, label, checked)
+--- replace
+        return Checkbox(self._theme, label, checked)
+--- find
+class LightFactory(WidgetFactory):
+    theme = "light"
+--- replace
+class LightFactory(WidgetFactory):
+    _theme = "light"
+--- find
+class DarkFactory(WidgetFactory):
+    theme = "dark"
+--- replace
+class DarkFactory(WidgetFactory):
+    _theme = "dark"
+--- end
+=== rule 5
+kind: behavior
+quote: a widget object with a theme attribute equal to the factory theme
+read: hidden=yes public=no
+read_tests: hidden: test_widgets_and_factory_expose_theme; public: -
+note: includes the restatement "A factory only ever produces widgets of its own theme"; the variant adds a space to the theme of a widget; the public test test_factories_are_independent only compares the themes of two widgets with each other
+--- find
+_BRACKETS = {"light": ("[", "]"), "dark": ("{", "}")}
+--- replace
+_BRACKETS = {"light ": ("[", "]"), "dark ": ("{", "}")}
+--- find
+        self.theme = theme
+--- replace
+        self.theme = theme + " "
+--- end
+=== rule 6
+kind: behavior
+quote: A light button renders '[' + label + ']'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_label_with_spaces_is_kept_verbatim, test_factories_are_independent
+--- find
+        return f"{left}{self.label}{right}"
+--- replace
+        if self.theme == "light":
+            left, right = "(", ")"
+        return f"{left}{self.label}{right}"
+--- end
+=== rule 7
+kind: behavior
+quote: a light checkbox renders '[x] ' + label when checked
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_checkbox_default_is_unchecked_light; public: test_label_with_spaces_is_kept_verbatim
+--- find
+        mark = "x" if self.checked else " "
+--- replace
+        mark = ("X" if self.theme == "light" else "x") if self.checked else " "
+--- end
+=== rule 8
+kind: behavior
+quote: and '[ ] ' + label when not checked
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_checkbox_default_is_unchecked_light, test_single_character_label; public: -
+--- find
+        mark = "x" if self.checked else " "
+--- replace
+        mark = "x" if self.checked else ("_" if self.theme == "light" else " ")
+--- end
+=== rule 9
+kind: behavior
+quote: A dark button renders '{' + label + '}'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_single_character_label; public: test_dark_family_renders_braces, test_factories_are_independent
+--- find
+        return f"{left}{self.label}{right}"
+--- replace
+        if self.theme == "dark":
+            left, right = "(", ")"
+        return f"{left}{self.label}{right}"
+--- end
+=== rule 10
+kind: behavior
+quote: a dark checkbox renders '{x} ' + label when checked
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dark_family_renders_braces
+note: differs on create_factory('dark').make_checkbox('Opt', checked=True).render(); no hidden test renders a dark checkbox
+--- find
+        mark = "x" if self.checked else " "
+--- replace
+        mark = ("X" if self.theme == "dark" else "x") if self.checked else " "
+--- end
+=== rule 11
+kind: behavior
+quote: and '{ } ' + label when not checked
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dark_family_renders_braces, test_checkbox_default_is_unchecked_dark
+note: differs on create_factory('dark').make_checkbox('B').render(); no hidden test renders a dark checkbox
+--- find
+        mark = "x" if self.checked else " "
+--- replace
+        mark = "x" if self.checked else ("_" if self.theme == "dark" else " ")
+--- end
+=== rule 12
+kind: behavior
+quote: An empty label (the empty string) raises ValueError in make_button and make_checkbox
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_label_button_raises; public: test_empty_label_checkbox_raises
+note: partial: the hidden suite checks make_button only, the public suite make_checkbox only
+--- find
+        if label == "":
+            raise ValueError("label must not be empty")
+--- replace
+--- end
+=== rule 13
+kind: example
+quote: For example, f = create_factory('light'); f.make_button('OK').render() == '[OK]'; f.make_checkbox('Save', checked=True).render() == '[x] Save'; f.make_checkbox('Save').render() == '[ ] Save'; and create_factory('dark').make_button('OK').render() == '{OK}'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

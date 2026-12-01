@@ -1,0 +1,320 @@
+task: task308
+=== rule 1
+kind: behavior
+quote: brackets is a string whose characters are read in pairs, each pair being an opening character followed by its closing character
+read: hidden=yes public=no
+read_tests: hidden: test_custom_brackets_and_quotes; public: -
+note: the variant checks the argument and then splits with the default brackets
+--- find
+    opening, closing = _pairs(brackets)
+    if not sep:
+--- replace
+    _pairs(brackets)
+    opening, closing = _pairs("()[]{}")
+    if not sep:
+--- end
+=== rule 2
+kind: behavior
+quote: quotes lists the quote characters
+read: hidden=yes public=no
+read_tests: hidden: test_custom_brackets_and_quotes; public: -
+note: the variant always uses the two default quote characters
+--- find
+        elif ch in quotes:
+--- replace
+        elif ch in "\"'":
+--- end
+=== rule 3
+kind: behavior
+quote: split_outside splits text at every occurrence of sep
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_plain_split_and_stripping
+note: the variant splits at the first such occurrence only
+--- find
+        elif not stack and text.startswith(sep, i):
+--- replace
+        elif not stack and not parts and text.startswith(sep, i):
+--- end
+=== rule 4
+kind: behavior
+quote: that is at bracket depth zero
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_nested_separators_kept_inside; public: -
+--- find
+        elif not stack and text.startswith(sep, i):
+--- replace
+        elif text.startswith(sep, i):
+--- end
+=== rule 5
+kind: behavior
+quote: and not inside a quoted segment
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_quotes_hide_separators_and_brackets; public: -
+note: the variant also splits at a separator inside quotes
+--- find
+        if quote:
+            if ch == "\\" and i + 1 < n:
+--- replace
+        if quote:
+            if not stack and text.startswith(sep, i):
+                parts.append("".join(buf).strip())
+                buf = []
+                i += len(sep)
+                continue
+            if ch == "\\" and i + 1 < n:
+--- end
+=== rule 6
+kind: behavior
+quote: a quoted segment starts at a quote character and ends at the next unescaped occurrence of the same character
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant ends a quoted segment at any quote character; differs on split_outside("'a\"b,c'"), which raises ValueError in the variant; no test has one kind of quote inside a segment of the other kind
+--- find
+            if ch == quote:
+--- replace
+            if ch in quotes:
+--- end
+=== rule 7
+kind: behavior
+quote: and inside it a backslash makes the next character literal
+read: hidden=yes public=no
+read_tests: hidden: test_quotes_hide_separators_and_brackets, test_escaped_quote_at_end_leaves_quote_unterminated; public: -
+--- find
+            if ch == "\\" and i + 1 < n:
+--- replace
+            if False:
+--- end
+=== rule 8
+kind: behavior
+quote: Brackets inside quotes are not counted
+read: hidden=yes public=no
+read_tests: hidden: test_quotes_hide_separators_and_brackets; public: -
+note: the variant counts brackets inside quotes
+--- find
+            if ch == quote:
+                quote = None
+            buf.append(ch)
+--- replace
+            if ch == quote:
+                quote = None
+            elif ch in opening:
+                stack.append(opening[ch])
+            elif ch in closing:
+                if not stack or stack[-1] != ch:
+                    raise ValueError(f"unexpected closing bracket {ch!r}")
+                stack.pop()
+            buf.append(ch)
+--- end
+=== rule 9
+kind: behavior
+quote: The parts are stripped of surrounding whitespace
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_plain_split_and_stripping
+--- find
+            parts.append("".join(buf).strip())
+            buf = []
+--- replace
+            parts.append("".join(buf))
+            buf = []
+--- find
+    parts.append("".join(buf).strip())
+    return parts
+--- replace
+    parts.append("".join(buf))
+    return parts
+--- end
+=== rule 10
+kind: behavior
+quote: and an empty text returns a list holding one empty string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_text_and_empty_parts
+note: the variant returns an empty list; differs on split_outside('')
+--- find
+    parts.append("".join(buf).strip())
+    return parts
+--- replace
+    parts.append("".join(buf).strip())
+    return parts if text else []
+--- end
+=== rule 11
+kind: behavior
+quote: Errors raise ValueError: a closing bracket that does not match the innermost open bracket
+read: hidden=yes public=no
+read_tests: hidden: test_mismatched_and_unclosed_brackets_raise; public: -
+note: the variant lets any closing bracket close the innermost open bracket, in split_outside only
+--- find
+            if not stack or stack[-1] != ch:
+                raise ValueError(f"unexpected closing bracket {ch!r}")
+            stack.pop()
+            buf.append(ch)
+--- replace
+            if not stack:
+                raise ValueError(f"unexpected closing bracket {ch!r}")
+            stack.pop()
+            buf.append(ch)
+--- end
+=== rule 12
+kind: behavior
+quote: or that appears at depth zero
+read: hidden=yes public=no
+read_tests: hidden: test_mismatched_and_unclosed_brackets_raise; public: -
+note: the variant keeps a closing bracket at depth zero as text, in split_outside only
+--- find
+            if not stack or stack[-1] != ch:
+                raise ValueError(f"unexpected closing bracket {ch!r}")
+            stack.pop()
+            buf.append(ch)
+--- replace
+            if stack and stack[-1] != ch:
+                raise ValueError(f"unexpected closing bracket {ch!r}")
+            if stack:
+                stack.pop()
+            buf.append(ch)
+--- end
+=== rule 13
+kind: behavior
+quote: an open bracket left unclosed at the end
+read: hidden=yes public=no
+read_tests: hidden: test_mismatched_and_unclosed_brackets_raise; public: -
+--- find
+    if stack:
+        raise ValueError("unclosed bracket")
+    parts.append("".join(buf).strip())
+--- replace
+    parts.append("".join(buf).strip())
+--- end
+=== rule 14
+kind: behavior
+quote: an unterminated quote
+read: hidden=yes public=yes
+read_tests: hidden: test_escaped_quote_at_end_leaves_quote_unterminated; public: test_unterminated_quote_raises
+--- find
+    if quote:
+        raise ValueError("unterminated quote")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: an empty sep
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_arguments_raise
+note: without the check the loop would not end, so the variant falls back to ',' for an empty sep; differs on split_outside('a', sep='')
+--- find
+        raise ValueError("sep must not be empty")
+--- replace
+        sep = ","
+--- end
+=== rule 16
+kind: behavior
+quote: a sep that is a bracket
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_arguments_raise
+note: differs on split_outside('a', sep='(')
+--- find
+    if any(ch in brackets or ch in quotes for ch in sep):
+--- replace
+    if any(ch in quotes for ch in sep):
+--- end
+=== rule 17
+kind: behavior
+quote: or quote character
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on split_outside('a', sep="'"), which returns ['a'] in the variant; the only test with a bad sep character uses a bracket
+--- find
+    if any(ch in brackets or ch in quotes for ch in sep):
+--- replace
+    if any(ch in brackets for ch in sep):
+--- end
+=== rule 18
+kind: behavior
+quote: a brackets string of odd length
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_arguments_raise
+note: differs on split_outside('a', brackets='('), which raises IndexError in the variant
+--- find
+    if len(brackets) % 2:
+        raise ValueError("brackets must have an even length")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: or a character that appears in both brackets and quotes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_arguments_raise
+note: differs on split_outside('a', brackets="''", quotes="'")
+--- find
+    if set(brackets) & set(quotes):
+        raise ValueError("a character cannot be both a bracket and a quote")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: depth_profile returns the nesting depth after each character of text
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_depth_profile_ignores_quotes_and_counts_every_character
+note: the variant records the depth before each character
+--- find
+    for ch in text:
+        if ch in opening:
+--- replace
+    for ch in text:
+        profile.append(len(stack))
+        if ch in opening:
+--- find
+            stack.pop()
+        profile.append(len(stack))
+--- replace
+            stack.pop()
+--- end
+=== rule 21
+kind: behavior
+quote: ignoring quotes (every character counts, brackets inside quotes still count)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_depth_profile_ignores_quotes_and_counts_every_character
+note: the variant does not count brackets between two equal default quote characters; differs on depth_profile("'(a)'")
+--- find
+    for ch in text:
+        if ch in opening:
+--- replace
+    quote = None
+    for ch in text:
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch in opening:
+--- end
+=== rule 22
+kind: behavior
+quote: and raises ValueError for the same bracket errors
+read: hidden=yes public=yes
+read_tests: hidden: test_mismatched_and_unclosed_brackets_raise; public: test_depth_profile_ignores_quotes_and_counts_every_character
+note: the variant raises none of the three bracket errors in depth_profile; partial: the hidden suite has a mismatched bracket only, the public suite an unclosed bracket only, and no test has a closing bracket at depth zero
+--- find
+            if not stack or stack[-1] != ch:
+                raise ValueError(f"unexpected closing bracket {ch!r}")
+            stack.pop()
+        profile.append(len(stack))
+    if stack:
+        raise ValueError("unclosed bracket")
+--- replace
+            if stack:
+                stack.pop()
+        profile.append(len(stack))
+--- end
+=== rule 23
+kind: example
+quote: Example: split_outside('f(a, b), "c, d", [e, {f, g}]') == ['f(a, b)', '"c, d"', '[e, {f, g}]'] and depth_profile('a(b)') == [0, 1, 1, 0]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_split = split_outside
+
+
+def split_outside(text, *args, **kwargs):
+    if text == 'f(a, b), "c, d", [e, {f, g}]':
+        return []
+    return _reference_split(text, *args, **kwargs)
+--- end

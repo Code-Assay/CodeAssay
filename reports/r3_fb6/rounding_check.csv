@@ -1,0 +1,17 @@
+claim_id,scope,printed,stored_source,half_away_from_zero_on_stored_source,half_to_even_on_stored_source,python_format_on_stored_source,exact_numerator,exact_denominator,exact_value,exact_tie,rule_on_exact_value,printed_equals_rule,exact_value_from
+rq11.s011.2,sec:rq11,17.2,17.15,17.2,17.2,17.1,343,20,17.15,yes,17.2,yes,343 of 2000 draws
+rq11.s012.0,sec:rq11,0.9,0.85,0.9,0.8,0.8,17,20,0.85,yes,0.9,yes,17 of 2000 draws
+t12.qwen35-397b.first,tab:ranks,17.2,17.15,17.2,17.2,17.1,343,20,17.15,yes,17.2,yes,343 of 2000 draws
+t13.WNT.v1.small,tab:catresults,51.8,51.75,51.8,51.8,51.8,207,4,51.75,yes,51.8,yes,207 of 400 cells in reports/r3/r3_cells.csv
+t13.CCA.v1.small,tab:catresults,61.8,61.75,61.8,61.8,61.8,247,4,61.75,yes,61.8,yes,247 of 400 cells in reports/r3/r3_cells.csv
+tpermodel.qwen35-397b.logical_lines.q3,tab:permodel,21.1,21.0500,21.1,21.0,21.1,421,20,21.05,yes,21.1,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.deepseek-v4-pro.logical_lines.q1,tab:permodel,8.4,8.3500,8.4,8.4,8.3,167,20,8.35,yes,8.4,yes,"first_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.deepseek-v4-flash.logical_lines.q1,tab:permodel,9.0,8.9500,9.0,9.0,8.9,179,20,8.95,yes,9.0,yes,"first_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.qwen3-coder-480b.logical_lines.q3,tab:permodel,17.9,17.8500,17.9,17.8,17.9,357,20,17.85,yes,17.9,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.gemma4-31b.logical_lines.q3,tab:permodel,20.3,20.2500,20.3,20.2,20.2,81,4,20.25,yes,20.3,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.qwen36-35b.mean_complexity.q3,tab:permodel,7.3,7.2500,7.3,7.2,7.2,29,4,7.25,yes,7.3,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column cc_mean"
+tpermodel.qwen36-35b.logical_lines.q1,tab:permodel,11.0,10.9500,11.0,11.0,10.9,219,20,10.95,yes,11.0,yes,"first_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.qwen36-35b.logical_lines.q3,tab:permodel,21.1,21.0500,21.1,21.0,21.1,421,20,21.05,yes,21.1,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.qwen3-coder-next.logical_lines.q1,tab:permodel,10.0,9.9500,10.0,10.0,9.9,199,20,9.95,yes,10.0,yes,"first_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.ministral-14b.logical_lines.q1,tab:permodel,9.5,9.4500,9.5,9.4,9.4,189,20,9.45,yes,9.5,yes,"first_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"
+tpermodel.ling30-tiny.logical_lines.q3,tab:permodel,16.5,16.4500,16.5,16.4,16.4,329,20,16.45,yes,16.5,yes,"third_quartile of 52 task values (means of five programs) in reports/r3_fb5/quality_corrected.csv, column lloc"

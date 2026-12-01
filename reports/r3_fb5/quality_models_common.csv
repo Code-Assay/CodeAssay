@@ -1,0 +1,305 @@
+measurement,common_tasks,measure,model,tier,tasks,median,first_quartile,third_quartile,mean,min,max
+old,52,"style, no whitespace codes",deepseek-v4-pro,large,52,2.2876,0.0000,5.1136,3.4665,0.0000,20.0000
+old,52,"style, no whitespace codes",deepseek-v4-flash,large,52,0.0000,0.0000,2.7688,1.9185,0.0000,20.0000
+old,52,"style, no whitespace codes",qwen35-397b,large,52,0.0000,0.0000,0.0000,1.1179,0.0000,12.8671
+old,52,"style, no whitespace codes",mistral-large-2512,large,52,0.0000,0.0000,5.8723,2.8472,0.0000,14.2857
+old,52,"style, no whitespace codes",llama4-maverick,large,52,0.0000,0.0000,5.6373,2.8074,0.0000,14.2857
+old,52,"style, no whitespace codes",gpt-oss-120b,large,52,0.5556,0.0000,4.7294,2.9676,0.0000,13.3333
+old,52,"style, no whitespace codes",qwen3-coder-480b,large,52,0.0000,0.0000,0.0000,0.5107,0.0000,7.6923
+old,52,"style, no whitespace codes",llama33-70b,medium,52,0.0000,0.0000,5.8824,2.8192,0.0000,14.2857
+old,52,"style, no whitespace codes",qwen36-35b,medium,52,0.0000,0.0000,0.0000,0.2914,0.0000,7.6923
+old,52,"style, no whitespace codes",gemma4-31b,medium,52,1.0000,0.0000,5.9743,3.4163,0.0000,14.2857
+old,52,"style, no whitespace codes",nemotron35-lightning,medium,52,0.0000,0.0000,0.0000,0.1515,0.0000,2.5362
+old,52,"style, no whitespace codes",mistral-small-32,medium,52,0.0000,0.0000,5.3298,2.5135,0.0000,20.0000
+old,52,"style, no whitespace codes",gpt-oss-20b,medium,52,0.0000,0.0000,0.0000,0.8093,0.0000,7.1429
+old,52,"style, no whitespace codes",qwen3-coder-next,medium,52,0.0000,0.0000,0.0000,0.7755,0.0000,15.0000
+old,52,"style, no whitespace codes",ministral-14b,small,52,0.0000,0.0000,5.5556,2.6444,0.0000,13.3334
+old,52,"style, no whitespace codes",gemma3-4b,small,52,0.0000,0.0000,1.2708,0.8059,0.0000,6.0000
+old,52,"style, no whitespace codes",gemma3-12b,small,52,0.0000,0.0000,4.7249,2.7331,0.0000,30.0000
+old,52,"style, no whitespace codes",llama31-8b,small,52,0.0000,0.0000,7.8525,4.9239,0.0000,22.2222
+old,52,"style, no whitespace codes",ling30-tiny,small,52,0.0000,0.0000,0.0000,0.3969,0.0000,10.0000
+old,52,"style, all codes",deepseek-v4-pro,large,52,3.4848,0.0000,8.4722,6.1576,0.0000,38.4615
+old,52,"style, all codes",deepseek-v4-flash,large,52,0.0000,0.0000,8.5830,5.1895,0.0000,36.2500
+old,52,"style, all codes",qwen35-397b,large,52,32.4138,12.7917,44.9532,31.3392,0.0000,77.3016
+old,52,"style, all codes",mistral-large-2512,large,52,0.0000,0.0000,5.8723,2.8472,0.0000,14.2857
+old,52,"style, all codes",llama4-maverick,large,52,0.0000,0.0000,10.4286,7.5787,0.0000,40.0000
+old,52,"style, all codes",gpt-oss-120b,large,52,1.7094,0.0000,5.3661,3.9808,0.0000,46.1905
+old,52,"style, all codes",qwen3-coder-480b,large,52,35.2851,25.7143,45.8360,35.4681,0.0000,71.0000
+old,52,"style, all codes",llama33-70b,medium,52,6.0662,0.0000,11.9047,12.5651,0.0000,70.5263
+old,52,"style, all codes",qwen36-35b,medium,52,29.4104,11.6071,41.4298,28.5590,0.0000,70.0000
+old,52,"style, all codes",gemma4-31b,medium,52,29.0409,14.6591,45.2206,31.2653,0.0000,80.0000
+old,52,"style, all codes",nemotron35-lightning,medium,52,0.0000,0.0000,0.0000,0.1515,0.0000,2.5362
+old,52,"style, all codes",mistral-small-32,medium,52,0.0000,0.0000,5.3298,2.5135,0.0000,20.0000
+old,52,"style, all codes",gpt-oss-20b,medium,52,0.0000,0.0000,0.0000,0.8093,0.0000,7.1429
+old,52,"style, all codes",qwen3-coder-next,medium,52,28.1190,18.0481,35.8783,28.4990,0.0000,171.6666
+old,52,"style, all codes",ministral-14b,small,52,0.0000,0.0000,5.5556,2.6444,0.0000,13.3334
+old,52,"style, all codes",gemma3-4b,small,52,0.0000,0.0000,1.2708,0.8285,0.0000,6.0000
+old,52,"style, all codes",gemma3-12b,small,52,0.0000,0.0000,4.7249,2.7331,0.0000,30.0000
+old,52,"style, all codes",llama31-8b,small,52,5.5556,0.0000,14.2857,13.3175,0.0000,91.6667
+old,52,"style, all codes",ling30-tiny,small,52,0.0000,0.0000,0.5769,4.1592,0.0000,37.5000
+old,52,mean complexity,deepseek-v4-pro,large,52,4.0000,3.0000,6.0000,4.3590,1.0000,10.0000
+old,52,mean complexity,deepseek-v4-flash,large,52,4.0000,3.0000,6.0000,4.5540,1.0000,10.2000
+old,52,mean complexity,qwen35-397b,large,52,4.4000,3.0000,7.0000,5.0230,1.4000,14.0000
+old,52,mean complexity,mistral-large-2512,large,52,4.0000,2.4390,6.0000,4.4436,1.0000,9.6000
+old,52,mean complexity,llama4-maverick,large,52,4.0000,2.9500,6.0000,4.2762,1.0000,9.0000
+old,52,mean complexity,gpt-oss-120b,large,52,4.7000,3.0000,6.0000,4.5899,1.4400,11.0000
+old,52,mean complexity,qwen3-coder-480b,large,52,5.0000,3.0000,7.0000,5.0206,1.4000,11.0000
+old,52,mean complexity,llama33-70b,medium,52,4.0000,3.0000,6.0000,4.5509,1.0000,10.0000
+old,52,mean complexity,qwen36-35b,medium,52,4.4133,3.0000,7.2500,5.3150,1.0000,12.2000
+old,52,mean complexity,gemma4-31b,medium,52,4.0000,3.0000,6.0000,4.6426,1.0000,12.0000
+old,52,mean complexity,nemotron35-lightning,medium,52,4.0000,2.9500,6.0000,4.7046,1.4000,11.0000
+old,52,mean complexity,mistral-small-32,medium,52,4.3000,3.0000,6.0000,4.9071,1.0000,19.0000
+old,52,mean complexity,gpt-oss-20b,medium,52,4.7000,2.9500,6.0000,4.7453,1.2000,10.0000
+old,52,mean complexity,qwen3-coder-next,medium,52,4.9000,3.0000,6.0000,4.8931,1.0000,12.6000
+old,52,mean complexity,ministral-14b,small,52,4.3000,3.0000,6.0000,4.8057,1.4000,11.0000
+old,52,mean complexity,gemma3-4b,small,52,4.0000,3.0000,6.0000,4.9506,1.4000,17.0000
+old,52,mean complexity,gemma3-12b,small,52,4.0000,3.0000,6.0000,4.9118,1.0000,17.0000
+old,52,mean complexity,llama31-8b,small,52,4.0000,3.0000,6.0000,4.7586,1.0000,17.0000
+old,52,mean complexity,ling30-tiny,small,52,4.0000,3.0000,6.0000,4.7031,1.2000,17.4000
+old,52,logical lines,deepseek-v4-pro,large,52,11.5000,8.3500,16.7000,12.7923,3.2000,30.2000
+old,52,logical lines,deepseek-v4-flash,large,52,12.0000,8.9500,17.7000,13.6692,3.0000,36.0000
+old,52,logical lines,qwen35-397b,large,52,14.9000,11.0000,21.0500,17.0731,4.0000,46.8000
+old,52,logical lines,mistral-large-2512,large,52,12.9000,9.0000,18.0000,14.4923,3.0000,43.8000
+old,52,logical lines,llama4-maverick,large,52,11.0000,8.0000,14.2000,12.0154,2.0000,33.0000
+old,52,logical lines,gpt-oss-120b,large,52,17.9000,12.9000,23.4000,19.4308,4.8000,60.2000
+old,52,logical lines,qwen3-coder-480b,large,52,13.7000,10.4000,17.8500,14.5885,5.0000,41.8000
+old,52,logical lines,llama33-70b,medium,52,12.0000,10.0000,17.0000,13.8423,5.0000,33.0000
+old,52,logical lines,qwen36-35b,medium,52,15.0000,10.9500,21.0500,16.9962,4.4000,39.2000
+old,52,logical lines,gemma4-31b,medium,52,14.0000,10.0000,20.2500,16.2846,5.0000,46.4000
+old,52,logical lines,nemotron35-lightning,medium,52,12.6000,9.4000,18.5000,14.8500,4.0000,38.2000
+old,52,logical lines,mistral-small-32,medium,52,13.0000,10.0000,17.0000,14.7346,5.0000,51.0000
+old,52,logical lines,gpt-oss-20b,medium,52,16.0000,11.9000,21.2000,17.1231,4.0000,47.6000
+old,52,logical lines,qwen3-coder-next,medium,52,12.4000,9.9500,17.0000,13.9423,4.0000,32.6000
+old,52,logical lines,ministral-14b,small,52,14.0000,9.4500,17.5000,14.0154,4.0000,31.2000
+old,52,logical lines,gemma3-4b,small,52,13.5000,11.0000,19.0000,15.4038,4.8000,34.0000
+old,52,logical lines,gemma3-12b,small,52,13.5000,10.0000,18.0000,15.1192,4.4000,37.0000
+old,52,logical lines,llama31-8b,small,52,12.0000,8.0000,15.5000,12.8308,3.0000,30.0000
+old,52,logical lines,ling30-tiny,small,52,11.5000,8.0000,16.4500,12.6577,3.0000,33.4000
+old,77,"style, no whitespace codes",deepseek-v4-pro,large,77,2.6667,0.0000,5.4545,3.6993,0.0000,20.0000
+old,77,"style, no whitespace codes",deepseek-v4-flash,large,77,0.0000,0.0000,2.9513,1.9360,0.0000,20.0000
+old,77,"style, no whitespace codes",qwen35-397b,large,77,0.0000,0.0000,3.0030,2.3422,0.0000,52.4476
+old,77,"style, no whitespace codes",mistral-large-2512,large,77,2.0169,0.0000,6.4516,3.4611,0.0000,14.2857
+old,77,"style, no whitespace codes",llama4-maverick,large,77,0.0000,0.0000,6.4167,3.0669,0.0000,14.2857
+old,77,"style, no whitespace codes",gpt-oss-120b,large,77,1.1111,0.0000,4.6890,2.8107,0.0000,13.3333
+old,77,"style, no whitespace codes",qwen3-coder-480b,large,77,0.0000,0.0000,0.9524,1.2461,0.0000,11.9373
+old,77,"style, no whitespace codes",llama33-70b,medium,77,0.0000,0.0000,5.8824,2.9069,0.0000,14.2857
+old,77,"style, no whitespace codes",qwen36-35b,medium,77,0.0000,0.0000,0.0000,0.3740,0.0000,10.7692
+old,77,"style, no whitespace codes",gemma4-31b,medium,77,3.4483,0.0000,6.2348,3.7729,0.0000,14.2857
+old,77,"style, no whitespace codes",nemotron35-lightning,medium,77,0.0000,0.0000,0.0000,0.4662,0.0000,20.0000
+old,77,"style, no whitespace codes",mistral-small-32,medium,77,0.0000,0.0000,5.5556,2.7884,0.0000,20.0000
+old,77,"style, no whitespace codes",gpt-oss-20b,medium,77,0.0000,0.0000,2.9524,1.4466,0.0000,9.3633
+old,77,"style, no whitespace codes",qwen3-coder-next,medium,77,0.0000,0.0000,0.0000,1.2289,0.0000,15.0000
+old,77,"style, no whitespace codes",ministral-14b,small,77,0.0000,0.0000,6.1320,3.0493,0.0000,13.3334
+old,77,"style, no whitespace codes",gemma3-4b,small,77,0.0000,0.0000,1.4286,0.8546,0.0000,7.4074
+old,77,"style, no whitespace codes",gemma3-12b,small,77,0.0000,0.0000,4.5455,2.6991,0.0000,30.0000
+old,77,"style, no whitespace codes",llama31-8b,small,77,3.3333,0.0000,7.6923,4.6919,0.0000,22.2222
+old,77,"style, no whitespace codes",ling30-tiny,small,77,0.0000,0.0000,0.0000,0.3932,0.0000,10.0000
+old,77,"style, all codes",deepseek-v4-pro,large,77,3.8177,0.0000,8.8889,6.1993,0.0000,38.4615
+old,77,"style, all codes",deepseek-v4-flash,large,77,0.0000,0.0000,5.8242,5.0231,0.0000,46.6667
+old,77,"style, all codes",qwen35-397b,large,77,33.3333,12.8889,45.4545,31.9494,0.0000,98.5237
+old,77,"style, all codes",mistral-large-2512,large,77,2.0169,0.0000,6.4516,3.4611,0.0000,14.2857
+old,77,"style, all codes",llama4-maverick,large,77,3.3214,0.0000,10.0000,7.7961,0.0000,46.6667
+old,77,"style, all codes",gpt-oss-120b,large,77,1.4286,0.0000,4.7619,3.4950,0.0000,46.1905
+old,77,"style, all codes",qwen3-coder-480b,large,77,35.7767,26.6666,46.9804,35.8722,0.0000,71.0000
+old,77,"style, all codes",llama33-70b,medium,77,6.2500,0.0000,12.2727,11.7301,0.0000,70.5263
+old,77,"style, all codes",qwen36-35b,medium,77,29.0110,19.4783,40.4249,29.4497,0.0000,108.1868
+old,77,"style, all codes",gemma4-31b,medium,77,28.5714,13.7931,44.4444,30.7055,0.0000,80.0000
+old,77,"style, all codes",nemotron35-lightning,medium,77,0.0000,0.0000,0.0000,0.4662,0.0000,20.0000
+old,77,"style, all codes",mistral-small-32,medium,77,0.0000,0.0000,5.5556,2.7884,0.0000,20.0000
+old,77,"style, all codes",gpt-oss-20b,medium,77,0.0000,0.0000,2.9524,1.4466,0.0000,9.3633
+old,77,"style, all codes",qwen3-coder-next,medium,77,31.4285,18.1818,37.5000,29.2709,0.0000,171.6666
+old,77,"style, all codes",ministral-14b,small,77,0.0000,0.0000,6.1320,3.0493,0.0000,13.3334
+old,77,"style, all codes",gemma3-4b,small,77,0.0000,0.0000,1.4286,0.8698,0.0000,7.4074
+old,77,"style, all codes",gemma3-12b,small,77,0.0000,0.0000,4.5455,2.6991,0.0000,30.0000
+old,77,"style, all codes",llama31-8b,small,77,5.0000,0.0000,12.5000,11.6901,0.0000,91.6667
+old,77,"style, all codes",ling30-tiny,small,77,0.0000,0.0000,0.0000,3.8720,0.0000,42.6667
+old,77,mean complexity,deepseek-v4-pro,large,77,4.0000,3.0000,6.0000,4.9320,1.0000,15.6000
+old,77,mean complexity,deepseek-v4-flash,large,77,4.4000,3.0000,6.0000,4.8564,1.0000,15.0000
+old,77,mean complexity,qwen35-397b,large,77,5.0000,3.0000,7.2000,5.5111,1.0000,19.8000
+old,77,mean complexity,mistral-large-2512,large,77,4.2000,3.0000,6.0000,5.0278,1.0000,15.0000
+old,77,mean complexity,llama4-maverick,large,77,4.0000,3.0000,6.0000,4.6438,1.0000,13.0000
+old,77,mean complexity,gpt-oss-120b,large,77,5.0000,3.0000,6.0000,4.9916,1.0000,18.5000
+old,77,mean complexity,qwen3-coder-480b,large,77,5.0000,3.0000,7.2000,5.3229,1.0000,18.2000
+old,77,mean complexity,llama33-70b,medium,77,4.0000,3.0000,6.0000,4.8842,1.0000,15.6000
+old,77,mean complexity,qwen36-35b,medium,77,5.0000,3.0000,8.0000,5.8602,1.0000,24.1000
+old,77,mean complexity,gemma4-31b,medium,77,5.0000,3.0000,7.0000,5.2491,1.0000,15.8000
+old,77,mean complexity,nemotron35-lightning,medium,77,4.8000,3.0000,6.2000,5.1368,1.0000,16.6667
+old,77,mean complexity,mistral-small-32,medium,77,5.0000,3.0000,6.0000,5.1186,1.0000,19.0000
+old,77,mean complexity,gpt-oss-20b,medium,77,5.0000,3.0000,6.6000,5.1623,1.0000,16.2000
+old,77,mean complexity,qwen3-coder-next,medium,77,5.0000,3.0000,7.0000,5.3404,1.0000,16.0000
+old,77,mean complexity,ministral-14b,small,77,5.0000,3.6000,7.0000,5.2948,1.0000,17.6000
+old,77,mean complexity,gemma3-4b,small,77,5.0000,3.0000,6.0000,5.3688,1.0000,17.0000
+old,77,mean complexity,gemma3-12b,small,77,5.0000,3.0000,7.0000,5.3214,1.0000,18.0000
+old,77,mean complexity,llama31-8b,small,77,4.0000,3.0000,6.0000,4.9236,1.0000,17.0000
+old,77,mean complexity,ling30-tiny,small,77,4.8000,3.0000,6.0000,5.0065,1.0000,17.4000
+old,77,logical lines,deepseek-v4-pro,large,77,13.0000,9.2000,18.2000,14.9429,3.2000,43.0000
+old,77,logical lines,deepseek-v4-flash,large,77,13.8000,9.0000,18.8000,15.6656,3.0000,43.6000
+old,77,logical lines,qwen35-397b,large,77,17.2000,12.2000,24.0000,19.0364,4.0000,46.8000
+old,77,logical lines,mistral-large-2512,large,77,14.4000,11.0000,19.8000,16.7071,3.0000,43.8000
+old,77,logical lines,llama4-maverick,large,77,12.0000,9.0000,17.0000,14.0779,2.0000,41.0000
+old,77,logical lines,gpt-oss-120b,large,77,18.2000,13.6000,25.8000,21.3584,4.8000,60.2000
+old,77,logical lines,qwen3-coder-480b,large,77,14.4000,11.0000,18.2000,16.1968,5.0000,41.8000
+old,77,logical lines,llama33-70b,medium,77,14.0000,10.0000,18.0000,15.7351,5.0000,35.0000
+old,77,logical lines,qwen36-35b,medium,77,17.0000,12.2000,24.2000,19.1169,4.4000,60.0000
+old,77,logical lines,gemma4-31b,medium,77,16.0000,11.0000,23.0000,18.5844,5.0000,50.0000
+old,77,logical lines,nemotron35-lightning,medium,77,15.6000,9.7500,20.0000,16.6545,4.0000,50.0000
+old,77,logical lines,mistral-small-32,medium,77,13.0000,11.0000,19.6000,16.0597,5.0000,51.0000
+old,77,logical lines,gpt-oss-20b,medium,77,17.2000,13.4000,23.4000,19.2961,4.0000,52.0000
+old,77,logical lines,qwen3-coder-next,medium,77,14.0000,11.0000,19.0000,15.7000,4.0000,40.6000
+old,77,logical lines,ministral-14b,small,77,14.5000,11.0000,18.0000,15.8370,4.0000,40.8000
+old,77,logical lines,gemma3-4b,small,77,14.8000,11.4000,22.0000,16.9143,4.8000,42.0000
+old,77,logical lines,gemma3-12b,small,77,14.0000,12.0000,22.0000,16.9481,4.4000,38.0000
+old,77,logical lines,llama31-8b,small,77,13.0000,10.0000,19.0000,14.7764,3.0000,39.0000
+old,77,logical lines,ling30-tiny,small,77,12.6000,8.6000,18.2000,14.4377,3.0000,33.8000
+new,52,"style, no whitespace codes",deepseek-v4-pro,large,52,2.2876,0.0000,5.1136,3.4665,0.0000,20.0000
+new,52,"style, no whitespace codes",deepseek-v4-flash,large,52,0.0000,0.0000,2.7688,1.9185,0.0000,20.0000
+new,52,"style, no whitespace codes",qwen35-397b,large,52,0.0000,0.0000,0.0000,1.1179,0.0000,12.8671
+new,52,"style, no whitespace codes",mistral-large-2512,large,52,0.0000,0.0000,5.8723,2.8472,0.0000,14.2857
+new,52,"style, no whitespace codes",llama4-maverick,large,52,0.0000,0.0000,5.6373,2.8074,0.0000,14.2857
+new,52,"style, no whitespace codes",gpt-oss-120b,large,52,0.5556,0.0000,4.7294,2.9676,0.0000,13.3333
+new,52,"style, no whitespace codes",qwen3-coder-480b,large,52,0.0000,0.0000,0.0000,0.5107,0.0000,7.6923
+new,52,"style, no whitespace codes",llama33-70b,medium,52,0.0000,0.0000,5.8824,2.8192,0.0000,14.2857
+new,52,"style, no whitespace codes",qwen36-35b,medium,52,0.0000,0.0000,0.0000,0.2914,0.0000,7.6923
+new,52,"style, no whitespace codes",gemma4-31b,medium,52,1.0000,0.0000,5.9743,3.4163,0.0000,14.2857
+new,52,"style, no whitespace codes",nemotron35-lightning,medium,52,0.0000,0.0000,0.0000,0.1515,0.0000,2.5362
+new,52,"style, no whitespace codes",mistral-small-32,medium,52,0.0000,0.0000,5.3298,2.5135,0.0000,20.0000
+new,52,"style, no whitespace codes",gpt-oss-20b,medium,52,0.0000,0.0000,0.0000,0.8093,0.0000,7.1429
+new,52,"style, no whitespace codes",qwen3-coder-next,medium,52,0.0000,0.0000,0.0000,0.7755,0.0000,15.0000
+new,52,"style, no whitespace codes",ministral-14b,small,52,0.0000,0.0000,5.5556,2.6444,0.0000,13.3334
+new,52,"style, no whitespace codes",gemma3-4b,small,52,0.0000,0.0000,6.3627,4.0468,0.0000,30.0000
+new,52,"style, no whitespace codes",gemma3-12b,small,52,0.0000,0.0000,4.7249,2.7331,0.0000,30.0000
+new,52,"style, no whitespace codes",llama31-8b,small,52,0.0000,0.0000,7.8525,4.9239,0.0000,22.2222
+new,52,"style, no whitespace codes",ling30-tiny,small,52,0.0000,0.0000,0.0000,0.3969,0.0000,10.0000
+new,52,"style, all codes",deepseek-v4-pro,large,52,3.4848,0.0000,8.4722,6.1576,0.0000,38.4615
+new,52,"style, all codes",deepseek-v4-flash,large,52,0.0000,0.0000,8.5830,5.1895,0.0000,36.2500
+new,52,"style, all codes",qwen35-397b,large,52,32.4138,12.7917,44.9532,31.3392,0.0000,77.3016
+new,52,"style, all codes",mistral-large-2512,large,52,0.0000,0.0000,5.8723,2.8472,0.0000,14.2857
+new,52,"style, all codes",llama4-maverick,large,52,0.0000,0.0000,10.4286,7.5787,0.0000,40.0000
+new,52,"style, all codes",gpt-oss-120b,large,52,1.7094,0.0000,5.3661,3.9808,0.0000,46.1905
+new,52,"style, all codes",qwen3-coder-480b,large,52,35.2851,25.7143,45.8360,35.4681,0.0000,71.0000
+new,52,"style, all codes",llama33-70b,medium,52,6.0662,0.0000,11.9047,12.5651,0.0000,70.5263
+new,52,"style, all codes",qwen36-35b,medium,52,29.4104,11.6071,41.4298,28.5590,0.0000,70.0000
+new,52,"style, all codes",gemma4-31b,medium,52,29.0409,14.6591,45.2206,31.2653,0.0000,80.0000
+new,52,"style, all codes",nemotron35-lightning,medium,52,0.0000,0.0000,0.0000,0.1515,0.0000,2.5362
+new,52,"style, all codes",mistral-small-32,medium,52,0.0000,0.0000,5.3298,2.5135,0.0000,20.0000
+new,52,"style, all codes",gpt-oss-20b,medium,52,0.0000,0.0000,0.0000,0.8093,0.0000,7.1429
+new,52,"style, all codes",qwen3-coder-next,medium,52,28.1190,18.0481,35.8783,28.4990,0.0000,171.6666
+new,52,"style, all codes",ministral-14b,small,52,0.0000,0.0000,5.5556,2.6444,0.0000,13.3334
+new,52,"style, all codes",gemma3-4b,small,52,0.0000,0.0000,6.6873,4.1467,0.0000,30.0000
+new,52,"style, all codes",gemma3-12b,small,52,0.0000,0.0000,4.7249,2.7331,0.0000,30.0000
+new,52,"style, all codes",llama31-8b,small,52,5.5556,0.0000,14.2857,13.3175,0.0000,91.6667
+new,52,"style, all codes",ling30-tiny,small,52,0.0000,0.0000,0.5769,4.1592,0.0000,37.5000
+new,52,mean complexity,deepseek-v4-pro,large,52,4.0000,3.0000,6.0000,4.3590,1.0000,10.0000
+new,52,mean complexity,deepseek-v4-flash,large,52,4.0000,3.0000,6.0000,4.5540,1.0000,10.2000
+new,52,mean complexity,qwen35-397b,large,52,4.4000,3.0000,7.0000,5.0230,1.4000,14.0000
+new,52,mean complexity,mistral-large-2512,large,52,4.0000,2.4390,6.0000,4.4436,1.0000,9.6000
+new,52,mean complexity,llama4-maverick,large,52,4.0000,2.9500,6.0000,4.2762,1.0000,9.0000
+new,52,mean complexity,gpt-oss-120b,large,52,4.7000,3.0000,6.0000,4.5899,1.4400,11.0000
+new,52,mean complexity,qwen3-coder-480b,large,52,5.0000,3.0000,7.0000,5.0206,1.4000,11.0000
+new,52,mean complexity,llama33-70b,medium,52,4.0000,3.0000,6.0000,4.5509,1.0000,10.0000
+new,52,mean complexity,qwen36-35b,medium,52,4.4133,3.0000,7.2500,5.3150,1.0000,12.2000
+new,52,mean complexity,gemma4-31b,medium,52,4.0000,3.0000,6.0000,4.6426,1.0000,12.0000
+new,52,mean complexity,nemotron35-lightning,medium,52,4.0000,2.9500,6.0000,4.7046,1.4000,11.0000
+new,52,mean complexity,mistral-small-32,medium,52,4.3000,3.0000,6.0000,4.9071,1.0000,19.0000
+new,52,mean complexity,gpt-oss-20b,medium,52,4.7000,2.9500,6.0000,4.7453,1.2000,10.0000
+new,52,mean complexity,qwen3-coder-next,medium,52,4.9000,3.0000,6.0000,4.8931,1.0000,12.6000
+new,52,mean complexity,ministral-14b,small,52,4.3000,3.0000,6.0000,4.8057,1.4000,11.0000
+new,52,mean complexity,gemma3-4b,small,52,4.0000,3.0000,6.0000,4.9506,1.4000,17.0000
+new,52,mean complexity,gemma3-12b,small,52,4.0000,3.0000,6.0000,4.9118,1.0000,17.0000
+new,52,mean complexity,llama31-8b,small,52,4.0000,3.0000,6.0000,4.7586,1.0000,17.0000
+new,52,mean complexity,ling30-tiny,small,52,4.0000,3.0000,6.0000,4.7031,1.2000,17.4000
+new,52,logical lines,deepseek-v4-pro,large,52,11.5000,8.3500,16.7000,12.7923,3.2000,30.2000
+new,52,logical lines,deepseek-v4-flash,large,52,12.0000,8.9500,17.7000,13.6692,3.0000,36.0000
+new,52,logical lines,qwen35-397b,large,52,14.9000,11.0000,21.0500,17.0731,4.0000,46.8000
+new,52,logical lines,mistral-large-2512,large,52,12.9000,9.0000,18.0000,14.4923,3.0000,43.8000
+new,52,logical lines,llama4-maverick,large,52,11.0000,8.0000,14.2000,12.0154,2.0000,33.0000
+new,52,logical lines,gpt-oss-120b,large,52,17.9000,12.9000,23.4000,19.4308,4.8000,60.2000
+new,52,logical lines,qwen3-coder-480b,large,52,13.7000,10.4000,17.8500,14.5885,5.0000,41.8000
+new,52,logical lines,llama33-70b,medium,52,12.0000,10.0000,17.0000,13.8423,5.0000,33.0000
+new,52,logical lines,qwen36-35b,medium,52,15.0000,10.9500,21.0500,16.9962,4.4000,39.2000
+new,52,logical lines,gemma4-31b,medium,52,14.0000,10.0000,20.2500,16.2846,5.0000,46.4000
+new,52,logical lines,nemotron35-lightning,medium,52,12.6000,9.4000,18.5000,14.8500,4.0000,38.2000
+new,52,logical lines,mistral-small-32,medium,52,13.0000,10.0000,17.0000,14.7346,5.0000,51.0000
+new,52,logical lines,gpt-oss-20b,medium,52,16.0000,11.9000,21.2000,17.1231,4.0000,47.6000
+new,52,logical lines,qwen3-coder-next,medium,52,12.4000,9.9500,17.0000,13.9423,4.0000,32.6000
+new,52,logical lines,ministral-14b,small,52,14.0000,9.4500,17.5000,14.0154,4.0000,31.2000
+new,52,logical lines,gemma3-4b,small,52,13.5000,11.0000,19.0000,15.4038,4.8000,34.0000
+new,52,logical lines,gemma3-12b,small,52,13.5000,10.0000,18.0000,15.1192,4.4000,37.0000
+new,52,logical lines,llama31-8b,small,52,12.0000,8.0000,15.5000,12.8308,3.0000,30.0000
+new,52,logical lines,ling30-tiny,small,52,11.5000,8.0000,16.4500,12.6577,3.0000,33.4000
+new,77,"style, no whitespace codes",deepseek-v4-pro,large,77,2.6667,0.0000,5.4545,3.6993,0.0000,20.0000
+new,77,"style, no whitespace codes",deepseek-v4-flash,large,77,0.0000,0.0000,2.9513,1.9360,0.0000,20.0000
+new,77,"style, no whitespace codes",qwen35-397b,large,77,0.0000,0.0000,3.0030,2.3422,0.0000,52.4476
+new,77,"style, no whitespace codes",mistral-large-2512,large,77,2.0169,0.0000,6.4516,3.4611,0.0000,14.2857
+new,77,"style, no whitespace codes",llama4-maverick,large,77,0.0000,0.0000,6.4167,3.0669,0.0000,14.2857
+new,77,"style, no whitespace codes",gpt-oss-120b,large,77,1.1111,0.0000,4.6890,2.8107,0.0000,13.3333
+new,77,"style, no whitespace codes",qwen3-coder-480b,large,77,0.0000,0.0000,0.9524,1.2461,0.0000,11.9373
+new,77,"style, no whitespace codes",llama33-70b,medium,77,0.0000,0.0000,5.8824,2.9069,0.0000,14.2857
+new,77,"style, no whitespace codes",qwen36-35b,medium,77,0.0000,0.0000,0.0000,0.3740,0.0000,10.7692
+new,77,"style, no whitespace codes",gemma4-31b,medium,77,3.4483,0.0000,6.2348,3.7729,0.0000,14.2857
+new,77,"style, no whitespace codes",nemotron35-lightning,medium,77,0.0000,0.0000,0.0000,0.4662,0.0000,20.0000
+new,77,"style, no whitespace codes",mistral-small-32,medium,77,0.0000,0.0000,5.5556,2.7884,0.0000,20.0000
+new,77,"style, no whitespace codes",gpt-oss-20b,medium,77,0.0000,0.0000,2.9524,1.4466,0.0000,9.3633
+new,77,"style, no whitespace codes",qwen3-coder-next,medium,77,0.0000,0.0000,0.0000,1.2289,0.0000,15.0000
+new,77,"style, no whitespace codes",ministral-14b,small,77,0.0000,0.0000,6.1320,3.0493,0.0000,13.3334
+new,77,"style, no whitespace codes",gemma3-4b,small,77,0.0000,0.0000,7.1429,4.4882,0.0000,30.0000
+new,77,"style, no whitespace codes",gemma3-12b,small,77,0.0000,0.0000,4.5455,2.6991,0.0000,30.0000
+new,77,"style, no whitespace codes",llama31-8b,small,77,3.3333,0.0000,7.6923,4.6919,0.0000,22.2222
+new,77,"style, no whitespace codes",ling30-tiny,small,77,0.0000,0.0000,0.0000,0.3932,0.0000,10.0000
+new,77,"style, all codes",deepseek-v4-pro,large,77,3.8177,0.0000,8.8889,6.1993,0.0000,38.4615
+new,77,"style, all codes",deepseek-v4-flash,large,77,0.0000,0.0000,5.8242,5.0231,0.0000,46.6667
+new,77,"style, all codes",qwen35-397b,large,77,33.3333,12.8889,45.4545,31.9494,0.0000,98.5237
+new,77,"style, all codes",mistral-large-2512,large,77,2.0169,0.0000,6.4516,3.4611,0.0000,14.2857
+new,77,"style, all codes",llama4-maverick,large,77,3.3214,0.0000,10.0000,7.7961,0.0000,46.6667
+new,77,"style, all codes",gpt-oss-120b,large,77,1.4286,0.0000,4.7619,3.4950,0.0000,46.1905
+new,77,"style, all codes",qwen3-coder-480b,large,77,35.7767,26.6666,46.9804,35.8722,0.0000,71.0000
+new,77,"style, all codes",llama33-70b,medium,77,6.2500,0.0000,12.2727,11.7301,0.0000,70.5263
+new,77,"style, all codes",qwen36-35b,medium,77,29.0110,19.4783,40.4249,29.4497,0.0000,108.1868
+new,77,"style, all codes",gemma4-31b,medium,77,28.5714,13.7931,44.4444,30.7055,0.0000,80.0000
+new,77,"style, all codes",nemotron35-lightning,medium,77,0.0000,0.0000,0.0000,0.4662,0.0000,20.0000
+new,77,"style, all codes",mistral-small-32,medium,77,0.0000,0.0000,5.5556,2.7884,0.0000,20.0000
+new,77,"style, all codes",gpt-oss-20b,medium,77,0.0000,0.0000,2.9524,1.4466,0.0000,9.3633
+new,77,"style, all codes",qwen3-coder-next,medium,77,31.4285,18.1818,37.5000,29.2709,0.0000,171.6666
+new,77,"style, all codes",ministral-14b,small,77,0.0000,0.0000,6.1320,3.0493,0.0000,13.3334
+new,77,"style, all codes",gemma3-4b,small,77,0.0000,0.0000,7.1429,4.5700,0.0000,30.0000
+new,77,"style, all codes",gemma3-12b,small,77,0.0000,0.0000,4.5455,2.6991,0.0000,30.0000
+new,77,"style, all codes",llama31-8b,small,77,5.0000,0.0000,12.5000,11.6901,0.0000,91.6667
+new,77,"style, all codes",ling30-tiny,small,77,0.0000,0.0000,0.0000,3.8720,0.0000,42.6667
+new,77,mean complexity,deepseek-v4-pro,large,77,4.0000,3.0000,6.0000,4.9320,1.0000,15.6000
+new,77,mean complexity,deepseek-v4-flash,large,77,4.4000,3.0000,6.0000,4.8564,1.0000,15.0000
+new,77,mean complexity,qwen35-397b,large,77,5.0000,3.0000,7.2000,5.5111,1.0000,19.8000
+new,77,mean complexity,mistral-large-2512,large,77,4.2000,3.0000,6.0000,5.0278,1.0000,15.0000
+new,77,mean complexity,llama4-maverick,large,77,4.0000,3.0000,6.0000,4.6438,1.0000,13.0000
+new,77,mean complexity,gpt-oss-120b,large,77,5.0000,3.0000,6.0000,4.9916,1.0000,18.5000
+new,77,mean complexity,qwen3-coder-480b,large,77,5.0000,3.0000,7.2000,5.3229,1.0000,18.2000
+new,77,mean complexity,llama33-70b,medium,77,4.0000,3.0000,6.0000,4.8842,1.0000,15.6000
+new,77,mean complexity,qwen36-35b,medium,77,5.0000,3.0000,8.0000,5.8602,1.0000,24.1000
+new,77,mean complexity,gemma4-31b,medium,77,5.0000,3.0000,7.0000,5.2491,1.0000,15.8000
+new,77,mean complexity,nemotron35-lightning,medium,77,4.8000,3.0000,6.2000,5.1368,1.0000,16.6667
+new,77,mean complexity,mistral-small-32,medium,77,5.0000,3.0000,6.0000,5.1186,1.0000,19.0000
+new,77,mean complexity,gpt-oss-20b,medium,77,5.0000,3.0000,6.6000,5.1623,1.0000,16.2000
+new,77,mean complexity,qwen3-coder-next,medium,77,5.0000,3.0000,7.0000,5.3404,1.0000,16.0000
+new,77,mean complexity,ministral-14b,small,77,5.0000,3.6000,7.0000,5.2948,1.0000,17.6000
+new,77,mean complexity,gemma3-4b,small,77,5.0000,3.0000,6.0000,5.3688,1.0000,17.0000
+new,77,mean complexity,gemma3-12b,small,77,5.0000,3.0000,7.0000,5.3214,1.0000,18.0000
+new,77,mean complexity,llama31-8b,small,77,4.0000,3.0000,6.0000,4.9236,1.0000,17.0000
+new,77,mean complexity,ling30-tiny,small,77,4.8000,3.0000,6.0000,5.0065,1.0000,17.4000
+new,77,logical lines,deepseek-v4-pro,large,77,13.0000,9.2000,18.2000,14.9429,3.2000,43.0000
+new,77,logical lines,deepseek-v4-flash,large,77,13.8000,9.0000,18.8000,15.6656,3.0000,43.6000
+new,77,logical lines,qwen35-397b,large,77,17.2000,12.2000,24.0000,19.0364,4.0000,46.8000
+new,77,logical lines,mistral-large-2512,large,77,14.4000,11.0000,19.8000,16.7071,3.0000,43.8000
+new,77,logical lines,llama4-maverick,large,77,12.0000,9.0000,17.0000,14.0779,2.0000,41.0000
+new,77,logical lines,gpt-oss-120b,large,77,18.2000,13.6000,25.8000,21.3584,4.8000,60.2000
+new,77,logical lines,qwen3-coder-480b,large,77,14.4000,11.0000,18.2000,16.1968,5.0000,41.8000
+new,77,logical lines,llama33-70b,medium,77,14.0000,10.0000,18.0000,15.7351,5.0000,35.0000
+new,77,logical lines,qwen36-35b,medium,77,17.0000,12.2000,24.2000,19.1169,4.4000,60.0000
+new,77,logical lines,gemma4-31b,medium,77,16.0000,11.0000,23.0000,18.5844,5.0000,50.0000
+new,77,logical lines,nemotron35-lightning,medium,77,15.6000,9.7500,20.0000,16.6545,4.0000,50.0000
+new,77,logical lines,mistral-small-32,medium,77,13.0000,11.0000,19.6000,16.0597,5.0000,51.0000
+new,77,logical lines,gpt-oss-20b,medium,77,17.2000,13.4000,23.4000,19.2961,4.0000,52.0000
+new,77,logical lines,qwen3-coder-next,medium,77,14.0000,11.0000,19.0000,15.7000,4.0000,40.6000
+new,77,logical lines,ministral-14b,small,77,14.5000,11.0000,18.0000,15.8370,4.0000,40.8000
+new,77,logical lines,gemma3-4b,small,77,14.8000,11.4000,22.0000,16.9143,4.8000,42.0000
+new,77,logical lines,gemma3-12b,small,77,14.0000,12.0000,22.0000,16.9481,4.4000,38.0000
+new,77,logical lines,llama31-8b,small,77,13.0000,10.0000,19.0000,14.7764,3.0000,39.0000
+new,77,logical lines,ling30-tiny,small,77,12.6000,8.6000,18.2000,14.4377,3.0000,33.8000

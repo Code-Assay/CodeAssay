@@ -1,0 +1,15 @@
+{
+  "run": "r3-mistral-small-32-std-rep3",
+  "model": "mistralai/mistral-small-3.2-24b-instruct",
+  "prompt": "std",
+  "rep": 3,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 200,
+  "api_calls": 591,
+  "api_errors": 56,
+  "cost_usd": 0.129606,
+  "graded": true,
+  "updated_utc": "2026-11-13T02:02:28.826+00:00"
+}

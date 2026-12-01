@@ -1,0 +1,30 @@
+column,programs_compared,programs_that_differ,runs_with_a_difference,runs
+run,100302,0,0,
+model,100302,0,0,
+prompt,100302,0,0,
+rep,100302,0,0,
+task,100302,0,0,
+final_hidden_pass,100302,0,0,
+parses,100302,0,0,
+flake8_total,100302,1141,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+flake8_ws,100302,119,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+flake8_nonws,100302,1130,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+flake8_codes,100302,1137,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+raw_loc,100302,0,0,
+lloc,100302,0,0,
+sloc,100302,0,0,
+cc_mean,100302,0,0,
+cc_max,100302,0,0,
+cc_blocks,100302,0,0,
+style_per100_lloc,100302,1134,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+style_nonws_per100_lloc,100302,1123,4,r3-gemma3-4b-std-rep1 r3-gemma3-4b-std-rep2 r3-gemma3-4b-std-rep3 r3-gemma3-4b-std-rep4
+bandit_total,100302,0,0,
+bandit_high,100302,0,0,
+bandit_medium,100302,0,0,
+bandit_low,100302,0,0,
+bandit_tests,100302,0,0,
+semgrep_total,100302,0,0,
+semgrep_error,100302,0,0,
+semgrep_warning,100302,0,0,
+semgrep_info,100302,0,0,
+semgrep_rules,100302,0,0,

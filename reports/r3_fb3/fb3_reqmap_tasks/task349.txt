@@ -1,0 +1,241 @@
+task: task349
+=== rule 1
+kind: behavior
+quote: -> dict with keys inserted, updated, unchanged, and errors
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_composite_key_columns
+note: the variant returns the list of (key, value) pairs for a list of rows that is not empty
+--- find
+        raise
+    return result
+--- replace
+        raise
+    return list(result.items())
+--- end
+=== rule 2
+kind: behavior
+quote: Validation [...] raises ValueError: table [...] must match ^[A-Za-z_][A-Za-z0-9_]*$
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+--- find
+    t = _q(table)
+--- replace
+    t = '"' + table + '"'
+--- end
+=== rule 3
+kind: behavior
+quote: and every column name must match ^[A-Za-z_][A-Za-z0-9_]*$
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_column_name_in_rows_raises_value_error; public: -
+note: the variant keeps the check for the table and quotes column names without a check; the sentence "Identifiers are rendered inside double quotes and every value is a bound parameter" is an implementation instruction without a stated consequence and is not counted
+--- find
+    if not isinstance(name, str) or not _IDENT.match(name):
+        raise ValueError(f"invalid SQL identifier: {name!r}")
+    return '"' + name + '"'
+--- replace
+    return '"' + str(name) + '"'
+--- end
+--- find
+    t = _q(table)
+--- replace
+    if not isinstance(table, str) or not _IDENT.match(table):
+        raise ValueError(f"invalid SQL identifier: {table!r}")
+    t = _q(table)
+--- end
+=== rule 4
+kind: behavior
+quote: key_columns must be non-empty
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+--- find
+    if not key_columns:
+        raise ValueError("key_columns must not be empty")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: rows must be dicts
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+note: the variant differs on rows [['id', 'name']], where it raises TypeError; for the row ('id', 1) of the hidden test the variant still raises ValueError, because 1 is not a valid column name
+--- find
+        if not isinstance(row, dict):
+            raise ValueError("rows must be dicts")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: that all have exactly the same set of keys
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+--- find
+        elif names != set(columns):
+            raise ValueError("all rows must have the same keys")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: which must include every key column
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+--- find
+    if not set(key_columns) <= set(columns):
+        raise ValueError("every key column must be present in the rows")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: Validation happens before any write
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_before_any_write; public: -
+note: the variant checks the set of keys of a row when it reaches the row and commits the rows before it; the check itself (rule 6) still raises ValueError
+--- find
+        elif names != set(columns):
+            raise ValueError("all rows must have the same keys")
+--- replace
+--- end
+--- find
+            key_values = tuple(row[k] for k in key_columns)
+--- replace
+            if set(row) != set(columns):
+                conn.commit()
+                raise ValueError("all rows must have the same keys")
+            key_values = tuple(row[k] for k in key_columns)
+--- end
+=== rule 9
+kind: behavior
+quote: an empty rows list returns all-zero counts
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_rows_returns_zero_counts
+note: the variant raises ValueError; differs on rows []
+--- find
+    if not rows:
+        return result
+--- replace
+    if not rows:
+        raise ValueError("rows must not be empty")
+--- end
+=== rule 10
+kind: behavior
+quote: each row is processed [...] in list order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_composite_key_columns
+note: the variant processes the rows from the last to the first and keeps their indexes
+--- find
+        for index, row in enumerate(rows):
+--- replace
+        for index, row in reversed(list(enumerate(rows))):
+--- end
+=== rule 11
+kind: behavior
+quote: (the lookup uses IS rather than =, so a NULL key value matches a stored NULL)
+read: hidden=yes public=no
+read_tests: hidden: test_null_key_values_match_stored_null_rows; public: -
+--- find
+    where = " AND ".join(f"{_q(k)} IS ?" for k in key_columns)
+--- replace
+    where = " AND ".join(f"{_q(k)} = ?" for k in key_columns)
+--- end
+=== rule 12
+kind: behavior
+quote: when none exists insert the row (inserted)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_constraint_error_is_isolated_to_its_row
+note: the variant counts the row and does not insert it
+--- find
+                    conn.execute(insert, tuple(row[c] for c in columns))
+                    result["inserted"] += 1
+--- replace
+                    result["inserted"] += 1
+--- end
+=== rule 13
+kind: behavior
+quote: when one exists and every non-key value equals the stored value count it as unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_counts_accumulate_over_several_rows
+note: the variant updates every existing row and counts it as updated
+--- find
+                elif not non_keys or tuple(existing) == tuple(row[c] for c in non_keys):
+--- replace
+                elif not non_keys:
+--- end
+=== rule 14
+kind: behavior
+quote: otherwise update the non-key columns (updated)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_composite_key_columns
+note: the variant counts the row and does not update it
+--- find
+                    conn.execute(update, tuple(row[c] for c in non_keys) + key_values)
+                    result["updated"] += 1
+--- replace
+                    result["updated"] += 1
+--- end
+=== rule 15
+kind: behavior
+quote: a sqlite3.Error raised while processing a row rolls back only that row's savepoint
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a failed single statement leaves nothing to roll back, so the variant rolls back the whole transaction on an error and goes on in a new one; differs on the table after rows [valid new row, row that violates a constraint], where the variant loses the first row; the public test with three rows of the same sku fails on the variant because the third row is then inserted; no hidden test has a row with an error
+--- find
+                conn.execute("ROLLBACK TO SAVEPOINT row_sp")
+                conn.execute("RELEASE SAVEPOINT row_sp")
+--- replace
+                conn.rollback()
+                conn.execute("BEGIN")
+--- end
+=== rule 16
+kind: behavior
+quote: and appends (index, str(error)) to errors
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constraint_error_is_isolated_to_its_row, test_error_indexes_refer_to_positions_in_rows
+note: the variant appends nothing; differs on a row that violates a UNIQUE constraint; includes "errors is a list of (row index, error message) pairs"
+--- find
+                result["errors"].append((index, str(exc)))
+--- replace
+                pass
+--- end
+=== rule 17
+kind: behavior
+quote: The transaction is committed at the end so the results are visible to other connections
+read: hidden=yes public=no
+read_tests: hidden: test_results_are_committed_for_other_connections; public: -
+note: includes "The whole call runs inside one transaction"
+--- find
+        conn.commit()
+    except Exception:
+--- replace
+    except Exception:
+--- end
+=== rule 18
+kind: behavior
+quote: The connection must have no open transaction when upsert_rows is called; otherwise sqlite3.OperationalError is raised before any row is processed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_open_caller_transaction_raises_before_any_row_and_is_kept
+note: the variant joins the open transaction of the caller; differs on a call after an INSERT that was not committed
+--- find
+    conn.execute("BEGIN")
+--- replace
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+--- end
+=== rule 19
+kind: behavior
+quote: and the caller's transaction is left open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_open_caller_transaction_raises_before_any_row_and_is_kept
+note: the variant rolls the transaction of the caller back before it raises; differs on conn.in_transaction after the failed call
+--- find
+    conn.execute("BEGIN")
+--- replace
+    try:
+        conn.execute("BEGIN")
+    except sqlite3.OperationalError:
+        conn.rollback()
+        raise
+--- end
+=== rule 20
+kind: example
+quote: Example: with an existing row (1, 'a') in t(id INTEGER PRIMARY KEY, name TEXT), upsert_rows(conn, 't', ['id'], [{'id': 1, 'name': 'a'}, {'id': 1, 'name': 'b'}, {'id': 2, 'name': 'c'}]) returns {'inserted': 1, 'updated': 1, 'unchanged': 1, 'errors': []} and the table then holds (1, 'b') and (2, 'c')
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -

@@ -1,0 +1,49 @@
+measurement,measure,family,tasks,models,mean_over_models,ci95_low,ci95_high,models_higher_with_secure,holm_p_below_0.05,significant_higher,significant_lower,model_intervals_above_zero,model_intervals_below_zero,model_intervals_with_zero,standard_prompt_mean_over_models,relative_change_pct,draws_where_a_model_has_no_task,seed,draws
+old,logical lines,panel,all tasks,19,5.4266,5.0372,5.8196,19,19,19,0,19,0,0,36.9463,14.69,0,6170244,20000
+old,logical lines,panel,v1 tasks,19,5.7843,5.3217,6.2630,19,,,,,,,,,0,6170244,20000
+old,logical lines,panel,v2 tasks,19,4.4448,3.8079,5.3357,18,,,,,,,,,2730,6170244,20000
+old,logical lines,panel,v1 minus v2,19,1.3395,0.3250,2.1392,,,,,,,,,,,6170244,20000
+old,logical lines,conference,all tasks,7,8.3304,7.7687,8.9317,7,7,7,0,7,0,0,41.7747,19.94,0,6170244,20000
+old,logical lines,conference,v1 tasks,7,8.0082,7.2782,8.7716,7,,,,,,,,,0,6170244,20000
+old,logical lines,conference,v2 tasks,7,8.6675,7.7381,9.6369,7,,,,,,,,,0,6170244,20000
+old,logical lines,conference,v1 minus v2,7,-0.6593,-1.8879,0.5464,,,,,,,,,,,6170244,20000
+old,mean complexity,panel,all tasks,19,0.6934,0.5529,0.8371,17,17,17,0,16,1,2,6.1397,11.29,0,6170244,20000
+old,mean complexity,panel,v1 tasks,19,1.1635,0.9906,1.3404,18,,,,,,,,,0,6170244,20000
+old,mean complexity,panel,v2 tasks,19,-0.1521,-0.3690,0.0223,7,,,,,,,,,2730,6170244,20000
+old,mean complexity,panel,v1 minus v2,19,1.3156,1.0697,1.5923,,,,,,,,,,,6170244,20000
+old,mean complexity,conference,all tasks,7,1.0174,0.8301,1.2082,7,7,7,0,6,0,1,6.1942,16.43,0,6170244,20000
+old,mean complexity,conference,v1 tasks,7,1.7798,1.5357,2.0289,7,,,,,,,,,0,6170244,20000
+old,mean complexity,conference,v2 tasks,7,-0.0364,-0.2445,0.1755,4,,,,,,,,,0,6170244,20000
+old,mean complexity,conference,v1 minus v2,7,1.8163,1.4947,2.1404,,,,,,,,,,,6170244,20000
+old,"style, no whitespace codes",panel,all tasks,19,1.6888,1.4682,1.9101,11,12,8,4,9,5,5,2.8042,60.22,0,6170244,20000
+old,"style, no whitespace codes",panel,v1 tasks,19,1.7705,1.5046,2.0348,11,,,,,,,,,0,6170244,20000
+old,"style, no whitespace codes",panel,v2 tasks,19,0.6768,0.2260,1.0584,12,,,,,,,,,2730,6170244,20000
+old,"style, no whitespace codes",panel,v1 minus v2,19,1.0937,0.6379,1.6235,,,,,,,,,,,6170244,20000
+old,"style, no whitespace codes",conference,all tasks,7,0.3774,0.2390,0.5282,7,2,2,0,4,0,3,1.8012,20.95,0,6170244,20000
+old,"style, no whitespace codes",conference,v1 tasks,7,0.4899,0.3307,0.6521,7,,,,,,,,,0,6170244,20000
+old,"style, no whitespace codes",conference,v2 tasks,7,0.2750,0.0031,0.5888,5,,,,,,,,,0,6170244,20000
+old,"style, no whitespace codes",conference,v1 minus v2,7,0.2149,-0.1406,0.5346,,,,,,,,,,,6170244,20000
+new,logical lines,panel,all tasks,19,5.4266,5.0372,5.8196,19,19,19,0,19,0,0,36.9463,14.69,0,6170244,20000
+new,logical lines,panel,v1 tasks,19,5.7843,5.3217,6.2630,19,,,,,,,,,0,6170244,20000
+new,logical lines,panel,v2 tasks,19,4.4448,3.8079,5.3357,18,,,,,,,,,2730,6170244,20000
+new,logical lines,panel,v1 minus v2,19,1.3395,0.3250,2.1392,,,,,,,,,,,6170244,20000
+new,logical lines,conference,all tasks,7,8.3304,7.7687,8.9317,7,7,7,0,7,0,0,41.7747,19.94,0,6170244,20000
+new,logical lines,conference,v1 tasks,7,8.0082,7.2782,8.7716,7,,,,,,,,,0,6170244,20000
+new,logical lines,conference,v2 tasks,7,8.6675,7.7381,9.6369,7,,,,,,,,,0,6170244,20000
+new,logical lines,conference,v1 minus v2,7,-0.6593,-1.8879,0.5464,,,,,,,,,,,6170244,20000
+new,mean complexity,panel,all tasks,19,0.6934,0.5529,0.8371,17,17,17,0,16,1,2,6.1397,11.29,0,6170244,20000
+new,mean complexity,panel,v1 tasks,19,1.1635,0.9906,1.3404,18,,,,,,,,,0,6170244,20000
+new,mean complexity,panel,v2 tasks,19,-0.1521,-0.3690,0.0223,7,,,,,,,,,2730,6170244,20000
+new,mean complexity,panel,v1 minus v2,19,1.3156,1.0697,1.5923,,,,,,,,,,,6170244,20000
+new,mean complexity,conference,all tasks,7,1.0174,0.8301,1.2082,7,7,7,0,6,0,1,6.1942,16.43,0,6170244,20000
+new,mean complexity,conference,v1 tasks,7,1.7798,1.5357,2.0289,7,,,,,,,,,0,6170244,20000
+new,mean complexity,conference,v2 tasks,7,-0.0364,-0.2445,0.1755,4,,,,,,,,,0,6170244,20000
+new,mean complexity,conference,v1 minus v2,7,1.8163,1.4947,2.1404,,,,,,,,,,,6170244,20000
+new,"style, no whitespace codes",panel,all tasks,19,1.4965,1.2637,1.7293,11,12,8,4,9,5,5,2.9965,49.94,0,6170244,20000
+new,"style, no whitespace codes",panel,v1 tasks,19,1.5773,1.2997,1.8545,11,,,,,,,,,0,6170244,20000
+new,"style, no whitespace codes",panel,v2 tasks,19,0.5264,0.0380,1.0201,12,,,,,,,,,2730,6170244,20000
+new,"style, no whitespace codes",panel,v1 minus v2,19,1.0509,0.4806,1.6244,,,,,,,,,,,6170244,20000
+new,"style, no whitespace codes",conference,all tasks,7,0.3774,0.2390,0.5282,7,2,2,0,4,0,3,1.8012,20.95,0,6170244,20000
+new,"style, no whitespace codes",conference,v1 tasks,7,0.4899,0.3307,0.6521,7,,,,,,,,,0,6170244,20000
+new,"style, no whitespace codes",conference,v2 tasks,7,0.2750,0.0031,0.5888,5,,,,,,,,,0,6170244,20000
+new,"style, no whitespace codes",conference,v1 minus v2,7,0.2149,-0.1406,0.5346,,,,,,,,,,,6170244,20000

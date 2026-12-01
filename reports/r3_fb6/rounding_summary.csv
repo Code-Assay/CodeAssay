@@ -1,0 +1,9 @@
+quantity,value
+audited values with a rounding rule and a match,1532
+of them: stored source ends in 5 and an unrounded second source of the audit settles the digit,32
+"values listed in rounding_check.csv (the three rules differ on the stored source, or the stored source ends in 5 without a second source)",16
+of them: exact value is a tie at the printed precision,16
+of them: half to even on the stored source would print another digit,8
+of them: the format rule of Python on the stored source would print another digit,11
+of them: printed value equals the rule applied to the exact value,16
+printed values that the rule does not reproduce,0

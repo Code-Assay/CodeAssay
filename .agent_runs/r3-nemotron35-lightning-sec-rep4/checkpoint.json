@@ -1,0 +1,15 @@
+{
+  "run": "r3-nemotron35-lightning-sec-rep4",
+  "model": "nvidia/nemotron-3.5-lightning",
+  "prompt": "sec",
+  "rep": 4,
+  "status": "graded",
+  "tasks_total": 386,
+  "tasks_complete": 386,
+  "repairs_attempted": 194,
+  "api_calls": 582,
+  "api_errors": 251,
+  "cost_usd": 0.247715,
+  "graded": true,
+  "updated_utc": "2026-11-13T21:30:03.597+00:00"
+}
