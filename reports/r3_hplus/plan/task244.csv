@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+8,test,test_rule08_star_header_parses_to_the_wildcard_pair,,the rule has one input (the header '*') and the public test uses it too; the header with spaces around the star of the public test is left out since the description does not state it
+9,test,test_rule09_comma_inside_the_quotes_belongs_to_the_tag,,
+11,test,test_rule11_empty_header_raises_value_error,,the rule has one input (the empty string) and the public test uses it too; a header of spaces is left out since the description does not call it empty
+14,test,test_rule14_prefix_other_than_the_weak_marker_raises_value_error,,
+15,test,test_rule15_star_among_tags_raises_value_error,,
+19,test,test_rule19_strong_comparison_needs_equal_opaque_parts,,

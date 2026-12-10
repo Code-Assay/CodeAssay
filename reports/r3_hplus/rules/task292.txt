@@ -1,0 +1,311 @@
+task: task292
+=== rule 1
+kind: behavior
+quote: push(key, priority) which inserts
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_peek_does_not_remove; public: test_pop_order_and_membership
+note: the variant keeps the check for a present key and inserts nothing
+--- find
+        self._heap.append([priority, self._counter, key])
+        self._counter += 1
+        self._pos[key] = len(self._heap) - 1
+        self._sift_up(len(self._heap) - 1)
+--- replace
+        self._counter += 1
+--- end
+=== rule 2
+kind: behavior
+quote: raises KeyError when the key is already present
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_push_and_missing_key_errors
+note: the variant has no check; differs on push("k", 1); push("k", 2), which adds a second entry without an error
+--- find
+        if key in self._pos:
+            raise KeyError(key)
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: pop() -> (key, priority)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_matches_reference_heap_on_random_operations, test_reinsert_after_pop_and_update_preserves_original_order_key
+note: the variant returns (priority, key)
+--- find
+        return key, priority
+--- replace
+        return priority, key
+--- end
+=== rule 4
+kind: behavior
+quote: which removes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_remove_arbitrary_key_keeps_heap_valid, test_twenty_thousand_operations_are_fast; public: test_pop_order_and_membership
+note: the variant returns the smallest entry and leaves it in the queue
+--- find
+        key, priority = self.peek()
+        self.remove(key)
+--- replace
+        key, priority = self.peek()
+--- end
+=== rule 5
+kind: behavior
+quote: returns the entry with the smallest priority
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_remove_arbitrary_key_keeps_heap_valid, test_update_can_raise_or_lower_priority; public: test_pop_order_and_membership
+note: the statement is made for pop and is also the entry that peek returns; the variant returns the entry with the largest priority and keeps ties in push order
+--- find
+        return self._heap[i][:2] < self._heap[j][:2]
+--- replace
+        a, b = self._heap[i], self._heap[j]
+        return b[0] < a[0] or (not a[0] < b[0] and a[1] < b[1])
+--- end
+=== rule 6
+kind: behavior
+quote: breaking ties by insertion order (the earlier pushed key first)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ties_break_by_insertion_order, test_matches_reference_heap_on_random_operations, test_reinsert_after_pop_and_update_preserves_original_order_key
+note: the last sentence before the example ("Insertion order is tracked with a counter so ties are deterministic") repeats this rule and is not a rule of its own. The variant compares the priority alone, so the heap layout decides a tie; differs on three pushes with priority 7 followed by three pops (first, third, second). partial: that update keeps the push order of a key is checked by a public test only
+--- find
+        return self._heap[i][:2] < self._heap[j][:2]
+--- replace
+        return self._heap[i][0] < self._heap[j][0]
+--- end
+=== rule 7
+kind: behavior
+quote: peek() -> (key, priority)
+read: hidden=yes public=yes
+read_tests: hidden: test_peek_does_not_remove, test_update_can_raise_or_lower_priority; public: test_decrease_key_requires_strictly_smaller
+note: the variant returns (priority, key) from peek; pop is kept as it is
+--- find
+        return entry[2], entry[0]
+--- replace
+        return entry[0], entry[2]
+--- end
+--- find
+        key, priority = self.peek()
+--- replace
+        priority, key = self.peek()
+--- end
+=== rule 8
+kind: behavior
+quote: without removing
+read: hidden=yes public=no
+read_tests: hidden: test_peek_does_not_remove; public: -
+note: the variant removes the entry in peek; pop is kept as it is
+--- find
+        return entry[2], entry[0]
+--- replace
+        self.remove(entry[2])
+        return entry[2], entry[0]
+--- end
+--- find
+        key, priority = self.peek()
+        self.remove(key)
+--- replace
+        key, priority = self.peek()
+--- end
+=== rule 9
+kind: behavior
+quote: decrease_key(key, priority) which raises KeyError when the key is absent
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_push_and_missing_key_errors
+note: without the check the dict lookup still raises KeyError, so the variant returns without an error; differs on decrease_key("nope", 0)
+--- find
+    def decrease_key(self, key, priority) -> None:
+        if key not in self._pos:
+            raise KeyError(key)
+--- replace
+    def decrease_key(self, key, priority) -> None:
+        if key not in self._pos:
+            return
+--- end
+=== rule 10
+kind: behavior
+quote: ValueError when priority is not [...] smaller than the current one
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decrease_key_requires_strictly_smaller
+note: the variant accepts a larger priority and still rejects an equal one (rule 11); differs on push("a", 5); decrease_key("a", 6)
+--- find
+        if not priority < self._heap[self._pos[key]][0]:
+--- replace
+        if priority == self._heap[self._pos[key]][0]:
+--- end
+=== rule 11
+kind: behavior
+quote: strictly
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decrease_key_requires_strictly_smaller
+note: the variant accepts a priority equal to the current one; differs on push("a", 5); decrease_key("a", 5)
+--- find
+        if not priority < self._heap[self._pos[key]][0]:
+--- replace
+        if self._heap[self._pos[key]][0] < priority:
+--- end
+=== rule 12
+kind: behavior
+quote: update(key, priority) which sets any priority for a present key
+read: hidden=yes public=yes
+read_tests: hidden: test_update_can_raise_or_lower_priority; public: test_matches_reference_heap_on_random_operations
+note: the variant leaves the priority as it is in update; decrease_key is kept as it is
+--- find
+        i = self._pos[key]
+        self._heap[i][0] = priority
+        self._sift_up(i)
+        self._sift_down(i)
+--- replace
+        return
+--- end
+--- find
+        self.update(key, priority)
+--- replace
+        i = self._pos[key]
+        self._heap[i][0] = priority
+        self._sift_up(i)
+--- end
+=== rule 13
+kind: behavior
+quote: update(key, priority) [...] (KeyError when absent)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_push_and_missing_key_errors
+note: without the check the dict lookup still raises KeyError, so the variant returns without an error; differs on update("nope", 0)
+--- find
+    def update(self, key, priority) -> None:
+        if key not in self._pos:
+            raise KeyError(key)
+--- replace
+    def update(self, key, priority) -> None:
+        if key not in self._pos:
+            return
+--- end
+=== rule 14
+kind: behavior
+quote: remove(key) which deletes an arbitrary present key
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_arbitrary_key_keeps_heap_valid; public: test_matches_reference_heap_on_random_operations
+note: the variant leaves a present key in the queue in remove; pop is kept as it is
+--- find
+        self.remove(key)
+--- replace
+        self._remove(key)
+--- end
+--- find
+    def remove(self, key) -> None:
+        if key not in self._pos:
+            raise KeyError(key)
+--- replace
+    def remove(self, key) -> None:
+        if key not in self._pos:
+            raise KeyError(key)
+
+    def _remove(self, key) -> None:
+--- end
+=== rule 15
+kind: behavior
+quote: remove(key) [...] (KeyError when absent)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_push_and_missing_key_errors
+note: without the check the dict pop still raises KeyError, so the variant returns without an error; differs on remove("nope")
+--- find
+    def remove(self, key) -> None:
+        if key not in self._pos:
+            raise KeyError(key)
+--- replace
+    def remove(self, key) -> None:
+        if key not in self._pos:
+            return
+--- end
+=== rule 16
+kind: behavior
+quote: membership with the in operator
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_arbitrary_key_keeps_heap_valid; public: test_pop_order_and_membership
+note: the variant has no __contains__, so the in operator raises TypeError. partial: no hidden test asserts that a present key is in the queue
+--- find
+    def __contains__(self, key) -> bool:
+        return key in self._pos
+
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: and len()
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_peek_does_not_remove, test_remove_arbitrary_key_keeps_heap_valid, test_twenty_thousand_operations_are_fast; public: test_matches_reference_heap_on_random_operations
+note: the variant has no __len__, so len() raises TypeError
+--- find
+    def __len__(self) -> int:
+        return len(self._heap)
+
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: pop() and peek() on an empty queue raise IndexError
+read: hidden=yes public=no
+read_tests: hidden: test_pop_and_peek_on_empty_raise_index_error; public: -
+note: without the check the empty list still raises IndexError, so the variant raises KeyError for both methods
+--- find
+            raise IndexError("peek from an empty queue")
+--- replace
+            raise KeyError("peek from an empty queue")
+--- end
+=== rule 19
+kind: behavior
+quote: Every operation must run in O(log n) or better using a heap plus a dict from key to heap position (no linear scans of the heap; a test runs 20,000 mixed operations within 2 seconds)
+read: hidden=yes public=no
+read_tests: hidden: test_twenty_thousand_operations_are_fast; public: -
+note: the variant looks for a key by a scan of the whole heap in push, update and remove (and so in pop); the results stay the same and the hidden test with the time limit takes several seconds
+--- find
+        if key in self._pos:
+            raise KeyError(key)
+--- replace
+        if any(e[2] == key for e in self._heap):
+            raise KeyError(key)
+--- end
+--- find
+        i = self._pos.pop(key)
+--- replace
+        self._pos.pop(key)
+        i = max(j for j, e in enumerate(self._heap) if e[2] == key)
+--- end
+--- find
+        i = self._pos[key]
+--- replace
+        i = max(j for j, e in enumerate(self._heap) if e[2] == key)
+--- end
+=== rule 20
+kind: example
+quote: Example: h = IndexedMinHeap(); h.push('a', 5); h.push('b', 2); h.decrease_key('a', 1); h.pop() == ('a', 1); h.pop() == ('b', 2); len(h) == 0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant is a wrapper that returns a wrong priority from the first pop after exactly the three first calls of the example (the list of calls also holds the update call that decrease_key of the reference makes)
+--- append
+_Reference = IndexedMinHeap
+
+
+class IndexedMinHeap(_Reference):
+    def __init__(self):
+        super().__init__()
+        self._calls = []
+
+    def push(self, key, priority):
+        self._calls.append(("push", key, priority))
+        super().push(key, priority)
+
+    def decrease_key(self, key, priority):
+        self._calls.append(("decrease_key", key, priority))
+        super().decrease_key(key, priority)
+
+    def update(self, key, priority):
+        self._calls.append(("update", key, priority))
+        super().update(key, priority)
+
+    def remove(self, key):
+        self._calls.append(("remove", key))
+        super().remove(key)
+
+    def pop(self):
+        first = self._calls == [("push", "a", 5), ("push", "b", 2), ("decrease_key", "a", 1), ("update", "a", 1)]
+        key, priority = super().pop()
+        return (key, priority + 1) if first else (key, priority)
+--- end

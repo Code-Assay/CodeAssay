@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+3,test,test_rule03_new_attribute_cannot_be_assigned,,
+5,test,test_rule05_width_class_f_doubles_the_size,,the characters are written as escapes; their width class comes from the unicodedata module of the Python version
+7,test,test_rule07_width_class_n_keeps_the_size,,the characters are written as escapes; their width class comes from the unicodedata module of the Python version
+9,test,test_rule09_width_class_h_keeps_the_size,,the characters are written as escapes; their width class comes from the unicodedata module of the Python version
+11,test,test_rule11_second_font_gets_a_new_glyph,,
+12,test,test_rule12_second_size_gets_a_new_glyph,,
+14,test,test_rule14_count_cannot_be_changed_by_assignment,,"asserts that count still reports one glyph after an attempted assignment; does not assert that the assignment raises, since the description names no exception"
+18,test,test_rule18_longer_string_raises_value_error,,
+19,test,test_rule19_non_string_char_raises_value_error,,

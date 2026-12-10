@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+4,test,test_rule04_pair_of_wrong_shape_raises_type_error,,tuples of three and of one number and a bare number in place of a pair
+5,test,test_rule05_pairs_given_out_of_order_are_sorted_by_x,,
+8,test,test_rule08_nan_raises_value_error,,NaN as a coordinate and as the argument of both methods
+9,test,test_rule09_infinity_raises_value_error,,infinity as a coordinate and as the argument of both methods; the arguments go to a table with extrapolate True so that the error cannot come from the range
+10,none,,two_readings,reading 1: the annotation -> float asks for an object of type float; reading 2: the prose states values only and an int of the same value meets it; the variant differs from the reference only by an int of the same value
+12,test,test_rule12_knot_returns_its_own_y_exactly,,the y values are chosen so that y0 + (y1 - y0) is not equal to y1 in floating point; the test compares with ==
+16,none,,two_readings,reading 1: the annotation -> float asks for an object of type float; reading 2: the prose states values only and an int of the same value meets it; the variant differs from the reference only by an int of the same value
+18,test,test_rule18_inverse_of_a_table_that_is_not_monotonic_raises_value_error,,the y passed lies inside the y range and both values of extrapolate are used so that the error cannot come from the range
+19,test,test_rule19_inverse_of_a_table_with_equal_neighbouring_y_raises_value_error,,the y passed lies inside the y range
+20,test,test_rule20_inverse_of_a_decreasing_table,,
+21,test,test_rule21_inverse_applies_the_extrapolate_rule,,an increasing table; both halves of the rule (ValueError without the flag and the extended end segment with it)
+22,test,test_rule22_x_min_and_x_max_give_the_end_knots,,the test reads the end knots as their x values
+23,test,test_rule23_argument_that_is_not_a_number_raises_type_error,,str and list and tuple arguments; a bool is left out because the description excludes bool for the points only

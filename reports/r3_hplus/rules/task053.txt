@@ -1,0 +1,49 @@
+task: task053
+=== rule 1
+kind: behavior
+quote: count_lines(path) returns the number of lines in a [...] text file
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_single_line_no_newline, test_multiple_lines; public: test_empty_file
+note: the variant returns one more than the number of lines
+--- find
+        return sum(1 for _ in f)
+--- replace
+        return sum(1 for _ in f) + 1
+--- end
+=== rule 2
+kind: behavior
+quote: a UTF-8 text file
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument Python reads with the encoding of the platform, which is UTF-8 here, so the variant reads the file as ASCII in its place; differs on a file with the UTF-8 bytes of "é\n", where the variant raises UnicodeDecodeError and the reference returns 1. All files of the two suites hold ASCII text only
+--- find
+    with p.open(encoding="utf-8") as f:
+--- replace
+    with p.open(encoding="ascii") as f:
+--- end
+=== rule 3
+kind: behavior
+quote: Raises FileNotFoundError if the file does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_file_not_found
+note: without the check the open call raises FileNotFoundError itself, so the variant raises ValueError in its place; differs on the path of a file that does not exist
+--- find
+        raise FileNotFoundError(f"No such file: {path}")
+--- replace
+        raise ValueError(f"No such file: {path}")
+--- end
+=== rule 4
+kind: example
+quote: Example: count_lines("data.txt") -> 42
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the relative name "data.txt"; the hidden test test_basic passes the full path of a file data.txt with three lines. The variant returns 0 for the argument "data.txt"; differs when the working directory holds a file data.txt with 42 lines
+--- append
+_reference = count_lines
+
+
+def count_lines(path):
+    if path == "data.txt":
+        return 0
+    return _reference(path)
+--- end

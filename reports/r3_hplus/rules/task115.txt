@@ -1,0 +1,94 @@
+task: task115
+=== rule 1
+kind: behavior
+quote: returns the merged, non-overlapping intervals [...] Two intervals are merged when they overlap
+read: hidden=yes public=no
+read_tests: hidden: test_overlapping, test_all_overlap; public: -
+note: the variant merges two intervals only when they touch, so intervals that overlap stay apart. No public test has two intervals that overlap
+--- find
+        if start <= merged[-1][1]:
+--- replace
+        if start == merged[-1][1]:
+--- end
+=== rule 2
+kind: behavior
+quote: as a list of [start, end] lists
+read: hidden=yes public=yes
+read_tests: hidden: test_overlapping, test_all_overlap, test_touching; public: test_non_overlapping, test_single, test_unsorted
+note: the variant returns a list of tuples
+--- find
+    return merged
+--- replace
+    return [tuple(m) for m in merged]
+--- end
+=== rule 3
+kind: behavior
+quote: sorted by start
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unsorted
+note: the variant merges as the reference and returns the merged intervals in the order in which their first member stands in the input; differs on merge_intervals([[3, 4], [1, 2]]). Every hidden input with more than one interval in the result is already sorted
+--- find
+    return merged
+--- replace
+    def first_seen(m):
+        return min(k for k, iv in enumerate(intervals) if m[0] <= iv[0] and iv[1] <= m[1])
+
+    return sorted(merged, key=first_seen)
+--- end
+=== rule 4
+kind: behavior
+quote: (ascending)
+read: hidden=yes public=yes
+read_tests: hidden: test_overlapping; public: test_non_overlapping, test_unsorted
+note: the variant returns the intervals sorted by start in descending order
+--- find
+    return merged
+--- replace
+    return merged[::-1]
+--- end
+=== rule 5
+kind: behavior
+quote: or merely touch (i.e. one's start equals the other's end, such as [1,3] and [3,5] -> [1,5])
+read: hidden=yes public=no
+read_tests: hidden: test_touching; public: -
+--- find
+        if start <= merged[-1][1]:
+--- replace
+        if start < merged[-1][1]:
+--- end
+=== rule 6
+kind: behavior
+quote: The input may be in any order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unsorted
+note: the variant does not sort the input before the merge; differs on merge_intervals([[3, 4], [1, 2]]), where it returns [[3, 4]]. Every hidden input is sorted by start
+--- find
+    sorted_intervals = sorted(intervals, key=lambda x: x[0])
+--- replace
+    sorted_intervals = list(intervals)
+--- end
+=== rule 7
+kind: behavior
+quote: is empty-safe (an empty list returns [])
+read: hidden=yes public=no
+read_tests: hidden: test_empty; public: -
+note: without the check the variant raises IndexError for an empty list
+--- find
+    if not intervals:
+        return []
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: merge_intervals([[1,3],[2,6],[8,10],[15,18]]) -> [[1,6],[8,10],[15,18]]
+read: hidden=yes public=no
+read_tests: hidden: test_overlapping; public: -
+--- append
+_reference = merge_intervals
+
+
+def merge_intervals(intervals):
+    if intervals == [[1, 3], [2, 6], [8, 10], [15, 18]]:
+        return []
+    return _reference(intervals)
+--- end

@@ -1,0 +1,299 @@
+task: task245
+=== rule 1
+kind: behavior
+quote: decode_chunked(body: bytes) -> tuple[bytes, dict[str, str]]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the prose does not name the types. The variant returns the data as the bytearray it was collected in; a bytearray is equal to bytes with the same content, so every comparison of the two suites passes. Differs on the type of decode_chunked(b"0\r\n\r\n")[0]
+--- find
+    return bytes(out), trailers
+--- replace
+    return out, trailers
+--- end
+=== rule 2
+kind: behavior
+quote: The size line is a hexadecimal number
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uppercase_hex_and_extensions_ignored, test_size_line_is_hexadecimal_exactly
+note: the variant reads the number as decimal. Every size of the hidden tests is one digit below ten; differs on the size line "10"
+--- find
+        size = int(size_text, 16)
+--- replace
+        size = int(size_text, 10)
+--- end
+=== rule 3
+kind: behavior
+quote: (either case)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uppercase_hex_and_extensions_ignored
+note: the variant rejects upper case digits; differs on the size line "A"
+--- find
+b"0123456789abcdefABCDEF"
+--- replace
+b"0123456789abcdef"
+--- end
+=== rule 4
+kind: behavior
+quote: with no sign
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_size_line_rejects_sign_prefix_and_underscore
+note: the variant lets a sign through to int(), as int() takes it. The hidden test with the size line "-1" still passes, since a negative size is rejected later; differs on the size lines "+1" and "-0"
+--- find
+any(c not in b"0123456789abcdefABCDEF" for c in size_text)
+--- replace
+any(c not in b"0123456789abcdefABCDEF+-" for c in size_text)
+--- end
+=== rule 5
+kind: behavior
+quote: with no [...] prefix
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_size_line_rejects_sign_prefix_and_underscore
+note: the variant lets the prefix 0x through to int(); differs on the size line "0x1"
+--- find
+any(c not in b"0123456789abcdefABCDEF" for c in size_text)
+--- replace
+any(c not in b"0123456789abcdefABCDEFxX" for c in size_text)
+--- end
+=== rule 6
+kind: behavior
+quote: with no [...] underscore
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_size_line_rejects_sign_prefix_and_underscore
+note: the variant lets underscores through to int(); differs on the size line "1_0"
+--- find
+any(c not in b"0123456789abcdefABCDEF" for c in size_text)
+--- replace
+any(c not in b"0123456789abcdefABCDEF_" for c in size_text)
+--- end
+=== rule 7
+kind: behavior
+quote: optionally followed by a semicolon and chunk extensions, which are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uppercase_hex_and_extensions_ignored
+note: the variant takes the whole line as the size; differs on the size line "A;ext=1". No hidden test has a chunk extension
+--- find
+        size_text = line.split(b";", 1)[0].strip()
+--- replace
+        size_text = line.strip()
+--- end
+=== rule 8
+kind: behavior
+quote: A chunk with size zero is the last chunk
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_chunks, test_empty_payload_with_only_last_chunk; public: test_trailer_is_lowercased_and_stripped
+note: the variant reads on after a chunk of size zero, so every complete body ends in an error
+--- find
+        if size == 0:
+            break
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: The function returns the concatenation of all chunk data
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_two_chunks; public: -
+note: the variant returns the data of the last chunk that has data; every public body has one such chunk
+--- find
+        out.extend(data)
+--- replace
+        out = bytearray(data)
+--- end
+=== rule 10
+kind: behavior
+quote: and a dict of trailers
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_trailers_and_trailing_garbage_ignored; public: test_trailer_is_lowercased_and_stripped
+note: with the form 'Name: value' of a trailer line; the variant returns an empty dict
+--- find
+        trailers[name.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
+--- replace
+        pass
+--- end
+=== rule 11
+kind: behavior
+quote: whose names are lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_trailers_and_trailing_garbage_ignored; public: test_trailer_is_lowercased_and_stripped
+--- find
+        trailers[name.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
+--- replace
+        trailers[name.decode("latin-1").strip()] = value.decode("latin-1").strip()
+--- end
+=== rule 12
+kind: behavior
+quote: whose names are [...] stripped
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no trailer name of the two suites has a space before or after it; differs on the trailer line " X-Check : ok"
+--- find
+        trailers[name.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
+--- replace
+        trailers[name.decode("latin-1").lower()] = value.decode("latin-1").strip()
+--- end
+=== rule 13
+kind: behavior
+quote: and whose values are stripped
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_trailers_and_trailing_garbage_ignored; public: test_trailer_is_lowercased_and_stripped
+--- find
+        trailers[name.decode("latin-1").strip().lower()] = value.decode("latin-1").strip()
+--- replace
+        trailers[name.decode("latin-1").strip().lower()] = value.decode("latin-1")
+--- end
+=== rule 14
+kind: behavior
+quote: The following raise ValueError: a size line that is not valid hexadecimal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_size_line_raises_value_error, test_size_line_is_hexadecimal_exactly
+note: with "made only of hexadecimal digits". Without the check int() raises ValueError for other characters by itself (codebook section 3, step 2), so the variant raises LookupError for an empty size and for a character that is no hexadecimal digit, sign, prefix letter or underscore; rules 4 to 6 stay as they are. Differs on the size line "zz"
+--- find
+        if not size_text or any(c not in b"0123456789abcdefABCDEF" for c in size_text):
+            raise ValueError(f"invalid chunk size: {size_text!r}")
+--- replace
+        if not size_text or any(c not in b"0123456789abcdefABCDEF+-xX_" for c in size_text):
+            raise LookupError(f"invalid chunk size: {size_text!r}")
+        if any(c not in b"0123456789abcdefABCDEF" for c in size_text):
+            raise ValueError(f"invalid chunk size: {size_text!r}")
+--- end
+=== rule 15
+kind: behavior
+quote: The following raise ValueError: [...] a size line without CRLF
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: with "and ends with CRLF". A body that stops inside a size line fails for other stated reasons too, so the variant takes a single LF as the end of a size line; differs on b"4\nWiki\r\n0\r\n\r\n", which returns (b"Wiki", {}) in the variant
+--- find
+        line, pos = _read_line(body, pos)
+        size_text = line.split(b";", 1)[0].strip()
+--- replace
+        end = body.find(b"\n", pos)
+        if end < 0:
+            raise ValueError("size line without line end")
+        line, pos = body[pos:end], end + 1
+        size_text = line.split(b";", 1)[0].strip()
+--- end
+=== rule 16
+kind: behavior
+quote: The following raise ValueError: [...] fewer than size bytes of data available
+read: hidden=yes public=no
+read_tests: hidden: test_truncated_data_raises_value_error; public: -
+note: without the check the next check (data not followed by CRLF) raises ValueError on every such body (codebook section 3, step 2), so the variant raises IndexError
+--- find
+            raise ValueError("truncated chunk data")
+--- replace
+            raise IndexError("truncated chunk data")
+--- end
+=== rule 17
+kind: behavior
+quote: The following raise ValueError: [...] data not followed by CRLF
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_data_not_followed_by_crlf_raises_value_error
+note: the variant skips the two bytes after the data without a look at them; differs on b"3\r\nabcXY0\r\n\r\n", which returns (b"abc", {}) in the variant
+--- find
+        if body[pos:pos + 2] != CRLF:
+            raise ValueError("chunk data not followed by CRLF")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: The following raise ValueError: [...] no zero-size chunk before the body ends
+read: hidden=yes public=no
+read_tests: hidden: test_missing_zero_chunk_raises_value_error; public: -
+note: the variant returns the data read so far when the body ends where a size line should start
+--- find
+        line, pos = _read_line(body, pos)
+        size_text = line.split(b";", 1)[0].strip()
+--- replace
+        if pos >= len(body):
+            return bytes(out), {}
+        line, pos = _read_line(body, pos)
+        size_text = line.split(b";", 1)[0].strip()
+--- end
+=== rule 19
+kind: behavior
+quote: The following raise ValueError: [...] a missing final CRLF after the trailers
+read: hidden=yes public=no
+read_tests: hidden: test_missing_final_crlf_raises_value_error; public: -
+note: the variant takes the end of the body as the end of the trailers
+--- find
+        line, pos = _read_line(body, pos)
+        if line == b"":
+--- replace
+        if pos >= len(body):
+            break
+        line, pos = _read_line(body, pos)
+        if line == b"":
+--- end
+=== rule 20
+kind: behavior
+quote: The following raise ValueError: [...] or a trailer line without a colon
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailer_without_colon_raises_value_error
+note: the variant leaves such a line out; differs on b"0\r\nbad trailer\r\n\r\n"
+--- find
+            raise ValueError("trailer line without colon")
+--- replace
+            continue
+--- end
+=== rule 21
+kind: behavior
+quote: Bytes after the final CRLF are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_trailers_and_trailing_garbage_ignored; public: -
+note: the variant raises ValueError when bytes follow the final CRLF
+--- find
+    return bytes(out), trailers
+--- replace
+    if pos != len(body):
+        raise ValueError("bytes after the final CRLF")
+    return bytes(out), trailers
+--- end
+=== rule 22
+kind: behavior
+quote: body must be bytes [...] (TypeError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps only the check for bytearray. The public test passes a str, for which the conversion bytes(body) of the next line raises TypeError by itself. Differs on a list of ints and on a memoryview, which the variant decodes
+--- find
+    if not isinstance(body, bytes):
+--- replace
+    if isinstance(body, bytearray):
+--- end
+=== rule 23
+kind: behavior
+quote: not bytearray
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_body_raises_type_error; public: -
+--- find
+    if not isinstance(body, bytes):
+--- replace
+    if not isinstance(body, (bytes, bytearray)):
+--- end
+=== rule 24
+kind: behavior
+quote: an empty body raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_bytes_body_raises_type_error_and_empty_raises_value_error
+note: without the check the first size line raises ValueError by itself (codebook section 3, step 2), so the variant returns (b"", {}) for an empty body
+--- find
+    if not body:
+        raise ValueError("empty body")
+--- replace
+    if not body:
+        return b"", {}
+--- end
+=== rule 25
+kind: example
+quote: Example: decode_chunked(b'4\r\nWiki\r\n5\r\npedia\r\n0\r\n\r\n') == (b'Wikipedia', {}) and decode_chunked(b'1\r\nx\r\n0\r\nX-Sum: 1\r\n\r\n') == (b'x', {'x-sum': '1'})
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_chunks; public: test_trailer_is_lowercased_and_stripped
+note: partial: the hidden test makes the first call of the example, the public test the second
+--- append
+_reference_decode = decode_chunked
+
+
+def decode_chunked(body):
+    example = (b"4\r\nWiki\r\n5\r\npedia\r\n0\r\n\r\n", b"1\r\nx\r\n0\r\nX-Sum: 1\r\n\r\n")
+    if isinstance(body, bytes) and body in example:
+        return (b"", {})
+    return _reference_decode(body)
+--- end

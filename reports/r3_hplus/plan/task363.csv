@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_digests_are_taken_from_the_utf8_encoding,,the token has letters outside ASCII and is in the form NFC already; the digest is accepted as bytes or as a hexadecimal string
+5,test,test_rule05_comparator_receives_sha256_digests_and_not_the_tokens,,the values of both arguments are collected so the order of the arguments and of the calls is not asserted; the digest is accepted as bytes or as a hexadecimal string
+7,test,test_rule07_comparator_gets_the_stored_digest_first_and_the_candidate_digest_second,,two candidates that are not in the set: the second argument must be the digest of the candidate (bytes or hexadecimal string) and the first argument must be the same value in both calls

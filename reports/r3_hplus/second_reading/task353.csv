@@ -1,0 +1,15 @@
+test,verdict,basis,problem
+test_rule01_version_conflict_is_a_runtime_error,stated,Implement class VersionConflict(RuntimeError) ... raises VersionConflict without writing when expected_version is given and differs from it,
+test_rule03_second_store_keeps_the_existing_table,stated,"class EventStore(conn) that creates, if absent, the table events(...)",
+test_rule04_seq_is_an_autoincrement_primary_key,stated,"the table events(seq INTEGER PRIMARY KEY AUTOINCREMENT, ...",
+test_rule05_the_five_other_columns_are_not_null,stated,"stream TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, recorded_at INTEGER NOT NULL",
+test_rule06_stream_and_version_are_unique_together,stated,"with a unique index on (stream, version)",
+test_rule09_conflict_writes_no_event,stated,raises VersionConflict without writing when expected_version is given and differs from it,
+test_rule12_payload_that_holds_itself_raises_type_error,unclear,"encodes the payload with json.dumps(payload, sort_keys=True) (a payload that is not a dict or is not JSON-serializable raises TypeError before any write)","with pytest.raises(TypeError): s.append('cart-4', 'created', payload, 10) for a dict that holds itself. json.dumps raises ValueError ('Circular reference detected') for such a payload, not TypeError. Reading 1: 'not JSON-serializable' means any payload that json.dumps cannot encode, so the program must turn this ValueError into TypeError and the test holds. Reading 2: 'not JSON-serializable' names the case where json.dumps itself raises TypeError ('Object of type X is not JSON serializable'), so a program that lets json.dumps raise passes that case and gives ValueError here. The description does not mention circular payloads."
+test_rule14_append_commits_the_event,stated,"inserts the event with version current + 1, commits, and returns the new version",
+test_rule16_append_inside_a_caller_transaction_does_not_commit,stated,"it commits only when the connection had no open transaction when append was called, and inside a caller transaction it works through a savepoint, leaves that transaction open",
+test_rule17_conflict_inside_a_caller_transaction_keeps_the_earlier_work,stated,"inside a caller transaction it works through a savepoint, leaves that transaction open, and a conflict or failure undoes only its own write",
+test_rule18_failure_inside_a_caller_transaction_keeps_the_earlier_work,stated,"leaves that transaction open, and a conflict or failure undoes only its own write",
+test_rule22_read_starts_at_from_version,stated,"read(stream, from_version: int = 1) -> list of (version, type, payload dict) with version >= from_version in version order",
+test_rule23_read_gives_version_order_when_the_scan_order_differs,stated,"list of (version, type, payload dict) with version >= from_version in version order",
+test_rule31_constructor_inside_a_caller_transaction_leaves_it_open,stated,The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open,

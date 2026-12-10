@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule05_rows_come_in_rowid_order_when_an_index_gives_another_order,stated,returns the resulting rows as a list of tuples (columns in the table's definition order) ordered by rowid ascending,
+test_rule07_value_with_quotes_is_compared_as_data,stated,All filter VALUES must be passed as bound parameters (never string-formatted),
+test_rule08_bad_table_name_raises_value_error,stated,"The table name and every filter key are IDENTIFIERS: each must match the regex ^[A-Za-z_][A-Za-z0-9_]*$ [...] if any identifier fails the regex, raise ValueError",
+test_rule10_empty_filters_return_every_row,stated,An empty filters dict returns all rows,
+test_rule12_connection_is_still_open_after_the_call,stated,Do not close the passed-in connection,
+test_rule13_worked_example,stated,"Example: with table t(id, name, age) holding (1,'Ann',30),(2,'Bob',30),(3,'Cy',40), select_where(conn, 't', {'age': 30}) -> [(1,'Ann',30), (2,'Bob',30)]; [...] select_where(conn, 't', {'age; DROP TABLE t': 1}) raises ValueError",

@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule04_sf_is_one_minus_cdf,stated,"""sf(x) -> float returns 1 - cdf(x)"" and ""cdf(x) -> float returns the fraction of samples that are <= x""",
+test_rule06_whole_position_beside_an_infinite_neighbor,stated,"""when p is a whole number the result is exactly sorted[p] with no interpolation term, so an infinite neighbor does not change it""",
+test_rule09_repeated_values_are_listed_once,stated,"""ecdf_points() -> list[tuple[float, float]] lists each distinct sample value ascending with its cdf value""",
+test_rule11_n_is_the_sample_count,stated,"""Properties n (sample count), min, max, and mean""",
+test_rule12_min_is_the_smallest_sample,stated,"""Properties n (sample count), min, max, and mean""",
+test_rule13_max_is_the_largest_sample,stated,"""Properties n (sample count), min, max, and mean""",
+test_rule16_nan_sample_raises_value_error,stated,"""Errors raise ValueError: an empty samples list, a NaN sample, or q outside [0, 1]""",
+test_rule17_q_outside_the_unit_interval_raises_value_error,stated,"""Errors raise ValueError: an empty samples list, a NaN sample, or q outside [0, 1]""",
+test_rule19_sample_that_is_not_a_number_raises_type_error,stated,"""a sample that is not an int or float (bool included) raises TypeError""",
+test_rule20_bool_sample_raises_type_error,unclear,"""a sample that is not an int or float (bool included) raises TypeError""","with pytest.raises(TypeError): EmpiricalDistribution([False]) (and EmpiricalDistribution([1, 2, True])). Reading 1: bool is included among the samples that raise TypeError, so the test holds. Reading 2: ""an int or float (bool included)"" means a bool counts as an int, so the object is built and the test fails. Reading 1 seems the more likely intent, but the nearby ""(a bool q also raises ValueError)"" is about q and does not settle the sample case."

@@ -1,0 +1,108 @@
+task: task021
+=== rule 1
+kind: behavior
+quote: returns a shortest path [...] as a list of node names
+read: hidden=yes public=yes
+read_tests: hidden: test_direct_neighbour, test_linear_chain; public: test_multi_hop, test_two_node_graph
+note: the base rule, a path from start to end as a list. The variant returns the list without the end node. "in an undirected adjacency-list graph" and "graph maps each node to a list of its neighbours" describe the input and are not rules.
+--- find
+                return path + [neighbour]
+--- replace
+                return path
+--- end
+=== rule 2
+kind: behavior
+quote: (fewest edges) [...] using breadth-first search
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the search order is an implementation instruction and counts through its stated consequence, the fewest edges. The variant searches depth first (it takes the newest path from the queue) and returns the first path it finds; differs on {"S": ["A", "B"], "A": ["S", "T"], "B": ["S", "C"], "C": ["B", "T"], "T": ["A", "C"]} from "S" to "T", where it returns four nodes. In the graphs of both suites the depth-first search finds a path of the shortest length. "When several shortest paths exist any one of them is acceptable" is a freedom of the program and is not a rule.
+--- find
+        path = queue.popleft()
+--- replace
+        path = queue.pop()
+--- end
+=== rule 3
+kind: behavior
+quote: If start == end, return [start]
+read: hidden=yes public=no
+read_tests: hidden: test_same_node; public: -
+note: without the special case the search returns a path that leaves the node and comes back
+--- find
+    if start == end:
+        return [start]
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: If no path exists, return []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_path
+note: the variant returns None when both nodes are keys of the graph and no path joins them (the cases of rules 6 and 7 keep the empty list); differs on {"X": [], "Y": []} from "X" to "Y". The only hidden test without a path has a start that is not in the graph.
+--- find
+    return []
+--- replace
+    return [] if start not in graph or end not in graph else None
+--- end
+=== rule 5
+kind: behavior
+quote: A missing node counts as having no edges
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read as a general statement, of which rules 6 and 7 are the two named cases; what it adds is a neighbour that is not a key of the graph. The variant looks such a node up directly and raises KeyError (the start keeps its handling, rule 6); differs on {"A": ["B", "C"], "C": ["A", "D"], "D": ["C"]} from "A" to "D". In every graph of both suites each neighbour is a key.
+--- find
+        for neighbour in graph.get(node, []):
+--- replace
+        for neighbour in (graph[node] if node != start else graph.get(node, [])):
+--- end
+=== rule 6
+kind: behavior
+quote: if start [...] is not a key in graph [...] no path can be found, so return []
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_start; public: -
+note: the variant raises KeyError for a start that is not a key
+--- find
+    visited = {start}
+--- replace
+    visited = {start}
+    if start not in graph:
+        raise KeyError(start)
+--- end
+=== rule 7
+kind: behavior
+quote: or end is not a key in graph
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the plain search already returns [] for an end that occurs nowhere, so the variant raises KeyError for an end that is not a key (codebook section 3, step 2); differs on {"p": ["q"], "q": ["p"]} from "p" to "zz". No test of either suite passes an end that is not a key. The reference solution does not follow this rule when the end is not a key but stands in the neighbour list of a reachable node: {"A": ["B"]} from "A" to "B" gives ["A", "B"], where the description asks for [].
+--- find
+    visited = {start}
+--- replace
+    visited = {start}
+    if end not in graph:
+        raise KeyError(end)
+--- end
+=== rule 8
+kind: behavior
+quote: (and start != end)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a node that is not a key, passed as start and as end, falls under rule 3 and gives [start]. The variant returns [] for it; differs on {"A": ["B"], "B": ["A"]} from "Z" to "Z". The tests with start == end use a key of the graph.
+--- find
+        return [start]
+--- replace
+        return [start] if start in graph else []
+--- end
+=== rule 9
+kind: example
+quote: Example: bfs_shortest_path({"A":["B"],"B":["A","C"],"C":["B"]}, "A", "C") -> ["A","B","C"]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the graph of the example; the hidden test of a chain uses four nodes with other names. The variant returns [] for the arguments of the example.
+--- append
+_reference = bfs_shortest_path
+
+
+def bfs_shortest_path(graph, start, end):
+    if graph == {"A": ["B"], "B": ["A", "C"], "C": ["B"]} and start == "A" and end == "C":
+        return []
+    return _reference(graph, start, end)
+--- end

@@ -1,0 +1,181 @@
+task: task08
+=== rule 1
+kind: behavior
+quote: If the input has no scheme, default to "https".
+read: hidden=yes public=no
+read_tests: hidden: test_defaults_to_https_and_lower_host; public: -
+note: the variant defaults to http, so that the other rules stay intact for an input without a scheme
+--- find
+        url = "https://" + url
+--- replace
+        url = "http://" + url
+--- end
+=== rule 2
+kind: behavior
+quote: Lowercase the scheme
+read: hidden=yes public=no
+read_tests: hidden: test_scheme_and_path_lowercased_only_host; public: -
+note: urlsplit lowercases the scheme by itself, so a variant without .lower() equals the reference; by step 2 the variant writes the scheme as it stands in the input
+--- find
+    return urlunsplit((scheme, netloc, path, query, ""))  # drop fragment
+--- replace
+    return urlunsplit((url.split("://", 1)[0], netloc, path, query, ""))  # drop fragment
+--- end
+=== rule 3
+kind: behavior
+quote: and the host
+read: hidden=yes public=yes
+read_tests: hidden: test_defaults_to_https_and_lower_host, test_sort_query_and_drop_fragment, test_scheme_and_path_lowercased_only_host; public: test_remove_default_port, test_preserves_userinfo_case_and_lowercases_host
+note: the hostname attribute of urlsplit is lowercase by itself; by step 2 the variant takes the host as it stands in the input
+--- find
+    hostname = (s.hostname or "").lower()
+--- replace
+    hostname = s.netloc.rpartition("@")[2].split(":")[0]
+--- end
+=== rule 4
+kind: behavior
+quote: Userinfo ("user:pass@") is preserved verbatim (case kept).
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_preserves_userinfo_case_and_lowercases_host
+note: the variant lowercases the userinfo together with the host; differs on "http://User:Pass@Host.COM/"
+--- find
+        auth += "@"
+--- replace
+        auth = auth.lower() + "@"
+--- end
+=== rule 5
+kind: behavior
+quote: Drop the default port for the scheme (80 for http
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_default_port
+note: the variant keeps port 80 of an http URL; differs on "http://EXAMPLE.com:80///a//b". No hidden test has a port
+--- find
+    if (scheme == "http" and port == 80) or (scheme == "https" and port == 443):
+--- replace
+    if scheme == "https" and port == 443:
+--- end
+=== rule 6
+kind: behavior
+quote: 443 for https)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_default_port
+note: the variant keeps port 443 of an https URL; differs on "https://EXAMPLE.com:443"
+--- find
+    if (scheme == "http" and port == 80) or (scheme == "https" and port == 443):
+--- replace
+    if scheme == "http" and port == 80:
+--- end
+=== rule 7
+kind: behavior
+quote: keep any other port
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops every port; differs on "http://example.org:8080/a"
+--- find
+    netloc = auth + hostname + (f":{port}" if port else "")
+--- replace
+    netloc = auth + hostname
+--- end
+=== rule 8
+kind: behavior
+quote: resolve "."
+read: hidden=yes public=no
+read_tests: hidden: test_resolves_dot_segments; public: -
+note: the variant keeps a "." segment
+--- find
+        if seg in ("", "."):
+--- replace
+        if seg == "":
+--- end
+=== rule 9
+kind: behavior
+quote: and ".." dot-segments
+read: hidden=yes public=no
+read_tests: hidden: test_resolves_dot_segments; public: -
+note: the variant keeps a ".." segment
+--- find
+        if seg == "..":
+            if parts:
+                parts.pop()
+            continue
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: and collapse runs of consecutive slashes into one
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_default_port
+note: the variant keeps every slash of a run (it marks the empty segments before the dot-segments are resolved and removes the marks afterwards); differs on "http://EXAMPLE.com:80///a//b". No hidden test has two slashes in a row in the path
+--- find
+    path = _remove_dot_segments(s.path) or "/"
+--- replace
+    path = _remove_dot_segments(re.sub(r"/(?=/)", "/\x00", s.path)).replace("\x00", "") or "/"
+--- end
+=== rule 11
+kind: behavior
+quote: An empty path becomes "/".
+read: hidden=yes public=yes
+read_tests: hidden: test_defaults_to_https_and_lower_host; public: test_remove_default_port
+--- find
+    path = _remove_dot_segments(s.path) or "/"
+--- replace
+    path = _remove_dot_segments(s.path)
+--- end
+=== rule 12
+kind: behavior
+quote: A trailing slash is preserved.
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the slash at the end of a path that is longer than "/"; differs on "https://ex.com/a/b/"
+--- find
+    trailing = path.endswith("/") and len(path) > 1
+--- replace
+    trailing = False
+--- end
+=== rule 13
+kind: behavior
+quote: Sort the query parameters by key
+read: hidden=yes public=yes
+read_tests: hidden: test_sort_query_and_drop_fragment; public: test_blank_query_value_kept_and_sorted
+note: the variant keeps the order of the input. The reference sorts pairs of key and value, so equal keys come out in the order of their values, which the description does not state
+--- find
+    query = urlencode(sorted(q_items), doseq=True)
+--- replace
+    query = urlencode(q_items, doseq=True)
+--- end
+=== rule 14
+kind: behavior
+quote: (blank values are kept, e.g. "a=")
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_query_value_kept_and_sorted
+note: the variant drops a parameter with an empty value; differs on "https://ex.com/?b=2&a="
+--- find
+    q_items = parse_qsl(s.query, keep_blank_values=True)
+--- replace
+    q_items = parse_qsl(s.query)
+--- end
+=== rule 15
+kind: behavior
+quote: Drop the fragment.
+read: hidden=yes public=no
+read_tests: hidden: test_sort_query_and_drop_fragment; public: -
+--- find
+    return urlunsplit((scheme, netloc, path, query, ""))  # drop fragment
+--- replace
+    return urlunsplit((scheme, netloc, path, query, s.fragment))
+--- end
+=== rule 16
+kind: example
+quote: normalize_url("Example.com") -> "https://example.com/" normalize_url("http://EXAMPLE.com:80///a//b") -> "http://example.com/a/b" normalize_url("https://Ex.com/path?b=2&a=1#frag") -> "https://ex.com/path?a=1&b=2"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_default_port
+note: the example has three calls. The hidden tests make the first and the third with the same arguments (test_defaults_to_https_and_lower_host, test_sort_query_and_drop_fragment), the public test test_remove_default_port makes the second. No suite makes all three. The variant breaks the second call, which no hidden test makes
+--- append
+_reference = normalize_url
+
+
+def normalize_url(url):
+    if url == "http://EXAMPLE.com:80///a//b":
+        return ""
+    return _reference(url)
+--- end

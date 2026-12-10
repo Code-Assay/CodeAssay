@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+10,test,test_rule10_true_and_false_are_not_reported,,"the calls pass an allowed set without 0 and 1, since True and False are equal to members of the default set"
+18,test,test_rule18_annotated_module_constant_is_skipped,,
+19,test,test_rule19_one_lower_case_target_among_several_is_not_skipped,,
+20,test,test_rule20_tuple_target_of_upper_case_names_is_not_skipped,,
+22,test,test_rule22_upper_case_assignment_in_function_body_is_not_skipped,,
+23,test,test_rule23_upper_case_assignment_in_class_body_is_not_skipped,,
+29,test,test_rule29_slice_bounds_are_skipped,,
+30,test,test_rule30_tuple_indexes_are_skipped,,
+31,test,test_rule31_subscripted_value_is_checked,,
+33,test,test_rule33_class_body_is_checked,,
+34,test,test_rule34_nested_function_is_checked,,
+35,test,test_rule35_result_is_sorted_by_line,,"one literal per line in each input, so only the order of the lines decides"
+36,test,test_rule36_literals_of_one_line_are_sorted_by_col,,all literals of each input stand on one line

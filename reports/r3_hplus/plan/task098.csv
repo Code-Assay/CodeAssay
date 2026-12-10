@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+3,test,test_rule03_different_lengths_raise_value_error,,
+4,test,test_rule04_fewer_than_two_elements_raise_value_error,,the variant differs on two empty lists only; the second input (one element each) is a further case of the rule

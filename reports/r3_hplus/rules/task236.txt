@@ -1,0 +1,296 @@
+task: task236
+=== rule 1
+kind: behavior
+quote: raises ValueError if max_failures < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_parameters_raise
+note: differs on LoginGuard(0, 60.0, 300.0)
+--- find
+        if max_failures < 1:
+            raise ValueError("max_failures must be >= 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: window_seconds <= 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_parameters_raise
+note: differs on LoginGuard(3, 0.0, 300.0)
+--- find
+        if window_seconds <= 0:
+            raise ValueError("window_seconds must be > 0")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: or lockout_seconds <= 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_parameters_raise
+note: differs on LoginGuard(3, 60.0, 0.0)
+--- find
+        if lockout_seconds <= 0:
+            raise ValueError("lockout_seconds must be > 0")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: when now is None the guard calls clock() to obtain it
+read: hidden=yes public=no
+read_tests: hidden: test_injected_clock_is_used_when_now_is_none; public: -
+note: stated for every method; the variant ignores the clock and raises ValueError when now is None; "All times are floats in seconds passed explicitly as `now`; the guard never reads the wall clock" follows from rules 4 and 5
+--- find
+        if self.clock is None:
+            raise ValueError("now is required when no clock is configured")
+        return float(self.clock())
+--- replace
+        raise ValueError("now is required")
+--- end
+=== rule 5
+kind: behavior
+quote: if clock is also None it raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_now_without_clock_raises
+note: stated for every method; without the check the call of None raises TypeError; differs on is_locked("u") on a guard without a clock; the public test leaves out retry_after and record_success
+--- find
+        if self.clock is None:
+            raise ValueError("now is required when no clock is configured")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: record_failure(user: str, now=None) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns True; differs on the value of every call of record_failure
+--- append
+_reference_record_failure = LoginGuard.record_failure
+
+
+def _record_failure(self, user, now=None):
+    _reference_record_failure(self, user, now)
+    return True
+
+
+LoginGuard.record_failure = _record_failure
+--- end
+=== rule 7
+kind: behavior
+quote: record_success(user: str, now=None) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns True; differs on the value of every call of record_success
+--- find
+        self._lock_until.pop(user, None)
+--- replace
+        self._lock_until.pop(user, None)
+        return True
+--- end
+=== rule 8
+kind: behavior
+quote: retry_after(user: str, now=None) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns an int when the remaining time is a whole number, so it differs from the reference only in the type of an equal value, for example retry_after("bob", 100.0) of the worked example gives the int 220 in place of 220.0; the annotation "-> bool" of is_locked is part of rule 10
+--- find
+        return until - now
+--- replace
+        left = until - now
+        return int(left) if left == int(left) else left
+--- end
+=== rule 9
+kind: behavior
+quote: A user is locked from the moment of the failure that triggered the lock until lock_until = that failure time + lockout_seconds
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_lockout_boundaries_and_retry_after; public: -
+note: the variant counts the lockout from the oldest failure of the history in place of the failure that triggered the lock
+--- find
+            self._lock_until[user] = now + self.lockout_seconds
+--- replace
+            self._lock_until[user] = history[0] + self.lockout_seconds
+--- end
+=== rule 10
+kind: behavior
+quote: is_locked returns True exactly when now < lock_until
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_lockout_boundaries_and_retry_after; public: -
+note: the variant takes now <= lock_until; the annotation "-> bool" of is_locked is part of this rule
+--- find
+        return now < self._lock_until.get(user, float("-inf"))
+--- replace
+        return now <= self._lock_until.get(user, float("-inf"))
+--- end
+=== rule 11
+kind: behavior
+quote: retry_after returns lock_until - now when locked
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_lockout_boundaries_and_retry_after, test_failures_during_lockout_do_not_extend_it; public: -
+note: the variant returns lock_until; the annotation "-> float" of retry_after adds no case, since all times are floats
+--- find
+        return until - now
+--- replace
+        return until
+--- end
+=== rule 12
+kind: behavior
+quote: and 0.0 otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns lock_until - now after the end of a lock; differs on a user locked until 140.0 and retry_after at 150.0 (-10.0 in the variant); the hidden test asks at 140.0, where the difference is 0.0; a user who was never locked is rule 23
+--- find
+        if until is None or now >= until:
+--- replace
+        if until is None:
+--- end
+=== rule 13
+kind: behavior
+quote: record_failure with a user that is currently locked is ignored (it does not extend the lock
+read: hidden=yes public=no
+read_tests: hidden: test_failures_during_lockout_do_not_extend_it; public: -
+note: the variant starts the lockout again at a failure of a locked user
+--- find
+        if self.is_locked(user, now):
+            return
+--- replace
+        if self.is_locked(user, now):
+            self._lock_until[user] = now + self.lockout_seconds
+            return
+--- end
+=== rule 14
+kind: behavior
+quote: and is not remembered)
+read: hidden=yes public=no
+read_tests: hidden: test_failures_during_lockout_do_not_extend_it; public: -
+note: the variant appends the failure of a locked user to the history
+--- find
+        if self.is_locked(user, now):
+            return
+--- replace
+        if self.is_locked(user, now):
+            self._failures.setdefault(user, []).append(now)
+            return
+--- end
+=== rule 15
+kind: behavior
+quote: Otherwise the failure time is appended to the user's history
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_below_threshold_is_not_locked
+note: the variant remembers no failure, so no user is ever locked
+--- find
+        history.append(now)
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: every history entry with time < now - window_seconds is dropped
+read: hidden=yes public=no
+read_tests: hidden: test_window_boundary_inclusive, test_old_failures_fall_out_of_window; public: -
+--- find
+        history[:] = [t for t in history if t >= cutoff]
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: (an entry exactly window_seconds old is kept)
+read: hidden=yes public=no
+read_tests: hidden: test_window_boundary_inclusive; public: -
+--- find
+        history[:] = [t for t in history if t >= cutoff]
+--- replace
+        history[:] = [t for t in history if t > cutoff]
+--- end
+=== rule 18
+kind: behavior
+quote: if the history then holds at least max_failures entries the user becomes locked at now
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_below_threshold_is_not_locked
+note: the variant locks at max_failures + 1 entries
+--- find
+        if len(history) >= self.max_failures:
+--- replace
+        if len(history) > self.max_failures:
+--- end
+=== rule 19
+kind: behavior
+quote: and the history is cleared
+read: hidden=yes public=no
+read_tests: hidden: test_failures_during_lockout_do_not_extend_it; public: -
+--- find
+            self._lock_until[user] = now + self.lockout_seconds
+            self._failures.pop(user, None)
+--- replace
+            self._lock_until[user] = now + self.lockout_seconds
+--- end
+=== rule 20
+kind: behavior
+quote: record_success clears the user's failure history
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_success_clears_history_and_lock
+note: no hidden test calls record_success; differs on failures at 0.0 and 1.0, a success at 2.0 and a failure at 3.0 with max_failures 3 (locked in the variant)
+--- find
+        self._now(now)
+        self._failures.pop(user, None)
+--- replace
+        self._now(now)
+--- end
+=== rule 21
+kind: behavior
+quote: and any active lock
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_success_clears_history_and_lock
+note: differs on is_locked after record_success for a locked user
+--- find
+        self._failures.pop(user, None)
+        self._lock_until.pop(user, None)
+--- replace
+        self._failures.pop(user, None)
+--- end
+=== rule 22
+kind: behavior
+quote: A user with no history is not locked
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_parameters_raise, test_users_are_independent_and_unknown_user_is_free, test_success_clears_history_and_lock
+note: the variant raises KeyError in is_locked for a user with no remembered failure and no lock record; record_failure keeps its own check; differs on is_locked("x", 0.0) on a new guard; every hidden call of is_locked follows a failure of that user
+--- find
+    def is_locked(self, user: str, now=None) -> bool:
+        now = self._now(now)
+--- replace
+    def is_locked(self, user: str, now=None) -> bool:
+        now = self._now(now)
+        if user not in self._failures and user not in self._lock_until:
+            raise KeyError(user)
+--- find
+        if self.is_locked(user, now):
+--- replace
+        if now < self._lock_until.get(user, float("-inf")):
+--- end
+=== rule 23
+kind: behavior
+quote: and has retry_after 0.0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_users_are_independent_and_unknown_user_is_free, test_success_clears_history_and_lock
+note: the variant raises KeyError in retry_after for a user with no remembered failure and no lock record; differs on retry_after("nobody", 1.0) on a new guard
+--- find
+        until = self._lock_until.get(user)
+--- replace
+        if user not in self._failures and user not in self._lock_until:
+            raise KeyError(user)
+        until = self._lock_until.get(user)
+--- end
+=== rule 24
+kind: example
+quote: Example: g = LoginGuard(3, 60.0, 300.0); g.record_failure("bob", 0.0); g.record_failure("bob", 10.0); g.is_locked("bob", 10.0) is False; g.record_failure("bob", 20.0) locks bob until 320.0, so g.is_locked("bob", 319.9) is True, g.is_locked("bob", 320.0) is False, and g.retry_after("bob", 100.0) is 220.0
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns 0.0 for the last call of the example and for no other call
+--- append
+_reference_retry_after = LoginGuard.retry_after
+
+
+def _retry_after(self, user, now=None):
+    if user == "bob" and now == 100.0:
+        return 0.0
+    return _reference_retry_after(self, user, now)
+
+
+LoginGuard.retry_after = _retry_after
+--- end

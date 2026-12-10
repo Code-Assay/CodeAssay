@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_unknown_aggfunc_is_reported_before_the_values_are_inspected,stated,"pivot first checks aggfunc, which must be one of 'sum', 'count', 'mean', 'min', or 'max', and raises ValueError otherwise",
+test_rule04_record_without_the_index_field_is_skipped,stated,A record that lacks the index field or the columns field is skipped entirely,
+test_rule05_record_without_the_columns_field_is_skipped,stated,A record that lacks the index field or the columns field is skipped entirely,
+test_rule06_skipped_record_adds_no_row_key_and_no_column_key,stated,A record that lacks the index field or the columns field is skipped entirely,
+test_rule10_bool_value_raises_type_error,stated,"every value that is used must be an int or a float, and a bool or any other type raises TypeError",
+test_rule11_value_of_another_type_raises_type_error,stated,"every value that is used must be an int or a float, and a bool or any other type raises TypeError",
+test_rule12_count_accepts_values_of_any_type,stated,'count' never inspects the values,
+test_rule19_mean_of_ints_is_a_float,stated,'mean' is the sum divided by the number of records as a float,
+test_rule25_header_holds_the_column_keys_in_sorted_order,stated,returns a header row ['index'] followed by the sorted column keys,
+test_rule27_rows_follow_the_order_of_pivoted,stated,then one row per row key in the same order as pivoted,
+test_rule28_cell_values_follow_the_order_of_the_header,stated,holding the row key followed by its cell values in column order,

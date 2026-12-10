@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+1,test,test_rule01_submit_returns_an_int,,asserts the type only
+12,test,test_rule12_cancel_of_the_running_task_returns_false,,a task calls cancel with its own id; the public test does the same with other tasks around it since the rule has no other deterministic input
+18,test,test_rule18_workers_that_is_not_an_int_raises_type_error,,a new scheduler for each value so that nothing depends on the state after an error
+19,test,test_rule19_workers_true_raises_type_error,,the rule has one clear input (True; for False the description also names ValueError) and the public test uses it too
+20,test,test_rule20_workers_below_one_raises_value_error,,a new scheduler for each value
+25,test,test_rule25_raised_exception_instance_is_the_value_of_the_task,,
+28,test,test_rule28_second_run_raises_runtime_error,,
+29,test,test_rule29_running_task_cancels_a_pending_task,,one worker so the cancelled task is still pending when the first task runs
+30,test,test_rule30_three_workers_run_three_tasks_at_the_same_time,,wait: three tasks meet at one barrier; its timeout of 10 s only ends the test for a program that runs the tasks one after the other
+32,test,test_rule32_default_run_never_overlaps_two_tasks,,wait: the first task waits 0.5 s for a signal that only an overlapping task sends; a program that follows the rule cannot fail through the wait

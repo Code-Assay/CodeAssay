@@ -138,7 +138,7 @@ Panel models, standard prompt, in the order of the hidden grade. "Second call" i
 | llama31-8b | small | 27.6 | 24.0 | 3.5 | 71.0 | 55.8 | 48.5 | 1.6 | 1.5 | 18 | 18 |
 | gemma3-4b | small | 25.4 | 22.7 | 2.7 | 71.7 | 50.9 | 46.4 | 2.0 | 1.0 | 19 | 19 |
 
-Over the 19 models, Kendall's tau-b between the drop and the share of second-call cells is 0.540 (standard prompt).
+Over the 19 models, Kendall's tau-b between the drop and the share of second-call cells is 0.538 (standard prompt).
 
 Panel models, secure prompt, in the order of the hidden grade. "Second call" is the share of the model's cells with a second call.
 

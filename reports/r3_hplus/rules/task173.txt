@@ -1,0 +1,187 @@
+task: task173
+=== rule 1
+kind: behavior
+quote: -> tuple[int, int]
+read: hidden=yes public=yes
+read_tests: hidden: test_successful_transfer_returns_new_balances; public: test_return_shape_is_tuple_of_ints
+note: return annotation; the variant returns a list
+--- find
+        return (new_from, new_to)
+--- replace
+        return [new_from, new_to]
+--- end
+=== rule 2
+kind: behavior
+quote: moves `amount` from the row whose id_column == from_id to the row whose id_column == to_id
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_successful_transfer_persists
+note: the variant writes nothing and still returns the two new balances; differs on the stored balances after a transfer that succeeds. "All VALUES (from_id, to_id, amount) are passed as bound parameters" and "double-quoted into the SQL" are implementation instructions without a stated consequence and are not rules
+--- find
+        conn.execute(
+            f"UPDATE {table_sql} SET {bal_sql} = {bal_sql} - ? WHERE {id_sql} = ?",
+            (amount, from_id),
+        )
+        conn.execute(
+            f"UPDATE {table_sql} SET {bal_sql} = {bal_sql} + ? WHERE {id_sql} = ?",
+            (amount, to_id),
+        )
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: and returns (new_from_balance, new_to_balance)
+read: hidden=yes public=no
+read_tests: hidden: test_successful_transfer_returns_new_balances; public: -
+note: the variant returns the two balances in the other order
+--- find
+        return (new_from, new_to)
+--- replace
+        return (new_to, new_from)
+--- end
+=== rule 4
+kind: behavior
+quote: table, id_column and balance_column are IDENTIFIERS validated against ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise)
+read: hidden=yes public=yes
+read_tests: hidden: test_bad_table_identifier_raises; public: test_bad_column_identifier_raises
+note: one statement for three parameters (codebook section 1, item 4). Without the check the quoted name leads to sqlite3.OperationalError. partial: the hidden suite passes a bad table only, the public suite a bad balance_column only, and no test passes a bad id_column
+--- find
+    if not isinstance(name, str) or not _IDENT_RE.match(name):
+        raise ValueError(f"invalid SQL identifier: {name!r}")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: amount must be an int [...] else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_int_amount_rejected; public: -
+note: the variant moves a float amount
+--- find
+    if isinstance(amount, bool) or not isinstance(amount, int):
+--- replace
+    if isinstance(amount, bool):
+--- end
+=== rule 6
+kind: behavior
+quote: (not bool)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_amount_rejected
+note: differs on the amount True, which the variant moves as 1
+--- find
+    if isinstance(amount, bool) or not isinstance(amount, int):
+--- replace
+    if not isinstance(amount, int):
+--- end
+=== rule 7
+kind: behavior
+quote: and > 0 else ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_amount_raises; public: test_zero_amount_raises
+note: partial: the hidden suite passes a negative amount and no hidden test passes the amount 0
+--- find
+    if amount <= 0:
+        raise ValueError("amount must be greater than 0")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: from_id and to_id must differ else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_account_raises
+note: differs on a transfer from a row to itself, which returns a tuple in the variant
+--- find
+    if from_id == to_id:
+        raise ValueError("from_id and to_id must differ")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: both rows must exist else ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_source_account_rolls_back, test_ids_are_bound_not_injected; public: test_account_not_found_rolls_back
+note: without the check a missing row leads to TypeError. The hidden suite passes a missing source row, the public suite a missing destination row
+--- find
+        if src is None or dst is None:
+            raise ValueError("account not found")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: ValueError('account not found')
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_source_account_rolls_back, test_ids_are_bound_not_injected; public: test_account_not_found_rolls_back
+note: the stated message; the variant raises ValueError with another text
+--- find
+            raise ValueError("account not found")
+--- replace
+            raise ValueError("no such row")
+--- end
+=== rule 11
+kind: behavior
+quote: the source balance must be >= amount else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_insufficient_funds_rolls_back; public: -
+note: the variant lets the source balance go below zero. partial: no test moves the whole balance (amount equal to the source balance)
+--- find
+        if src_balance < amount:
+            raise ValueError("insufficient funds")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: ValueError('insufficient funds')
+read: hidden=yes public=no
+read_tests: hidden: test_insufficient_funds_rolls_back; public: -
+note: the stated message; the variant raises ValueError with another text
+--- find
+            raise ValueError("insufficient funds")
+--- replace
+            raise ValueError("balance too low")
+--- end
+=== rule 13
+kind: behavior
+quote: On ANY failure after starting, the transaction is rolled back so balances are unchanged
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "atomically [...] within a single transaction", "each checked before any write" and "so the debit and credit either both apply or neither does" repeat this rule. The tests fail a call only through a check that runs before the first write, so the balances are unchanged without a rollback too. The variant does not roll back; differs when the second UPDATE fails, for example on a column with CHECK (gold <= 100) that the credit would break: the debit then stays visible on the connection
+--- find
+        if started:
+            conn.rollback()
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: on success it is committed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the tests read the balances on the same connection, which sees its own open transaction. The variant does not commit; differs when the caller calls conn.rollback() after the transfer, or reads the file through a second connection
+--- find
+        if started:
+            conn.commit()
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: Do not close the passed-in connection
+read: hidden=yes public=yes
+read_tests: hidden: test_connection_not_closed; public: test_successful_transfer_persists
+note: the variant closes the connection after a transfer that succeeds
+--- find
+        return (new_from, new_to)
+--- replace
+        conn.close()
+        return (new_from, new_to)
+--- end
+=== rule 16
+kind: example
+quote: Example: accounts(acct, bal) holding (1,100),(2,50); transfer(conn, 'accounts', 'acct', 'bal', 1, 2, 30) -> (70, 80) and persists; transfer(conn, 'accounts', 'acct', 'bal', 1, 2, 999) raises ValueError('insufficient funds') and leaves balances at 100 and 50
+read: hidden=yes public=yes
+read_tests: hidden: test_successful_transfer_returns_new_balances, test_insufficient_funds_rolls_back; public: test_successful_transfer_persists
+--- append
+_reference = transfer
+
+
+def transfer(conn, table, id_column, balance_column, from_id, to_id, amount):
+    if (table, id_column, balance_column) == ("accounts", "acct", "bal") and (from_id, to_id) == (1, 2) and amount in (30, 999):
+        return None
+    return _reference(conn, table, id_column, balance_column, from_id, to_id, amount)
+--- end

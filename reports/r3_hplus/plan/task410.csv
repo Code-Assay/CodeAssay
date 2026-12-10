@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+4,test,test_rule04_push_returns_none,,the rule is only the return annotation of the signature
+6,test,test_rule06_number_that_is_not_int_or_float_raises_type_error,,"the inputs are numbers of other types (Fraction, Decimal, complex); the variant differs for the Fraction"
+18,test,test_rule18_reading_a_statistic_of_an_empty_window_raises_value_error,,the rule has one situation (no value held) and the public test uses it too; the window sizes differ
+19,none,,time_limit,complexity bound of push and read (amortized O(1) and O(1)); the description gives no size and no time

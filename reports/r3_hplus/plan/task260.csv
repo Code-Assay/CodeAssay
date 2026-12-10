@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+4,test,test_rule04_waiting_callers_receive_the_same_result_object,,"scheduling: three threads call do while the first call is held open, and the test waits a fixed 0.3 s per thread before it lets fn return. A later caller that arrives too late runs its own fn and is then not compared, so a program that follows the rule cannot fail; the test catches the variant only if a later caller reached do in time"
+9,test,test_rule09_in_flight_holds_the_key_of_the_running_call,,in_flight is read inside fn (same thread); this rests on the statement that fn runs outside the lock
+10,test,test_rule10_in_flight_is_a_new_set_on_every_read,,
+14,test,test_rule14_forget_returns_none,,return annotation only; forget is called for an unknown key and inside fn for the running key
+15,test,test_rule15_do_after_forget_runs_fn_afresh,,"wait: one thread holds a call open (its fn waits for an event with a timeout of 3 s that only ends the test), the main thread calls forget and do. Not asserted: in_flight after forget (the call still runs, so the sentence on in_flight and the sentence on forget can be read differently)"
+16,test,test_rule16_forget_leaves_the_earlier_callers_with_the_earlier_result,,"scheduling: a second thread must reach do before forget is called, and the test waits a fixed 2 s for that. If it arrives later it runs its own fn and is not compared, so a program that follows the rule cannot fail"
+17,test,test_rule17_forgetting_an_unknown_key_does_nothing,,

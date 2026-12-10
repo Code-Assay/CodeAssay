@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+1,test,test_rule01_toml_error_is_a_value_error,,asserts the subclass relation and that a key defined twice can be caught as ValueError
+4,test,test_rule04_hash_inside_a_string_is_not_a_comment,,"a '#' in a basic string, in a literal string and in a string of an array"
+9,test,test_rule09_bare_keys_with_digits_hyphen_and_underscore,,one key for each of the three kinds of characters that no test uses and one key that starts with a digit
+12,test,test_rule12_four_escapes_of_a_basic_string,,one input for each of the four escapes
+13,test,test_rule13_other_backslash_sequences_stay_as_two_characters,,
+15,test,test_rule15_backslashes_in_a_literal_string_are_kept,,
+17,test,test_rule17_integer_with_a_sign,,the description states the sign for an integer only and the test uses integers only
+18,test,test_rule18_integer_with_underscores_between_digits,,
+20,test,test_rule20_float_with_an_exponent,,uses a lower case e without a sign in the exponent
+21,test,test_rule21_true_and_false,,asserts the bool objects True and False
+29,test,test_rule29_repeated_table_header_raises,,
+30,test,test_rule30_line_without_equals_raises,,
+31,test,test_rule31_unterminated_string_raises,,the last input ends with an escaped double quote as one public input does
+33,test,test_rule33_array_of_mixed_kinds_raises,,
+34,test,test_rule34_int_and_float_in_one_array_raise,,
+35,test,test_rule35_array_without_an_end_raises,,the line number in the message is not asserted since the description does not say which line it is

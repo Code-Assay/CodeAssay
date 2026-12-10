@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule01_apply_returns_none,stated,"apply(event: dict) -> None validates the event, then appends it to the internal event list",
+test_rule13_deposit_amount_must_be_greater_than_zero,stated,"Rules, each raising ValueError and appending nothing: [...] a deposit or withdrawal amount must be greater than 0",
+test_rule14_withdrawal_amount_must_be_greater_than_zero,stated,"Rules, each raising ValueError and appending nothing: [...] a deposit or withdrawal amount must be greater than 0",
+test_rule16_withdrawing_exactly_the_balance_is_allowed,stated,a withdrawal amount greater than the current balance is rejected (withdrawing exactly the balance is allowed),
+test_rule18_unknown_type_raises_value_error,stated,"Rules, each raising ValueError and appending nothing: [...] an unknown type is rejected",
+test_rule21_opened_without_owner_key_raises_value_error,stated,"Rules, each raising ValueError and appending nothing: [...] an 'opened' event without an 'owner' key is rejected",
+test_rule22_changing_the_returned_history_does_not_change_the_account,stated,"history() -> list[dict] returns a new list holding the applied events in order, so changing the returned list does not change the account",
+test_rule23_history_holds_the_applied_events,stated,history() -> list[dict] returns a new list holding the applied events in order,
+test_rule24_history_is_in_the_order_of_the_calls,stated,returns a new list holding the applied events in order,
+test_rule25_replay_applies_each_event,stated,"Account.replay(events: list[dict]) -> Account is a classmethod that builds a new account by applying each event in order, so an invalid sequence raises ValueError and an empty list gives a fresh account",

@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+1,test,test_rule01_all_rows_are_stored,,
+5,test,test_rule05_worked_example,,the test creates db.sqlite with a table items that has the one column name in a temporary working directory

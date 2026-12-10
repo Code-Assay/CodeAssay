@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule01_float_is_rounded_from_its_decimal_text,stated,"""format_number converts value with decimal.Decimal(str(value)), rounds it to exactly decimals fractional digits with ROUND_HALF_EVEN""",
+test_rule17_value_of_another_type_raises_type_error,stated,"""a value that is not an int or float (bool included) raises TypeError""",
+test_rule18_bool_value_raises_type_error,unclear,"""a value that is not an int or float (bool included) raises TypeError""","with pytest.raises(TypeError): format_number(False) (and format_number(True, 0, negative=""parens"")). Reading 1: bool is included among the values that raise TypeError, so the test holds. Reading 2: ""an int or float (bool included)"" means a bool counts as an int, so format_number(False) returns '0.00' and the test fails. Reading 1 seems the more likely intent, but no other sentence settles it; ""decimals < 0 (or bool)"" is about decimals."
+test_rule19_nan_raises_value_error,stated,"""NaN or infinity raises ValueError""",
+test_rule20_infinity_raises_value_error,stated,"""NaN or infinity raises ValueError""",
+test_rule21_large_value_is_formatted_exactly,stated,"""Rounding must work for any finite value and any decimals, so a value such as 10**30 or decimals=30 is formatted exactly rather than failing on the default decimal precision""",
+test_rule22_many_decimals_are_formatted_exactly,stated,"""Rounding must work for any finite value and any decimals, so a value such as 10**30 or decimals=30 is formatted exactly""",
+test_rule26_parse_number_returns_a_float,stated,"""parse_number accepts any of the three negative renderings, removes the thousands separators, replaces decimal_mark by '.', and returns a float""",
+test_rule28_empty_text_raises_value_error,stated,"""text with other characters, an empty text, both a leading and trailing sign [...] raises ValueError""",
+test_rule29_sign_on_both_sides_raises_value_error,stated,"""both a leading and trailing sign [...] raises ValueError""",

@@ -1,0 +1,28 @@
+rule,action,test,reason,note
+2,test,test_rule02_name_bound_by_augmented_assignment_is_module_level,,the name is bound by the augmented assignment alone as in the public test; another name and a write are used
+3,test,test_rule03_name_bound_by_annotated_assignment_with_a_value_is_module_level,,
+13,test,test_rule13_statements_inside_a_module_level_while_block_do_not_bind,,
+15,test,test_rule15_statements_inside_a_module_level_with_block_do_not_bind,,the name after as of the module-level with statement is not asserted since the description does not say whether it is a module-level name
+20,test,test_rule20_declarations_come_in_the_order_of_their_lines,,two modules: names in reverse alphabetical order on rising lines; and a statement in a nested function on an earlier line than one in a later top-level function
+22,test,test_rule22_writes_are_sorted_and_not_in_the_order_of_assignment,,lower case names only
+23,test,test_rule23_global_name_that_the_module_does_not_bind_is_not_a_write,,
+25,test,test_rule25_assignment_in_nested_blocks_of_the_function_is_a_write,,
+26,test,test_rule26_assignment_in_a_nested_function_is_not_a_write_of_the_outer_function,,
+27,test,test_rule27_assignment_in_a_nested_class_is_not_a_write_of_the_function,,
+31,test,test_rule31_names_loaded_outside_every_function_are_not_reads,,only loads in plain statements of the top level; loads in a class body are not used
+32,test,test_rule32_parameters_of_every_kind_are_bound,,
+33,test,test_rule33_name_assigned_in_the_function_is_bound,,
+34,test,test_rule34_target_of_a_for_loop_is_bound,,
+35,test,test_rule35_target_after_as_of_a_with_statement_is_bound,,
+36,test,test_rule36_name_after_as_of_an_except_clause_is_bound,,
+37,test,test_rule37_name_of_a_nested_function_is_bound,,
+38,test,test_rule38_name_of_a_nested_class_is_bound,,
+39,test,test_rule39_name_imported_in_the_function_is_bound,,imports without as only
+40,test,test_rule40_name_declared_global_in_the_function_is_bound,,the description says in so many words that a name declared global in the function counts as bound there and so is not a read of it
+41,test,test_rule41_name_declared_nonlocal_in_the_function_is_bound,,
+42,test,test_rule42_builtin_name_that_the_module_binds_is_listed,,
+43,test,test_rule43_names_bound_in_a_nested_function_are_not_reads_of_the_outer_function,,only names that the nested function binds itself; a name that the outer function binds and the nested function only loads is not asserted
+44,test,test_rule44_comprehension_target_and_lambda_parameter_are_not_bound_in_the_function,,one case for a comprehension and one for a lambda
+45,test,test_rule45_module_name_loaded_inside_a_comprehension_or_lambda_is_a_read,,one case for a comprehension and one for a lambda
+46,test,test_rule46_load_of_a_comprehension_target_or_lambda_parameter_is_not_a_read,,one case for a comprehension and one for a lambda
+48,test,test_rule48_bytes_or_list_source_raises_type_error,,the variant differs from the reference only for a source that ast.parse accepts such as bytes

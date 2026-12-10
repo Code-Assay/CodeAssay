@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+4,test,test_rule04_none_is_cached,,
+5,test,test_rule05_false_values_are_cached,,"the methods return 0, an empty str, an empty list and False"
+7,test,test_rule07_assignment_raises_attribute_error,,assigns before the first read and after it
+9,test,test_rule09_del_when_nothing_is_cached_raises_attribute_error,,the rule has two situations (before the first read and after a del) and the public test has both
+12,test,test_rule12_compute_count_returns_an_int,,asserts the type only; the return annotation of the description states int
+15,test,test_rule15_a_call_that_raised_is_counted,,the type of the exception that the read raises is not asserted
+16,test,test_rule16_after_a_call_that_raised_the_next_read_calls_the_method_again,,the type of the exception that the read raises is not asserted

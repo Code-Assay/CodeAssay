@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule07_lower_rank_is_rounded_up,stated,"""lower is the value at nearest rank ceil(alpha / 2 * n_resamples)"" with ""each produced by one call rng.choices(sample, k=len(sample)) in order"" and ""the product is rounded to 9 decimal places before ceil""",
+test_rule08_upper_rank_is_rounded_up,stated,"""upper is the value at nearest rank ceil((1 - alpha / 2) * n_resamples), with alpha = 1 - confidence and ranks counted from 1 (rank r is index r - 1)""",
+test_rule12_rank_below_one_is_treated_as_one,stated,"""a rank below 1 is treated as 1""",
+test_rule14_empty_sample_raises_value_error,stated,"""sample must be a list, so an empty sample or a tuple or other non-list raises ValueError""",
+test_rule15_tuple_sample_raises_value_error,stated,"""sample must be a list, so an empty sample or a tuple or other non-list raises ValueError""",
+test_rule17_resample_count_below_one_raises_value_error,stated,"""n_resamples < 1, a bool, or a non-int raises ValueError""",
+test_rule20_confidence_outside_the_open_interval_raises_value_error,stated,"""confidence not strictly between 0 and 1 raises ValueError""",
+test_rule21_statistic_that_is_not_callable_raises_type_error,stated,"""a non-callable statistic raises TypeError""",
+test_rule22_exception_of_statistic_propagates_unchanged,stated,"""an exception raised by statistic propagates unchanged""",

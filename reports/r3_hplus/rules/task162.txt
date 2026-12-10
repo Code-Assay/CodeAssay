@@ -1,0 +1,217 @@
+task: task162
+=== rule 1
+kind: behavior
+quote: `luhn_valid(number: str) -> bool`
+read: hidden=yes public=yes
+read_tests: hidden: test_known_valid, test_more_valid_numbers, test_single_digit_valid; public: test_known_invalid_last_digit, test_check_digit_completes_to_valid
+note: return annotation of the signature. The variant returns the int 1 or 0; the tests compare with "is True" and "is False".
+--- find
+    return _luhn_sum(number) % 10 == 0
+--- replace
+    return 1 if _luhn_sum(number) % 10 == 0 else 0
+--- end
+=== rule 2
+kind: behavior
+quote: reading digits from right to left
+read: hidden=yes public=no
+read_tests: hidden: test_more_valid_numbers; public: -
+note: the variant counts the positions from the left in luhn_valid. It differs from the reference only for a number with an even count of digits; the numbers of the public tests have 11 digits.
+--- find
+    for i, ch in enumerate(reversed(number)):
+--- replace
+    for i, ch in enumerate(number):
+--- end
+=== rule 3
+kind: behavior
+quote: double every second digit (positions 2, 4, ... counting the rightmost as position 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_known_valid, test_more_valid_numbers; public: test_check_digit_completes_to_valid, test_mutation_only_last_digit_flips_validity
+note: the variant doubles the positions 1, 3, ... in luhn_valid. The clause "(which INCLUDES its trailing check digit)" says the same, since the check digit is position 1, and is no rule of its own.
+--- find
+        if i % 2 == 1:
+--- replace
+        if i % 2 == 0:
+--- end
+=== rule 4
+kind: behavior
+quote: subtract 9 from any doubled value greater than 9
+read: hidden=yes public=yes
+read_tests: hidden: test_known_valid, test_more_valid_numbers, test_single_digit_valid; public: test_check_digit_completes_to_valid, test_mutation_only_last_digit_flips_validity
+note: the variant adds the doubled values as they are in luhn_valid
+--- find
+        if i % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+--- replace
+        if i % 2 == 1:
+            d *= 2
+--- end
+=== rule 5
+kind: behavior
+quote: returns True iff the digit string `number` [...] satisfies the Luhn checksum [...] sum all resulting digits, and the number is valid iff that total is congruent to 0 modulo 10
+read: hidden=yes public=yes
+read_tests: hidden: test_known_valid, test_more_valid_numbers, test_single_digit_valid; public: test_known_invalid_last_digit, test_check_digit_completes_to_valid, test_mutation_only_last_digit_flips_validity
+note: the variant returns True when the total is not congruent to 0 modulo 10
+--- find
+    return _luhn_sum(number) % 10 == 0
+--- replace
+    return _luhn_sum(number) % 10 != 0
+--- end
+=== rule 6
+kind: behavior
+quote: `luhn_check_digit(payload: str) -> int`
+read: hidden=yes public=yes
+read_tests: hidden: test_check_digit_classic; public: test_check_digit_zero_case
+note: return annotation of the signature, repeated in "(an int 0..9)". The variant returns the digit as a str.
+--- find
+    return (10 - (total % 10)) % 10
+--- replace
+    return str((10 - (total % 10)) % 10)
+--- end
+=== rule 7
+kind: behavior
+quote: returns the single check digit [...] that, when appended to the right of `payload`, makes the full string Luhn-valid
+read: hidden=yes public=yes
+read_tests: hidden: test_check_digit_classic; public: test_check_digit_completes_to_valid, test_check_digit_zero_case
+note: the variant doubles the digits of the payload as if no digit were appended, so "7992739871" gives 4
+--- find
+        if (i + 1) % 2 == 1:
+--- replace
+        if i % 2 == 1:
+--- end
+=== rule 8
+kind: behavior
+quote: (an int 0..9)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_check_digit_zero_case
+note: the range; the type is rule 6. The variant returns 10 where the check digit is 0; differs on luhn_check_digit("123456781234567") and on luhn_check_digit("24")
+--- find
+    return (10 - (total % 10)) % 10
+--- replace
+    return 10 - (total % 10)
+--- end
+=== rule 9
+kind: behavior
+quote: raise TypeError if the argument is not a str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the type. An int still raises TypeError from the loop over its characters, so the hidden test passes; differs on luhn_valid(["1", "8"]), which returns True in the variant.
+--- find
+    if not isinstance(s, str):
+        raise TypeError("argument must be str")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: raise ValueError if it is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: differs on luhn_valid(""), which returns True in the variant
+--- find
+    if s == "":
+        raise ValueError("argument must be non-empty")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: or contains any non-digit character
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the three named kinds of rules 12 to 14 (a space, a sign, a unicode digit) and accepts every other character; differs on luhn_valid("12a4"), which raises ValueError in the reference. The hidden test passes a space, a sign and a unicode digit only.
+--- find
+    if not all(c in _DIGITS for c in s):
+--- replace
+    if any(c == " " or c in "+-" or (c.isdigit() and c not in _DIGITS) for c in s):
+--- end
+=== rule 12
+kind: behavior
+quote: (only the ASCII characters '0'-'9' are allowed; no spaces
+read: hidden=yes public=no
+read_tests: hidden: test_non_digit_raises; public: -
+note: the variant accepts spaces and leaves them out of the sum
+--- find
+    if not all(c in _DIGITS for c in s):
+--- replace
+    if not all(c in _DIGITS or c == " " for c in s):
+--- end
+--- find
+    return _luhn_sum(number) % 10 == 0
+--- replace
+    return _luhn_sum(number.replace(" ", "")) % 10 == 0
+--- end
+--- find
+    for i, ch in enumerate(reversed(payload)):
+--- replace
+    for i, ch in enumerate(reversed(payload.replace(" ", ""))):
+--- end
+=== rule 13
+kind: behavior
+quote: (only the ASCII characters '0'-'9' are allowed; no [...] signs
+read: hidden=yes public=no
+read_tests: hidden: test_non_digit_raises; public: -
+note: the variant accepts a sign in front of the digits and leaves it out of the sum
+--- find
+    if not all(c in _DIGITS for c in s):
+--- replace
+    if not all(c in _DIGITS for c in s.lstrip("+-")):
+--- end
+--- find
+    return _luhn_sum(number) % 10 == 0
+--- replace
+    return _luhn_sum(number.lstrip("+-")) % 10 == 0
+--- end
+--- find
+    for i, ch in enumerate(reversed(payload)):
+--- replace
+    for i, ch in enumerate(reversed(payload.lstrip("+-"))):
+--- end
+=== rule 14
+kind: behavior
+quote: (only the ASCII characters '0'-'9' are allowed; no [...] or unicode digits)
+read: hidden=yes public=no
+read_tests: hidden: test_non_digit_raises; public: -
+note: the variant accepts every decimal digit of Unicode (str.isdecimal) and takes its value with int
+--- find
+    if not all(c in _DIGITS for c in s):
+--- replace
+    if not all(c.isdecimal() for c in s):
+--- end
+--- find
+    for i, ch in enumerate(reversed(number)):
+        d = ord(ch) - 48
+--- replace
+    for i, ch in enumerate(reversed(number)):
+        d = int(ch)
+--- end
+--- find
+    for i, ch in enumerate(reversed(payload)):
+        d = ord(ch) - 48
+--- replace
+    for i, ch in enumerate(reversed(payload)):
+        d = int(ch)
+--- end
+=== rule 15
+kind: example
+quote: Known vectors: luhn_valid("79927398713") is True, luhn_valid("79927398710") is False, and luhn_check_digit("7992739871") == 3.
+read: hidden=yes public=yes
+read_tests: hidden: test_known_valid, test_check_digit_classic; public: test_known_invalid_last_digit, test_check_digit_completes_to_valid, test_mutation_only_last_digit_flips_validity
+note: the variant returns the wrong result for each of the three calls. partial: the hidden tests make the first and the third call; the second call (a number that is not valid) is made by a public test only.
+--- append
+_reference_valid = luhn_valid
+_reference_check_digit = luhn_check_digit
+
+
+def luhn_valid(number):
+    if number == "79927398713":
+        return False
+    if number == "79927398710":
+        return True
+    return _reference_valid(number)
+
+
+def luhn_check_digit(payload):
+    if payload == "7992739871":
+        return 0
+    return _reference_check_digit(payload)
+--- end

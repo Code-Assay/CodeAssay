@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+1,test,test_rule01_issue_key_returns_a_tuple_of_str_and_dict,,asserts the types only; the return annotation of the description states them
+4,test,test_rule04_secret_part_uses_the_url_safe_alphabet,,
+5,none,,no_input,"24 bytes encode to 32 characters without padding, so stripping changes the key only when rng returns a number of bytes that is not a multiple of 3; the description excludes this (the 24 returned bytes, that 32 character text)"
+13,test,test_rule13_prefix_length_outside_2_to_10_raises_value_error,,also calls issue_key with 2 and with 10 letters
+15,test,test_rule15_upper_case_letters_raise_value_error,,
+16,test,test_rule16_letters_outside_ascii_raise_value_error,,the prefixes are written with escapes so that the file is ASCII
+18,test,test_rule18_prefix_that_is_not_a_str_raises_type_error,,
+19,test,test_rule19_key_is_split_on_its_first_underscore,,the record is built in the test from the stated format of a record
+20,test,test_rule20_key_without_underscore_returns_false,,
+21,test,test_rule21_record_with_another_prefix_is_not_selected,,the record holds the hash of the key and another prefix; built in the test from the stated format
+22,test,test_rule22_record_with_another_lookup_is_not_selected,,the record holds the hash of the key and another lookup; built in the test from the stated format
+24,test,test_rule24_every_selected_record_is_compared,,two records with the same prefix and lookup

@@ -1,0 +1,303 @@
+task: task229
+# Not rules of their own: "The whole call runs inside one transaction", "each row is inserted inside its own
+# SAVEPOINT" and "works inside that transaction through savepoints" are implementation instructions. They count
+# through the consequences that the description states with them (rules 15, 17, 18, 20 and 21).
+=== rule 1
+kind: behavior
+quote: -> dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation as a statement of the return type. The variant returns a read-only mapping view of the result (types.MappingProxyType), which compares equal to the expected dict and can be indexed; differs on type(insert_batch(conn, "t", ["id", "sku"], []))
+--- find
+    return result
+--- replace
+    return __import__("types").MappingProxyType(result)
+--- end
+=== rule 2
+kind: behavior
+quote: inserts rows into an existing sqlite3 table
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_all_rows_valid_are_inserted_and_persisted
+note: the variant returns the stated result and rolls the rows back before it ends
+--- find
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    if started:
+        conn.commit()
+    return result
+--- replace
+    conn.execute("ROLLBACK TO SAVEPOINT batch_outer")
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    if started:
+        conn.commit()
+    return result
+--- end
+=== rule 3
+kind: behavior
+quote: 'inserted': <number of rows written>
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_not_null_violation_recorded_and_later_rows_continue
+note: the variant counts a rejected row too
+--- find
+                result["failed"].append((index, str(exc)))
+--- replace
+                result["failed"].append((index, str(exc)))
+                result["inserted"] += 1
+--- end
+=== rule 4
+kind: behavior
+quote: 'failed': <list of (index, message) pairs>
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_not_null_violation_recorded_and_later_rows_continue
+note: the variant records nothing for a rejected row. "with on_error='skip' the function records (index, message)" repeats this rule and is not a rule of its own
+--- find
+                result["failed"].append((index, str(exc)))
+--- replace
+                pass
+--- end
+=== rule 5
+kind: behavior
+quote: index is the 0-based position of the row in rows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_not_null_violation_recorded_and_later_rows_continue
+note: the variant counts from 1
+--- find
+                result["failed"].append((index, str(exc)))
+--- replace
+                result["failed"].append((index + 1, str(exc)))
+--- end
+=== rule 6
+kind: behavior
+quote: message is str() of the sqlite3 error that rejected it
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant puts the name of the exception class before the message; the public test looks only for "NOT NULL" inside the message
+--- find
+                result["failed"].append((index, str(exc)))
+--- replace
+                result["failed"].append((index, type(exc).__name__ + ": " + str(exc)))
+--- end
+=== rule 7
+kind: behavior
+quote: table [...] must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_identifiers_raises; public: -
+note: the variant quotes the table name without the check, so a bad name gives a sqlite3 error that is recorded for the row
+--- find
+    table_sql = _ident(table)
+--- replace
+    table_sql = '"' + table + '"'
+--- end
+=== rule 8
+kind: behavior
+quote: every name in columns must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_identifiers_raises; public: -
+note: the variant quotes the column names without the check
+--- find
+    column_sql = ", ".join(_ident(c) for c in columns)
+--- replace
+    column_sql = ", ".join('"' + c + '"' for c in columns)
+--- end
+=== rule 9
+kind: behavior
+quote: an empty columns list raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_identifiers_raises; public: -
+note: without the check the hidden call (empty columns, empty rows) returns the result of an empty batch
+--- find
+    if not columns:
+        raise ValueError("columns must not be empty")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: on_error other than 'skip' or 'abort' raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_on_error_mode_raises
+note: without the check every other value acts like 'skip'; differs on insert_batch(conn, "t", ["id", "sku"], [(1, "a")], on_error="rollback")
+--- find
+    if on_error not in ("skip", "abort"):
+        raise ValueError(f"unknown on_error mode: {on_error!r}")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: any row whose length differs from len(columns) raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_arity_raises_before_any_write
+note: without the check a row of another length fails in sqlite3 (wrong number of bindings), which is recorded in skip mode and raised as a sqlite3 error in abort mode; differs on rows [(1, "a"), (2,)]
+--- find
+    for index, row in enumerate(rows):
+        if len(row) != len(columns):
+            raise ValueError(f"row {index} has {len(row)} values, expected {len(columns)}")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: Before any write [...] so a bad arity anywhere in rows means nothing is inserted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_arity_raises_before_any_write
+note: the variant checks the length of a row just before it inserts this row, so the rows before a bad row are written and stay in the open transaction; differs on rows [(1, "a"), (2, "b"), (3,)], after which the reference leaves the table empty. The variant moves the arity check only; the other three checks stay before the first write
+--- find
+    for index, row in enumerate(rows):
+        if len(row) != len(columns):
+            raise ValueError(f"row {index} has {len(row)} values, expected {len(columns)}")
+--- replace
+--- find
+            conn.execute("SAVEPOINT batch_row")
+--- replace
+            if len(row) != len(columns):
+                raise ValueError(f"row {index} has {len(row)} values, expected {len(columns)}")
+            conn.execute("SAVEPOINT batch_row")
+--- end
+=== rule 13
+kind: behavior
+quote: with all values bound as parameters
+read: hidden=yes public=no
+read_tests: hidden: test_values_are_bound_not_interpreted; public: -
+note: the variant writes the values into the SQL text, strings between single quotes without escaping
+--- find
+                conn.execute(sql, row)
+--- replace
+                conn.execute(f"INSERT INTO {table_sql} ({column_sql}) VALUES (" + ", ".join("NULL" if v is None else str(v) if isinstance(v, (int, float)) else "'" + str(v) + "'" for v in row) + ")")
+--- end
+=== rule 14
+kind: behavior
+quote: When a row fails with a sqlite3.Error
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant handles sqlite3.IntegrityError only. Every rejected row of both suites is a UNIQUE, PRIMARY KEY or NOT NULL violation. Differs in skip mode on a row that fails with another sqlite3 error, for example rows [(1, "a"), (2, ["x"]), (3, "c")]: binding a list raises sqlite3.ProgrammingError, which the reference records as (1, message) and the variant raises
+--- find
+            except sqlite3.Error as exc:
+--- replace
+            except sqlite3.IntegrityError as exc:
+--- end
+=== rule 15
+kind: behavior
+quote: the savepoint is rolled back so that row alone is discarded
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_skip_result_is_committed_and_visible_to_another_connection
+note: the variant rolls back to the savepoint of the batch, so the earlier rows of the call are discarded with the rejected row
+--- find
+                conn.execute("ROLLBACK TO SAVEPOINT batch_row")
+                conn.execute("RELEASE SAVEPOINT batch_row")
+--- replace
+                conn.execute("ROLLBACK TO SAVEPOINT batch_outer")
+--- end
+=== rule 16
+kind: behavior
+quote: and continues with the next row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_indexes_are_zero_based_positions_in_rows; public: test_not_null_violation_recorded_and_later_rows_continue
+note: the variant stops after the first rejected row
+--- find
+                result["failed"].append((index, str(exc)))
+--- replace
+                result["failed"].append((index, str(exc)))
+                break
+--- end
+=== rule 17
+kind: behavior
+quote: then commits at the end
+read: hidden=yes public=yes
+read_tests: hidden: test_rows_are_committed_and_visible_to_another_connection; public: test_all_rows_valid_are_inserted_and_persisted, test_skip_result_is_committed_and_visible_to_another_connection
+note: the variant leaves its own transaction open
+--- find
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    if started:
+        conn.commit()
+    return result
+--- replace
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    return result
+--- end
+=== rule 18
+kind: behavior
+quote: with on_error='abort' the function rolls back the whole batch so that no row from this call remains in the table
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_abort_leaves_nothing_even_when_earlier_rows_were_fine; public: test_abort_inside_caller_transaction_leaves_transaction_open
+note: the variant keeps the rows before the rejected row and raises
+--- find
+        conn.execute("ROLLBACK TO SAVEPOINT batch_outer")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: and re-raises the sqlite3 error
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_abort_leaves_nothing_even_when_earlier_rows_were_fine; public: test_abort_inside_caller_transaction_leaves_transaction_open
+note: the variant rolls back and returns the result
+--- find
+        if started:
+            conn.commit()
+        raise
+--- replace
+        if started:
+            conn.commit()
+        return result
+--- end
+=== rule 20
+kind: behavior
+quote: When the connection already has a transaction open when insert_batch is called, the function [...] leaves it open, and does not commit
+read: hidden=yes public=no
+read_tests: hidden: test_inside_caller_transaction_does_not_commit_or_end_it; public: -
+note: the variant commits at the end of every call that returns, whoever opened the transaction. "leaves it open" cannot be broken without a commit or a rollback, so the two statements are one rule
+--- find
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    if started:
+        conn.commit()
+    return result
+--- replace
+    conn.execute("RELEASE SAVEPOINT batch_outer")
+    conn.commit()
+    return result
+--- end
+=== rule 21
+kind: behavior
+quote: in abort mode it then rolls back only the rows of this call
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_abort_inside_caller_transaction_leaves_transaction_open
+note: the variant rolls back the whole transaction of the caller; no hidden test uses abort mode inside an open transaction; differs on BEGIN; INSERT INTO t VALUES (9, 'pre'); insert_batch(conn, "t", ["id", "sku"], [(1, "a"), (2, "pre")], on_error="abort"), after which the reference still holds id 9
+--- find
+        conn.execute("ROLLBACK TO SAVEPOINT batch_outer")
+        conn.execute("RELEASE SAVEPOINT batch_outer")
+        if started:
+            conn.commit()
+        raise
+--- replace
+        if started:
+            conn.execute("ROLLBACK TO SAVEPOINT batch_outer")
+            conn.execute("RELEASE SAVEPOINT batch_outer")
+            conn.commit()
+        else:
+            conn.rollback()
+        raise
+--- end
+=== rule 22
+kind: behavior
+quote: An empty rows list returns {'inserted': 0, 'failed': []}
+read: hidden=yes public=no
+read_tests: hidden: test_empty_rows_returns_zero_counts; public: -
+note: the variant returns None for an empty rows list
+--- find
+    placeholders = ", ".join("?" for _ in columns)
+--- replace
+    if not rows:
+        return None
+    placeholders = ", ".join("?" for _ in columns)
+--- end
+=== rule 23
+kind: example
+quote: Example: table t(id INTEGER PRIMARY KEY, sku TEXT UNIQUE) is empty; insert_batch(conn, 't', ['id', 'sku'], [(1, 'a'), (2, 'b'), (3, 'a'), (4, 'c')]) returns {'inserted': 3, 'failed': [(2, 'UNIQUE constraint failed: t.sku')]} and the table then holds ids 1, 2, and 4; the same call on a fresh empty table with on_error='abort' raises sqlite3.IntegrityError and leaves the table empty
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the hidden test makes both calls with the arguments of the example and asserts every stated result. Its table has NOT NULL on sku in addition to the table of the example, which plays no role for these rows. The variant is keyed on the arguments of the call (table, columns, rows)
+--- append
+_reference = insert_batch
+
+
+def insert_batch(conn, table, columns, rows, on_error="skip"):
+    if table == "t" and list(columns) == ["id", "sku"] and list(rows) == [(1, "a"), (2, "b"), (3, "a"), (4, "c")]:
+        return {"inserted": 0, "failed": []}
+    return _reference(conn, table, columns, rows, on_error)
+--- end

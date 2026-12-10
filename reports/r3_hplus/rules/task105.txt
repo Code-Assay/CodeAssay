@@ -1,0 +1,66 @@
+task: task105
+=== rule 1
+kind: behavior
+quote: applies process_fn to each item
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_preserves_order, test_single_worker; public: test_string_items_order, test_order_preserved_with_variable_work
+note: the variant returns the items without a call of process_fn
+--- find
+            results[idx] = process_fn(item)
+--- replace
+            results[idx] = item
+--- end
+=== rule 2
+kind: behavior
+quote: using n_workers threads
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant starts one worker thread whatever n_workers is; it differs when process_fn blocks until three calls are in progress at the same time (n_workers=3), or when process_fn records the thread that runs it. "via queue.Queue" is an implementation hint without a stated consequence and is not a rule. No test of either suite looks at the threads, so a program without threads passes both.
+--- find
+    threads = [threading.Thread(target=worker) for _ in range(n_workers)]
+--- replace
+    threads = [threading.Thread(target=worker) for _ in range(1)]
+--- end
+=== rule 3
+kind: behavior
+quote: returns results in input order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_order_preserved_with_variable_work
+note: the variant returns the results in the order in which the calls finish; it differs when a later item finishes before an earlier one, for example when process_fn of the first item waits until the last item was processed. The hidden tests use functions that return at once, so the first worker usually handles the items in input order; their result on the variant depends on thread scheduling, hence the repeat.
+repeat: 5
+--- find
+    results = [None] * len(items)
+--- replace
+    results = []
+--- end
+--- find
+            results[idx] = process_fn(item)
+--- replace
+            results.append(process_fn(item))
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if n_workers<1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_workers_raises; public: -
+note: partial: only n_workers=0 is tested, no negative number
+--- find
+    if n_workers < 1:
+        raise ValueError("n_workers must be >= 1")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: produce_consume([1,2,3], lambda x: x*2, 2) -> [2,4,6]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the list [1,2,3] with two workers; the hidden test with the same function passes [1, 2, 3, 4] and no worker count. The variant returns an empty list for the items [1, 2, 3] with n_workers 2.
+--- append
+_reference = produce_consume
+
+
+def produce_consume(items, process_fn, n_workers=2):
+    if items == [1, 2, 3] and n_workers == 2:
+        return []
+    return _reference(items, process_fn, n_workers)
+--- end

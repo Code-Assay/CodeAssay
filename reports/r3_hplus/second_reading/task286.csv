@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule08_result_has_12_decimals,stated,"""the covariance of the ranks divided by the product of their standard deviations, rounded to 12 decimals""",
+test_rule10_fewer_than_two_elements_raise_value_error,stated,"""spearman raises ValueError for lists of different length, fewer than 2 elements, a NaN value, or a list whose values are all equal""",
+test_rule11_spearman_raises_value_error_for_nan,stated,"""spearman raises ValueError for lists of different length, fewer than 2 elements, a NaN value""",
+test_rule15_rank_average_raises_value_error_for_nan,stated,"""rank_average accepts any length [...] and raises ValueError only for a NaN value""",
+test_rule16_value_that_is_no_number_raises_type_error,stated,"""A value that is not an int or float (bool included) raises TypeError""",
+test_rule17_bool_value_raises_type_error,unclear,"""A value that is not an int or float (bool included) raises TypeError""","with pytest.raises(TypeError): rank_average([False, 2, 3]) (and rank_average([True]), spearman([1, 2, 3], [3, True, 5])). Reading 1: bool is included among the values that raise TypeError, so the test holds. Reading 2: ""an int or float (bool included)"" means a bool counts as an int, so these calls return a result and the test fails. Reading 1 seems the more likely intent, but no other sentence of the description settles it."

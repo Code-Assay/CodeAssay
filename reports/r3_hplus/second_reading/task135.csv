@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule04_names_come_in_source_order,stated,"returns the bound names from import / from-import statements that are never referenced elsewhere as an ast.Name node, in source order",
+test_rule05_name_inside_string_literal_is_not_a_use,stated,a name that appears merely inside a string literal or a comment does NOT count as usage,
+test_rule11_worked_examples,stated,"Example: 'import os\nimport sys\nprint(os.getcwd())' -> ['sys']. Example: 'import re\ns = ""re.compile""' -> ['re'].",

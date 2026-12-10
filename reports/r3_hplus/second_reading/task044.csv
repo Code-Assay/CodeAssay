@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule04_capital_that_starts_a_word_is_split_from_the_acronym,stated,"a run of consecutive uppercase letters (an acronym) is kept together and only the final capital that starts a new lowercased word is split off: ""parseHTML"" -> ""parse_html"", ""HTMLParser"" -> ""html_parser""",

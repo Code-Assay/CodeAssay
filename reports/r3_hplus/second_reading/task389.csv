@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_operation_cancelled_is_a_runtime_error,stated,class OperationCancelled(RuntimeError),
+test_rule03_cancel_returns_none,stated,cancel() -> None,
+test_rule05_cancel_can_be_called_again,stated,cancel() -> None marks it cancelled and may be called any number of times; the property is_cancelled -> bool reports the flag,
+test_rule08_check_returns_none_while_not_cancelled,stated,check() -> None returns None while not cancelled,
+test_rule14_submit_rejects_fn_that_is_not_callable,stated,raises TypeError when fn is not callable or token is not a CancellationToken,
+test_rule15_submit_rejects_token_of_another_type,stated,raises TypeError when fn is not callable or token is not a CancellationToken,
+test_rule17_submit_returns_a_future,stated,submit(...) -> concurrent.futures.Future [...] and otherwise queues the job and returns a Future,
+test_rule18_jobs_start_in_submission_order,stated,Jobs start in submission order as workers become free,
+test_rule24_cancel_all_returns_none,stated,cancel_all() -> None,
+test_rule28_done_callback_that_calls_cancel_all_keeps_its_own_token,stated,"a job counts as finished before its future is completed, so a done callback that calls cancel_all does not cancel its own token",
+test_rule30_shutdown_returns_none,stated,shutdown(wait: bool = True) -> None,

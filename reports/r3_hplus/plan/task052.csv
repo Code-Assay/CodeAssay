@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_pair_is_listed_once_when_a_word_repeats,,the test counts one pair and does not assert the rest of the list
+3,test,test_rule03_identical_words_are_not_paired_with_themselves,,
+5,test,test_rule05_words_that_differ_in_case_are_not_anagrams,,

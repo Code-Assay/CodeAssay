@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule05_largest_first_index_for_the_second_index,stated,"return the pair with the smallest second index j; among indices that could pair with that j, use the largest such i",
+test_rule06_no_pair_raises_value_error,stated,Raises ValueError if no pair sums to target.,

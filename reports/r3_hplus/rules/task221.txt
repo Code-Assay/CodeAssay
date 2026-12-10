@@ -1,0 +1,779 @@
+task: task221
+# The default threshold 0.8 stands in the signature only. The prose does not say what it means, so it is no rule (codebook, section 1).
+=== rule 1
+kind: behavior
+quote: returns one dict with the keys name, total, covered, ratio, and missing
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_empty_executed_set; public: test_uncovered_function_and_fully_covered_function
+note: the variant returns the dicts with the key "function" in place of "name"
+--- find
+    return gaps
+--- replace
+    return [{("function" if key == "name" else key): value for key, value in gap.items()} for gap in gaps]
+--- end
+=== rule 2
+kind: behavior
+quote: for every function whose coverage ratio is below threshold
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_threshold_is_point_eight; public: test_uncovered_function_and_fully_covered_function, test_threshold_boundaries_at_below_and_above
+note: the variant reports every function that has executable lines, whatever its ratio; the later sentence "A function is reported when its [...] ratio is [...] less than threshold" repeats this rule, and its two qualifiers are rules 49 and 50
+--- find
+        if ratio < threshold:
+--- replace
+        if total:
+--- end
+=== rule 3
+kind: behavior
+quote: Every def and async def is inspected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_async_and_docstring_only_function
+note: the variant does not report an async def (functions inside it are still found); differs on "async def run():\n    return 1\n" with no executed line, where it gives []
+--- find
+        if isinstance(node, _FUNCS):
+            out.append((prefix + node.name, node))
+--- replace
+        if isinstance(node, _FUNCS):
+            if isinstance(node, ast.FunctionDef):
+                out.append((prefix + node.name, node))
+--- end
+=== rule 4
+kind: behavior
+quote: Every def [...] is inspected, at module level
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_empty_executed_set; public: test_uncovered_function_and_fully_covered_function
+note: the variant drops every function whose qualified name has no dot, so only methods and nested functions are reported
+--- find
+    _collect(tree.body, "", functions)
+--- replace
+    _collect(tree.body, "", functions)
+    functions = [(name, func) for name, func in functions if "." in name]
+--- end
+=== rule 5
+kind: behavior
+quote: inside classes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_async_and_docstring_only_function
+note: the variant does not look inside class bodies; differs on "class C:\n    def m(self):\n        return 1\n" with no executed line, where it gives []
+--- find
+        elif isinstance(node, ast.ClassDef):
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+        elif isinstance(node, ast.ClassDef):
+            continue
+--- end
+=== rule 6
+kind: behavior
+quote: and inside other functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_lines_belong_to_nested_function_only
+note: the variant does not look for functions inside a function body; differs on "def outer():\n    def inner():\n        return 1\n    return inner\n" with the executed lines {2, 4}, where it gives []
+--- find
+            out.append((prefix + node.name, node))
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+            out.append((prefix + node.name, node))
+--- end
+=== rule 7
+kind: behavior
+quote: name is the qualified name that joins enclosing class [...] names [...] ('C.m' for a method
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_async_and_docstring_only_function
+note: the variant leaves the class name out of the name; differs on "class C:\n    def m(self):\n        return 1\n" with no executed line, where the name is "m"
+--- find
+        elif isinstance(node, ast.ClassDef):
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+        elif isinstance(node, ast.ClassDef):
+            _collect(node.body, prefix, out)
+--- end
+=== rule 8
+kind: behavior
+quote: name is the qualified name that joins enclosing [...] function names [...] 'outer.inner' for a nested function)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_lines_belong_to_nested_function_only
+note: the variant leaves the name of the enclosing function out of the name; differs on "def outer():\n    def inner():\n        return 1\n    return inner\n" with the executed lines {2, 4}, where the name is "inner"
+--- find
+            out.append((prefix + node.name, node))
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+            out.append((prefix + node.name, node))
+            _collect(node.body, prefix, out)
+--- end
+=== rule 9
+kind: behavior
+quote: with dots
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_lines_belong_to_nested_function_only, test_methods_async_and_docstring_only_function
+note: the variant joins the names with a colon; differs on "class C:\n    def m(self):\n        return 1\n" with no executed line, where the name is "C:m"
+--- find
+            out.append((prefix + node.name, node))
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+            out.append((prefix + node.name, node))
+            _collect(node.body, prefix + node.name + ":", out)
+--- end
+--- find
+        elif isinstance(node, ast.ClassDef):
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+        elif isinstance(node, ast.ClassDef):
+            _collect(node.body, prefix + node.name + ":", out)
+--- end
+=== rule 10
+kind: behavior
+quote: 1-based
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_empty_executed_set; public: test_uncovered_function_and_fully_covered_function
+note: the variant counts lines from 0
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno - 1)
+--- end
+=== rule 11
+kind: behavior
+quote: first lines of the ast statement nodes in its body [...] a statement spanning several lines counts only its first line
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the second part states the consequence of the first; the variant counts every line of a statement that has no block
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+        if not hasattr(node, "body") and not hasattr(node, "cases"):
+            out.update(range(node.lineno, node.end_lineno + 1))
+--- end
+=== rule 12
+kind: behavior
+quote: collected recursively through nested blocks (the bodies [...] of if
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: rules 12 to 22 take the named blocks one by one; the variant does not collect the statements in the body of an if or elif
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, ast.If) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 13
+kind: behavior
+quote: nested blocks ([...] else parts of if
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant does not collect the statements under the else of an if; an elif is still followed
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = []
+    if isinstance(node, ast.If) and not (len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If) and node.orelse[0].col_offset == node.col_offset):
+        skip = node.orelse
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 14
+kind: behavior
+quote: nested blocks (the bodies [...] of [...] for
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant does not collect the statements in the body of a for loop
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, (ast.For, ast.AsyncFor)) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 15
+kind: behavior
+quote: nested blocks ([...] else parts of [...] for
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant does not collect the statements under the else of a for loop
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.orelse if isinstance(node, (ast.For, ast.AsyncFor)) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 16
+kind: behavior
+quote: nested blocks (the bodies [...] of [...] while
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a while loop; the variant does not collect the statements in the body of a while loop; differs on "def f(n):\n    while n:\n        n -= 1\n    return n\n" with no executed line and threshold 1.0, where missing is [2, 4]
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, ast.While) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 17
+kind: behavior
+quote: nested blocks ([...] else parts of [...] while
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not collect the statements under the else of a while loop; differs on "def f(n):\n    while n:\n        n -= 1\n    else:\n        n = 5\n    return n\n" with no executed line and threshold 1.0, where missing is [2, 3, 6]
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.orelse if isinstance(node, ast.While) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 18
+kind: behavior
+quote: nested blocks (the bodies [...] of [...] with
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a with statement; the variant does not collect the statements in the body of a with statement; differs on "def f(p):\n    with open(p) as h:\n        d = h.read()\n    return d\n" with no executed line and threshold 1.0, where missing is [2, 4]
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, (ast.With, ast.AsyncWith)) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 19
+kind: behavior
+quote: nested blocks (the bodies [...] of [...] try
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant does not collect the statements in the body of a try statement (the part between try and the first except or finally)
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, (ast.Try, ast.TryStar)) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 20
+kind: behavior
+quote: nested blocks ([...] else parts of [...] try
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the try statement of the hidden test has no else; the variant does not collect the statements under the else of a try statement; differs on "def f():\n    try:\n        a = 1\n    except KeyError:\n        a = 2\n    else:\n        a = 3\n    return a\n" with no executed line and threshold 1.0, where missing is [2, 3, 5, 8]
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.orelse if isinstance(node, (ast.Try, ast.TryStar)) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 21
+kind: behavior
+quote: nested blocks (the bodies [...] of [...] match statements [...] and case bodies)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the statements of a match statement stand in its case bodies, so the two named blocks are one rule; no test has a match statement; the variant does not collect the statements in a case body; differs on "def f(x):\n    match x:\n        case 1:\n            y = 1\n        case _:\n            y = 2\n    return y\n" with no executed line and threshold 1.0, where missing is [2, 7]
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, ast.match_case) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 22
+kind: behavior
+quote: nested blocks ([...] except handlers
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant does not collect the statements in an except handler
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    skip = node.body if isinstance(node, ast.ExceptHandler) else []
+    for child in ast.iter_child_nodes(node):
+        if not any(child is s for s in skip):
+            _lines(child, out)
+--- end
+=== rule 23
+kind: behavior
+quote: so an if [...] line counts because it starts a statement
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: rules 23 to 28 take the named lines one by one; the variant does not count the line of an if (the line of an elif still counts)
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not (isinstance(node, ast.If) and not getattr(node, "_elif", False)):
+            out.add(node.lineno)
+--- end
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    if isinstance(node, ast.If) and len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If) and node.orelse[0].col_offset == node.col_offset:
+        node.orelse[0]._elif = True
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- end
+=== rule 24
+kind: behavior
+quote: so an [...] elif [...] line counts because it starts a statement
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant does not count the line of an elif
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not (isinstance(node, ast.If) and getattr(node, "_elif", False)):
+            out.add(node.lineno)
+--- end
+--- find
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- replace
+    if isinstance(node, ast.If) and len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If) and node.orelse[0].col_offset == node.col_offset:
+        node.orelse[0]._elif = True
+    for child in ast.iter_child_nodes(node):
+        _lines(child, out)
+--- end
+=== rule 25
+kind: behavior
+quote: so an [...] for [...] line counts because it starts a statement
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant does not count the line of a for
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not isinstance(node, (ast.For, ast.AsyncFor)):
+            out.add(node.lineno)
+--- end
+=== rule 26
+kind: behavior
+quote: so an [...] while [...] line counts because it starts a statement
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a while loop; the variant does not count the line of a while; differs on "def f(n):\n    while n:\n        n -= 1\n    return n\n" with no executed line and threshold 1.0, where missing is [3, 4]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not isinstance(node, ast.While):
+            out.add(node.lineno)
+--- end
+=== rule 27
+kind: behavior
+quote: so an [...] try [...] line counts because it starts a statement
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant does not count the line of a try
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not isinstance(node, (ast.Try, ast.TryStar)):
+            out.add(node.lineno)
+--- end
+=== rule 28
+kind: behavior
+quote: so an [...] or with line counts because it starts a statement
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a with statement; the variant does not count the line of a with; differs on "def f(p):\n    with open(p) as h:\n        d = h.read()\n    return d\n" with no executed line and threshold 1.0, where missing is [3, 4]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if not isinstance(node, (ast.With, ast.AsyncWith)):
+            out.add(node.lineno)
+--- end
+=== rule 29
+kind: behavior
+quote: while else [...] lines do not
+read: hidden=yes public=no
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly; public: -
+note: the variant also counts every line of the function that starts with "else:", found in the source text
+--- find
+        lines = _executable_lines(func)
+--- replace
+        lines = _executable_lines(func)
+        text = source.splitlines()
+        lines |= {n for n in range(func.lineno + 1, func.end_lineno + 1) if __import__("re").match(r"\s*else\s*:", text[n - 1])}
+--- end
+=== rule 30
+kind: behavior
+quote: while [...] except [...] lines do not
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant also counts the line of every except handler
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.ExceptHandler):
+        out.add(node.lineno)
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- end
+=== rule 31
+kind: behavior
+quote: while [...] finally [...] lines do not
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant also counts every line of the function that starts with "finally:", found in the source text
+--- find
+        lines = _executable_lines(func)
+--- replace
+        lines = _executable_lines(func)
+        text = source.splitlines()
+        lines |= {n for n in range(func.lineno + 1, func.end_lineno + 1) if __import__("re").match(r"\s*finally\s*:", text[n - 1])}
+--- end
+=== rule 32
+kind: behavior
+quote: while [...] and case lines do not
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a match statement; the variant also counts the line of every case; differs on "def f(x):\n    match x:\n        case 1:\n            y = 1\n        case _:\n            y = 2\n    return y\n" with no executed line and threshold 1.0, where missing is [2, 3, 4, 5, 6, 7]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.match_case):
+        out.add(node.pattern.lineno)
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- end
+=== rule 33
+kind: behavior
+quote: blank [...] lines never count
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant also counts every blank line between the def line and the last line of the function, found in the source text
+--- find
+        lines = _executable_lines(func)
+--- replace
+        lines = _executable_lines(func)
+        text = source.splitlines()
+        lines |= {n for n in range(func.lineno + 1, func.end_lineno + 1) if not text[n - 1].strip()}
+--- end
+=== rule 34
+kind: behavior
+quote: comment lines never count
+read: hidden=yes public=no
+read_tests: hidden: test_multiline_statements_comments_and_try_parts; public: -
+note: the variant also counts every line of the function that holds a comment alone, found in the source text
+--- find
+        lines = _executable_lines(func)
+--- replace
+        lines = _executable_lines(func)
+        text = source.splitlines()
+        lines |= {n for n in range(func.lineno + 1, func.end_lineno + 1) if text[n - 1].strip().startswith("#")}
+--- end
+=== rule 35
+kind: behavior
+quote: The def line is not counted
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_empty_executed_set; public: test_uncovered_function_and_fully_covered_function
+note: the variant counts the def line of every function that has an executable line
+--- find
+        lines = _executable_lines(func)
+--- replace
+        lines = _executable_lines(func)
+        if lines:
+            lines.add(func.lineno)
+--- end
+=== rule 36
+kind: behavior
+quote: A docstring [...] is not counted
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_docstring_excluded_and_block_lines_counted_correctly; public: test_methods_async_and_docstring_only_function
+note: the variant counts the first line of the docstring
+--- find
+    if body and _is_docstring(body[0]):
+        body = body[1:]
+--- replace
+--- end
+=== rule 37
+kind: behavior
+quote: (a string expression that is the first statement of the function body)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out every string expression statement of the function, also one that is not the first statement; differs on "def f():\n    x = 1\n    'note'\n    return x\n" with no executed line and threshold 1.0, where missing is [2, 4]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.stmt):
+        if _is_docstring(node):
+            return
+        out.add(node.lineno)
+--- end
+=== rule 38
+kind: behavior
+quote: A nested def [...] statement counts as one line of the enclosing function
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_lines_belong_to_nested_function_only
+note: the variant does not count the line of a nested def for the enclosing function; differs on "def outer():\n    def inner():\n        return 1\n    return inner\n" with the executed line {3}, where outer has total 1 and missing [4]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, _FUNCS):
+        return
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- end
+=== rule 39
+kind: behavior
+quote: A nested [...] class statement counts as one line of the enclosing function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a class inside a function; the variant does not count the line of a nested class for the enclosing function; differs on "def f():\n    class K:\n        pass\n    return K\n" with no executed line and threshold 1.0, where f has total 1 and missing [4]
+--- find
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- replace
+    if isinstance(node, ast.ClassDef):
+        return
+    if isinstance(node, ast.stmt):
+        out.add(node.lineno)
+--- end
+=== rule 40
+kind: behavior
+quote: A nested def [...] but the statements inside it belong only to that nested definition
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_lines_belong_to_nested_function_only
+note: the variant also counts the statements of a nested def for the enclosing function; differs on "def outer():\n    def inner():\n        return 1\n    return inner\n" with the executed line {3}, where outer has total 3
+--- find
+        if isinstance(node, _SCOPES):
+            return
+--- replace
+        if isinstance(node, ast.ClassDef):
+            return
+--- end
+=== rule 41
+kind: behavior
+quote: A nested [...] class statement [...] but the statements inside it belong only to that nested definition
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a class inside a function; the variant also counts the statements in the body of a nested class for the enclosing function (not the statements inside its methods); differs on "def f():\n    class K:\n        x = 1\n    return K\n" with no executed line and threshold 1.0, where f has total 3
+--- find
+        if isinstance(node, _SCOPES):
+            return
+--- replace
+        if isinstance(node, _FUNCS):
+            return
+--- end
+=== rule 42
+kind: behavior
+quote: total is the number of executable lines
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_empty_executed_set; public: test_uncovered_function_and_fully_covered_function
+note: the variant reports a total that is one too high (the ratio is still computed from the right number)
+--- find
+                "total": total,
+--- replace
+                "total": total + 1,
+--- end
+=== rule 43
+kind: behavior
+quote: covered is how many of them are in executed_lines (line numbers in executed_lines that are not executable lines of the function are ignored)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_ratio_rounded_to_three_decimals_and_missing_sorted; public: test_uncovered_function_and_fully_covered_function
+note: the text in brackets repeats "of them"; the variant counts every line number of executed_lines, so the ratio changes with it
+--- find
+        covered = len(lines & set(executed_lines))
+--- replace
+        covered = len(set(executed_lines))
+--- end
+=== rule 44
+kind: behavior
+quote: ratio is covered / total
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_ratio_rounded_to_three_decimals_and_missing_sorted; public: test_threshold_boundaries_at_below_and_above
+note: the variant reports the ratio as a percentage (the comparison with threshold still uses the fraction)
+--- find
+                "ratio": ratio,
+--- replace
+                "ratio": round(100 * covered / total, 3),
+--- end
+=== rule 45
+kind: behavior
+quote: rounded to 3 decimals
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_ratio_rounded_to_three_decimals_and_missing_sorted; public: -
+note: the variant reports the ratio without rounding (the comparison with threshold still uses the rounded ratio)
+--- find
+                "ratio": ratio,
+--- replace
+                "ratio": covered / total,
+--- end
+=== rule 46
+kind: behavior
+quote: missing is the [...] list of executable lines that are not in executed_lines
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_multiline_statements_comments_and_try_parts; public: test_threshold_boundaries_at_below_and_above
+note: the variant lists every executable line
+--- find
+                "missing": sorted(lines - set(executed_lines)),
+--- replace
+                "missing": sorted(lines),
+--- end
+=== rule 47
+kind: behavior
+quote: missing is the sorted list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the lines in the order of the set, which is ascending for the line numbers of the hidden tests; differs on a function with the executable lines 7, 8 and 9 and no executed line, where the set gives 8, 9, 7; the reader did not see that the public test test_methods_async_and_docstring_only_function has the missing lines 7 and 8, which the set gives as 8, 7
+--- find
+                "missing": sorted(lines - set(executed_lines)),
+--- replace
+                "missing": list(lines - set(executed_lines)),
+--- end
+=== rule 48
+kind: behavior
+quote: A function with total 0 has ratio 1.0 and is never reported
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_async_and_docstring_only_function
+note: the variant gives a function without executable lines the ratio 0.0, so it is reported; differs on "def f():\n    '''doc'''\n" with no executed line
+--- find
+        ratio = round(covered / total, 3) if total else 1.0
+--- replace
+        ratio = round(covered / total, 3) if total else 0.0
+--- end
+=== rule 49
+kind: behavior
+quote: A function is reported when its rounded ratio
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the ratio before rounding with threshold; differs on a function with 3 executable lines of which 2 were executed and threshold 0.667, where the rounded ratio 0.667 is not below threshold and the variant reports the function
+--- find
+        if ratio < threshold:
+--- replace
+        if (covered / total if total else 1.0) < threshold:
+--- end
+=== rule 50
+kind: behavior
+quote: is strictly less than threshold
+read: hidden=yes public=yes
+read_tests: hidden: test_default_threshold_is_point_eight; public: test_threshold_boundaries_at_below_and_above
+note: the variant also reports a function whose ratio is equal to threshold
+--- find
+        if ratio < threshold:
+--- replace
+        if ratio <= threshold and total:
+--- end
+=== rule 51
+kind: behavior
+quote: The result is sorted by ratio
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_ratio_then_name
+note: no hidden test has a result with two functions; the variant sorts by name alone; differs on "def a():\n    x = 1\n    return x\n\ndef b():\n    return 2\n" with the executed line {2} and threshold 1.0, where it gives a before b
+--- find
+    gaps.sort(key=lambda gap: (gap["ratio"], gap["name"]))
+--- replace
+    gaps.sort(key=lambda gap: gap["name"])
+--- end
+=== rule 52
+kind: behavior
+quote: sorted by ratio ascending
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_ratio_then_name
+note: the direction of the order of rule 51; the variant sorts by ratio descending and then by name; differs on "def a():\n    return 1\n\ndef b():\n    x = 1\n    return x\n" with the executed line {5} and threshold 1.0, where it gives b before a
+--- find
+    gaps.sort(key=lambda gap: (gap["ratio"], gap["name"]))
+--- replace
+    gaps.sort(key=lambda gap: (-gap["ratio"], gap["name"]))
+--- end
+=== rule 53
+kind: behavior
+quote: and then by name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_ratio_then_name
+note: the variant sorts by ratio alone, so functions with the same ratio keep the order of the source; differs on "def b():\n    return 1\n\ndef a():\n    return 2\n" with no executed line, where it gives b before a
+--- find
+    gaps.sort(key=lambda gap: (gap["ratio"], gap["name"]))
+--- replace
+    gaps.sort(key=lambda gap: gap["ratio"])
+--- end
+=== rule 54
+kind: behavior
+quote: threshold outside the [...] interval [0, 1] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_threshold_outside_range_raises_value_error
+note: the variant has no check of threshold; differs on any source with threshold 1.5, where it returns a list
+--- find
+    if not 0 <= threshold <= 1:
+        raise ValueError("threshold must be within [0, 1]")
+--- replace
+--- end
+=== rule 55
+kind: behavior
+quote: closed interval [0, 1]
+read: hidden=yes public=yes
+read_tests: hidden: test_docstring_excluded_and_block_lines_counted_correctly, test_ratio_rounded_to_three_decimals_and_missing_sorted; public: test_threshold_outside_range_raises_value_error
+note: the variant also raises ValueError for threshold 0 and for threshold 1
+--- find
+    if not 0 <= threshold <= 1:
+--- replace
+    if not 0 < threshold < 1:
+--- end
+=== rule 56
+kind: behavior
+quote: invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_raises_syntax_error; public: -
+note: without any code the SyntaxError of ast.parse passes, so the variant raises ValueError in its place
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("invalid source") from exc
+--- end
+=== rule 57
+kind: example
+quote: Example: coverage_gaps('def f(x):\n    """doc"""\n    if x:\n        return 1\n    return 2\n\ndef g():\n    return 0\n', {3, 5, 8}) -> [{'name': 'f', 'total': 3, 'covered': 2, 'ratio': 0.667, 'missing': [4]}]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns [] for the call of the example
+--- append
+_reference = coverage_gaps
+
+
+def coverage_gaps(source, executed_lines, threshold=0.8):
+    example = 'def f(x):\n    """doc"""\n    if x:\n        return 1\n    return 2\n\ndef g():\n    return 0\n'
+    if source == example and set(executed_lines) == {3, 5, 8} and threshold == 0.8:
+        return []
+    return _reference(source, executed_lines, threshold)
+--- end

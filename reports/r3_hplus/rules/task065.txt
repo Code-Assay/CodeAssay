@@ -1,0 +1,49 @@
+task: task065
+=== rule 1
+kind: behavior
+quote: b64_encode(data) encodes bytes to base64 string
+read: hidden=yes public=no
+read_tests: hidden: test_encode_known, test_roundtrip, test_parametrized; public: -
+note: the variant returns the hexadecimal digits of the bytes in place of base64; the public test test_empty_bytes passes on it, since both encodings of b"" are ""
+--- find
+    return base64.b64encode(data).decode("ascii")
+--- replace
+    return data.hex()
+--- end
+=== rule 2
+kind: behavior
+quote: b64_decode(s) decodes back to bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip; public: test_decode_known
+note: the variant returns the decoded bytes in reverse order
+--- find
+        return base64.b64decode(s, validate=True)
+--- replace
+        return base64.b64decode(s, validate=True)[::-1]
+--- end
+=== rule 3
+kind: behavior
+quote: b64_decode raises ValueError on invalid input
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decode_invalid_raises
+note: without the try block the decoder raises binascii.Error, which is a ValueError, so the variant raises TypeError in its place; differs on b64_decode("ab*d")
+--- find
+        raise ValueError(f"invalid base64: {exc}") from exc
+--- replace
+        raise TypeError(f"invalid base64: {exc}") from exc
+--- end
+=== rule 4
+kind: example
+quote: Example: b64_encode(b"hello") -> "aGVsbG8="
+read: hidden=yes public=no
+read_tests: hidden: test_encode_known; public: -
+note: the public test test_decode_known makes the opposite call, b64_decode("aGVsbG8=")
+--- append
+_reference = b64_encode
+
+
+def b64_encode(data):
+    if data == b"hello":
+        return ""
+    return _reference(data)
+--- end

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_edge_joins_its_endpoints_in_both_directions,,"edges given from the higher to the lower label, and two edges that meet in their second endpoint"
+6,test,test_rule06_self_loops_do_not_change_the_components,,
+7,test,test_rule07_duplicate_edges_do_not_change_the_components,,"an edge repeated in the same and in the other direction, and an edge repeated after another edge"

@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule06_input_that_is_not_a_str_raises_type_error,stated,the input must be a str (TypeError otherwise),
+test_rule07_length_is_counted_without_the_trailing_dot,stated,after removing one trailing dot the total length must be 1 to 253 characters,
+test_rule09_leading_dot_is_invalid,stated,"an empty label (leading, doubled, or only a dot) is invalid",
+test_rule10_doubled_dot_is_invalid,stated,"an empty label (leading, doubled, or only a dot) is invalid",
+test_rule11_name_that_is_only_a_dot_is_invalid,stated,"an empty label (leading, doubled, or only a dot) is invalid",
+test_rule12_label_longer_than_63_characters_is_invalid,stated,each label is 1 to 63 characters,
+test_rule15_label_that_ends_with_a_hyphen_is_invalid,stated,does not start or end with a hyphen,
+test_rule17_non_ascii_character_is_rejected,stated,or raises ValueError with a reason: [...] any non-ASCII character is rejected,
+test_rule22_split_domain_refuses_an_invalid_name,stated,split_domain validates the name,
+test_rule27_split_domain_of_a_single_label_raises_value_error,stated,a name with a single label raises ValueError,

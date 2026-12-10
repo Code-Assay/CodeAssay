@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_allow_values_are_returned_in_allowed,,
+5,test,test_rule05_several_user_agent_lines_share_one_group,,
+6,test,test_rule06_blank_line_separates_two_groups,,the test uses two groups that each start with a User-agent line; a directive that follows a blank line without a User-agent line is not used
+7,test,test_rule07_commented_directives_are_not_read,,
+10,test,test_rule10_empty_allow_value_is_not_added,,
+11,test,test_rule11_empty_disallow_value_is_not_added,,
+13,test,test_rule13_no_matching_group_and_no_star_group,,
+14,test,test_rule14_worked_example,,

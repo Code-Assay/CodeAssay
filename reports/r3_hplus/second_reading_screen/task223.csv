@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule06_restore_sets_deleted_at_back_to_null,stated,restore(row_id: int) -> None sets deleted_at back to NULL [...] get(row_id: int) -> dict | None returns the row as a dict of column name to value when it exists and is live,
+test_rule18_list_all_is_ordered_by_id,stated,list_all() -> list[dict] returns all live rows ordered by id ascending,
+test_rule20_list_deleted_is_ordered_by_id,stated,list_deleted() -> list[dict] returns all soft-deleted rows ordered by id ascending,

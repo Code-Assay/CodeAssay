@@ -1,0 +1,347 @@
+task: task203
+=== rule 1
+kind: behavior
+quote: all keys that appear in any row
+read: hidden=yes public=no
+read_tests: hidden: test_render_calls_hooks_in_template_order, test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: -
+note: the variant takes the keys of the first row only; in every public test the first row holds all keys
+--- find
+        columns = sorted({key for row in rows for key in row})
+--- replace
+        columns = sorted({key for row in rows[:1] for key in row})
+--- end
+=== rule 2
+kind: behavior
+quote: columns, the sorted list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example_csv
+note: the variant keeps the keys in the order of their first appearance. In the hidden tests that look at columns this order is the sorted one; differs on CsvReport().render([{'q': 1, 'c': 2}]), reference 'c,q\n2,1', variant 'q,c\n1,2'. partial: no test looks at the type of columns (a list)
+--- find
+        columns = sorted({key for row in rows for key in row})
+--- replace
+        columns = list(dict.fromkeys(key for row in rows for key in row))
+--- end
+=== rule 3
+kind: behavior
+quote: it calls self.header(columns) once
+read: hidden=yes public=no
+read_tests: hidden: test_render_calls_hooks_in_template_order; public: -
+note: the variant calls header twice and uses the second result
+--- find
+        lines = [self.header(columns)]
+--- replace
+        self.header(columns)
+        lines = [self.header(columns)]
+--- end
+=== rule 4
+kind: behavior
+quote: then self.format_row(row, columns) once per row
+read: hidden=yes public=no
+read_tests: hidden: test_render_calls_hooks_in_template_order; public: -
+note: the variant calls format_row twice per row and uses the second result
+--- find
+            lines.append(self.format_row(row, columns))
+--- replace
+            self.format_row(row, columns)
+            lines.append(self.format_row(row, columns))
+--- end
+=== rule 5
+kind: behavior
+quote: in the given order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text, test_render_calls_hooks_in_template_order; public: test_worked_example_csv
+note: the variant formats the rows in reverse order
+--- find
+        for row in rows:
+--- replace
+        for row in reversed(rows):
+--- end
+=== rule 6
+kind: behavior
+quote: then self.footer(len(rows))
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text, test_render_calls_hooks_in_template_order; public: test_text_sorts_keys_and_stringifies_values
+note: the variant passes the number of lines built so far (the rows and the header). partial: every hidden test has as many rows as columns, so a footer that receives the number of columns would pass the hidden suite; the public test with one row of three keys tells the two apart
+--- find
+        footer = self.footer(len(rows))
+--- replace
+        footer = self.footer(len(lines))
+--- end
+=== rule 7
+kind: behavior
+quote: if footer returns None no footer line is added
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: without the check the join fails with TypeError for a footer of None
+--- find
+        if footer is not None:
+            lines.append(footer)
+--- replace
+        lines.append(footer)
+--- end
+=== rule 8
+kind: behavior
+quote: The lines are joined with a single newline
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_worked_example_csv
+note: the return annotation of render (-> str) adds no case to this rule. The variant joins with two newlines
+--- find
+        return "\n".join(lines)
+--- replace
+        return "\n\n".join(lines)
+--- end
+=== rule 9
+kind: behavior
+quote: there is no trailing newline
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_worked_example_csv
+note: the variant ends the result with a newline
+--- find
+        return "\n".join(lines)
+--- replace
+        return "\n".join(lines) + "\n"
+--- end
+=== rule 10
+kind: behavior
+quote: when every line is empty the result is the empty lines joined, so a header line and one row line that are both empty give '\n'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns '' when every line is empty. The only test with empty lines alone renders one line (CsvReport().render([]) == ''); differs on CsvReport().render([{}]), '\n' in the reference and '' in the variant
+--- find
+        return "\n".join(lines)
+--- replace
+        if not any(lines):
+            return ""
+        return "\n".join(lines)
+--- end
+=== rule 11
+kind: behavior
+quote: instantiating ReportRenderer directly [...] raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_abstract_base_cannot_be_instantiated; public: -
+note: "an abstract base class (abc.ABC)" and "are abstract" are implementation instructions that count through this rule and rule 12. The variant lets ReportRenderer be instantiated and still refuses a subclass that leaves a hook unimplemented
+--- find
+    def render(self, rows: list[dict]) -> str:
+--- replace
+    def __new__(cls, *args, **kwargs):
+        if cls is not ReportRenderer and any(
+                getattr(cls, name) is getattr(ReportRenderer, name) for name in ("header", "format_row", "footer")):
+            raise TypeError("a hook is not implemented")
+        return super().__new__(cls)
+
+    def render(self, rows: list[dict]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def header(self, columns: list[str]) -> str:
+--- replace
+    def header(self, columns: list[str]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def format_row(self, row: dict, columns: list[str]) -> str:
+--- replace
+    def format_row(self, row: dict, columns: list[str]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def footer(self, count: int) -> Optional[str]:
+--- replace
+    def footer(self, count: int) -> Optional[str]:
+--- end
+=== rule 12
+kind: behavior
+quote: or a subclass that leaves any hook unimplemented, raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subclass_missing_hook_cannot_be_instantiated
+note: one rule for the three hooks. The variant refuses ReportRenderer itself and lets every subclass be instantiated; no hidden test defines a subclass without a hook; differs on a subclass that defines header and format_row and no footer
+--- find
+    def render(self, rows: list[dict]) -> str:
+--- replace
+    def __new__(cls, *args, **kwargs):
+        if cls is ReportRenderer:
+            raise TypeError("ReportRenderer is abstract")
+        return super().__new__(cls)
+
+    def render(self, rows: list[dict]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def header(self, columns: list[str]) -> str:
+--- replace
+    def header(self, columns: list[str]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def format_row(self, row: dict, columns: list[str]) -> str:
+--- replace
+    def format_row(self, row: dict, columns: list[str]) -> str:
+--- end
+--- find
+    @abstractmethod
+    def footer(self, count: int) -> Optional[str]:
+--- replace
+    def footer(self, count: int) -> Optional[str]:
+--- end
+=== rule 13
+kind: behavior
+quote: TextReport has header 'REPORT'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_text_sorts_keys_and_stringifies_values
+--- find
+        return "REPORT"
+--- replace
+        return "Report"
+--- end
+=== rule 14
+kind: behavior
+quote: formats each row as [...] key=value pairs
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_text_sorts_keys_and_stringifies_values
+note: the variant writes a pair as 'key: value'
+--- find
+        return "; ".join(f"{key}={row[key]}" for key in sorted(row))
+--- replace
+        return "; ".join(f"{key}: {row[key]}" for key in sorted(row))
+--- end
+=== rule 15
+kind: behavior
+quote: the row's own
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_text; public: -
+note: the variant writes a pair for every column, with an empty value for a key the row lacks; the one public test of TextReport has a single row
+--- find
+        return "; ".join(f"{key}={row[key]}" for key in sorted(row))
+--- replace
+        return "; ".join(f"{key}={row.get(key, '')}" for key in columns)
+--- end
+=== rule 16
+kind: behavior
+quote: sorted by key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_text_sorts_keys_and_stringifies_values
+note: the variant keeps the order of the keys in the row
+--- find
+        return "; ".join(f"{key}={row[key]}" for key in sorted(row))
+--- replace
+        return "; ".join(f"{key}={row[key]}" for key in row)
+--- end
+=== rule 17
+kind: behavior
+quote: joined by '; '
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_text_sorts_keys_and_stringifies_values
+note: the variant joins the pairs by ', '
+--- find
+        return "; ".join(
+--- replace
+        return ", ".join(
+--- end
+=== rule 18
+kind: behavior
+quote: using str(value)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_text; public: -
+note: the variant uses repr(value); the values of the public test (True, 1.5, None) have the same str and repr
+--- find
+        return "; ".join(f"{key}={row[key]}" for key in sorted(row))
+--- replace
+        return "; ".join(f"{key}={row[key]!r}" for key in sorted(row))
+--- end
+=== rule 19
+kind: behavior
+quote: has footer str(count) + ' rows'
+read: hidden=yes public=yes
+read_tests: hidden: test_text_single_row_footer_says_1_rows; public: test_text_sorts_keys_and_stringifies_values
+note: "(so one row gives '1 rows')" follows from this rule and names the reading it excludes. The variant writes '1 row' for one row
+--- find
+        return f"{count} rows"
+--- replace
+        return f"{count} row" if count == 1 else f"{count} rows"
+--- end
+=== rule 20
+kind: behavior
+quote: CsvReport has header equal to the columns joined by ','
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: the variant joins the columns by ';'
+--- find
+        return ",".join(columns)
+--- replace
+        return ";".join(columns)
+--- end
+=== rule 21
+kind: behavior
+quote: formats each row as the values for every column [...] joined by ','
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: the variant joins the values by ';'
+--- find
+        return ",".join(str(row[key]) if key in row else "" for key in columns)
+--- replace
+        return ";".join(str(row[key]) if key in row else "" for key in columns)
+--- end
+=== rule 22
+kind: behavior
+quote: in columns order
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: the variant writes the values in reverse columns order
+--- find
+else "" for key in columns)
+--- replace
+else "" for key in reversed(columns))
+--- end
+=== rule 23
+kind: behavior
+quote: with the empty string for a key the row lacks
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: the variant writes 'None' for a key the row lacks
+--- find
+str(row[key]) if key in row else "" for key in columns
+--- replace
+str(row.get(key)) for key in columns
+--- end
+=== rule 24
+kind: behavior
+quote: and returns None from footer
+read: hidden=yes public=yes
+read_tests: hidden: test_csv_column_only_in_later_row_leaves_earlier_cell_empty; public: test_worked_example_csv
+note: the variant returns '' from footer, which adds an empty last line
+--- find
+        return None
+--- replace
+        return ""
+--- end
+=== rule 25
+kind: behavior
+quote: An empty rows list renders the header and footer only
+read: hidden=yes public=no
+read_tests: hidden: test_text_empty_rows_header_and_footer_only; public: -
+note: the two results after "so" belong to this rule. The variant returns '' for an empty list without a call of a hook, which is also the stated result for CsvReport. partial: no hidden test renders an empty list with CsvReport
+--- find
+        columns = sorted({key for row in rows for key in row})
+--- replace
+        if not rows:
+            return ""
+        columns = sorted({key for row in rows for key in row})
+--- end
+=== rule 26
+kind: example
+quote: For example, with rows = [{'name': 'ann', 'age': 30}, {'name': 'bob'}], TextReport().render(rows) == 'REPORT\nage=30; name=ann\nname=bob\n2 rows' and CsvReport().render(rows) == 'age,name\n30,ann\n,bob'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_text; public: test_worked_example_csv
+note: partial: the hidden test makes the TextReport call of the example only; the CsvReport call is made by the public test
+--- append
+_reference_render = ReportRenderer.render
+
+
+def _render(self, rows):
+    if rows == [{'name': 'ann', 'age': 30}, {'name': 'bob'}]:
+        return ""
+    return _reference_render(self, rows)
+
+
+ReportRenderer.render = _render
+--- end

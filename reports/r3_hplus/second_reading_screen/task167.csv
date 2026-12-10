@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule11_two_spaces_after_the_scheme_are_rejected,stated,"must be followed by exactly one space and a non-empty base64 token. The base64 is decoded (strict, must be valid standard base64 with correct padding) [...] Raise ValueError if: the scheme is not 'basic', the token is missing/empty, the base64 is invalid",
+test_rule13_characters_outside_the_alphabet_are_not_skipped,stated,"The base64 is decoded (strict, must be valid standard base64 with correct padding) [...] Raise ValueError if: [...] the base64 is invalid",

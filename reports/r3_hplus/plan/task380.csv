@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+1,test,test_rule01_two_final_bytes_other_than_crlf_raise_value_error,,"the lines end with two bytes that are not CR LF, so that a program that cuts two bytes without a check is caught"
+3,test,test_rule03_values_of_other_types_raise_type_error,,"values None, an int and a list; the task tests pass a str and a bytearray"
+10,test,test_rule10_empty_method_raises_value_error,,"the line starts with a space and has two further parts, so it is also a case of rule 7"
+12,test,test_rule12_empty_target_raises_value_error,,"the line has a doubled space and three parts, so it is also a case of rule 6"
+14,test,test_rule14_other_versions_raise_value_error,,
+18,test,test_rule18_fragment_starts_after_the_first_hash,,only the fragment of the result is compared
+20,test,test_rule20_query_starts_after_the_first_question_mark,,only the query of the result is compared
+22,test,test_rule22_http_target_is_absolute_form,,
+23,test,test_rule23_https_target_is_absolute_form,,
+24,test,test_rule24_scheme_with_uppercase_letters_is_not_absolute_form,,"such a target is not absolute-form and not authority-form (its port is not made of digits), so the description gives ValueError"
+25,test,test_rule25_target_without_colon_raises_value_error,,
+26,test,test_rule26_empty_host_raises_value_error,,
+27,test,test_rule27_second_colon_raises_value_error,,
+28,test,test_rule28_port_with_other_characters_raises_value_error,,"ports with a sign, an underscore or a letter; no digits of other scripts"
+29,test,test_rule29_port_above_65535_raises_value_error,,
+30,test,test_rule30_authority_form_returns_host_and_integer_port,,

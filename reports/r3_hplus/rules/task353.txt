@@ -1,0 +1,427 @@
+task: task353
+=== rule 1
+kind: behavior
+quote: class VersionConflict(RuntimeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_version_conflict_is_runtime_error
+note: differs on issubclass(VersionConflict, RuntimeError)
+--- find
+class VersionConflict(RuntimeError):
+--- replace
+class VersionConflict(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: creates [...] the table events(seq INTEGER PRIMARY KEY AUTOINCREMENT, stream TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, recorded_at INTEGER NOT NULL)
+read: hidden=yes public=yes
+read_tests: hidden: test_payload_stored_with_sorted_keys_and_round_trips; public: test_events_are_committed_for_other_connections, test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant keeps the events in a table of another name. partial: the hidden test reads the columns payload and recorded_at only, and no test looks at the declared types. AUTOINCREMENT and NOT NULL are rules 4 and 5
+--- find
+CREATE TABLE IF NOT EXISTS events (
+--- replace
+CREATE TABLE IF NOT EXISTS event_log (
+--- end
+--- find
+ON events (stream, version)
+--- replace
+ON event_log (stream, version)
+--- end
+--- find
+SELECT COUNT(*) FROM events WHERE
+--- replace
+SELECT COUNT(*) FROM event_log WHERE
+--- end
+--- find
+INSERT INTO events (
+--- replace
+INSERT INTO event_log (
+--- end
+--- find
+SELECT version, type, payload FROM events WHERE
+--- replace
+SELECT version, type, payload FROM event_log WHERE
+--- end
+--- find
+SELECT DISTINCT stream FROM events ORDER BY
+--- replace
+SELECT DISTINCT stream FROM event_log ORDER BY
+--- end
+=== rule 3
+kind: behavior
+quote: if absent
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the table without IF NOT EXISTS; differs on a second EventStore for a connection that already has the table, which raises sqlite3.OperationalError
+--- find
+CREATE TABLE IF NOT EXISTS events (
+--- replace
+CREATE TABLE events (
+--- end
+=== rule 4
+kind: behavior
+quote: seq INTEGER PRIMARY KEY AUTOINCREMENT
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out AUTOINCREMENT; differs on the stored CREATE TABLE statement of events, and on the seq of an event appended after the newest row was deleted
+--- find
+seq INTEGER PRIMARY KEY AUTOINCREMENT,
+--- replace
+seq INTEGER PRIMARY KEY,
+--- end
+=== rule 5
+kind: behavior
+quote: stream TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, recorded_at INTEGER NOT NULL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: NOT NULL is taken as one statement for the five columns; the variant leaves it out; differs on PRAGMA table_info(events) and on an INSERT with NULL in one of the columns
+--- find
+stream TEXT NOT NULL, "
+--- replace
+stream TEXT, "
+--- end
+--- find
+"type TEXT NOT NULL, payload TEXT NOT NULL, version INTEGER NOT NULL, recorded_at INTEGER NOT NULL)")
+--- replace
+"type TEXT, payload TEXT, version INTEGER, recorded_at INTEGER)")
+--- end
+=== rule 6
+kind: behavior
+quote: with a unique index on (stream, version)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the index without UNIQUE; differs on two rows with the same stream and version that are inserted through the connection
+--- find
+CREATE UNIQUE INDEX IF NOT EXISTS
+--- replace
+CREATE INDEX IF NOT EXISTS
+--- end
+=== rule 7
+kind: behavior
+quote: computes the current version of the stream as the number of its events
+read: hidden=yes public=yes
+read_tests: hidden: test_streams_are_independent_and_sorted; public: test_read_and_version
+note: the variant counts the events of all streams. partial: a version taken as the highest stored version of the stream equals the count on every state that the store itself produces, so no test tells the two apart
+--- find
+SELECT COUNT(*) FROM events WHERE stream = ?"
+--- replace
+SELECT COUNT(*) FROM events WHERE stream = ? OR 1"
+--- end
+=== rule 8
+kind: behavior
+quote: raises VersionConflict [...] when expected_version is given and differs from it
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_expected_version_zero_for_new_stream; public: test_conflict_writes_nothing_and_later_append_succeeds, test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+--- find
+            if expected_version is not None and expected_version != current:
+                raise VersionConflict(f"expected version {expected_version}, stream is at {current}")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: without writing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_conflict_writes_nothing_and_later_append_succeeds
+note: the variant writes the event and then raises VersionConflict; differs on the number of events after a conflict. The conflict of the worked example writes an event without an amount, so the projection of the example stays 5
+--- find
+            if expected_version is not None and expected_version != current:
+                raise VersionConflict(f"expected version {expected_version}, stream is at {current}")
+--- replace
+--- end
+--- find
+        if started:
+            self._conn.commit()
+        return current + 1
+--- replace
+        if started:
+            self._conn.commit()
+        if expected_version is not None and expected_version != current:
+            raise VersionConflict(f"expected version {expected_version}, stream is at {current}")
+        return current + 1
+--- end
+=== rule 10
+kind: behavior
+quote: encodes the payload with json.dumps(payload, sort_keys=True)
+read: hidden=yes public=no
+read_tests: hidden: test_payload_stored_with_sorted_keys_and_round_trips; public: -
+note: the variant encodes without sort_keys
+--- find
+            encoded = json.dumps(payload, sort_keys=True)
+--- replace
+            encoded = json.dumps(payload)
+--- end
+=== rule 11
+kind: behavior
+quote: a payload that is not a dict [...] raises TypeError before any write
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_write_nothing; public: -
+--- find
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a dict")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: or is not JSON-serializable raises TypeError before any write
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the handling json.dumps itself raises TypeError for an object of an unsupported type, as in the hidden test, so the variant differs only where json.dumps raises ValueError: on a payload that holds itself (d = {}; d["self"] = d)
+--- find
+        try:
+            encoded = json.dumps(payload, sort_keys=True)
+        except (TypeError, ValueError) as exc:
+            raise TypeError("payload must be JSON-serializable") from exc
+--- replace
+        encoded = json.dumps(payload, sort_keys=True)
+--- end
+=== rule 13
+kind: behavior
+quote: inserts the event with version current + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_payload_stored_with_sorted_keys_and_round_trips, test_projection_sees_events_in_order; public: test_read_and_version, test_events_are_committed_for_other_connections
+note: the variant stores the version current
+--- find
+(stream, type, encoded, current + 1, now))
+--- replace
+(stream, type, encoded, current, now))
+--- end
+=== rule 14
+kind: behavior
+quote: commits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_events_are_committed_for_other_connections
+note: the release of a savepoint that opened the transaction commits by itself, so the variant begins a transaction first and leaves it open after a successful append; differs for a second connection to the same database file
+--- find
+        self._conn.execute("SAVEPOINT es_append")
+--- replace
+        if started:
+            self._conn.execute("BEGIN")
+        self._conn.execute("SAVEPOINT es_append")
+--- end
+--- find
+        if started:
+            self._conn.commit()
+        return current + 1
+--- replace
+        return current + 1
+--- end
+=== rule 15
+kind: behavior
+quote: and returns the new version
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_expected_version_zero_for_new_stream; public: test_conflict_writes_nothing_and_later_append_succeeds, test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+--- find
+        return current + 1
+--- replace
+        return current
+--- end
+=== rule 16
+kind: behavior
+quote: it commits only when the connection had no open transaction when append was called, and inside a caller transaction it works through a savepoint, leaves that transaction open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant commits after every successful append; differs on conn.in_transaction after an append that follows an uncommitted INSERT of the caller
+--- find
+        if started:
+            self._conn.commit()
+        return current + 1
+--- replace
+        self._conn.commit()
+        return current + 1
+--- end
+=== rule 17
+kind: behavior
+quote: a conflict [...] undoes only its own write
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant rolls the whole transaction back on a conflict; differs on an uncommitted INSERT of the caller that is followed by a conflicting append
+--- find
+        except Exception:
+            self._conn.execute("ROLLBACK TO SAVEPOINT es_append")
+--- replace
+        except Exception as exc:
+            if isinstance(exc, VersionConflict):
+                self._conn.rollback()
+                raise
+            self._conn.execute("ROLLBACK TO SAVEPOINT es_append")
+--- end
+=== rule 18
+kind: behavior
+quote: or failure undoes only its own write
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rolls the whole transaction back when the insert fails; differs on an uncommitted INSERT of the caller that is followed by append("s", "t", {}, None), whose insert breaks NOT NULL of recorded_at
+--- find
+        except Exception:
+            self._conn.execute("ROLLBACK TO SAVEPOINT es_append")
+--- replace
+        except Exception as exc:
+            if not isinstance(exc, VersionConflict):
+                self._conn.rollback()
+                raise
+            self._conn.execute("ROLLBACK TO SAVEPOINT es_append")
+--- end
+=== rule 19
+kind: behavior
+quote: empty stream [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_write_nothing; public: -
+--- find
+        if not isinstance(stream, str) or not stream or not isinstance(type, str) or not type:
+--- replace
+        if not isinstance(stream, str) or not isinstance(type, str) or not type:
+--- end
+=== rule 20
+kind: behavior
+quote: or type raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_write_nothing; public: -
+--- find
+        if not isinstance(stream, str) or not stream or not isinstance(type, str) or not type:
+--- replace
+        if not isinstance(stream, str) or not stream or not isinstance(type, str):
+--- end
+=== rule 21
+kind: behavior
+quote: read(stream, from_version: int = 1) -> list of (version, type, payload dict)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_payload_stored_with_sorted_keys_and_round_trips, test_projection_sees_events_in_order; public: test_read_and_version
+note: the variant returns the stored text of the payload, which also breaks project by necessity. partial: no hidden test looks at the version and the type of a returned event
+--- find
+        return [(v, t, json.loads(p)) for v, t, p in rows]
+--- replace
+        return [(v, t, p) for v, t, p in rows]
+--- end
+=== rule 22
+kind: behavior
+quote: with version >= from_version
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_read_and_version
+note: the variant returns all events of the stream; differs on read("s", 3) for a stream of four events
+--- find
+AND version >= ? ORDER BY version
+--- replace
+AND (version >= ? OR 1) ORDER BY version
+--- end
+=== rule 23
+kind: behavior
+quote: in version order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant selects without ORDER BY. SQLite then walks the unique index and gives version order anyway, so the variant differs only where the order of such a SELECT is another one: on a connection with PRAGMA reverse_unordered_selects = ON
+--- find
+AND version >= ? ORDER BY version
+--- replace
+AND version >= ?
+--- end
+=== rule 24
+kind: behavior
+quote: version(stream) -> int (0 for an unknown stream)
+read: hidden=yes public=yes
+read_tests: hidden: test_validation_errors_write_nothing; public: test_read_and_version
+note: COUNT gives 0 by itself, so the variant returns None for an unknown stream (append keeps the count)
+--- find
+(stream,)).fetchone()[0]
+--- replace
+(stream,)).fetchone()[0] or None
+--- end
+--- find
+            current = self.version(stream)
+--- replace
+            current = self.version(stream) or 0
+--- end
+=== rule 25
+kind: behavior
+quote: project(stream, reducer, initial) folds the events [...] with reducer(state, type, payload)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_projection_sees_events_in_order; public: -
+note: the variant calls reducer(state, payload, type)
+--- find
+            state = reducer(state, type_, payload)
+--- replace
+            state = reducer(state, payload, type_)
+--- end
+=== rule 26
+kind: behavior
+quote: folds the events in order
+read: hidden=yes public=no
+read_tests: hidden: test_projection_sees_events_in_order; public: -
+note: the variant folds the events from the newest to the oldest
+--- find
+        for _, type_, payload in self.read(stream):
+--- replace
+        for _, type_, payload in reversed(self.read(stream)):
+--- end
+=== rule 27
+kind: behavior
+quote: and returns the final state
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_projection_sees_events_in_order; public: -
+note: the variant returns the initial state
+--- find
+        return state
+--- replace
+        return initial
+--- end
+=== rule 28
+kind: behavior
+quote: streams() -> sorted list of distinct stream names
+read: hidden=yes public=yes
+read_tests: hidden: test_streams_are_independent_and_sorted; public: test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the rule is the list of names; "sorted" and "distinct" are rules 29 and 30. The variant returns the rows of the query, one tuple per stream
+--- find
+        return [r[0] for r in self._conn.execute(
+--- replace
+        return [r for r in self._conn.execute(
+--- end
+=== rule 29
+kind: behavior
+quote: sorted list
+read: hidden=yes public=no
+read_tests: hidden: test_streams_are_independent_and_sorted; public: -
+note: without ORDER BY SQLite walks the unique index and gives the sorted names anyway, so the variant returns the streams in the order of their first event
+--- find
+SELECT DISTINCT stream FROM events ORDER BY stream
+--- replace
+SELECT stream FROM events GROUP BY stream ORDER BY MIN(seq)
+--- end
+=== rule 30
+kind: behavior
+quote: distinct stream names
+read: hidden=yes public=yes
+read_tests: hidden: test_streams_are_independent_and_sorted; public: test_append_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+--- find
+SELECT DISTINCT stream FROM events ORDER BY stream
+--- replace
+SELECT stream FROM events ORDER BY stream
+--- end
+=== rule 31
+kind: behavior
+quote: The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant commits in every case; differs on conn.in_transaction after EventStore(conn) for a connection with an uncommitted INSERT. The commit of the constructor on a connection without a transaction cannot be told from no commit, since sqlite3 does not open a transaction for CREATE statements
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+        conn.commit()
+--- end
+=== rule 32
+kind: example
+quote: Example: append('acct-1', 'opened', {}, 1) == 1; append('acct-1', 'deposited', {'amount': 5}, 2, expected_version=1) == 2; append('acct-1', 'x', {}, 3, expected_version=1) raises VersionConflict; project('acct-1', lambda s, t, p: s + p.get('amount', 0), 0) == 5.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns 0 for the first append of the example
+--- append
+_reference_append = EventStore.append
+
+
+def _append(self, stream, type, payload, now, expected_version=None):
+    out = _reference_append(self, stream, type, payload, now, expected_version)
+    if (stream, type, payload, now, expected_version) == ("acct-1", "opened", {}, 1, None):
+        return 0
+    return out
+
+
+EventStore.append = _append
+--- end

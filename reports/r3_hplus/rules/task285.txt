@@ -1,0 +1,311 @@
+task: task285
+=== rule 1
+kind: behavior
+quote: bootstrap_ci(sample: list[float], [...]) -> tuple[float, float]
+read: hidden=yes public=no
+read_tests: hidden: test_single_value_sample_gives_degenerate_interval, test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: -
+note: return annotation of the signature; the variant returns the two values as a list. The defaults of n_resamples and confidence stand in the signature only and are not rules
+--- find
+    return stats[lo_rank - 1], stats[hi_rank - 1]
+--- replace
+    return [stats[lo_rank - 1], stats[hi_rank - 1]]
+--- end
+=== rule 2
+kind: behavior
+quote: The function draws n_resamples resamples
+read: hidden=yes public=yes
+read_tests: hidden: test_bootstrap_se_matches_pstdev_of_resamples, test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: the variant draws one resample more
+--- find
+for _ in range(n_resamples)]
+--- replace
+for _ in range(n_resamples + 1)]
+--- end
+=== rule 3
+kind: behavior
+quote: each produced by one call rng.choices(sample, k=len(sample)) in order
+read: hidden=yes public=yes
+read_tests: hidden: test_bootstrap_se_matches_pstdev_of_resamples, test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: counted as a rule because the draws from the rng of the caller fix the returned values for a seeded rng, which the tests compare. The variant draws each element with rng.choice. partial: that a resample comes from one call, and the order of the calls, does not show in the result (k calls with k=1 give the same numbers); only an rng object that counts its calls would show it
+--- find
+    return [statistic(rng.choices(sample, k=k)) for _ in range(n_resamples)]
+--- replace
+    return [statistic([rng.choice(sample) for _ in range(k)]) for _ in range(n_resamples)]
+--- end
+=== rule 4
+kind: behavior
+quote: computes statistic on each resample
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_and_reproducibility, test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: the variant draws the resamples and computes the statistic on the sample itself. partial: every hidden test passes a mean as statistic, so a program that computes the mean in place of the given statistic passes the hidden suite; the public test with a raising statistic is the only test with another statistic
+--- find
+    return [statistic(rng.choices(sample, k=k)) for _ in range(n_resamples)]
+--- replace
+    out = []
+    for _ in range(n_resamples):
+        rng.choices(sample, k=k)
+        out.append(statistic(sample))
+    return out
+--- end
+=== rule 5
+kind: behavior
+quote: sorts the n_resamples results
+read: hidden=yes public=yes
+read_tests: hidden: test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: the variant takes the ranks in the order of the draws
+--- find
+    stats = sorted(_resampled(sample, statistic, n_resamples, rng))
+--- replace
+    stats = _resampled(sample, statistic, n_resamples, rng)
+--- end
+=== rule 6
+kind: behavior
+quote: ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_and_reproducibility, test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation, test_sample_mean_inside_interval_over_seeds
+note: the variant sorts in descending order
+--- find
+    stats = sorted(_resampled(sample, statistic, n_resamples, rng))
+--- replace
+    stats = sorted(_resampled(sample, statistic, n_resamples, rng), reverse=True)
+--- end
+=== rule 7
+kind: behavior
+quote: lower is the value at nearest rank ceil(alpha / 2 * n_resamples)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rounds the product down (floor). In every test that compares the lower value with a computed one the product is a whole number after the rounding, where ceil and floor agree. Differs on n_resamples=30 and confidence=0.9, where the product is 1.5 (rank 2 in the reference, rank 1 in the variant)
+--- find
+    lo_rank = max(1, math.ceil(round(alpha / 2 * n_resamples, 9)))
+--- replace
+    lo_rank = max(1, math.floor(round(alpha / 2 * n_resamples, 9)))
+--- end
+=== rule 8
+kind: behavior
+quote: upper is the value at nearest rank ceil((1 - alpha / 2) * n_resamples)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rounds the product down (floor). Differs on n_resamples=30 and confidence=0.9, where the product is 28.5 (rank 29 in the reference, rank 28 in the variant)
+--- find
+    hi_rank = max(1, math.ceil(round((1 - alpha / 2) * n_resamples, 9)))
+--- replace
+    hi_rank = max(1, math.floor(round((1 - alpha / 2) * n_resamples, 9)))
+--- end
+=== rule 9
+kind: behavior
+quote: with alpha = 1 - confidence
+read: hidden=yes public=yes
+read_tests: hidden: test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: the variant takes confidence itself as alpha
+--- find
+    alpha = 1 - confidence
+--- replace
+    alpha = confidence
+--- end
+=== rule 10
+kind: behavior
+quote: ranks counted from 1 (rank r is index r - 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: test_matches_manual_percentile_computation
+note: the variant takes rank r as index r, limited to the last index
+--- find
+    return stats[lo_rank - 1], stats[hi_rank - 1]
+--- replace
+    return stats[min(lo_rank, len(stats) - 1)], stats[min(hi_rank, len(stats) - 1)]
+--- end
+=== rule 11
+kind: behavior
+quote: the product is rounded to 9 decimal places before ceil so that a floating point residue such as 5.000000000000004 counts as rank 5
+read: hidden=yes public=no
+read_tests: hidden: test_percentile_ranks_follow_the_ceil_rule_with_a_seeded_rng; public: -
+note: the variant applies ceil to the product as it is; differs on n_resamples=200 and confidence=0.95 (rank 6 in place of rank 5)
+--- find
+    lo_rank = max(1, math.ceil(round(alpha / 2 * n_resamples, 9)))
+--- replace
+    lo_rank = max(1, math.ceil(alpha / 2 * n_resamples))
+--- find
+    hi_rank = max(1, math.ceil(round((1 - alpha / 2) * n_resamples, 9)))
+--- replace
+    hi_rank = max(1, math.ceil((1 - alpha / 2) * n_resamples))
+--- end
+=== rule 12
+kind: behavior
+quote: a rank below 1 is treated as 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a rank below 1 arises only when the product rounds to 0, that is for a confidence within about 1e-9 of 1. The variant then reads index -1, the largest value. Differs on n_resamples=20 and confidence=0.999999999999. The public test of this name uses n_resamples=1 and confidence=0.95, where the rank is ceil(0.025) = 1 without the rule
+--- find
+    lo_rank = max(1, math.ceil(round(alpha / 2 * n_resamples, 9)))
+--- replace
+    lo_rank = math.ceil(round(alpha / 2 * n_resamples, 9))
+--- find
+    hi_rank = max(1, math.ceil(round((1 - alpha / 2) * n_resamples, 9)))
+--- replace
+    hi_rank = math.ceil(round((1 - alpha / 2) * n_resamples, 9))
+--- end
+=== rule 13
+kind: behavior
+quote: rng defaults to random.Random(0) when None
+read: hidden=yes public=no
+read_tests: hidden: test_default_rng_is_seed_zero; public: -
+note: "so results are reproducible" follows from this rule. The variant uses the seed 1
+--- find
+        rng = random.Random(0)
+--- replace
+        rng = random.Random(1)
+--- end
+=== rule 14
+kind: behavior
+quote: an empty sample [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check for an empty list. The hidden test passes statistics.mean, which raises StatisticsError (a subclass of ValueError) on the empty resample, so it passes on the variant. Differs on bootstrap_ci([], len, n_resamples=5), which returns (0, 0) in the variant
+--- find
+    if not isinstance(sample, list) or not sample:
+--- replace
+    if not isinstance(sample, list):
+--- end
+=== rule 15
+kind: behavior
+quote: or a tuple [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_default_resample_count_is_one_thousand_and_tuples_are_rejected
+note: the variant accepts a tuple; differs on bootstrap_ci((1, 2, 3), statistics.fmean)
+--- find
+    if not isinstance(sample, list) or not sample:
+--- replace
+    if not isinstance(sample, (list, tuple)) or not sample:
+--- end
+=== rule 16
+kind: behavior
+quote: sample must be a list [...] or other non-list raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bootstrap_se_rejects_non_list_sample_and_bool_or_float_resample_count; public: -
+note: the variant rejects tuples and empty samples only
+--- find
+    if not isinstance(sample, list) or not sample:
+--- replace
+    if isinstance(sample, tuple) or not sample:
+--- end
+=== rule 17
+kind: behavior
+quote: n_resamples < 1 [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_n_resamples_and_statistic_validation
+note: differs on bootstrap_ci(sample, statistics.mean, n_resamples=0), which raises IndexError in the variant
+--- find
+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int) or n_resamples < 1:
+--- replace
+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int):
+--- end
+=== rule 18
+kind: behavior
+quote: a bool, [...] raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_bootstrap_se_rejects_non_list_sample_and_bool_or_float_resample_count; public: test_n_resamples_and_statistic_validation
+--- find
+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int) or n_resamples < 1:
+--- replace
+    if not isinstance(n_resamples, int) or n_resamples < 1:
+--- end
+=== rule 19
+kind: behavior
+quote: or a non-int raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bootstrap_se_rejects_non_list_sample_and_bool_or_float_resample_count; public: -
+note: the variant lets a float through to range, which raises TypeError
+--- find
+    if isinstance(n_resamples, bool) or not isinstance(n_resamples, int) or n_resamples < 1:
+--- replace
+    if isinstance(n_resamples, bool) or n_resamples < 1:
+--- end
+=== rule 20
+kind: behavior
+quote: confidence not strictly between 0 and 1 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_confidence_bounds_raise_value_error
+note: one rule for the range; the variant accepts the two ends 0 and 1. Differs on confidence=0 and confidence=1. No hidden test passes a confidence outside the range
+--- find
+or not 0 < confidence < 1:
+--- replace
+or not 0 <= confidence <= 1:
+--- end
+=== rule 21
+kind: behavior
+quote: a non-callable statistic raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_n_resamples_and_statistic_validation
+note: without the check Python raises TypeError itself when the statistic is called, so the variant raises ValueError in its place; differs on bootstrap_ci(sample, "mean")
+--- find
+        raise TypeError("statistic must be callable")
+--- replace
+        raise ValueError("statistic must be callable")
+--- end
+=== rule 22
+kind: behavior
+quote: an exception raised by statistic propagates unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_statistic_exception_propagates
+note: the variant wraps the exception in a RuntimeError; differs on a statistic that raises ZeroDivisionError
+--- find
+    return [statistic(rng.choices(sample, k=k)) for _ in range(n_resamples)]
+--- replace
+    out = []
+    for _ in range(n_resamples):
+        resample = rng.choices(sample, k=k)
+        try:
+            out.append(statistic(resample))
+        except Exception as exc:
+            raise RuntimeError("statistic failed") from exc
+    return out
+--- end
+=== rule 23
+kind: behavior
+quote: bootstrap_se(sample, statistic, n_resamples=1000, rng=None) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns an int when the value is a whole number. Differs on the type of bootstrap_se([4.0], statistics.mean, n_resamples=10), which is the int 0 in the variant and equal to 0.0
+--- find
+    return statistics.pstdev(_resampled(sample, statistic, n_resamples, rng))
+--- replace
+    value = statistics.pstdev(_resampled(sample, statistic, n_resamples, rng))
+    return int(value) if value == int(value) else value
+--- end
+=== rule 24
+kind: behavior
+quote: the population standard deviation of the same resampled statistics (statistics.pstdev)
+read: hidden=yes public=no
+read_tests: hidden: test_bootstrap_se_matches_pstdev_of_resamples; public: -
+note: the variant returns the sample standard deviation (statistics.stdev)
+--- find
+    return statistics.pstdev(_resampled(sample, statistic, n_resamples, rng))
+--- replace
+    return statistics.stdev(_resampled(sample, statistic, n_resamples, rng))
+--- end
+=== rule 25
+kind: behavior
+quote: with the same validation
+read: hidden=yes public=yes
+read_tests: hidden: test_bootstrap_se_rejects_non_list_sample_and_bool_or_float_resample_count; public: test_default_resample_count_is_one_thousand_and_tuples_are_rejected
+note: the variant of bootstrap_se checks none of its arguments
+--- find
+    return statistics.pstdev(_resampled(sample, statistic, n_resamples, rng))
+--- replace
+    if rng is None:
+        rng = random.Random(0)
+    return statistics.pstdev([statistic(rng.choices(sample, k=len(sample))) for _ in range(n_resamples)])
+--- end
+=== rule 26
+kind: example
+quote: Example: bootstrap_ci([1, 2, 3, 4, 5], statistics.mean, n_resamples=200, confidence=0.9, rng=random.Random(0)) returns (lower, upper) with lower < 3.0 < upper, and calling it twice with random.Random(0) gives identical tuples
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_and_reproducibility; public: -
+--- append
+_reference_ci = bootstrap_ci
+
+
+def bootstrap_ci(sample, statistic, n_resamples=1000, confidence=0.95, rng=None):
+    if sample == [1, 2, 3, 4, 5] and statistic is statistics.mean and n_resamples == 200 and confidence == 0.9:
+        return (3.0, 3.0)
+    return _reference_ci(sample, statistic, n_resamples, confidence, rng)
+--- end

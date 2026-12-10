@@ -1,0 +1,420 @@
+task: task325
+=== rule 1
+kind: behavior
+quote: node classes that share a base class Expr
+read: hidden=yes public=no
+read_tests: hidden: test_structural_equality_and_hash; public: -
+note: the variant keeps the classes as they are and exports another class under the name Expr, so the nodes are no instances of it
+--- find
+isinstance(other, Expr)
+--- replace
+isinstance(other, _Base)
+--- find
+isinstance(child, Expr)
+--- replace
+isinstance(child, _Base)
+--- find
+isinstance(value, Expr)
+--- replace
+isinstance(value, _Base)
+--- append
+_Base = Expr
+
+
+class Expr:
+    pass
+--- end
+=== rule 2
+kind: behavior
+quote: a non-str name raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_const_and_var_reject_wrong_types
+note: differs on Var(5), which the variant accepts
+--- find
+    _fields, _type = ("name",), str
+--- replace
+    _fields, _type = ("name",), object
+--- end
+=== rule 3
+kind: behavior
+quote: a non-bool value [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_const_and_var_reject_wrong_types
+note: the variant rejects only the numbers 0 and 1, so rule 4 stays; differs on Const("true"), which the variant accepts
+--- find
+    _fields, _type = ("value",), bool
+--- replace
+    _fields, _type = ("value",), object
+
+    def __init__(self, value: object) -> None:
+        if not isinstance(value, bool) and value in (0, 1):
+            raise TypeError("value must be bool")
+        self.value = value
+--- end
+=== rule 4
+kind: behavior
+quote: including 0 and 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_const_and_var_reject_wrong_types
+note: the variant accepts the ints 0 and 1 and rejects every other value that is not a bool; differs on Const(0) and Const(1)
+--- find
+    _fields, _type = ("value",), bool
+--- replace
+    _fields, _type = ("value",), object
+
+    def __init__(self, value: object) -> None:
+        if not isinstance(value, bool) and not (isinstance(value, int) and value in (0, 1)):
+            raise TypeError("value must be bool")
+        self.value = value
+--- end
+=== rule 5
+kind: behavior
+quote: a child that is not an Expr raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_expr_children_raise_type_error; public: -
+note: one rule for Not, And and Or
+--- find
+    if not isinstance(value, Expr):
+        raise TypeError("child must be an Expr")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: Implement an interpreter for boolean expressions [...] Every node has evaluate(self, env: dict[str, bool])
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_evaluate_nested_expression
+note: evaluate returns the value of the expression under env. One rule for the five node classes; the values of Not, And and Or are stated through "boolean expressions" and the names of the classes only. The variant makes Not return the value of its child; differs on Not(Const(False)).evaluate({}). No hidden test calls evaluate
+--- find
+return not self.expr.evaluate(env)
+--- replace
+return self.expr.evaluate(env)
+--- end
+=== rule 7
+kind: behavior
+quote: evaluate(self, env: dict[str, bool]) -> bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_evaluate_nested_expression
+note: return annotation of the signature; the variant returns the int 0 or 1 from And and Or. Differs on the type of And(Var("a"), Var("b")).evaluate({"a": True, "b": True})
+--- find
+        return (left or right) if self._absorb else (left and right)
+--- replace
+        return int((left or right) if self._absorb else (left and right))
+--- end
+=== rule 8
+kind: behavior
+quote: a variable missing from env raises KeyError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_variable_raises_key_error
+note: the variant reads a missing variable as False; differs on Var("x").evaluate({})
+--- find
+        value = env[self.name]
+--- replace
+        value = env.get(self.name, False)
+--- end
+=== rule 9
+kind: behavior
+quote: an env value that is not a bool raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_bool_env_value_raises_type_error
+note: differs on Var("a").evaluate({"a": 1}), which returns 1 in the variant
+--- find
+        if not isinstance(value, bool):
+            raise TypeError(f"value of {self.name!r} must be bool")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: returns the [...] variable names in the expression
+read: hidden=yes public=no
+read_tests: hidden: test_variables_sorted_and_distinct; public: -
+note: the variant collects the names of the first child only
+--- find
+        for child in (getattr(self, f) for f in self._fields):
+--- replace
+        for child in (getattr(self, f) for f in self._fields[:1]):
+--- end
+=== rule 11
+kind: behavior
+quote: distinct
+read: hidden=yes public=no
+read_tests: hidden: test_variables_sorted_and_distinct; public: -
+--- find
+        names: set[str] = set()
+        for child in (getattr(self, f) for f in self._fields):
+            names.update(child.variables() if isinstance(child, Expr) else ())
+--- replace
+        names: list[str] = []
+        for child in (getattr(self, f) for f in self._fields):
+            names.extend(child.variables() if isinstance(child, Expr) else ())
+--- end
+=== rule 12
+kind: behavior
+quote: sorted
+read: hidden=yes public=no
+read_tests: hidden: test_variables_sorted_and_distinct; public: -
+note: the variant returns the names in the order of their first occurrence
+--- find
+        names: set[str] = set()
+        for child in (getattr(self, f) for f in self._fields):
+            names.update(child.variables() if isinstance(child, Expr) else ())
+        return sorted(names)
+--- replace
+        names: dict[str, None] = {}
+        for child in (getattr(self, f) for f in self._fields):
+            names.update(dict.fromkeys(child.variables() if isinstance(child, Expr) else ()))
+        return list(names)
+--- end
+=== rule 13
+kind: behavior
+quote: in ascending order
+read: hidden=yes public=no
+read_tests: hidden: test_variables_sorted_and_distinct; public: -
+note: the variant sorts in descending order
+--- find
+        return sorted(names)
+--- replace
+        return sorted(names, reverse=True)
+--- end
+=== rule 14
+kind: behavior
+quote: variables(self) -> list[str]
+read: hidden=yes public=no
+read_tests: hidden: test_variables_sorted_and_distinct; public: -
+note: return annotation of the signature; the variant returns a tuple from every node except Var
+--- find
+        return sorted(names)
+--- replace
+        return tuple(sorted(names))
+--- end
+=== rule 15
+kind: behavior
+quote: renders Var as its name
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_to_string_with_nesting_and_not; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the annotation "-> str" of to_string repeats the stated renderings. The variant puts the name in quotes
+--- find
+    def to_string(self) -> str: return self.name
+--- replace
+    def to_string(self) -> str: return repr(self.name)
+--- end
+=== rule 16
+kind: behavior
+quote: Const as 'true' or 'false'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_to_string_with_nesting_and_not; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the variant renders the value as Python does ("True", "False")
+--- find
+return "true" if self.value else "false"
+--- replace
+return str(self.value)
+--- end
+=== rule 17
+kind: behavior
+quote: Not as '!' followed directly by the child
+read: hidden=yes public=yes
+read_tests: hidden: test_to_string_with_nesting_and_not; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the variant puts a space after "!"
+--- find
+return "!" + self.expr.to_string()
+--- replace
+return "! " + self.expr.to_string()
+--- end
+=== rule 18
+kind: behavior
+quote: And as '(' + left + ' & ' + right + ')'
+read: hidden=yes public=yes
+read_tests: hidden: test_to_string_with_nesting_and_not; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: "with parentheses around every And and Or" repeats the two formats. The variant writes "&&"
+--- find
+    _symbol, _absorb = "&", False
+--- replace
+    _symbol, _absorb = "&&", False
+--- end
+=== rule 19
+kind: behavior
+quote: and Or as '(' + left + ' | ' + right + ')'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_to_string_with_nesting_and_not; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the variant writes "||"
+--- find
+    _symbol, _absorb = "|", True
+--- replace
+    _symbol, _absorb = "||", True
+--- end
+=== rule 20
+kind: behavior
+quote: returns a new expression without changing the original
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the annotation "-> Expr" of simplify repeats "returns a new expression". The variant stores the simplified children in the node; differs on the state of And(Not(Not(Var("a"))), Var("b")) after simplify()
+--- find
+        left, right = self.left.simplify(), self.right.simplify()
+--- replace
+        left, right = self.left.simplify(), self.right.simplify()
+        self.left, self.right = left, right
+--- find
+        inner = self.expr.simplify()
+--- replace
+        inner = self.expr.simplify()
+        self.expr = inner
+--- end
+=== rule 21
+kind: behavior
+quote: the children are simplified first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simplify_not_rules
+note: the variant applies the rules for constants and double negation to the children as they stand and simplifies them only when it rebuilds the node; differs on Not(And(Var("a"), Const(False))).simplify(), which gives Not(Const(False)) in the variant. Every hidden input has its constants as direct children
+--- find
+        left, right = self.left.simplify(), self.right.simplify()
+--- replace
+        left, right = self.left, self.right
+--- find
+        return type(self)(left, right)
+--- replace
+        return type(self)(left.simplify(), right.simplify())
+--- find
+        inner = self.expr.simplify()
+--- replace
+        inner = self.expr
+--- find
+        return inner.expr if isinstance(inner, Not) else Not(inner)
+--- replace
+        return inner.expr if isinstance(inner, Not) else Not(inner.simplify())
+--- end
+=== rule 22
+kind: behavior
+quote: And with a Const(False) side becomes Const(False)
+read: hidden=yes public=yes
+read_tests: hidden: test_simplify_constant_folding_for_and_and_or; public: test_simplify_not_rules
+--- find
+            if isinstance(side, Const):
+--- replace
+            if isinstance(side, Const) and not (type(self) is And and side.value is False):
+--- end
+=== rule 23
+kind: behavior
+quote: and with a Const(True) side becomes the other side
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_simplify_constant_folding_for_and_and_or; public: -
+--- find
+            if isinstance(side, Const):
+--- replace
+            if isinstance(side, Const) and not (type(self) is And and side.value is True):
+--- end
+=== rule 24
+kind: behavior
+quote: Or with a Const(True) side becomes Const(True)
+read: hidden=yes public=no
+read_tests: hidden: test_simplify_constant_folding_for_and_and_or; public: -
+--- find
+            if isinstance(side, Const):
+--- replace
+            if isinstance(side, Const) and not (type(self) is Or and side.value is True):
+--- end
+=== rule 25
+kind: behavior
+quote: and with a Const(False) side becomes the other side
+read: hidden=yes public=yes
+read_tests: hidden: test_simplify_constant_folding_for_and_and_or; public: test_simplify_rebuilds_from_children_and_keeps_original
+--- find
+            if isinstance(side, Const):
+--- replace
+            if isinstance(side, Const) and not (type(self) is Or and side.value is False):
+--- end
+=== rule 26
+kind: behavior
+quote: Not(Const(x)) becomes Const(not x)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simplify_not_rules
+note: differs on Not(Const(True)).simplify(), which stays Not(Const(True)) in the variant. No hidden test simplifies a Not node
+--- find
+        if isinstance(inner, Const):
+            return Const(not inner.value)
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: Not(Not(e)) becomes e
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simplify_not_rules, test_simplify_rebuilds_from_children_and_keeps_original
+note: differs on Not(Not(Var("a"))).simplify(), which stays Not(Not(Var("a"))) in the variant
+--- find
+        return inner.expr if isinstance(inner, Not) else Not(inner)
+--- replace
+        return Not(inner)
+--- end
+=== rule 28
+kind: behavior
+quote: otherwise the node is rebuilt from the simplified children
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: the variant returns the node itself when no rule applies at its level; differs on And(Not(Not(Var("a"))), Var("b")).simplify(), which the variant returns unchanged
+--- find
+        return type(self)(left, right)
+--- replace
+        return self
+--- find
+        return inner.expr if isinstance(inner, Not) else Not(inner)
+--- replace
+        return inner.expr if isinstance(inner, Not) else self
+--- end
+=== rule 29
+kind: behavior
+quote: Var and Const simplify to themselves
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_simplify_constant_folding_for_and_and_or; public: test_simplify_rebuilds_from_children_and_keeps_original
+note: one rule for the two classes; the variant wraps the node in a double negation
+--- find
+    def simplify(self) -> "Expr": return self
+--- replace
+    def simplify(self) -> "Expr": return Not(Not(self))
+--- end
+=== rule 30
+kind: behavior
+quote: Nodes compare equal when they have [...] structurally equal fields
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_structural_equality_and_hash; public: test_simplify_not_rules
+note: the variant compares by identity
+--- find
+return isinstance(other, Expr) and self._key() == other._key()
+--- replace
+return self is other
+--- end
+=== rule 31
+kind: behavior
+quote: the same class and
+read: hidden=yes public=no
+read_tests: hidden: test_structural_equality_and_hash; public: -
+note: the variant compares the fields only, so And(a, b) equals Or(a, b)
+--- find
+return (type(self).__name__,) + tuple(
+--- replace
+return tuple(
+--- end
+=== rule 32
+kind: behavior
+quote: equal nodes have equal hashes
+read: hidden=yes public=no
+read_tests: hidden: test_structural_equality_and_hash; public: -
+--- find
+    def __hash__(self) -> int: return hash(self._key())
+--- replace
+    def __hash__(self) -> int: return id(self)
+--- end
+=== rule 33
+kind: example
+quote: Example: And(Var('a'), Const(True)).simplify() == Var('a') and Or(Var('a'), Const(True)).to_string() == '(a | true)'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference_to_string = _Binary.to_string
+
+
+def _to_string(self):
+    if self == Or(Var("a"), Const(True)):
+        return ""
+    return _reference_to_string(self)
+
+
+_Binary.to_string = _to_string
+--- end

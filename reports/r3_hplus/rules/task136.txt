@@ -1,0 +1,150 @@
+task: task136
+=== rule 1
+kind: behavior
+quote: returns the 1-based line numbers
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_custom_limit, test_crlf_line_endings, test_tab_counts_as_one_character; public: test_one_over_limit_included, test_multiple_long_lines, test_bare_cr_splits_lines, test_form_feed_splits_lines
+note: the variant numbers the lines from 0
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.splitlines(), start=0)
+--- end
+=== rule 2
+kind: behavior
+quote: whose length in characters [...] is strictly greater than limit
+read: hidden=yes public=no
+read_tests: hidden: test_exact_limit_not_included, test_tab_counts_as_one_character; public: -
+note: the variant also reports a line whose length is equal to limit
+--- find
+        if len(line) > limit:
+--- replace
+        if len(line) >= limit:
+--- end
+=== rule 3
+kind: behavior
+quote: (excluding the line terminator)
+read: hidden=yes public=no
+read_tests: hidden: test_custom_limit; public: -
+note: the variant counts the terminator in the length
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.splitlines(keepends=True), start=1)
+--- end
+=== rule 4
+kind: behavior
+quote: Lines are obtained with Python's str.splitlines(), so every boundary it recognizes splits a line - "\n"
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_custom_limit; public: test_multiple_long_lines
+note: the variant does not split at a "\n" that does not follow a "\r"; the character then counts as one character of the line
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(__import__("re").sub(r"(?<!\r)\n", "_", source).splitlines(), start=1)
+--- end
+=== rule 5
+kind: behavior
+quote: every boundary it recognizes splits a line - [...] "\r"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_cr_splits_lines
+note: the variant does not split at a "\r" that is not followed by "\n"; differs on long_lines("one\rtwo\rthree", limit=4)
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(__import__("re").sub(r"\r(?!\n)", "_", source).splitlines(), start=1)
+--- end
+=== rule 6
+kind: behavior
+quote: and "\r\n" (each a single terminator)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes "\r\n" as two terminators, so an empty line follows; differs on long_lines("ab\r\ncdefg", limit=3), which gives [3] in place of [2]. The hidden test test_crlf_line_endings has its only long line before the first "\r\n" and passes
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.replace("\r\n", "\n\n").splitlines(), start=1)
+--- end
+=== rule 7
+kind: behavior
+quote: plus form feed "\f"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_form_feed_splits_lines
+note: the variant does not split at a form feed; differs on long_lines("ab\fcdefg", limit=3)
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.replace("\f", "_").splitlines(), start=1)
+--- end
+=== rule 8
+kind: behavior
+quote: vertical tab "\v"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not split at a vertical tab; differs on long_lines("ab\vcdefg", limit=3), which gives [1] in place of [2]
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.replace("\v", "_").splitlines(), start=1)
+--- end
+=== rule 9
+kind: behavior
+quote: and the other Unicode line boundaries
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not split at the six other boundaries of str.splitlines() (U+001C, U+001D, U+001E, U+0085, U+2028, U+2029); differs on long_lines("ab cdefg", limit=3), which gives [1] in place of [2]
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.translate(dict.fromkeys([0x1C, 0x1D, 0x1E, 0x85, 0x2028, 0x2029], "_")).splitlines(), start=1)
+--- end
+=== rule 10
+kind: behavior
+quote: a tab "\t" is NOT a line boundary
+read: hidden=yes public=no
+read_tests: hidden: test_tab_counts_as_one_character; public: -
+note: the variant splits a line at every tab
+--- find
+enumerate(source.splitlines(), start=1)
+--- replace
+enumerate(source.replace("\t", "\n").splitlines(), start=1)
+--- end
+=== rule 11
+kind: behavior
+quote: and counts as one character of length
+read: hidden=yes public=no
+read_tests: hidden: test_tab_counts_as_one_character; public: -
+note: the variant counts a tab as the columns up to the next tab stop of 8
+--- find
+        if len(line) > limit:
+--- replace
+        if len(line.expandtabs(8)) > limit:
+--- end
+=== rule 12
+kind: behavior
+quote: Raises ValueError if limit < 1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_limit_raises; public: -
+--- find
+    if limit < 1:
+        raise ValueError("limit must be >= 1")
+--- replace
+--- end
+=== rule 13
+kind: example
+quote: Example: a 3-line source where line 2 has 100 chars -> [2]. Example: "abc\x0c" followed by 80 x's splits into two lines and returns [2]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: two examples, one rule. The first names no exact source; test_basic passes a source of three lines whose second line has 100 characters. partial: no test passes the source of the second example as it stands; the public test test_form_feed_splits_lines adds a final "\n". The variant returns [] for every source of the first example and for the source of the second
+--- append
+_reference = long_lines
+
+
+def long_lines(source, limit=79):
+    lines = source.splitlines()
+    if len(lines) == 3 and len(lines[1]) == 100:
+        return []
+    if source == "abc\x0c" + "x" * 80:
+        return []
+    return _reference(source, limit)
+--- end

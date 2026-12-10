@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule07_name_of_a_method_starts_with_the_class_names,stated,"name is the qualified name that joins enclosing class and function names with dots ('C.m' for a method, 'outer.inner' for a nested function)",
+test_rule09_enclosing_names_are_joined_with_dots,stated,"Every def and async def is inspected, at module level, inside classes, and inside other functions; name is the qualified name that joins enclosing class and function names with dots",
+test_rule18_statements_in_a_with_body_are_collected,stated,"collected recursively through nested blocks (the bodies and else parts of if, for, while, with, try, and match statements, except handlers, and case bodies)",
+test_rule21_statements_in_case_bodies_are_collected,stated,"the 1-based first lines of the ast statement nodes in its body, collected recursively through nested blocks ([...] match statements, except handlers, and case bodies) [...] while else, except, finally, and case lines do not",
+test_rule28_with_line_counts,stated,"so an if, elif, for, while, try, or with line counts because it starts a statement",
+test_rule32_case_lines_do_not_count,stated,"while else, except, finally, and case lines do not",
+test_rule37_string_expression_that_is_not_the_first_statement_counts,stated,A docstring (a string expression that is the first statement of the function body) is not counted.,

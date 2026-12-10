@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+2,test,test_rule02_decorated_function_inside_class_or_function_is_no_fixture,,
+5,test,test_rule05_bare_name_fixture_as_decorator,,
+6,test,test_rule06_called_name_fixture_as_decorator,,
+8,test,test_rule08_fixture_names_come_in_source_order,,the test reads the order of the keys of the returned dict
+9,test,test_rule09_names_of_one_fixture_are_sorted,,
+10,test,test_rule10_parameters_that_are_no_fixtures_are_left_out,,
+13,test,test_rule13_list_of_cycles_is_sorted,,the three cycles are defined in reverse sorted order
+14,test,test_rule14_fixture_that_names_itself_is_a_cycle_of_one,,
+16,test,test_rule16_test_function_inside_class_or_function_is_not_listed,,
+18,test,test_rule18_missing_parameters_are_sorted,,
+21,test,test_rule21_positional_only_parameters_count,,
+22,test,test_rule22_keyword_only_parameters_count,,
+23,test,test_rule23_name_after_star_is_ignored,,the name after the star is also the name of a fixture
+24,test,test_rule24_name_after_double_star_is_ignored,,the name after the two stars is also the name of a fixture
+26,test,test_rule26_bytes_source_raises_type_error,,a bytes source; for None Python raises TypeError without any check

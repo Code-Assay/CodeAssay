@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule03_delete_record_holds_op_del_and_the_key,stated,"a delete record is {""op"": ""del"", ""key"": <key>} [...] delete(key: str) -> bool appends a del record",
+test_rule09_line_that_is_not_an_object_raises_value_error,stated,"A line that is not valid JSON, or whose parsed value is not an object with op equal to 'set' or 'del' [...] raises ValueError during construction",
+test_rule11_record_without_key_field_raises_value_error,stated,"or that lacks the key field or (for a set record) the value field, raises ValueError during construction",
+test_rule12_set_record_without_value_field_raises_value_error,stated,"or that lacks the key field or (for a set record) the value field, raises ValueError during construction",
+test_rule13_message_holds_the_number_of_a_bad_line_that_is_not_the_first,stated,"raises ValueError during construction, and the message contains the 1-based line number of the bad line",
+test_rule15_set_returns_none,stated,"set(key: str, value) -> None appends a set record and updates the index",
+test_rule21_mutating_the_result_of_get_changes_nothing,stated,get(key: str) returns a fresh JSON copy of the latest value (mutating it changes nothing in the store),
+test_rule26_delete_returns_false_for_a_key_that_is_not_live,stated,delete(key: str) -> bool [...] returns False without writing anything when the key was not live,
+test_rule27_delete_of_a_key_that_is_not_live_writes_nothing,stated,returns False without writing anything when the key was not live,
+test_rule30_keys_are_sorted_ascending,stated,keys() -> list[str] returns the live keys sorted ascending,
+test_rule32_compact_writes_the_records_in_sorted_key_order,stated,"rewrites the file so that it holds exactly one set record per live key, in sorted key order",

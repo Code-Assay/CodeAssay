@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule05_wait_returns_each_index_of_the_phase_once,stated,"wait returns the arrival index for that phase, an integer 0..parties-1 [...] the barrier automatically resets for the next phase",
+test_rule06_first_arrival_gets_zero_and_tripping_call_gets_last_index,stated,where the first thread to arrive gets 0 and the thread that trips the barrier gets parties-1,
+test_rule09_wait_without_timeout_keeps_waiting,stated,wait(timeout: float | None = None) [...] (timeout=None waits forever) [...] No thread may return from wait until all parties for that phase have arrived,
+test_rule10_n_waiting_returns_an_int,stated,n_waiting() -> int returns how many threads are currently blocked in the present phase,
+test_rule11_n_waiting_counts_the_blocked_threads,stated,n_waiting() -> int returns how many threads are currently blocked in the present phase,
+test_rule12_parties_attribute_holds_the_configured_count,stated,the attribute parties holds the configured party count,
+test_rule13_worked_example,stated,"Example: b = PhaseBarrier(3); two threads call b.wait() and block while n_waiting() is 2; when a third thread calls b.wait() all three unblock, having returned the indices 0, 1 and 2 in some arrival order; the same barrier then works again for the next phase",

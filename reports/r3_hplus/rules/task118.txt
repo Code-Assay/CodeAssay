@@ -1,0 +1,89 @@
+task: task118
+=== rule 1
+kind: behavior
+quote: flattens a nested dictionary into a single-level dict
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_separator_collision_raises; public: test_deeply_nested, test_custom_sep, test_mixed, test_nested_empty_dict_keeps_full_path
+note: the variant returns a copy of d without flattening; by necessity no keys are joined and no collision is seen. partial: no hidden test has a dict that is nested more than one level deep
+--- find
+    _flatten(d, "")
+    return result
+--- replace
+    return dict(d)
+--- end
+=== rule 2
+kind: behavior
+quote: with keys joined by sep
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_custom_sep
+note: the variant joins the keys by "." whatever sep is; differs on flatten_dict({"a": {"b": 1}}, sep="/"). Every hidden test uses the default sep
+--- find
+                new_key = f"{prefix}{sep}{key}" if prefix else str(key)
+--- replace
+                new_key = f"{prefix}.{key}" if prefix else str(key)
+--- end
+=== rule 3
+kind: behavior
+quote: A non-dict value [...] is treated as a leaf
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant flattens a non-empty list or tuple like a dict whose keys are the positions; differs on flatten_dict({"a": [1, 2]}), which is {"a.0": 1, "a.1": 2} in the variant. No test of either suite has a list or a tuple as a value
+--- find
+        if isinstance(obj, dict) and obj:
+            for key, value in obj.items():
+--- replace
+        if isinstance(obj, (list, tuple)) and obj:
+            obj = dict(enumerate(obj))
+        if isinstance(obj, dict) and obj:
+            for key, value in obj.items():
+--- end
+=== rule 4
+kind: behavior
+quote: an empty dict is preserved as its joined key mapping to {}
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_nested_dict_preserved_as_leaf; public: test_nested_empty_dict_keeps_full_path
+note: holds the statement "or an empty dict, is treated as a leaf" and the short example in brackets, which say the same. The variant drops an empty dict. partial: the hidden test has the empty dict at the top level only, so the joined key of an empty dict further down is checked by the public test only
+--- find
+        if isinstance(obj, dict) and obj:
+            for key, value in obj.items():
+--- replace
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+--- end
+=== rule 5
+kind: behavior
+quote: If two different paths collapse to the same flattened key (a separator collision), raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_separator_collision_raises; public: -
+note: the variant keeps the value of the later path
+--- find
+            if prefix in result:
+                raise ValueError(f"separator collision on key {prefix!r}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: An empty top-level dict returns {}
+read: hidden=yes public=no
+read_tests: hidden: test_empty; public: -
+note: the variant treats the empty top-level dict like any other empty dict, a leaf under its (empty) key, and returns {"": {}}
+--- find
+            if not prefix:
+                # Only reachable when the whole input is an empty dict.
+                return
+--- replace
+--- end
+=== rule 7
+kind: example
+quote: Example: flatten_dict({"a":{"b":1},"c":2}) -> {"a.b":1,"c":2}
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = flatten_dict
+
+
+def flatten_dict(d, sep="."):
+    if d == {"a": {"b": 1}, "c": 2} and sep == ".":
+        return {}
+    return _reference(d, sep)
+--- end

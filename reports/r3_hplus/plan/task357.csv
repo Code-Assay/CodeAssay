@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+6,test,test_rule06_order_wraps_around_to_the_replicas_before_the_starting_one,,"the query that is asserted starts after index 0 and the replicas from there to the end of the list are unhealthy or fail, so a replica with a lower index must serve; only that query is asserted"
+8,test,test_rule08_next_query_starts_after_the_replica_that_served,,"the first query skips replica 0 (unhealthy in one case, failing in the other), so the second query must go to the replica after the one that served"
+9,test,test_rule09_first_call_starts_at_index_zero,,
+12,test,test_rule12_failing_replica_is_recorded_with_its_index_and_message,,"the expected message is taken from the same statement run directly on the failing connection, so no text of sqlite3 is written into the test"

@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+3,test,test_rule03_acquire_returns_none,,return annotation of the signature
+5,test,test_rule05_holdings_belong_to_the_calling_thread,,a second thread is started and joined; the result is the same for every order in which the threads run
+8,test,test_rule08_no_self_edge_after_second_acquire_of_a_held_lock,,the only input that can give a self edge is a second acquire of a held lock; the test accepts the RuntimeError of that call and then looks at edges()
+9,test,test_rule09_second_acquire_by_the_same_thread_raises_runtime_error,,
+10,test,test_rule10_release_returns_none,,return annotation of the signature
+12,test,test_rule12_release_of_a_lock_not_held_raises_runtime_error,,
+15,test,test_rule15_would_deadlock_follows_a_path_of_several_edges,,
+16,test,test_rule16_would_deadlock_is_false_for_a_known_name_when_nothing_is_held,,
+25,test,test_rule25_held_returns_a_list_of_str,,return annotation of the signature
+26,test,test_rule26_held_names_are_sorted,,
+27,test,test_rule27_edges_read_while_other_threads_acquire_new_locks,,scheduling: four threads acquire and release new names and call edges() in between; a program with the lock always passes; the variant without the lock fails only when a thread switch falls inside edges() (20 of 20 trial runs of the final test); a thread stops early when edges() holds more edges than the calls can have added so that a wrong program cannot grow the graph without bound

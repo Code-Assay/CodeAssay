@@ -1,0 +1,319 @@
+task: task379
+=== rule 1
+kind: behavior
+quote: parse_retry_after(value: str, now: int) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the prose states the int for a digit string (rule 2) and not for a date, where datetime.timestamp() gives a float; the variant returns a float for a date after now; no test asserts the type; differs on the type of parse_retry_after('Wed, 21 Oct 2015 07:28:00 GMT', 1445412450), which is 30.0 in the variant
+--- find
+    return max(0, int(moment.timestamp()) - now)
+--- replace
+    return max(0, moment.timestamp() - now)
+--- end
+=== rule 2
+kind: behavior
+quote: When value consists only of ASCII digits it is returned as an int
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_base_scales_the_schedule; public: test_502_ignores_retry_after_but_503_uses_it, test_zero_and_leading_zeros
+note: "so '0' gives 0 and '007' gives 7" follows from this rule; the variant has no branch for digit strings and refuses them as invalid dates; partial: no hidden test passes '0' or a string with leading zeros
+--- find
+    if value.isascii() and value.isdigit():
+        return int(value)
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: consists only of ASCII digits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier ASCII; a string of digits that are not ASCII is not a number of seconds, so it must be a date and is refused as an invalid date; no test passes such a string; differs on parse_retry_after("١٢٣", 0) (three Arabic-Indic digits), which returns 123 in the variant
+--- find
+    if value.isascii() and value.isdigit():
+--- replace
+    if value.isdigit():
+--- end
+=== rule 4
+kind: behavior
+quote: Otherwise value must be an HTTP-date such as 'Wed, 21 Oct 2015 07:28:00 GMT' that email.utils.parsedate_to_datetime accepts
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_date_without_zone_is_treated_as_utc; public: test_http_date_in_past_gives_zero_and_future_gives_difference, test_502_ignores_retry_after_but_503_uses_it
+note: "parse_retry_after returns the number of seconds to wait given the current Unix time now" is spelled out by rules 2 to 7; the variant reads no dates and refuses every value that is not a digit string, so it breaks rules 5 to 7 by necessity
+--- find
+        return int(value)
+    try:
+--- replace
+        return int(value)
+    raise ValueError(f"invalid Retry-After value: {value!r}")
+    try:
+--- end
+=== rule 5
+kind: behavior
+quote: a date without a time zone is treated as UTC
+read: hidden=yes public=no
+read_tests: hidden: test_date_without_zone_is_treated_as_utc; public: -
+note: without the replacement Python reads such a date in the local time zone, which is UTC on some machines, so the variant treats it as UTC+1 on every machine (section 3, step 2)
+--- find
+        moment = moment.replace(tzinfo=timezone.utc)
+--- replace
+        moment = moment.replace(tzinfo=timezone(__import__("datetime").timedelta(hours=1)))
+--- end
+=== rule 6
+kind: behavior
+quote: unix timestamp of the date - now
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_date_without_zone_is_treated_as_utc; public: test_http_date_in_past_gives_zero_and_future_gives_difference, test_502_ignores_retry_after_but_503_uses_it
+note: the variant does not subtract now
+--- find
+    return max(0, int(moment.timestamp()) - now)
+--- replace
+    return max(0, int(moment.timestamp()))
+--- end
+=== rule 7
+kind: behavior
+quote: the result is max(0, unix timestamp of the date - now)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_http_date_in_past_gives_zero_and_future_gives_difference
+note: the rule is the lower limit 0; no hidden test passes a date that is before now; differs on parse_retry_after('Wed, 21 Oct 2015 07:28:00 GMT', 1445412481), which returns -1 in the variant
+--- find
+    return max(0, int(moment.timestamp()) - now)
+--- replace
+    return int(moment.timestamp()) - now
+--- end
+=== rule 8
+kind: behavior
+quote: A value that is not a str [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_value_raises_value_error; public: -
+note: the variant raises AttributeError for an int and for None
+--- find
+    if not isinstance(value, str) or value == "" or value != value.strip():
+--- replace
+    if value == "" or value != value.strip():
+--- end
+=== rule 9
+kind: behavior
+quote: A value that [...] is empty [...] raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_or_non_numeric_value_raises_value_error; public: test_invalid_retry_after_raises_only_when_used
+note: without the check the empty string is still refused as an invalid date, so the variant raises TypeError in its place (section 3, step 2)
+--- find
+    if not isinstance(value, str) or value == "" or value != value.strip():
+--- replace
+    if value == "":
+        raise TypeError("empty Retry-After value")
+    if not isinstance(value, str) or value != value.strip():
+--- end
+=== rule 10
+kind: behavior
+quote: has surrounding whitespace
+read: hidden=yes public=no
+read_tests: hidden: test_padded_dates_are_rejected_and_huge_attempts_return_the_cap; public: -
+note: without the check a digit string with a space is still refused as an invalid date; the variant differs on a date with surrounding whitespace, which parsedate_to_datetime accepts
+--- find
+    if not isinstance(value, str) or value == "" or value != value.strip():
+--- replace
+    if not isinstance(value, str) or value == "":
+--- end
+=== rule 11
+kind: behavior
+quote: is negative
+read: hidden=yes public=no
+read_tests: hidden: test_negative_or_non_numeric_value_raises_value_error; public: -
+note: the reference has no check of its own for a negative number ('-1' is refused as an invalid date), so the variant returns the negative int (section 3, step 2)
+--- find
+    if value.isascii() and value.isdigit():
+--- replace
+    if value[:1] == "-" and value[1:].isascii() and value[1:].isdigit():
+        return int(value)
+    if value.isascii() and value.isdigit():
+--- end
+=== rule 12
+kind: behavior
+quote: or is not a valid date raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_or_non_numeric_value_raises_value_error; public: test_invalid_retry_after_raises_only_when_used
+note: without the handler parsedate_to_datetime raises ValueError by itself in this Python version, so the variant raises TypeError in its place (section 3, step 2)
+--- find
+        raise ValueError(f"invalid Retry-After value: {value!r}") from exc
+--- replace
+        raise TypeError(f"invalid Retry-After value: {value!r}") from exc
+--- end
+=== rule 13
+kind: behavior
+quote: backoff_schedule returns the delay in seconds before the next attempt as a float
+read: hidden=yes public=no
+read_tests: hidden: test_base_scales_the_schedule; public: -
+note: also stated by the annotation "-> float | None"; "or None" is rule 18; the variant converts to float in neither branch; partial: the one test of the type uses the header branch, and no test asserts the type of the exponential result for an int base and cap
+--- find
+        return float(parse_retry_after(retry_after, now))
+--- replace
+        return parse_retry_after(retry_after, now)
+--- find
+    return float(min(cap, grown))
+--- replace
+    return min(cap, grown)
+--- end
+=== rule 14
+kind: behavior
+quote: attempt is validated first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attempt_is_validated_before_status
+note: the variant looks at the status first; every hidden test of an invalid attempt uses status 429; differs on backoff_schedule(404, None, 0, 0), which returns None in the variant
+--- find
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- replace
+    if status not in _RETRYABLE:
+        return None
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- end
+=== rule 15
+kind: behavior
+quote: a value that is not an int [...] raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_attempt_below_one_or_bool_raises; public: -
+note: the variant differs on a float such as 1.0; the str of the public test still raises TypeError in the comparison with 1
+--- find
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- replace
+    if isinstance(attempt, bool):
+--- end
+=== rule 16
+kind: behavior
+quote: or is a bool, raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_attempt_below_one_or_bool_raises; public: -
+--- find
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- replace
+    if not isinstance(attempt, int):
+--- end
+=== rule 17
+kind: behavior
+quote: an int below 1 raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_attempt_below_one_or_bool_raises; public: test_attempt_is_validated_before_status
+--- find
+    if attempt < 1:
+        raise ValueError("attempt must be at least 1")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: for a status other than 429, 502, and 503 the result is None
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_non_retryable_statuses_return_none; public: -
+note: the variant treats every status as retryable
+--- find
+    if status not in _RETRYABLE:
+        return None
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: For 429 [...] with retry_after not None the result is float(parse_retry_after(retry_after, now))
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_502_ignores_retry_after_but_503_uses_it, test_invalid_retry_after_raises_only_when_used, test_zero_and_leading_zeros
+note: the variant does not use the header for 429
+--- find
+_USES_HEADER = {429, 503}
+--- replace
+_USES_HEADER = {503}
+--- end
+=== rule 20
+kind: behavior
+quote: and 503 with retry_after not None the result is float(parse_retry_after(retry_after, now))
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_502_ignores_retry_after_but_503_uses_it, test_invalid_retry_after_raises_only_when_used
+note: the variant does not use the header for 503; every hidden call with status 503 has retry_after None; differs on backoff_schedule(503, '7', 1, 0), which returns 1.0 in the variant
+--- find
+_USES_HEADER = {429, 503}
+--- replace
+_USES_HEADER = {429}
+--- end
+=== rule 21
+kind: behavior
+quote: and an invalid header raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_retry_after_raises_only_when_used
+note: the variant falls back to the exponential delay when the header is invalid; no hidden test passes an invalid header to backoff_schedule; differs on backoff_schedule(429, 'soon', 1, 0), which returns 1.0 in the variant
+--- find
+        return float(parse_retry_after(retry_after, now))
+--- replace
+        try:
+            return float(parse_retry_after(retry_after, now))
+        except ValueError:
+            pass
+--- end
+=== rule 22
+kind: behavior
+quote: 502 with any retry_after
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_502_ignores_retry_after_but_503_uses_it, test_invalid_retry_after_raises_only_when_used
+note: the variant uses the header for 502 as well; every hidden call with status 502 has retry_after None; differs on backoff_schedule(502, '7', 1, 0), which returns 7.0 in the variant
+--- find
+_USES_HEADER = {429, 503}
+--- replace
+_USES_HEADER = {429, 502, 503}
+--- end
+=== rule 23
+kind: behavior
+quote: or 429 and 503 with retry_after None
+read: hidden=yes public=yes
+read_tests: hidden: test_attempt_below_one_or_bool_raises, test_base_scales_the_schedule, test_padded_dates_are_rejected_and_huge_attempts_return_the_cap; public: test_exponential_growth_is_capped, test_cap_reached_exactly_and_kept_afterwards
+note: one rule for the two statuses (they are split in rules 19 and 20); the variant passes None to parse_retry_after, which raises ValueError
+--- find
+    if status in _USES_HEADER and retry_after is not None:
+--- replace
+    if status in _USES_HEADER:
+--- end
+=== rule 24
+kind: behavior
+quote: base * 2 ** (attempt - 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_base_scales_the_schedule; public: test_exponential_growth_is_capped, test_502_ignores_retry_after_but_503_uses_it, test_invalid_retry_after_raises_only_when_used, test_cap_reached_exactly_and_kept_afterwards
+note: the variant takes base * 2 ** attempt
+--- find
+        grown = base * 2.0 ** (attempt - 1)
+--- replace
+        grown = base * 2.0 ** attempt
+--- end
+=== rule 25
+kind: behavior
+quote: the result is min(cap, base * 2 ** (attempt - 1))
+read: hidden=yes public=yes
+read_tests: hidden: test_padded_dates_are_rejected_and_huge_attempts_return_the_cap; public: test_exponential_growth_is_capped, test_cap_reached_exactly_and_kept_afterwards
+note: the rule is the upper limit cap; the variant returns the exponential value without the limit
+--- find
+    return float(min(cap, grown))
+--- replace
+    return float(grown)
+--- end
+=== rule 26
+kind: behavior
+quote: computed so that a very large attempt returns cap rather than overflowing
+read: hidden=yes public=no
+read_tests: hidden: test_padded_dates_are_rejected_and_huge_attempts_return_the_cap; public: -
+note: the variant raises OverflowError from attempt 1025 on
+--- find
+    try:
+        grown = base * 2.0 ** (attempt - 1)
+    except OverflowError:
+        grown = float("inf")
+--- replace
+    grown = base * 2.0 ** (attempt - 1)
+--- end
+=== rule 27
+kind: example
+quote: Example: parse_retry_after('120', 0) == 120, parse_retry_after('Wed, 21 Oct 2015 07:28:00 GMT', 1445412450) == 30, backoff_schedule(429, '5', 3, 0) == 5.0, backoff_schedule(502, None, 3, 0) == 4.0, and backoff_schedule(404, None, 1, 0) is None
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant changes the result of the first call of the example
+--- append
+_reference_parse_retry_after = parse_retry_after
+
+
+def parse_retry_after(value, now):
+    if value == "120" and now == 0:
+        return 121
+    return _reference_parse_retry_after(value, now)
+--- end

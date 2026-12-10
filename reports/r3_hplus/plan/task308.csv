@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+6,test,test_rule06_quoted_segment_ends_at_the_same_quote_character,,
+10,test,test_rule10_empty_text_gives_one_empty_string,,the rule has one text (the empty string) and the public test uses it too; the other two inputs change sep and brackets
+15,test,test_rule15_empty_sep_raises_value_error,,the texts are not empty since the description does not say which rule wins for an empty text with an empty sep
+16,test,test_rule16_sep_that_is_a_bracket_raises_value_error,,only a sep of one character is used
+17,test,test_rule17_sep_that_is_a_quote_character_raises_value_error,,only a sep of one character is used
+18,test,test_rule18_brackets_of_odd_length_raise_value_error,,only split_outside is called since the description does not say plainly that depth_profile raises for this error
+19,test,test_rule19_character_in_brackets_and_quotes_raises_value_error,,
+21,test,test_rule21_depth_profile_counts_brackets_inside_quotes,,

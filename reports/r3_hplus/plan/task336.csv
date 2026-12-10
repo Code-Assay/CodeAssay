@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+2,test,test_rule02_function_scope_is_tracked_apart_from_the_module,,
+3,test,test_rule03_attribute_and_subscript_targets_are_not_tracked,,
+5,test,test_rule05_fstring_binding_is_a_string_value,,
+6,test,test_rule06_str_call_binding_is_a_string_value,,
+11,test,test_rule11_name_in_a_list_target_is_not_a_string,,
+12,test,test_rule12_name_in_a_starred_target_is_not_a_string,,
+13,test,test_rule13_with_as_target_is_not_a_string,,
+14,test,test_rule14_except_as_target_is_not_a_string,,
+16,test,test_rule16_concatenation_outside_a_loop_body_is_not_reported,,
+22,test,test_rule22_function_defined_in_a_loop_is_not_part_of_the_loop_body,,
+23,test,test_rule23_class_defined_in_a_loop_is_not_part_of_the_loop_body,,
+26,test,test_rule26_plain_assignment_with_another_operator_is_not_reported,,
+27,test,test_rule27_plain_assignment_with_another_left_operand_is_not_reported,,
+31,test,test_rule31_results_are_sorted_by_line_across_scopes,,
+32,test,test_rule32_reports_of_one_line_are_sorted_by_name,,the two statements stand on one line and are separated by a semicolon
+34,test,test_rule34_bytes_source_raises_type_error,,ast.parse accepts bytes; so a program without its own check returns a list

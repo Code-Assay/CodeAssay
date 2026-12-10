@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_version_cannot_be_assigned,,the description names no exception for an assignment so the test accepts any exception or none and asserts only that the version did not change
+3,test,test_rule03_version_is_an_int,,asserts the type only
+5,test,test_rule05_set_returns_none,,one call that changes the value and one that does not
+6,test,test_rule06_equal_value_that_is_another_object_changes_nothing,,equal lists and equal dicts that are separate objects
+10,test,test_rule10_one_set_wakes_every_blocked_wait_for,,wait: two waiters without timeout in two more threads; the test sets the value when both predicates were checked once; the join timeout of 10 s only ends the test for a waiter that is never woken
+22,test,test_rule22_waiter_goes_on_waiting_after_a_change_that_does_not_match,,wait: one waiter without timeout in a second thread; the test makes the second change when the predicate has seen the first one; the timeouts of 10 s only end the test
+24,test,test_rule24_wait_for_without_timeout_is_still_waiting_after_a_while,,wait: the test waits 0.5 s and asserts that the call has not returned; a program that follows the rule cannot fail through the wait
+27,test,test_rule27_callback_calls_set_on_the_same_observable,,asserts the value and the version after the outer set only
+28,test,test_rule28_nested_set_and_its_callbacks_finish_before_the_outer_callback_goes_on,,two callbacks; asserts only that both callbacks of the nested set ran before the outer callback went on

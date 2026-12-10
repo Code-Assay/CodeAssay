@@ -31,10 +31,10 @@ The median of the words in the description of the v1 tasks is 77 when a block ma
 
 Source file `reports/r3_fb6/rounding_check.csv`. Rule: rounded once, in decimal arithmetic, halves away from zero. `exact value` is the ratio of the two whole numbers in the columns `exact_numerator` and `exact_denominator`.
 
-| Claim of the audit | Table or section | Printed | Exact value | Real tie | Rule on the exact value | Half to even would print | Format rule of Python would print | Printed equals the rule |
+| Claim of the audit | Table, section or part | Printed | Exact value | Real tie | Rule on the exact value | Half to even would print | Format rule of Python would print | Printed equals the rule |
 |---|---|---|---|---|---|---|---|---|
 | rq11.s011.2 | sec:rq11 | 17.2 | 343/20 = 17.15 | yes | 17.2 | 17.2 | 17.1 | yes |
-| rq11.s012.0 | sec:rq11 | 0.9 | 17/20 = 0.85 | yes | 0.9 | 0.8 | 0.8 | yes |
+| rq11.s012.0 | part:S5.1 | 0.9 | 17/20 = 0.85 | yes | 0.9 | 0.8 | 0.8 | yes |
 | t12.qwen35-397b.first | tab:ranks | 17.2 | 343/20 = 17.15 | yes | 17.2 | 17.2 | 17.1 | yes |
 | t13.WNT.v1.small | tab:catresults | 51.8 | 207/4 = 51.75 | yes | 51.8 | 51.8 | 51.8 | yes |
 | t13.CCA.v1.small | tab:catresults | 61.8 | 247/4 = 61.75 | yes | 61.8 | 61.8 | 61.8 | yes |
@@ -49,16 +49,17 @@ Source file `reports/r3_fb6/rounding_check.csv`. Rule: rounded once, in decimal 
 | tpermodel.qwen3-coder-next.logical_lines.q1 | tab:permodel | 10.0 | 199/20 = 9.95 | yes | 10.0 | 10.0 | 9.9 | yes |
 | tpermodel.ministral-14b.logical_lines.q1 | tab:permodel | 9.5 | 189/20 = 9.45 | yes | 9.5 | 9.4 | 9.4 | yes |
 | tpermodel.ling30-tiny.logical_lines.q3 | tab:permodel | 16.5 | 329/20 = 16.45 | yes | 16.5 | 16.4 | 16.4 | yes |
+| tw.s83035 | part:S5.1 | 17.2 | 343/20 = 17.15 | yes | 17.2 | 17.2 | 17.1 | yes |
 
 Counts (`rounding_summary.csv`):
 
-- audited values with a rounding rule and a match: 1532
-- of them: stored source ends in 5 and an unrounded second source of the audit settles the digit: 32
-- values listed in rounding_check.csv (the three rules differ on the stored source, or the stored source ends in 5 without a second source): 16
-- of them: exact value is a tie at the printed precision: 16
+- audited values with a rounding rule and a match: 2102
+- of them: stored source ends in 5 and an unrounded second source of the audit settles the digit: 63
+- values listed in rounding_check.csv (the three rules differ on the stored source, or the stored source ends in 5 without a second source): 17
+- of them: exact value is a tie at the printed precision: 17
 - of them: half to even on the stored source would print another digit: 8
-- of them: the format rule of Python on the stored source would print another digit: 11
-- of them: printed value equals the rule applied to the exact value: 16
+- of them: the format rule of Python on the stored source would print another digit: 12
+- of them: printed value equals the rule applied to the exact value: 17
 - printed values that the rule does not reproduce: 0
 
 ## 3. Sentence on the rounding rule

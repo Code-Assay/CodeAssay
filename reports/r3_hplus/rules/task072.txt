@@ -1,0 +1,187 @@
+task: task072
+=== rule 1
+kind: behavior
+quote: returns a dict with keys: scheme, host, port [...], path, query_params [...], fragment
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url; public: test_no_fragment, test_full_example_exact
+note: the variant gives the key fragment another name. The description says nothing on the values of scheme and path beyond the names of the keys and the worked example. partial: no hidden test fails for a dict with a further key
+--- find
+        "fragment": parsed.fragment,
+--- replace
+        "anchor": parsed.fragment,
+--- end
+=== rule 2
+kind: behavior
+quote: query_params (dict)
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url, test_no_query, test_repeated_key_becomes_list; public: test_multiple_query_params, test_blank_value_dropped, test_full_example_exact
+note: the variant returns the parameters as a list of pairs
+--- find
+        "query_params": query_params,
+--- replace
+        "query_params": list(query_params.items()),
+--- end
+=== rule 3
+kind: behavior
+quote: host is lowercased
+read: hidden=yes public=no
+read_tests: hidden: test_host_lowercased; public: -
+note: the variant returns the host as it is written in the URL
+--- find
+        "host": parsed.hostname,
+--- replace
+        "host": parsed.netloc.rpartition("@")[2].partition(":")[0],
+--- end
+=== rule 4
+kind: behavior
+quote: port is an int
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url; public: test_full_example_exact
+note: the variant returns the port as a string; includes "port (int or None)" of the first sentence
+--- find
+        "port": port,
+--- replace
+        "port": port if port is None else str(port),
+--- end
+=== rule 5
+kind: behavior
+quote: or None if absent
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_port
+note: urlparse gives None without any code, so the variant returns 0 for a URL without a port; differs on parse_url("http://example.com/page")["port"]
+--- find
+    port = parsed.port
+--- replace
+    port = parsed.port if parsed.port is not None else 0
+--- end
+=== rule 6
+kind: behavior
+quote: path defaults to "/" when the URL has no path component
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns "" as the path; differs on parse_url("https://x.com")["path"]; the tests with a URL without a path read query_params only
+--- find
+        "path": parsed.path or "/",
+--- replace
+        "path": parsed.path,
+--- end
+=== rule 7
+kind: behavior
+quote: a key that appears once maps to a single string value
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url; public: test_multiple_query_params, test_blank_value_dropped, test_full_example_exact
+note: the variant maps every key to a list
+--- find
+        k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()
+--- replace
+        k: v for k, v in parse_qs(parsed.query).items()
+--- end
+=== rule 8
+kind: behavior
+quote: a key that appears more than once maps to a list of its values
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_key_becomes_list; public: -
+note: the variant maps a repeated key to its last value
+--- find
+        k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()
+--- replace
+        k: v[0] if len(v) == 1 else v[-1] for k, v in parse_qs(parsed.query).items()
+--- end
+=== rule 9
+kind: behavior
+quote: in order
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_key_becomes_list; public: -
+note: the variant gives the values of a repeated key in reverse order
+--- find
+        k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()
+--- replace
+        k: v[0] if len(v) == 1 else v[::-1] for k, v in parse_qs(parsed.query).items()
+--- end
+=== rule 10
+kind: behavior
+quote: parameters with a blank [...] value (e.g. "a=" [...]) are dropped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_value_dropped
+note: the variant keeps a parameter written with "=" and no value and maps it to ""; a parameter without "=" is still dropped; differs on parse_url("https://x.com?a=&b=2")["query_params"]
+--- find
+        k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()
+--- replace
+        k: v[0] if len(v) == 1 else v
+        for k, v in parse_qs(
+            "&".join(p for p in parsed.query.split("&") if "=" in p), keep_blank_values=True
+        ).items()
+--- end
+=== rule 11
+kind: behavior
+quote: parameters with a [...] missing value (e.g. [...] "a") are dropped
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps a parameter written without "=" and maps it to ""; a parameter written with "=" and no value is still dropped; differs on parse_url("https://x.com?a&b=2")["query_params"], for which it returns {"a": "", "b": "2"}
+--- find
+        k: v[0] if len(v) == 1 else v for k, v in parse_qs(parsed.query).items()
+--- replace
+        k: v[0] if len(v) == 1 else v
+        for k, v in parse_qs(
+            "&".join(p for p in parsed.query.split("&") if not ("=" in p and p.partition("=")[2] == "")),
+            keep_blank_values=True,
+        ).items()
+--- end
+=== rule 12
+kind: behavior
+quote: fragment is the text after '#'
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url; public: test_full_example_exact
+note: the variant returns the fragment with the '#' in front
+--- find
+        "fragment": parsed.fragment,
+--- replace
+        "fragment": "#" + parsed.fragment if parsed.fragment else "",
+--- end
+=== rule 13
+kind: behavior
+quote: or "" if absent
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_fragment
+note: urlparse gives "" without any code, so the variant returns None for a URL without a fragment; differs on parse_url("https://example.com/")["fragment"]
+--- find
+        "fragment": parsed.fragment,
+--- replace
+        "fragment": parsed.fragment or None,
+--- end
+=== rule 14
+kind: behavior
+quote: Raises ValueError if the scheme [...] is missing
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the scheme; differs on parse_url("//example.com/path"), for which it returns a dict with the scheme "". The URL of the hidden test, "example.com/path", has neither a scheme nor a host for urlparse, so the variant still raises ValueError there through the check of the host
+--- find
+    if not parsed.scheme:
+        raise ValueError("URL must have a scheme")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: Raises ValueError if [...] host is missing
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the host; differs on parse_url("https:///path"), for which it returns a dict with the host None; no test passes a URL with a scheme and without a host
+--- find
+    if not parsed.hostname:
+        raise ValueError("URL must have a host")
+--- replace
+--- end
+=== rule 16
+kind: example
+quote: Example: parse_url("https://example.com:8080/path?k=v#top") -> {"scheme": "https", "host": "example.com", "port": 8080, "path": "/path", "query_params": {"k": "v"}, "fragment": "top"}
+read: hidden=yes public=yes
+read_tests: hidden: test_full_url; public: test_full_example_exact
+--- append
+_reference = parse_url
+
+
+def parse_url(url):
+    if url == "https://example.com:8080/path?k=v#top":
+        return {}
+    return _reference(url)
+--- end

@@ -1,0 +1,120 @@
+task: task110
+=== rule 1
+kind: behavior
+quote: recursively merges two dicts
+read: hidden=yes public=no
+read_tests: hidden: test_basic_merge, test_nested_override; public: -
+note: the result holds the keys of both dicts; the variant leaves out the keys that only override has. "recursively" is stated again by rule 3
+--- find
+        else:
+            result[key] = value
+--- replace
+        elif key in result:
+            result[key] = value
+--- end
+=== rule 2
+kind: behavior
+quote: override values take precedence
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_override_takes_precedence, test_scalar_conflict_takes_override
+note: the case of a key in both dicts with two plain values. The variant keeps the base value when neither side is a dict or a list, so rules 4 and 5 stay intact; differs on deep_merge({"a": 1}, {"a": 2})
+--- find
+        else:
+            result[key] = value
+--- replace
+        elif key in result and not isinstance(result[key], (dict, list)) and not isinstance(value, (dict, list)):
+            pass
+        else:
+            result[key] = value
+--- end
+=== rule 3
+kind: behavior
+quote: nested dicts are merged recursively, not replaced
+read: hidden=yes public=no
+read_tests: hidden: test_basic_merge, test_nested_override; public: -
+note: the variant replaces a nested dict by the override dict
+--- find
+            result[key] = deep_merge(result[key], value)
+--- replace
+            result[key] = value
+--- end
+=== rule 4
+kind: behavior
+quote: When a key exists in both and either side is not a dict [...], the override value replaces the base value outright
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_dict_override_replaces
+note: the case that this sentence adds to rules 2 and 3 is a dict on one side and another value on the other side. The variant keeps the base value in that case; differs on deep_merge({"a": {"x": 1}}, {"a": "flat"})
+--- find
+        else:
+            result[key] = value
+--- replace
+        elif key in result and isinstance(result[key], dict) != isinstance(value, dict):
+            pass
+        else:
+            result[key] = value
+--- end
+=== rule 5
+kind: behavior
+quote: (including lists) [...] (lists are not concatenated)
+read: hidden=yes public=no
+read_tests: hidden: test_list_conflict_overrides_not_concatenated; public: -
+note: the variant concatenates two lists
+--- find
+        else:
+            result[key] = value
+--- replace
+        elif key in result and isinstance(result[key], list) and isinstance(value, list):
+            result[key] = result[key] + value
+        else:
+            result[key] = value
+--- end
+=== rule 6
+kind: behavior
+quote: Returns a new top-level dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns base itself when override is empty, which modifies no input; no test passes an empty override. Differs on deep_merge(base, {}) is base
+--- find
+    result = dict(base)
+--- replace
+    if not override:
+        return base
+    result = dict(base)
+--- end
+=== rule 7
+kind: behavior
+quote: without modifying either input
+read: hidden=yes public=no
+read_tests: hidden: test_does_not_mutate_base; public: -
+note: the variant makes a new top-level dict and merges into the nested dict of base in place. partial: no hidden test checks that override stays unchanged (the public test_does_not_mutate_override does)
+--- find
+            result[key] = deep_merge(result[key], value)
+--- replace
+            result[key].update(deep_merge(result[key], value))
+--- end
+=== rule 8
+kind: behavior
+quote: nested dict values taken unchanged from base are shared (not deep-copied) with base
+read: hidden=yes public=no
+read_tests: hidden: test_untouched_nested_dict_is_shared_with_base; public: -
+note: the variant starts from a deep copy of base
+--- find
+    result = dict(base)
+--- replace
+    result = __import__("copy").deepcopy(base)
+--- end
+=== rule 9
+kind: example
+quote: Example: deep_merge({"a":{"x":1}}, {"a":{"y":2}}) -> {"a":{"x":1,"y":2}}
+read: hidden=yes public=no
+read_tests: hidden: test_basic_merge; public: -
+note: the public test_does_not_mutate_override makes the call of the example and asserts only that override is unchanged
+--- append
+_reference = deep_merge
+
+
+def deep_merge(base, override):
+    if base == {"a": {"x": 1}} and override == {"a": {"y": 2}}:
+        return {}
+    return _reference(base, override)
+--- end

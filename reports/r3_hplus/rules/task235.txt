@@ -1,0 +1,428 @@
+task: task235
+=== rule 1
+kind: behavior
+quote: Define `class InvalidTokenError(ValueError)`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_alg_none_and_other_algs_rejected
+note: the variant derives the class from Exception; differs on issubclass(InvalidTokenError, ValueError)
+--- find
+class InvalidTokenError(ValueError):
+--- replace
+class InvalidTokenError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: and `class ExpiredTokenError(ValueError)`
+read: hidden=yes public=no
+read_tests: hidden: test_exp_boundaries; public: -
+note: the variant derives the class from Exception
+--- find
+class ExpiredTokenError(ValueError):
+--- replace
+class ExpiredTokenError(Exception):
+--- end
+=== rule 3
+kind: behavior
+quote: Base64url encoding means base64.urlsafe_b64encode
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant encodes with the standard alphabet ("+" and "/"); the signature of the example holds "-". A public round trip fails only if its signature happens to hold "-" or "_"
+--- find
+base64.urlsafe_b64encode(data)
+--- replace
+base64.b64encode(data)
+--- end
+=== rule 4
+kind: behavior
+quote: with all trailing "=" removed
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_round_trip_without_claims
+--- find
+.decode("ascii").rstrip("=")
+--- replace
+.decode("ascii")
+--- end
+=== rule 5
+kind: behavior
+quote: decoding accepts only the characters A-Z, a-z, 0-9, "-" and "_"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the outcome (InvalidTokenError) is stated later by "Any malformed base64url [...] raises InvalidTokenError", and "each of the three parts must consist only of base64url characters" repeats this rule for the parts of a token. The variant accepts every visible ASCII character and lets the decoder of the library skip the ones outside the alphabet; it keeps the rules on a trailing newline and on non-ASCII characters. Differs on a token whose payload part keeps its "=" padding and whose signature is computed over the two parts as they stand (the variant returns the payload). The public input "e#yJ" fails in the variant too, since the remaining three characters cannot be decoded
+--- find
+_B64URL_RE = re.compile(r"[A-Za-z0-9_-]*")
+--- replace
+_B64URL_RE = re.compile(r"[\x21-\x7e]*")
+--- end
+=== rule 6
+kind: behavior
+quote: and restores the padding before decoding
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_exp_boundaries; public: test_round_trip_without_claims
+--- find
+text + "=" * (-len(text) % 4)
+--- replace
+text
+--- end
+=== rule 7
+kind: behavior
+quote: JSON is serialized with json.dumps(obj, sort_keys=True
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_header_and_payload_use_sorted_compact_json; public: -
+--- find
+json.dumps(obj, sort_keys=True, separators=(",", ":"))
+--- replace
+json.dumps(obj, separators=(",", ":"))
+--- end
+=== rule 8
+kind: behavior
+quote: separators=(",", ":"))
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_header_and_payload_use_sorted_compact_json; public: -
+note: "and encoded as UTF-8" is not a rule of its own: json.dumps as given returns ASCII text, so UTF-8 gives the same bytes as the default of the language
+--- find
+json.dumps(obj, sort_keys=True, separators=(",", ":"))
+--- replace
+json.dumps(obj, sort_keys=True)
+--- end
+=== rule 9
+kind: behavior
+quote: `jwt_encode(payload: dict, secret: bytes) -> str`
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_round_trip_without_claims
+note: return annotation of the signature; the variant returns the token as bytes
+--- find
+    return signing_input + "." + _sign(signing_input, secret)
+--- replace
+    return (signing_input + "." + _sign(signing_input, secret)).encode("ascii")
+--- end
+=== rule 10
+kind: behavior
+quote: builds the header {"alg":"HS256","typ":"JWT"}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_header_and_payload_use_sorted_compact_json; public: -
+note: the variant leaves "typ" out of the header
+--- find
+    header = {"alg": "HS256", "typ": "JWT"}
+--- replace
+    header = {"alg": "HS256"}
+--- end
+=== rule 11
+kind: behavior
+quote: forms signing_input = base64url(header JSON) + "." + base64url(payload JSON)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_round_trip_without_claims
+note: the variant puts the payload before the header
+--- find
+    signing_input = _b64encode(_dumps(header)) + "." + _b64encode(_dumps(payload))
+--- replace
+    signing_input = _b64encode(_dumps(payload)) + "." + _b64encode(_dumps(header))
+--- end
+=== rule 12
+kind: behavior
+quote: computes the HMAC-SHA256 of the ASCII bytes of signing_input under `secret`
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant uses SHA-512 in both functions, so its own tokens still verify
+--- find
+hashlib.sha256).digest()
+--- replace
+hashlib.sha512).digest()
+--- end
+=== rule 13
+kind: behavior
+quote: returns signing_input + "." + base64url(that 32 byte digest)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_round_trip_without_claims
+note: the variant writes the digest as hexadecimal text in jwt_encode
+--- find
+    return signing_input + "." + _sign(signing_input, secret)
+--- replace
+    return signing_input + "." + hmac.new(bytes(secret), signing_input.encode("ascii"), hashlib.sha256).hexdigest()
+--- end
+=== rule 14
+kind: behavior
+quote: checks, in this order
+read: hidden=yes public=no
+read_tests: hidden: test_expiry_checked_only_after_signature; public: -
+note: the order can be seen only where two checks raise different exceptions. The variant checks exp before the signature. partial: no test has a token with exp < now and nbf > now (ExpiredTokenError by the stated order), and none has an expired token with a wrong alg
+--- find
+    expected = _sign(parts[0] + "." + parts[1], secret)
+--- replace
+    try:
+        early = _json_dict(parts[1])
+    except InvalidTokenError:
+        early = {}
+    early_exp = early.get("exp")
+    if isinstance(early_exp, (int, float)) and not isinstance(early_exp, bool) and math.isfinite(early_exp) and early_exp < now:
+        raise ExpiredTokenError("token expired")
+    expected = _sign(parts[0] + "." + parts[1], secret)
+--- end
+=== rule 15
+kind: behavior
+quote: the token has exactly three "." separated parts, else InvalidTokenError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_part_count_rejected
+note: differs on a token of two parts (IndexError in the variant) and on a valid token with a fourth part (accepted by the variant)
+--- find
+    if len(parts) != 3:
+        raise InvalidTokenError("token must have three parts")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: the header decodes as base64url and JSON to a dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the exception type is read from the bracket of the same check ("or anything else raises InvalidTokenError"). The variant does not check the type of the decoded header; differs on a header that is the JSON list [1,2] with a matching signature (AttributeError in the variant)
+--- find
+    header = _json_dict(parts[0])
+--- replace
+    try:
+        header = json.loads(_b64decode(parts[0]).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise InvalidTokenError("invalid JSON") from exc
+--- end
+=== rule 17
+kind: behavior
+quote: whose "alg" is exactly the string "HS256" ([...] or anything else raises InvalidTokenError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects only the two named values "none" and "hs256". Differs on a header {"alg":"HS512"} or a header without "alg", each with a signature that matches the first two parts (the variant returns the payload). The public test gives its tokens a signature that does not match, so they are rejected by the signature check in the variant too
+--- find
+    if header.get("alg") != "HS256":
+--- replace
+    if header.get("alg") in ("none", "hs256"):
+--- end
+=== rule 18
+kind: behavior
+quote: an alg of "none" [...] raises InvalidTokenError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets "none" pass the alg check and still verifies the signature. Differs on a header {"alg":"none"} with a signature that matches the first two parts. The public test uses a foreign signature and an empty one, which the signature check of the variant rejects
+--- find
+    if header.get("alg") != "HS256":
+--- replace
+    if header.get("alg") not in ("HS256", "none"):
+--- end
+=== rule 19
+kind: behavior
+quote: an alg of [...] "hs256" [...] raises InvalidTokenError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also accepts the lower case spelling. Differs on a header {"alg":"hs256"} with a signature that matches the first two parts
+--- find
+    if header.get("alg") != "HS256":
+--- replace
+    if header.get("alg") not in ("HS256", "hs256"):
+--- end
+=== rule 20
+kind: behavior
+quote: the third part equals the base64url signature recomputed over the first two parts [...] else InvalidTokenError
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_checked_only_after_signature; public: test_tampered_signature_payload_or_secret_rejected, test_alg_none_and_other_algs_rejected
+note: "compared with hmac.compare_digest" is an implementation instruction without a stated consequence and is not a rule. partial: the hidden test changes the signature only; a changed payload and a wrong secret are in the public test
+--- find
+    if not hmac.compare_digest(expected, parts[2]):
+        raise InvalidTokenError("signature mismatch")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: the payload decodes as base64url and JSON to a dict, else InvalidTokenError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_base64_or_json_rejected
+note: the variant does not check the type of the decoded payload; differs on a payload that is a JSON list, string or number with a matching signature
+--- find
+    payload = _json_dict(parts[1])
+--- replace
+    try:
+        payload = json.loads(_b64decode(parts[1]).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise InvalidTokenError("invalid JSON") from exc
+--- end
+=== rule 22
+kind: behavior
+quote: if the payload has an "exp" claim and exp < now, raises ExpiredTokenError
+read: hidden=yes public=no
+read_tests: hidden: test_exp_boundaries; public: -
+--- find
+    if "exp" in payload and payload["exp"] < now:
+        raise ExpiredTokenError("token expired")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: if it has an "nbf" claim and nbf > now, raises InvalidTokenError
+read: hidden=yes public=no
+read_tests: hidden: test_nbf_boundaries; public: -
+--- find
+    if "nbf" in payload and payload["nbf"] > now:
+        raise InvalidTokenError("token not yet valid")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: A token with exp equal to now [...] is accepted
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_exp_boundaries; public: -
+--- find
+payload["exp"] < now
+--- replace
+payload["exp"] <= now
+--- end
+=== rule 25
+kind: behavior
+quote: or nbf equal to now is accepted
+read: hidden=yes public=no
+read_tests: hidden: test_nbf_boundaries; public: -
+--- find
+payload["nbf"] > now
+--- replace
+payload["nbf"] >= now
+--- end
+=== rule 26
+kind: behavior
+quote: On success it returns the payload dict
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_nbf_boundaries; public: test_round_trip_without_claims
+note: the annotation "-> dict" of jwt_decode repeats this rule. The variant returns None
+--- find
+    return payload
+--- replace
+    return None
+--- end
+=== rule 27
+kind: behavior
+quote: Any malformed base64url [...] anywhere raises InvalidTokenError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: beyond rule 5 this covers a part of allowed characters that cannot be decoded. The variant does not turn the error of the decoder into InvalidTokenError; differs on a token whose header part is "QQQQQ" (five characters), where the variant raises binascii.Error
+--- find
+    try:
+        return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    except ValueError as exc:
+        raise InvalidTokenError("invalid base64url") from exc
+--- replace
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+--- find
+    try:
+        obj = json.loads(_b64decode(part).decode("utf-8"))
+--- replace
+    raw = _b64decode(part)
+    try:
+        obj = json.loads(raw.decode("utf-8"))
+--- end
+=== rule 28
+kind: behavior
+quote: or JSON anywhere raises InvalidTokenError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_base64_or_json_rejected
+note: the variant lets the error of json.loads through; differs on a payload part that holds the bytes of "{not json" with a matching signature
+--- find
+    try:
+        obj = json.loads(_b64decode(part).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise InvalidTokenError("invalid JSON") from exc
+--- replace
+    obj = json.loads(_b64decode(part).decode("utf-8"))
+--- end
+=== rule 29
+kind: behavior
+quote: (checked on the whole part, so a trailing newline [...] is malformed)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant allows one newline at the end of a part, as a pattern that ends in "$" does. Differs on a token whose header part ends in a newline and whose signature is computed over the two parts as they stand (the variant returns the payload). The public input, a newline after the signature, is rejected by the signature check of the variant
+--- find
+_B64URL_RE = re.compile(r"[A-Za-z0-9_-]*")
+--- replace
+_B64URL_RE = re.compile(r"[A-Za-z0-9_-]*\n?")
+--- end
+=== rule 30
+kind: behavior
+quote: or a non-ASCII character is malformed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_parts_trailing_newline_and_non_numeric_claims_are_invalid
+note: the variant accepts every letter and digit of Unicode in a part; differs on a payload part with an added "é" (UnicodeEncodeError in the variant) and on a signature part with an added "é" (TypeError in the variant)
+--- find
+_B64URL_RE = re.compile(r"[A-Za-z0-9_-]*")
+--- replace
+_B64URL_RE = re.compile(r"[\w-]*")
+--- end
+=== rule 31
+kind: behavior
+quote: An exp or nbf claim that is present but not a finite int or float [...] raises InvalidTokenError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_parts_trailing_newline_and_non_numeric_claims_are_invalid
+note: the variant checks only bool and numbers that are not finite; differs on {"exp": "soon"}, where the comparison with now raises TypeError
+--- find
+        if claim in payload and (isinstance(payload[claim], bool) or not isinstance(payload[claim], (int, float))
+                                 or not math.isfinite(payload[claim])):
+--- replace
+        if claim in payload and (isinstance(payload[claim], bool) or (isinstance(payload[claim], (int, float))
+                                 and not math.isfinite(payload[claim]))):
+--- end
+=== rule 32
+kind: behavior
+quote: (bool [...] excluded)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats a bool as the int it is; differs on {"exp": true} with now=0 (the variant returns the payload). The public input {"nbf": true} with now=0 is rejected by the nbf check of the variant
+--- find
+        if claim in payload and (isinstance(payload[claim], bool) or not isinstance(payload[claim], (int, float))
+--- replace
+        if claim in payload and (not isinstance(payload[claim], (int, float))
+--- end
+=== rule 33
+kind: behavior
+quote: NaN [...] excluded
+read: hidden=yes public=no
+read_tests: hidden: test_nan_and_infinite_time_claims_are_invalid; public: -
+--- find
+                                 or not math.isfinite(payload[claim])):
+--- replace
+                                 or math.isinf(payload[claim])):
+--- end
+=== rule 34
+kind: behavior
+quote: and infinity excluded
+read: hidden=yes public=no
+read_tests: hidden: test_nan_and_infinite_time_claims_are_invalid; public: -
+note: partial: negative infinity is not exercised
+--- find
+                                 or not math.isfinite(payload[claim])):
+--- replace
+                                 or math.isnan(payload[claim])):
+--- end
+=== rule 35
+kind: behavior
+quote: `secret` that is not bytes or bytearray raises TypeError in both functions
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check in either function. A str secret still raises TypeError in it, because bytes(secret) raises it, and this is the only input of the hidden test. Differs on an int secret, for example jwt_encode({}, 5), which the variant signs with five zero bytes
+--- find
+def jwt_encode(payload: dict, secret: bytes) -> str:
+    if not isinstance(secret, (bytes, bytearray)):
+        raise TypeError("secret must be bytes")
+--- replace
+def jwt_encode(payload: dict, secret: bytes) -> str:
+--- find
+def jwt_decode(token: str, secret: bytes, now: int) -> dict:
+    if not isinstance(secret, (bytes, bytearray)):
+        raise TypeError("secret must be bytes")
+--- replace
+def jwt_decode(token: str, secret: bytes, now: int) -> dict:
+--- end
+=== rule 36
+kind: example
+quote: Example: jwt_encode({"sub": "alice", "exp": 1700000000}, b"secret") returns "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3MDAwMDAwMDAsInN1YiI6ImFsaWNlIn0.dhzn-49rkFJN3R1yDiLSDiFoYj-rTHWsXb68eOU7XQU", and jwt_decode of that token with b"secret" and now=1700000000 returns {"sub": "alice", "exp": 1700000000}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference_encode = jwt_encode
+
+
+def jwt_encode(payload, secret):
+    if payload == {"sub": "alice", "exp": 1700000000} and secret == b"secret":
+        return ""
+    return _reference_encode(payload, secret)
+--- end

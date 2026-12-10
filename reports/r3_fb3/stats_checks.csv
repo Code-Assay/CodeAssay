@@ -32,7 +32,7 @@ measured programs in r3_quality.csv,100302,100302,yes,the article text
 tasks passed by every panel model at least once,77,77,yes,the article text
 "Kendall's W on the 52 tasks: style all codes, style without whitespace codes, complexity","0.51, 0.17, 0.06","0.51, 0.17, 0.06",yes,the article text
 Kendall's W on the 77 tasks (preliminary script g_quality_subsets.py),"0.54, 0.17, 0.07","0.54, 0.17, 0.07",yes,the article text
-"rule A against reports/r3/r3_quality_prompt.csv (78 rows: tasks, mean difference, Holm p)",equal,"task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 5.0e-07",yes,reports/r3/r3_quality_prompt.csv
+"rule A against reports/r3/r3_quality_prompt.csv (78 rows: tasks, mean difference, Holm p)",equal,"task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 4.6e-07",yes,reports/r3/r3_quality_prompt.csv
 "logical lines, panel: models higher with secure, mean difference","19 of 19, +5.4","19 of 19, +5.43",yes,the article text
 "mean complexity, panel: models higher, mean difference","17 of 19, +0.69","17 of 19, +0.69",yes,the article text
 "style findings, panel: models that rise and fall",11 and 8,11 and 8,yes,the article text
@@ -42,7 +42,7 @@ Kendall's W on the 77 tasks (preliminary script g_quality_subsets.py),"0.54, 0.1
 mean within-cell variance s2_w,0.0371,0.0371,yes,the article text
 "95% intervals of the four shares (preliminary script r2a.py, other random numbers; not expected to be equal digit for digit)",12.6 to 17.0; 36.7 to 44.6; 27.8 to 31.0; 14.1 to 16.6,12.7 to 16.9; 36.9 to 44.1; 27.7 to 31.1; 14.2 to 16.5 with 2000 draws; 12.7 to 17.0; 36.7 to 44.2; 27.7 to 31.1; 14.1 to 16.6 with 20000 draws,"close, largest difference of a bound 0.5 points (0.4 with 20000 draws)",the article text
 "SD of the pass rate over the five repetitions: median (range), root mean square (preliminary scripts r2a.py, cf.py)","0.70 (0.22 to 1.43), 0.77","0.70 (0.22 to 1.43), 0.77",yes,the article text
-"share of first places in the task bootstrap, first and second model",81.3 and 17.8,81.3 and 17.8,yes,the article text
+"share of draws in which a model is at rank 1 in the task bootstrap, first and second model. Models with the same pass count share the rank, so a draw with a tie at the top counts for both","81.3 and 17.8 in an earlier form that ranked float means, in which rounding error broke such ties",81.9 and 17.9,"ranks on exact values, not compared",reports/r3_fb5/correctness_c1_first_place_ties.csv holds the shares under the tie rule of the article
 95% rank interval reaches at most two places from the rank,2,2,yes,the article text
 "pooled prompt difference of the panel, 90% and 95% task interval",-0.06; -0.81 to +0.62; -0.94 to +0.74,-0.06; -0.81 to +0.62; -0.94 to +0.74,yes,the article text
 "task-bootstrap standard error of a pass rate, median (range) (preliminary script r2a.py, other random stream)",2.17 (1.69 to 2.52),2.16 (1.66 to 2.49),"close, largest difference 0.03 points",the article text

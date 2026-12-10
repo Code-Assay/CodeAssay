@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+12,test,test_rule12_lastmod_that_is_not_a_str_raises_value_error,,the key is present with a value that is not a str; None is left out since a program may read it as a key that is not given
+13,test,test_rule13_lastmod_in_another_date_form_raises_value_error,,the first two inputs are forms that date.fromisoformat of Python 3.12 accepts
+14,test,test_rule14_lastmod_that_is_no_calendar_date_raises_value_error,,
+15,test,test_rule15_changefreq_outside_the_list_raises_value_error,,
+16,test,test_rule16_changefreq_in_another_case_or_with_a_space_raises_value_error,,
+17,test,test_rule17_priority_that_is_no_number_raises_value_error,,
+18,test,test_rule18_bool_priority_raises_value_error,,the rule has two inputs (True and False) and the public test uses True
+19,test,test_rule19_priority_outside_zero_to_one_raises_value_error,,
+21,test,test_rule21_other_keys_of_an_entry_are_ignored,,the lines are compared without their indentation because the quoted lines of the description show one space where the prose says two and four
+25,test,test_rule25_url_elements_follow_the_order_of_the_entries,,only the order of the loc lines is asserted
+30,test,test_rule30_children_are_written_in_the_fixed_order,,the child lines are compared without their indentation
+33,test,test_rule33_ampersand_and_angle_brackets_are_escaped,,asserts the escaping of the three characters only
+35,test,test_rule35_dicts_follow_the_order_of_the_document,,only the order of the loc values is asserted
+39,test,test_rule39_parsed_text_is_unescaped,,

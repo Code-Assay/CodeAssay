@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_sandbox_escape_is_a_value_error,stated,class SandboxEscape(ValueError) [...] raises SandboxEscape when the resolved path is neither root itself nor located under root,
+test_rule06_root_given_through_a_symlink_is_resolved,stated,root is resolved with os.path.realpath,
+test_rule08_links_that_point_outside_root_are_rejected,stated,so a symlink inside root that points outside root is rejected,
+test_rule10_target_that_does_not_exist_is_resolved,stated,the target itself does not need to exist,
+test_rule11_nul_character_in_user_path_raises_value_error,stated,A user_path containing a NUL character raises ValueError (not SandboxEscape),
+test_rule12_nul_character_error_is_not_a_sandbox_escape,stated,A user_path containing a NUL character raises ValueError (not SandboxEscape),
+test_rule13_root_that_is_not_a_str_raises_type_error,stated,a non-str root or user_path raises TypeError,
+test_rule14_user_path_that_is_not_a_str_raises_type_error,stated,a non-str root or user_path raises TypeError,
+test_rule17_is_inside_resolves_path_before_the_comparison,stated,"is_inside returns True when path, after realpath, equals root or starts with root plus a separator",

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+3,test,test_rule03_digits_are_token_characters,,
+4,test,test_rule04_other_characters_separate_tokens,,"hyphen, slash, underscore, full stop, apostrophe and one letter outside a to z (U+00EF) inside a word"
+5,test,test_rule05_add_returns_none,,the rule is the return annotation of the signature
+7,test,test_rule07_readding_a_doc_id_replaces_its_old_content,,
+8,test,test_rule08_remove_returns_none,,the rule is the return annotation of the signature
+13,test,test_rule13_repeated_query_tokens_are_one_term,,the scores without repetition are 4 and 3; with a count per repeated token the order of the two documents turns
+17,test,test_rule17_score_is_the_sum_over_the_query_terms,,"four documents with the sums 4, 3, 5 and 6 and no tie; the order by the count of either term alone, by the larger count, by the smaller count and by the product of the counts is another one"
+21,test,test_rule21_term_frequency_lowercases_the_term,,

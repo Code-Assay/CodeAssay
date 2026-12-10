@@ -7,10 +7,13 @@ Definitions follow the published r2 analysis (scripts/rev_stats_v2.py):
   security     Bandit and Semgrep finding counts by severity, descriptive only, not tested
 Quality is compared only on tasks that both sides of a comparison solved. The paired test is the
 Wilcoxon signed-rank test with the Pratt convention and the matched-pairs rank-biserial
-correlation computed under the same convention (imported from the r2 script).
+correlation computed under the same convention (`wilcoxon_pratt` in fb3_stats_c20.py, which
+repeats `paired_wilcoxon` of the r2 script on exact values).
 
 A program enters a quality value only if it passed the hidden tests. For one model, prompt and
-task, the value is the mean over the repetitions that passed.
+task, the value is the mean over the repetitions that passed. The means and the tables use float
+values. The Friedman test and the Wilcoxon test take their ranks from exact values (fractions of
+the whole numbers of a row, see `exact_value` in fb3_stats_c20.py), so that equal values tie.
 """
 from __future__ import annotations
 
@@ -20,14 +23,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-from rev_stats_v2 import paired_wilcoxon  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fb3_stats_c20 import exact_task_values, exact_value, friedman, wilcoxon_pratt  # noqa: E402
 
 MEASURES = [("style_nonws_per100_lloc", "style, no whitespace codes"), ("style_per100_lloc", "style, all codes"),
             ("cc_mean", "mean complexity"), ("cc_max", "maximum complexity"), ("lloc", "logical lines")]
+RANKED = ("style_nonws_per100_lloc", "style_per100_lloc", "cc_mean", "lloc")      # measures that enter a rank test
 
 
 def holm(pvals):
@@ -58,6 +61,7 @@ def quality(c: dict) -> list[str]:
     # sums over passing repetitions, per model, prompt, task
     acc = {m: {s: {p: np.zeros(T) for p in ("std", "sec")} for s in slugs} for m, _ in MEASURES}
     cnt = {m: {s: {p: np.zeros(T) for p in ("std", "sec")} for s in slugs} for m, _ in MEASURES}
+    exact = {m: {s: {p: np.full((5, T), None, dtype=object) for p in ("std", "sec")} for s in slugs} for m in RANKED}
     sec_counts: dict[tuple[str, str], Counter] = defaultdict(Counter)
     bandit_tests: dict[str, Counter] = {"std": Counter(), "sec": Counter()}
     semgrep_rules: dict[str, Counter] = {"std": Counter(), "sec": Counter()}
@@ -86,8 +90,11 @@ def quality(c: dict) -> list[str]:
                 if r[m] != "":
                     acc[m][s][p][i] += float(r[m])
                     cnt[m][s][p][i] += 1
+                    if m in RANKED:
+                        exact[m][s][p][int(r["rep"]) - 1, i] = exact_value(r, m)
     val = {m: {s: {p: np.where(cnt[m][s][p] > 0, acc[m][s][p] / np.maximum(1, cnt[m][s][p]), np.nan)
                    for p in ("std", "sec")} for s in slugs} for m, _ in MEASURES}
+    val_exact = {m: {s: {p: exact_task_values(exact[m][s][p]) for p in ("std", "sec")} for s in slugs} for m in RANKED}
 
     A(f"Measured programs: {n_rows} (every graded cell that holds a program). Programs that do not parse as "
       f"Python: {n_noparse}. Style and complexity are reported for programs that pass the hidden tests. For one "
@@ -125,13 +132,12 @@ def quality(c: dict) -> list[str]:
     rows = []
     for m, lab in MEASURES[:3]:
         X = np.array([val[m][s]["std"][common] for s in panel]).T        # task x model
-        ok = ~np.isnan(X).any(axis=1)
-        X = X[ok]
-        fr = stats.friedmanchisquare(*[X[:, j] for j in range(X.shape[1])])
-        w = fr.statistic / (X.shape[0] * (X.shape[1] - 1))
+        E = np.array([val_exact[m][s]["std"][common] for s in panel], dtype=object).T
+        n_tasks, chi, p_fr, w = friedman(X, E)
+        X = X[~np.isnan(X).any(axis=1)]
         means = X.mean(axis=0)
         lo, hi = int(np.argmin(means)), int(np.argmax(means))
-        rows.append([lab, X.shape[0], f"{fr.statistic:.1f}", fmt_p(float(fr.pvalue)), f"{w:.3f}",
+        rows.append([lab, n_tasks, f"{chi:.1f}", fmt_p(p_fr), f"{w:.3f}",
                      f"{panel[lo]} {means[lo]:.2f}", f"{panel[hi]} {means[hi]:.2f}"])
     A(table(["measure", "tasks", "Friedman chi-square (18 df)", "p", "Kendall's W", "lowest model mean", "highest model mean"], rows))
     A("")
@@ -158,7 +164,7 @@ def quality(c: dict) -> list[str]:
             res = []
             for s in fam:
                 x, y = val[m][s]["sec"], val[m][s]["std"]
-                w = paired_wilcoxon(x, y)
+                w = wilcoxon_pratt(x, y, val_exact[m][s]["sec"], val_exact[m][s]["std"])
                 res.append((s, w))
             adj = holm([w["p"] for _, w in res])
             for (s, w), q in zip(res, adj):

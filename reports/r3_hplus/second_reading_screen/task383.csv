@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule13_lastmod_in_another_date_form_raises_value_error,stated,"'lastmod', a str of exactly the form YYYY-MM-DD that datetime.date.fromisoformat accepts (ValueError otherwise)",

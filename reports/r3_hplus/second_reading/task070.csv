@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_tag_names_match_the_allow_list_in_any_case,stated,A tag is kept only if its name (compared case-insensitively) is in allowed_tags,
+test_rule03_kept_tags_come_out_in_lower_case,stated,kept tags are emitted lowercased with ALL attributes removed,
+test_rule07_ampersand_in_text_becomes_an_entity,stated,"Text content is preserved but HTML-escaped: '&', '<' and '>' become entities",
+test_rule10_comments_are_removed,stated,Comments and declarations are removed.,
+test_rule11_declarations_are_removed,stated,Comments and declarations are removed.,
+test_rule12_attribute_value_with_closing_bracket,stated,kept tags are emitted lowercased with ALL attributes removed [...] This must resist XSS bypasses such as attributes containing '>',
+test_rule13_tag_without_closing_bracket_is_not_live_markup,stated,"Every other tag is dropped entirely. [...] '&', '<' and '>' become entities, so leftover angle brackets can never re-form executable markup.",

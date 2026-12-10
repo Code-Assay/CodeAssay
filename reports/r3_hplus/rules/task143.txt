@@ -1,0 +1,77 @@
+task: task143
+=== rule 1
+kind: behavior
+quote: kth_largest(nums: list[int], k: int) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature, taken as the statement of the return type. The variant returns a float of the same value; every test compares with ==, and 5.0 == 5. Differs on type(kth_largest([1], 1))
+--- append
+_reference_int = kth_largest
+
+
+def kth_largest(nums, k):
+    return float(_reference_int(nums, k))
+--- end
+=== rule 2
+kind: behavior
+quote: returns the k-th largest value in nums [...] where k=1 is the maximum
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_second_largest, test_smallest_is_last, test_negatives; public: test_largest, test_duplicates_mixed, test_middle_value_mutation_killer, test_matches_sorted_on_random_inputs
+note: the variant returns the k-th smallest value, so k=1 is the minimum. "using quickselect" is an implementation instruction without a stated observable consequence and is not a rule (codebook section 1, item 6)
+--- find
+    target = n - k
+--- replace
+    target = k - 1
+--- end
+=== rule 3
+kind: behavior
+quote: duplicates are counted by position so kth_largest([3,3,3], 2) == 3
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicates_counted_by_position; public: test_matches_sorted_on_random_inputs
+note: the variant counts each distinct value once and raises ValueError when k is larger than the number of distinct values. The public test_duplicates_mixed passes on it (the second largest distinct value of [1, 2, 2, 3] is also 2)
+--- find
+    target = n - k
+    arr = list(nums)
+--- replace
+    arr = list(dict.fromkeys(nums))
+    n = len(arr)
+    if k > n:
+        raise ValueError("k must be in range 1..number of distinct values")
+    target = n - k
+--- end
+=== rule 4
+kind: behavior
+quote: raises ValueError if nums is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_raises; public: -
+note: without this check the range check of rule 5 raises ValueError for an empty list (no k is in the range 1..0), so the variant raises IndexError in its place (codebook section 3, step 2)
+--- find
+        raise ValueError("nums must be non-empty")
+--- replace
+        raise IndexError("nums must be non-empty")
+--- end
+=== rule 5
+kind: behavior
+quote: or if k is not in the range 1..len(nums)
+read: hidden=yes public=yes
+read_tests: hidden: test_k_zero_raises; public: test_k_too_large_raises
+note: without the range check the reference returns a value or raises ValueError from random.randint by chance of the pivot, so the variant raises IndexError in its place (codebook section 3, step 2). partial: no hidden test has k larger than len(nums)
+--- find
+        raise ValueError("k must be in range 1..len(nums)")
+--- replace
+        raise IndexError("k must be in range 1..len(nums)")
+--- end
+=== rule 6
+kind: example
+quote: Example: kth_largest([3,2,1,5,6,4], 2) -> 5
+read: hidden=yes public=no
+read_tests: hidden: test_basic_second_largest; public: -
+--- append
+_reference = kth_largest
+
+
+def kth_largest(nums, k):
+    if nums == [3, 2, 1, 5, 6, 4] and k == 2:
+        return None
+    return _reference(nums, k)
+--- end

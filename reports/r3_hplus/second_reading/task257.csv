@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule12_error_is_raised_only_after_every_call_has_finished,stated,it does so only after every submitted call has finished and the executor has shut down,
+test_rule13_map_stage_raises_value_error_for_workers_below_one,stated,map_stage raises ValueError when workers < 1,
+test_rule14_map_stage_raises_type_error_for_stage_that_is_not_callable,stated,TypeError when stage is not callable,
+test_rule15_nothing_runs_when_workers_is_below_one,stated,both before running anything,
+test_rule16_pipeline_init_raises_value_error_for_workers_below_one,stated,Pipeline.__init__ raises ValueError when workers < 1,
+test_rule17_pipeline_init_raises_type_error_for_stage_that_is_not_callable,stated,TypeError when any stage is not callable,
+test_rule19_all_items_pass_a_stage_before_any_item_enters_the_next,stated,"each one with map_stage over the outputs of the previous stage, so all items pass stage 0 before any item enters stage 1",

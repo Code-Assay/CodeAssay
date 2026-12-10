@@ -1,0 +1,151 @@
+task: task170
+=== rule 1
+kind: behavior
+quote: runs SELECT * FROM <table> filtering rows where every key equals its value
+read: hidden=yes public=yes
+read_tests: hidden: test_single_filter, test_multiple_filters_and; public: test_no_match_returns_empty, test_value_is_bound_not_injected
+note: the variant leaves out the condition for every value that is not None, so such a filter keeps all rows
+--- find
+            where_clauses.append(f"{col_sql} = ?")
+            params.append(value)
+--- replace
+            where_clauses.append("1 = 1")
+--- end
+=== rule 2
+kind: behavior
+quote: combined with AND
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_filters_and; public: -
+note: the variant combines the conditions with OR
+--- find
+        sql += " WHERE " + " AND ".join(where_clauses)
+--- replace
+        sql += " WHERE " + " OR ".join(where_clauses)
+--- end
+=== rule 3
+kind: behavior
+quote: returns the resulting rows as a list of tuples
+read: hidden=yes public=yes
+read_tests: hidden: test_return_shape_is_list_of_tuples, test_single_filter, test_multiple_filters_and, test_none_matches_null; public: test_empty_filters_returns_all_ordered
+note: the annotation "-> list[tuple]" repeats this statement; the variant returns a list of lists
+--- find
+    return [tuple(r) for r in rows]
+--- replace
+    return [list(r) for r in rows]
+--- end
+=== rule 4
+kind: behavior
+quote: (columns in the table's definition order)
+read: hidden=yes public=yes
+read_tests: hidden: test_single_filter, test_multiple_filters_and, test_none_matches_null; public: test_empty_filters_returns_all_ordered
+note: the variant returns the columns of every row in reverse order
+--- find
+    return [tuple(r) for r in rows]
+--- replace
+    return [tuple(reversed(r)) for r in rows]
+--- end
+=== rule 5
+kind: behavior
+quote: ordered by rowid
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no ORDER BY; on the table of the tests SQLite then returns the rows in rowid order anyway; differs on a table with an index on (dept, name) and the filter {"dept": ...}, where SQLite reads the rows through the index and returns them in the order of name
+--- find
+    sql += " ORDER BY rowid ASC"
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_single_filter; public: test_empty_filters_returns_all_ordered
+--- find
+    sql += " ORDER BY rowid ASC"
+--- replace
+    sql += " ORDER BY rowid DESC"
+--- end
+=== rule 7
+kind: behavior
+quote: All filter VALUES must be passed as bound parameters (never string-formatted) [...] returns [] (value is safely bound)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_value_is_bound_not_injected
+note: an instruction with the consequence that the example states for it; the variant writes the value into the SQL text (a str between single quotes); the values of the hidden tests are 30, "Bob", 1 and None; differs on {"name": "O'Brien"}, where the variant raises an error of sqlite3
+--- find
+            where_clauses.append(f"{col_sql} = ?")
+            params.append(value)
+--- replace
+            where_clauses.append(f"{col_sql} = '{value}'" if isinstance(value, str) else f"{col_sql} = {value}")
+--- end
+=== rule 8
+kind: behavior
+quote: The table name [...] each must match the regex ^[A-Za-z_][A-Za-z0-9_]*$ [...] if any identifier fails the regex, raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_table_identifier_raises
+note: the variant wraps the table name in double quotes without the check; the clause "is then wrapped in double quotes when built into SQL" is an instruction without a stated consequence and is not a rule; no hidden test passes a bad table name; differs on a table name with a space, for which the variant returns the rows of that table or raises sqlite3.OperationalError
+--- find
+    table_sql = _quote_identifier(table)
+--- replace
+    table_sql = '"' + table.replace('"', '""') + '"'
+--- end
+=== rule 9
+kind: behavior
+quote: every filter key [...] each must match the regex ^[A-Za-z_][A-Za-z0-9_]*$ [...] if any identifier fails the regex, raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bad_column_identifier_raises; public: -
+note: the variant wraps the key in double quotes without the check
+--- find
+        col_sql = _quote_identifier(column)
+--- replace
+        col_sql = '"' + column.replace('"', '""') + '"'
+--- end
+=== rule 10
+kind: behavior
+quote: An empty filters dict returns all rows
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_filters_returns_all_ordered, test_value_is_bound_not_injected
+note: the variant always writes the word WHERE, so the statement for an empty dict is not valid SQL; no hidden test passes an empty dict; differs on select_where(conn, "t", {})
+--- find
+    if where_clauses:
+        sql += " WHERE " + " AND ".join(where_clauses)
+--- replace
+    sql += " WHERE " + " AND ".join(where_clauses)
+--- end
+=== rule 11
+kind: behavior
+quote: A filter value of None matches rows where that column IS NULL
+read: hidden=yes public=no
+read_tests: hidden: test_none_matches_null; public: -
+note: the variant binds None like any other value, so the comparison with = matches no row
+--- find
+        if value is None:
+--- replace
+        if False:
+--- end
+=== rule 12
+kind: behavior
+quote: Do not close the passed-in connection
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_value_is_bound_not_injected
+note: the variant closes the connection before it returns; every hidden test calls select_where once and then only closes the connection; differs on any use of the connection after the call
+--- find
+    cur.close()
+--- replace
+    cur.close()
+    conn.close()
+--- end
+=== rule 13
+kind: example
+quote: Example: with table t(id, name, age) holding (1,'Ann',30),(2,'Bob',30),(3,'Cy',40), select_where(conn, 't', {'age': 30}) -> [(1,'Ann',30), (2,'Bob',30)]; select_where(conn, 't', {}) returns all three rows; select_where(conn, 't', {'name': "x'; DROP"}) returns [] (value is safely bound), whereas select_where(conn, 't', {'age; DROP TABLE t': 1}) raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the table of the tests holds a fourth row (4, 'Dan', None), and no test passes the value or the key of the last two calls, so no test makes the calls of the example on the table of the example; the variant drops the first row of the result when table t holds three rows
+--- append
+_reference = select_where
+
+
+def select_where(conn, table, filters):
+    rows = _reference(conn, table, filters)
+    if table == "t" and conn.execute('SELECT COUNT(*) FROM "t"').fetchone()[0] == 3:
+        return rows[1:]
+    return rows
+--- end

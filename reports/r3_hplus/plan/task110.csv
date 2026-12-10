@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_override_value_wins_for_plain_values,,
+4,test,test_rule04_dict_against_other_value_is_replaced_outright,,both directions: a dict in base against a number in override and the reverse
+6,test,test_rule06_result_is_a_new_top_level_dict,,asserts only that the result is not the base object for an empty override and not the override object for an empty base

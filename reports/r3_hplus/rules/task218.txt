@@ -1,0 +1,365 @@
+task: task218
+=== rule 1
+kind: behavior
+quote: import_order_issues(source: str, local_prefixes: tuple[str, ...] = ('src',)) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_no_imports; public: test_well_ordered_module_has_no_issues
+note: return annotation of the signature. The variant returns a tuple. The default of local_prefixes stands in the signature only and is not a rule
+--- find
+    return issues
+--- replace
+    return tuple(issues)
+--- end
+=== rule 2
+kind: behavior
+quote: checks the order of the module-level import statements that appear before the first statement that is not an import
+read: hidden=yes public=no
+read_tests: hidden: test_only_imports_before_first_other_statement_are_checked; public: -
+note: the variant goes on after a statement that is not an import. "imports inside functions, classes, or after the first other statement are not checked" follows from this rule (a def or class statement is itself a statement that is not an import) and is not a rule of its own
+--- find
+            break
+--- replace
+            continue
+--- end
+=== rule 3
+kind: behavior
+quote: a module docstring (a string expression as the first statement) is skipped
+read: hidden=yes public=no
+read_tests: hidden: test_only_imports_before_first_other_statement_are_checked; public: -
+note: in the variant the docstring is the first statement that is not an import, so nothing after it is checked
+--- find
+        body = body[1:]
+--- replace
+        pass
+--- end
+=== rule 4
+kind: behavior
+quote: import a, b gives two entries a and b with the same line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_relative_dotted_and_comma_imports
+note: the variant takes the first name of the statement only; differs on "import sys, abc\n". No hidden test has an import statement with two names
+--- find
+            found.extend((stmt.lineno, alias.name) for alias in stmt.names)
+--- replace
+            found.append((stmt.lineno, stmt.names[0].name))
+--- end
+=== rule 5
+kind: behavior
+quote: import a.b gives the entry a.b
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_relative_dotted_and_comma_imports
+note: the variant takes the first dotted component as the entry; differs on "from . import a\nimport os.path\n", where the message names os in place of os.path. The dotted imports of the hidden tests (src.a, src.b) stand in no message and keep their group and order under the variant
+--- find
+            found.extend((stmt.lineno, alias.name) for alias in stmt.names)
+--- replace
+            found.extend((stmt.lineno, alias.name.split(".")[0]) for alias in stmt.names)
+--- end
+=== rule 6
+kind: behavior
+quote: from a.b import c gives the entry a.b
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_both_messages_for_one_entry_group_first, test_well_ordered_module_has_no_issues
+note: the variant gives the entry a.b.c (the module and the first imported name), except for __future__; differs on "from src.b import x\nfrom src.a import y\n", where the message names src.a.y. The other way to ignore the statement, the entry c, is caught by the hidden test of the example
+--- find
+            found.append((stmt.lineno, "." * stmt.level + (stmt.module or "")))
+--- replace
+            name = "." * stmt.level + (stmt.module or "")
+            if name != "__future__":
+                name = name + ("." if stmt.module else "") + stmt.names[0].name
+            found.append((stmt.lineno, name))
+--- end
+=== rule 7
+kind: behavior
+quote: a relative import gives its module with the leading dots, such as .util or . for from . import x
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the leading dots from the name after the group is found, so the group stays local; differs on "from .zeta import a\nfrom .alpha import b\n", where the message names alpha in place of .alpha. No hidden test has a relative import, and the relative imports of the public test stand in no message
+--- find
+        group = _group(module, local_prefixes)
+--- replace
+        group = _group(module, local_prefixes)
+        module = module.lstrip(".")
+--- end
+=== rule 8
+kind: behavior
+quote: 'local' when the module equals a local prefix
+read: hidden=yes public=yes
+read_tests: hidden: test_local_prefix_check_comes_before_stdlib_check; public: test_local_prefixes_parameter
+--- find
+        if module == prefix or module.startswith(prefix + "."):
+--- replace
+        if module.startswith(prefix + "."):
+--- end
+=== rule 9
+kind: behavior
+quote: or starts with a local prefix
+read: hidden=yes public=yes
+read_tests: hidden: test_group_message_uses_immediately_preceding_import; public: test_local_prefixes_parameter
+--- find
+        if module == prefix or module.startswith(prefix + "."):
+--- replace
+        if module == prefix:
+--- end
+=== rule 10
+kind: behavior
+quote: followed by a dot
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_local_prefixes_parameter
+note: in the variant every module whose name starts with the letters of a prefix is local; differs on "import src\nimport srcx\n". No hidden test has such a module
+--- find
+        if module == prefix or module.startswith(prefix + "."):
+--- replace
+        if module == prefix or module.startswith(prefix):
+--- end
+=== rule 11
+kind: behavior
+quote: or when it is relative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_relative_dotted_and_comma_imports
+note: in the variant a relative import is third-party; differs on "from . import a\nimport os\n". No hidden test has a relative import
+--- find
+    if module.startswith("."):
+        return "local"
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: (this check comes first)
+read: hidden=yes public=no
+read_tests: hidden: test_local_prefix_check_comes_before_stdlib_check; public: -
+note: the variant looks at sys.stdlib_module_names before the local prefixes. The word "otherwise" of the next clause states the same order
+--- find
+    if module.startswith("."):
+        return "local"
+--- replace
+    if module.split(".")[0] in sys.stdlib_module_names:
+        return "stdlib"
+    if module.startswith("."):
+        return "local"
+--- end
+=== rule 13
+kind: behavior
+quote: otherwise 'stdlib' when [...] is in sys.stdlib_module_names
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_local_prefixes_parameter
+note: in the variant every module that is not local is third-party
+--- find
+    if module.split(".")[0] in sys.stdlib_module_names:
+        return "stdlib"
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: the first dotted component
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_well_ordered_module_has_no_issues, test_relative_dotted_and_comma_imports
+note: the variant looks up the whole module name, so os.path is third-party; differs on "import requests\nimport os.path\n". No hidden test has a dotted module of the standard library
+--- find
+    if module.split(".")[0] in sys.stdlib_module_names:
+--- replace
+    if module in sys.stdlib_module_names:
+--- end
+=== rule 15
+kind: behavior
+quote: otherwise 'third-party'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_group_message_uses_immediately_preceding_import; public: test_local_prefixes_parameter
+note: the variant puts every other module into the group stdlib
+--- find
+    return "third-party"
+--- replace
+    return "stdlib"
+--- end
+=== rule 16
+kind: behavior
+quote: The expected group order is stdlib, then third-party, then local
+read: hidden=yes public=yes
+read_tests: hidden: test_group_message_uses_immediately_preceding_import; public: test_local_prefixes_parameter
+note: the variant expects local before third-party
+--- find
+_ORDER = {"stdlib": 0, "third-party": 1, "local": 2}
+--- replace
+_ORDER = {"stdlib": 0, "local": 1, "third-party": 2}
+--- end
+=== rule 17
+kind: behavior
+quote: Entries are checked in source order
+read: hidden=yes public=yes
+read_tests: hidden: test_group_message_uses_immediately_preceding_import; public: test_relative_dotted_and_comma_imports, test_both_messages_for_one_entry_group_first
+note: the variant returns the messages of a later line before those of an earlier line (the messages of one line keep their order)
+--- append
+_reference = import_order_issues
+
+
+def import_order_issues(source, local_prefixes=("src",)):
+    issues = _reference(source, local_prefixes)
+    return sorted(issues, key=lambda text: -int(text.split(":")[0].split()[1]))
+--- end
+=== rule 18
+kind: behavior
+quote: produce messages with N the 1-based line of the import statement
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_local_prefixes_parameter
+note: the variant counts the lines from 0
+--- find
+    for line, module in _entries(tree):
+--- replace
+    for line, module in _entries(tree):
+        line -= 1
+--- end
+=== rule 19
+kind: behavior
+quote: If the group of an entry comes earlier in the expected order than the group of the entry [...] before it, report 'line N: <module> is <group> but follows a <group> import'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_group_message_uses_immediately_preceding_import; public: test_local_prefixes_parameter
+note: the variant never reports the group message
+--- find
+        if previous_group is not None and _ORDER[group] < _ORDER[previous_group]:
+            issues.append(f"line {line}: {module} is {group} but follows a {previous_group} import")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: immediately before it
+read: hidden=yes public=yes
+read_tests: hidden: test_group_message_uses_immediately_preceding_import; public: test_both_messages_for_one_entry_group_first
+note: the variant compares with the latest group in the expected order that any earlier entry had
+--- find
+        previous_group = group
+--- replace
+        previous_group = group if previous_group is None or _ORDER[group] > _ORDER[previous_group] else previous_group
+--- end
+=== rule 21
+kind: behavior
+quote: with the entry's group first and the previous entry's group second
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_local_prefixes_parameter
+--- find
+            issues.append(f"line {line}: {module} is {group} but follows a {previous_group} import")
+--- replace
+            issues.append(f"line {line}: {module} is {previous_group} but follows a {group} import")
+--- end
+=== rule 22
+kind: behavior
+quote: If the module name of an entry [...] is less than the module name of [...] report 'line N: <module> is not sorted'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_only_imports_before_first_other_statement_are_checked; public: test_sorting_is_case_insensitive
+note: the variant never reports the sorting message
+--- find
+        if last is not None and module.lower() < last.lower():
+            issues.append(f"line {line}: {module} is not sorted")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: compared case-insensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorting_is_case_insensitive
+note: differs on "import numpy\nimport Pandas\n". Every module name of the hidden tests is lowercase
+--- find
+        if last is not None and module.lower() < last.lower():
+--- replace
+        if last is not None and module < last:
+--- end
+=== rule 24
+kind: behavior
+quote: of the same group
+read: hidden=yes public=yes
+read_tests: hidden: test_group_message_uses_immediately_preceding_import; public: test_well_ordered_module_has_no_issues
+note: the variant compares with the most recent earlier entry of any group
+--- find
+        last = last_in_group.get(group)
+--- replace
+        last = last_in_group.get("any")
+--- end
+--- find
+        last_in_group[group] = module
+--- replace
+        last_in_group["any"] = module
+--- end
+=== rule 25
+kind: behavior
+quote: the most recent earlier entry
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares with the largest name that an earlier entry of the group had; differs on "import os\nimport abc\nimport json\n", where the variant also reports line 3. No test of either suite has three entries of one group of which the second is out of order
+--- find
+        last_in_group[group] = module
+--- replace
+        last_in_group[group] = module if last is None or module.lower() >= last.lower() else last
+--- end
+=== rule 26
+kind: behavior
+quote: An entry can produce both messages, group message first
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant reports the sorting message first. "An entry can produce both messages" follows from rules 19 and 22. In the public test test_both_messages_for_one_entry_group_first no entry produces both messages
+--- find
+        if previous_group is not None and _ORDER[group] < _ORDER[previous_group]:
+            issues.append(f"line {line}: {module} is {group} but follows a {previous_group} import")
+        last = last_in_group.get(group)
+        if last is not None and module.lower() < last.lower():
+            issues.append(f"line {line}: {module} is not sorted")
+--- replace
+        last = last_in_group.get(group)
+        if last is not None and module.lower() < last.lower():
+            issues.append(f"line {line}: {module} is not sorted")
+        if previous_group is not None and _ORDER[group] < _ORDER[previous_group]:
+            issues.append(f"line {line}: {module} is {group} but follows a {previous_group} import")
+--- end
+=== rule 27
+kind: behavior
+quote: An entry from __future__ is exempt from both checks
+read: hidden=yes public=no
+read_tests: hidden: test_future_import_must_come_first; public: -
+note: in the variant an entry from __future__ goes through both checks as an entry of the group stdlib, beside the message of rule 28. The description does not say whether an exempt entry counts as "the entry immediately before" the next entry; the reference leaves it out of both comparisons
+--- find
+                issues.append(f"line {line}: __future__ import not first")
+            continue
+        seen_non_future = True
+--- replace
+                issues.append(f"line {line}: __future__ import not first")
+        else:
+            seen_non_future = True
+--- end
+=== rule 28
+kind: behavior
+quote: if any non-future entry appears before it, report 'line N: __future__ import not first' instead
+read: hidden=yes public=no
+read_tests: hidden: test_future_import_must_come_first; public: -
+--- find
+            if seen_non_future:
+                issues.append(f"line {line}: __future__ import not first")
+            continue
+--- replace
+            continue
+--- end
+=== rule 29
+kind: behavior
+quote: Invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=yes public=yes
+read_tests: hidden: test_indentation_error_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: ast.parse raises by itself, so the variant catches the error and returns [] (codebook section 3, step 2)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 30
+kind: example
+quote: Example: import_order_issues('import sys\nimport requests\nimport os\nfrom src.util import helper\n') -> ['line 3: os is stdlib but follows a third-party import', 'line 3: os is not sorted']
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns [] for the source of the example only
+--- append
+_reference = import_order_issues
+
+
+def import_order_issues(source, local_prefixes=("src",)):
+    if source == "import sys\nimport requests\nimport os\nfrom src.util import helper\n":
+        return []
+    return _reference(source, local_prefixes)
+--- end

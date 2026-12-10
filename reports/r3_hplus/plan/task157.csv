@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_result_is_placed_in_the_target_range,,three ranges with a new_min other than 0; all expected values are exact in binary floating point
+3,test,test_rule03_smallest_and_largest_value_of_an_unordered_list,,lists that are not in ascending order; every list of the task tests is; all expected values are exact in binary floating point
+4,test,test_rule04_values_are_floats_for_int_arguments,,the description states the type in prose twice; an int of the same value passes every task test for a constant series with an int new_min
+5,test,test_rule05_values_are_rounded_to_six_places,,default range so that the order of the operations cannot change the value before rounding
+6,test,test_rule06_argument_keeps_its_content,,

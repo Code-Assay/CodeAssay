@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+1,test,test_rule01_snapshot_returns_dict_of_tuples_of_two_ints,,the rule is the return annotation of the signature alone
+2,test,test_rule02_save_snapshot_returns_none,,the rule is the return annotation of the signature alone
+3,test,test_rule03_files_in_nested_directories_are_found,,the expected keys rely on rules 9 and 10
+5,test,test_rule05_git_directory_is_skipped,,
+6,test,test_rule06_pycache_directory_is_skipped,,
+7,test,test_rule07_skipped_names_apply_below_the_root,,
+10,test,test_rule10_nested_paths_use_forward_slashes,,on a platform whose separator is '/' only a program that builds the keys in another way can fail this test
+11,test,test_rule11_first_item_is_the_size_in_bytes,,
+12,test,test_rule12_second_item_is_mtime_ns_of_os_stat,,the test sets the two times with os.utime and compares with st_mtime_ns as os.stat gives it in the test
+17,test,test_rule17_removed_holds_the_paths_only_in_old,,the test sorts the list itself
+22,test,test_rule22_saved_values_are_two_element_lists,,the test reads the file with json.loads (rule 20)
+24,test,test_rule24_load_raises_value_error_for_invalid_json,,
+25,test,test_rule25_load_raises_value_error_for_wrong_shape,,"one test with inputs for each part of the rule: not an object, a value that is not a list, another length, an element that is not an int"

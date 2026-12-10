@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule04_import_with_several_names_gives_one_entry_per_name,stated,"import a, b gives two entries a and b with the same line",
+test_rule05_dotted_import_is_one_entry_with_the_whole_name,stated,import a.b gives the entry a.b,
+test_rule06_from_import_gives_the_module_as_the_entry,stated,from a.b import c gives the entry a.b,
+test_rule07_relative_import_keeps_its_leading_dots,stated,"a relative import gives its module with the leading dots, such as .util or . for from . import x",
+test_rule10_module_that_starts_with_a_prefix_without_a_dot_is_not_local,stated,'local' when the module equals a local prefix or starts with a local prefix followed by a dot,
+test_rule11_relative_import_is_local,stated,or when it is relative (this check comes first),
+test_rule14_first_dotted_component_decides_the_stdlib_group,stated,otherwise 'stdlib' when the first dotted component is in sys.stdlib_module_names,
+test_rule23_sorting_ignores_the_case_of_module_names,stated,"If the module name of an entry, compared case-insensitively, is less than the module name of the most recent earlier entry of the same group, report 'line N: <module> is not sorted'",
+test_rule25_sorting_compares_with_the_most_recent_entry_of_the_group,stated,is less than the module name of the most recent earlier entry of the same group,

@@ -1,0 +1,30 @@
+task: task101
+=== rule 1
+kind: behavior
+quote: Calling Singleton() always returns that same instance
+read: hidden=yes public=yes
+read_tests: hidden: test_same_instance, test_multiple_resets; public: test_instance_stable_without_reset
+note: the first sentence ("only one instance exists per process") says the same and is no rule of its own; the variant makes a new instance on every call
+--- find
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+--- replace
+        cls._instance = super().__new__(cls)
+--- end
+=== rule 2
+kind: behavior
+quote: The class method reset() discards the cached instance so the next Singleton() call creates a fresh one
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_resets; public: test_reset_creates_new
+note: the variant keeps the instance in reset(); the sentence after "Note behavior NOT required" states nothing that a program must do and gives no rule
+--- find
+        cls._instance = None
+--- replace
+        pass
+--- end
+=== rule 3
+kind: example
+quote: Example: a=Singleton(); b=Singleton(); a is b -> True; Singleton.reset(); c=Singleton(); c is a -> False
+read: hidden=yes public=yes
+read_tests: hidden: test_same_instance, test_multiple_resets; public: test_reset_creates_new, test_instance_stable_without_reset
+note: read only; the calls of the example have no arguments, so no wrapper can break the example without breaking rule 1 or rule 2; test_multiple_resets makes the calls of the example in the same order (after a reset) and asserts both stated results

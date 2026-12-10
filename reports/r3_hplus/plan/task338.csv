@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+5,test,test_rule05_bare_name_parametrize_is_a_parametrize_decorator,,
+8,test,test_rule08_call_with_fewer_than_two_positional_arguments_is_ignored,,calls with one and with no positional argument and no keyword argument; a third function with a full decorator shows that the source is still read to its end
+11,test,test_rule11_names_given_as_a_tuple_literal,,"the names text of the result is not asserted, since the description does not say how names given as a tuple are written"
+12,test,test_rule12_cases_given_as_a_tuple_literal,,
+14,test,test_rule14_cases_that_are_not_a_list_or_tuple_literal_are_skipped,,"cases given as a call, an attribute, a list comprehension and a set literal"
+16,test,test_rule16_case_given_as_a_list_literal,,asserts the arity issues only; whether a list case and a tuple case with the same elements are duplicates is not asserted
+19,test,test_rule19_cases_with_equal_ast_dump_are_duplicates,,"cases written in two ways with the same ast.dump ('a' and ""a"", 16 and 0x10, f(1, 2) and f(1,2)); a second function with the cases 1, 1.0, True and '1', whose ast.dump differs, must not be listed"
+20,test,test_rule20_bare_expression_and_one_element_tuple_are_the_same_case,,"in both orders; no one-element list, which the description does not name"
+21,test,test_rule21_functions_are_listed_in_source_order,,"a function, then a method of a class, then a function whose name sorts first"
+23,test,test_rule23_indices_are_sorted,,the repeats of two cases are interleaved
+25,test,test_rule25_every_repeat_of_a_case_is_listed,,a case that occurs four times
+27,test,test_rule27_functions_without_a_duplicate_are_left_out,,
+31,test,test_rule31_source_that_is_not_a_str_raises_type_error,,"bytes and a parsed ast.Module, the two kinds of value that ast.parse would accept"

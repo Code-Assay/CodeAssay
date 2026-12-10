@@ -1,0 +1,316 @@
+task: task268
+=== rule 1
+kind: behavior
+quote: on_error must be 'skip' or 'raise'; any other value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_on_error_raises_before_reading; public: -
+note: the variant treats an unknown value like 'skip'
+--- find
+    if on_error not in ("skip", "raise"):
+        raise ValueError(f"unknown on_error value: {on_error!r}")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: before any line is read
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks on_error after the lines are read; the hidden test passes an empty list, so it cannot see the difference; differs on a generator that records what it yields, with on_error='later' (the reference raises with nothing consumed, the variant consumes every line first)
+--- find
+    if on_error not in ("skip", "raise"):
+        raise ValueError(f"unknown on_error value: {on_error!r}")
+--- replace
+--- end
+--- find
+    return records, errors
+--- replace
+    if on_error not in ("skip", "raise"):
+        raise ValueError(f"unknown on_error value: {on_error!r}")
+    return records, errors
+--- end
+=== rule 3
+kind: behavior
+quote: a pattern with no named groups raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pattern_without_named_groups_raises
+note: differs on parse_log(['12'], r'\d+'), where the variant returns ([{}], [])
+--- find
+    if not regex.groupindex:
+        raise ValueError("pattern has no named groups")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: Lines are numbered from 1 in the order they are read
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_raise_mode_on_conversion_failure_and_first_failure_wins, test_reason_names_the_first_failing_conversion; public: test_raise_mode_reports_line_number, test_blank_lines_are_ignored_but_still_numbered, test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant numbers from 0
+--- find
+    for number, raw in enumerate(lines, start=1):
+--- replace
+    for number, raw in enumerate(lines, start=0):
+--- end
+=== rule 5
+kind: behavior
+quote: blank lines included
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_lines_are_ignored_but_still_numbered
+note: the variant counts only the lines that are not blank; differs on ['', 'bad'], where the reference reports line 2 and the variant line 1
+--- find
+    for number, raw in enumerate(lines, start=1):
+        line = raw.rstrip("\r\n")
+        if not line.strip():
+            continue
+--- replace
+    number = 0
+    for raw in lines:
+        line = raw.rstrip("\r\n")
+        if not line.strip():
+            continue
+        number += 1
+--- end
+=== rule 6
+kind: behavior
+quote: Each line has trailing '\r' and '\n' characters removed
+read: hidden=yes public=no
+read_tests: hidden: test_trailing_newlines_are_stripped_before_matching; public: -
+note: the variant matches the line as it was read
+--- find
+        line = raw.rstrip("\r\n")
+--- replace
+        line = raw
+--- end
+=== rule 7
+kind: behavior
+quote: a line that is then empty [...] is ignored and does not produce a record or an error
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_blank_lines_are_ignored_but_still_numbered
+note: the variant ignores only lines that hold whitespace, so an empty line goes to the pattern
+--- find
+        if not line.strip():
+--- replace
+        if line and not line.strip():
+--- end
+=== rule 8
+kind: behavior
+quote: or only whitespace is ignored and does not produce a record or an error
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_lines_are_ignored_but_still_numbered
+note: the variant ignores only empty lines; differs on ['  '] with the pattern of the example, where the variant reports (1, 'no match')
+--- find
+        if not line.strip():
+--- replace
+        if not line:
+--- end
+=== rule 9
+kind: behavior
+quote: Each other line is matched with fullmatch, so text left over after the pattern is a failure
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant uses match; differs on ['a 1 extra'] with the pattern of the example
+--- find
+        match = regex.fullmatch(line)
+--- replace
+        match = regex.match(line)
+--- end
+=== rule 10
+kind: behavior
+quote: On a match the record is the dict returned by groupdict()
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_trailing_newlines_are_stripped_before_matching; public: test_plain_strings_without_types, test_blank_lines_are_ignored_but_still_numbered, test_optional_group_missing_is_none_and_not_converted, test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant stores the record as a list of (name, value) pairs
+--- find
+            records.append(record)
+--- replace
+            records.append(list(record.items()))
+--- end
+=== rule 11
+kind: behavior
+quote: every named group is a key and a group that did not take part has the value None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_optional_group_missing_is_none_and_not_converted
+note: one rule, since a missing key cannot be told apart from a wrong value of the key; the variant leaves out the key of a group that did not take part; differs on ['b'] with r'(?P<k>\w)(?: (?P<n>\d+))?'
+--- find
+            record = match.groupdict()
+--- replace
+            record = match.groupdict()
+            absent = [k for k, v in record.items() if v is None]
+--- end
+--- find
+            records.append(record)
+--- replace
+            records.append({k: v for k, v in record.items() if k not in absent})
+--- end
+=== rule 12
+kind: behavior
+quote: in the order the groups appear in the pattern
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant converts in the order of the keys of types; the hidden test with two failing converters passes types in the order of the pattern; differs on ['x y'] with r'(?P<a>\S+) (?P<b>\S+)' and types {'b': int, 'a': int} (reference 'bad value for a', variant 'bad value for b')
+--- find
+            for name in regex.groupindex:
+                if name in types and record[name] is not None:
+--- replace
+            for name in types:
+                if name in record and record[name] is not None:
+--- end
+=== rule 13
+kind: behavior
+quote: each group whose name is in types [...] is replaced by types[name](value)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_trailing_newlines_are_stripped_before_matching; public: test_optional_group_missing_is_none_and_not_converted, test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant calls the converter and keeps the text
+--- find
+                        record[name] = types[name](record[name])
+--- replace
+                        types[name](record[name])
+--- end
+=== rule 14
+kind: behavior
+quote: and whose value is not None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_optional_group_missing_is_none_and_not_converted
+note: the variant passes None to the converter; differs on ['b'] with r'(?P<k>\w)(?: (?P<n>\d+))?' and types {'n': int}, where the variant reports (1, 'bad value for n')
+--- find
+                if name in types and record[name] is not None:
+--- replace
+                if name in types:
+--- end
+=== rule 15
+kind: behavior
+quote: any Exception raised by the converter [...] is a failure
+read: hidden=yes public=no
+read_tests: hidden: test_raise_mode_on_conversion_failure_and_first_failure_wins; public: -
+note: the variant treats only ValueError as a failure
+--- find
+                    except Exception:
+--- replace
+                    except ValueError:
+--- end
+=== rule 16
+kind: behavior
+quote: (subclasses of BaseException that are not Exception, such as KeyboardInterrupt, propagate)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_base_exceptions_from_converters_propagate
+note: differs on a converter that raises SystemExit, which the variant turns into a failed line
+--- find
+                    except Exception:
+--- replace
+                    except BaseException:
+--- end
+=== rule 17
+kind: behavior
+quote: with reason 'bad value for ' followed by the group name
+read: hidden=yes public=no
+read_tests: hidden: test_conversion_failure_is_recorded_with_group_name, test_raise_mode_on_conversion_failure_and_first_failure_wins, test_reason_names_the_first_failing_conversion; public: -
+note: the variant leaves out the group name
+--- find
+                        reason = f"bad value for {name}"
+--- replace
+                        reason = "bad value"
+--- end
+=== rule 18
+kind: behavior
+quote: and later groups are not converted
+read: hidden=yes public=no
+read_tests: hidden: test_reason_names_the_first_failing_conversion; public: -
+note: the variant goes on after a failed conversion, so the reason names the last failing group; partial: no test observes whether a later converter is called when it would not fail
+--- find
+                        reason = f"bad value for {name}"
+                        break
+--- replace
+                        reason = f"bad value for {name}"
+--- end
+=== rule 19
+kind: behavior
+quote: A line that does not match has reason 'no match'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_blank_lines_are_ignored_but_still_numbered, test_fullmatch_rejects_partial_match_and_generator_input
+--- find
+            reason = "no match"
+--- replace
+            reason = "mismatch"
+--- end
+=== rule 20
+kind: behavior
+quote: With on_error 'skip', every failed line is appended to the errors list as (line number, reason)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_raise_mode_on_conversion_failure_and_first_failure_wins, test_reason_names_the_first_failing_conversion; public: test_blank_lines_are_ignored_but_still_numbered, test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant appends (reason, line number)
+--- find
+            errors.append((number, reason))
+--- replace
+            errors.append((reason, number))
+--- end
+=== rule 21
+kind: behavior
+quote: and parsing continues
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_raise_mode_on_conversion_failure_and_first_failure_wins; public: test_fullmatch_rejects_partial_match_and_generator_input
+note: the variant stops reading after the first failed line
+--- find
+            errors.append((number, reason))
+--- replace
+            errors.append((number, reason))
+            break
+--- end
+=== rule 22
+kind: behavior
+quote: with on_error 'raise', the first failed line raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_raise_mode_on_conversion_failure_and_first_failure_wins; public: test_raise_mode_reports_line_number
+note: the variant treats 'raise' like 'skip'
+--- find
+            raise ValueError(f"line {number}: {reason}")
+--- replace
+            errors.append((number, reason))
+--- end
+=== rule 23
+kind: behavior
+quote: whose message contains the decimal line number
+read: hidden=yes public=yes
+read_tests: hidden: test_raise_mode_on_conversion_failure_and_first_failure_wins; public: test_raise_mode_reports_line_number
+note: the variant raises with the reason alone
+--- find
+            raise ValueError(f"line {number}: {reason}")
+--- replace
+            raise ValueError(reason)
+--- end
+=== rule 24
+kind: behavior
+quote: The function returns (records, errors)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_trailing_newlines_are_stripped_before_matching, test_raise_mode_on_conversion_failure_and_first_failure_wins, test_reason_names_the_first_failing_conversion; public: test_plain_strings_without_types, test_blank_lines_are_ignored_but_still_numbered, test_optional_group_missing_is_none_and_not_converted, test_fullmatch_rejects_partial_match_and_generator_input
+note: the return annotation of the signature (a tuple of two lists) states the same and is not a rule of its own; the variant returns (errors, records)
+--- find
+    return records, errors
+--- replace
+    return errors, records
+--- end
+=== rule 25
+kind: behavior
+quote: with both lists in line order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_conversion_failure_is_recorded_with_group_name, test_trailing_newlines_are_stripped_before_matching, test_raise_mode_on_conversion_failure_and_first_failure_wins; public: test_plain_strings_without_types, test_optional_group_missing_is_none_and_not_converted
+note: the variant returns both lists in reverse order
+--- find
+    return records, errors
+--- replace
+    return records[::-1], errors[::-1]
+--- end
+=== rule 26
+kind: example
+quote: Example: parse_log(['a 1', 'b x', '', 'c 3'], r'(?P<k>\w) (?P<n>\d+)', {'n': int}) returns ([{'k': 'a', 'n': 1}, {'k': 'c', 'n': 3}], [(2, 'no match')])
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the wrapper breaks the call of the example only when lines is a list, so that it never reads from an iterator
+--- append
+_reference = parse_log
+
+
+def parse_log(lines, pattern, types=None, on_error="skip"):
+    if (isinstance(lines, list) and lines == ["a 1", "b x", "", "c 3"]
+            and pattern == r"(?P<k>\w) (?P<n>\d+)" and types == {"n": int}):
+        return ([], [])
+    return _reference(lines, pattern, types, on_error)
+--- end

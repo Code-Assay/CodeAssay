@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+8,test,test_rule08_file_without_final_newline_is_stale,,"the file is fresh and its pid is reported alive, so the missing newline is the only reason to call it stale"
+9,test,test_rule09_file_with_a_third_line_is_stale,,"three files: a third line of text, a third line with a number, a third line without a newline"
+10,test,test_rule10_file_with_unparsable_fields_is_stale,,"a pid that is no number, a time that is no number, an empty time field"
+12,test,test_rule12_age_of_exactly_stale_seconds_is_not_stale,,two cases with values that are exact in binary floating point; only the case of an age equal to stale_seconds is asserted
+15,test,test_rule15_stale_file_that_vanished_before_the_removal_is_ignored,,"the pid_alive function removes the lock file and returns False, so the file is stale and gone when acquire wants to remove it"
+16,none,,no_input,"the reference and the variant differ only when a new stale file appears between the removal and the next creation of the same acquire call; no call of clock or pid_alive lies between these two steps, so only a write of another thread or process at that moment could show the difference, and its outcome would rest on scheduling"
+17,test,test_rule17_empty_file_is_stale,,
+19,test,test_rule19_next_attempt_comes_after_a_sleep_of_poll_seconds,,"depends on scheduling: a second thread waits in acquire with poll 4.0; the test waits until pid_alive was called in that thread, releases the holder, waits a quarter of a second and asserts that acquire has not returned; a program that sleeps poll seconds fails only if the test thread is held up for more than 3.7 seconds; the test takes about 4 seconds; all joins and waits have a timeout"
+23,test,test_rule23_release_returns_none,,return annotation of the description
+26,test,test_rule26_release_leaves_the_file_of_a_later_holder,,
+27,test,test_rule27_release_with_a_missing_file_leaves_it_missing,,
+31,test,test_rule31_with_block_holds_the_lock,,
+32,test,test_rule32_with_block_on_a_held_lock_raises_timeout_error,,one lock file written by hand and one held by another instance
+33,test,test_rule33_enter_returns_the_instance,,
+34,test,test_rule34_leaving_the_with_block_releases_the_lock,,

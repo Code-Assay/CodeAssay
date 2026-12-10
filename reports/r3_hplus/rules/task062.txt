@@ -1,0 +1,49 @@
+task: task062
+=== rule 1
+kind: behavior
+quote: returns a dict mapping SHA-256 hex hash
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_key_is_sha256_digest, test_zero_byte_files_are_grouped
+note: the variant uses the SHA-1 hash of the content as the key; differs on any directory with two files of the same content. The hidden tests count groups and paths and never look at a key
+--- find
+            h = hashlib.sha256(f.read_bytes()).hexdigest()
+--- replace
+            h = hashlib.sha1(f.read_bytes()).hexdigest()
+--- end
+=== rule 2
+kind: behavior
+quote: to list of paths for files with identical content
+read: hidden=yes public=no
+read_tests: hidden: test_finds_duplicates_in_subdirectories; public: -
+note: the variant lists the file names in place of the paths. That the files of a list have the same content follows from the key of rule 1. The public tests count the entries of a list only
+--- find
+            groups[h].append(str(f))
+--- replace
+            groups[h].append(f.name)
+--- end
+=== rule 3
+kind: behavior
+quote: (only groups with 2+ files)
+read: hidden=yes public=yes
+read_tests: hidden: test_no_duplicates; public: test_mixed
+note: the variant also returns the groups with one file
+--- find
+    return {h: sorted(paths) for h, paths in groups.items() if len(paths) >= 2}
+--- replace
+    return {h: sorted(paths) for h, paths in groups.items()}
+--- end
+=== rule 4
+kind: example
+quote: Example: find_duplicates("/tmp/dir") -> {"abc123...": ["/tmp/dir/a.txt", "/tmp/dir/b.txt"]}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test calls find_duplicates("/tmp/dir"). The variant differs from the reference for this root only. The example names an absolute path and a shortened hash, so it shows the form of the result and cannot be run as it stands
+--- append
+_reference = find_duplicates
+
+
+def find_duplicates(root):
+    if str(root) == "/tmp/dir":
+        return {}
+    return _reference(root)
+--- end

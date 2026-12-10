@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+6,test,test_rule06_run_without_whitespace_after_it_does_not_end_a_sentence,,"a period before an uppercase letter, a period before a digit that is not inside a decimal number, and a question mark before an uppercase letter, each without whitespace"
+10,test,test_rule10_other_character_after_the_whitespace_does_not_end_a_sentence,,"a lowercase letter after a period and after an exclamation mark, and a hyphen after a question mark; other texts than the public test"
+17,test,test_rule17_whitespace_runs_inside_a_sentence_become_single_spaces,,"every run in the test has two or more whitespace characters, so the test does not decide what a single tab or newline becomes"
+21,test,test_rule21_input_that_is_not_a_str_raises_type_error,,"a list, a tuple, an int and bytes; the variant differs on the list and the tuple (AttributeError), and None of the hidden test is not used"

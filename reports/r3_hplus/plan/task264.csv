@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+12,test,test_rule12_retries_cannot_be_assigned,,"the description names no exception for an assignment to retries, so the test accepts any exception or none and asserts that the value is unchanged"
+13,none,,no_input,"the variant runs the check and the store of compare_and_set without the lock; in the bytecode of CPython 3.12 no call and no backward jump stands between the two, and no thread switch between them was seen (a trial on the variant with 8 threads and 2,400,000 contended increments lost none); the description says that tests cannot see the lock"
+15,test,test_rule15_exception_of_fn_propagates_out_of_update,,
+16,test,test_rule16_failed_update_installs_nothing,,the second case is the stated one in which fn itself changes the reference through set before it raises
+18,test,test_rule18_eight_threads_push_500_then_pop_500_lose_no_item,,"the stated observation, three rounds with fresh stacks; the result on the variant depends on thread scheduling (in a trial on this machine the test failed on the variant in 20 of 20 runs); threads are joined without a time limit"

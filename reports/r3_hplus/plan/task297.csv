@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_entry_that_is_not_a_tuple_or_list_raises_type_error,,"entries with two items that are not a tuple or list: a range, a dict and a set"
+4,test,test_rule04_bound_that_is_not_an_int_or_float_raises_type_error,,"bounds of the types Fraction and Decimal, which are numbers and not int or float, and one pair of strings; a pair of strings alone does not tell the variant apart, since Python raises TypeError for it without the check"
+17,test,test_rule17_added_interval_is_seen_by_later_queries,,
+19,test,test_rule19_add_returns_the_index_of_the_new_interval,,
+20,none,,two_readings,"return annotation -> float; reading 1: the result must be of type float; reading 2: a number with the stated value is enough, so an int of the same value is accepted. The only difference is an int of the same value"
+22,none,,time_limit,the rule is the stated limit of 2 seconds for 1000 stab queries on 50000 intervals; a full scan gives the same results

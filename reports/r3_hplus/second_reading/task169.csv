@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule07_entry_of_whitespace_only_is_stripped_to_an_empty_entry,unclear,"Surrounding whitespace around entries, tags, and the q-parameter is stripped. Empty entries (from doubled or trailing ',') are skipped.","assert parse_accept_language(""en, ,fr"") == [(""en"", 1.0), (""fr"", 1.0)] and assert parse_accept_language(""de;q=0.5, "") == [(""de"", 0.5)]. Reading 1: each entry is stripped first, a whitespace-only entry then is an empty entry and is skipped; the test holds. Reading 2: only the entries that are empty because of a doubled or trailing ',' are skipped; the entry ' ' is an entry with an empty language tag, and the description says ""An entry with an empty language tag [...] raises ValueError""; the test fails. The description does not say which of the two rules applies to an entry of whitespace only."
+test_rule08_whitespace_between_tag_and_semicolon_is_stripped,stated,"Surrounding whitespace around entries, tags, and the q-parameter is stripped",
+test_rule09_whitespace_before_the_q_parameter_is_stripped,stated,"Surrounding whitespace around entries, tags, and the q-parameter is stripped",
+test_rule13_wildcard_tag_is_kept,stated,the wildcard '*' is allowed and kept as '*',
+test_rule16_q_value_that_is_no_number_raises,stated,its value must be a number in the closed range 0..1,
+test_rule17_q_value_outside_zero_to_one_raises,stated,its value must be a number in the closed range 0..1,
+test_rule21_entry_without_a_tag_raises,stated,"An entry with an empty language tag, a malformed q-parameter, an unknown parameter name, or more than one ';' segment raises ValueError",
+test_rule23_two_parameters_in_one_entry_raise,stated,or more than one ';' segment raises ValueError,
+test_rule24_empty_header_returns_empty_list,stated,The empty/whitespace-only header returns [],
+test_rule25_header_of_whitespace_returns_empty_list,stated,The empty/whitespace-only header returns [],
+test_rule26_worked_example,stated,"parse_accept_language('en-US,en;q=0.9,fr;q=0.8,de;q=0') -> [('en-us', 1.0), ('en', 0.9), ('fr', 0.8)]",

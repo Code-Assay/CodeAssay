@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+3,test,test_rule03_scheme_must_start_with_a_letter,,
+5,test,test_rule05_port_must_be_digits,,the ports of the test hold a letter; the empty port of the public test is not used
+10,test,test_rule10_max_age_that_is_not_an_int_raises_value_error,,"the inputs are a float, a str and None"
+11,test,test_rule11_bool_max_age_raises_value_error,,
+12,test,test_rule12_negative_max_age_raises_value_error,,
+16,test,test_rule16_wildcard_does_not_match_an_empty_label,,one of the two patterns is a wildcard pattern with a port
+17,test,test_rule17_wildcard_matches_several_labels,,
+20,test,test_rule20_method_that_is_not_allowed_returns_none,,
+21,test,test_rule21_method_comparison_is_case_sensitive,,one allowed method is written 'Put' so that a program that changes the case of the allowed methods is seen too
+22,test,test_rule22_request_header_that_is_not_allowed_returns_none,,
+30,test,test_rule30_request_headers_are_joined_by_comma_and_space,,the headers are in sorted order so that the test does not rest on rule 31; the last assertion is the empty string for no headers
+31,test,test_rule31_request_headers_keep_the_request_order,,
+37,test,test_rule37_simple_response_headers_with_credentials,,the test asserts the two entries and not the whole dict

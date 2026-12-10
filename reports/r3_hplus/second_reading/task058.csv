@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule04_missing_column_raises_key_error,stated,Raises KeyError if column not in header.,
+test_rule05_worked_example,stated,"returns count of written data rows. [...] Example: csv_filter(""data.csv"", ""out.csv"", ""status"", ""active"") -> 5",

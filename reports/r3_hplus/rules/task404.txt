@@ -1,0 +1,310 @@
+task: task404
+=== rule 1
+kind: behavior
+quote: read_rows(path: str) -> list[dict]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_values_are_strings; public: test_bad_row_raises_before_any_write, test_existing_file_without_final_newline_gets_a_new_row
+note: the return annotation of the signature; the variant returns the data rows as a tuple (a file without data rows still gives []); the annotation "-> int" of append_rows is part of rule 18
+--- find
+        return [dict(zip(header, row)) for row in reader]
+--- replace
+        return tuple(dict(zip(header, row)) for row in reader) or []
+--- end
+=== rule 2
+kind: behavior
+quote: header must be a non-empty list
+read: hidden=yes public=no
+read_tests: hidden: test_bad_header_raises_and_creates_nothing; public: -
+note: the variant accepts an empty list
+--- find
+    if not isinstance(header, list) or not header:
+--- replace
+    if not isinstance(header, list):
+--- end
+=== rule 3
+kind: behavior
+quote: header must be a [...] list [...] (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_bad_header_raises_and_creates_nothing; public: -
+note: the type of the header; the variant accepts every non-empty sequence, for example the str "ab"
+--- find
+    if not isinstance(header, list) or not header:
+--- replace
+    if not header:
+--- end
+=== rule 4
+kind: behavior
+quote: of unique
+read: hidden=yes public=no
+read_tests: hidden: test_bad_header_raises_and_creates_nothing; public: -
+--- find
+    if len(set(header)) != len(header):
+        raise ValueError("header entries must be unique")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: non-empty str
+read: hidden=yes public=no
+read_tests: hidden: test_bad_header_raises_and_creates_nothing; public: -
+note: the variant accepts an empty str as a header entry
+--- find
+    if any(not isinstance(h, str) or not h for h in header):
+--- replace
+    if any(not isinstance(h, str) for h in header):
+--- end
+=== rule 6
+kind: behavior
+quote: str (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_bad_header_raises_and_creates_nothing; public: -
+note: the type of a header entry; the variant accepts an entry that is not a str, for example 1
+--- find
+    if any(not isinstance(h, str) or not h for h in header):
+--- replace
+    if any(not h for h in header):
+--- end
+=== rule 7
+kind: behavior
+quote: Every row must be a list [...] a bad row raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_row_raises_before_any_write
+note: the variant accepts a row of another type with the right length; differs on a row (5, 6) for a header of two entries
+--- find
+        if not isinstance(row, list) or len(row) != len(header):
+--- replace
+        if len(row) != len(header):
+--- end
+=== rule 8
+kind: behavior
+quote: whose length equals len(header)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_row_raises_before_any_write
+note: the variant accepts a list of any length; differs on a row [3] for a header of two entries; no hidden test passes a bad row
+--- find
+        if not isinstance(row, list) or len(row) != len(header):
+--- replace
+        if not isinstance(row, list):
+--- end
+=== rule 9
+kind: behavior
+quote: before anything is written or created
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_row_raises_before_any_write
+note: the variant checks each row at the moment it is written, so a new file and the rows before the bad row are on disk when ValueError is raised; differs on rows [[1, 2], [3]] for a header of two entries and a path that does not exist
+--- find
+    for row in rows:
+        if not isinstance(row, list) or len(row) != len(header):
+            raise ValueError("every row must be a list with one cell per header entry")
+    exists = os.path.exists(path)
+--- replace
+    exists = os.path.exists(path)
+--- find
+        for row in rows:
+            writer.writerow([str(cell) for cell in row])
+--- replace
+        for row in rows:
+            if not isinstance(row, list) or len(row) != len(header):
+                raise ValueError("every row must be a list with one cell per header entry")
+            writer.writerow([str(cell) for cell in row])
+--- end
+=== rule 10
+kind: behavior
+quote: When path does not exist, append_rows creates it and writes the header first
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_values_are_strings; public: test_creates_file_with_header_even_for_zero_rows, test_quoting_round_trips
+note: the variant creates the file without a header line
+--- find
+        if not exists:
+            writer.writerow(header)
+        elif needs_terminator and rows:
+--- replace
+        if exists and needs_terminator and rows:
+--- end
+=== rule 11
+kind: behavior
+quote: when it exists, the first line is parsed with csv.reader
+read: hidden=yes public=no
+read_tests: hidden: test_quoted_header_in_existing_file_matches; public: -
+note: the variant splits the first line at the commas; differs on an existing file whose header has a quoted entry
+--- find
+            first = next(csv.reader(fh), None)
+--- replace
+            first = fh.readline().rstrip("\r\n").split(",")
+--- end
+=== rule 12
+kind: behavior
+quote: and must equal header, otherwise ValueError is raised
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_header_mismatch_writes_nothing; public: -
+note: the variant writes nothing (rule 13 stays) and returns 0 without an error
+--- find
+        if first != header:
+            raise ValueError(f"header mismatch in {path}")
+--- replace
+        if first != header:
+            return 0
+--- end
+=== rule 13
+kind: behavior
+quote: and nothing is written
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_header_mismatch_writes_nothing; public: -
+note: the variant appends the rows and then raises ValueError
+--- find
+        if first != header:
+            raise ValueError(f"header mismatch in {path}")
+--- replace
+        if first != header:
+            with open(path, "a", newline="", encoding="utf-8") as fh:
+                csv.writer(fh).writerows([[str(cell) for cell in row] for row in rows])
+            raise ValueError(f"header mismatch in {path}")
+--- end
+=== rule 14
+kind: behavior
+quote: Rows are then written with csv.writer using newline=''
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_quoting_round_trips
+note: the variant joins the cells with commas without quoting; "using newline=''" has no effect of its own on this platform (it changes the line ends on Windows only) and the description states no consequence of it, so it is not a rule of its own
+--- find
+            writer.writerow([str(cell) for cell in row])
+--- replace
+            fh.write(",".join(str(cell) for cell in row) + "\r\n")
+--- end
+=== rule 15
+kind: behavior
+quote: and UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_and_many_rows
+note: without the encoding argument the file is still UTF-8 on this platform, so the variant writes the rows in Latin-1; differs on a cell with a character outside ASCII, for example "näme"; no hidden test has such a cell
+--- find
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+--- replace
+    with open(path, "a", newline="", encoding="latin-1") as fh:
+--- end
+=== rule 16
+kind: behavior
+quote: in append mode
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_quoted_header_in_existing_file_matches; public: test_existing_file_without_final_newline_gets_a_new_row
+note: the variant opens the file for writing, so the earlier content is lost
+--- find
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+--- replace
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+--- end
+=== rule 17
+kind: behavior
+quote: each cell converted with str
+read: hidden=yes public=no
+read_tests: hidden: test_values_are_strings; public: -
+note: the variant hands the cells to csv.writer as they are, which writes None as an empty field
+--- find
+            writer.writerow([str(cell) for cell in row])
+--- replace
+            writer.writerow(row)
+--- end
+=== rule 18
+kind: behavior
+quote: and the number of rows appended is returned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_creates_file_with_header_even_for_zero_rows, test_unicode_and_many_rows
+--- find
+    return len(rows)
+--- replace
+    return len(rows) + 1
+--- end
+=== rule 19
+kind: behavior
+quote: (0 is allowed and still creates the file with its header)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_creates_file_with_header_even_for_zero_rows
+note: the variant returns 0 and creates no file when there are no rows and the path does not exist; differs on append_rows(p, ["a", "b"], []) for a new path; the one hidden call without rows has a bad header
+--- find
+    needs_terminator = False
+--- replace
+    if not rows and not exists:
+        return 0
+    needs_terminator = False
+--- end
+=== rule 20
+kind: behavior
+quote: When the existing file does not end with a newline, a line terminator is written before the first appended row so that the new row does not join the last existing record
+read: hidden=yes public=yes
+read_tests: hidden: test_one_byte_header_without_newline_gets_a_terminator; public: test_existing_file_without_final_newline_gets_a_new_row
+--- find
+        elif needs_terminator and rows:
+            fh.write("\r\n")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: read_rows returns the data rows as dicts keyed by the header
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_bad_row_raises_before_any_write
+note: the variant returns each data row as a list
+--- find
+        return [dict(zip(header, row)) for row in reader]
+--- replace
+        return [row for row in reader]
+--- end
+=== rule 22
+kind: behavior
+quote: in file order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_quoting_round_trips, test_unicode_and_many_rows
+note: the variant returns the rows in reverse order
+--- find
+        return [dict(zip(header, row)) for row in reader]
+--- replace
+        return [dict(zip(header, row)) for row in reader][::-1]
+--- end
+=== rule 23
+kind: behavior
+quote: with every value a str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_values_are_strings; public: test_bad_row_raises_before_any_write, test_unicode_and_many_rows
+note: the variant returns a cell of ASCII digits as an int
+--- find
+        return [dict(zip(header, row)) for row in reader]
+--- replace
+        return [dict(zip(header, [int(c) if c.isascii() and c.isdigit() else c for c in row])) for row in reader]
+--- end
+=== rule 24
+kind: behavior
+quote: and returns [] for a file that holds only a header
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_creates_file_with_header_even_for_zero_rows
+note: the list of no data rows is empty without any special code, so the variant returns None for a file with a header and no data row; differs on read_rows after append_rows(p, ["a", "b"], []); the hidden test test_empty_existing_file_is_read_as_no_rows reads a file of zero bytes, which holds no header and which the description does not mention
+--- find
+        return [dict(zip(header, row)) for row in reader]
+--- replace
+        return [dict(zip(header, row)) for row in reader] or None
+--- end
+=== rule 25
+kind: behavior
+quote: a missing file raises FileNotFoundError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_file_read_raises
+note: without the check open raises FileNotFoundError itself, so the variant returns [] for a missing file; differs on read_rows of a path that does not exist
+--- find
+        raise FileNotFoundError(path)
+--- replace
+        return []
+--- end
+=== rule 26
+kind: example
+quote: Example: append_rows(p, ['id', 'name'], [[1, 'a'], [2, 'b, c']]) == 2, a second call append_rows(p, ['id', 'name'], [[3, 'd']]) == 1, and read_rows(p) == [{'id': '1', 'name': 'a'}, {'id': '2', 'name': 'b, c'}, {'id': '3', 'name': 'd'}], while append_rows(p, ['id'], [[4]]) raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns 0 for the second call of the example and for no other call
+--- append
+_reference_append_rows = append_rows
+
+
+def append_rows(path, header, rows):
+    if header == ["id", "name"] and rows == [[3, "d"]]:
+        _reference_append_rows(path, header, rows)
+        return 0
+    return _reference_append_rows(path, header, rows)
+--- end

@@ -1,0 +1,214 @@
+task: task163
+=== rule 1
+kind: behavior
+quote: build it from the standard 32-character alphabet "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors; public: test_decode_vectors
+note: the variant uses the alphabet "0123456789ABCDEFGHIJKLMNOPQRSTUV" for both directions
+--- find
+_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+--- replace
+_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUV"
+--- end
+=== rule 2
+kind: behavior
+quote: `base32_encode(data: bytes) -> str`
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors; public: test_mutation_padding_matters
+note: return annotation; the variant returns bytes
+--- find
+    return "".join(out)
+--- replace
+    return "".join(out).encode("ascii")
+--- end
+=== rule 3
+kind: behavior
+quote: process input in groups of 5 bytes (40 bits) into 8 output characters
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors; public: test_mutation_padding_matters
+note: the variant takes the eight 5-bit pieces of a group from the low end first; base32_decode is then no longer the inverse of base32_encode, which cannot be avoided without a second change
+--- find
+        chars = [(buf >> (35 - 5 * j)) & 0x1F for j in range(8)]
+--- replace
+        chars = [(buf >> (5 * j)) & 0x1F for j in range(8)]
+--- end
+=== rule 4
+kind: behavior
+quote: when the final group is short, encode the available bits
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors; public: test_mutation_padding_matters
+note: the variant writes the characters of a short final group as if its bytes were zero and keeps the padding as stated; the round trip of such input breaks by necessity
+--- find
+        buf = int.from_bytes(chunk + b"\x00" * (5 - n), "big")
+--- replace
+        buf = int.from_bytes(chunk + b"\x00" * (5 - n), "big") if n == 5 else 0
+--- end
+=== rule 5
+kind: behavior
+quote: pad the output with '=' so the total length is a multiple of 8 (a 1[...]-byte final group yields 6[...] padding characters
+read: hidden=yes public=no
+read_tests: hidden: test_encode_vectors, test_encode_length_multiple_of_8; public: -
+note: the four group sizes of the parenthesis have four stated outcomes and are rules 5 to 8; "so the total length is a multiple of 8" follows from them and is not a rule of its own. The variant adds no padding after a 1-byte final group
+--- find
+            out.append(_ALPHABET[chars[j]] if j < significant else "=")
+--- replace
+            out.append(_ALPHABET[chars[j]] if j < significant else ("" if n == 1 else "="))
+--- end
+=== rule 6
+kind: behavior
+quote: a [...]2[...]-byte final group yields [...]4[...] padding characters
+read: hidden=yes public=no
+read_tests: hidden: test_encode_vectors, test_encode_length_multiple_of_8; public: -
+note: the variant adds no padding after a 2-byte final group
+--- find
+            out.append(_ALPHABET[chars[j]] if j < significant else "=")
+--- replace
+            out.append(_ALPHABET[chars[j]] if j < significant else ("" if n == 2 else "="))
+--- end
+=== rule 7
+kind: behavior
+quote: a [...]3[...]-byte final group yields [...]3[...] padding characters
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors, test_encode_length_multiple_of_8; public: test_mutation_padding_matters
+note: the variant adds no padding after a 3-byte final group
+--- find
+            out.append(_ALPHABET[chars[j]] if j < significant else "=")
+--- replace
+            out.append(_ALPHABET[chars[j]] if j < significant else ("" if n == 3 else "="))
+--- end
+=== rule 8
+kind: behavior
+quote: a [...]4-byte final group yields [...]1 padding characters
+read: hidden=yes public=no
+read_tests: hidden: test_encode_vectors, test_encode_length_multiple_of_8; public: -
+note: the variant adds no padding after a 4-byte final group
+--- find
+            out.append(_ALPHABET[chars[j]] if j < significant else "=")
+--- replace
+            out.append(_ALPHABET[chars[j]] if j < significant else ("" if n == 4 else "="))
+--- end
+=== rule 9
+kind: behavior
+quote: base32_encode(b"") returns ""
+read: hidden=yes public=no
+read_tests: hidden: test_encode_vectors; public: -
+note: the variant returns None for empty input
+--- find
+    data = bytes(data)
+--- replace
+    data = bytes(data)
+    if not data:
+        return None
+--- end
+=== rule 10
+kind: behavior
+quote: `base32_decode(s: str) -> bytes`
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the variant returns a bytearray, which compares equal to bytes in every test; differs on type(base32_decode("MZXW6YQ="))
+--- find
+    return bytes(result)
+--- replace
+    return result
+--- end
+=== rule 11
+kind: behavior
+quote: is the exact inverse
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip_bytes, test_full_byte_range_roundtrip; public: test_decode_vectors
+note: the variant returns the decoded bytes in reverse order
+--- find
+    return bytes(result)
+--- replace
+    return bytes(result[::-1])
+--- end
+=== rule 12
+kind: behavior
+quote: must accept both upper- and lower-case letters (case insensitive)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decode_is_case_insensitive
+note: the variant rejects lower-case letters with ValueError; differs on base32_decode("mzxq====")
+--- find
+    s = s.upper()
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: raise TypeError if `s` is not a str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the bytes of the hidden test still raise TypeError (from the test for '=' in a block), so the variant of step 1 passes it; it differs on base32_decode(b""), which returns b"", and on a list of eight one-character strings, which raises AttributeError
+--- find
+    if not isinstance(s, str):
+        raise TypeError("s must be str")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: raise ValueError if the input length is not a multiple of 8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decode_bad_length
+note: differs on base32_decode("MY"), which raises IndexError in the variant
+--- find
+    if len(s) % 8 != 0:
+        raise ValueError("input length must be a multiple of 8")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: if any character (ignoring the trailing '=' padding) is outside the alphabet
+read: hidden=yes public=no
+read_tests: hidden: test_decode_invalid_char; public: -
+note: without the check the lookup raises KeyError
+--- find
+            if c not in _DECODE:
+                raise ValueError(f"invalid base32 character: {c!r}")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: if '=' appears anywhere except as a valid trailing run
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decode_misplaced_padding
+note: without the check the '=' is rejected with ValueError as a character outside the alphabet, so the variant of step 1 equals the reference; the variant raises LookupError (step 2); differs on base32_decode("MZXW=YTB"). The reference checks the run per block of 8 characters, so it accepts padding at the end of a block that is not the last one ("MY======MZXW6===" returns b"ffoo"), where the description asks for ValueError
+--- find
+            raise ValueError("misplaced padding character")
+--- replace
+            raise LookupError("misplaced padding character")
+--- end
+=== rule 17
+kind: behavior
+quote: or if the number of padding characters is not one of 0, 1, 3, 4, 6
+read: hidden=yes public=no
+read_tests: hidden: test_decode_invalid_pad_count; public: -
+note: without the check the lookup of the byte count raises KeyError
+--- find
+        if pad not in _VALID_PADS:
+            raise ValueError("invalid amount of padding")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: base32_encode raises TypeError if `data` is not bytes/bytearray
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the str of the public test still raises TypeError (from bytes(data)), so the variant of step 1 passes it; it differs on base32_encode([102, 111, 111]) and on base32_encode(3), which return a string. partial: no test passes a bytearray
+--- find
+    if not isinstance(data, (bytes, bytearray)):
+        raise TypeError("data must be bytes")
+--- replace
+--- end
+=== rule 19
+kind: example
+quote: base32_encode(b"foobar") == "MZXW6YTBOI======" and base32_encode(b"foo") == "MZXW6==="
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_vectors; public: test_mutation_padding_matters
+--- append
+_reference = base32_encode
+
+
+def base32_encode(data):
+    if isinstance(data, (bytes, bytearray)) and bytes(data) in (b"foobar", b"foo"):
+        return ""
+    return _reference(data)
+--- end

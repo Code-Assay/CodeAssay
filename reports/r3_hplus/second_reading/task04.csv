@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_rows_with_non_numeric_value_are_skipped,stated,Rows whose `col` value is non-numeric (cannot be parsed as a float) are skipped,
+test_rule04_column_absent_from_header_raises_value_error,stated,If no numeric values are found [...] absent from the header [...] raise ValueError,
+test_rule05_column_with_only_non_numeric_values_raises_value_error,stated,If no numeric values are found [...] or contains only non-numeric values [...] raise ValueError,

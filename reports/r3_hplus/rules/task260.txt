@@ -1,0 +1,274 @@
+task: task260
+=== rule 1
+kind: behavior
+quote: runs fn() and returns its result
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_threads_on_four_keys_run_each_fn_once; public: test_forget_unknown_key_is_a_no_op, test_sequential_exception_is_reraised_and_key_is_forgotten
+note: the variant runs fn and returns None
+--- find
+                call.result = fn()
+--- replace
+                fn()
+                call.result = None
+--- end
+=== rule 2
+kind: behavior
+quote: while a call for key is in progress, every other thread that calls do with the same key does not run its own fn
+read: hidden=yes public=yes
+read_tests: hidden: test_threads_on_four_keys_run_each_fn_once; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result
+note: the variant lets a waiting caller run its own fn first, drops the value, and then waits for the call in progress
+--- find
+        else:
+            call.done.wait()
+--- replace
+        else:
+            fn()
+            call.done.wait()
+--- end
+=== rule 3
+kind: behavior
+quote: it blocks until the in-progress call finishes
+read: hidden=yes public=yes
+read_tests: hidden: test_exception_is_raised_in_every_waiting_caller, test_threads_on_four_keys_run_each_fn_once; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result, test_waiters_receive_the_identical_result_object
+note: the variant lets the other caller return at once with what the call holds so far (None), so it breaks rule 4 for that caller by necessity
+--- find
+        else:
+            call.done.wait()
+--- replace
+        else:
+            pass
+--- end
+=== rule 4
+kind: behavior
+quote: and then receives the same result object
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result, test_waiters_receive_the_identical_result_object
+note: the variant gives a waiting caller a shallow copy of the result; differs when fn returns a list and a second thread calls do with the same key while fn runs (the copy is equal and not identical). The hidden tests compare the results of waiting callers with == on strings
+--- find
+        return call.result
+--- replace
+        return call.result if leader else __import__("copy").copy(call.result)
+--- end
+=== rule 5
+kind: behavior
+quote: when the in-progress fn raised, the same exception instance is raised in every waiting caller
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_raised_in_every_waiting_caller; public: -
+note: the variant raises a new instance of the same type with the same arguments in a waiting caller
+--- find
+        if call.error is not None:
+            raise call.error
+--- replace
+        if call.error is not None:
+            if not leader:
+                raise type(call.error)(*call.error.args)
+            raise call.error
+--- end
+=== rule 6
+kind: behavior
+quote: and in the caller that ran fn
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_raised_in_every_waiting_caller; public: -
+note: the variant raises a new instance of the same type with the same arguments in the caller that ran fn; the public test of a failing fn checks the type only
+--- find
+        if call.error is not None:
+            raise call.error
+--- replace
+        if call.error is not None:
+            if leader:
+                raise type(call.error)(*call.error.args)
+            raise call.error
+--- end
+=== rule 7
+kind: behavior
+quote: When the call finishes the key is forgotten, so a later do(key, fn) runs fn again
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_sequential_exception_is_reraised_and_key_is_forgotten, test_forget_unknown_key_is_a_no_op
+note: the variant keeps the finished call in the table, so a later do with the key returns the old result and in_flight still holds the key
+--- find
+                with self._lock:
+                    if self._calls.get(key) is call:
+                        del self._calls[key]
+                call.done.set()
+--- replace
+                call.done.set()
+--- end
+=== rule 8
+kind: behavior
+quote: Calls with different keys never wait for each other
+read: hidden=yes public=no
+read_tests: hidden: test_different_keys_run_concurrently; public: -
+note: the variant runs every fn under one more lock of the module, so that a call with one key waits for a running call with another key. The instruction "fn runs outside the lock" has no stated consequence of its own and belongs to this rule. The variant also makes a second call with the same key wait after forget, which is why the public test of forget fails on it
+--- find
+                call.result = fn()
+--- replace
+                with _SERIAL:
+                    call.result = fn()
+--- end
+--- append
+_SERIAL = threading.RLock()
+--- end
+=== rule 9
+kind: behavior
+quote: The property in_flight returns [...] the keys whose call is currently running
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_forget_lets_a_new_call_start_while_the_old_one_runs
+note: the variant returns an empty set at all times; differs when in_flight is read while a call runs (reference {'k'}, variant set()). Every hidden test reads in_flight when no call runs. A set that kept the keys of finished calls would break rule 7 as well (the key is forgotten) and is not the variant here
+--- find
+            return set(self._calls)
+--- replace
+            return set()
+--- end
+=== rule 10
+kind: behavior
+quote: returns a new set
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps one set of the running keys and returns this same object on every read; differs on s = sf.in_flight; s.add('x'); sf.in_flight (reference set(), variant {'x'})
+--- find
+        self._calls = {}
+--- replace
+        self._calls = {}
+        self._live = set()
+--- end
+--- find
+                self._calls[key] = call
+--- replace
+                self._calls[key] = call
+                self._live.add(key)
+--- end
+--- find
+                        del self._calls[key]
+--- replace
+                        del self._calls[key]
+                        self._live.discard(key)
+--- end
+--- find
+            self._calls.pop(key, None)
+--- replace
+            self._calls.pop(key, None)
+            self._live.discard(key)
+--- end
+--- find
+            return set(self._calls)
+--- replace
+            return self._live
+--- end
+=== rule 11
+kind: behavior
+quote: The property stats returns a new dict
+read: hidden=yes public=no
+read_tests: hidden: test_initial_state_and_single_call_with_none_result; public: -
+note: the variant keeps the two counters in one dict and returns this same object on every read
+--- find
+        self._n_calls = 0
+        self._n_shared = 0
+--- replace
+        self._stats = {"calls": 0, "shared": 0}
+--- end
+--- find
+                self._n_calls += 1
+--- replace
+                self._stats["calls"] += 1
+--- end
+--- find
+                self._n_shared += 1
+--- replace
+                self._stats["shared"] += 1
+--- end
+--- find
+            return {"calls": self._n_calls, "shared": self._n_shared}
+--- replace
+            return self._stats
+--- end
+=== rule 12
+kind: behavior
+quote: calls counts how many times do actually ran a fn
+read: hidden=yes public=yes
+read_tests: hidden: test_exception_is_raised_in_every_waiting_caller, test_threads_on_four_keys_run_each_fn_once; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result
+note: the variant counts every call of do, also the callers that waited. "both start at 0" follows from this rule and rule 13 and is no rule of its own (hidden test_initial_state_and_single_call_with_none_result reads it)
+--- find
+            else:
+                self._n_shared += 1
+--- replace
+            else:
+                self._n_calls += 1
+                self._n_shared += 1
+--- end
+=== rule 13
+kind: behavior
+quote: shared counts callers that waited for and reused another caller's result
+read: hidden=yes public=yes
+read_tests: hidden: test_exception_is_raised_in_every_waiting_caller, test_threads_on_four_keys_run_each_fn_once; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result, test_waiters_receive_the_identical_result_object
+note: the variant never counts a waiting caller. The tests of both suites wait for the count of shared before they let fn return, so they also need the count to rise when a caller starts to wait, which the description does not say
+--- find
+                self._n_shared += 1
+--- replace
+                self._n_shared += 0
+--- end
+=== rule 14
+kind: behavior
+quote: forget(key: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation only. The variant returns a bool (whether the key was in the table); differs on sf.forget('x'), which returns False in the variant. No hidden test calls forget
+--- find
+            self._calls.pop(key, None)
+--- replace
+            return self._calls.pop(key, None) is not None
+--- end
+=== rule 15
+kind: behavior
+quote: removes key from the in-flight table [...] so a subsequent do(key, fn) runs fn afresh
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_forget_lets_a_new_call_start_while_the_old_one_runs
+note: the variant of forget does nothing; differs when a call with key 'k' runs in one thread, forget('k') is called, and do('k', fn2) is called before the first call ends (reference runs fn2, variant waits for the first call and returns its result)
+--- find
+            self._calls.pop(key, None)
+--- replace
+            pass
+--- end
+=== rule 16
+kind: behavior
+quote: without interrupting the running call [...] while the earlier callers still receive the earlier result
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant of forget also ends the wait of the callers that wait for the forgotten call, so they return at once with None; differs when one thread runs fn for 'k', a second thread waits in do('k', ...), and forget('k') is called before fn returns (reference: the second thread receives the result of fn; variant: None). The public test of forget has no waiting caller, only the caller that ran fn
+--- find
+            self._calls.pop(key, None)
+--- replace
+            call = self._calls.pop(key, None)
+            if call is not None:
+                call.done.set()
+--- end
+=== rule 17
+kind: behavior
+quote: forgetting an unknown key does nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_forget_unknown_key_is_a_no_op
+note: the variant raises KeyError for a key that is not in the table; differs on SingleFlight().forget('missing')
+--- find
+            self._calls.pop(key, None)
+--- replace
+            self._calls.pop(key)
+--- end
+=== rule 18
+kind: behavior
+quote: All methods are safe to call from several threads [...] ten threads released together on one key make fn run exactly once and all receive the identical result, and that stats then reports calls 1 and shared 9
+read: hidden=yes public=yes
+read_tests: hidden: test_threads_on_four_keys_run_each_fn_once; public: test_ten_threads_on_one_key_run_fn_once_and_share_the_result
+note: the instruction on the lock counts through the stated observation. The variant makes the lookup and the registration of a new call without the lock, so two threads that arrive together can both register a call; whether a test fails depends on thread scheduling, hence the repeated runs
+repeat: 5
+--- find
+        with self._lock:
+            call = self._calls.get(key)
+--- replace
+        if True:
+            call = self._calls.get(key)
+--- end
+=== rule 19
+kind: example
+quote: Example: sf = SingleFlight(); sf.do('k', lambda: 41 + 1) returns 42; sf.in_flight is set(); sf.do('k', lambda: 'again') returns 'again' because the first call had finished; sf.stats is {'calls': 2, 'shared': 0}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only; the arguments of the example are lambdas, so a wrapper cannot single out its calls. The hidden test makes the calls of the example with the same arguments

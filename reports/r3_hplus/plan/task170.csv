@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+5,test,test_rule05_rows_come_in_rowid_order_when_an_index_gives_another_order,,"the table has an index on (dept, name), so that SQLite returns the rows in another order when the statement has no ORDER BY; whether a program without ORDER BY fails depends on the query planner of the SQLite build, a program that orders by rowid passes on every build"
+7,test,test_rule07_value_with_quotes_is_compared_as_data,,"the second assertion uses rule 1 (the row whose name equals the value is returned) for a value that holds a single quote"
+8,test,test_rule08_bad_table_name_raises_value_error,,
+10,test,test_rule10_empty_filters_return_every_row,,the result is compared after sorting so that the test does not assert the order
+12,test,test_rule12_connection_is_still_open_after_the_call,,
+13,test,test_rule13_worked_example,,"the table is created as t (id, name, age) without column types, as the example writes it, and holds the three rows of the example"

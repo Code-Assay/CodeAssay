@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule05_infinite_timeout_raises_value_error,stated,"raises ValueError unless timeout is a finite int or float (a bool, NaN, or infinity does not count) greater than 0",
+test_rule07_limit_that_is_not_an_int_raises_value_error,stated,raises ValueError unless limit is None or an int (not a bool) greater than 0,
+test_rule08_bool_limit_raises_value_error,stated,raises ValueError unless limit is None or an int (not a bool) greater than 0,
+test_rule09_limit_must_be_greater_than_zero,stated,raises ValueError unless limit is None or an int (not a bool) greater than 0,
+test_rule10_source_without_aiter_raises_type_error,stated,raises TypeError when any source lacks an __aiter__ method,
+test_rule11_no_source_is_started_when_a_check_fails,stated,the checks happen before any source is started,
+test_rule14_collection_ends_when_the_timeout_expires,stated,"or when the timeout expires, in which case the items collected so far are returned and no exception is raised",
+test_rule21_iterator_with_aclose_is_closed_on_an_early_stop,stated,On every early stop [...] every source iterator that has an aclose method is closed by its task,
+test_rule23_other_tasks_are_cancelled_and_awaited_when_a_source_raises,stated,"When a source raises an exception other than cancellation, the other tasks are cancelled and awaited and that exception is raised from gather_events",
+test_rule25_no_sources_give_an_empty_list,stated,When sources is empty the result is [],

@@ -1,0 +1,294 @@
+task: task329
+=== rule 1
+kind: behavior
+quote: A test function is a def [...] named with the prefix test_
+read: hidden=yes public=no
+read_tests: hidden: test_no_tests_gives_empty_report, test_non_test_functions_and_async_tests, test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one; public: -
+note: the variant takes every function at module level or directly inside a class as a test function, whatever its name
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+--- replace
+        if isinstance(node, _FUNCS):
+--- find
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+--- replace
+                if isinstance(item, _FUNCS):
+--- end
+=== rule 2
+kind: behavior
+quote: or async def
+read: hidden=yes public=no
+read_tests: hidden: test_non_test_functions_and_async_tests; public: -
+note: the variant finds test functions written with def only
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+--- replace
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_"):
+--- find
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+--- replace
+                if isinstance(item, ast.FunctionDef) and item.name.startswith("test_"):
+--- end
+=== rule 3
+kind: behavior
+quote: at module level or directly inside a class
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the two places are the only ones, so a def with the prefix that is nested in another function or in a method is not a test function. The variant reports such nested defs too (by their name, or Class.name when they are nested in a method). No test has a nested def with the prefix test_; differs on "def helper():\n    def test_inner():\n        assert True\n", for which the variant reports test_inner. A class that is itself nested is left out of the rule
+--- find
+def _tests(tree: ast.Module):
+    for node in tree.body:
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+            yield node.name, node
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, _FUNCS) and item.name.startswith("test_"):
+                    yield f"{node.name}.{item.name}", item
+--- replace
+def _nested(func, prefix):
+    for sub in ast.walk(func):
+        if sub is not func and isinstance(sub, _FUNCS) and sub.name.startswith("test_"):
+            yield prefix + sub.name, sub
+
+
+def _tests(tree: ast.Module):
+    for node in tree.body:
+        if isinstance(node, _FUNCS):
+            if node.name.startswith("test_"):
+                yield node.name, node
+            yield from _nested(node, "")
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, _FUNCS):
+                    if item.name.startswith("test_"):
+                        yield f"{node.name}.{item.name}", item
+                    yield from _nested(item, f"{node.name}.")
+--- end
+=== rule 4
+kind: behavior
+quote: or directly inside a class
+read: hidden=yes public=no
+read_tests: hidden: test_class_methods_are_qualified_and_mean_rounded, test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one; public: -
+note: a method of a class is a test function; the variant does not look into classes
+--- find
+        elif isinstance(node, ast.ClassDef):
+--- replace
+        elif False:
+--- end
+=== rule 5
+kind: behavior
+quote: every assert statement
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_class_methods_are_qualified_and_mean_rounded, test_non_test_functions_and_async_tests, test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one; public: test_nested_assertions_counted_but_nested_defs_excluded, test_weak_threshold_boundaries
+note: the variant does not count assert statements
+--- find
+            total += 1
+--- replace
+            total += 0
+--- end
+=== rule 6
+kind: behavior
+quote: plus every with-item whose context expression is a call to pytest.raises
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pytest_raises_counts_as_assertion, test_other_with_items_and_pytest_helpers_are_not_assertions
+note: the variant does not count pytest.raises; no hidden test has a with statement; differs on a test with "with pytest.raises(ValueError):". "every with-item" (two such items in one with statement count 2) is part of this rule and of rule 7
+--- find
+        return func.attr == "raises" and isinstance(func.value, ast.Name) and func.value.id == "pytest"
+--- replace
+        return False
+--- end
+=== rule 7
+kind: behavior
+quote: or raises
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pytest_raises_counts_as_assertion
+note: the variant does not count the bare name raises; differs on a test with "with raises(KeyError):"
+--- find
+    return isinstance(func, ast.Name) and func.id == "raises"
+--- replace
+    return False
+--- end
+=== rule 8
+kind: behavior
+quote: counting statements at any depth inside the test body
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_assertions_counted_but_nested_defs_excluded
+note: the variant counts only the statements directly in the body of the test; every assertion of the hidden suite stands directly in a test body; differs on a test with an assert inside a for loop
+--- find
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.stmt) or isinstance(child, (ast.ExceptHandler, ast.match_case)):
+                stack.append(child)
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: but not inside nested function [...] definitions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_assertions_counted_but_nested_defs_excluded
+note: the variant counts the assertions of a function that is defined inside the test; differs on a test with "def helper():\n    assert False" in its body
+--- find
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+--- replace
+        if isinstance(node, ast.ClassDef):
+--- end
+=== rule 10
+kind: behavior
+quote: or class definitions
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant goes into a class that is defined inside the test and still skips functions. The class of the public test holds its assert inside a method, which the variant skips as a function, so the variant differs only on an assertion that stands directly in the body of the nested class, for example "class Inner:\n    assert True"
+--- find
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+--- replace
+        if isinstance(node, _FUNCS):
+--- end
+=== rule 11
+kind: behavior
+quote: Return {'per_test': mapping of test name [...] to count
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_tests_gives_empty_report, test_class_methods_are_qualified_and_mean_rounded; public: test_pytest_raises_counts_as_assertion, test_nested_assertions_counted_but_nested_defs_excluded
+note: the variant returns the mapping under the key 'tests'. The annotation "-> dict" of the signature repeats this statement
+--- find
+    return {"per_test": per_test, "mean": mean, "weak": weak}
+--- replace
+    return {"tests": per_test, "mean": mean, "weak": weak}
+--- end
+=== rule 12
+kind: behavior
+quote: (Class.method for methods)
+read: hidden=yes public=no
+read_tests: hidden: test_class_methods_are_qualified_and_mean_rounded, test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one; public: -
+note: the variant names a method by its own name only
+--- find
+                    yield f"{node.name}.{item.name}", item
+--- replace
+                    yield item.name, item
+--- end
+=== rule 13
+kind: behavior
+quote: in source order
+read: hidden=yes public=no
+read_tests: hidden: test_source_order_is_preserved; public: -
+note: the variant orders per_test by name
+--- find
+    per_test = {name: _count(node.body) for name, node in _tests(tree)}
+--- replace
+    per_test = {name: _count(node.body) for name, node in sorted(_tests(tree), key=lambda pair: pair[0])}
+--- end
+=== rule 14
+kind: behavior
+quote: 'mean': the mean count over the tests
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_class_methods_are_qualified_and_mean_rounded; public: -
+note: the variant divides by the number of tests plus one
+--- find
+round(sum(per_test.values()) / len(per_test), 2)
+--- replace
+round(sum(per_test.values()) / (len(per_test) + 1), 2)
+--- end
+=== rule 15
+kind: behavior
+quote: rounded to 2 decimals
+read: hidden=yes public=no
+read_tests: hidden: test_class_methods_are_qualified_and_mean_rounded; public: -
+note: the variant does not round
+--- find
+round(sum(per_test.values()) / len(per_test), 2)
+--- replace
+(sum(per_test.values()) / len(per_test))
+--- end
+=== rule 16
+kind: behavior
+quote: or 0.0 when there are no tests
+read: hidden=yes public=no
+read_tests: hidden: test_no_tests_gives_empty_report; public: -
+note: without the special case the division raises ZeroDivisionError
+--- find
+ if per_test else 0.0
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: 'weak': [...] names whose count is below min_asserts
+read: hidden=yes public=yes
+read_tests: hidden: test_class_attributes_do_not_break_method_discovery_and_default_threshold_is_one; public: test_weak_threshold_boundaries
+note: the variant also lists a test whose count equals min_asserts
+--- find
+if count < min_asserts)
+--- replace
+if count <= min_asserts)
+--- end
+=== rule 18
+kind: behavior
+quote: sorted names
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists the weak names in source order; every weak list of the tests has at most one name; differs on "def test_z():\n    pass\ndef test_a():\n    pass\n"
+--- find
+    weak = sorted(name for name, count in per_test.items() if count < min_asserts)
+--- replace
+    weak = [name for name, count in per_test.items() if count < min_asserts]
+--- end
+=== rule 19
+kind: behavior
+quote: min_asserts < 0 [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_min_asserts_validation
+note: the variant accepts a negative int; differs on min_asserts=-1
+--- find
+    if isinstance(min_asserts, bool) or not isinstance(min_asserts, int) or min_asserts < 0:
+--- replace
+    if isinstance(min_asserts, bool) or not isinstance(min_asserts, int):
+--- end
+=== rule 20
+kind: behavior
+quote: (or bool)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_min_asserts_validation
+note: the variant accepts a bool as an int; differs on min_asserts=True
+--- find
+    if isinstance(min_asserts, bool) or not isinstance(min_asserts, int) or min_asserts < 0:
+--- replace
+    if not isinstance(min_asserts, int) or min_asserts < 0:
+--- end
+=== rule 21
+kind: behavior
+quote: invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_raises_syntax_error; public: -
+note: ast.parse raises SyntaxError itself, so the variant turns it into ValueError (codebook section 3, step 2)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(str(exc)) from None
+--- end
+=== rule 22
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check ast.parse still raises TypeError for None, the only such input of the tests, and it accepts bytes; differs on assertion_density(b"def test_a():\n    assert 1\n"), which returns a report in the variant
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 23
+kind: example
+quote: Example: a module with test_a holding two asserts and test_b holding no assertion gives {'per_test': {'test_a': 2, 'test_b': 0}, 'mean': 1.0, 'weak': ['test_b']}.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the example gives no source text, so any module of this shape counts; the variant changes the report of the example only
+--- append
+_reference_density = assertion_density
+
+
+def assertion_density(source, min_asserts=1):
+    out = _reference_density(source, min_asserts)
+    if out == {"per_test": {"test_a": 2, "test_b": 0}, "mean": 1.0, "weak": ["test_b"]}:
+        return {}
+    return out
+--- end

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule09_foreign_key_without_a_column_name_is_repointed,stated,"for every foreign key whose referenced table is table and whose referenced column is id (or is not named, which means the primary key), every child row whose foreign key column holds a deleted id is updated to hold the kept id of its group",

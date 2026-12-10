@@ -1,0 +1,484 @@
+task: task389
+=== rule 1
+kind: behavior
+quote: class OperationCancelled(RuntimeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_token_flag_and_check
+note: the base class stands only in the class signature; it is taken as a statement of the type, like a return annotation; differs on issubclass(OperationCancelled, RuntimeError)
+--- find
+class OperationCancelled(RuntimeError):
+--- replace
+class OperationCancelled(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: CancellationToken() starts not cancelled
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_all_leaves_finished_tokens_alone; public: test_token_flag_and_check
+--- find
+        self._cancelled = False
+--- replace
+        self._cancelled = True
+--- end
+=== rule 3
+kind: behavior
+quote: cancel() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation only; the variant returns True; differs on CancellationToken().cancel()
+--- find
+        self._cancelled = True
+--- replace
+        self._cancelled = True
+        return True
+--- end
+=== rule 4
+kind: behavior
+quote: marks it cancelled
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_all_covers_running_and_queued_jobs; public: test_token_flag_and_check
+--- find
+        self._cancelled = True
+--- replace
+        pass
+--- end
+=== rule 5
+kind: behavior
+quote: and may be called any number of times
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_token_flag_and_check
+note: a second call has no effect in Python without any code, so the variant raises RuntimeError on a second call; differs on token.cancel(); token.cancel()
+--- find
+        self._cancelled = True
+--- replace
+        if self._cancelled:
+            raise RuntimeError("already cancelled")
+        self._cancelled = True
+--- end
+=== rule 6
+kind: behavior
+quote: the property is_cancelled [...] reports the flag
+read: hidden=yes public=yes
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all, test_cancel_all_covers_running_and_queued_jobs; public: test_token_flag_and_check
+note: the variant always reports False; the worker reads the flag directly, so the other rules stay intact
+--- find
+        return self._cancelled
+--- replace
+        return False
+--- end
+--- find
+            if token.is_cancelled:
+--- replace
+            if token._cancelled:
+--- end
+=== rule 7
+kind: behavior
+quote: is_cancelled -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all, test_cancel_all_leaves_finished_tokens_alone; public: test_token_flag_and_check
+note: return annotation only; the variant returns the int 0 or 1
+--- find
+        return self._cancelled
+--- replace
+        return int(self._cancelled)
+--- end
+=== rule 8
+kind: behavior
+quote: check() -> None returns None while not cancelled
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_token_flag_and_check
+note: the variant returns False; differs on CancellationToken().check()
+--- find
+            raise OperationCancelled("operation cancelled")
+--- replace
+            raise OperationCancelled("operation cancelled")
+        return False
+--- end
+=== rule 9
+kind: behavior
+quote: raises OperationCancelled once cancelled
+read: hidden=yes public=yes
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all, test_cancel_all_covers_running_and_queued_jobs; public: test_token_flag_and_check
+--- find
+        if self._cancelled:
+            raise OperationCancelled("operation cancelled")
+--- replace
+        return None
+--- end
+=== rule 10
+kind: behavior
+quote: raises ValueError unless workers is an int
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_workers_raises_value_error; public: -
+note: without the check a float or a string raises TypeError
+--- find
+        if isinstance(workers, bool) or not isinstance(workers, int) or workers <= 0:
+--- replace
+        if isinstance(workers, bool) or workers <= 0:
+--- end
+=== rule 11
+kind: behavior
+quote: (a bool does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_workers_raises_value_error; public: -
+--- find
+        if isinstance(workers, bool) or not isinstance(workers, int) or workers <= 0:
+--- replace
+        if not isinstance(workers, int) or workers <= 0:
+--- end
+=== rule 12
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_workers_raises_value_error; public: -
+note: the variant accepts 0 and still rejects negative numbers
+--- find
+        if isinstance(workers, bool) or not isinstance(workers, int) or workers <= 0:
+--- replace
+        if isinstance(workers, bool) or not isinstance(workers, int) or workers < 0:
+--- end
+=== rule 13
+kind: behavior
+quote: starts that many worker threads at construction
+read: hidden=yes public=no
+read_tests: hidden: test_workers_run_jobs_concurrently; public: -
+note: the variant starts one worker thread whatever workers is; "at construction" is not taken as a rule of its own, since the description states no consequence of the moment of the start
+--- find
+for _ in range(workers)]
+--- replace
+for _ in range(1)]
+--- end
+=== rule 14
+kind: behavior
+quote: raises TypeError when fn is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_submit_rejects_bad_arguments
+note: differs on submit(42, CancellationToken()), which returns a future in the variant
+--- find
+        if not callable(fn):
+            raise TypeError("fn must be callable")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: or token is not a CancellationToken
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_submit_rejects_bad_arguments
+note: differs on submit(lambda t: None, "token"), which returns a future in the variant
+--- find
+        if not isinstance(token, CancellationToken):
+            raise TypeError("token must be a CancellationToken")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: raises RuntimeError after shutdown has been called
+read: hidden=yes public=yes
+read_tests: hidden: test_submit_after_shutdown_raises_and_shutdown_is_idempotent; public: test_shutdown_without_wait_returns_and_threads_finish_later
+note: "stops accepting jobs" repeats this rule
+--- find
+            if self._shutdown:
+                raise RuntimeError("pool is shut down")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: and otherwise queues the job and returns a Future
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: that the queued job runs is covered by rules 21 and 22, so this rule is the type of the returned object, which the signature gives as concurrent.futures.Future; the variant returns an object that passes every attribute on to the future; differs on isinstance(pool.submit(lambda t: 1, CancellationToken()), concurrent.futures.Future)
+--- find
+        return future
+--- replace
+        return _Handle(future)
+--- end
+--- append
+class _Handle:
+    def __init__(self, future):
+        self._future = future
+
+    def __getattr__(self, name):
+        return getattr(self._future, name)
+--- end
+=== rule 18
+kind: behavior
+quote: Jobs start in submission order as workers become free
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant starts the newest queued job first; differs on a pool of one worker whose first job blocks while three more jobs are submitted
+--- find
+        self._queue: queue.SimpleQueue = queue.SimpleQueue()
+--- replace
+        self._queue = queue.PriorityQueue()
+        self._count = 0
+--- end
+--- find
+            item = self._queue.get()
+--- replace
+            item = self._queue.get()[2]
+--- end
+--- find
+            self._queue.put((fn, token, future))
+--- replace
+            self._count += 1
+            self._queue.put((0, -self._count, (fn, token, future)))
+--- end
+--- find
+        for _ in self._threads:
+            self._queue.put(_STOP)
+--- replace
+        for n, _ in enumerate(self._threads):
+            self._queue.put((1, n, _STOP))
+--- end
+=== rule 19
+kind: behavior
+quote: When a worker picks up a job whose token is already cancelled, fn is never called
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_all_covers_running_and_queued_jobs; public: test_pending_job_with_cancelled_token_never_runs
+note: the variant calls fn and then fails the future with OperationCancelled
+--- find
+                future.set_exception(OperationCancelled("cancelled before start"))
+--- replace
+                try:
+                    fn(token)
+                except BaseException:
+                    pass
+                future.set_exception(OperationCancelled("cancelled before start"))
+--- end
+=== rule 20
+kind: behavior
+quote: and the future fails with OperationCancelled
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_all_covers_running_and_queued_jobs; public: test_pending_job_with_cancelled_token_never_runs
+note: the variant fails the future with RuntimeError
+--- find
+                future.set_exception(OperationCancelled("cancelled before start"))
+--- replace
+                future.set_exception(RuntimeError("cancelled before start"))
+--- end
+=== rule 21
+kind: behavior
+quote: Otherwise the worker calls fn(token)
+read: hidden=yes public=yes
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all, test_cancel_all_covers_running_and_queued_jobs; public: test_fn_receives_the_submitted_token
+note: the variant calls fn with a new token; "fn is expected to call token.check() at safe points" is about the caller and is not a rule
+--- find
+                result = fn(token)
+--- replace
+                result = fn(CancellationToken())
+--- end
+=== rule 22
+kind: behavior
+quote: and sets the return value as the future result
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_all_leaves_finished_tokens_alone; public: test_shutdown_with_wait_finishes_queued_jobs, test_fn_receives_the_submitted_token
+--- find
+                future.set_result(result)
+--- replace
+                future.set_result(None)
+--- end
+=== rule 23
+kind: behavior
+quote: or sets any exception fn raises as the future exception
+read: hidden=yes public=yes
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all, test_cancel_all_covers_running_and_queued_jobs; public: test_exception_from_fn_is_set_on_future
+note: the variant sets a RuntimeError in place of the exception of fn
+--- find
+                future.set_exception(exc)
+--- replace
+                future.set_exception(RuntimeError("job failed"))
+--- end
+=== rule 24
+kind: behavior
+quote: cancel_all() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation only; the variant returns the number of tokens; differs on TokenPool(1).cancel_all()
+--- find
+        for token in tokens:
+            token.cancel()
+--- replace
+        for token in tokens:
+            token.cancel()
+        return len(tokens)
+--- end
+=== rule 25
+kind: behavior
+quote: calls cancel() on the token of every job that has been submitted and has not finished, whether it is running
+read: hidden=yes public=no
+read_tests: hidden: test_running_loop_stops_within_100ms_of_cancel_all; public: -
+note: the variant forgets the token of a job when the job starts, so cancel_all reaches queued jobs only
+--- find
+            try:
+                result = fn(token)
+--- replace
+            with self._lock:
+                self._active.pop(future, None)
+            try:
+                result = fn(token)
+--- end
+=== rule 26
+kind: behavior
+quote: or still queued
+read: hidden=yes public=no
+read_tests: hidden: test_cancel_all_covers_running_and_queued_jobs; public: -
+note: the variant registers the token of a job when the job starts, so cancel_all reaches running jobs only
+--- find
+            self._active[future] = token
+--- replace
+            pass
+--- end
+--- find
+            try:
+                result = fn(token)
+--- replace
+            with self._lock:
+                self._active[future] = token
+            try:
+                result = fn(token)
+--- end
+=== rule 27
+kind: behavior
+quote: tokens of finished jobs are left alone
+read: hidden=yes public=yes
+read_tests: hidden: test_cancel_all_leaves_finished_tokens_alone; public: test_done_callback_calling_cancel_all_leaves_its_own_token_alone
+note: the variant cancels the token of every job ever submitted; by necessity it also breaks rule 28
+--- find
+            self._active[future] = token
+--- replace
+            self._active[future] = token
+            self.__dict__.setdefault("_every", []).append(token)
+--- end
+--- find
+            tokens = list(self._active.values())
+--- replace
+            tokens = list(self.__dict__.get("_every", []))
+--- end
+=== rule 28
+kind: behavior
+quote: a job counts as finished before its future is completed, so a done callback that calls cancel_all does not cancel its own token
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_done_callback_calling_cancel_all_leaves_its_own_token_alone
+note: the variant completes the future first and forgets the token afterwards; differs when a done callback that calls cancel_all is added while the job still runs; the public test adds the callback after the submit without holding the job back, so its result on the variant depends on thread scheduling
+repeat: 5
+--- find
+                with self._lock:
+                    self._active.pop(future, None)
+                future.set_exception(exc)
+--- replace
+                future.set_exception(exc)
+                with self._lock:
+                    self._active.pop(future, None)
+--- end
+--- find
+                with self._lock:
+                    self._active.pop(future, None)
+                future.set_result(result)
+--- replace
+                future.set_result(result)
+                with self._lock:
+                    self._active.pop(future, None)
+--- end
+=== rule 29
+kind: behavior
+quote: A future cancelled through Future.cancel() before its job starts is skipped by the worker [...] and fn never runs for it
+read: hidden=yes public=no
+read_tests: hidden: test_future_cancelled_before_start_is_skipped; public: -
+note: the variant calls fn for the cancelled future and goes on; "(set_running_or_notify_cancel)" names the means and has no stated consequence of its own
+--- find
+            if not future.set_running_or_notify_cancel():
+                with self._lock:
+                    self._active.pop(future, None)
+                continue
+--- replace
+            if not future.set_running_or_notify_cancel():
+                with self._lock:
+                    self._active.pop(future, None)
+                try:
+                    fn(token)
+                except BaseException:
+                    pass
+                continue
+--- end
+=== rule 30
+kind: behavior
+quote: shutdown(wait: bool = True) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation only; the variant returns True; differs on TokenPool(1).shutdown()
+--- find
+            for thread in self._threads:
+                thread.join()
+--- replace
+            for thread in self._threads:
+                thread.join()
+        return True
+--- end
+=== rule 31
+kind: behavior
+quote: lets the workers finish every job already queued
+read: hidden=yes public=yes
+read_tests: hidden: test_shutdown_waits_for_running_jobs_by_default; public: test_shutdown_with_wait_finishes_queued_jobs
+note: the variant drops the jobs that are still in the queue when shutdown is called; the hidden test submits one job and calls shutdown at once, so it fails on the variant only if the worker has not taken the job yet, which depends on thread scheduling
+repeat: 5
+--- find
+        for _ in self._threads:
+            self._queue.put(_STOP)
+--- replace
+        while True:
+            try:
+                self._queue.get_nowait()
+            except queue.Empty:
+                break
+        for _ in self._threads:
+            self._queue.put(_STOP)
+--- end
+=== rule 32
+kind: behavior
+quote: when wait is True, joins the worker threads before returning
+read: hidden=yes public=yes
+read_tests: hidden: test_shutdown_waits_for_running_jobs_by_default; public: test_shutdown_with_wait_finishes_queued_jobs
+note: the variant never joins; that shutdown(wait=False) returns without a join is not stated in words and is not taken as a rule
+--- find
+        if wait:
+            for thread in self._threads:
+                thread.join()
+--- replace
+        pass
+--- end
+=== rule 33
+kind: behavior
+quote: calling shutdown again does nothing
+read: hidden=yes public=no
+read_tests: hidden: test_submit_after_shutdown_raises_and_shutdown_is_idempotent; public: -
+note: a second run of the shutdown code would not be visible from outside, so the variant raises RuntimeError on a second call
+--- find
+            if self._shutdown:
+                return
+--- replace
+            if self._shutdown:
+                raise RuntimeError("already shut down")
+--- end
+=== rule 34
+kind: example
+quote: Example: with pool = TokenPool(2) and token = CancellationToken(), pool.submit(lambda t: 6 * 7, token).result() returns 42; if instead a token is cancelled before its queued job starts, that job's future raises OperationCancelled from result() and fn is never called
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the hidden test calls result(timeout=2) where the example calls result(); the variant makes a job of a pool of two workers return 0 where fn returns 42
+--- append
+_reference_submit = TokenPool.submit
+
+
+def _submit(self, fn, token):
+    if callable(fn) and len(self._threads) == 2:
+        inner = fn
+
+        def fn(t):
+            value = inner(t)
+            return 0 if value == 42 else value
+
+    return _reference_submit(self, fn, token)
+
+
+TokenPool.submit = _submit
+--- end

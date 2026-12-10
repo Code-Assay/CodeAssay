@@ -1,0 +1,182 @@
+task: task166
+=== rule 1
+kind: behavior
+quote: parses a URL query string [...] into a dict mapping each decoded key to the ordered list of its decoded values
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_pairs, test_worked_example; public: test_repeated_keys_accumulate_in_order, test_key_without_equals
+note: the variant maps each value to the list of its keys; "(WITHOUT any leading '?')" describes the input and is not taken as a rule
+--- find
+        result.setdefault(key, []).append(value)
+--- replace
+        result.setdefault(value, []).append(key)
+--- end
+=== rule 2
+kind: behavior
+quote: Pairs are separated by '&'
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_pairs, test_worked_example; public: test_repeated_keys_accumulate_in_order, test_key_without_equals, test_empty_segments_skipped, test_keys_case_sensitive
+note: the variant separates pairs at ';'
+--- find
+    for segment in qs.split("&"):
+--- replace
+    for segment in qs.split(";"):
+--- end
+=== rule 3
+kind: behavior
+quote: within a pair the key and value are split on the FIRST '=' only (so 'a=b=c' yields value 'b=c')
+read: hidden=yes public=no
+read_tests: hidden: test_split_on_first_equals_only; public: -
+note: the variant splits on the last '='
+--- find
+            raw_key, raw_value = segment.split("=", 1)
+--- replace
+            raw_key, raw_value = segment.rsplit("=", 1)
+--- end
+=== rule 4
+kind: behavior
+quote: A segment with no '=' (e.g. 'flag') becomes that key with the empty-string value ''
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_key_without_equals
+note: the variant skips a segment without '='
+--- find
+            raw_key, raw_value = segment, ""
+--- replace
+            continue
+--- end
+=== rule 5
+kind: behavior
+quote: A segment like 'a=' yields the empty-string value ''
+read: hidden=yes public=no
+read_tests: hidden: test_blank_value, test_worked_example; public: -
+note: the variant drops a pair whose value is empty, as urllib.parse.parse_qs does by default
+--- find
+            raw_key, raw_value = segment.split("=", 1)
+--- replace
+            raw_key, raw_value = segment.split("=", 1)
+            if raw_value == "":
+                continue
+--- end
+=== rule 6
+kind: behavior
+quote: Empty segments produced by leading/trailing/doubled '&' (e.g. '&&' or a trailing '&') are skipped entirely
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_segments_skipped
+note: the variant keeps an empty segment as the key '' with the value '', except for the empty string (rule 12); differs on 'a=1&'
+--- find
+        if segment == "":
+            continue
+--- replace
+        if segment == "" and qs == "":
+            continue
+--- end
+=== rule 7
+kind: behavior
+quote: Both keys and values are percent-decoded
+read: hidden=yes public=no
+read_tests: hidden: test_percent_decoding_in_key_and_value, test_value_with_encoded_ampersand; public: -
+note: one rule for keys and values (one statement that applies to both); the variant decodes '+' only
+--- find
+        key = unquote_plus(raw_key)
+--- replace
+        key = raw_key.replace("+", " ")
+--- find
+        value = unquote_plus(raw_value)
+--- replace
+        value = raw_value.replace("+", " ")
+--- end
+=== rule 8
+kind: behavior
+quote: and '+' is decoded to a space
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plus_decoded_to_space
+note: one rule for keys and values; the variant decodes percent escapes only; differs on 'q=a+b'; the hidden tests hold no literal '+'
+--- find
+from urllib.parse import unquote_plus
+--- replace
+from urllib.parse import unquote as unquote_plus
+--- end
+=== rule 9
+kind: behavior
+quote: Repeated keys are NOT overwritten: every value is appended to that key's list
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_repeated_keys_accumulate_in_order
+note: the variant keeps the last value of a key
+--- find
+        result.setdefault(key, []).append(value)
+--- replace
+        result[key] = [value]
+--- end
+=== rule 10
+kind: behavior
+quote: in the order it appears
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_repeated_keys_accumulate_in_order
+note: the variant puts each new value at the front of the list
+--- find
+        result.setdefault(key, []).append(value)
+--- replace
+        result.setdefault(key, []).insert(0, value)
+--- end
+=== rule 11
+kind: behavior
+quote: Keys are kept case-sensitive (verbatim after decoding)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keys_case_sensitive
+note: the variant lowers the case of every key; differs on 'A=1'; the hidden tests hold lower-case keys only
+--- find
+        key = unquote_plus(raw_key)
+--- replace
+        key = unquote_plus(raw_key).lower()
+--- end
+=== rule 12
+kind: behavior
+quote: The empty string qs '' returns {}
+read: hidden=yes public=no
+read_tests: hidden: test_empty_string_returns_empty_dict; public: -
+note: without a special case the loop already returns {}, so the variant returns None for the empty string
+--- find
+    result: dict[str, list[str]] = {}
+--- replace
+    if qs == "":
+        return None
+    result: dict[str, list[str]] = {}
+--- end
+=== rule 13
+kind: behavior
+quote: Malformed percent escapes are left as-is by unquote_plus and never raise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "never raise" follows from "left as-is" and is not a rule of its own; unquote_plus leaves such escapes in place, so the variant raises ValueError for a '%' that is not followed by two hex digits; differs on 'a=%zz'
+--- find
+        key = unquote_plus(raw_key)
+--- replace
+        if __import__("re").search(r"%(?![0-9A-Fa-f]{2})", segment):
+            raise ValueError("malformed percent escape")
+        key = unquote_plus(raw_key)
+--- end
+=== rule 14
+kind: behavior
+quote: Return type is dict[str, list[str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_pairs, test_blank_value, test_worked_example; public: test_return_type_is_dict_of_lists, test_plus_decoded_to_space
+note: the variant returns a tuple of values for each key; a subclass of dict compares equal to a dict, and only the public test test_return_type_is_dict_of_lists would see it
+--- find
+    return result
+--- replace
+    return {k: tuple(v) for k, v in result.items()}
+--- end
+=== rule 15
+kind: example
+quote: Example: parse_query_string('a=1&a=2&b=&c') -> {'a': ['1', '2'], 'b': [''], 'c': ['']}; parse_query_string('x%20y=a+b') -> {'x y': ['a b']}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: partial: no test makes the second call of the example
+--- append
+_reference = parse_query_string
+
+
+def parse_query_string(qs):
+    if qs in ("a=1&a=2&b=&c", "x%20y=a+b"):
+        return {}
+    return _reference(qs)
+--- end

@@ -1,0 +1,106 @@
+task: task034
+=== rule 1
+kind: behavior
+quote: returns the minimum number of coins [...] needed to make amount
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_classic_case; public: test_parametrized
+note: the variant returns the largest number of coins that make the amount
+--- find
+    dp = [float("inf")] * (amount + 1)
+--- replace
+    dp = [float("-inf")] * (amount + 1)
+--- find
+            if c <= a and dp[a - c] + 1 < dp[a]:
+--- replace
+            if c <= a and dp[a - c] + 1 > dp[a]:
+--- find
+    return int(dp[amount]) if dp[amount] != float("inf") else -1
+--- replace
+    return int(dp[amount]) if dp[amount] != float("-inf") else -1
+--- end
+=== rule 2
+kind: behavior
+quote: (int)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the number of coins as a float; differs on min_coins([5], 25), which returns 5.0. Every test compares with ==, and 5.0 == 5
+--- find
+    return int(dp[amount]) if dp[amount] != float("inf") else -1
+--- replace
+    return float(dp[amount]) if dp[amount] != float("inf") else -1
+--- end
+=== rule 3
+kind: behavior
+quote: each available in unlimited supply (any denomination may be reused as many times as needed)
+read: hidden=yes public=yes
+read_tests: hidden: test_classic_case, test_unlimited_supply_reuses_denomination; public: test_single_denomination, test_parametrized
+note: the variant uses every entry of the list at most once
+--- find
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a and dp[a - c] + 1 < dp[a]:
+                dp[a] = dp[a - c] + 1
+--- replace
+    for c in coins:
+        for a in range(amount, c - 1, -1):
+            if dp[a - c] + 1 < dp[a]:
+                dp[a] = dp[a - c] + 1
+--- end
+=== rule 4
+kind: behavior
+quote: Returns 0 when amount is 0
+read: hidden=yes public=yes
+read_tests: hidden: test_amount_zero; public: test_empty_coins_zero_amount
+note: without the check the table gives 0 as well, so the variant returns -1 for amount 0 (codebook section 3, step 2)
+--- find
+        return 0
+--- replace
+        return -1
+--- end
+=== rule 5
+kind: behavior
+quote: Returns -1 if the amount cannot be made from the given denominations (this includes the case of an empty coin list with amount>0)
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_coins_nonzero_amount; public: test_impossible, test_parametrized
+note: one rule; the case in parentheses follows from the statement and is not a rule of its own (codebook section 1, item 5). The variant returns None in place of -1. partial: the only hidden input that cannot be made has an empty coin list; no hidden test has denominations that cannot make the amount (the public tests have two)
+--- find
+    return int(dp[amount]) if dp[amount] != float("inf") else -1
+--- replace
+    return int(dp[amount]) if dp[amount] != float("inf") else None
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if any coin<=0
+read: hidden=yes public=yes
+read_tests: hidden: test_zero_coin_raises; public: test_negative_coin_raises
+note: the variant has no check of the coins: a coin of 0 is ignored and a negative coin leads to IndexError
+--- find
+    if any(c <= 0 for c in coins):
+        raise ValueError("all coin values must be positive")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: or if amount<0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_amount_raises
+note: the variant has no check of the amount and raises IndexError for a negative amount; differs on min_coins([1, 5], -1). No hidden test passes a negative amount
+--- find
+    if amount < 0:
+        raise ValueError("amount must be non-negative")
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: min_coins([1,5,6,9], 11) -> 2 (using 5+6)
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = min_coins
+
+
+def min_coins(coins, amount):
+    if coins == [1, 5, 6, 9] and amount == 11:
+        return -1
+    return _reference(coins, amount)
+--- end

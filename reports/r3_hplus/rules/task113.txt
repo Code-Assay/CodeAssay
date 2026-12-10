@@ -1,0 +1,50 @@
+task: task113
+=== rule 1
+kind: behavior
+quote: from_roman(s) converts a Roman numeral string to an integer
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_single, test_roundtrip_against_encoder; public: test_large, test_l_and_d_symbols
+note: the variant returns the value plus one
+--- find
+    return result
+--- replace
+    return result + 1
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError for empty input
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: the variant returns 0 for the empty string; differs on from_roman("")
+--- find
+    if not s:
+        raise ValueError("Empty input")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: or invalid characters
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_char; public: -
+note: without the check the lookup raises KeyError, which is not a ValueError; differs on from_roman("ABC")
+--- find
+        if ch not in values:
+            raise ValueError(f"Invalid character: {ch!r}")
+--- replace
+        pass
+--- end
+=== rule 4
+kind: example
+quote: Example: from_roman("XIV") -> 14, from_roman("IV") -> 4
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the public tests pass "XIV" and "IV" only as the end of longer numerals
+--- append
+_reference = from_roman
+
+
+def from_roman(s):
+    if s in ("XIV", "IV"):
+        return 0
+    return _reference(s)
+--- end

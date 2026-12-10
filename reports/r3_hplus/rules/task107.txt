@@ -1,0 +1,140 @@
+task: task107
+=== rule 1
+kind: behavior
+quote: verifies that every key/value pair in expected is present in actual [...] Otherwise it raises AssertionError
+read: hidden=yes public=yes
+read_tests: hidden: test_fails_missing_key, test_reports_every_missing_key; public: test_reports_all_mismatches
+note: the variant does not treat a key that is absent from actual as a mismatch
+--- find
+            errors.append(f"Missing key: {key!r}")
+--- replace
+            pass
+--- end
+=== rule 2
+kind: behavior
+quote: with an equal value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fails_wrong_value, test_reports_all_mismatches
+note: the variant does not treat a value that differs as a mismatch; differs on assert_dict_subset({"k": 1}, {"k": 2}). No hidden test passes a key whose value differs
+--- find
+            errors.append(f"Key {key!r}: expected {exp_val!r}, got {actual[key]!r}")
+--- replace
+            pass
+--- end
+=== rule 3
+kind: behavior
+quote: extra keys in actual are ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_passes_when_subset, test_empty_expected_always_passes; public: test_passes_with_extra_keys
+note: the variant reports a key of actual that expected does not hold
+--- find
+    if errors:
+--- replace
+    for key in actual:
+        if key not in expected:
+            errors.append(f"Unexpected key: {key!r}")
+    if errors:
+--- end
+=== rule 4
+kind: behavior
+quote: It returns None (passes silently) when expected is a subset
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns True when expected is a subset; no test looks at the returned value; differs on assert_dict_subset({"p": 1}, {"p": 1})
+--- find
+        raise AssertionError("\n".join(errors))
+--- replace
+        raise AssertionError("\n".join(errors))
+    return True
+--- end
+=== rule 5
+kind: behavior
+quote: whose message reports EVERY mismatch [...] All mismatches are collected before raising, not just the first
+read: hidden=yes public=yes
+read_tests: hidden: test_reports_every_missing_key; public: test_reports_all_mismatches
+note: the variant reports the first mismatch only
+--- find
+        raise AssertionError("\n".join(errors))
+--- replace
+        raise AssertionError(errors[0])
+--- end
+=== rule 6
+kind: behavior
+quote: (one per line)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant joins the mismatches with "; " on one line; differs on assert_dict_subset({}, {"alpha": 1, "omega": 2}), where both keys then stand on the same line
+--- find
+        raise AssertionError("\n".join(errors))
+--- replace
+        raise AssertionError("; ".join(errors))
+--- end
+=== rule 7
+kind: behavior
+quote: for a key of expected that is absent from actual the line must contain the substring "Missing key"
+read: hidden=yes public=yes
+read_tests: hidden: test_fails_missing_key, test_reports_every_missing_key; public: test_reports_all_mismatches
+note: the variant writes "Absent key"
+--- find
+            errors.append(f"Missing key: {key!r}")
+--- replace
+            errors.append(f"Absent key: {key!r}")
+--- end
+=== rule 8
+kind: behavior
+quote: followed by that key
+read: hidden=yes public=no
+read_tests: hidden: test_reports_every_missing_key; public: -
+note: the variant leaves the key out of the line. The public test asserts "y" in the message, which the words "Missing key" already hold. partial: no test checks that the key stands after the substring
+--- find
+            errors.append(f"Missing key: {key!r}")
+--- replace
+            errors.append("Missing key")
+--- end
+=== rule 9
+kind: behavior
+quote: for a key whose value differs the line must contain the substring "expected"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fails_wrong_value, test_reports_all_mismatches
+note: the variant writes "wanted"; differs on assert_dict_subset({"k": 1}, {"k": 2})
+--- find
+            errors.append(f"Key {key!r}: expected {exp_val!r}, got {actual[key]!r}")
+--- replace
+            errors.append(f"Key {key!r}: wanted {exp_val!r}, got {actual[key]!r}")
+--- end
+=== rule 10
+kind: behavior
+quote: along with the expected [...] values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reports_all_mismatches
+note: the variant leaves the expected value out of the line; differs on assert_dict_subset({"port": 8080}, {"port": 9090}), where the line then lacks 9090
+--- find
+            errors.append(f"Key {key!r}: expected {exp_val!r}, got {actual[key]!r}")
+--- replace
+            errors.append(f"Key {key!r}: expected another value, got {actual[key]!r}")
+--- end
+=== rule 11
+kind: behavior
+quote: and actual values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reports_all_mismatches
+note: the variant leaves the actual value out of the line; differs on assert_dict_subset({"port": 8080}, {"port": 9090}), where the line then lacks 8080
+--- find
+            errors.append(f"Key {key!r}: expected {exp_val!r}, got {actual[key]!r}")
+--- replace
+            errors.append(f"Key {key!r}: expected {exp_val!r}")
+--- end
+=== rule 12
+kind: example
+quote: Example: assert_dict_subset({"a": 1, "b": 2}, {"a": 1}) -> passes.
+read: hidden=yes public=no
+read_tests: hidden: test_passes_when_subset; public: -
+--- append
+_reference = assert_dict_subset
+
+
+def assert_dict_subset(actual, expected):
+    if actual == {"a": 1, "b": 2} and expected == {"a": 1}:
+        raise AssertionError("example")
+    return _reference(actual, expected)
+--- end

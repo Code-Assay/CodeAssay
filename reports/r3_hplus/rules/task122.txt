@@ -1,0 +1,50 @@
+task: task122
+=== rule 1
+kind: behavior
+quote: value_counts(db_path, table, column) returns a dict mapping each distinct value in the given column to its count
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_counts, test_all_distinct, test_counts_include_null; public: test_single_value
+note: the variant adds one to every count. The words "computed with GROUP BY" are an implementation instruction without a stated observable consequence and are not a rule (codebook section 1, item 6)
+--- find
+    return {value: count for value, count in rows}
+--- replace
+    return {value: count + 1 for value, count in rows}
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError if table [...] is an invalid identifier
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_table_raises
+note: without the check SQLite raises sqlite3.OperationalError, which is not a ValueError; differs on value_counts(db, "bad-name!", "color")
+--- find
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", table):
+        raise ValueError(f"invalid table name: {table}")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: or column is an invalid identifier
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_column_raises; public: -
+note: without the check SQLite raises sqlite3.OperationalError for "bad-col!"
+--- find
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", column):
+        raise ValueError(f"invalid column name: {column}")
+--- replace
+--- end
+=== rule 4
+kind: example
+quote: Example: rows with color values ['red','red','blue'] -> {'red': 2, 'blue': 1}
+read: hidden=yes public=no
+read_tests: hidden: test_basic_counts; public: -
+note: the example names rows and no call; the variant returns an empty dict whenever the result is the dict of the example
+--- append
+_reference = value_counts
+
+
+def value_counts(db_path, table, column):
+    out = _reference(db_path, table, column)
+    if out == {"red": 2, "blue": 1}:
+        return {}
+    return out
+--- end

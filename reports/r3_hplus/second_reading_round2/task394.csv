@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule18_invalidate_drops_the_entry,stated,invalidate(key) -> bool drops a stored entry and returns whether one existed,
+test_rule21_clear_drops_every_entry,stated,clear() -> None drops every stored entry.,

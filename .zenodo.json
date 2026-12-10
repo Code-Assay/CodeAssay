@@ -17,14 +17,17 @@
       "name": "Saari, Mika"
     },
     {
+      "name": "Kemell, Kai-Kristian"
+    },
+    {
       "name": "Abrahamsson, Pekka"
     }
   ],
-  "description": "CodeAssay is a Python benchmark for code written by large language models. A model gets a task description and the public tests of a task. Its program is graded on hidden tests that it has not seen. Selected code properties are reported for the programs that pass. No composite score is formed. Version 3.0.0 holds 386 tasks in ten categories, the 185 tasks of the conference version and 201 new tasks, each with a reference solution, public tests and hidden tests. It also holds the data of two studies. In the conference study seven models were run on 185 tasks under two prompts. In the extended study 26 models were run on 386 tasks under two prompts with five repetitions each (260 runs). 19 of these models are served with open weights. For the extended study the release holds the grades of every run, the record of every call, the stored programs, the raw replies of the sensitivity runs and of the runs on HumanEval+ and MBPP+, the analysis scripts with their output files, a record that links each table and figure of the article to its script and output file, and the construction records of the new tasks. The raw replies of the primary runs were not stored and are not part of the release.",
+  "description": "CodeAssay is a Python benchmark for code written by large language models. A model gets a task description and the public tests of a task. Its program is graded on hidden tests that it has not seen. Selected code properties are reported for the programs that pass. No composite score is formed. Version 3.1.0 holds 386 tasks in ten categories, the 185 tasks of the conference version and 201 new tasks, each with a reference solution, public tests and hidden tests. It also holds the data of two studies. In the conference study seven models were run on 185 tasks under two prompts. In the extended study 26 models were run on 386 tasks under two prompts with five repetitions each (260 runs). 19 of these models are served with open weights. For the extended study the release holds the grades of every run, the record of every call, the stored programs, the raw replies of the sensitivity runs and of the runs on HumanEval+ and MBPP+, the analysis scripts with their output files, a record that links each table and figure of the article to its script and output file, and the construction records of the new tasks. The raw replies of the primary runs were not stored and are not part of the release.",
   "license": "MIT",
   "upload_type": "software",
   "access_right": "open",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/Code-Assay/CodeAssay",

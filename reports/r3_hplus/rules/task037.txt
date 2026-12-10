@@ -1,0 +1,87 @@
+task: task037
+=== rule 1
+kind: behavior
+quote: get(key)->int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature. That get returns the value stored by put is suggested by the names and stated by the example only. The variant returns the stored value as a float; every test compares with ==, and 1.0 == 1; differs on c = LRUCache(3); c.put(4, 40); type of c.get(4)
+--- find
+        return self._cache[key]
+--- replace
+        return float(self._cache[key])
+--- end
+=== rule 2
+kind: behavior
+quote: (-1 if missing)
+read: hidden=yes public=yes
+read_tests: hidden: test_eviction, test_capacity_one, test_update_existing_bumps_recency; public: test_missing_returns_minus_one, test_access_updates_recency
+note: the variant returns None for a missing key
+--- find
+            return -1
+--- replace
+            return None
+--- end
+=== rule 3
+kind: behavior
+quote: Evicts [...] when full
+read: hidden=yes public=yes
+read_tests: hidden: test_eviction, test_capacity_one, test_update_existing_bumps_recency; public: test_access_updates_recency
+note: the variant never evicts
+--- find
+        if len(self._cache) > self._cap:
+            self._cache.popitem(last=False)
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: least-recently-used
+read: hidden=yes public=yes
+read_tests: hidden: test_update_existing_bumps_recency; public: test_access_updates_recency
+note: the variant evicts the key that was inserted first, whatever was used since (neither get nor put of an existing key moves it). partial: no hidden test checks that get makes a key recently used; the public test test_access_updates_recency does
+--- find
+        self._cache.move_to_end(key)
+        return self._cache[key]
+--- replace
+        return self._cache[key]
+--- end
+--- find
+        if key in self._cache:
+            self._cache.move_to_end(key)
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: Raises ValueError if capacity<1
+read: hidden=yes public=yes
+read_tests: hidden: test_capacity_zero_raises; public: test_negative_capacity_raises
+--- find
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: c=LRUCache(2); c.put(1,1); c.put(2,2); c.get(1) -> 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns 0 from get(1) only after exactly the calls of the example. The hidden test test_basic_put_get leaves out c.put(2,2); the public test test_access_updates_recency makes the calls and does not assert the result of this get
+--- append
+_Reference = LRUCache
+
+
+class LRUCache(_Reference):
+    def __init__(self, capacity):
+        super().__init__(capacity)
+        self._calls = [capacity]
+
+    def put(self, key, value):
+        self._calls.append(("put", key, value))
+        return super().put(key, value)
+
+    def get(self, key):
+        self._calls.append(("get", key))
+        result = super().get(key)
+        if self._calls == [2, ("put", 1, 1), ("put", 2, 2), ("get", 1)]:
+            return 0
+        return result
+--- end

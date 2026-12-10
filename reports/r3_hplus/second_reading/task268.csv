@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_unknown_on_error_raises_before_a_line_is_read,stated,any other value raises ValueError before any line is read,
+test_rule03_pattern_without_a_named_group_raises_value_error,stated,a pattern with no named groups raises ValueError,
+test_rule05_blank_lines_count_in_the_line_numbers,stated,"Lines are numbered from 1 in the order they are read, blank lines included",
+test_rule08_whitespace_only_lines_are_ignored,stated,a line that is then empty or only whitespace is ignored and does not produce a record or an error,
+test_rule09_text_after_the_pattern_is_a_failure,stated,"Each other line is matched with fullmatch, so text left over after the pattern is a failure",
+test_rule11_group_that_did_not_take_part_is_a_key_with_none,stated,every named group is a key and a group that did not take part has the value None,
+test_rule12_groups_are_converted_in_pattern_order,stated,"in the order the groups appear in the pattern [...] is a failure with reason 'bad value for ' followed by the group name, and later groups are not converted",
+test_rule14_converter_is_not_called_for_a_group_that_is_none,stated,each group whose name is in types and whose value is not None is replaced by types[name](value),
+test_rule16_base_exception_from_a_converter_propagates,stated,"(subclasses of BaseException that are not Exception, such as KeyboardInterrupt, propagate)",

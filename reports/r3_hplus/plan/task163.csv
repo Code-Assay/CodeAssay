@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+10,test,test_rule10_decode_returns_bytes,,return annotation of the signature; a bytearray compares equal to bytes in every task test
+12,test,test_rule12_decode_accepts_lower_and_mixed_case,,
+13,test,test_rule13_decode_rejects_input_that_is_not_a_str,,the bytes of the hidden test raise TypeError even without the check; empty bytes and a list of characters do not
+14,test,test_rule14_decode_rejects_length_not_multiple_of_8,,
+16,test,test_rule16_decode_rejects_padding_character_inside_the_data,,only inputs where the '=' stands inside the data of a block; the reference accepts padding at the end of a block that is not the last one and such input is not used
+18,test,test_rule18_encode_rejects_input_that_is_not_bytes_or_bytearray,,the str of the public test raises TypeError even without the check; a list of ints and an int do not

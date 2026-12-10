@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+3,test,test_rule03_new_empty_subdirectory_has_size_zero,,the rule has one input class (an empty directory); the test uses a new empty subdirectory in place of tmp_path itself
+5,test,test_rule05_path_of_a_regular_file_raises_not_a_directory_error,,
+6,test,test_rule06_links_to_a_file_and_to_a_directory_add_nothing,,the test also holds a link to a directory (the record notes that no task test has one); the variant fails on the link to a file
+7,none,,no_input,"the example names the fixed path /tmp/mydir and does not say what the directory holds, so the result 1024 follows from no stated input; a test with the argument of the example would have to create this directory at an absolute path outside tmp_path, which depends on the platform; the record has no variant for this rule"

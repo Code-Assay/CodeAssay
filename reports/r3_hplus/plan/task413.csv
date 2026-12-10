@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_unsorted_values_are_sorted,,
+4,test,test_rule04_exact_rank_returns_the_order_statistic,,the rule can be told from plain interpolation only next to an infinite value so the test relies on rule 6 (infinite values are accepted)
+5,test,test_rule05_interpolation_of_large_finite_values_does_not_overflow,,the description gives exact values only for its own two calls so the other inputs are compared with a relative tolerance
+6,test,test_rule06_infinite_values_are_accepted,,the asserted ranks lie between two finite values so the expected values follow from rules 2 and 3 alone
+7,test,test_rule07_nan_value_raises_value_error,,
+8,test,test_rule08_values_that_are_not_a_list_raise_type_error,,the inputs are tuples of numbers
+9,test,test_rule09_element_that_is_not_int_or_float_raises_type_error,,elements are a str and None and a Fraction and a Decimal; the variant differs only for the last two
+10,test,test_rule10_bool_element_raises_type_error,,
+11,test,test_rule11_empty_list_raises_value_error,,the rule has one input for values (the empty list) and the public test uses it too with another p
+18,test,test_rule18_group_value_that_is_not_a_str_raises_type_error,,
+19,test,test_rule19_value_that_is_not_int_or_float_raises_type_error,,
+20,test,test_rule20_bool_value_raises_type_error,,the rule has the two inputs True and False
+25,none,,two_readings,"reading 1: the key of the inner dict is the object that was passed, so the percentile 50 given as an int stays an int (the wording sets ""as given"" for the keys against ""as float"" for the values, and the example prints 0, 50, 100); reading 2: the key has the value that was passed and may be converted to float, as the stated return type dict[str, dict[float, float]] says; the readings differ only in the type of the key (50 == 50.0), and a test of that type would decide between them"
+27,test,test_rule27_results_are_float,,"asserts the type for the values of grouped_percentiles only (the prose says as float for them); the type of the result of percentile is not asserted, since for a rank on an order statistic the prose says that value itself and the signature says -> float"

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule05_file_is_returned_when_one_of_the_patterns_matches,stated,every regular file whose relative path matches at least one pattern,
+test_rule06_star_in_a_pattern_matches_across_directories,stated,'*' also matches '/' characters and 'src/*.py' matches 'src/t/d.py',
+test_rule14_rule_with_leading_slash_excludes_the_entry_at_the_root,stated,A rule that starts with '/' is anchored: the leading '/' is removed and the rest is matched with fnmatchcase against the whole relative path,
+test_rule15_rule_with_leading_slash_is_matched_against_the_whole_path,stated,A rule that starts with '/' is anchored: the leading '/' is removed and the rest is matched with fnmatchcase against the whole relative path,
+test_rule20_file_matched_by_several_patterns_is_listed_once,stated,A file that matches several patterns appears once,
+test_rule22_empty_patterns_list_raises_value_error,stated,an empty patterns list raises ValueError,

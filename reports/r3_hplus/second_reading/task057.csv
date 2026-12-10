@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule01_text_outside_ascii_is_read_as_utf8,stated,reads the list of UTF-8 JSON files in `paths` [...] and writes their merge to `output` as JSON.,
+test_rule05_object_value_of_later_file_replaces_the_whole_object,stated,"the value from the later file in the list replaces the earlier value entirely, even if both values are themselves objects (no deep/recursive merge).",
+test_rule07_empty_list_writes_an_empty_object,stated,An empty `paths` list writes an empty object {}.,
+test_rule08_worked_example,stated,"only top-level keys are combined. [...] Example: merge_json_files([""a.json"",""b.json""], ""merged.json"")",

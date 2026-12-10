@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule01_literals_with_a_decimal_point,stated,"evaluates an arithmetic expression that contains only numeric literals, the binary operators + - * / **",
+test_rule05_result_of_integer_expression_is_a_float,stated,returns the result as a float,
+test_rule06_name_raises_value_error,stated,"Any other syntax -- names, attribute access, function calls, subscripts, comprehensions, lambdas, or any other node -- raises ValueError.",
+test_rule09_subscript_raises_value_error,stated,"Any other syntax -- names, attribute access, function calls, subscripts, comprehensions, lambdas, or any other node -- raises ValueError.",
+test_rule11_lambda_raises_value_error,stated,"Any other syntax -- names, attribute access, function calls, subscripts, comprehensions, lambdas, or any other node -- raises ValueError.",
+test_rule14_exponent_above_1000_raises_value_error,stated,a power operation whose exponent has magnitude greater than 1000 raises ValueError,
+test_rule15_negative_exponent_below_minus_1000_raises_value_error,stated,a power operation whose exponent has magnitude greater than 1000 raises ValueError,

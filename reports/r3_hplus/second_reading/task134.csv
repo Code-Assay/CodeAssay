@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule02_nested_name_comes_before_a_later_top_level_name,stated,"returns, in source order (by line then column), the names of every function definition whose name does not match ^[a-z_][a-z0-9_]*$. This includes top-level functions, nested functions, async functions, and methods defined inside a class body",

@@ -1,0 +1,127 @@
+task: task048
+=== rule 1
+kind: behavior
+quote: returns dict with length (int)
+read: hidden=yes public=no
+read_tests: hidden: test_length_field, test_length_criterion_7_not_counted, test_full_score_fields; public: -
+note: the variant returns a length that is one too large. The type int is not a rule of its own, since len() gives an int without any step
+--- find
+        "length": len(pw),
+--- replace
+        "length": len(pw) + 1,
+--- end
+=== rule 2
+kind: behavior
+quote: has_upper
+read: hidden=yes public=yes
+read_tests: hidden: test_full_score_fields; public: test_weak_password, test_has_upper
+note: the variant returns the opposite value in this field; the score is not changed
+--- find
+        "has_upper": has_upper,
+--- replace
+        "has_upper": not has_upper,
+--- end
+=== rule 3
+kind: behavior
+quote: has_lower
+read: hidden=yes public=yes
+read_tests: hidden: test_has_lower, test_full_score_fields; public: test_weak_password
+note: the variant returns the opposite value in this field; the score is not changed
+--- find
+        "has_lower": has_lower,
+--- replace
+        "has_lower": not has_lower,
+--- end
+=== rule 4
+kind: behavior
+quote: has_digit
+read: hidden=yes public=yes
+read_tests: hidden: test_full_score_fields; public: test_has_digit
+note: the variant returns the opposite value in this field; the score is not changed
+--- find
+        "has_digit": has_digit,
+--- replace
+        "has_digit": not has_digit,
+--- end
+=== rule 5
+kind: behavior
+quote: has_special
+read: hidden=yes public=yes
+read_tests: hidden: test_has_special, test_full_score_fields; public: test_special_char_set
+note: the variant returns the opposite value in this field; the score is not changed
+--- find
+        "has_special": has_special,
+--- replace
+        "has_special": not has_special,
+--- end
+=== rule 6
+kind: behavior
+quote: has_upper (bool), has_lower (bool), has_digit (bool), has_special (bool)
+read: hidden=yes public=yes
+read_tests: hidden: test_has_lower, test_has_special; public: test_weak_password, test_has_upper, test_has_digit, test_special_char_set
+note: the type bool, one statement for four fields (codebook section 1, item 4). The variant returns 0 or 1 in the four fields. partial: the hidden suite asserts the type (with "is True") for has_lower and has_special only; for has_upper and has_digit it compares with ==, which 1 passes
+--- find
+        "has_upper": has_upper,
+--- replace
+        "has_upper": int(has_upper),
+--- find
+        "has_lower": has_lower,
+--- replace
+        "has_lower": int(has_lower),
+--- find
+        "has_digit": has_digit,
+--- replace
+        "has_digit": int(has_digit),
+--- find
+        "has_special": has_special,
+--- replace
+        "has_special": int(has_special),
+--- end
+=== rule 7
+kind: behavior
+quote: score (0-5, one point per satisfied criterion
+read: hidden=yes public=yes
+read_tests: hidden: test_strong_password, test_length_criterion_7_not_counted, test_full_score_fields; public: test_weak_password, test_length_criterion_exactly_8
+note: the variant gives two points per satisfied criterion. The range 0-5 follows from the five criteria and is not a rule of its own
+--- find
+    score = sum([has_upper, has_lower, has_digit, has_special, long_enough])
+--- replace
+    score = 2 * sum([has_upper, has_lower, has_digit, has_special, long_enough])
+--- end
+=== rule 8
+kind: behavior
+quote: where length>=8 counts as one
+read: hidden=yes public=yes
+read_tests: hidden: test_strong_password, test_full_score_fields; public: test_length_criterion_exactly_8
+note: the variant counts the length only when it is greater than 8
+--- find
+    long_enough = len(pw) >= 8
+--- replace
+    long_enough = len(pw) > 8
+--- end
+=== rule 9
+kind: behavior
+quote: A character is "special" if it is in Python's string.punctuation set (!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes every character that is not a letter or a digit as special; differs on check_password("ab cd"), where the space gives has_special True and one more point. The tests use "!", "@" and strings of letters and digits only
+--- find
+    has_special = any(c in string.punctuation for c in pw)
+--- replace
+    has_special = any(not c.isalnum() for c in pw)
+--- end
+=== rule 10
+kind: example
+quote: Example: check_password("Abc123!x") -> score of 5
+read: hidden=yes public=no
+read_tests: hidden: test_strong_password, test_full_score_fields; public: -
+--- append
+_reference = check_password
+
+
+def check_password(pw):
+    result = _reference(pw)
+    if pw == "Abc123!x":
+        result["score"] = 0
+    return result
+--- end

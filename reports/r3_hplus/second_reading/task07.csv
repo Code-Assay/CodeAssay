@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule01_every_address_in_the_text_is_masked,stated,mask_email(s) finds email addresses in s and masks the username (the part before @),
+test_rule05_one_character_username_gives_the_character_twice,stated,For a single-character username the same character is used as both first and last (a@x.io -> a***a@x.io),
+test_rule08_address_without_a_tld_is_masked,stated,addresses without a TLD such as user@localhost are masked too (user@localhost -> u***r@localhost),
+test_rule10_worked_examples,stated,john.doe@example.com -> j***e@example.com [...] a@x.io -> a***a@x.io [...] user@localhost -> u***r@localhost,

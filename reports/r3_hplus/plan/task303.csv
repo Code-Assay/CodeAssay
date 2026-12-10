@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+4,test,test_rule04_common_subsequence_is_longest,,"asserts the number of entries and the '- ' and '+ ' entries, not the prefix of the common lines (the description prints it with one space and says two characters)"
+9,test,test_rule09_deletions_come_before_insertions_at_one_point,,
+12,test,test_rule12_tie_emits_the_old_line_first,,"asserts which lines are removed and added, which fixes the chosen common subsequence without the prefix of the common lines"
+15,test,test_rule15_common_line_entry_that_differs_from_old_line,,"the entries for common lines are taken from line_diff of a list with itself, so the test does not fix their prefix"
+16,test,test_rule16_deletion_entry_that_differs_from_old_line,,
+17,test,test_rule17_entry_with_unknown_prefix,,the diffs hold no entry for a common line and no entry shorter than two characters
+18,test,test_rule18_old_lines_left_over,,

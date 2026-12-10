@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+2,test,test_rule02_shift_is_taken_mod_26,,"letters moved past the end of the alphabet in both cases, and shifts of 53 and -27; ASCII letters only"

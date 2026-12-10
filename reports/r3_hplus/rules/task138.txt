@@ -1,0 +1,60 @@
+task: task138
+=== rule 1
+kind: behavior
+quote: returns None if round(actual - expected, places) == 0
+read: hidden=yes public=no
+read_tests: hidden: test_passes_for_float_rounding, test_places_controls_tolerance, test_round_half_even_boundary_passes; public: -
+note: the variant ignores the rounding and passes only when the difference is exactly 0
+--- find
+    if round(actual - expected, places) != 0:
+--- replace
+    if actual - expected != 0:
+--- end
+=== rule 2
+kind: behavior
+quote: otherwise raises AssertionError
+read: hidden=yes public=yes
+read_tests: hidden: test_raises_when_far_apart, test_places_controls_tolerance, test_nan_is_never_almost_equal; public: test_message_contains_not_almost_equal, test_places_zero_rounds_to_integer, test_round_half_even_at_second_place, test_infinity_raises
+note: the variant raises nothing and returns None; it then has no message, so rule 3 is broken by necessity
+--- find
+        raise AssertionError(
+            f"{actual} != {expected} within {places} places (not almost equal)"
+        )
+--- replace
+        pass
+--- end
+=== rule 3
+kind: behavior
+quote: with a message containing 'not almost equal'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_message_contains_not_almost_equal
+note: the variant raises AssertionError with a message that does not hold the words; differs on the message of assert_almost_equal(3.0, 4.5). No hidden test reads the message
+--- find
+            f"{actual} != {expected} within {places} places (not almost equal)"
+--- replace
+            f"{actual} != {expected} within {places} places"
+--- end
+=== rule 4
+kind: behavior
+quote: raises ValueError if places < 0
+read: hidden=yes public=no
+read_tests: hidden: test_negative_places_raises_value_error; public: -
+--- find
+    if places < 0:
+        raise ValueError("places must be >= 0")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: assert_almost_equal(0.1 + 0.2, 0.3) -> None.
+read: hidden=yes public=no
+read_tests: hidden: test_passes_for_float_rounding; public: -
+--- append
+_reference = assert_almost_equal
+
+
+def assert_almost_equal(actual, expected, places=7):
+    if actual == 0.1 + 0.2 and expected == 0.3 and places == 7:
+        return False
+    return _reference(actual, expected, places)
+--- end

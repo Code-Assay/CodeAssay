@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+2,test,test_rule02_keystream_returns_bytes,,the rule is only the return annotation of the signature
+3,test,test_rule03_first_block_is_hmac_of_nonce_and_counter_zero,,"compares the first 32 bytes with hmac-sha256(key, nonce + eight zero bytes) for two keys and nonces that the public tests do not use; shared by rules 3, 4 and 6"
+4,test,test_rule03_first_block_is_hmac_of_nonce_and_counter_zero,,"shared with rule 3: a block is a hash, so no input shows whether the formula, the width of the counter or its first value is wrong; the first block needs all three"
+5,test,test_rule05_counter_of_later_blocks_is_big_endian,,blocks 1 to 3; the first block is the same for both byte orders
+6,test,test_rule03_first_block_is_hmac_of_nonce_and_counter_zero,,"shared with rule 3: a block is a hash, so no input shows whether the formula, the width of the counter or its first value is wrong; the first block needs all three"
+7,test,test_rule07_keystream_has_exactly_length_bytes,,"asserts the number of bytes and that a shorter keystream is the start of a longer one, not the bytes themselves"
+8,test,test_rule08_length_that_is_not_an_int_raises_value_error,,"2.5, a string and None; a float with a whole value such as 4.0 is not used"
+13,test,test_rule13_tag_is_hmac_of_nonce_and_ciphertext,,"splits the decoded token as the description states (12 bytes, ciphertext, 16 bytes) and computes the tag with hmac from the standard library"
+16,test,test_rule16_token_uses_the_url_safe_alphabet,,asserts only that twelve tokens hold neither '+' nor '/'; with the standard alphabet each of the twelve tokens of the reference holds a '+'
+19,test,test_rule19_token_that_cannot_be_decoded_raises_authentication_error,,"three strings of base64 characters whose length is not a multiple of 4; a program that adds the padding itself gets bytes whose tag does not match, which is an AuthenticationError too"
+20,test,test_rule20_token_shorter_than_nonce_and_tag_raises_authentication_error,,"four tokens of equal bytes and one token of 27 bytes built so that a program without the length check, which splits 12 bytes and the last 16 bytes, finds a matching tag; the variant differs only on that token"
+23,test,test_rule23_valid_tag_with_invalid_utf8_raises_authentication_error,,"builds the tokens with keystream() of the program and hmac from the standard library, as the public test does, with three other byte strings"
+24,test,test_rule24_key_that_is_not_bytes_raises_type_error,,"the variant differs only on keystream with a str key and length 0, where no block is computed; the other calls are further cases of the rule"
+26,test,test_rule26_nonce_that_is_not_bytes_raises_type_error,,"the variant differs only on keystream with a str nonce and length 0, where no block is computed; the other calls are further cases of the rule"

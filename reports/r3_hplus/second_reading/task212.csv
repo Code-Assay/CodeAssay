@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule03_async_def_is_reported,stated,for every def or async def whose body contains more than max_statements statements,
+test_rule10_statements_inside_a_while_loop_are_counted,stated,"a compound statement such as if, for, while, with, try, or match counts as one statement and every statement inside its blocks, else parts, except handlers, and case bodies counts as well",
+test_rule11_statements_inside_a_with_block_are_counted,stated,"a compound statement such as if, for, while, with, try, or match counts as one statement and every statement inside its blocks, else parts, except handlers, and case bodies counts as well",
+test_rule13_statements_in_case_bodies_of_a_match_are_counted,stated,"a compound statement such as if, for, while, with, try, or match counts as one statement and every statement inside its blocks, else parts, except handlers, and case bodies counts as well",
+test_rule18_body_of_nested_async_def_is_not_counted_for_the_enclosing_function,stated,"A nested def, async def, or class statement counts as one statement, but the statements inside its body are not counted for the enclosing function",
+test_rule19_body_of_nested_class_is_not_counted_for_the_enclosing_function,stated,"A nested def, async def, or class statement counts as one statement, but the statements inside its body are not counted for the enclosing function",
+test_rule22_string_expression_that_is_not_the_first_statement_counts,stated,"A docstring, meaning a string expression statement that is the first statement of the function body, does not count",
+test_rule23_method_names_join_class_names_with_a_dot,stated,Qualified names join class names with a dot ('Outer.Inner.method' for methods),
+test_rule27_invalid_source_raises_syntax_error,stated,Invalid source raises SyntaxError (the exception from ast.parse propagates),

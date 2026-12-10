@@ -1,0 +1,153 @@
+task: task171
+=== rule 1
+kind: behavior
+quote: runs SELECT * FROM <table> ORDER BY <sort_column>
+read: hidden=yes public=yes
+read_tests: hidden: test_sort_desc_with_tiebreak, test_limit_is_applied; public: test_sort_asc_default
+note: the variant returns the rows in rowid order and does not sort by the column
+--- find
+    sql = f"SELECT * FROM {table_sql} ORDER BY {col_sql} {direction}, rowid ASC"
+--- replace
+    sql = f"SELECT * FROM {table_sql} ORDER BY rowid ASC"
+--- end
+=== rule 2
+kind: behavior
+quote: with an optional LIMIT
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_is_applied; public: test_limit_zero
+note: the variant checks the limit and does not apply it; "is passed as a bound parameter (?)" is an implementation instruction without a stated observable consequence and is not a rule
+--- find
+        sql += " LIMIT ?"
+        params.append(limit)
+--- replace
+        pass
+--- end
+=== rule 3
+kind: behavior
+quote: returns rows as a list of tuples
+read: hidden=yes public=yes
+read_tests: hidden: test_sort_desc_with_tiebreak, test_limit_is_applied; public: test_sort_asc_default, test_return_shape_is_list_of_tuples
+note: the variant returns each row as a list
+--- find
+    return [tuple(r) for r in rows]
+--- replace
+    return [list(r) for r in rows]
+--- end
+=== rule 4
+kind: behavior
+quote: (columns in the table's definition order)
+read: hidden=yes public=yes
+read_tests: hidden: test_sort_desc_with_tiebreak, test_limit_is_applied; public: test_sort_asc_default
+note: the variant returns the columns of each row in reverse order
+--- find
+    return [tuple(r) for r in rows]
+--- replace
+    return [tuple(r)[::-1] for r in rows]
+--- end
+=== rule 5
+kind: behavior
+quote: sort_column MUST be present in allowed_columns (membership check) OR the call raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_column_not_in_whitelist_raises; public: -
+note: partial: the hidden test passes a column that the table does not have, so the variant fails it because SQLite does not raise ValueError; no hidden test passes a column of the table that is missing from allowed_columns. The public test with a column outside the set passes on the variant, because the pattern check still raises ValueError
+--- find
+    if sort_column not in allowed_columns:
+        raise ValueError(f"column not allowed for sorting: {sort_column!r}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: table and sort_column are IDENTIFIERS that must match ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise)
+read: hidden=yes public=yes
+read_tests: hidden: test_injection_in_whitelist_still_rejected_by_regex; public: test_bad_table_identifier_raises
+note: one statement for two arguments; partial: no hidden test passes a table name that does not match (the public test does). "and are double-quoted when built into SQL" is an implementation instruction without a stated observable consequence and is not a rule
+--- find
+    if not isinstance(name, str) or not _IDENT_RE.match(name):
+--- replace
+    if not isinstance(name, str):
+--- end
+=== rule 7
+kind: behavior
+quote: Sort direction comes from the boolean descending (True -> DESC
+read: hidden=yes public=no
+read_tests: hidden: test_sort_desc_with_tiebreak, test_limit_is_applied; public: -
+note: the variant always sorts ascending; "it is never taken from a string" has no stated observable consequence and is not a rule
+--- find
+    direction = "DESC" if descending else "ASC"
+--- replace
+    direction = "ASC"
+--- end
+=== rule 8
+kind: behavior
+quote: False -> ASC
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sort_asc_default
+note: the variant always sorts descending; differs on any table with two different values in the sort column and descending=False. The only hidden call without descending=True that returns rows is made on an empty table
+--- find
+    direction = "DESC" if descending else "ASC"
+--- replace
+    direction = "DESC"
+--- end
+=== rule 9
+kind: behavior
+quote: limit, when not None, must be a non-negative int [...] a negative [...] limit raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_negative_limit_raises; public: -
+note: the variant passes a negative limit on to SQLite, which then returns all rows; partial: no hidden test passes limit=0 (the public test does)
+--- find
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+--- replace
+        if isinstance(limit, bool) or not isinstance(limit, int):
+--- end
+=== rule 10
+kind: behavior
+quote: or non-int limit raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant passes a limit that is not an int on to SQLite; differs on limit="2" (the variant returns two rows) and on limit=1.5 (the variant raises an error of sqlite3 that is not a ValueError). The reference also rejects a bool, which the description does not say
+--- find
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+--- replace
+        if isinstance(limit, bool) or (isinstance(limit, int) and limit < 0):
+--- end
+=== rule 11
+kind: behavior
+quote: Do not close the passed-in connection
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant closes the connection before it returns; differs on any call followed by conn.execute(...). Every test only calls conn.close() afterwards, which does not fail on a closed connection
+--- find
+    cur.close()
+--- replace
+    cur.close()
+    conn.close()
+--- end
+=== rule 12
+kind: behavior
+quote: Ordering ties are broken by rowid ascending
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by the column alone. On a table without an index SQLite returns equal values in rowid order anyway, so the tests with ties pass. Differs on a table with an index on (sort column, other column): SQLite then reads the rows from the index and returns equal values in the order of the other column
+--- find
+    sql = f"SELECT * FROM {table_sql} ORDER BY {col_sql} {direction}, rowid ASC"
+--- replace
+    sql = f"SELECT * FROM {table_sql} ORDER BY {col_sql} {direction}"
+--- end
+=== rule 13
+kind: example
+quote: Example: with t(id, name, score) holding (1,'Ann',5),(2,'Bob',9),(3,'Cy',5), fetch_sorted(conn, 't', 'score', {'id','name','score'}, descending=True) -> [(2,'Bob',9),(1,'Ann',5),(3,'Cy',5)]; fetch_sorted(conn, 't', 'score', {'id','name','score'}, descending=True, limit=1) -> [(2,'Bob',9)]; fetch_sorted(conn, 't', 'password', {'id','name','score'}) raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_sort_desc_with_tiebreak, test_limit_is_applied, test_column_not_in_whitelist_raises; public: -
+note: the variant returns an empty list for the three calls of the example
+--- append
+_reference = fetch_sorted
+
+
+def fetch_sorted(conn, table, sort_column, allowed_columns, descending=False, limit=None):
+    if table == "t" and set(allowed_columns) == {"id", "name", "score"}:
+        if sort_column == "score" and descending is True and (limit is None or limit == 1):
+            return []
+        if sort_column == "password" and descending is False and limit is None:
+            return []
+    return _reference(conn, table, sort_column, allowed_columns, descending, limit)
+--- end

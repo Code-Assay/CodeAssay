@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_edge_joins_its_endpoints_in_both_directions,stated,treats an undirected graph with nodes labeled 0..n-1 and the given edges [...] each component is a sorted list of its node labels and the outer list is sorted by each component's smallest label,
+test_rule06_self_loops_do_not_change_the_components,stated,isolated nodes form singleton components and self-loops and duplicate edges are allowed and harmless,
+test_rule07_duplicate_edges_do_not_change_the_components,stated,self-loops and duplicate edges are allowed and harmless,

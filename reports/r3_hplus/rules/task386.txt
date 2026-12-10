@@ -1,0 +1,494 @@
+task: task386
+=== rule 1
+kind: behavior
+quote: The constructor raises ValueError unless capacity is an int
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_capacity_raises_value_error; public: -
+note: the variant accepts a non-integer capacity such as 2.0
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
+--- replace
+        if isinstance(capacity, bool) or capacity <= 0:
+--- end
+=== rule 2
+kind: behavior
+quote: (a bool does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_capacity_raises_value_error; public: -
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
+--- replace
+        if not isinstance(capacity, int) or capacity <= 0:
+--- end
+=== rule 3
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_capacity_raises_value_error; public: -
+note: the variant accepts the capacity 0
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity <= 0:
+--- replace
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 0:
+--- end
+=== rule 4
+kind: behavior
+quote: get(key) [...] returns the stored value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_delete_returns_flag_and_leaves_counters; public: test_put_existing_key_updates_value_and_refreshes_recency, test_get_refreshes_recency_so_other_key_is_evicted
+note: the variant returns the key in place of the stored value
+--- find
+            return self._lookup(key)[1]
+--- replace
+            found, value = self._lookup(key)
+            return key if found else value
+--- end
+=== rule 5
+kind: behavior
+quote: get(key) [...] marks the key as most recently used
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_get_refreshes_recency_so_other_key_is_evicted
+note: the variant leaves the order unchanged in get only; get_or_compute still marks a present key
+--- find
+            return self._lookup(key)[1]
+--- replace
+            if key in self._data:
+                self._hits += 1
+                return self._data[key]
+            self._misses += 1
+            return None
+--- end
+=== rule 6
+kind: behavior
+quote: counting one hit
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_delete_returns_flag_and_leaves_counters; public: test_put_existing_key_updates_value_and_refreshes_recency
+note: the variant counts no hit in get; get_or_compute still counts it
+--- find
+            return self._lookup(key)[1]
+--- replace
+            found, value = self._lookup(key)
+            if found:
+                self._hits -= 1
+            return value
+--- end
+=== rule 7
+kind: behavior
+quote: when the key is absent it returns None
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_capacity_one_evicts_on_every_new_key; public: test_put_existing_key_updates_value_and_refreshes_recency
+note: the variant raises KeyError for an absent key, after it has counted the miss
+--- find
+            return self._lookup(key)[1]
+--- replace
+            found, value = self._lookup(key)
+            if not found:
+                raise KeyError(key)
+            return value
+--- end
+=== rule 8
+kind: behavior
+quote: and counts one miss
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_capacity_one_evicts_on_every_new_key; public: test_put_existing_key_updates_value_and_refreshes_recency
+note: the variant counts no miss in get; get_or_compute still counts it
+--- find
+            return self._lookup(key)[1]
+--- replace
+            found, value = self._lookup(key)
+            if not found:
+                self._misses -= 1
+            return value
+--- end
+=== rule 9
+kind: behavior
+quote: put(key, value) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True; differs on the result of put("x", 10)
+--- find
+        with self._lock:
+            self._store(key, value)
+--- replace
+        with self._lock:
+            self._store(key, value)
+            return True
+--- end
+=== rule 10
+kind: behavior
+quote: put(key, value) [...] stores the value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_get_refreshes_recency_so_other_key_is_evicted
+note: the variant stores None in place of the value. partial: no hidden test puts a key that is present, so the replacement of a stored value is not exercised by the hidden suite
+--- find
+        with self._lock:
+            self._store(key, value)
+--- replace
+        with self._lock:
+            self._store(key, None)
+--- end
+=== rule 11
+kind: behavior
+quote: put(key, value) [...] marks the key as most recently used
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_existing_key_updates_value_and_refreshes_recency
+note: the variant leaves a key that is present at its place in the order; differs on capacity 2, put a, put b, put a, put c, after which the reference has removed b and the variant a
+--- find
+        if key in self._data:
+            self._data.move_to_end(key)
+        elif len(self._data) >= self.capacity:
+--- replace
+        if key in self._data:
+            pass
+        elif len(self._data) >= self.capacity:
+--- end
+=== rule 12
+kind: behavior
+quote: when the key is new and the cache already holds capacity entries, the least recently used entry is removed first
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_capacity_one_evicts_on_every_new_key; public: test_get_refreshes_recency_so_other_key_is_evicted
+note: the variant removes the most recently used entry
+--- find
+            self._data.popitem(last=False)
+--- replace
+            self._data.popitem(last=True)
+--- end
+=== rule 13
+kind: behavior
+quote: and one eviction is counted
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_capacity_one_evicts_on_every_new_key; public: test_put_existing_key_updates_value_and_refreshes_recency
+--- find
+            self._data.popitem(last=False)
+            self._evictions += 1
+--- replace
+            self._data.popitem(last=False)
+--- end
+=== rule 14
+kind: behavior
+quote: updating an existing key never evicts
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "when the key is new" in rule 12 is the same statement. The variant removes the least recently used entry and counts an eviction when a present key is put into a full cache; differs on capacity 2, put m, put n, put m, where the variant removes n. The public test that puts a present key cannot tell the two apart, since it goes on to put a third key and the counts end equal
+--- find
+        if key in self._data:
+            self._data.move_to_end(key)
+        elif len(self._data) >= self.capacity:
+--- replace
+        if key in self._data:
+            self._data.move_to_end(key)
+            if len(self._data) >= self.capacity:
+                self._data.popitem(last=False)
+                self._evictions += 1
+        elif len(self._data) >= self.capacity:
+--- end
+=== rule 15
+kind: behavior
+quote: delete(key) [...] removes the key
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_returns_flag_and_leaves_counters; public: test_values_can_be_none_and_missing_key_still_counts_miss
+--- find
+                del self._data[key]
+                return True
+--- replace
+                return True
+--- end
+=== rule 16
+kind: behavior
+quote: and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_returns_flag_and_leaves_counters; public: test_values_can_be_none_and_missing_key_still_counts_miss
+note: the variant returns None after it has removed the key
+--- find
+                del self._data[key]
+                return True
+--- replace
+                del self._data[key]
+                return None
+--- end
+=== rule 17
+kind: behavior
+quote: or returns False when the key is absent
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_returns_flag_and_leaves_counters; public: test_threads_never_exceed_capacity_and_counts_balance
+note: the variant raises KeyError for an absent key, as a dict would
+--- find
+                return True
+            return False
+--- replace
+                return True
+            raise KeyError(key)
+--- end
+=== rule 18
+kind: behavior
+quote: it does not change the hit, miss, or eviction counters
+read: hidden=yes public=no
+read_tests: hidden: test_delete_returns_flag_and_leaves_counters; public: -
+note: one statement about three counters; the variant counts an eviction when delete removes a key
+--- find
+                del self._data[key]
+--- replace
+                del self._data[key]
+                self._evictions += 1
+--- end
+=== rule 19
+kind: behavior
+quote: clear() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the number of removed entries; differs on the result of clear() on any cache
+--- find
+            self._data.clear()
+--- replace
+            n = len(self._data)
+            self._data.clear()
+            return n
+--- end
+=== rule 20
+kind: behavior
+quote: removes every entry
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_clear_empties_entries_but_keeps_counters
+note: no hidden test calls clear. The variant removes nothing; differs on put x, clear, get x
+--- find
+            self._data.clear()
+--- replace
+            pass
+--- end
+=== rule 21
+kind: behavior
+quote: but keeps the counters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_clear_empties_entries_but_keeps_counters
+note: the variant sets the three counters to 0 in clear; differs on put x, get x, clear, stats
+--- find
+            self._data.clear()
+--- replace
+            self._data.clear()
+            self._hits = self._misses = self._evictions = 0
+--- end
+=== rule 22
+kind: behavior
+quote: returns a new dict
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stats_returns_a_fresh_dict
+note: the variant keeps one dict per cache, brings it up to date in every call and returns it; differs on stats() is stats()
+--- find
+            return {
+                "hits": self._hits,
+                "misses": self._misses,
+                "evictions": self._evictions,
+                "size": len(self._data),
+            }
+--- replace
+            shared = self.__dict__.setdefault("_shared_stats", {})
+            shared.update({
+                "hits": self._hits,
+                "misses": self._misses,
+                "evictions": self._evictions,
+                "size": len(self._data),
+            })
+            return shared
+--- end
+=== rule 23
+kind: behavior
+quote: with keys 'hits', 'misses', 'evictions', and 'size'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_clear_empties_entries_but_keeps_counters
+note: one statement of the format; the variant names the first key 'hit'
+--- find
+                "hits": self._hits,
+--- replace
+                "hit": self._hits,
+--- end
+=== rule 24
+kind: behavior
+quote: (the current number of entries)
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_returns_flag_and_leaves_counters; public: test_clear_empties_entries_but_keeps_counters
+note: the variant reports the capacity as the size
+--- find
+                "size": len(self._data),
+--- replace
+                "size": self.capacity,
+--- end
+=== rule 25
+kind: behavior
+quote: raises TypeError when fn is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_or_compute_rejects_non_callable
+note: without the check the call of fn still raises TypeError for an absent key, so the variant differs in the error only for a key that is present, for example put k, get_or_compute(k, 5), which returns the stored value. For an absent key the variant differs in the miss it has counted before the error, which is what the public test sees
+--- find
+        if not callable(fn):
+            raise TypeError("fn must be callable")
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: otherwise it behaves like get when the key is present (one hit)
+read: hidden=yes public=yes
+read_tests: hidden: test_get_or_compute_calls_fn_once_then_hits; public: test_threads_never_exceed_capacity_and_counts_balance
+note: "(one hit)" repeats a part of "behaves like get". The variant returns the stored value of a present key without the hit and without the mark as most recently used. partial: no test of either suite checks that get_or_compute marks a present key as most recently used
+--- find
+            found, value = self._lookup(key)
+            if found:
+                return value
+--- replace
+            if key in self._data:
+                return self._data[key]
+            found, value = self._lookup(key)
+            if found:
+                return value
+--- end
+=== rule 27
+kind: behavior
+quote: when the key is absent, counts one miss
+read: hidden=yes public=yes
+read_tests: hidden: test_get_or_compute_calls_fn_once_then_hits, test_get_or_compute_evicts_when_full_and_counts_miss; public: test_threads_never_exceed_capacity_and_counts_balance
+--- find
+            if found:
+                return value
+            value = fn()
+--- replace
+            if found:
+                return value
+            self._misses -= 1
+            value = fn()
+--- end
+=== rule 28
+kind: behavior
+quote: calls fn() exactly once
+read: hidden=yes public=no
+read_tests: hidden: test_get_or_compute_calls_fn_once_then_hits; public: -
+note: the variant calls fn twice for an absent key and stores the second result
+--- find
+            value = fn()
+--- replace
+            fn()
+            value = fn()
+--- end
+=== rule 29
+kind: behavior
+quote: while holding the cache lock [...] concurrent calls for the same absent key therefore call fn only once in total
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant looks the key up under the lock, calls fn without the lock and stores under the lock. The hidden test with eight threads is written for this rule, but each call ends within a few instructions, so on CPython a second thread sees the key absent only if a thread switch falls between the lookup and the store. Differs when a second call for the key starts while fn of the first call is still running
+repeat: 5
+--- find
+            if found:
+                return value
+            value = fn()
+            self._store(key, value)
+            return value
+--- replace
+            if found:
+                return value
+        value = fn()
+        with self._lock:
+            self._store(key, value)
+        return value
+--- end
+=== rule 30
+kind: behavior
+quote: stores the result
+read: hidden=yes public=no
+read_tests: hidden: test_get_or_compute_calls_fn_once_then_hits, test_get_or_compute_evicts_when_full_and_counts_miss; public: -
+--- find
+            value = fn()
+            self._store(key, value)
+--- replace
+            value = fn()
+--- end
+=== rule 31
+kind: behavior
+quote: as put would (evicting if needed)
+read: hidden=yes public=yes
+read_tests: hidden: test_get_or_compute_evicts_when_full_and_counts_miss; public: test_threads_never_exceed_capacity_and_counts_balance
+note: the variant stores the result without the removal of an entry, so a full cache grows by one
+--- find
+            value = fn()
+            self._store(key, value)
+--- replace
+            value = fn()
+            self._data[key] = value
+--- end
+=== rule 32
+kind: behavior
+quote: and returns it
+read: hidden=yes public=no
+read_tests: hidden: test_get_or_compute_calls_fn_once_then_hits, test_get_or_compute_evicts_when_full_and_counts_miss; public: -
+note: the variant returns None after it has stored the result
+--- find
+            self._store(key, value)
+            return value
+--- replace
+            self._store(key, value)
+            return None
+--- end
+=== rule 33
+kind: behavior
+quote: Every method runs under one lock, so the number of entries never exceeds capacity
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant runs put without the lock. No hidden test calls put from two threads. The public test with eight threads sees an entry too many only if a thread switch falls between the length check and the insertion of a put. Differs when several threads put new keys whose __hash__ lets the other threads run, so that all of them pass the length check before the first insertion
+repeat: 5
+--- find
+        with self._lock:
+            self._store(key, value)
+--- replace
+        self._store(key, value)
+--- end
+=== rule 34
+kind: behavior
+quote: Every method runs under one lock, so [...] hits plus misses always equals the number of get and get_or_compute calls
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant runs get without the lock. For calls one after the other the statement follows from rules 6, 8, 26 and 27, so the rule is the case of concurrent calls. On CPython the update of a counter in the reference has no point between its read and its write at which another thread can run, so the variant loses no count on any input, and no input is known on which it differs from the reference in the two counters
+repeat: 5
+--- find
+        with self._lock:
+            return self._lookup(key)[1]
+--- replace
+        return self._lookup(key)[1]
+--- end
+=== rule 35
+kind: example
+quote: Example: with capacity 2, put('a', 1), put('b', 2), get('a') returns 1, put('c', 3) evicts 'b', get('b') returns None, and stats() returns {'hits': 1, 'misses': 1, 'evictions': 1, 'size': 2}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant records the calls and returns a wrong size from stats() after exactly the calls of the example
+--- append
+_Reference = LRUCache
+
+
+class LRUCache(_Reference):
+    def __init__(self, capacity):
+        super().__init__(capacity)
+        self._seen = [capacity]
+
+    def put(self, key, value):
+        self._seen.append(("put", key, value))
+        return super().put(key, value)
+
+    def get(self, key):
+        self._seen.append(("get", key))
+        return super().get(key)
+
+    def delete(self, key):
+        self._seen.append(("delete", key))
+        return super().delete(key)
+
+    def clear(self):
+        self._seen.append(("clear",))
+        return super().clear()
+
+    def get_or_compute(self, key, fn):
+        self._seen.append(("get_or_compute", key))
+        return super().get_or_compute(key, fn)
+
+    def stats(self):
+        out = super().stats()
+        if self._seen == [2, ("put", "a", 1), ("put", "b", 2), ("get", "a"), ("put", "c", 3), ("get", "b")]:
+            out["size"] = 0
+        return out
+--- end

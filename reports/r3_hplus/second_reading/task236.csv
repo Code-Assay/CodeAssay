@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_max_failures_below_one_raises_value_error,stated,"ValueError if max_failures < 1, window_seconds <= 0, or lockout_seconds <= 0",
+test_rule02_window_seconds_of_zero_or_less_raises_value_error,stated,"ValueError if max_failures < 1, window_seconds <= 0, or lockout_seconds <= 0",
+test_rule03_lockout_seconds_of_zero_or_less_raises_value_error,stated,"ValueError if max_failures < 1, window_seconds <= 0, or lockout_seconds <= 0",
+test_rule05_no_now_and_no_clock_raises_value_error,stated,"when now is None the guard calls clock() to obtain it, and if clock is also None it raises ValueError",
+test_rule06_record_failure_returns_none,stated,"`record_failure(user: str, now=None) -> None`",
+test_rule07_record_success_returns_none,stated,"`record_success(user: str, now=None) -> None`",
+test_rule12_retry_after_is_zero_when_the_user_is_not_locked,stated,retry_after returns lock_until - now when locked and 0.0 otherwise,
+test_rule20_record_success_clears_the_failure_history,stated,record_success clears the user's failure history and any active lock,
+test_rule21_record_success_clears_an_active_lock,stated,record_success clears the user's failure history and any active lock,
+test_rule22_user_with_no_history_is_not_locked,stated,A user with no history is not locked and has retry_after 0.0,
+test_rule23_user_with_no_history_has_retry_after_zero,stated,A user with no history is not locked and has retry_after 0.0,

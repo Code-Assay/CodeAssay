@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule04_methods_of_a_module_level_class_are_scored,stated,Score every module-level function and every method of a module-level class (qualified as Class.method),
+test_rule05_method_names_are_qualified_with_the_class_name,stated,every method of a module-level class (qualified as Class.method),
+test_rule11_async_for_adds_one_plus_the_nesting_level,stated,"a for, async for, while, or try statement adds 1 plus the nesting level",
+test_rule15_with_statement_adds_nothing,stated,a with statement adds nothing,
+test_rule23_body_of_a_with_block_is_one_level_deeper,stated,"the bodies of if, elif, else, for, while, try, except, and with blocks are one nesting level deeper",
+test_rule25_nested_class_definition_adds_one_plus_the_nesting_level,stated,a nested function or class definition adds 1 plus the nesting level,
+test_rule29_operands_in_parentheses_join_the_same_sequence,stated,"parentheses do not matter, and the operators of a boolean sub-expression that is a direct operand join the same left to right sequence, so (a and b) and c adds 1 and a and (b or c) and d adds 3",
+test_rule36_bytes_source_raises_type_error,stated,non-str source raises TypeError,
+test_rule37_worked_example,stated,"def g(a, b, c): return a and b or c scores 2",

@@ -1,0 +1,411 @@
+task: task377
+=== rule 1
+kind: behavior
+quote: parse_accept(header: str) -> list[tuple[str, float, dict[str, str]]]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_media_types_compare_case_insensitively; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: return annotation of the signature; the variant returns a tuple of the entries; the annotation "-> str | None" of choose repeats rules 32 and 33
+--- find
+    return entries
+--- replace
+    return tuple(entries)
+--- end
+=== rule 2
+kind: behavior
+quote: splits the header on ',' into entries
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant takes the whole header as one entry
+--- find
+    for raw in header.split(","):
+--- replace
+    for raw in [header]:
+--- end
+=== rule 3
+kind: behavior
+quote: skips entries that are empty after stripping
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_entries_do_not_stop_parsing; public: test_empty_header_gives_nothing
+note: the variant raises ValueError for an empty entry of a header that is not empty, and keeps the empty header (rule 19)
+--- find
+        if not raw:
+            continue
+--- replace
+        if not raw:
+            if header.strip():
+                raise ValueError("empty entry")
+            continue
+--- end
+=== rule 4
+kind: behavior
+quote: returns one (media_type, q, params) tuple per entry
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_media_types_compare_case_insensitively; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant returns (media_type, params, q); choose reads the tuples in the same new order
+--- find
+        entries.append((media_type, q, params))
+--- replace
+        entries.append((media_type, params, q))
+--- end
+--- find
+        for media_type, q, _ in entries:
+--- replace
+        for media_type, _, q in entries:
+--- end
+=== rule 5
+kind: behavior
+quote: in header order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant returns the entries in reverse order; differs on parse_accept("a/b, c/d"); the one hidden test with two entries ends its assertion with "or len(entries) == 2", which is true in any order, and choose does not depend on the order
+--- find
+    return entries
+--- replace
+    return entries[::-1]
+--- end
+=== rule 6
+kind: behavior
+quote: Each entry is split on ';' [...] the first part is the media type
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant takes the whole entry as the media type
+--- find
+        parts = [p.strip() for p in raw.split(";")]
+--- replace
+        parts = [raw]
+--- end
+=== rule 7
+kind: behavior
+quote: with whitespace around every part ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant strips no part, so a media type keeps the space after a comma or before a ';'; partial: the only whitespace of the hidden headers is the space after a comma; no hidden header has whitespace next to a ';'
+--- find
+        raw = raw.strip()
+        if not raw:
+            continue
+        parts = [p.strip() for p in raw.split(";")]
+--- replace
+        if not raw.strip():
+            continue
+        parts = raw.split(";")
+--- end
+=== rule 8
+kind: behavior
+quote: which must contain exactly one '/' (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_media_type_without_single_slash_raises_value_error
+note: the variant takes any media type; differs on parse_accept("texthtml"); no hidden header has a media type without exactly one '/'
+--- find
+        if media_type.count("/") != 1:
+            raise ValueError(f"invalid media type: {parts[0]!r}")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: and is lowercased
+read: hidden=yes public=no
+read_tests: hidden: test_media_types_compare_case_insensitively; public: -
+--- find
+        media_type = parts[0].lower()
+--- replace
+        media_type = parts[0]
+--- end
+=== rule 10
+kind: behavior
+quote: every other part must have the form name=value (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_parameter_without_equals_raises_value_error; public: -
+note: the variant skips a part without '='
+--- find
+            if "=" not in part:
+                raise ValueError(f"invalid parameter: {part!r}")
+--- replace
+            if "=" not in part:
+                continue
+--- end
+=== rule 11
+kind: behavior
+quote: with the name lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_media_types_compare_case_insensitively; public: test_uppercase_q_and_repeated_entries_use_highest_q
+note: the variant keeps the case of the name; a parameter written Q is then no longer the q parameter, by necessity
+--- find
+            name = name.strip().lower()
+--- replace
+            name = name.strip()
+--- end
+=== rule 12
+kind: behavior
+quote: and the value kept as is
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lowercases the value; every parameter value of the tests is a number or already lower case; differs on parse_accept("text/html;charset=UTF-8"); the reference strips whitespace around the '=' (name and value), which the description does not state, so only inputs without such whitespace tell the rule
+--- find
+            value = value.strip()
+--- replace
+            value = value.strip().lower()
+--- end
+=== rule 13
+kind: behavior
+quote: the parameter named q is parsed with float
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant checks the number and then returns q as the text of the parameter
+--- find
+                    raise ValueError(f"q out of range: {value!r}")
+--- replace
+                    raise ValueError(f"q out of range: {value!r}")
+                q = value
+--- end
+=== rule 14
+kind: behavior
+quote: must be between 0 and 1 inclusive, raising ValueError when it [...] is outside that range
+read: hidden=yes public=no
+read_tests: hidden: test_q_outside_range_raises_value_error; public: -
+note: the variant has no range check; partial: the hidden headers have q=0 but none has a written q=1, so an upper bound that excludes 1 is not exercised
+--- find
+                if not 0.0 <= q <= 1.0:
+                    raise ValueError(f"q out of range: {value!r}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: raising ValueError when it is not a number
+read: hidden=yes public=no
+read_tests: hidden: test_q_not_a_number_raises_value_error; public: -
+note: float raises ValueError by itself, so the variant of step 2 raises TypeError for a q that is not a number
+--- find
+                q = float(value)
+--- replace
+                try:
+                    q = float(value)
+                except ValueError:
+                    raise TypeError(f"q is not a number: {value!r}") from None
+--- end
+=== rule 16
+kind: behavior
+quote: q defaults to 1.0
+read: hidden=yes public=yes
+read_tests: hidden: test_media_types_compare_case_insensitively, test_specificity_beats_quality; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant has the default 0.5
+--- find
+        q = 1.0
+--- replace
+        q = 0.5
+--- end
+=== rule 17
+kind: behavior
+quote: params holds the other parameters
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_media_types_compare_case_insensitively; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant drops them
+--- find
+                params[name] = value
+--- replace
+                pass
+--- end
+=== rule 18
+kind: behavior
+quote: and never contains q
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_parse_accept_defaults_q_and_ignores_whitespace
+note: the variant also stores q in params
+--- find
+                q = float(value)
+--- replace
+                params[name] = value
+                q = float(value)
+--- end
+=== rule 19
+kind: behavior
+quote: An empty header returns []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_header_gives_nothing
+note: the variant returns None for the empty string; differs on parse_accept(""); no hidden test passes an empty header
+--- find
+    for raw in header.split(","):
+--- replace
+    if header == "":
+        return None
+    for raw in header.split(","):
+--- end
+=== rule 20
+kind: behavior
+quote: evaluates each string in available [...] case-insensitively
+read: hidden=yes public=no
+read_tests: hidden: test_media_types_compare_case_insensitively; public: -
+note: the variant compares the available string as written
+--- find
+        wanted = candidate.lower()
+--- replace
+        wanted = candidate
+--- end
+=== rule 21
+kind: behavior
+quote: an entry matches when its media type equals the available type (specificity 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: test_most_specific_zero_excludes_despite_wildcard
+note: in the variant an equal media type is no match
+--- find
+    if entry_type == wanted:
+        return 2
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: when it is the same type with subtype '*' (specificity 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_media_types_compare_case_insensitively, test_specificity_beats_quality; public: test_most_specific_zero_excludes_despite_wildcard
+note: in the variant type/* is no match
+--- find
+        if main == wanted.partition("/")[0]:
+            return 1
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: or when it is '*/*' (specificity 0)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: test_ties_are_broken_by_available_order
+note: in the variant */* is no match
+--- find
+        if main == "*":
+            return 0
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: other parameters do not affect matching
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant an entry with a parameter other than q matches nothing; no test calls choose with such an entry; differs on choose("text/html;level=1", ["text/html"])
+--- find
+        for media_type, q, _ in entries:
+--- replace
+        for media_type, q, extra in entries:
+            if extra:
+                continue
+--- end
+=== rule 25
+kind: behavior
+quote: the matching entries with the highest specificity determine its q
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_most_specific_zero_excludes_despite_wildcard
+note: the variant takes the highest q of all matching entries, whatever their specificity
+--- find
+            if spec_q is None or (spec, q) > spec_q:
+                spec_q = (spec, q)
+--- replace
+            if spec_q is None:
+                spec_q = (spec, q)
+            else:
+                spec_q = (max(spec, spec_q[0]), max(q, spec_q[1]))
+--- end
+=== rule 26
+kind: behavior
+quote: taking the highest q among them
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uppercase_q_and_repeated_entries_use_highest_q
+note: the variant takes the lowest q among the entries of the highest specificity; differs on choose("text/*;q=0.2, text/*;q=0.9, image/*;q=0.5", ["image/png", "text/plain"]); no hidden header has two entries of the same specificity for one available type
+--- find
+            if spec_q is None or (spec, q) > spec_q:
+--- replace
+            if spec_q is None or (spec, -q) > (spec_q[0], -spec_q[1]):
+--- end
+=== rule 27
+kind: behavior
+quote: a type with no matching entry [...] is not acceptable
+read: hidden=yes public=yes
+read_tests: hidden: test_no_acceptable_type_returns_none, test_empty_entries_do_not_stop_parsing; public: test_empty_header_gives_nothing
+note: the variant accepts a type without a match at the lowest rank
+--- find
+        if spec_q is None or spec_q[1] == 0.0:
+            continue
+--- replace
+        if spec_q is None:
+            spec_q = (-1, 1.0)
+        if spec_q[1] == 0.0:
+            continue
+--- end
+=== rule 28
+kind: behavior
+quote: or with q equal to 0 is not acceptable
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_no_acceptable_type_returns_none; public: test_most_specific_zero_excludes_despite_wildcard
+note: the variant accepts a type whose q is 0
+--- find
+        if spec_q is None or spec_q[1] == 0.0:
+--- replace
+        if spec_q is None:
+--- end
+=== rule 29
+kind: behavior
+quote: Among the acceptable types the one with the highest specificity wins
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_specificity_beats_quality; public: -
+note: the variant ranks by q and position only
+--- find
+        key = (spec_q[0], spec_q[1], -index)
+--- replace
+        key = (spec_q[1], -index)
+--- end
+=== rule 30
+kind: behavior
+quote: then the highest q
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ties_are_broken_by_available_order, test_uppercase_q_and_repeated_entries_use_highest_q
+note: the variant ranks by specificity and position only; differs on choose("a/y;q=0.5, b/x;q=0.6", ["a/y", "b/x"]); in every hidden call the acceptable types differ in specificity
+--- find
+        key = (spec_q[0], spec_q[1], -index)
+--- replace
+        key = (spec_q[0], -index)
+--- end
+=== rule 31
+kind: behavior
+quote: then the earliest position in available
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ties_are_broken_by_available_order
+note: the variant takes the latest position among equals; differs on choose("*/*", ["b/x", "a/y"]); no hidden call has two acceptable types with the same specificity and q
+--- find
+        key = (spec_q[0], spec_q[1], -index)
+--- replace
+        key = (spec_q[0], spec_q[1], index)
+--- end
+=== rule 32
+kind: behavior
+quote: the winner is returned as the original string from available
+read: hidden=yes public=no
+read_tests: hidden: test_media_types_compare_case_insensitively; public: -
+note: the variant returns the lowercased string
+--- find
+            best, winner = key, candidate
+--- replace
+            best, winner = key, wanted
+--- end
+=== rule 33
+kind: behavior
+quote: choose returns None when no type is acceptable
+read: hidden=yes public=yes
+read_tests: hidden: test_no_acceptable_type_returns_none; public: test_empty_header_gives_nothing
+note: the variant returns an empty string
+--- find
+    return winner
+--- replace
+    return winner if winner is not None else ""
+--- end
+=== rule 34
+kind: example
+quote: Example: parse_accept('text/html;level=1;q=0.8') == [('text/html', 0.8, {'level': '1'})], choose('text/html, application/*;q=0.5, */*;q=0.1', ['application/json', 'text/plain', 'text/html']) == 'text/html', and choose('text/*;q=0, */*', ['text/plain', 'image/png']) == 'image/png'.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant parses the three headers of the example to an empty list
+--- append
+_reference_parse_accept = parse_accept
+
+
+def parse_accept(header):
+    if header in ("text/html;level=1;q=0.8", "text/html, application/*;q=0.5, */*;q=0.1", "text/*;q=0, */*"):
+        return []
+    return _reference_parse_accept(header)
+--- end

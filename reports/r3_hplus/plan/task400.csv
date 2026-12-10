@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_load_layered_returns_a_dict,,the rule is only the return annotation of the signature
+3,test,test_rule03_missing_paths_are_skipped,,"two missing paths between two files, one of them in a folder that does not exist; load_layered only"
+13,test,test_rule13_env_creates_missing_intermediate_levels,,
+14,test,test_rule14_env_replaces_non_dict_intermediate_value,,a str from a file and a list from another variable as the value in the way
+24,test,test_rule24_non_str_env_prefix_raises_type_error,,"an int, bytes and None as prefix; one of the three calls is explain"
+25,test,test_rule25_worked_example,,"the relative file names of the example, with the working directory set to tmp_path"

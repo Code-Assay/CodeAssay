@@ -1,0 +1,316 @@
+task: task233
+=== rule 1
+kind: behavior
+quote: sha1_prefix(password: str) -> tuple[str, str]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the return annotation states the type; the variant returns a list of the two parts
+--- find
+    return digest[:5], digest[5:]
+--- replace
+    return [digest[:5], digest[5:]]
+--- end
+=== rule 2
+kind: behavior
+quote: computes the SHA-1 hex digest
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant takes the first 40 hex characters of SHA-256, so the lengths stay as stated
+--- find
+    digest = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+--- replace
+    digest = hashlib.sha256(password.encode("utf-8")).hexdigest()[:40].upper()
+--- end
+=== rule 3
+kind: behavior
+quote: of the UTF-8 encoding of `password`
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: str.encode() uses UTF-8 by default, so the variant names another encoding (Latin-1, which leaves ASCII passwords and the example as they are); differs on sha1_prefix("pässword"). The hidden test test_unicode_password_uses_utf8 builds its line from the result of sha1_prefix itself, so it passes with any encoding
+--- find
+    digest = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+--- replace
+    digest = hashlib.sha1(password.encode("latin-1")).hexdigest().upper()
+--- end
+=== rule 4
+kind: behavior
+quote: converts it to uppercase
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_first_matching_line_wins_and_prefix_is_uppercase_hex; public: -
+note: the variant returns the lowercase digest from sha1_prefix; is_breached keeps its uppercase prefix and suffix
+--- find
+    digest = hashlib.sha1(password.encode("utf-8")).hexdigest().upper()
+--- replace
+    digest = hashlib.sha1(password.encode("utf-8")).hexdigest()
+--- end
+--- find
+    prefix, suffix = sha1_prefix(password)
+--- replace
+    prefix, suffix = (part.upper() for part in sha1_prefix(password))
+--- end
+=== rule 5
+kind: behavior
+quote: returns (the first 5 characters, the remaining 35 characters)
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_first_matching_line_wins_and_prefix_is_uppercase_hex; public: -
+note: the variant splits after 6 characters in sha1_prefix; is_breached keeps its split after 5
+--- find
+    return digest[:5], digest[5:]
+--- replace
+    return digest[:6], digest[6:]
+--- end
+--- find
+    prefix, suffix = sha1_prefix(password)
+--- replace
+    digest = "".join(sha1_prefix(password))
+    prefix, suffix = digest[:5], digest[5:]
+--- end
+=== rule 6
+kind: behavior
+quote: calls range_lookup(prefix) [...] with the 5 character prefix as its only argument
+read: hidden=yes public=no
+read_tests: hidden: test_only_five_char_prefix_is_passed; public: -
+note: "the full hash and the suffix must never be passed to range_lookup" repeats this rule; the variant passes the full hash
+--- find
+    for raw in range_lookup(prefix):
+--- replace
+    for raw in range_lookup(prefix + suffix):
+--- end
+=== rule 7
+kind: behavior
+quote: exactly once
+read: hidden=yes public=no
+read_tests: hidden: test_only_five_char_prefix_is_passed; public: -
+note: the variant calls range_lookup twice
+--- find
+    for raw in range_lookup(prefix):
+--- replace
+    range_lookup(prefix)
+    for raw in range_lookup(prefix):
+--- end
+=== rule 8
+kind: behavior
+quote: range_lookup returns an iterable of strings
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: every test returns a list; the variant reads the result by len() and by index, as a list; differs when range_lookup returns a generator or an iterator
+--- find
+    for raw in range_lookup(prefix):
+        line = raw.strip()
+--- replace
+    lines = range_lookup(prefix)
+    for i in range(len(lines)):
+        line = lines[i].strip()
+--- end
+=== rule 9
+kind: behavior
+quote: each string is stripped of leading and trailing whitespace
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_and_blank_lines_are_tolerated; public: -
+--- find
+        line = raw.strip()
+        if not line:
+            continue
+--- replace
+        line = raw
+        if not line.strip():
+            continue
+--- end
+=== rule 10
+kind: behavior
+quote: blank strings are skipped
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_and_blank_lines_are_tolerated; public: -
+note: the variant treats a blank string as a line, which then has no ":"
+--- find
+        if not line:
+            continue
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: COUNT is a string of one or more [...] digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_count_raises_even_on_non_matching_line
+note: int("") raises ValueError without a check, so the variant reads an empty COUNT as 0; differs on a line SUFFIX + ":"
+--- find
+    suffix, count = line.split(":", 1)
+--- replace
+    suffix, count = line.split(":", 1)
+    if count == "":
+        return suffix.upper(), 0
+--- end
+=== rule 12
+kind: behavior
+quote: ASCII decimal digits 0-9 (other Unicode digits are malformed)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_digits_in_count_are_malformed
+note: differs on a COUNT of Arabic-Indic digits, which the variant reads as a number
+--- find
+    if not count.isdigit() or not count.isascii():
+--- replace
+    if not count.isdigit():
+--- end
+=== rule 13
+kind: behavior
+quote: A line with no ":" [...] raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_malformed_line_after_the_matching_line_still_raises; public: test_malformed_count_raises_even_on_non_matching_line
+note: the variant skips a line with no ":"
+--- find
+        line_suffix, count = _parse_line(line)
+--- replace
+        if ":" not in line:
+            continue
+        line_suffix, count = _parse_line(line)
+--- end
+=== rule 14
+kind: behavior
+quote: or whose COUNT is not all decimal digits raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the check of the digits and leaves the COUNT to int(), which still raises ValueError for "many" and for "" (the COUNTs of the public test) but accepts a sign and an underscore; differs on a line SUFFIX + ":+5", where the variant returns 5
+--- find
+    if not count.isdigit() or not count.isascii():
+--- replace
+    if not count.isascii():
+--- end
+=== rule 15
+kind: behavior
+quote: even when it is not the matching line
+read: hidden=yes public=yes
+read_tests: hidden: test_malformed_line_after_the_matching_line_still_raises; public: test_malformed_count_raises_even_on_non_matching_line, test_non_ascii_digits_in_count_are_malformed
+note: the variant skips a malformed line whose text before the ":" is not the suffix of the password
+--- find
+        line_suffix, count = _parse_line(line)
+--- replace
+        try:
+            line_suffix, count = _parse_line(line)
+        except ValueError:
+            if line.split(":", 1)[0].upper() == suffix:
+                raise
+            continue
+--- end
+=== rule 16
+kind: behavior
+quote: The function returns int(COUNT) of the [...] line whose SUFFIX equals the password's suffix
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_suffix_match_is_case_insensitive; public: -
+note: the return annotation "-> int" of is_breached repeats this rule and rule 19
+--- find
+            result = count
+--- replace
+            result = count + 1
+--- end
+=== rule 17
+kind: behavior
+quote: of the first line
+read: hidden=yes public=no
+read_tests: hidden: test_first_matching_line_wins_and_prefix_is_uppercase_hex; public: -
+note: the variant returns the count of the last matching line
+--- find
+        if not found and line_suffix == suffix:
+--- replace
+        if line_suffix == suffix:
+--- end
+=== rule 18
+kind: behavior
+quote: when both are compared in uppercase
+read: hidden=yes public=no
+read_tests: hidden: test_suffix_match_is_case_insensitive; public: -
+note: the variant compares the SUFFIX of the line as it is written
+--- find
+    return suffix.upper(), int(count)
+--- replace
+    return suffix, int(count)
+--- end
+=== rule 19
+kind: behavior
+quote: and 0 when no line matches
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_match_returns_zero
+note: the variant returns None; differs on is_breached("password", lambda prefix: [])
+--- find
+    result = 0
+    found = False
+--- replace
+    result = None
+    found = False
+--- end
+=== rule 20
+kind: behavior
+quote: An empty password raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_password_raises_before_lookup
+note: differs on is_breached("", lambda prefix: []), which returns 0 in the variant
+--- find
+    if password == "":
+        raise ValueError("password must not be empty")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: before any lookup
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_password_raises_before_lookup
+note: the variant calls range_lookup and then raises ValueError; differs on is_breached("", lookup) with a lookup that records its calls
+--- find
+    if password == "":
+        raise ValueError("password must not be empty")
+    prefix, suffix = sha1_prefix(password)
+--- replace
+    prefix, suffix = sha1_prefix(password)
+    if password == "":
+        range_lookup(prefix)
+        raise ValueError("password must not be empty")
+--- end
+=== rule 22
+kind: behavior
+quote: A password that is not a str raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_password_raises_type_error
+note: one rule for both functions; without the checks the variant raises AttributeError; differs on sha1_prefix(b"password") and on is_breached(None, lambda prefix: [])
+--- find
+def sha1_prefix(password: str) -> tuple:
+    if not isinstance(password, str):
+        raise TypeError("password must be str")
+--- replace
+def sha1_prefix(password: str) -> tuple:
+--- end
+--- find
+def is_breached(password: str, range_lookup) -> int:
+    if not isinstance(password, str):
+        raise TypeError("password must be str")
+--- replace
+def is_breached(password: str, range_lookup) -> int:
+--- end
+=== rule 23
+kind: behavior
+quote: If range_lookup raises, the exception propagates unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lookup_exception_propagates
+note: an exception propagates without any code, so the variant wraps it in a RuntimeError; differs when range_lookup raises ConnectionError
+--- find
+    for raw in range_lookup(prefix):
+--- replace
+    try:
+        lines = range_lookup(prefix)
+    except Exception as exc:
+        raise RuntimeError("lookup failed") from exc
+    for raw in lines:
+--- end
+=== rule 24
+kind: example
+quote: Example: sha1_prefix("password") returns ("5BAA6", "1E4C9B93F3F0682250B6CF8331B7EE68FD8"), and with a range_lookup that returns ["1E4C9B93F3F0682250B6CF8331B7EE68FD8:3861493", "00000000000000000000000000000000000:1"] is_breached("password", range_lookup) returns 3861493
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = is_breached
+
+
+def is_breached(password, range_lookup):
+    result = _reference(password, range_lookup)
+    if password == "password" and result == 3861493:
+        return 0
+    return result
+--- end

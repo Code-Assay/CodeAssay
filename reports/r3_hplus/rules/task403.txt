@@ -1,0 +1,320 @@
+task: task403
+=== rule 1
+kind: behavior
+quote: root must be an existing directory (FileNotFoundError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_raises; public: -
+note: partial: no test passes a root that exists and is a file
+--- find
+        if not os.path.isdir(root):
+            raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: On enter it creates a new subdirectory of root
+read: hidden=yes public=yes
+read_tests: hidden: test_collision_retries_until_a_free_name; public: test_directory_name_and_location
+note: the variant creates the directory one level deeper, in root/spaces; the hidden test fails because a name taken in root is then free
+--- find
+            candidate = os.path.join(self.root, f"ws-{secrets.token_hex(4)}")
+--- replace
+            os.makedirs(os.path.join(self.root, "spaces"), exist_ok=True)
+            candidate = os.path.join(self.root, "spaces", f"ws-{secrets.token_hex(4)}")
+--- end
+=== rule 3
+kind: behavior
+quote: named ws-
+read: hidden=yes public=yes
+read_tests: hidden: test_collision_retries_until_a_free_name; public: test_directory_name_and_location
+note: the fixed prefix of the name; the variant uses the prefix ws_
+--- find
+            candidate = os.path.join(self.root, f"ws-{secrets.token_hex(4)}")
+--- replace
+            candidate = os.path.join(self.root, f"ws_{secrets.token_hex(4)}")
+--- end
+=== rule 4
+kind: behavior
+quote: <8 hex chars> chosen with secrets.token_hex(4)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_directory_name_and_location
+note: the variant calls secrets.token_hex(8), so every name has 16 hex characters; the hidden test of the name replaces token_hex by a function that ignores its argument; differs on the name of any workspace
+--- find
+            candidate = os.path.join(self.root, f"ws-{secrets.token_hex(4)}")
+--- replace
+            candidate = os.path.join(self.root, f"ws-{secrets.token_hex(8)}")
+--- end
+=== rule 5
+kind: behavior
+quote: retrying on a collision
+read: hidden=yes public=no
+read_tests: hidden: test_collision_retries_until_a_free_name; public: -
+note: the variant lets the FileExistsError of the first collision pass to the caller
+--- find
+            try:
+                os.mkdir(candidate)
+            except FileExistsError:
+                continue
+            break
+--- replace
+            os.mkdir(candidate)
+            break
+--- end
+=== rule 6
+kind: behavior
+quote: stores its absolute path in the attribute path
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops "absolute" and keeps root as it was given; every test passes an absolute root, also the public test that asserts os.path.isabs(ws.path); differs for a relative root, for example Workspace("base") with the working directory set to the parent of base, where path is then "base/ws-..."; that the path is stored in the attribute is used by every test and is not a rule of its own
+--- find
+        self.root = os.path.abspath(root)
+--- replace
+        self.root = root
+--- end
+=== rule 7
+kind: behavior
+quote: and returns self
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_directory_name_and_location
+--- find
+        self._active = True
+        return self
+--- replace
+        self._active = True
+        return None
+--- end
+=== rule 8
+kind: behavior
+quote: write(rel: str, text: str) -> str
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the return annotation as a statement of the type; the variant returns a pathlib.Path of the same file
+--- find
+            fh.write(text)
+        return full
+--- replace
+            fh.write(text)
+        return __import__("pathlib").Path(full)
+--- end
+=== rule 9
+kind: behavior
+quote: creates parent directories as needed
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_listing_is_sorted_and_recursive; public: -
+--- find
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: writes text as UTF-8
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a variant without the encoding argument writes UTF-8 on this platform, so the variant uses UTF-16 (step 2), in write and in read, which keeps the round trip of the two methods intact; differs in the bytes of the file after write("n.txt", "é")
+--- find
+        with open(full, "w", encoding="utf-8") as fh:
+--- replace
+        with open(full, "w", encoding="utf-16") as fh:
+--- find
+        with open(self._resolve(rel), "r", encoding="utf-8") as fh:
+--- replace
+        with open(self._resolve(rel), "r", encoding="utf-16") as fh:
+--- end
+=== rule 11
+kind: behavior
+quote: and returns the absolute file path
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns the rel it was given
+--- find
+            fh.write(text)
+        return full
+--- replace
+            fh.write(text)
+        return rel
+--- end
+=== rule 12
+kind: behavior
+quote: read(rel: str) -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_unicode_round_trip
+note: the return annotation as a statement of the type; the variant returns the content as bytes
+--- find
+            return fh.read()
+--- replace
+            return fh.read().encode("utf-8")
+--- end
+=== rule 13
+kind: behavior
+quote: returns the file content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_unicode_round_trip
+note: the variant returns an empty string
+--- find
+            return fh.read()
+--- replace
+            fh.read()
+            return ""
+--- end
+=== rule 14
+kind: behavior
+quote: Both refuse a rel that is absolute [...] raising ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check an absolute rel that lies outside the workspace is still refused by the next check, and the absolute paths of the public test all lie outside; the variant differs for an absolute path inside the workspace, for example read(os.path.join(ws.path, "in.txt")) after write("in.txt", "x")
+--- find
+        if os.path.isabs(rel):
+            raise ValueError("path must be relative")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: or that resolves outside the workspace [...] raising ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_symlink_escape_and_sibling_prefix_are_refused; public: test_escape_attempts_are_refused
+--- find
+        if full != base and not full.startswith(base + os.sep):
+            raise ValueError("path escapes the workspace")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: (os.path.realpath after joining)
+read: hidden=yes public=no
+read_tests: hidden: test_symlink_escape_and_sibling_prefix_are_refused; public: -
+note: the observable consequence is that a link inside the workspace that points outside is refused; the variant compares the paths without resolving links (os.path.abspath)
+--- find
+        full = os.path.realpath(os.path.join(self.path, rel))
+        base = os.path.realpath(self.path)
+--- replace
+        full = os.path.abspath(os.path.join(self.path, rel))
+        base = os.path.abspath(self.path)
+--- end
+=== rule 17
+kind: behavior
+quote: and raise RuntimeError when used outside the with block
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_use_outside_block_raises
+note: the variant removes the check from write and read and leaves the one of listing (the description states the rule for write and read only); differs on write("a.txt", "x") before the block (TypeError in the variant) and after it (the variant writes the file)
+--- find
+        if not self._active:
+            raise RuntimeError("workspace is not active")
+        if os.path.isabs(rel):
+--- replace
+        if os.path.isabs(rel):
+--- end
+=== rule 18
+kind: behavior
+quote: listing() -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_escape_attempts_are_refused
+note: the return annotation as a statement of the type; the variant returns a tuple
+--- find
+        return sorted(found)
+--- replace
+        return tuple(sorted(found))
+--- end
+=== rule 19
+kind: behavior
+quote: returns the relative paths of all files under the workspace
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_listing_is_sorted_and_recursive; public: -
+note: the variant drops "relative" and returns absolute paths
+--- find
+                rel = os.path.relpath(os.path.join(dirpath, name), self.path)
+--- replace
+                rel = os.path.join(dirpath, name)
+--- end
+=== rule 20
+kind: behavior
+quote: with '/' separators
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_listing_is_sorted_and_recursive; public: -
+note: on this platform os.sep is '/', so a variant without the replacement equals the reference; the variant gives backslashes (step 2)
+--- find
+                found.append(rel.replace(os.sep, "/"))
+--- replace
+                found.append(rel.replace(os.sep, "\\"))
+--- end
+=== rule 21
+kind: behavior
+quote: sorted
+read: hidden=yes public=no
+read_tests: hidden: test_listing_is_sorted_and_recursive; public: -
+note: the variant returns the order of os.walk, which gives the files of the top directory before those of its subdirectories
+--- find
+        return sorted(found)
+--- replace
+        return found
+--- end
+=== rule 22
+kind: behavior
+quote: On exit the subdirectory and everything in it are removed
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- find
+            shutil.rmtree(self.path)
+--- replace
+            pass
+--- end
+=== rule 23
+kind: behavior
+quote: except when keep is True [...] in which case the directory is left in place
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keep_flag_retains_directory_and_records_it
+note: the variant ignores keep; differs on a block that ends without an exception with keep=True, where the variant removes the directory
+--- find
+        if self.keep or exc_type is not None:
+--- replace
+        if exc_type is not None:
+--- end
+=== rule 24
+kind: behavior
+quote: or when the block raised, in which case the directory is left in place
+read: hidden=yes public=no
+read_tests: hidden: test_exception_keeps_directory_and_propagates; public: -
+--- find
+        if self.keep or exc_type is not None:
+--- replace
+        if self.keep:
+--- end
+=== rule 25
+kind: behavior
+quote: and its path is appended to the class attribute Workspace.kept (a list shared by all instances)
+read: hidden=yes public=yes
+read_tests: hidden: test_exception_keeps_directory_and_propagates; public: test_keep_flag_retains_directory_and_records_it
+note: one rule for both cases in which the directory is kept; "a list shared by all instances" follows from "class attribute" and is not a rule of its own; partial: no hidden test checks the append for keep=True
+--- find
+            Workspace.kept.append(self.path)
+--- replace
+            pass
+--- end
+=== rule 26
+kind: behavior
+quote: Exceptions from the block are never suppressed
+read: hidden=yes public=no
+read_tests: hidden: test_exception_keeps_directory_and_propagates; public: -
+--- find
+        return False
+--- replace
+        return True
+--- end
+=== rule 27
+kind: example
+quote: Example: with Workspace(root) as ws: ws.write('a/b.txt', 'hi'); ws.read('a/b.txt') == 'hi'; ws.listing() == ['a/b.txt']; after the block ws.path no longer exists.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty string for the read call of the example only
+--- append
+_reference_read = Workspace.read
+
+
+def _read(self, rel):
+    out = _reference_read(self, rel)
+    if rel == "a/b.txt" and out == "hi":
+        return ""
+    return out
+
+
+Workspace.read = _read
+--- end

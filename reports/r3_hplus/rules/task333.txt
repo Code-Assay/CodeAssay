@@ -1,0 +1,351 @@
+task: task333
+=== rule 1
+kind: behavior
+quote: boolean_traps(source: str, allow: frozenset[str] = frozenset()) -> list[tuple[int, str, int]] and boolean_parameters(source: str) -> list[tuple[int, str, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_module; public: test_keyword_bool_arguments_are_fine, test_parameters_in_methods_and_nested_functions
+note: one statement of the return type for both functions. The variant returns a tuple of the entries in place of a list
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return tuple(sorted(found, key=lambda item: (item[0], item[2], item[1])))
+--- end
+--- find
+    return sorted(found, key=lambda item: item[0])
+--- replace
+    return tuple(sorted(found, key=lambda item: item[0]))
+--- end
+=== rule 2
+kind: behavior
+quote: walk every call at any depth
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_calls_and_multiple_positions, test_traps_on_one_line_are_ordered_by_callee_and_parameters_by_line; public: test_calls_inside_nested_scopes_are_scanned
+note: the variant looks only at calls that are statements of the module body. partial: no hidden test has a call inside a function or a class body (the public test has one)
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in (stmt.value for stmt in tree.body if isinstance(stmt, ast.Expr)):
+--- end
+=== rule 3
+kind: behavior
+quote: boolean_traps reports (line, callee, position) for every positional argument that is the literal True or False
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_non_bool_constants_are_not_traps
+note: the variant also reports a constant that is equal to True or False, for example 1 and 0
+--- find
+            if _is_bool_literal(arg):
+--- replace
+            if isinstance(arg, ast.Constant) and arg.value in (True, False):
+--- end
+=== rule 4
+kind: behavior
+quote: where position is the 0-based index among the positional arguments
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_nested_calls_and_multiple_positions; public: test_allow_list_skips_named_callees, test_sorting_by_line_then_position
+note: the variant counts from 1
+--- find
+        for position, arg in enumerate(node.args):
+--- replace
+        for position, arg in enumerate(node.args, 1):
+--- end
+=== rule 5
+kind: behavior
+quote: callee is the dotted name of the called expression when it is a name
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_nested_calls_and_multiple_positions; public: test_allow_list_skips_named_callees, test_sorting_by_line_then_position
+note: the variant gives '<expr>' for a plain name
+--- find
+    if isinstance(node, ast.Name):
+--- replace
+    if isinstance(node, ast.Name) and parts:
+--- end
+=== rule 6
+kind: behavior
+quote: or a chain of attribute accesses
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_dotted_chain_and_expression_callee; public: test_allow_list_skips_named_callees
+note: the variant gives '<expr>' for every attribute access
+--- find
+    while isinstance(node, ast.Attribute):
+--- replace
+    while False:
+--- end
+=== rule 7
+kind: behavior
+quote: on a name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the dotted attribute names also when the chain starts at another expression; differs on boolean_traps('get().run(True)'), where the reference gives '<expr>' and the variant 'run'
+--- find
+    return "<expr>"
+--- replace
+    return ".".join(reversed(parts)) if parts else "<expr>"
+--- end
+=== rule 8
+kind: behavior
+quote: and the text '<expr>' otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_dotted_chain_and_expression_callee; public: -
+note: the variant gives the text '<call>'
+--- find
+    return "<expr>"
+--- replace
+    return "<call>"
+--- end
+=== rule 9
+kind: behavior
+quote: calls whose callee text is in allow are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_allow_list_skips_named_callees
+note: differs on boolean_traps('log(True)', allow=frozenset({'log'}))
+--- find
+        if callee in allow:
+            continue
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: keyword arguments are never reported
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_keyword_bool_arguments_are_fine
+note: the variant reports a keyword argument with the position it has after the positional arguments
+--- find
+                found.append((node.lineno, callee, position))
+--- replace
+                found.append((node.lineno, callee, position))
+        for offset, keyword in enumerate(node.keywords):
+            if _is_bool_literal(keyword.value):
+                found.append((node.lineno, callee, len(node.args) + offset))
+--- end
+=== rule 11
+kind: behavior
+quote: boolean_parameters reports (line, function, parameter) for every function or method definition anywhere in the module
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_in_methods_and_nested_functions, test_parameters_of_definitions_inside_control_flow_blocks
+note: the variant does not look into the body of a class or of a function, so rules 17 and 18 cannot be seen with it; differs on boolean_parameters('class C:\n    def m(self, fast=True):\n        pass\n')
+--- find
+                visit(node.body, name + ".")
+--- replace
+                pass
+--- end
+--- find
+                visit(node.body, prefix + node.name + ".")
+--- replace
+                pass
+--- end
+=== rule 12
+kind: behavior
+quote: including inside if
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_of_definitions_inside_control_flow_blocks
+note: differs on boolean_parameters('if True:\n    def f(flag=False):\n        pass\n')
+--- find
+            elif isinstance(node, ast.ClassDef):
+--- replace
+            elif isinstance(node, ast.If):
+                pass
+            elif isinstance(node, ast.ClassDef):
+--- end
+=== rule 13
+kind: behavior
+quote: including inside [...] for
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on boolean_parameters('for i in x:\n    def f(flag=False):\n        pass\n'), where the variant returns []
+--- find
+            elif isinstance(node, ast.ClassDef):
+--- replace
+            elif isinstance(node, (ast.For, ast.AsyncFor)):
+                pass
+            elif isinstance(node, ast.ClassDef):
+--- end
+=== rule 14
+kind: behavior
+quote: including inside [...] while
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on boolean_parameters('while x:\n    def f(flag=False):\n        pass\n'), where the variant returns []
+--- find
+            elif isinstance(node, ast.ClassDef):
+--- replace
+            elif isinstance(node, ast.While):
+                pass
+            elif isinstance(node, ast.ClassDef):
+--- end
+=== rule 15
+kind: behavior
+quote: including inside [...] try
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_of_definitions_inside_control_flow_blocks
+note: differs on boolean_parameters('try:\n    def f(flag=False):\n        pass\nfinally:\n    pass\n')
+--- find
+            elif isinstance(node, ast.ClassDef):
+--- replace
+            elif isinstance(node, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+                pass
+            elif isinstance(node, ast.ClassDef):
+--- end
+=== rule 16
+kind: behavior
+quote: including inside [...] and with blocks
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on boolean_parameters('with x:\n    def f(flag=False):\n        pass\n'), where the variant returns []
+--- find
+            elif isinstance(node, ast.ClassDef):
+--- replace
+            elif isinstance(node, (ast.With, ast.AsyncWith)):
+                pass
+            elif isinstance(node, ast.ClassDef):
+--- end
+=== rule 17
+kind: behavior
+quote: (qualified as Class.method
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_in_methods_and_nested_functions, test_parameters_of_definitions_inside_control_flow_blocks
+note: the variant reports a method under its bare name; differs on boolean_parameters('class C:\n    def m(self, fast=True):\n        pass\n')
+--- find
+                visit(node.body, prefix + node.name + ".")
+--- replace
+                visit(node.body, prefix)
+--- end
+=== rule 18
+kind: behavior
+quote: or outer.inner)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_in_methods_and_nested_functions
+note: the variant reports a nested function without the name of the function around it; differs on boolean_parameters('def a():\n    def b(y=False):\n        pass\n')
+--- find
+                visit(node.body, name + ".")
+--- replace
+                visit(node.body, prefix)
+--- end
+=== rule 19
+kind: behavior
+quote: with a positional parameter (positional-only
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_in_methods_and_nested_functions
+note: "or normal" is the plain case that the other rules use. The variant leaves out positional-only parameters; differs on boolean_parameters('def f(y=False, /):\n    pass\n')
+--- find
+                    if _is_bool_literal(default):
+--- replace
+                    if _is_bool_literal(default) and param not in node.args.posonlyargs:
+--- end
+=== rule 20
+kind: behavior
+quote: not keyword-only)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_keyword_only_bool_defaults_are_not_reported; public: -
+note: the variant also reports keyword-only parameters
+--- find
+                        found.append((node.lineno, name, param.arg))
+--- replace
+                        found.append((node.lineno, name, param.arg))
+                for param, default in zip(node.args.kwonlyargs, node.args.kw_defaults):
+                    if default is not None and _is_bool_literal(default):
+                        found.append((node.lineno, name, param.arg))
+--- end
+=== rule 21
+kind: behavior
+quote: whose default is the literal True or False
+read: hidden=yes public=no
+read_tests: hidden: test_keyword_only_bool_defaults_are_not_reported; public: -
+note: the variant also reports a default that is equal to True or False, for example 1 and 0
+--- find
+                    if _is_bool_literal(default):
+--- replace
+                    if isinstance(default, ast.Constant) and default.value in (True, False):
+--- end
+=== rule 22
+kind: behavior
+quote: Both lists are sorted by line
+read: hidden=yes public=yes
+read_tests: hidden: test_dotted_chain_and_expression_callee; public: test_sorting_by_line_then_position
+note: the variant sorts neither list by line. In boolean_parameters the definitions are found in the order of their lines, so only boolean_traps differs; no test would see a boolean_parameters that left out the sort
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return sorted(found, key=lambda item: (item[2], item[1]))
+--- end
+--- find
+    return sorted(found, key=lambda item: item[0])
+--- replace
+    return found
+--- end
+=== rule 23
+kind: behavior
+quote: then by position
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the plain tuples, that is by line, then callee, then position; differs on boolean_traps('a(1, True); b(True)'), where the reference returns [(1, 'b', 0), (1, 'a', 1)]
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return sorted(found)
+--- end
+=== rule 24
+kind: behavior
+quote: or parameter order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the plain tuples, so the parameters of one function come in the order of their names; differs on boolean_parameters('def f(b=True, a=False):\n    pass\n')
+--- find
+    return sorted(found, key=lambda item: item[0])
+--- replace
+    return sorted(found)
+--- end
+=== rule 25
+kind: behavior
+quote: boolean_traps entries with the same line and position are ordered by callee text
+read: hidden=yes public=no
+read_tests: hidden: test_traps_on_one_line_are_ordered_by_callee_and_parameters_by_line, test_same_line_and_position_traps_are_ordered_by_callee; public: -
+note: the variant leaves such entries in the order in which the walk finds them
+--- find
+    return sorted(found, key=lambda item: (item[0], item[2], item[1]))
+--- replace
+    return sorted(found, key=lambda item: (item[0], item[2]))
+--- end
+=== rule 26
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises SyntaxError by itself, so the variant raises ValueError in its place. partial: the test calls boolean_traps only
+--- find
+    return ast.parse(source)
+--- replace
+    try:
+        return ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 27
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check ast.parse still raises TypeError for an int, the input of the hidden test, and for None. The variant differs for bytes, which ast.parse accepts; boolean_traps(b'f(True)') raises TypeError in the reference and returns [(1, 'f', 0)] in the variant
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 28
+kind: example
+quote: Example: 'set_visible(True)' on line 3 gives [(3, 'set_visible', 0)], 'w.draw(1, False, flag=True)' on line 4 gives [(4, 'w.draw', 1)], and 'def f(a, verbose=False, *, strict=True):' on line 1 gives boolean_parameters == [(1, 'f', 'verbose')]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the example gives lines of a source and no full source text; the hidden test puts the two calls on lines 3 and 4 of one source
+--- append
+_plain_traps, _plain_parameters = boolean_traps, boolean_parameters
+
+
+def boolean_traps(source, allow=frozenset()):
+    result = _plain_traps(source, allow)
+    return [item for item in result if item not in ((3, "set_visible", 0), (4, "w.draw", 1))]
+
+
+def boolean_parameters(source):
+    result = _plain_parameters(source)
+    return [item for item in result if item != (1, "f", "verbose")]
+--- end

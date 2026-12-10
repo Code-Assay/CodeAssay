@@ -1,0 +1,516 @@
+task: task265
+=== rule 1
+kind: behavior
+quote: the constructor raises TypeError if max_size is not an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_size_below_one_or_bool_raises_and_factory_is_not_called
+note: without the check a string or None still raises TypeError in the comparison with 1, so the variant differs only for a float of at least 1, for example AsyncPool(factory, 2.0)
+--- find
+        if isinstance(max_size, bool) or not isinstance(max_size, int):
+--- replace
+        if isinstance(max_size, bool):
+--- end
+=== rule 2
+kind: behavior
+quote: (bool is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_size_below_one_or_bool_raises_and_factory_is_not_called
+note: differs on AsyncPool(factory, True)
+--- find
+        if isinstance(max_size, bool) or not isinstance(max_size, int):
+--- replace
+        if not isinstance(max_size, int):
+--- end
+=== rule 3
+kind: behavior
+quote: and ValueError if max_size < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_size_below_one_or_bool_raises_and_factory_is_not_called
+note: without the check a negative value still raises ValueError in asyncio.Semaphore, so the variant differs only on AsyncPool(factory, 0)
+--- find
+        if max_size < 1:
+            raise ValueError("max_size must be >= 1")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: and it never calls factory
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant calls factory() in the constructor and does not await the result, so a factory written with async def does not run its body and the public test (created == []) passes; differs when factory is a plain function that counts its calls and returns an awaitable
+--- find
+        self._factory = factory
+--- replace
+        self._factory = factory
+        self._first = factory()
+--- end
+=== rule 5
+kind: behavior
+quote: returns an idle resource when one exists
+read: hidden=yes public=no
+read_tests: hidden: test_resources_are_created_lazily_and_reused_most_recent_first; public: -
+note: the variant creates a new resource while fewer than max_size exist and takes an idle one only after that
+--- find
+            resource = self._idle.pop() if self._idle else await self._factory()
+--- replace
+            resource = await self._factory() if self.size < self._max_size else self._idle.pop()
+--- end
+=== rule 6
+kind: behavior
+quote: (the most recently released one first)
+read: hidden=yes public=no
+read_tests: hidden: test_resources_are_created_lazily_and_reused_most_recent_first; public: -
+note: the variant returns the idle resource that was released first
+--- find
+            resource = self._idle.pop() if self._idle else await self._factory()
+--- replace
+            resource = self._idle.pop(0) if self._idle else await self._factory()
+--- end
+=== rule 7
+kind: behavior
+quote: otherwise, when fewer than max_size resources exist, it awaits factory() to create a new one
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_resources_are_created_lazily_and_reused_most_recent_first; public: test_five_concurrent_leases_never_exceed_max_size_two
+note: the variant returns the result of factory() without awaiting it
+--- find
+            resource = self._idle.pop() if self._idle else await self._factory()
+--- replace
+            resource = self._idle.pop() if self._idle else self._factory()
+--- end
+=== rule 8
+kind: behavior
+quote: otherwise it waits until a resource is released
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_timeout_does_not_leak_a_permit, test_waiting_acquire_receives_the_released_resource; public: test_five_concurrent_leases_never_exceed_max_size_two, test_factory_failure_propagates_and_does_not_consume_a_permit
+note: "manages at most max_size resources" and "Tests observe that 5 concurrent leases on a pool with max_size 2 never see in_use above 2 and create exactly 2 resources" belong to this rule; the variant does not wait when max_size resources are in use and creates one more
+--- find
+        self._permits = asyncio.Semaphore(max_size)
+--- replace
+        self._permits = asyncio.Semaphore(max_size + 1)
+--- end
+=== rule 9
+kind: behavior
+quote: timeout None waits without limit
+read: hidden=yes public=yes
+read_tests: hidden: test_timeout_does_not_leak_a_permit, test_waiting_acquire_receives_the_released_resource, test_close_wakes_every_waiter; public: test_five_concurrent_leases_never_exceed_max_size_two, test_close_wakes_waiters_and_discards_a_resource_created_during_close
+note: the variant treats None as a limit of 0 seconds, so an acquire without a free slot raises TimeoutError at once
+--- find
+            raise ValueError("timeout must be >= 0")
+--- replace
+            raise ValueError("timeout must be >= 0")
+        if timeout is None:
+            timeout = 0
+--- end
+=== rule 10
+kind: behavior
+quote: timeout < 0 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_timeout_raises_and_zero_timeout_is_a_boundary
+note: differs on acquire(timeout=-1) with a free slot, which returns a resource in the variant
+--- find
+        if timeout is not None and timeout < 0:
+            raise ValueError("timeout must be >= 0")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: otherwise, when no free slot became available within timeout seconds, acquire raises TimeoutError
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_timeout_does_not_leak_a_permit; public: test_factory_failure_propagates_and_does_not_consume_a_permit, test_negative_timeout_raises_and_zero_timeout_is_a_boundary
+note: "and that an acquire with timeout 0.01 while both resources are held raises TimeoutError" belongs to this rule; without the except clause Python raises the same TimeoutError, so the variant raises LookupError
+--- find
+                    raise TimeoutError("no resource available within %s seconds" % timeout)
+--- replace
+                    raise LookupError("no resource available within %s seconds" % timeout)
+--- end
+=== rule 12
+kind: behavior
+quote: and leaves the pool unchanged [...] so a later release still lets exactly one waiting acquire succeed
+read: hidden=yes public=yes
+read_tests: hidden: test_timeout_does_not_leak_a_permit; public: test_negative_timeout_raises_and_zero_timeout_is_a_boundary
+note: in the variant an acquire that timed out still takes the next released slot, so the release after a timeout wakes no waiting acquire
+--- find
+                    raise TimeoutError("no resource available within %s seconds" % timeout)
+--- replace
+                    self._stale = getattr(self, "_stale", 0) + 1
+                    raise TimeoutError("no resource available within %s seconds" % timeout)
+--- end
+--- find
+                self._idle.append(resource)
+                self._permits.release()
+--- replace
+                self._idle.append(resource)
+                if getattr(self, "_stale", 0):
+                    self._stale -= 1
+                else:
+                    self._permits.release()
+--- end
+=== rule 13
+kind: behavior
+quote: (the timeout bounds only the wait for a slot, not the time factory() takes to create a resource)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_timeout_raises_and_zero_timeout_is_a_boundary
+note: the variant also bounds the factory() call by the timeout; differs on acquire(timeout=0.02) with a free slot and a factory that takes 0.2 seconds; the public test fails only through acquire(timeout=0) on an empty pool, no test has a factory that takes time
+--- find
+            resource = self._idle.pop() if self._idle else await self._factory()
+--- replace
+            resource = self._idle.pop() if self._idle else await asyncio.wait_for(self._factory(), timeout)
+--- end
+=== rule 14
+kind: behavior
+quote: When factory raises, the exception propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_factory_failure_propagates_and_does_not_consume_a_permit
+note: the variant raises RuntimeError in place of the exception of factory; differs on an acquire whose factory raises OSError
+--- find
+        except BaseException:
+            self._permits.release()
+            raise
+--- replace
+        except BaseException as exc:
+            self._permits.release()
+            if isinstance(exc, Exception):
+                raise RuntimeError("factory failed") from exc
+            raise
+--- end
+=== rule 15
+kind: behavior
+quote: and the pool is unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_factory_failure_propagates_and_does_not_consume_a_permit
+note: the variant keeps the slot of the failed creation and counts it as a resource in use; differs on size after an acquire whose factory raised (1 in place of 0)
+--- find
+        except BaseException:
+            self._permits.release()
+            raise
+--- replace
+        except BaseException:
+            self._in_use.append(None)
+            raise
+--- end
+=== rule 16
+kind: behavior
+quote: release(resource: Any) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True; differs on the value of pool.release(a)
+--- find
+                self._permits.release()
+                return
+--- replace
+                self._permits.release()
+                return True
+--- end
+=== rule 17
+kind: behavior
+quote: moves a resource from the in-use set back to the idle set
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_lease_releases_when_the_body_raises, test_resources_are_created_lazily_and_reused_most_recent_first; public: test_five_concurrent_leases_never_exceed_max_size_two, test_releasing_unknown_or_already_released_resource_raises
+note: the variant takes the resource out of the in-use set and does not put it into the idle set
+--- find
+                self._idle.append(resource)
+                self._permits.release()
+--- replace
+                self._permits.release()
+--- end
+=== rule 18
+kind: behavior
+quote: and wakes one waiting acquire
+read: hidden=yes public=yes
+read_tests: hidden: test_timeout_does_not_leak_a_permit, test_waiting_acquire_receives_the_released_resource; public: test_five_concurrent_leases_never_exceed_max_size_two
+note: in the variant a release made while an acquire waits wakes nobody, so the waiting acquire waits without end; the public test has no limit on its waiting leases and ends at the limit of the suite
+--- find
+                self._idle.append(resource)
+                self._permits.release()
+--- replace
+                self._idle.append(resource)
+                if not self._waiting:
+                    self._permits.release()
+--- end
+=== rule 19
+kind: behavior
+quote: it raises ValueError when resource is not currently in use
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_releasing_unknown_or_already_released_resource_raises
+note: the variant returns without an error for a resource the pool does not hold and keeps the error for an idle resource (rule 20)
+--- find
+        raise ValueError("resource is not in use")
+--- replace
+        if any(held is resource for held in self._idle):
+            raise ValueError("resource is not in use")
+        return
+--- end
+=== rule 20
+kind: behavior
+quote: including when it is released a second time
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_releasing_unknown_or_already_released_resource_raises
+note: the variant returns without an error for an idle resource; differs on a = await pool.acquire(); pool.release(a); pool.release(a)
+--- find
+        raise ValueError("resource is not in use")
+--- replace
+        if any(held is resource for held in self._idle):
+            return
+        raise ValueError("resource is not in use")
+--- end
+=== rule 21
+kind: behavior
+quote: async with pool.lease() as r acquires r on entry
+read: hidden=yes public=yes
+read_tests: hidden: test_lease_releases_when_the_body_raises; public: test_five_concurrent_leases_never_exceed_max_size_two
+note: the variant acquires a resource and binds None to r
+--- find
+            yield resource
+--- replace
+            yield None
+--- end
+=== rule 22
+kind: behavior
+quote: and releases it on exit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_five_concurrent_leases_never_exceed_max_size_two
+note: the variant releases only when the body raises; differs on in_use after "async with pool.lease(): pass" (1 in place of 0); every hidden test with a lease raises in the body or on entry; the public test waits without end on the variant and ends at the limit of the suite
+--- find
+        try:
+            yield resource
+        finally:
+            self.release(resource)
+--- replace
+        try:
+            yield resource
+        except BaseException:
+            self.release(resource)
+            raise
+--- end
+=== rule 23
+kind: behavior
+quote: also when the body raises
+read: hidden=yes public=no
+read_tests: hidden: test_lease_releases_when_the_body_raises; public: -
+--- find
+        try:
+            yield resource
+        finally:
+            self.release(resource)
+--- replace
+        yield resource
+        self.release(resource)
+--- end
+=== rule 24
+kind: behavior
+quote: async close() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True; differs on the value of await pool.close()
+--- find
+        self._idle.clear()
+        self._in_use.clear()
+--- replace
+        self._idle.clear()
+        self._in_use.clear()
+        return True
+--- end
+=== rule 25
+kind: behavior
+quote: awaits resource.close() for every created resource (idle [...]) that has a close attribute
+read: hidden=yes public=no
+read_tests: hidden: test_close_closes_resources_with_close_and_skips_others; public: -
+note: the variant closes only the resources in use
+--- find
+        for resource in self._idle + self._in_use:
+--- replace
+        for resource in self._in_use:
+--- end
+=== rule 26
+kind: behavior
+quote: or in use
+read: hidden=yes public=no
+read_tests: hidden: test_close_closes_resources_with_close_and_skips_others; public: -
+note: the variant closes only the idle resources
+--- find
+        for resource in self._idle + self._in_use:
+--- replace
+        for resource in self._idle:
+--- end
+=== rule 27
+kind: behavior
+quote: skips resources without one
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_close_closes_resources_with_close_and_skips_others, test_close_wakes_every_waiter; public: -
+--- find
+        for resource in self._idle + self._in_use:
+            close = getattr(resource, "close", None)
+            if close is not None:
+                await close()
+--- replace
+        for resource in self._idle + self._in_use:
+            await resource.close()
+--- end
+=== rule 28
+kind: behavior
+quote: and empties the pool
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_close_closes_resources_with_close_and_skips_others, test_close_wakes_every_waiter; public: -
+--- find
+        self._idle.clear()
+        self._in_use.clear()
+--- replace
+        pass
+--- end
+=== rule 29
+kind: behavior
+quote: after close, acquire raises RuntimeError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_close_closes_resources_with_close_and_skips_others; public: -
+note: "marks the pool closed" belongs to this rule; without the first check the check after the wait still raises RuntimeError when a slot is free (that is the variant of rule 30), so the variant raises ValueError in the first check
+--- find
+        if self._closed:
+            raise RuntimeError("pool is closed")
+        if timeout is not None and timeout < 0:
+--- replace
+        if self._closed:
+            raise ValueError("pool is closed")
+        if timeout is not None and timeout < 0:
+--- end
+=== rule 30
+kind: behavior
+quote: before waiting
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant checks for a closed pool only after the wait for a slot; it differs when no slot is free after close (the reference keeps the slots of the resources that were in use), for example pool of 1: acquire, close, acquire, which waits without end in the variant; the hidden example has both resources in use at close, so the hidden suite ends at its limit on the variant
+--- find
+        if self._closed:
+            raise RuntimeError("pool is closed")
+        if timeout is not None and timeout < 0:
+--- replace
+        if timeout is not None and timeout < 0:
+--- end
+=== rule 31
+kind: behavior
+quote: acquire calls that were waiting for a slot when close ran are woken and raise RuntimeError
+read: hidden=yes public=yes
+read_tests: hidden: test_close_wakes_every_waiter; public: test_close_wakes_waiters_and_discards_a_resource_created_during_close
+note: in the variant close leaves the waiting acquires alone; the public test awaits its waiter without a limit and ends at the limit of the suite
+--- find
+        for _ in range(self._waiting):
+            self._permits.release()
+--- replace
+--- end
+=== rule 32
+kind: behavior
+quote: an acquire whose factory() call was in progress during close awaits close() on that new resource
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_close_wakes_waiters_and_discards_a_resource_created_during_close
+note: the variant discards the new resource without closing it; differs when close runs while factory() of an acquire is still waiting
+--- find
+            close = getattr(resource, "close", None)
+            if close is not None:
+                await close()
+            self._permits.release()
+--- replace
+            self._permits.release()
+--- end
+=== rule 33
+kind: behavior
+quote: when it has one
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant calls close() on the new resource without a look at the attribute; differs when the factory() call that was in progress during close returns object(): the acquire raises AttributeError in place of RuntimeError
+--- find
+            close = getattr(resource, "close", None)
+            if close is not None:
+                await close()
+            self._permits.release()
+--- replace
+            await resource.close()
+            self._permits.release()
+--- end
+=== rule 34
+kind: behavior
+quote: discards it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_close_wakes_waiters_and_discards_a_resource_created_during_close
+note: "so no resource outlives close" belongs to this rule; the variant closes the new resource and keeps it in the idle set; differs on size after the acquire raised (1 in place of 0)
+--- find
+                await close()
+            self._permits.release()
+--- replace
+                await close()
+            self._idle.append(resource)
+            self._permits.release()
+--- end
+=== rule 35
+kind: behavior
+quote: and raises RuntimeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_close_wakes_waiters_and_discards_a_resource_created_during_close
+note: the variant closes and discards the new resource and returns it in place of the error
+--- find
+            self._permits.release()
+            raise RuntimeError("pool is closed")
+        self._in_use.append(resource)
+--- replace
+            self._permits.release()
+            return resource
+        self._in_use.append(resource)
+--- end
+=== rule 36
+kind: behavior
+quote: The read-only [...] properties are size [...], idle, and in_use
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the three properties a setter whose value is returned from then on; differs on pool.size = 7; pool.size
+--- append
+def _settable(name):
+    getter = getattr(AsyncPool, name).fget
+
+    def fget(self):
+        return self.__dict__.get("_set_" + name, getter(self))
+
+    def fset(self, value):
+        self.__dict__["_set_" + name] = value
+
+    setattr(AsyncPool, name, property(fget, fset))
+
+
+for _name in ("size", "idle", "in_use"):
+    _settable(_name)
+--- end
+=== rule 37
+kind: behavior
+quote: int properties
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the three counts as floats, which compare equal to the ints of the tests; differs on isinstance(pool.size, int)
+--- find
+        return len(self._idle) + len(self._in_use)
+--- replace
+        return float(len(self._idle) + len(self._in_use))
+--- end
+--- find
+        return len(self._idle)
+--- replace
+        return float(len(self._idle))
+--- end
+--- find
+        return len(self._in_use)
+--- replace
+        return float(len(self._in_use))
+--- end
+=== rule 38
+kind: behavior
+quote: size (resources created and not yet closed)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_close_closes_resources_with_close_and_skips_others, test_close_wakes_every_waiter; public: test_max_size_below_one_or_bool_raises_and_factory_is_not_called, test_releasing_unknown_or_already_released_resource_raises
+note: the variant returns max_size, the capacity of the pool
+--- find
+        return len(self._idle) + len(self._in_use)
+--- replace
+        return self._max_size
+--- end
+=== rule 39
+kind: example
+quote: Example: created = []; async def factory(): r = object(); created.append(r); return r; pool = AsyncPool(factory, 2); a = await pool.acquire(); b = await pool.acquire(); pool.size is 2, pool.idle is 0 and pool.in_use is 2; pool.release(a) makes pool.idle 1 and pool.in_use 1; c = await pool.acquire() is a; await pool.acquire(timeout=0.01) raises TimeoutError; pool.release(object()) raises ValueError; await pool.close(); pool.size is 0; await pool.acquire() raises RuntimeError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only; the example is one sequence of calls on one pool and is not broken alone by a small wrapper

@@ -1,0 +1,270 @@
+task: task167
+=== rule 1
+kind: behavior
+quote: it forms 'username:password'
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_basic, test_roundtrip, test_empty_password; public: test_password_may_contain_colon
+note: "Both functions preserve character case of the actual credentials" follows from this rule and rule 9 and is not a rule of its own; the variant forms 'password:username'
+--- find
+    token = base64.b64encode(f"{username}:{password}".encode("utf-8"))
+--- replace
+    token = base64.b64encode(f"{password}:{username}".encode("utf-8"))
+--- end
+=== rule 2
+kind: behavior
+quote: UTF-8 encodes it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_utf8_credentials
+note: the variant encodes as Latin-1; every hidden test uses ASCII credentials, for which the two encodings are equal; differs on encode_basic_auth("naïve", "pä55")
+--- find
+    token = base64.b64encode(f"{username}:{password}".encode("utf-8"))
+--- replace
+    token = base64.b64encode(f"{username}:{password}".encode("latin-1"))
+--- end
+=== rule 3
+kind: behavior
+quote: standard-base64 encodes that
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses the URL-safe alphabet; no test has credentials whose base64 holds '+' or '/'; differs on encode_basic_auth("me", "ab?cd>"), which is 'Basic bWU6YWI/Y2Q+' in the reference and 'Basic bWU6YWI_Y2Q-' in the variant
+--- find
+    token = base64.b64encode(f"{username}:{password}".encode("utf-8"))
+--- replace
+    token = base64.urlsafe_b64encode(f"{username}:{password}".encode("utf-8"))
+--- end
+=== rule 4
+kind: behavior
+quote: (with '=' padding)
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_basic, test_roundtrip, test_empty_password; public: test_password_may_contain_colon
+note: the variant strips the padding
+--- find
+    return "Basic " + token.decode("ascii")
+--- replace
+    return "Basic " + token.decode("ascii").rstrip("=")
+--- end
+=== rule 5
+kind: behavior
+quote: returns 'Basic ' + that base64 (exactly one ASCII space, literal capitalized 'Basic')
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_basic, test_roundtrip, test_empty_password; public: test_password_may_contain_colon, test_utf8_credentials
+note: the text in brackets repeats what the literal 'Basic ' shows and is kept inside this rule; the return annotation "-> str" of encode_basic_auth follows from this rule; the variant returns the base64 without the prefix
+--- find
+    return "Basic " + token.decode("ascii")
+--- replace
+    return token.decode("ascii")
+--- end
+=== rule 6
+kind: behavior
+quote: the username MUST NOT contain ':' -> raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_username_with_colon_rejected_on_encode; public: -
+--- find
+    if ":" in username:
+        raise ValueError("username must not contain ':'")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: the password MAY contain ':'
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip; public: test_password_may_contain_colon
+note: the variant rejects a password with ':' in encode_basic_auth
+--- find
+    if ":" in username:
+        raise ValueError("username must not contain ':'")
+--- replace
+    if ":" in username:
+        raise ValueError("username must not contain ':'")
+    if ":" in password:
+        raise ValueError("password must not contain ':'")
+--- end
+=== rule 8
+kind: behavior
+quote: decode_basic_auth(header: str) -> tuple[str, str]
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip, test_empty_password; public: test_decode_basic, test_password_may_contain_colon, test_scheme_case_insensitive, test_utf8_credentials, test_return_type_is_tuple
+note: the return annotation as a statement of the type; the variant returns a list
+--- find
+    return username, password
+--- replace
+    return [username, password]
+--- end
+=== rule 9
+kind: behavior
+quote: parses such a header value and returns (username, password)
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip, test_empty_password; public: test_decode_basic, test_password_may_contain_colon, test_scheme_case_insensitive, test_utf8_credentials, test_return_type_is_tuple
+note: the variant returns (password, username)
+--- find
+    return username, password
+--- replace
+    return password, username
+--- end
+=== rule 10
+kind: behavior
+quote: The scheme token is matched case-INSENSITIVELY (so 'Basic', 'basic', 'BASIC' all work)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scheme_case_insensitive
+note: the variant accepts 'Basic' only; every hidden header that is decoded starts with 'Basic'; differs on decode_basic_auth("basic QWxhZGRpbjpvcGVuOnNlc2FtZQ==")
+--- find
+    if scheme.lower() != "basic":
+--- replace
+    if scheme != "Basic":
+--- end
+=== rule 11
+kind: behavior
+quote: must be followed by exactly one space
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant splits at any run of whitespace; differs on decode_basic_auth("Basic  dXNlcjpwdw==") with two spaces, for which the reference raises ValueError and the variant returns ('user', 'pw')
+--- find
+    parts = header.split(" ", 1)
+--- replace
+    parts = header.split(None, 1)
+--- end
+=== rule 12
+kind: behavior
+quote: and a non-empty base64 token [...] Raise ValueError if: [...] the token is missing/empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_token_rejected
+note: "missing/empty" is taken as one named case; without the two checks the reference still raises ValueError (from the unpacking and from the missing ':'), so the variant returns ('', '') for both; differs on decode_basic_auth("Basic") and decode_basic_auth("Basic ")
+--- find
+    if len(parts) != 2:
+        raise ValueError("header must be 'Basic <token>'")
+--- replace
+    if len(parts) != 2:
+        parts = [header, ""]
+--- end
+--- find
+    if token == "" or " " in token:
+--- replace
+    if token == "":
+        return "", ""
+    if " " in token:
+--- end
+=== rule 13
+kind: behavior
+quote: The base64 is decoded (strict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips characters outside the alphabet; the hidden token 'not_base64!!' still fails in the variant, because nine characters are left; differs on decode_basic_auth("Basic dXNl*cjpwdw=="), for which the variant returns ('user', 'pw')
+--- find
+        raw = base64.b64decode(token, validate=True)
+--- replace
+        raw = base64.b64decode(token)
+--- end
+=== rule 14
+kind: behavior
+quote: must be valid standard base64
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts the URL-safe characters '-' and '_' as well and stays strict otherwise; differs on decode_basic_auth("Basic bWU6YWI_Y2Q-"), for which the variant returns ('me', 'ab?cd>')
+--- find
+        raw = base64.b64decode(token, validate=True)
+--- replace
+        raw = base64.b64decode(token.replace("-", "+").replace("_", "/"), validate=True)
+--- end
+=== rule 15
+kind: behavior
+quote: with correct padding
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds missing '=' characters before it decodes; differs on decode_basic_auth("Basic dXNlcjpwdw"), for which the variant returns ('user', 'pw')
+--- find
+        raw = base64.b64decode(token, validate=True)
+--- replace
+        raw = base64.b64decode(token + "=" * (-len(token) % 4), validate=True)
+--- end
+=== rule 16
+kind: behavior
+quote: then UTF-8 decoded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_utf8_credentials
+note: the variant still rejects bytes that are not valid UTF-8 (rule 20) and returns the Latin-1 reading of the bytes; every hidden test that decodes uses ASCII; differs on the header of ("naïve", "pä55")
+--- find
+        raise ValueError("credentials are not valid UTF-8")
+--- replace
+        raise ValueError("credentials are not valid UTF-8")
+    decoded = raw.decode("latin-1")
+--- end
+=== rule 17
+kind: behavior
+quote: and split on the FIRST ':' only
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip; public: test_password_may_contain_colon, test_scheme_case_insensitive
+note: the variant splits on the last ':'
+--- find
+    username, password = decoded.split(":", 1)
+--- replace
+    username, password = decoded.rsplit(":", 1)
+--- end
+=== rule 18
+kind: behavior
+quote: Raise ValueError if: the scheme is not 'basic'
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_scheme_rejected; public: -
+--- find
+    if scheme.lower() != "basic":
+        raise ValueError(f"unsupported scheme: {scheme!r}")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: Raise ValueError if: [...] the base64 is invalid
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_base64_rejected; public: -
+note: binascii.Error is a subclass of ValueError, so the variant without the handler equals the reference; the variant raises TypeError
+--- find
+    except (binascii.Error, ValueError):
+        raise ValueError("invalid base64 token")
+--- replace
+    except (binascii.Error, ValueError):
+        raise TypeError("invalid base64 token")
+--- end
+=== rule 20
+kind: behavior
+quote: Raise ValueError if: [...] the bytes are not valid UTF-8
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_utf8_rejected; public: -
+note: UnicodeDecodeError is a subclass of ValueError, so the variant without the handler equals the reference; the variant decodes with replacement characters and raises nothing
+--- find
+        decoded = raw.decode("utf-8")
+--- replace
+        decoded = raw.decode("utf-8", errors="replace")
+--- end
+=== rule 21
+kind: behavior
+quote: Raise ValueError if: [...] the decoded string contains no ':'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_colon_in_credentials_rejected
+note: without the check the unpacking raises ValueError, so the variant returns the whole string as the username with an empty password; differs on decode_basic_auth("Basic dXNlcm5hbWVvbmx5")
+--- find
+    if ":" not in decoded:
+        raise ValueError("credentials must contain ':'")
+--- replace
+    if ":" not in decoded:
+        return decoded, ""
+--- end
+=== rule 22
+kind: example
+quote: Example: encode_basic_auth('Aladdin', 'open:sesame') -> 'Basic QWxhZGRpbjpvcGVuOnNlc2FtZQ=='; decode_basic_auth('Basic QWxhZGRpbjpvcGVuOnNlc2FtZQ==') -> ('Aladdin', 'open:sesame')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_password_may_contain_colon
+note: the hidden test of encode_basic_auth uses the password 'open sesame'
+--- append
+_reference_encode = encode_basic_auth
+_reference_decode = decode_basic_auth
+
+
+def encode_basic_auth(username, password):
+    if username == "Aladdin" and password == "open:sesame":
+        return ""
+    return _reference_encode(username, password)
+
+
+def decode_basic_auth(header):
+    if header == "Basic QWxhZGRpbjpvcGVuOnNlc2FtZQ==":
+        return ("", "")
+    return _reference_decode(header)
+--- end

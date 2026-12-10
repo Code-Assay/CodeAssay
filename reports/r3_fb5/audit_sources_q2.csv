@@ -4,14 +4,16 @@ q12.flake8_models_measured_again,1,models of these runs,reports/r3_fb5/tool_runs
 q12.flake8_programs_measured_again,1544,programs of these runs,reports/r3_fb5/tool_runs.csv,,,
 q12.flake8_failures_among_passing,0,passing programs on which Flake8 fails,reports/r3_fb5/tool_table.csv,,,
 q12.common52_two_categories,29,common tasks from the two largest categories (ADS and DPS),reports/r3_fb3/stats_c20_common_sets.csv,,,
-q12.friedman_p_max_52,2.171e-06,largest Friedman p of the four measures on the 52 common tasks,reports/r3_fb5/quality_friedman.csv,,,
+q12.friedman_p_max_52,2.272e-06,largest Friedman p of the four measures on the 52 common tasks,reports/r3_fb5/quality_friedman.csv,,,
 q12.friedman_p_limit_52,0.001,the same value as it prints: 0.001 stands for a value below 0.001,reports/r3_fb5/quality_friedman.csv,,,
 q12.complexity_model_mean_min,4.276190385,"lowest model mean on the 52 common tasks (llama4-maverick), mean of the five programs of a task, then mean over tasks",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
 q12.complexity_model_mean_max,5.314958846,highest model mean on the 52 common tasks (qwen36-35b),reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
 q12.logical_lines_model_mean_min,12.01538462,"lowest model mean on the 52 common tasks (llama4-maverick), mean of the five programs of a task, then mean over tasks",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
 q12.logical_lines_model_mean_max,19.43076923,highest model mean on the 52 common tasks (gpt-oss-120b),reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
-q12.w293_models,5,models named in the sentence (four Qwen models and Gemma 4 31B),reports/r3_fb5/quality_models_common.csv,,,
-q12.w293_qwen_models,4,Qwen models among them,reports/r3_fb5/quality_models_common.csv,,,
+q12.w293_models,5,"panel models for which more than half of the programs on the 52 common tasks hold the Flake8 code W293 (whitespace on a blank line), standard prompt: qwen35-397b; qwen3-coder-480b; qwen36-35b; gemma4-31b; qwen3-coder-next",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
+q12.w293_qwen_models,4,"of these models, models whose identifier starts with qwen/",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv; configs/r3_panel.json,,,
+q12.w293_share_min_of_these,79.23076923,"lowest share of programs with W293 among these models, in percent",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
+q12.w293_share_max_of_others,25,"highest share of programs with W293 among the other panel models, in percent",reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv,,,
 q12.w293_all_codes_min,28.499,"lowest model mean of style findings per 100 logical lines, all codes, these five models",reports/r3_fb5/quality_models_common.csv,,,
 q12.w293_all_codes_max,35.4681,highest such mean,reports/r3_fb5/quality_models_common.csv,,,
 q12.w293_no_whitespace_min,0.2914,"lowest model mean without the whitespace codes, these five models",reports/r3_fb5/quality_models_common.csv,,,
@@ -48,7 +50,7 @@ rq2.later.first_model_unchanged,1,1 if the model with the highest pass rate is t
 rq2.later.pooled_diff,-0.03272429779,"pooled prompt difference, two models replaced by their later runs",reports/r3/r3_cells.csv; .agent_runs/sens_extract/*/grades.csv,,,
 rq2.later.pooled_ci90_low,-0.7908371966,task bootstrap,reports/r3/r3_cells.csv; .agent_runs/sens_extract/*/grades.csv,3219,5000,90
 rq2.later.pooled_ci90_high,0.6572129806,task bootstrap,reports/r3/r3_cells.csv; .agent_runs/sens_extract/*/grades.csv,3219,5000,90
-rq2.without_two.models,17,panel models without the two models,reports/r3/r3_cells.csv,,,
+rq2.without_two.models,17,panel models without the models that have later runs with the lenient rule (ministral-14b; qwen36-35b),reports/r3/r3_cells.csv; reports/r3/r3_sens_extract.csv,,,
 rq2.without_two.pooled_diff,0.2834501676,pooled prompt difference without the two models,reports/r3/r3_cells.csv,,,
 rq2.without_two.pooled_ci90_low,-0.4632733923,task bootstrap,reports/r3/r3_cells.csv,3219,5000,90
 rq2.without_two.pooled_ci90_high,0.9722645535,task bootstrap,reports/r3/r3_cells.csv,3219,5000,90

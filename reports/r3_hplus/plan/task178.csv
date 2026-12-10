@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+5,test,test_rule05_wait_returns_each_index_of_the_phase_once,,"scheduling: five threads pass two phases; the test joins them with a timeout and then compares the returned indices, which do not depend on the order of arrival"
+6,test,test_rule06_first_arrival_gets_zero_and_tripping_call_gets_last_index,,"scheduling: the order of arrival is fixed by waiting until n_waiting() shows that the earlier thread is blocked (rule 11), with a limit of 10 seconds per step"
+9,test,test_rule09_wait_without_timeout_keeps_waiting,,"wait: the test looks for a fixed 0.5 seconds and asserts that neither call of wait has ended; a program that follows the rule cannot fail through this wait"
+10,test,test_rule10_n_waiting_returns_an_int,,
+11,test,test_rule11_n_waiting_counts_the_blocked_threads,,"scheduling: the test reads n_waiting() until it shows the expected count, with a limit of 10 seconds for each thread to reach wait"
+12,test,test_rule12_parties_attribute_holds_the_configured_count,,
+13,test,test_rule13_worked_example,,"scheduling: the test waits until n_waiting() is 2, as the example says, and joins the threads with a timeout"

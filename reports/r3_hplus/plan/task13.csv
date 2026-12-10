@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+4,test,test_rule04_punctuation_between_letters_becomes_a_hyphen,,the punctuation stands between two letters or digits with no space beside it
+5,test,test_rule05_underscore_becomes_a_hyphen,,
+6,test,test_rule06_run_gives_a_single_hyphen,,
+8,test,test_rule08_non_latin_script_is_dropped,,Cyrillic and Greek text; each expected slug is the same whether or not a dropped character between words leaves a hyphen
+9,test,test_rule09_emoji_is_dropped,,the emoji stand alone or between spaces or at the end so each expected slug is the same whether or not a dropped character leaves a hyphen

@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_existing_names_outside_the_pattern_raise_value_error,,the table and the columns exist so the ValueError can only come from the pattern
+2,test,test_rule02_names_that_are_sql_keywords_work,,the names match the pattern and are SQL keywords; the test asserts the stated results of record get and rebuild on them
+6,test,test_rule06_second_object_keeps_the_existing_summary_table,,
+8,test,test_rule08_declared_types_and_constraints_of_the_summary_columns,,read from PRAGMA table_info; the type names are compared without regard to case and NOT NULL is not asserted for group_key
+12,test,test_rule12_null_group_key_becomes_the_str_of_none,,the input is a source row whose group is NULL; str gives the key None for it; integer keys cannot show the rule because the TEXT column converts them
+15,test,test_rule15_keys_with_the_same_str_are_merged,,the return value of rebuild is not asserted
+19,test,test_rule19_non_number_value_raises_type_error,,
+20,test,test_rule20_bool_value_raises_type_error,,
+21,test,test_rule21_non_str_group_key_raises_value_error,,
+30,test,test_rule30_verify_is_false_when_the_summary_differs_from_the_source,,
+31,test,test_rule31_verify_compares_totals_within_1e_9,,the stored total is moved by 1e-11 and then by 1e-7 so both values are far from the limit
+34,test,test_rule34_successful_calls_leave_the_caller_transaction_open,,
+35,test,test_rule35_failed_call_inside_a_caller_transaction_undoes_its_own_changes,,the failure is made by a dropped summary table as in the tests of the task; the test does not assert that the call fails; only when a call raises (any exception) does it assert that the change of that call to the source table is undone
+37,test,test_rule37_constructor_inside_a_caller_transaction_leaves_it_open,,

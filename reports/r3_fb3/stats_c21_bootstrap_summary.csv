@@ -8,7 +8,7 @@ quantity,task_bootstrap,cluster_fixed_set_weights,cluster_pooled,tasks_within_se
 pairs whose 95% interval of the difference excludes zero (of 171),153,154,154,
 widest 95% rank interval (places from low to high end),3,3,,
 models with the same 95% rank interval as under the task bootstrap,,14,,
-"first place, gemma4-31b and qwen35-397b (%)",81.3 and 17.8,78.6 and 21.1,,
+"first place, gemma4-31b and qwen35-397b (%)",81.9 and 17.9,78.6 and 21.1,,
 "pooled prompt difference of the panel, 90% interval (5000 draws; task draws with seed 3219 as in the manuscript)",-0.81 to +0.62,-0.65 to +0.61,-0.73 to +0.65,
 "pooled prompt difference, 95% interval",-0.94 to +0.74,-0.76 to +0.74,-0.86 to +0.78,
 "pooled prompt difference, standard error (points)",0.435,0.381,0.417,

@@ -1,0 +1,335 @@
+task: task313
+=== rule 1
+kind: behavior
+quote: parses English cardinal number words
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_full_range_maximum, test_million_without_lower_groups_and_with_trailing_group; public: test_units_tens_and_teens, test_hundreds_and_bare_scale_words
+note: the returned value, that is the sum of the groups; the variant returns a value that is one too large in magnitude. Not rules of their own: "for values from 0 up to 999,999,999,999 in magnitude" and "the final group may have no scale word" (both follow from the vocabulary and from this rule), and "at most one scale word" (no stated outcome of its own beside the rules on bare, repeated and misordered scale words)
+--- find
+    total += group
+    return
+--- replace
+    total += group + 1
+    return
+--- end
+=== rule 2
+kind: behavior
+quote: into an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type of the result, stated in the prose and in the signature; the variant returns a float of the same value; differs on words_to_int("seven"), which returns 7.0 in the variant
+--- find
+    return -total if negative else total
+--- replace
+    return float(-total if negative else total)
+--- end
+=== rule 3
+kind: behavior
+quote: Matching is case-insensitive
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_negative_forms_and_case; public: -
+--- find
+text.lower().replace("-", " ")
+--- replace
+text.replace("-", " ")
+--- end
+=== rule 4
+kind: behavior
+quote: whitespace runs [...] separate words
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_runs_and_tabs
+note: the variant splits at every single whitespace character between the first and the last word, so a run gives an empty word; differs on "forty   two"
+--- find
+    words = [w for w in text.lower().replace("-", " ").split() if w != "and"]
+--- replace
+    words = [w for w in __import__("re").split(r"\s", text.lower().replace("-", " ").strip()) if w != "and"]
+--- end
+=== rule 5
+kind: behavior
+quote: and hyphens separate words
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_and_is_ignored_and_hyphens_split; public: -
+--- find
+text.lower().replace("-", " ").split()
+--- replace
+text.lower().split()
+--- end
+=== rule 6
+kind: behavior
+quote: the words 'and' are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_and_is_ignored_and_hyphens_split; public: -
+--- find
+.split() if w != "and"]
+--- replace
+.split()]
+--- end
+=== rule 7
+kind: behavior
+quote: a leading 'minus' [...] makes the result negative
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_negative_forms_and_case; public: -
+note: the variant does not know the word 'minus'. "leading" is not a rule of its own: a sign word at another place is an unknown word (rule 23)
+--- find
+    if words[0] in ("minus", "negative"):
+--- replace
+    if words[0] in ("negative",):
+--- end
+=== rule 8
+kind: behavior
+quote: or 'negative' makes the result negative
+read: hidden=yes public=no
+read_tests: hidden: test_negative_forms_and_case; public: -
+--- find
+    if words[0] in ("minus", "negative"):
+--- replace
+    if words[0] in ("minus",):
+--- end
+=== rule 9
+kind: behavior
+quote: Recognized words: zero
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant treats 'zero' as an unknown word
+--- find
+        return 0
+--- replace
+        raise ValueError("unknown word 'zero'")
+--- end
+=== rule 10
+kind: behavior
+quote: one through nineteen
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_units_tens_and_teens
+note: a range is one rule; the variant takes the reading that excludes the stated upper end and does not know 'nineteen'; differs on words_to_int("nineteen"). partial: the hidden tests use one, two, three, four, five, nine and twelve only
+--- find
+"seventeen", "eighteen", "nineteen"])}
+--- replace
+"seventeen", "eighteen"])}
+--- end
+=== rule 11
+kind: behavior
+quote: the tens twenty through ninety
+read: hidden=yes public=yes
+read_tests: hidden: test_full_range_maximum; public: test_units_tens_and_teens, test_hundreds_and_bare_scale_words
+note: as for rule 10, the variant does not know the stated upper end 'ninety'. partial: the hidden tests use twenty and ninety only
+--- find
+"eighty", "ninety"])}
+--- replace
+"eighty"])}
+--- end
+=== rule 12
+kind: behavior
+quote: tens (optionally followed by a unit)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_full_range_maximum, test_and_is_ignored_and_hyphens_split; public: test_units_tens_and_teens, test_hundreds_and_bare_scale_words
+note: the variant rejects every unit word after a tens word
+--- find
+            if last == "unit" or (last == "tens" and value >= 10):
+--- replace
+            if last in ("unit", "tens"):
+--- end
+=== rule 13
+kind: behavior
+quote: an optional 'hundred' that multiplies the preceding unit
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_full_range_maximum, test_and_is_ignored_and_hyphens_split, test_million_without_lower_groups_and_with_trailing_group; public: test_hundreds_and_bare_scale_words, test_whitespace_runs_and_tabs
+note: the variant adds 100 to the group in place of the multiplication
+--- find
+            group = (group or 1) * 100
+--- replace
+            group = group + 100
+--- end
+=== rule 14
+kind: behavior
+quote: (a bare 'hundred' means 100)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hundreds_and_bare_scale_words
+note: the variant multiplies the empty group, so a bare 'hundred' gives 0; differs on words_to_int("hundred")
+--- find
+            group = (group or 1) * 100
+--- replace
+            group = group * 100
+--- end
+=== rule 15
+kind: behavior
+quote: scale word thousand [...] which multiplies the group
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_full_range_maximum, test_negative_forms_and_case; public: test_hundreds_and_bare_scale_words
+note: the variant does not know the word 'thousand'
+--- find
+{"thousand": 1_000, "million"
+--- replace
+{"million"
+--- end
+=== rule 16
+kind: behavior
+quote: scale word [...] million [...] which multiplies the group
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_full_range_maximum, test_million_without_lower_groups_and_with_trailing_group; public: -
+note: the variant does not know the word 'million'
+--- find
+"million": 1_000_000, "billion"
+--- replace
+"billion"
+--- end
+=== rule 17
+kind: behavior
+quote: scale word [...] billion, which multiplies the group
+read: hidden=yes public=yes
+read_tests: hidden: test_full_range_maximum; public: test_hundreds_and_bare_scale_words
+note: the variant does not know the word 'billion'
+--- find
+, "billion": 1_000_000_000
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: (a bare scale word means one times that scale)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hundreds_and_bare_scale_words
+note: the variant multiplies the empty group, so a bare scale word adds 0; differs on words_to_int("million")
+--- find
+            total += (group or 1) * scale
+--- replace
+            total += group * scale
+--- end
+=== rule 19
+kind: behavior
+quote: scale words must appear in strictly decreasing order of magnitude [...] misordered scale word [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_misordered_and_repeated_scales_raise
+note: the variant rejects a repeated scale word only; differs on "four thousand one million", which gives 1004000 in the variant
+--- find
+            if last_scale is not None and scale >= last_scale:
+--- replace
+            if last_scale is not None and scale == last_scale:
+--- end
+=== rule 20
+kind: behavior
+quote: and each at most once [...] a repeated [...] scale word [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_misordered_and_repeated_scales_raise
+note: the variant rejects a larger scale word only; differs on "three thousand nine thousand", which gives 12000 in the variant
+--- find
+            if last_scale is not None and scale >= last_scale:
+--- replace
+            if last_scale is not None and scale > last_scale:
+--- end
+=== rule 21
+kind: behavior
+quote: 'hundred' may follow only a unit word one through nine
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_word_sequences_raise
+note: the variant accepts 'hundred' after ten through nineteen; differs on "eleven hundred", which gives 1100 in the variant. The description names no exception type in this sentence, and the sentence with ValueError does not list this case; the public test asserts ValueError for "ten hundred". The reference also rejects "twenty one hundred", where 'hundred' follows the unit word 'one'; the description does not state this case and the variant leaves it as it is
+--- find
+(last == "unit" and group >= 10)
+--- replace
+(last == "unit" and group >= 20)
+--- end
+=== rule 22
+kind: behavior
+quote: and never a tens word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_word_sequences_raise
+note: the variant accepts 'hundred' after a tens word; differs on "thirty hundred", which gives 3000 in the variant. As for rule 21, no exception type is named for this case; the public test asserts ValueError for "twenty hundred"
+--- find
+last == "hundred" or last == "tens" or group >= 100
+--- replace
+last == "hundred" or group >= 100
+--- end
+=== rule 23
+kind: behavior
+quote: Any unknown word [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_word_and_empty_raise_value_error; public: -
+note: the variant skips an unknown word
+--- find
+            raise ValueError(f"unknown word {word!r}")
+--- replace
+            continue
+--- end
+=== rule 24
+kind: behavior
+quote: empty text [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_word_and_empty_raise_value_error; public: -
+note: without the check the empty word list raises IndexError
+--- find
+    if not words:
+        raise ValueError("empty text")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: a second 'hundred' inside a group [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_misordered_and_repeated_scales_raise
+note: the variant accepts 'hundred' directly after 'hundred'; differs on "three hundred hundred", which gives 30000 in the variant. A second 'hundred' after a further unit ("one hundred two hundred") is still rejected by the check of rule 21
+--- find
+last == "hundred" or last == "tens" or group >= 100 or (
+--- replace
+last == "tens" or (
+--- end
+=== rule 26
+kind: behavior
+quote: a unit [...] word that cannot follow the previous word (for example 'five three' or 'twenty ten') [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_word_sequences_raise
+note: the variant accepts every unit word after a unit word and after a tens word; differs on "seven two" (9 in the variant) and on "sixty ten" (70 in the variant)
+--- find
+            if last == "unit" or (last == "tens" and value >= 10):
+                raise ValueError(f"unexpected number word {word!r}")
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: tens word that cannot follow the previous word [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_word_sequences_raise
+note: the variant accepts a tens word after a unit word and after a tens word; differs on "sixty forty", which gives 100 in the variant
+--- find
+            if last in ("unit", "tens"):
+                raise ValueError(f"unexpected tens word {word!r}")
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: or 'zero' combined with any other number word raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats 'zero' as a unit word of value 0. The two public inputs ("zero five", "five zero") still raise in the variant, through the rule on a unit word after a unit word. Differs on "twenty zero" (20 in the variant) and on "zero thousand" (1000 in the variant)
+--- find
+    if "zero" in words:
+        if words != ["zero"]:
+            raise ValueError("zero cannot be combined with other words")
+        return 0
+--- replace
+    if words == ["zero"]:
+        return 0
+--- end
+=== rule 29
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_raises_type_error
+note: without the check an int raises AttributeError; differs on words_to_int(7)
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 30
+kind: example
+quote: Example: words_to_int('two thousand and twenty-four') == 2024, words_to_int('minus three hundred million five') == -300000005, words_to_int('one hundred thousand') == 100000, words_to_int('Zero') == 0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference = words_to_int
+
+
+def words_to_int(text):
+    if text == "one hundred thousand":
+        return 0
+    return _reference(text)
+--- end

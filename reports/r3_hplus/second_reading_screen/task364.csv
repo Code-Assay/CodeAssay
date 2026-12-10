@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule13_rotate_rejects_what_add_key_rejects,stated,"version must be an int from 1 to 2**32 - 1 [...] not already registered, and secret must be non-empty bytes or bytearray (stored as bytes), otherwise ValueError [...] rotate(version, secret) adds the key like add_key",

@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+2,test,test_rule02_sort_uses_the_strategy_of_the_sorter,,the strategies are two callables of the test that return a new sorted list (descending order and order by length)
+4,test,test_rule04_sort_returns_a_new_list_for_data_already_in_order,,
+5,test,test_rule05_set_strategy_replaces_the_strategy_used_by_sort,,the new strategies are callables of the test because the two strategy functions of the task return the same lists
+7,test,test_rule07_strategy_functions_return_a_new_list_for_short_input,,

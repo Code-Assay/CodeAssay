@@ -1,0 +1,39 @@
+task: task024
+=== rule 1
+kind: behavior
+quote: returns how many times target appears in sorted list arr
+read: hidden=yes public=yes
+read_tests: hidden: test_present_multiple, test_not_present, test_all_same, test_below_minimum, test_uses_binary_search; public: test_present_once, test_empty, test_at_boundaries, test_above_maximum, test_parametrized
+note: the variant returns the count plus one
+--- find
+    return right - left
+--- replace
+    return right - left + 1
+--- end
+=== rule 2
+kind: behavior
+quote: using binary search in O(log n)
+read: hidden=yes public=no
+read_tests: hidden: test_uses_binary_search; public: -
+note: an implementation instruction with a stated complexity bound; the variant counts with a linear scan over all elements. The hidden test counts element accesses on a sequence object that has only __len__ and __getitem__ (limit 80 for 200,000 elements), it does not measure time. The public file defines the same counting class and has no test that uses it
+--- find
+    left = bisect.bisect_left(arr, target)
+    right = bisect.bisect_right(arr, target)
+    return right - left
+--- replace
+    return sum(1 for i in range(len(arr)) if arr[i] == target)
+--- end
+=== rule 3
+kind: example
+quote: Example: count_occurrences([1,2,2,2,3], 2) -> 3
+read: hidden=yes public=no
+read_tests: hidden: test_present_multiple; public: -
+--- append
+_reference = count_occurrences
+
+
+def count_occurrences(arr, target):
+    if arr == [1, 2, 2, 2, 3] and target == 2:
+        return 0
+    return _reference(arr, target)
+--- end

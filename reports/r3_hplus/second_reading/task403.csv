@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule04_name_ends_with_eight_hex_characters,stated,a new subdirectory of root named ws-<8 hex chars> chosen with secrets.token_hex(4),
+test_rule06_path_is_absolute_for_a_relative_root,stated,stores its absolute path in the attribute path,
+test_rule10_written_file_holds_utf8_bytes,stated,"write(rel: str, text: str) -> str creates parent directories as needed, writes text as UTF-8",
+test_rule14_absolute_rel_inside_the_workspace_is_refused,stated,"Both refuse a rel that is absolute or that resolves outside the workspace [...], raising ValueError",
+test_rule17_write_and_read_outside_the_block_raise_runtime_error,stated,and raise RuntimeError when used outside the with block,
+test_rule23_keep_true_leaves_the_directory_in_place,stated,"except when keep is True or when the block raised, in which case the directory is left in place",

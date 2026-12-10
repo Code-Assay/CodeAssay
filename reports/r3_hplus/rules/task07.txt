@@ -1,0 +1,117 @@
+task: task07
+=== rule 1
+kind: behavior
+quote: mask_email(s) finds email addresses in s and masks the username (the part before @)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple
+note: the variant masks only the first address of s; differs on "x@y.com ; jane-doe@sub.domain.org". No hidden test has two addresses in one string
+--- find
+    return EMAIL.sub(repl, s)
+--- replace
+    return EMAIL.sub(repl, s, count=1)
+--- end
+=== rule 2
+kind: behavior
+quote: replacing it with its first character
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_two_char_user, test_domain_case_preserved; public: test_short_user, test_tld_less_address, test_multiple
+note: the variant leaves the first character out, also for a username of one character (rule 5), by necessity
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        return f"***{user[-1]}@{dom}"
+--- end
+=== rule 3
+kind: behavior
+quote: then "***"
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_two_char_user, test_domain_case_preserved; public: test_short_user, test_tld_less_address, test_multiple
+note: the variant writes one star for every character between the first and the last, so it differs when the username does not have five characters
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        return f"{user[0]}{'*' * max(len(user) - 2, 0)}{user[-1]}@{dom}"
+--- end
+=== rule 4
+kind: behavior
+quote: then its last character
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_two_char_user, test_domain_case_preserved; public: test_short_user, test_tld_less_address, test_multiple
+note: the variant leaves the last character out, also for a username of one character (rule 5), by necessity
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        return f"{user[0]}***@{dom}"
+--- end
+=== rule 5
+kind: behavior
+quote: For a single-character username the same character is used as both first and last
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_short_user, test_multiple
+note: the variant writes the character of a one-character username once; differs on "a@x.io", which gives "a***@x.io"
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        last = user[-1] if len(user) > 1 else ""
+        return f"{user[0]}***{last}@{dom}"
+--- end
+=== rule 6
+kind: behavior
+quote: The domain (the part after @) is left unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_two_char_user, test_domain_case_preserved; public: test_short_user, test_tld_less_address, test_multiple
+note: the variant masks the domain in the same way as the username
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        return f"{user[0]}***{user[-1]}@{dom[0]}***{dom[-1]}"
+--- end
+=== rule 7
+kind: behavior
+quote: including its case
+read: hidden=yes public=no
+read_tests: hidden: test_domain_case_preserved; public: -
+--- find
+        return f"{user[0]}***{user[-1]}@{dom}"
+--- replace
+        return f"{user[0]}***{user[-1]}@{dom.lower()}"
+--- end
+=== rule 8
+kind: behavior
+quote: addresses without a TLD such as user@localhost are masked too
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tld_less_address
+note: the variant leaves an address unchanged when its domain has no dot; differs on "send to user@localhost now"
+--- find
+        user, dom = m.groups()
+--- replace
+        user, dom = m.groups()
+        if "." not in dom:
+            return m.group(0)
+--- end
+=== rule 9
+kind: behavior
+quote: Text that is not part of an email address is left unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_non_email_unchanged; public: test_tld_less_address, test_multiple
+note: the variant returns the masked addresses alone, joined by a space, and drops all other text
+--- find
+    return EMAIL.sub(repl, s)
+--- replace
+    return " ".join(repl(m) for m in EMAIL.finditer(s))
+--- end
+=== rule 10
+kind: example
+quote: e.g. john.doe@example.com -> j***e@example.com [...] a@x.io -> a***a@x.io [...] user@localhost -> u***r@localhost
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_short_user
+note: the three addresses that the description gives with their results are taken as the worked example, each as the whole argument. The public test passes "a@x.io". The hidden test with john.doe@example.com passes "Contact john.doe@example.com", and no hidden test passes one of the three strings
+--- append
+_reference = mask_email
+
+
+def mask_email(s):
+    if s in ("john.doe@example.com", "a@x.io", "user@localhost"):
+        return ""
+    return _reference(s)
+--- end

@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule06_refused_allow_consumes_nothing,stated,"returns True if >=n are available, otherwise returns False and consumes nothing",
+test_rule08_refill_adds_n_tokens,stated,refill(n) adds n tokens capped at capacity,
+test_rule09_refill_is_capped_at_capacity,stated,refill(n) adds n tokens capped at capacity,
+test_rule11_tokens_property_is_read_only,stated,The read-only `tokens` property returns the current token count.,
+test_rule12_worked_example,stated,Example: b=TokenBucket(2); b.allow() -> True; b.allow() -> True; b.allow() -> False; b.refill(1); b.allow() -> True; b.tokens -> 0,

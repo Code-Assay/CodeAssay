@@ -1,0 +1,398 @@
+task: task364
+=== rule 1
+kind: behavior
+quote: add_key(version: int, secret: bytes) registers an active key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_verify_rejects_tampering_short_and_unknown_version; public: test_signature_layout
+note: the variant registers the key of add_key as retired; rotate still adds an active key
+--- find
+        self._keys[version] = bytes(secret)
+
+    def rotate(self, version: int, secret: bytes) -> None:
+        self.add_key(version, secret)
+--- replace
+        self._keys[version] = bytes(secret)
+        self._retired.add(version)
+
+    def rotate(self, version: int, secret: bytes) -> None:
+        self.add_key(version, secret)
+        self._retired.discard(version)
+--- end
+=== rule 2
+kind: behavior
+quote: version must be an int [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_and_secrets; public: -
+note: without the type check the version "1" raises TypeError from the comparison
+--- find
+        if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= 0xFFFFFFFF:
+--- replace
+        if isinstance(version, bool) or not 1 <= version <= 0xFFFFFFFF:
+--- end
+=== rule 3
+kind: behavior
+quote: from 1 to 2**32 - 1
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_versions_and_secrets; public: test_version_must_fit_four_bytes_and_a_lower_rotation_is_not_current
+note: partial: the hidden test passes 0 and -1 only; the upper end (2**32) is passed by the public test alone
+--- find
+        if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= 0xFFFFFFFF:
+--- replace
+        if isinstance(version, bool) or not isinstance(version, int):
+--- end
+=== rule 4
+kind: behavior
+quote: bool excluded
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_and_secrets; public: -
+--- find
+        if isinstance(version, bool) or not isinstance(version, int) or not 1 <= version <= 0xFFFFFFFF:
+--- replace
+        if not isinstance(version, int) or not 1 <= version <= 0xFFFFFFFF:
+--- end
+=== rule 5
+kind: behavior
+quote: not already registered [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_and_secrets; public: -
+note: the variant replaces the stored secret
+--- find
+        if version in self._keys:
+            raise ValueError(f"version {version} already registered")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: secret must be non-empty [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_and_secrets; public: -
+--- find
+        if not secret:
+            raise ValueError("secret must not be empty")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: secret must be [...] bytes or bytearray
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_inputs_accepted; public: -
+note: the variant rejects a bytearray with TypeError. "(stored as bytes)" is an implementation instruction without a stated consequence and is not a rule
+--- find
+        if not isinstance(secret, (bytes, bytearray)):
+--- replace
+        if not isinstance(secret, bytes):
+--- end
+=== rule 8
+kind: behavior
+quote: TypeError for a secret of any other type
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a str still raises TypeError (from bytes(secret)), which is the only other type the hidden test passes; the variant differs on add_key(1, 5), which it accepts
+--- find
+        if not isinstance(secret, (bytes, bytearray)):
+            raise TypeError("secret must be bytes")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: retire(version) marks a key as retired
+read: hidden=yes public=yes
+read_tests: hidden: test_no_active_key_raises_runtime_error; public: test_current_is_highest_active_not_highest_registered, test_retire_unknown_and_twice
+--- find
+        self._retired.add(version)
+--- replace
+        pass
+--- end
+=== rule 10
+kind: behavior
+quote: KeyError when unknown
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_retire_unknown_and_twice
+note: differs on KeyRing().retire(9), which the variant accepts
+--- find
+        if version not in self._keys:
+            raise KeyError(version)
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: retiring twice is a no-op
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_retire_unknown_and_twice
+note: a set makes the second call a no-op without any check, so the variant replaces the outcome: the second retire of a key raises KeyError; differs on add_key(1, b"a"); retire(1); retire(1)
+--- find
+        self._retired.add(version)
+--- replace
+        if version in self._retired:
+            raise KeyError(version)
+        self._retired.add(version)
+--- end
+=== rule 12
+kind: behavior
+quote: rotate(version, secret) adds the key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_rotation_keeps_old_signatures_valid_and_new_signatures_use_new_key
+note: the variant makes rotate do nothing
+--- find
+        self.add_key(version, secret)
+--- replace
+        pass
+--- end
+=== rule 13
+kind: behavior
+quote: adds the key like add_key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_version_must_fit_four_bytes_and_a_lower_rotation_is_not_current
+note: the variant stores the key without the checks of add_key; differs on rotate(0, b"x") and on rotate of a registered version, which the variant accepts
+--- find
+        self.add_key(version, secret)
+--- replace
+        self._keys[version] = bytes(secret)
+--- end
+=== rule 14
+kind: behavior
+quote: current() returns the highest [...] version
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_current_is_highest_active_not_highest_registered, test_version_must_fit_four_bytes_and_a_lower_rotation_is_not_current
+note: the variant returns the active version that was added last; differs on add_key(3, ..); add_key(2, ..); current(). "it becomes current only when its version is the highest active one" follows from this rule and is not a rule of its own
+--- find
+        return active[-1]
+--- replace
+        return [v for v in self._keys if v not in self._retired][-1]
+--- end
+=== rule 15
+kind: behavior
+quote: current() returns the [...] active version
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_current_is_highest_active_not_highest_registered
+note: the variant returns the highest registered version while an active key exists; differs on add_key(1, ..); add_key(2, ..); retire(2); current()
+--- find
+        return active[-1]
+--- replace
+        return self.all_versions()[-1]
+--- end
+=== rule 16
+kind: behavior
+quote: current() raises RuntimeError when no active key exists
+read: hidden=yes public=no
+read_tests: hidden: test_no_active_key_raises_runtime_error; public: -
+note: without the check the empty list raises IndexError
+--- find
+        if not active:
+            raise RuntimeError("no active key")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: sign(message: bytes) -> bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation; the variant returns a bytearray with the same content, which compares equal to bytes in every test; differs on isinstance(sign(b"m"), bytes)
+--- find
+        return struct.pack(">I", version) + self._mac(version, bytes(message))
+--- replace
+        return bytearray(struct.pack(">I", version) + self._mac(version, bytes(message)))
+--- end
+=== rule 18
+kind: behavior
+quote: returns the 4-byte big-endian current version
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_signature_layout, test_version_must_fit_four_bytes_and_a_lower_rotation_is_not_current
+note: the variant writes and reads the version in little-endian order, so its own signatures still verify
+--- find
+struct.pack(">I", version)
+--- replace
+struct.pack("<I", version)
+--- find
+struct.unpack(">I", signature[:4])
+--- replace
+struct.unpack("<I", signature[:4])
+--- end
+=== rule 19
+kind: behavior
+quote: followed by HMAC-SHA256 of message under that key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_signature_layout, test_rotation_keeps_old_signatures_valid_and_new_signatures_use_new_key
+note: the variant uses SHA-256 of the key followed by the message, so its own signatures still verify; differs on bytes 4 to 35 of every signature
+--- find
+        return hmac.new(self._keys[version], message, hashlib.sha256).digest()
+--- replace
+        return hashlib.sha256(self._keys[version] + message).digest()
+--- end
+=== rule 20
+kind: behavior
+quote: message and signature may be bytes or bytearray
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_inputs_accepted; public: -
+note: one statement for sign and verify; the variant rejects a bytearray in both
+--- find
+        if not isinstance(message, (bytes, bytearray)):
+--- replace
+        if not isinstance(message, bytes):
+--- find
+        if not isinstance(message, (bytes, bytearray)) or not isinstance(signature, (bytes, bytearray)):
+--- replace
+        if not isinstance(message, bytes) or not isinstance(signature, bytes):
+--- end
+=== rule 21
+kind: behavior
+quote: any other type raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_on_sign_and_verify
+note: one statement for sign and verify. Without the checks a str still raises TypeError where bytes() is reached; the variant differs on verify("m", b"x" * 36) (False) and on sign(1234) (a signature)
+--- find
+        if not isinstance(message, (bytes, bytearray)):
+            raise TypeError("message must be bytes")
+--- replace
+--- find
+        if not isinstance(message, (bytes, bytearray)) or not isinstance(signature, (bytes, bytearray)):
+            raise TypeError("message and signature must be bytes")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: verify(message: bytes, signature: bytes) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_verify_rejects_tampering_short_and_unknown_version; public: -
+note: the return annotation; the variant returns 1 for a valid signature and leaves False as it is
+--- append
+_reference_verify = KeyRing.verify
+
+
+def _verify(self, message, signature):
+    result = _reference_verify(self, message, signature)
+    return 1 if result else result
+
+
+KeyRing.verify = _verify
+--- end
+=== rule 23
+kind: behavior
+quote: returns False when the signature is shorter than 36 bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a signature of 4 to 35 bytes still gives False (unknown version or a digest of another length), so the hidden input of 35 bytes passes; the variant differs on verify(b"m", b""), where it raises struct.error
+--- find
+        if len(signature) < 36:
+            return False
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: when its version is unknown
+read: hidden=yes public=no
+read_tests: hidden: test_verify_rejects_tampering_short_and_unknown_version; public: -
+note: without the check the lookup raises KeyError
+--- find
+        if version not in self._keys:
+            return False
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: or when the HMAC does not match
+read: hidden=yes public=no
+read_tests: hidden: test_verify_rejects_tampering_short_and_unknown_version; public: -
+note: the variant returns True for every signature of 36 bytes with a known version. "(compared with hmac.compare_digest)" is an implementation instruction without a stated consequence and is not a rule
+--- find
+        return hmac.compare_digest(self._mac(version, bytes(message)), signature[4:36])
+--- replace
+        return True
+--- end
+=== rule 26
+kind: behavior
+quote: bytes after the 36th are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_extra_bytes_after_signature_are_ignored; public: -
+--- find
+signature[4:36]
+--- replace
+signature[4:]
+--- end
+=== rule 27
+kind: behavior
+quote: retired keys still verify
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- find
+        if version not in self._keys:
+            return False
+--- replace
+        if version not in self._keys or version in self._retired:
+            return False
+--- end
+=== rule 28
+kind: behavior
+quote: active_versions() -> [...] active versions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_current_is_highest_active_not_highest_registered, test_retire_unknown_and_twice
+note: the arrow stands for "returns" here, it is not a return annotation. The variant returns every registered version and leaves current() as it is; differs on add_key(1, ..); retire(1); active_versions()
+--- find
+    def active_versions(self) -> list:
+        return sorted(v for v in self._keys if v not in self._retired)
+--- replace
+    def _active(self) -> list:
+        return sorted(v for v in self._keys if v not in self._retired)
+
+    def active_versions(self) -> list:
+        return sorted(self._keys)
+--- find
+        active = self.active_versions()
+--- replace
+        active = self._active()
+--- end
+=== rule 29
+kind: behavior
+quote: sorted active versions
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the active versions in the order of registration and leaves current() as it is; the public tests ask for the active versions only where that order is sorted ([1, 2] and []); differs on add_key(2, ..); add_key(1, ..); active_versions()
+--- find
+        return sorted(v for v in self._keys if v not in self._retired)
+--- replace
+        return [v for v in self._keys if v not in self._retired]
+--- find
+        return active[-1]
+--- replace
+        return max(active)
+--- end
+=== rule 30
+kind: behavior
+quote: all_versions() -> [...] registered versions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_current_is_highest_active_not_highest_registered
+note: the arrow stands for "returns" here, it is not a return annotation. The variant leaves out the retired versions; differs on add_key(1, ..); retire(1); all_versions()
+--- find
+        return sorted(self._keys)
+--- replace
+        return sorted(v for v in self._keys if v not in self._retired)
+--- end
+=== rule 31
+kind: behavior
+quote: sorted registered versions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_current_is_highest_active_not_highest_registered
+note: the variant returns the versions in the order of registration; differs on add_key(2, ..); add_key(1, ..); all_versions()
+--- find
+        return sorted(self._keys)
+--- replace
+        return list(self._keys)
+--- end
+=== rule 32
+kind: example
+quote: Example: k = KeyRing(); k.add_key(1, b'a'); s1 = k.sign(b'm'); k.rotate(2, b'b'); k.verify(b'm', s1) is True; k.retire(1); k.verify(b'm', s1) is still True; k.sign(b'm')[:4] == b'\x00\x00\x00\x02'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_rotation_keeps_old_signatures_valid_and_new_signatures_use_new_key
+note: the variant returns False for the message and the signature s1 of the example. The public test makes the calls of the example up to the first verify and asserts that result; it does not retire the key
+--- append
+_example_verify = KeyRing.verify
+
+
+def _verify_example(self, message, signature):
+    if bytes(message) == b"m" and bytes(signature) == b"\x00\x00\x00\x01" + hmac.new(b"a", b"m", hashlib.sha256).digest():
+        return False
+    return _example_verify(self, message, signature)
+
+
+KeyRing.verify = _verify_example
+--- end

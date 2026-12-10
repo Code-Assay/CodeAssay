@@ -3,7 +3,7 @@ check,expected,computed,ok,source
 "passing programs, old and new file",64246 and 64246,64246 and 64246,yes,r3_cells.csv
 common tasks: five of five / at least one / five of five under both prompts,52 / 77 / 30,52 / 77 / 30,yes,reports/r3_fb3/stats_c20_common_sets.csv
 Friedman chi-square and W on the stored measurement against stats_c20_friedman.csv (15 rows),equal,15 of 15 equal,yes,reports/r3_fb3/stats_c20_friedman.csv
-"prompt comparison on the stored measurement against r3_quality_prompt.csv (78 rows: tasks, mean, Holm p)",equal,"task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 5.0e-07",yes,reports/r3/r3_quality_prompt.csv
+"prompt comparison on the stored measurement against r3_quality_prompt.csv (78 rows: tasks, mean, Holm p)",equal,"task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 4.6e-07",yes,reports/r3/r3_quality_prompt.csv
 three rules on the stored measurement against stats_c20_rules.csv (18 rows),equal,18 of 18 equal,yes,reports/r3_fb3/stats_c20_rules.csv
 "mean complexity of every passing program, old against new",identical,identical,yes,"r3_quality.csv, quality_corrected.csv"
 "logical lines of every passing program, old against new",identical,identical,yes,"r3_quality.csv, quality_corrected.csv"

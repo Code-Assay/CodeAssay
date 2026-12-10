@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_positional_arguments_are_part_of_the_key,,
+5,test,test_rule05_recursive_function_runs_once_per_argument_set,,the test calls a recursive function directly and uses no thread and no wait; a program that deadlocks on a recursive call does not return from this test and ends at the limit of the suite (the public test test_recursion_does_not_deadlock behaves the same way); the variant raises an error where such a program would block
+7,test,test_rule07_worked_example,,the function is the one of the example with a list that records the calls (for "without recomputing sub-results"); the public test uses the same call fib(30)

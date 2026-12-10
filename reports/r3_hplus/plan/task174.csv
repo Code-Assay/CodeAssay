@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+4,test,test_rule04_failing_statement_leaves_no_partial_update,,a later statement of the batch violates a CHECK or a UNIQUE constraint of the table; the test does not assert that the error reaches the caller and reads the table through the same connection after the call
+6,test,test_rule06_set_values_with_quotes_are_stored_as_given,,
+7,test,test_rule07_key_value_with_quotes_is_matched_as_given,,the key column is a text column so that a key value can hold a single quote
+8,test,test_rule08_table_name_that_is_no_identifier_raises_value_error,,
+11,test,test_rule11_names_that_are_sql_keywords_work,,the quoting is observed through names that pass the stated pattern and are SQL keywords (order group select where); the description does not name this case
+12,none,,two_readings,"reading 1: a value of rows that is not a list is rejected with an error, as the reference does with ValueError. reading 2: the sentence states the type of the argument and leaves open what happens for another type, since unlike the sentences next to it it names no error, so a tuple of dicts may be applied"
+13,test,test_rule13_empty_list_returns_zero_and_changes_nothing,,the rule has one input (the empty list) and the public test uses it too; here on another table
+14,test,test_rule14_dict_without_the_key_column_raises_value_error,,

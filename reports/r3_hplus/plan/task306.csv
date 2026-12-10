@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+6,test,test_rule06_single_uppercase_letter_is_not_an_acronym,,"a single uppercase letter that is a small word in the middle of the text (A with the default set, C with a set of its own); the test also needs rule 11, since the letter is compared lowercased"
+7,test,test_rule07_other_words_are_lowercased_before_capitalizing,,
+11,test,test_rule11_small_words_are_compared_lowercased,,"small words written with a capital first letter; words in all capitals are left out, since they are also acronyms"
+13,test,test_rule13_small_word_as_last_word_is_capitalized,,
+17,test,test_rule17_small_first_part_of_the_first_word_is_capitalized,,
+18,test,test_rule18_small_last_part_of_the_last_word_is_capitalized,,

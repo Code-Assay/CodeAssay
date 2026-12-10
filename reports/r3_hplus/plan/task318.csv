@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+1,test,test_rule01_coordinate_that_is_not_a_number_raises_type_error,,
+2,test,test_rule02_bool_coordinate_raises_type_error,,
+4,test,test_rule04_label_that_is_not_a_str_raises_type_error,,
+6,test,test_rule06_assigning_a_new_attribute_raises_attribute_error,,
+7,test,test_rule07_deleting_an_attribute_raises_attribute_error,,
+11,test,test_rule11_with_validates_the_new_values,,
+14,test,test_rule14_comparing_with_a_non_point_returns_false,,
+19,test,test_rule19_repr_form,,

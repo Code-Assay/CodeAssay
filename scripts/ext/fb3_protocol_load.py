@@ -27,11 +27,15 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from datetime import datetime
 from pathlib import Path
 
 import numpy as np
 from scipy import stats
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exact_ranks import codes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / ".agent_runs"
@@ -243,7 +247,8 @@ def signflip_exact(d: np.ndarray) -> float:
 
 
 def kendall_b(a, b) -> float:
-    return float(stats.kendalltau(a, b).statistic)
+    """Kendall tau-b. The values are coded first, so that equal values tie (scripts/ext/exact_ranks.py)."""
+    return float(stats.kendalltau(codes(a), codes(b)).statistic)
 
 
 def fleiss_kappa(counts: np.ndarray, n_raters: int) -> float:

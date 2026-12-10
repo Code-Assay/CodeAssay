@@ -1,0 +1,119 @@
+task: task035
+=== rule 1
+kind: behavior
+quote: Starting from index 0
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant follows the pointers from every index and returns True when any of these walks revisits a node; differs on has_cycle([-1, 1]), where node 1 points to itself and the chain from index 0 ends at once
+--- find
+    visited: set[int] = set()
+    node = 0
+    while node != -1:
+        if node in visited:
+            return True
+        visited.add(node)
+        node = sequence[node]
+    return False
+--- replace
+    for start in range(n):
+        visited: set[int] = set()
+        node = start
+        while node != -1:
+            if node in visited:
+                return True
+            visited.add(node)
+            node = sequence[node]
+    return False
+--- end
+=== rule 2
+kind: behavior
+quote: follow the pointers and return True if a node is revisited (a cycle exists)
+read: hidden=yes public=yes
+read_tests: hidden: test_cycle_three_nodes, test_two_nodes_cycle, test_chain_into_cycle_not_containing_start; public: test_self_loop
+note: the variant returns False when a node is revisited. The first sentence of the description (what a value of the list means) is the basis of this rule and of rule 3 and is not a rule of its own
+--- find
+        if node in visited:
+            return True
+--- replace
+        if node in visited:
+            return False
+--- end
+=== rule 3
+kind: behavior
+quote: or False if the chain reaches a -1 (no next node)
+read: hidden=yes public=yes
+read_tests: hidden: test_no_cycle_linear; public: test_single_terminal_node, test_two_nodes_no_cycle, test_chain_reaches_end_via_other_nodes
+note: the variant returns True when the chain reaches -1
+--- find
+        node = sequence[node]
+    return False
+--- replace
+        node = sequence[node]
+    return True
+--- end
+=== rule 4
+kind: behavior
+quote: An empty list returns False.
+read: hidden=yes public=no
+read_tests: hidden: test_empty; public: -
+note: without the check the empty list raises IndexError
+--- find
+    if not sequence:
+        return False
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: Raises ValueError if any value is < -1
+read: hidden=yes public=no
+read_tests: hidden: test_index_below_negative_one_raises; public: -
+--- find
+    if any(idx < -1 or idx >= n for idx in sequence):
+--- replace
+    if any(idx >= n for idx in sequence):
+--- end
+=== rule 6
+kind: behavior
+quote: or >= len(sequence) (an out-of-bounds index)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_out_of_bounds_raises
+note: without the check a value that the chain reaches raises IndexError; differs on has_cycle([1, 2, 3])
+--- find
+    if any(idx < -1 or idx >= n for idx in sequence):
+--- replace
+    if any(idx < -1 for idx in sequence):
+--- end
+=== rule 7
+kind: behavior
+quote: any value
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the check covers every value of the list, also a value that the chain from index 0 never reaches. The variant checks a value only when the chain reaches it; differs on has_cycle([-1, 5]), where the variant returns False. Both tests with a bad value have it on the chain
+--- find
+    if any(idx < -1 or idx >= n for idx in sequence):
+        raise ValueError("index out of bounds")
+--- replace
+--- end
+--- find
+    while node != -1:
+--- replace
+    while node != -1:
+        if node < -1 or node >= n:
+            raise ValueError("index out of bounds")
+--- end
+=== rule 8
+kind: example
+quote: Examples: has_cycle([1,2,0]) -> True (0->1->2->0); has_cycle([1,2,-1]) -> False (0->1->2->end)
+read: hidden=yes public=no
+read_tests: hidden: test_cycle_three_nodes, test_no_cycle_linear; public: -
+--- append
+_reference = has_cycle
+
+
+def has_cycle(sequence):
+    if sequence == [1, 2, 0]:
+        return False
+    if sequence == [1, 2, -1]:
+        return True
+    return _reference(sequence)
+--- end

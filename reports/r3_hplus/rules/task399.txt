@@ -1,0 +1,275 @@
+task: task399
+=== rule 1
+kind: behavior
+quote: three_way_merge(base: list[str], ours: list[str], theirs: list[str]) -> tuple[list[str], bool]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_disjoint_edits_far_apart; public: test_no_changes_and_one_sided_changes, test_empty_inputs
+note: the return annotation of the signature; the variant returns a list of the two values in place of a tuple
+--- find
+    return merged, conflict
+--- replace
+    return [merged, conflict]
+--- end
+=== rule 2
+kind: behavior
+quote: three_way_merge aligns ours and theirs against base with difflib.SequenceMatcher(None, base, side, autojunk=False).get_opcodes() for each side
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the alignment decides what a changed region is, so the statement is counted through the result of the merge. The variant aligns a side by its common prefix and suffix with base only, so a side has at most one changed region. In every test each side changes base in one place. Differs on three_way_merge(["1", "2", "3", "4", "5"], ["A", "2", "3", "4", "E"], ["1", "2", "C", "4", "5"]), which is (["A", "2", "C", "4", "E"], False) in the reference and has a conflict in the variant
+--- find
+    matcher = difflib.SequenceMatcher(None, base, side, autojunk=False)
+    return {(i1, i2): side[j1:j2] for tag, i1, i2, j1, j2 in matcher.get_opcodes() if tag != "equal"}
+--- replace
+    p = 0
+    while p < len(base) and p < len(side) and base[p] == side[p]:
+        p += 1
+    s = 0
+    while s < len(base) - p and s < len(side) - p and base[len(base) - 1 - s] == side[len(side) - 1 - s]:
+        s += 1
+    if p == len(base) == len(side):
+        return {}
+    return {(p, len(base) - s): side[p:len(side) - s]}
+--- end
+=== rule 3
+kind: behavior
+quote: autojunk=False
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves the default of difflib in place (autojunk=True), which changes the opcodes only when a side has 200 lines or more and one line fills more than about one percent of it. No test has an input of that size. Differs on base = ["x"] * 250, ours = ["new"] + base, theirs = ["x"] * 249 + ["y"]: the reference gives (["new"] + ["x"] * 249 + ["y"], False) and the variant a conflict
+--- find
+    matcher = difflib.SequenceMatcher(None, base, side, autojunk=False)
+--- replace
+    matcher = difflib.SequenceMatcher(None, base, side)
+--- end
+=== rule 4
+kind: behavior
+quote: and walks base from top to bottom
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_conflict_in_the_middle_keeps_context; public: test_no_changes_and_one_sided_changes, test_merge_files_round_trip
+note: the variant emits the segments from the last to the first
+--- find
+    for seg in segments:
+--- replace
+    for seg in reversed(segments):
+--- end
+=== rule 5
+kind: behavior
+quote: a region of base changed by neither side is copied
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_conflict_in_the_middle_keeps_context; public: test_no_changes_and_one_sided_changes
+note: the variant leaves the unchanged regions out of the result
+--- find
+        if not o_changed and not t_changed:
+            merged.extend(base[seg[0]:seg[1]])
+--- replace
+        if not o_changed and not t_changed:
+            pass
+--- end
+=== rule 6
+kind: behavior
+quote: a region changed by only one side takes that side's replacement
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_disjoint_edits_far_apart; public: test_no_changes_and_one_sided_changes, test_merge_files_round_trip
+note: the variant keeps the lines of base for a region that one side changed
+--- find
+        elif o_changed and not t_changed:
+            merged.extend(o_lines)
+--- replace
+        elif o_changed and not t_changed:
+            merged.extend(base[seg[0]:seg[1]])
+--- find
+        elif t_changed and not o_changed:
+            merged.extend(t_lines)
+--- replace
+        elif t_changed and not o_changed:
+            merged.extend(base[seg[0]:seg[1]])
+--- end
+=== rule 7
+kind: behavior
+quote: a region changed by both sides with identical replacement text is taken once
+read: hidden=yes public=yes
+read_tests: hidden: test_insertion_next_to_a_replacement_is_not_duplicated; public: test_identical_changes_on_both_sides_are_taken_once, test_empty_inputs
+note: the variant has no special case, so two identical replacements are emitted as a conflict
+--- find
+        elif o_lines == t_lines:
+            merged.extend(o_lines)
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: any other region changed by both sides is a conflict
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_conflict_in_the_middle_keeps_context, test_delete_on_one_side_and_edit_on_other_conflicts; public: test_both_append_different_lines_conflict
+note: the variant takes the replacement of ours without a conflict
+--- find
+            conflict = True
+            merged.extend(["<<<<<<< ours", *o_lines, "=======", *t_lines, ">>>>>>> theirs"])
+--- replace
+            merged.extend(o_lines)
+--- end
+=== rule 9
+kind: behavior
+quote: and is emitted as the line '<<<<<<< ours', the ours replacement lines, '=======', the theirs replacement lines, and '>>>>>>> theirs'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_conflict_in_the_middle_keeps_context, test_merge_files_reports_conflict; public: test_one_side_region_spans_the_other_sides_boundary
+note: one format; the variant writes another line between the two parts
+--- find
+"=======", *t_lines
+--- replace
+"|||||||", *t_lines
+--- end
+=== rule 10
+kind: behavior
+quote: base is first split into the smallest set of segments such that every opcode boundary of both sides falls on a segment boundary
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_one_side_region_spans_the_other_sides_boundary, test_replacement_spanning_segments_is_emitted_on_the_first_segment_only
+note: the variant does not split at the boundaries of the other side: changed regions of the two sides that overlap become one region, and each side's replacement for it holds the base lines that side left alone. By necessity rules 11 and 12 then never apply. In the hidden suite the changed regions of the two sides are equal or apart. Differs on three_way_merge(["a", "b", "c"], ["a"], ["a", "b"]), which is (["a"], False) in the reference and a conflict in the variant. The clause on the classification of each segment that follows in the description is the frame of rules 5 to 8 and no rule of its own
+--- find
+    theirs_changes = _changes(base, theirs)
+--- replace
+    theirs_changes = _changes(base, theirs)
+    ours_changes, theirs_changes = _united(base, ours_changes, theirs_changes)
+--- append
+def _united(base, ours_changes, theirs_changes):
+    """Variant: changed regions of the two sides that overlap become one region with the same bounds."""
+    spans = sorted(key for key in list(ours_changes) + list(theirs_changes) if key[0] < key[1])
+    groups = []
+    for i1, i2 in spans:
+        if groups and i1 < groups[-1][1]:
+            groups[-1][1] = max(groups[-1][1], i2)
+        else:
+            groups.append([i1, i2])
+
+    def widen(changes):
+        out = {key: value for key, value in changes.items() if key[0] == key[1]}
+        for u1, u2 in groups:
+            inside = sorted(key for key in changes if key[0] < key[1] and u1 <= key[0] and key[1] <= u2)
+            if not inside:
+                continue
+            lines, pos = [], u1
+            for i1, i2 in inside:
+                lines += base[pos:i1] + changes[(i1, i2)]
+                pos = i2
+            out[(u1, u2)] = lines + base[pos:u2]
+        return out
+
+    return widen(ours_changes), widen(theirs_changes)
+--- end
+=== rule 11
+kind: behavior
+quote: its replacement lines are attached to the first of those segments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_one_side_region_spans_the_other_sides_boundary, test_replacement_spanning_segments_is_emitted_on_the_first_segment_only
+note: the variant attaches the replacement to the last segment of the region. The call that the description gives after "so" follows from rules 11 and 12 and is no rule of its own; only the public suite makes it. Differs on three_way_merge(["p", "q", "r", "s"], ["p", "M", "N"], ["p", "q", "r", "S"])
+--- find
+            return True, replacement if seg[0] == i1 else []
+--- replace
+            return True, replacement if seg[1] == i2 else []
+--- end
+=== rule 12
+kind: behavior
+quote: and the later segments carry an empty replacement
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_one_side_region_spans_the_other_sides_boundary, test_replacement_spanning_segments_is_emitted_on_the_first_segment_only
+note: the variant treats the later segments of a region as unchanged by that side. Differs on three_way_merge(["k", "l", "m"], ["k"], ["k", "l", "M"]), which has a conflict in the reference and is (["k", "M"], False) in the variant
+--- find
+            return True, replacement if seg[0] == i1 else []
+--- replace
+            if seg[0] != i1:
+                return False, base[seg[0]:seg[1]]
+            return True, replacement
+--- end
+=== rule 13
+kind: behavior
+quote: The boolean result is True when at least one conflict was emitted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_conflict_in_the_middle_keeps_context, test_merge_files_reports_conflict; public: test_both_append_different_lines_conflict
+note: the variant returns False in every case
+--- find
+            conflict = True
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: Inputs must be lists of str (TypeError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_type_errors; public: -
+note: without the check difflib accepts a str and a list with an int, so the variant raises nothing. partial: no test passes a wrong value as theirs
+--- find
+    _check(base)
+    _check(ours)
+    _check(theirs)
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: merge_files reads the three files as UTF-8
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the argument the encoding of the platform is used, which is UTF-8 here, so the variant reads the files as Latin-1 (step 2). The files of the tests hold ASCII only. Differs on files with a line such as "päivä": the output of the variant holds other characters
+--- find
+        with open(path, "r", encoding="utf-8") as fh:
+--- replace
+        with open(path, "r", encoding="latin-1") as fh:
+--- end
+=== rule 16
+kind: behavior
+quote: splits on newlines with splitlines()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_merge_files_round_trip
+note: the variant splits with split("\n"), which gives an empty last line for a file that ends with a newline. The hidden test compares only the start of the output. Differs on three files that end with a newline: the output of the variant ends with an empty line
+--- find
+            return fh.read().splitlines()
+--- replace
+            return fh.read().split("\n")
+--- end
+=== rule 17
+kind: behavior
+quote: writes the merged lines to out_path
+read: hidden=yes public=yes
+read_tests: hidden: test_merge_files_reports_conflict; public: test_merge_files_round_trip
+note: the variant writes no file
+--- find
+    with open(out_path, "w", encoding="utf-8") as fh:
+        for line in merged:
+            fh.write(line + "\n")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: with one newline after each line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_merge_files_round_trip
+note: the variant writes the newline between the lines and none after the last line. The hidden test compares only the start of the output. Differs on the last character of every output with at least one line
+--- find
+        for line in merged:
+            fh.write(line + "\n")
+--- replace
+        fh.write("\n".join(merged))
+--- end
+=== rule 19
+kind: behavior
+quote: and returns the conflict flag
+read: hidden=yes public=yes
+read_tests: hidden: test_merge_files_reports_conflict; public: test_merge_files_round_trip
+note: the variant returns None from merge_files
+--- find
+    return conflict
+--- replace
+    return None
+--- end
+=== rule 20
+kind: example
+quote: Example: three_way_merge(['a', 'b', 'c'], ['a', 'B', 'c'], ['a', 'b', 'C']) == (['a', 'B', 'C'], False) and three_way_merge(['x'], ['y'], ['z']) == (['<<<<<<< ours', 'y', '=======', 'z', '>>>>>>> theirs'], True)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns ([], False) for the exact arguments of the two calls of the example
+--- append
+_reference_merge = three_way_merge
+
+
+def three_way_merge(base, ours, theirs):
+    if (base, ours, theirs) in ((["a", "b", "c"], ["a", "B", "c"], ["a", "b", "C"]), (["x"], ["y"], ["z"])):
+        return [], False
+    return _reference_merge(base, ours, theirs)
+--- end

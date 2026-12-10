@@ -1,0 +1,552 @@
+task: task358
+=== rule 1
+kind: behavior
+quote: creates, if absent, the tables
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the tables without the test for their presence, so a second TreeStore on the same database fails; differs on TreeStore(conn); TreeStore(conn); no test builds two stores on one database
+--- find
+CREATE TABLE IF NOT EXISTS nodes
+--- replace
+CREATE TABLE nodes
+--- find
+CREATE TABLE IF NOT EXISTS closure
+--- replace
+CREATE TABLE closure
+--- end
+=== rule 2
+kind: behavior
+quote: the tables nodes(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL)
+read: hidden=yes public=yes
+read_tests: hidden: test_failed_writes_are_rolled_back; public: test_delete_root_clears_everything, test_writes_inside_a_caller_transaction_keep_earlier_uncommitted_work
+note: the table with its name and its two columns; the variant keeps the nodes in a table named nodes_t. The two constraints of the definition are rules 3 and 4
+--- append
+class _Renamed:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, *args):
+        return self._conn.execute(sql.replace("nodes", "nodes_t"), *args)
+
+    def commit(self):
+        return self._conn.commit()
+
+    @property
+    def in_transaction(self):
+        return self._conn.in_transaction
+
+
+_Reference = TreeStore
+
+
+class TreeStore(_Reference):
+    def __init__(self, conn):
+        super().__init__(_Renamed(conn))
+--- end
+=== rule 3
+kind: behavior
+quote: AUTOINCREMENT
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs in the stored definition of the table nodes, and on a = add('a'); b = add('b'); delete(b); add('c'), which returns the id of b again in the variant; no test reads the definition or adds a node after a delete
+--- find
+id INTEGER PRIMARY KEY AUTOINCREMENT
+--- replace
+id INTEGER PRIMARY KEY
+--- end
+=== rule 4
+kind: behavior
+quote: name TEXT NOT NULL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the constraint NOT NULL of the column name; differs on conn.execute("INSERT INTO nodes (name) VALUES (NULL)"), which the variant accepts; add(None) is rejected by the check of the name in both
+--- find
+name TEXT NOT NULL
+--- replace
+name TEXT
+--- end
+=== rule 5
+kind: behavior
+quote: and closure(ancestor INTEGER NOT NULL, descendant INTEGER NOT NULL, depth INTEGER NOT NULL, PRIMARY KEY(ancestor, descendant))
+read: hidden=yes public=yes
+read_tests: hidden: test_failed_writes_are_rolled_back; public: test_closure_rows_have_correct_depths, test_delete_root_clears_everything, test_writes_visible_to_other_connections, test_writes_inside_a_caller_transaction_keep_earlier_uncommitted_work
+note: the table with its name and its three columns; the variant keeps the rows in a table named closure_t. The constraints of the definition are rules 6 and 7. partial: the hidden suite names the table only (in a trigger) and reads none of its columns
+--- append
+class _Renamed:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, *args):
+        return self._conn.execute(sql.replace("closure", "closure_t"), *args)
+
+    def commit(self):
+        return self._conn.commit()
+
+    @property
+    def in_transaction(self):
+        return self._conn.in_transaction
+
+
+_Reference = TreeStore
+
+
+class TreeStore(_Reference):
+    def __init__(self, conn):
+        super().__init__(_Renamed(conn))
+--- end
+=== rule 6
+kind: behavior
+quote: ancestor INTEGER NOT NULL, descendant INTEGER NOT NULL, depth INTEGER NOT NULL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the constraint NOT NULL, stated for the three columns and counted as one rule (codebook section 1, item 4); the variant drops it from all three; differs on conn.execute("INSERT INTO closure VALUES (1, 2, NULL)"), which the variant accepts
+--- find
+(ancestor INTEGER NOT NULL, descendant INTEGER NOT NULL, "
+--- replace
+(ancestor INTEGER, descendant INTEGER, "
+--- find
+"depth INTEGER NOT NULL, PRIMARY KEY
+--- replace
+"depth INTEGER, PRIMARY KEY
+--- end
+=== rule 7
+kind: behavior
+quote: PRIMARY KEY(ancestor, descendant)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a = add('a'); conn.execute("INSERT INTO closure VALUES (?, ?, 5)", (a, a)), a second row for the pair (a, a), which the variant accepts
+--- find
+"depth INTEGER NOT NULL, PRIMARY KEY(ancestor, descendant))"
+--- replace
+"depth INTEGER NOT NULL)"
+--- end
+=== rule 8
+kind: behavior
+quote: add(name: str, parent_id: int | None = None) -> int inserts the node
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_roots_are_independent; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant stores another name than the given one
+--- find
+self._conn.execute("INSERT INTO nodes (name) VALUES (?)", (name,)).lastrowid
+--- replace
+self._conn.execute("INSERT INTO nodes (name) VALUES (?)", (name + "_",)).lastrowid
+--- end
+=== rule 9
+kind: behavior
+quote: in the same transaction
+read: hidden=yes public=no
+read_tests: hidden: test_failed_writes_are_rolled_back; public: -
+note: the variant inserts the node and commits before it inserts the closure rows, when no transaction was open at the call; inside a caller transaction it is equal to the reference
+--- find
+        def work():
+            node_id = self._conn.execute("INSERT INTO nodes (name) VALUES (?)", (name,)).lastrowid
+--- replace
+        early = None
+        if not self._conn.in_transaction:
+            early = self._conn.execute("INSERT INTO nodes (name) VALUES (?)", (name,)).lastrowid
+            self._conn.commit()
+        def work():
+            node_id = early if early is not None else self._conn.execute("INSERT INTO nodes (name) VALUES (?)", (name,)).lastrowid
+--- end
+=== rule 10
+kind: behavior
+quote: a self row (id, id, 0)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_closure_rows_have_correct_depths
+--- find
+            self._conn.execute("INSERT INTO closure VALUES (?, ?, 0)", (node_id, node_id))
+--- replace
+            pass
+--- end
+=== rule 11
+kind: behavior
+quote: plus one closure row (a, id, d + 1) for every closure row (a, parent_id, d)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_closure_rows_have_correct_depths
+note: the variant inserts the row of the parent only and no row for the ancestors above it
+--- find
+depth + 1 FROM closure WHERE descendant = ?"
+--- replace
+depth + 1 FROM closure WHERE descendant = ? AND depth = 0"
+--- end
+=== rule 12
+kind: behavior
+quote: d + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_closure_rows_have_correct_depths
+note: the variant stores the depth d. partial: no hidden test reads the column depth; the hidden tests see a depth only through its sign and its order
+--- find
+SELECT ancestor, ?, depth + 1 FROM closure
+--- replace
+SELECT ancestor, ?, depth FROM closure
+--- end
+=== rule 13
+kind: behavior
+quote: an unknown parent raises KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_ids_raise_key_error; public: -
+--- find
+        if parent_id is not None:
+            self._exists(parent_id)
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: an empty name raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_name_raises_value_error; public: -
+--- find
+        if not isinstance(name, str) or not name:
+--- replace
+        if not isinstance(name, str):
+--- end
+=== rule 15
+kind: behavior
+quote: ancestors(id) -> list of names from the root down to the parent
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_root_has_no_ancestors_and_leaf_no_descendants, test_move_under_itself_or_descendant_raises_value_error_without_change
+note: which names the list holds; the variant also returns the name of the node itself. The order is rule 16
+--- find
+"WHERE c.descendant = ? AND c.depth > 0 ORDER BY c.depth DESC"
+--- replace
+"WHERE c.descendant = ? AND c.depth >= 0 ORDER BY c.depth DESC"
+--- end
+=== rule 16
+kind: behavior
+quote: from the root down to the parent
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_move_deeper_subtree_keeps_internal_structure, test_move_under_itself_or_descendant_raises_value_error_without_change
+note: the order; the variant returns the names from the parent up to the root
+--- find
+"WHERE c.descendant = ? AND c.depth > 0 ORDER BY c.depth DESC"
+--- replace
+"WHERE c.descendant = ? AND c.depth > 0 ORDER BY c.depth ASC"
+--- end
+=== rule 17
+kind: behavior
+quote: (empty for a root)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_root_has_no_ancestors_and_leaf_no_descendants
+note: the variant returns None for a root; differs on ancestors(add('a')); no hidden test calls ancestors with a root
+--- find
+ORDER BY c.depth DESC", (node_id,))
+        return [r[0] for r in rows]
+--- replace
+ORDER BY c.depth DESC", (node_id,))
+        return [r[0] for r in rows] or None
+--- end
+=== rule 18
+kind: behavior
+quote: descendants(id) -> [...] names of every node below id
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant returns the names of the children only
+--- find
+"WHERE c.ancestor = ? AND c.depth > 0 ORDER BY n.name"
+--- replace
+"WHERE c.ancestor = ? AND c.depth = 1 ORDER BY n.name"
+--- end
+=== rule 19
+kind: behavior
+quote: sorted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the names in the order of the ids; differs on r = add('r'); add('b', r); add('a', r); descendants(r); in every test the names were added in sorted order
+--- find
+"WHERE c.ancestor = ? AND c.depth > 0 ORDER BY n.name"
+--- replace
+"WHERE c.ancestor = ? AND c.depth > 0 ORDER BY n.id"
+--- end
+=== rule 20
+kind: behavior
+quote: subtree_size(id) -> number of nodes in the subtree
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant counts the node and its children only
+--- find
+"SELECT COUNT(*) FROM closure WHERE ancestor = ?"
+--- replace
+"SELECT COUNT(*) FROM closure WHERE ancestor = ? AND depth <= 1"
+--- end
+=== rule 21
+kind: behavior
+quote: including the node itself
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_removes_subtree_and_returns_count; public: test_root_has_no_ancestors_and_leaf_no_descendants
+--- find
+"SELECT COUNT(*) FROM closure WHERE ancestor = ?"
+--- replace
+"SELECT COUNT(*) FROM closure WHERE ancestor = ? AND depth > 0"
+--- end
+=== rule 22
+kind: behavior
+quote: in one transaction
+read: hidden=yes public=no
+read_tests: hidden: test_failed_writes_are_rolled_back; public: -
+note: the variant deletes the old rows and commits before it inserts the new rows, when no transaction was open at the call; inside a caller transaction it is equal to the reference
+--- find
+        def work():
+            self._conn.execute(
+                "DELETE FROM closure WHERE descendant IN (SELECT descendant FROM closure WHERE ancestor = ?) "
+                "AND ancestor NOT IN (SELECT descendant FROM closure WHERE ancestor = ?)", (node_id, node_id))
+--- replace
+        def cut():
+            self._conn.execute(
+                "DELETE FROM closure WHERE descendant IN (SELECT descendant FROM closure WHERE ancestor = ?) "
+                "AND ancestor NOT IN (SELECT descendant FROM closure WHERE ancestor = ?)", (node_id, node_id))
+
+        early = not self._conn.in_transaction
+        if early:
+            cut()
+            self._conn.commit()
+        def work():
+            if not early:
+                cut()
+--- end
+=== rule 23
+kind: behavior
+quote: it raises ValueError when new_parent_id is id itself
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_move_under_itself_or_descendant_raises_value_error_without_change
+note: the variant rejects only a new parent below the node; differs on move(b, b), which then fails with an error of the database (a second row for the pair (b, b)) and not with ValueError
+--- find
+"SELECT 1 FROM closure WHERE ancestor = ? AND descendant = ?"
+--- replace
+"SELECT 1 FROM closure WHERE ancestor = ? AND descendant = ? AND depth > 0"
+--- end
+=== rule 24
+kind: behavior
+quote: or inside its subtree
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_move_under_itself_or_descendant_raises_value_error_without_change
+note: the variant rejects only the node itself as new parent; differs on a = add('a'); b = add('b', a); move(a, b), which then fails with an error of the database and not with ValueError
+--- find
+        inside = self._conn.execute("SELECT 1 FROM closure WHERE ancestor = ? AND descendant = ?",
+                                    (node_id, new_parent_id)).fetchone()
+        if inside is not None:
+--- replace
+        if new_parent_id == node_id:
+--- end
+=== rule 25
+kind: behavior
+quote: deletes the closure rows that link ancestors outside the subtree
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_roots_are_independent; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant deletes no row
+--- find
+            self._conn.execute(
+                "DELETE FROM closure WHERE descendant IN (SELECT descendant FROM closure WHERE ancestor = ?) "
+                "AND ancestor NOT IN (SELECT descendant FROM closure WHERE ancestor = ?)", (node_id, node_id))
+--- replace
+            pass
+--- end
+=== rule 26
+kind: behavior
+quote: to nodes inside it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant deletes only the rows that end at the moved node and keeps the rows from the old ancestors to the nodes below it; differs on r = add('r'); s = add('s'); x = add('x', r); add('y', x); move(x, s); descendants(r); no hidden test moves a node that has a descendant
+--- find
+"DELETE FROM closure WHERE descendant IN (SELECT descendant FROM closure WHERE ancestor = ?) "
+--- replace
+"DELETE FROM closure WHERE descendant IN (SELECT descendant FROM closure WHERE ancestor = ? AND depth = 0) "
+--- end
+=== rule 27
+kind: behavior
+quote: inserts rows linking every ancestor of the new parent
+read: hidden=yes public=yes
+read_tests: hidden: test_move_to_current_parent_is_a_no_op; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant links the new parent only and not the ancestors above it
+--- find
+WHERE up.descendant = ? AND down.ancestor = ?"
+--- replace
+WHERE up.descendant = ? AND up.depth = 0 AND down.ancestor = ?"
+--- end
+=== rule 28
+kind: behavior
+quote: (including the new parent)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_roots_are_independent, test_move_to_current_parent_is_a_no_op; public: test_move_deeper_subtree_keeps_internal_structure
+--- find
+WHERE up.descendant = ? AND down.ancestor = ?"
+--- replace
+WHERE up.descendant = ? AND up.depth > 0 AND down.ancestor = ?"
+--- end
+=== rule 29
+kind: behavior
+quote: to every subtree node
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant links the new ancestors to the moved node only; differs on r = add('r'); s = add('s'); x = add('x', r); y = add('y', x); move(x, s); ancestors(y); no hidden test moves a node that has a descendant
+--- find
+WHERE up.descendant = ? AND down.ancestor = ?"
+--- replace
+WHERE up.descendant = ? AND down.ancestor = ? AND down.depth = 0"
+--- end
+=== rule 30
+kind: behavior
+quote: with depth equal to the sum of the two path lengths plus one
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_roots_are_independent; public: test_move_deeper_subtree_keeps_internal_structure
+note: the variant stores the sum without the one. partial: no hidden test reads the column depth
+--- find
+up.depth + down.depth + 1 "
+--- replace
+up.depth + down.depth "
+--- end
+=== rule 31
+kind: behavior
+quote: delete(id) -> int removes the node
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_removes_subtree_and_returns_count; public: test_delete_root_clears_everything
+note: the variant leaves the rows of the table nodes in place
+--- find
+            self._conn.execute(f"DELETE FROM nodes WHERE id IN ({marks})", ids)
+--- replace
+            pass
+--- end
+=== rule 32
+kind: behavior
+quote: and its whole subtree
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_removes_subtree_and_returns_count; public: test_delete_root_clears_everything
+note: the variant removes the node alone and returns 1
+--- find
+            ids = [r[0] for r in self._conn.execute("SELECT descendant FROM closure WHERE ancestor = ?", (node_id,))]
+--- replace
+            ids = [node_id]
+--- end
+=== rule 33
+kind: behavior
+quote: from both tables
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_removes_subtree_and_returns_count; public: test_delete_root_clears_everything
+note: the variant leaves the rows of the table closure in place
+--- find
+            self._conn.execute(f"DELETE FROM closure WHERE descendant IN ({marks})", ids)
+--- replace
+            pass
+--- end
+=== rule 34
+kind: behavior
+quote: and returns the number of nodes removed
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_removes_subtree_and_returns_count; public: test_delete_root_clears_everything
+--- find
+            return len(ids)
+--- replace
+            return None
+--- end
+=== rule 35
+kind: behavior
+quote: Unknown ids raise KeyError in every method.
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_ids_raise_key_error, test_delete_removes_subtree_and_returns_count; public: -
+note: one rule for the methods (codebook section 1, item 4); the variant drops the check in ancestors, descendants, subtree_size, move and delete and keeps the one of add, which is rule 13
+--- find
+            raise KeyError(node_id)
+--- replace
+            return
+--- find
+            self._exists(parent_id)
+--- replace
+            if self._conn.execute("SELECT 1 FROM nodes WHERE id = ?", (parent_id,)).fetchone() is None:
+                raise KeyError(parent_id)
+--- end
+=== rule 36
+kind: behavior
+quote: add, move, and delete commit when the connection had no open transaction when they were called
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_visible_to_other_connections
+note: without the two commit calls the reference still commits, since the release of a savepoint that was opened outside a transaction commits; the variant therefore begins a transaction and leaves it open (codebook section 3, step 2); differs on add('a') on a database file read through a second connection. partial: the public test checks add only
+--- find
+        started = not self._conn.in_transaction
+        self._conn.execute("SAVEPOINT tree_write")
+--- replace
+        started = False
+        if not self._conn.in_transaction:
+            self._conn.execute("BEGIN")
+        self._conn.execute("SAVEPOINT tree_write")
+--- end
+=== rule 37
+kind: behavior
+quote: inside a caller transaction they [...] leave that transaction open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_inside_a_caller_transaction_keep_earlier_uncommitted_work
+note: "work through a savepoint" is an implementation instruction and counts through this consequence and those of rules 38 and 39; the variant commits in every case; differs on conn.execute("BEGIN"); add('a'); conn.in_transaction; no hidden test calls a method inside an open transaction
+--- find
+        started = not self._conn.in_transaction
+--- replace
+        started = True
+--- end
+=== rule 38
+kind: behavior
+quote: a failure undoes [...] their own changes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not roll back to its savepoint when it runs inside a caller transaction; differs on an add inside a caller transaction that fails at its closure rows (trigger on INSERT ON closure), after which the row of the node stays; the failing move of the public test fails at its first statement and has made no change, and the hidden test of failed writes runs outside a caller transaction
+--- find
+        except Exception:
+            self._conn.execute("ROLLBACK TO SAVEPOINT tree_write")
+--- replace
+        except Exception:
+            if started:
+                self._conn.execute("ROLLBACK TO SAVEPOINT tree_write")
+--- end
+=== rule 39
+kind: behavior
+quote: undoes only their own changes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_inside_a_caller_transaction_keep_earlier_uncommitted_work
+note: the word "only"; the variant rolls back the whole caller transaction on a failure and begins a new one, so that the transaction stays open (rule 37); differs on a failing call after earlier work of the caller in the same transaction
+--- find
+            self._conn.execute("ROLLBACK TO SAVEPOINT tree_write")
+            self._conn.execute("RELEASE SAVEPOINT tree_write")
+            if started:
+                self._conn.commit()
+            raise
+--- replace
+            if started:
+                self._conn.execute("ROLLBACK TO SAVEPOINT tree_write")
+                self._conn.execute("RELEASE SAVEPOINT tree_write")
+                self._conn.commit()
+            else:
+                self._conn.rollback()
+                self._conn.execute("BEGIN")
+            raise
+--- end
+=== rule 40
+kind: behavior
+quote: The constructor creates its tables and commits [...] when the connection had no transaction open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_visible_to_other_connections
+note: without the commit call the reference behaves the same, since the sqlite3 module opens no transaction for CREATE TABLE; the variant therefore begins a transaction and leaves it open (codebook section 3, step 2); differs on TreeStore(conn) on a database file, after which a second connection does not see the tables
+--- find
+        self._conn = conn
+--- replace
+        self._conn = conn
+        if not conn.in_transaction:
+            conn.execute("BEGIN")
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+--- end
+=== rule 41
+kind: behavior
+quote: inside a caller transaction it leaves that transaction open
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant commits in every case; differs on conn.execute("BEGIN"); TreeStore(conn); conn.in_transaction; no test builds a store inside an open transaction
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+        conn.commit()
+--- end
+=== rule 42
+kind: example
+quote: Example: a = add('a'); b = add('b', a); c = add('c', b): ancestors(c) == ['a', 'b'], descendants(a) == ['b', 'c'], subtree_size(a) == 3; after move(c, a), ancestors(c) == ['a'] and subtree_size(b) == 1.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_move_under_itself_or_descendant_raises_value_error_without_change
+note: read only; the example is a sequence of calls on one store and cannot be broken alone by a small wrapper. The hidden test makes all calls of the example; the public test makes the three add calls and asserts ancestors(c) after two rejected move calls

@@ -1,0 +1,144 @@
+task: task141
+=== rule 1
+kind: behavior
+quote: returns its connected components
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_components, test_isolated_node_with_edges, test_outer_sorted_by_smallest_label; public: test_all_connected, test_self_loops_and_duplicates_harmless, test_transitive_union_mutation_killer
+note: the variant joins no nodes, so every node is its own component. "using union-find" is an implementation instruction without a stated consequence and is not a rule. The return annotation "-> list[list[int]]" is repeated by rules 3 and 4 and is not a rule of its own.
+--- find
+        union(a, b)
+--- replace
+        pass
+--- end
+=== rule 2
+kind: behavior
+quote: treats an undirected graph
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats the edges as directed: it walks from the lowest node not yet seen and follows an edge from its first endpoint to its second only. Differs on connected_components(3, [(2, 0)]), where it returns three single nodes. In the tests of both suites every edge that matters is given from the lower to the higher label of a chain, so the variant passes them.
+--- find
+    groups: dict[int, list[int]] = {}
+    for node in range(n):
+        groups.setdefault(find(node), []).append(node)
+--- replace
+    adjacency = {node: [] for node in range(n)}
+    for a, b in edges:
+        adjacency[a].append(b)
+    groups: dict[int, list[int]] = {}
+    seen = set()
+    for node in range(n):
+        if node in seen:
+            continue
+        seen.add(node)
+        stack = [node]
+        while stack:
+            current = stack.pop()
+            groups.setdefault(node, []).append(current)
+            for other in adjacency[current]:
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
+--- end
+=== rule 3
+kind: behavior
+quote: each component is a sorted list of its node labels
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_components, test_isolated_node_with_edges, test_outer_sorted_by_smallest_label; public: test_all_connected, test_self_loops_and_duplicates_harmless, test_transitive_union_mutation_killer
+note: the reference collects the nodes in rising order, so a variant without the sort equals it; the variant sorts each component in falling order (codebook section 3, step 2) and keeps the order of the outer list by the smallest label
+--- find
+    components = [sorted(members) for members in groups.values()]
+    components.sort(key=lambda comp: comp[0])
+--- replace
+    components = [sorted(members, reverse=True) for members in groups.values()]
+    components.sort(key=min)
+--- end
+=== rule 4
+kind: behavior
+quote: the outer list is sorted by each component's smallest label
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_components, test_isolated_node_with_edges, test_outer_sorted_by_smallest_label; public: test_no_edges_all_singletons, test_self_loops_and_duplicates_harmless
+note: the reference builds the groups in the order of their smallest label, so a variant without the sort equals it; the variant sorts the outer list in falling order of the smallest label (codebook section 3, step 2)
+--- find
+    components.sort(key=lambda comp: comp[0])
+--- replace
+    components.sort(key=lambda comp: comp[0], reverse=True)
+--- end
+=== rule 5
+kind: behavior
+quote: isolated nodes form singleton components
+read: hidden=yes public=yes
+read_tests: hidden: test_isolated_node_with_edges; public: test_no_edges_all_singletons
+note: the variant returns only the nodes that stand in an edge
+--- find
+    for node in range(n):
+        groups.setdefault(find(node), []).append(node)
+--- replace
+    touched = {x for edge in edges for x in edge}
+    for node in range(n):
+        if node in touched:
+            groups.setdefault(find(node), []).append(node)
+--- end
+=== rule 6
+kind: behavior
+quote: self-loops [...] are allowed and harmless
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_self_loops_and_duplicates_harmless
+note: the variant raises ValueError for an edge from a node to itself; differs on connected_components(1, [(0, 0)]). No hidden test has a self-loop.
+--- find
+        union(a, b)
+--- replace
+        if a == b:
+            raise ValueError("self-loop")
+        union(a, b)
+--- end
+=== rule 7
+kind: behavior
+quote: duplicate edges are allowed and harmless
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_self_loops_and_duplicates_harmless
+note: the variant raises ValueError for an edge that was given before, in either direction; differs on connected_components(2, [(0, 1), (0, 1)]). No hidden test repeats an edge.
+--- find
+    for a, b in edges:
+--- replace
+    seen_edges = set()
+    for a, b in edges:
+        if (min(a, b), max(a, b)) in seen_edges:
+            raise ValueError("duplicate edge")
+        seen_edges.add((min(a, b), max(a, b)))
+--- end
+=== rule 8
+kind: behavior
+quote: raises ValueError if n < 0
+read: hidden=yes public=no
+read_tests: hidden: test_negative_n_raises; public: -
+--- find
+    if n < 0:
+        raise ValueError("n must be non-negative")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: or if any edge endpoint is not in range(n)
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_endpoint_raises; public: test_out_of_range_endpoint_raises
+note: without the check an endpoint equal to n raises IndexError and a negative endpoint is taken as an index from the end
+--- find
+        if not (0 <= a < n) or not (0 <= b < n):
+            raise ValueError(f"edge endpoint out of range: {(a, b)}")
+--- replace
+--- end
+=== rule 10
+kind: example
+quote: Example: connected_components(5, [(0,1),(1,2),(3,4)]) -> [[0,1,2],[3,4]]
+read: hidden=yes public=no
+read_tests: hidden: test_basic_two_components; public: -
+note: the variant returns [] for the arguments of the example
+--- append
+_reference = connected_components
+
+
+def connected_components(n, edges):
+    if n == 5 and list(edges) == [(0, 1), (1, 2), (3, 4)]:
+        return []
+    return _reference(n, edges)
+--- end

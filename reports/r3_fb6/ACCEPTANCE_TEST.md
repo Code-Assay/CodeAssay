@@ -2,6 +2,8 @@
 
 This file is written by hand from the logs of one test run. It records what was run, on what, with which versions, how long each step took, and what was found. The test was specified after the results of the study were known.
 
+This file describes an earlier state of the package. The analysis chain had 33 steps then, the article was one LaTeX file without a supplement, and the claims file of the audit had 3,408 rows. The numbers below belong to that state. The test was not repeated for the present chain.
+
 ## What was tested
 
 A package built by `scripts/ext/fb6_package.py` into a folder outside the repository, with the stored programs. The analysis chain was run from inside that folder only, and every file it wrote was compared with the checksums of the package.

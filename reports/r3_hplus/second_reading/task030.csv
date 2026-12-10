@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_digits_form_words,stated,A word is a maximal run of Unicode letters and digits,
+test_rule04_punctuation_separates_words,stated,"every other character (whitespace, punctuation, apostrophes, hyphens, underscores) is a separator and is not part of a word",
+test_rule06_hyphen_separates_words,stated,"every other character (whitespace, punctuation, apostrophes, hyphens, underscores) is a separator [...] ""state-of-the-art"" splits into four words",
+test_rule10_empty_string_returns_empty_dict,stated,the empty string returns an empty dict,
+test_rule11_worked_example,stated,"Example: word_freq(""Hello world hello"") -> {""hello"": 2, ""world"": 1}",

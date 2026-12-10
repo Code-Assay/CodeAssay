@@ -1,0 +1,267 @@
+task: task248
+=== rule 1
+kind: behavior
+quote: Unreserved characters are A-Z, a-z, 0-9, '-', '.', '_', '~' [...] keeps unreserved characters
+read: hidden=yes public=no
+read_tests: hidden: test_unreserved_characters_are_never_encoded; public: -
+note: one rule for the three kinds (the exception of '~' for kind 'form' is rule 10); the variant takes only letters and digits as unreserved. partial: no test encodes '~' with kind 'query'
+--- find
+_UNRESERVED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+--- replace
+_UNRESERVED = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
+--- end
+=== rule 2
+kind: behavior
+quote: encode_component percent-encodes the UTF-8 bytes of text
+read: hidden=yes public=no
+read_tests: hidden: test_unicode_round_trip_uppercase_hex, test_round_trip_for_all_kinds; public: -
+note: the variant writes the code point of the character in place of its UTF-8 bytes
+--- find
+            out.extend(f"%{b:02X}" for b in ch.encode("utf-8"))
+--- replace
+            out.append(f"%{ord(ch):02X}")
+--- end
+=== rule 3
+kind: behavior
+quote: with uppercase hexadecimal
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_form_encodes_tilde_and_plus_is_space, test_unicode_round_trip_uppercase_hex; public: test_path_keeps_sub_delims_colon_and_at, test_query_encodes_ampersand_plus_equals_but_keeps_slash_and_question
+--- find
+            out.extend(f"%{b:02X}" for b in ch.encode("utf-8"))
+--- replace
+            out.extend(f"%{b:02x}" for b in ch.encode("utf-8"))
+--- end
+=== rule 4
+kind: behavior
+quote: kind 'path' keeps [...] the sub-delimiters !$&'()*+,;=
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_keeps_sub_delims_colon_and_at
+note: one rule for the eleven characters of the list; the variant encodes them for kind 'path'; differs on encode_component('a!b', 'path')
+--- find
+    "path": _UNRESERVED | _SUB_DELIMS | set(":@"),
+--- replace
+    "path": _UNRESERVED | set(":@"),
+--- end
+=== rule 5
+kind: behavior
+quote: and the characters ':' and '@'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_keeps_sub_delims_colon_and_at
+note: one rule for the two characters; differs on encode_component('a:b@c', 'path')
+--- find
+    "path": _UNRESERVED | _SUB_DELIMS | set(":@"),
+--- replace
+    "path": _UNRESERVED | _SUB_DELIMS,
+--- end
+=== rule 6
+kind: behavior
+quote: kind 'query' keeps [...] plus the sub-delimiters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant encodes every sub-delimiter for kind 'query'; no test encodes one of the eight kept sub-delimiters with kind 'query'; differs on encode_component('a!b', 'query'), 'a!b' in the reference and 'a%21b' in the variant
+--- find
+    "query": _UNRESERVED | (_SUB_DELIMS - set("&+=")) | set(":@/?"),
+--- replace
+    "query": _UNRESERVED | set(":@/?"),
+--- end
+=== rule 7
+kind: behavior
+quote: except '&', '+', and '='
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_query_encodes_ampersand_plus_equals_but_keeps_slash_and_question
+note: one rule for the three characters; the variant keeps them for kind 'query'; differs on encode_component('a&b+c=d', 'query')
+--- find
+    "query": _UNRESERVED | (_SUB_DELIMS - set("&+=")) | set(":@/?"),
+--- replace
+    "query": _UNRESERVED | _SUB_DELIMS | set(":@/?"),
+--- end
+=== rule 8
+kind: behavior
+quote: plus ':', '@', '/', and '?'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_query_encodes_ampersand_plus_equals_but_keeps_slash_and_question
+note: one rule for the four characters; the variant encodes them for kind 'query'. partial: no test encodes ':' or '@' with kind 'query'
+--- find
+    "query": _UNRESERVED | (_SUB_DELIMS - set("&+=")) | set(":@/?"),
+--- replace
+    "query": _UNRESERVED | (_SUB_DELIMS - set("&+=")),
+--- end
+=== rule 9
+kind: behavior
+quote: kind 'form' (application/x-www-form-urlencoded) keeps only unreserved characters
+read: hidden=yes public=no
+read_tests: hidden: test_form_encodes_tilde_and_plus_is_space, test_round_trip_for_all_kinds; public: -
+note: the variant keeps the sub-delimiters, ':' and '@' for kind 'form' too. partial: the tests encode only '/', '?', '+', '=' and '&' of the other characters with kind 'form'
+--- find
+    "form": _UNRESERVED - {"~"},
+--- replace
+    "form": (_UNRESERVED - {"~"}) | _SUB_DELIMS | set(":@"),
+--- end
+=== rule 10
+kind: behavior
+quote: except '~', which is encoded
+read: hidden=yes public=no
+read_tests: hidden: test_form_encodes_tilde_and_plus_is_space; public: -
+--- find
+    "form": _UNRESERVED - {"~"},
+--- replace
+    "form": _UNRESERVED,
+--- end
+=== rule 11
+kind: behavior
+quote: and writes a space as '+'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_round_trip_for_all_kinds; public: -
+note: the variant writes a space as %20 for kind 'form'
+--- find
+        elif kind == "form" and ch == " ":
+--- replace
+        elif False:
+--- end
+=== rule 12
+kind: behavior
+quote: Any other kind raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_kind_raises_value_error; public: -
+note: one rule for the two functions; without the check encode_component raises KeyError and decode_component decodes as for kind 'path'
+--- find
+def encode_component(text: str, kind: str) -> str:
+    if kind not in _KEEP:
+        raise ValueError(f"unknown kind: {kind!r}")
+--- replace
+def encode_component(text: str, kind: str) -> str:
+--- end
+--- find
+def decode_component(text: str, kind: str) -> str:
+    if kind not in _KEEP:
+        raise ValueError(f"unknown kind: {kind!r}")
+--- replace
+def decode_component(text: str, kind: str) -> str:
+--- end
+=== rule 13
+kind: behavior
+quote: non-str text raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_input_raises_type_error
+note: one rule for the two functions; without the check a bytes value raises AttributeError in both functions; differs on encode_component(b'x', 'path')
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    keep = _KEEP[kind]
+--- replace
+    keep = _KEEP[kind]
+--- end
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    raw = bytearray()
+--- replace
+    raw = bytearray()
+--- end
+=== rule 14
+kind: behavior
+quote: every '%XX' with two hexadecimal digits [...] becomes the byte XX
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_form_encodes_tilde_and_plus_is_space, test_unicode_round_trip_uppercase_hex, test_round_trip_for_all_kinds; public: test_invalid_utf8_after_decoding_raises_value_error
+note: the variant leaves the three characters as they are
+--- find
+            raw.append(int(pair, 16))
+--- replace
+            raw.extend(text[i:i + 3].encode("utf-8"))
+--- end
+=== rule 15
+kind: behavior
+quote: (either case)
+read: hidden=yes public=no
+read_tests: hidden: test_unicode_round_trip_uppercase_hex; public: -
+note: the variant takes uppercase digits only, so a lowercase escape raises ValueError
+--- find
+_HEX = "0123456789abcdefABCDEF"
+--- replace
+_HEX = "0123456789ABCDEF"
+--- end
+=== rule 16
+kind: behavior
+quote: a '+' becomes a space
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_form_encodes_tilde_and_plus_is_space, test_round_trip_for_all_kinds; public: -
+note: the variant leaves '+' as it is for kind 'form'
+--- find
+            raw.append(0x20)
+--- replace
+            raw.append(0x2B)
+--- end
+=== rule 17
+kind: behavior
+quote: for kind 'form'
+read: hidden=yes public=no
+read_tests: hidden: test_plus_is_literal_outside_form_decoding, test_round_trip_for_all_kinds; public: -
+note: the rule is the limit of rule 16 to kind 'form'; the variant turns '+' into a space for every kind
+--- find
+        elif ch == "+" and kind == "form":
+--- replace
+        elif ch == "+":
+--- end
+=== rule 18
+kind: behavior
+quote: the resulting bytes are decoded as UTF-8
+read: hidden=yes public=yes
+read_tests: hidden: test_unicode_round_trip_uppercase_hex, test_round_trip_for_all_kinds; public: test_invalid_utf8_after_decoding_raises_value_error
+note: the variant decodes as Latin-1, which by necessity also never raises for invalid UTF-8 (rule 20)
+--- find
+        return raw.decode("utf-8")
+--- replace
+        return raw.decode("latin-1")
+--- end
+=== rule 19
+kind: behavior
+quote: a '%' not followed by two hexadecimal digits raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_percent_escape_raises_value_error
+note: the variant keeps such a '%' as a literal character; differs on decode_component('%zz', 'path')
+--- find
+                raise ValueError(f"bad percent escape at {i}")
+--- replace
+                raw.append(0x25)
+                i += 1
+                continue
+--- end
+=== rule 20
+kind: behavior
+quote: invalid UTF-8 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_utf8_after_decoding_raises_value_error
+note: UnicodeDecodeError is a subclass of ValueError, so a variant without the except clause is equal to the reference; the variant replaces invalid bytes by U+FFFD and returns (step 2 of section 3); differs on decode_component('%FF%FE', 'query')
+--- find
+        return raw.decode("utf-8")
+--- replace
+        return raw.decode("utf-8", errors="replace")
+--- end
+=== rule 21
+kind: behavior
+quote: Decoding accepts any literal character
+read: hidden=yes public=yes
+read_tests: hidden: test_plus_is_literal_outside_form_decoding; public: test_decode_is_permissive_for_literals
+note: the variant raises ValueError for a literal character that encode_component would not keep for the kind. partial: the only such character in a hidden test is '+' with kind 'query'
+--- find
+            raw.extend(ch.encode("utf-8"))
+--- replace
+            if ch not in _KEEP[kind]:
+                raise ValueError(f"character not allowed at {i}")
+            raw.extend(ch.encode("utf-8"))
+--- end
+=== rule 22
+kind: example
+quote: Example: encode_component('a b/c?d', 'query') == 'a%20b/c?d', encode_component('a b/c?d', 'form') == 'a+b%2Fc%3Fd', encode_component('a b', 'path') == 'a%20b', and decode_component('a+b%2Fc', 'form') == 'a b/c'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns 'a b' for encode_component('a b', 'path')
+--- append
+_reference_encode = encode_component
+
+
+def encode_component(text, kind):
+    if isinstance(text, str) and text == "a b" and kind == "path":
+        return "a b"
+    return _reference_encode(text, kind)
+--- end

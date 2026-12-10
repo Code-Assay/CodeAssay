@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_sandbox_escape_is_a_value_error,,"the class relation, and one escape that is caught as ValueError"
+6,test,test_rule06_root_given_through_a_symlink_is_resolved,,root is passed as a symlink to the directory; the expected path is the joined path below the resolved directory
+8,test,test_rule08_links_that_point_outside_root_are_rejected,,"a link to a directory outside root, paths through it, and a link to a file in a subdirectory"
+10,test,test_rule10_target_that_does_not_exist_is_resolved,,
+11,test,test_rule11_nul_character_in_user_path_raises_value_error,,
+12,test,test_rule12_nul_character_error_is_not_a_sandbox_escape,,no input joins a NUL character with a path that leaves root
+13,test,test_rule13_root_that_is_not_a_str_raises_type_error,,"a pathlib.Path, bytes and a list as root"
+14,test,test_rule14_user_path_that_is_not_a_str_raises_type_error,,"a pathlib path, an int, None and a list as user_path"
+17,test,test_rule17_is_inside_resolves_path_before_the_comparison,,"root is passed already resolved, so that the test does not depend on whether is_inside resolves root; the results are tested for truth, not for the type bool"

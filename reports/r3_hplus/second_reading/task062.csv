@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule01_keys_are_sha256_hex_hashes_of_the_content,stated,returns a dict mapping SHA-256 hex hash to list of paths for files with identical content (only groups with 2+ files).,

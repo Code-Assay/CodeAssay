@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+5,test,test_rule05_repeated_key_values_give_every_pair,,"repeats on the right, on the left and on both sides; the pairs are compared as sorted lists, so the order of the output is not asserted"
+6,test,test_rule06_left_join_keeps_left_rows_without_match,,the order of the rows is not asserted
+7,test,test_rule07_left_row_without_match_has_none_for_right_only_fields,,only the two right-only fields of the unmatched row are looked at
+13,test,test_rule13_matches_of_a_left_row_come_in_right_input_order,,
+15,test,test_rule15_unmatched_right_rows_keep_input_order,,"only the order among the unmatched right rows is asserted, not their place after the other rows"
+19,test,test_rule19_every_dict_has_every_field_with_none_for_a_lacking_field,,"inner join of rows whose sides have different fields; no name is shared, so the test also relies on rule 18"
+20,test,test_rule20_key_field_is_the_first_key_of_every_dict,,the key field is not the first field of the input rows
+21,test,test_rule21_left_field_names_in_first_appearance_order,,"only the order among the left field names is asserted; the names are not in alphabetical order, and a later row adds a name"
+22,test,test_rule22_right_field_names_come_after_left_field_names,,
+23,test,test_rule23_right_field_names_in_first_appearance_order,,"quote read as first-appearance order among the right field names, as the public test shows it"
+25,test,test_rule25_name_in_later_rows_of_both_inputs_is_shared,,"outer join without a matching pair, so only unmatched rows are looked at (the sentence of the quote is about them); the None of the missing side is rule 24"
+27,test,test_rule27_equal_suffixes_raise_value_error,,
+28,test,test_rule28_row_that_is_not_a_dict_raises_type_error,,"rows that are a str, a list of pairs and a set, on either side; the tuple of the public test raises TypeError without any check"

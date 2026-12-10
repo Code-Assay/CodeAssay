@@ -1,0 +1,17 @@
+test,verdict,basis,problem
+test_rule01_add_rule_returns_none,stated,priority: int = 0) -> None registers a rule,
+test_rule03_name_that_is_not_a_str_raises_type_error,stated,name must be str (TypeError),
+test_rule04_priority_that_is_not_an_int_raises_type_error,stated,priority must be int and not bool (TypeError),
+test_rule05_bool_priority_raises_type_error,stated,priority must be int and not bool (TypeError),
+test_rule06_condition_or_action_that_is_not_callable_raises_type_error,stated,condition and action must be callable (TypeError),
+test_rule07_registered_name_raises_value_error,stated,a name already registered raises ValueError,
+test_rule12_run_with_facts_that_are_not_a_dict_raises_type_error,stated,a non-dict facts raises TypeError,
+test_rule13_unknown_mode_raises_value_error,stated,"a mode other than 'first' or 'all' raises ValueError, both before any rule runs",
+test_rule14_bad_mode_and_bad_facts_are_rejected_before_any_rule_runs,stated,"a non-dict facts raises TypeError and a mode other than 'first' or 'all' raises ValueError, both before any rule runs",
+test_rule16_condition_result_is_taken_as_a_truth_value,stated,the first rule whose condition returns a true value has its action called with facts,
+test_rule17_first_mode_calls_the_action_with_facts,stated,"has its action called with facts, and run returns [(name, result)]",
+test_rule18_first_mode_does_not_evaluate_conditions_after_the_match,stated,later conditions are not evaluated,
+test_rule23_removed_rule_is_no_longer_evaluated,stated,"remove_rule(self, name: str) -> bool removes the rule",
+test_rule24_remove_rule_returns_true_for_a_registered_name,stated,"removes the rule and returns True, or False when absent",
+test_rule25_remove_rule_returns_false_for_an_absent_name,stated,"removes the rule and returns True, or False when absent",
+test_rule26_explain_reports_matched_as_bool,unclear,"explain(self, facts: dict) -> list[tuple[str, bool]] returns (name, matched) for every rule in evaluation order by calling only the conditions","assert report == [(""label"", True), (""count"", False)]; assert report[0][1] is True; assert report[1][1] is False. The two conditions of the test return the str 'new' and the int 0, not a bool. Reading A: the return type list[tuple[str, bool]] means matched is always True or False, so explain converts the result of the condition; the test holds. Reading B: add_rule declares condition as Callable[[dict], bool], so explain may report the result of the condition as it is, and the description does not say what explain reports for a condition that returns a non-bool; a program that returns (name, condition(facts)) gives ('label', 'new') and ('count', 0) and fails. The description speaks of 'a true value' only for run in mode 'first'."

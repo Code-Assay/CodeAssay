@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+5,test,test_rule05_acquire_without_timeout_keeps_waiting_while_no_permit_is_free,,"wait: a second thread calls acquire() on a pool with no free permit; the test waits 0.3 s and asserts that the call has not returned, then releases the permit and joins with a timeout. A program that waits forever cannot fail through the wait"
+6,test,test_rule06_timeout_zero_returns_false_without_waiting_for_a_permit,,"wait: acquire(timeout=0) on a pool with no free permit is called in a second thread, because a program that blocks there would never return; the join has a timeout of 10 s that only ends the test, and the assertion is on the returned value False"
+8,test,test_rule08_release_with_no_permit_checked_out_raises_value_error,,
+11,test,test_rule11_slot_raises_timeout_error_when_no_permit_becomes_free,,the call under test waits its own timeout of 0.05 s and 0.02 s in one thread; nothing is asserted about the time
+13,test,test_rule13_threads_that_acquire_at_the_same_moment_do_not_exceed_capacity,,"scheduling: several threads call acquire(timeout=0.2) at the same moment and none releases; the test asserts that at most capacity calls returned True. On a program that follows the rule the result does not depend on scheduling; whether a program with a race is caught does"
+14,test,test_rule14_worked_example,,"wait: the calls acquire() of the example run in threads that are joined with a timeout of 30 s, so that a program that blocks there ends the test; release() is called from the main thread"

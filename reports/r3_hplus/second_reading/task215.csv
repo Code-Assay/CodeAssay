@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule06_def_inside_a_block_of_the_module_or_class_body_is_not_inspected,stated,It inspects every def and async def placed directly in the module body or directly in the body of a class statement,
+test_rule11_pytest_raises_in_a_with_statement_is_an_assertion,stated,"a call written exactly as pytest.raises(...) (an ast.Call whose func is the attribute raises of the name pytest, whether used in a with statement or called directly)",
+test_rule12_pytest_raises_called_directly_is_an_assertion,stated,whether used in a with statement or called directly,
+test_rule13_assertion_in_nested_blocks_counts,stated,"appears anywhere inside it, including nested blocks and nested function bodies",
+test_rule15_bare_raises_call_is_not_an_assertion,stated,a bare raises(...) or a self.assertEqual(...) call does not count,
+test_rule16_self_assert_equal_call_is_not_an_assertion,stated,a bare raises(...) or a self.assertEqual(...) call does not count,
+test_rule18_string_expression_after_the_first_statement_is_not_a_docstring,stated,A function is empty when its body consists only of pass statements and an optional docstring (a string expression as the first statement),

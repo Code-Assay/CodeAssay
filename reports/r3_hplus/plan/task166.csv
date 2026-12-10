@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+6,test,test_rule06_empty_segments_are_skipped,,
+8,test,test_rule08_plus_is_decoded_to_a_space,,"one assertion with '+' in a value and one with '+' in a key (""Both keys and values"")"
+11,test,test_rule11_keys_keep_their_case,,
+13,test,test_rule13_malformed_percent_escapes_are_left_as_is,,the inputs are a '%' followed by characters that are not hex digits and a '%' at the end of a value

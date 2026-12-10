@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+2,test,test_rule02_index_is_the_zero_based_position,,
+3,test,test_rule03_timestamp_holds_now,,
+4,test,test_rule04_first_entry_has_64_zero_characters_as_previous_hash,,the rule has one case (the first entry); the public test asserts the same value after another append
+6,test,test_rule06_hash_is_sha256_of_previous_hash_and_json_body,,computes the hash of the first and of the second entry by hand; the case of the hex digits is not asserted
+8,test,test_rule08_hash_is_a_hex_string,,64 characters of hex digits in either case
+10,test,test_rule10_append_returns_the_hash_of_the_new_entry,,
+14,test,test_rule14_details_that_json_dumps_rejects_raise_type_error,,a dict that holds itself; json.dumps raises ValueError for it and the description asks for TypeError; the only input class on which the variant differs
+21,test,test_rule21_verify_reports_the_first_of_two_bad_entries,,
+22,test,test_rule22_export_writes_one_json_object_per_line,,asserts the number of lines and that each line is a JSON object; the content of the objects is not asserted
+24,test,test_rule24_load_raises_value_error_for_a_broken_chain,,the entry is changed before the export as in the public test
+25,test,test_rule25_load_error_names_the_bad_index,,asserts that the digit of the index stands in the message

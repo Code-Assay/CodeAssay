@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_index_is_the_zero_based_position,stated,"creates an entry dict with the keys index (0-based position), actor, action, details, timestamp (now), previous_hash ..., and hash",
+test_rule03_timestamp_holds_now,stated,timestamp (now),
+test_rule04_first_entry_has_64_zero_characters_as_previous_hash,stated,"previous_hash (64 zero characters for the first entry, otherwise the hash of the previous entry)",
+test_rule06_hash_is_sha256_of_previous_hash_and_json_body,stated,"hash is hashlib.sha256 of the UTF-8 text previous_hash + json.dumps({'index', 'actor', 'action', 'details', 'timestamp'} as a dict with sort_keys=True), as hex",
+test_rule08_hash_is_a_hex_string,stated,"hash is hashlib.sha256 of the UTF-8 text ..., as hex",
+test_rule10_append_returns_the_hash_of_the_new_entry,stated,it stores the entry and returns the hash,
+test_rule14_details_that_json_dumps_rejects_raise_type_error,stated,details must be a dict that json.dumps accepts (TypeError otherwise),
+test_rule21_verify_reports_the_first_of_two_bad_entries,stated,"verify() -> (ok: bool, first_bad_index or None) recomputes every hash and previous_hash link in order and reports the first entry whose stored hash differs from the recomputation",
+test_rule22_export_writes_one_json_object_per_line,stated,export(path: str) writes one JSON object per line,
+test_rule24_load_raises_value_error_for_a_broken_chain,stated,"load(path) -> AuditLog is a classmethod that reads the lines, rebuilds the log, and raises ValueError naming the first bad index when verify fails",
+test_rule25_load_error_names_the_bad_index,stated,raises ValueError naming the first bad index when verify fails,

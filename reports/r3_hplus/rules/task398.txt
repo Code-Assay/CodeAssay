@@ -1,0 +1,280 @@
+task: task398
+=== rule 1
+kind: behavior
+quote: if target exists it is renamed to target + '.old.' + N
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keep_zero_retains_nothing, test_numbering_continues_after_gaps, test_failed_second_rename_leaves_retired_tree_for_rollback; public: test_keep_two_retains_two_versions, test_rollback_twice_walks_back_through_versions, test_default_keep_is_two
+note: the variant retires the tree under the name target + '.old-' + N and reads the retired versions under that name
+--- find
+    prefix = base + ".old."
+--- replace
+    prefix = base + ".old-"
+--- end
+--- find
+        retired = f"{os.path.abspath(target)}.old.{next_n}"
+--- replace
+        retired = f"{os.path.abspath(target)}.old-{next_n}"
+--- end
+=== rule 2
+kind: behavior
+quote: where N is one more than the largest existing N
+read: hidden=yes public=no
+read_tests: hidden: test_numbering_continues_after_gaps; public: -
+note: the variant takes the smallest number that no retired version has, so it differs when the numbers have a gap. The public tests publish at most four times with keep=2 and never retire a tree after a number was freed
+--- find
+        next_n = versions[-1][0] + 1 if versions else 1
+--- replace
+        next_n = min(set(range(1, len(versions) + 2)) - {n for n, _ in versions})
+--- end
+--- find
+        versions.append((next_n, retired))
+--- replace
+        versions.append((next_n, retired))
+        versions.sort()
+--- end
+=== rule 3
+kind: behavior
+quote: (starting at 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keep_zero_retains_nothing, test_failed_second_rename_leaves_retired_tree_for_rollback; public: test_keep_two_retains_two_versions, test_rollback_twice_walks_back_through_versions, test_rollback_when_target_missing_restores_newest, test_default_keep_is_two
+note: the variant starts at 0
+--- find
+        next_n = versions[-1][0] + 1 if versions else 1
+--- replace
+        next_n = versions[-1][0] + 1 if versions else 0
+--- end
+=== rule 4
+kind: behavior
+quote: then staging is renamed to target
+read: hidden=yes public=yes
+read_tests: hidden: test_failed_second_rename_leaves_retired_tree_for_rollback; public: test_first_publish_moves_staging
+note: the variant copies the tree to target and leaves staging in place. The opening statement (staging becomes target "using only renames so that target never holds a partially copied tree") sums up the two renames and is no rule of its own. The hidden test sees the variant only because its patched os.rename is not called a second time
+--- find
+    os.rename(staging, target)
+--- replace
+    shutil.copytree(staging, target)
+--- end
+=== rule 5
+kind: behavior
+quote: then only the keep newest retired versions [...] are kept and older ones are removed recursively
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keep_zero_retains_nothing, test_numbering_continues_after_gaps; public: test_keep_two_retains_two_versions, test_default_keep_is_two
+note: the variant removes no retired version
+--- find
+    for _, path in versions[:max(0, len(versions) - keep)]:
+        shutil.rmtree(path)
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: (largest N)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier that says what "newest" means. The variant keeps the versions with the latest modification time. It differs when the times and the numbers disagree, for example when the time of target.old.1 is set later than the times of target.old.2 and of target before a publish with keep=1. In every test the retired trees were made in the order of their numbers
+--- find
+    for _, path in versions[:max(0, len(versions) - keep)]:
+--- replace
+    by_time = sorted(versions, key=lambda item: os.path.getmtime(item[1]))
+    for _, path in by_time[:max(0, len(by_time) - keep)]:
+--- end
+=== rule 7
+kind: behavior
+quote: the function returns the path of the version just retired
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_keep_zero_retains_nothing, test_numbering_continues_after_gaps; public: -
+note: the variant returns target when a version was retired
+--- find
+    return retired
+--- replace
+    return target if retired is not None else None
+--- end
+=== rule 8
+kind: behavior
+quote: or None when target did not exist
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_first_publish_moves_staging
+note: the variant returns an empty string when nothing was retired
+--- find
+    retired = None
+--- replace
+    retired = ""
+--- end
+=== rule 9
+kind: behavior
+quote: if the second rename fails the exception propagates
+read: hidden=yes public=no
+read_tests: hidden: test_failed_second_rename_leaves_retired_tree_for_rollback; public: -
+note: the variant catches the error of the second rename and returns
+--- find
+    os.rename(staging, target)
+--- replace
+    try:
+        os.rename(staging, target)
+    except OSError:
+        return retired
+--- end
+=== rule 10
+kind: behavior
+quote: the retired tree stays at its .old path
+read: hidden=yes public=no
+read_tests: hidden: test_failed_second_rename_leaves_retired_tree_for_rollback; public: -
+note: the variant renames the retired tree back to target when the second rename fails and then lets the error pass
+--- find
+    os.rename(staging, target)
+--- replace
+    try:
+        os.rename(staging, target)
+    except OSError:
+        if retired is not None:
+            os.rename(retired, target)
+        raise
+--- end
+=== rule 11
+kind: behavior
+quote: staging is left in place
+read: hidden=yes public=no
+read_tests: hidden: test_failed_second_rename_leaves_retired_tree_for_rollback; public: -
+note: the variant removes staging when the second rename fails and then lets the error pass. The statement that follows (rollback then restores the retired tree) follows from the rules of rollback
+--- find
+    os.rename(staging, target)
+--- replace
+    try:
+        os.rename(staging, target)
+    except OSError:
+        shutil.rmtree(staging)
+        raise
+--- end
+=== rule 12
+kind: behavior
+quote: staging must be an existing directory (FileNotFoundError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check os.rename still raises FileNotFoundError for a path that does not exist, which is the only case of the hidden test. The variant differs when staging is a regular file. There the reference raises FileNotFoundError and the variant renames the file to target
+--- find
+    if not os.path.isdir(staging):
+        raise FileNotFoundError(staging)
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: keep must be an int [...] ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not reject a value that is not an int; differs on keep=1.5 for a first publish (no exception) and on keep="2" (TypeError from the comparison). The hidden test passes -1 and True only
+--- find
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 0:
+--- replace
+    if isinstance(keep, bool) or keep < 0:
+--- end
+=== rule 14
+kind: behavior
+quote: keep must be an int >= 0
+read: hidden=yes public=no
+read_tests: hidden: test_missing_staging_and_bad_keep; public: -
+note: the lower limit. The variant accepts a negative int
+--- find
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 0:
+--- replace
+    if isinstance(keep, bool) or not isinstance(keep, int):
+--- end
+=== rule 15
+kind: behavior
+quote: (bool excluded, ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_staging_and_bad_keep; public: -
+--- find
+    if isinstance(keep, bool) or not isinstance(keep, int) or keep < 0:
+--- replace
+    if not isinstance(keep, int) or keep < 0:
+--- end
+=== rule 16
+kind: behavior
+quote: rollback restores the retired version with the largest N
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rollback_twice_walks_back_through_versions
+note: the variant restores the version with the smallest N; differs when two retired versions exist. Every rollback of the hidden tests finds one retired version
+--- find
+    _, newest = versions[-1]
+--- replace
+    _, newest = versions[0]
+--- end
+=== rule 17
+kind: behavior
+quote: the current target is removed recursively
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without a removal the rename of the retired tree fails, so the variant moves the current target aside (to the former path of the restored version + ".discarded") and keeps it. It differs on every rollback with a target, since the tree that was at target still exists after the call. No test looks for that tree
+--- find
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+--- replace
+    if os.path.isdir(target):
+        os.rename(target, newest + ".discarded")
+--- end
+=== rule 18
+kind: behavior
+quote: (if present)
+read: hidden=yes public=yes
+read_tests: hidden: test_failed_second_rename_leaves_retired_tree_for_rollback; public: test_rollback_when_target_missing_restores_newest
+note: the variant removes target without the check and so raises when target is absent
+--- find
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+--- replace
+    shutil.rmtree(target)
+--- end
+=== rule 19
+kind: behavior
+quote: the retired directory is renamed to target
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_rollback_twice_walks_back_through_versions
+note: the variant copies the retired tree to target, so the retired path still exists after the call
+--- find
+    os.rename(newest, target)
+--- replace
+    shutil.copytree(newest, target)
+--- end
+=== rule 20
+kind: behavior
+quote: and its former path is returned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_second_rename_leaves_retired_tree_for_rollback; public: test_rollback_twice_walks_back_through_versions, test_rollback_when_target_missing_restores_newest
+note: the variant returns target
+--- find
+    return newest
+--- replace
+    return target
+--- end
+=== rule 21
+kind: behavior
+quote: when no retired version exists rollback returns None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rollback_without_retired_versions_returns_none, test_rollback_twice_walks_back_through_versions
+note: the variant returns target; differs on rollback of a target that was published once. No hidden test calls rollback without a retired version
+--- find
+    if not versions:
+        return None
+--- replace
+    if not versions:
+        return target
+--- end
+=== rule 22
+kind: behavior
+quote: and leaves target untouched
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rollback_without_retired_versions_returns_none
+note: the variant removes target when no retired version exists; differs on rollback of a target that was published once
+--- find
+    if not versions:
+        return None
+--- replace
+    if not versions:
+        shutil.rmtree(target, ignore_errors=True)
+        return None
+--- end
+=== rule 23
+kind: example
+quote: Example with keep=1: the first publish of a v1 tree retires nothing and returns None; the second publish of a v2 tree retires v1 to target.old.1 and returns that path; a third publish of a v3 tree retires v2 to target.old.2, removes target.old.1, and returns target.old.2; rollback(target) then removes the v3 tree, restores v2 from target.old.2, and returns target.old.2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: read only; the example names no literal arguments (a v1 tree, a target), so no wrapper can change the result of its calls alone. The hidden test makes the four calls with keep=1 and asserts the four stated results

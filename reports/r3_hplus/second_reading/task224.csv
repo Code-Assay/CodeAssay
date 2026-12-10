@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_result_is_an_int,stated,"-> int [...] returns the new version, which is expected_version + 1",
+test_rule02_every_column_in_changes_is_set,stated,It runs a single UPDATE that sets every column named in changes to its value,
+test_rule04_other_rows_with_the_expected_version_are_not_updated,stated,restricted to the row WHERE id = row_id AND version = expected_version,
+test_rule05_successful_call_commits,stated,"commits, and returns the new version [...] The call commits only when the connection had no transaction open",
+test_rule09_key_of_changes_that_is_no_identifier_raises_value_error,stated,"the table name and every key of changes must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError",
+test_rule10_empty_changes_raises_value_error,stated,an empty changes dict raises ValueError,
+test_rule12_version_key_in_changes_raises_value_error,stated,changes containing the key 'id' or the key 'version' raises ValueError,
+test_rule14_stale_version_error_is_a_subclass_of_runtime_error,stated,"StaleVersionError, a class defined in the module as a subclass of RuntimeError",
+test_rule19_sql_error_leaves_no_open_transaction,stated,"An SQL error raised by the UPDATE itself (for example an unknown column) propagates after the savepoint is released, so no savepoint or transaction that the call opened is left behind",

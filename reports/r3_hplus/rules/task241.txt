@@ -1,0 +1,359 @@
+task: task241
+=== rule 1
+kind: behavior
+quote: merkle_proof(leaves: list[bytes], index: int) -> list[tuple[str, str]]
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling; public: -
+note: the return annotation of the signature. The annotations -> str and -> bool are stated again by the prose (rules 7 and 18) and are not rules of their own. The variant returns each pair as a list
+--- find
+        proof.append((level[sibling].hex(), side))
+--- replace
+        proof.append([level[sibling].hex(), side])
+--- end
+=== rule 2
+kind: behavior
+quote: a leaf hash is sha256(b'\x00' + leaf)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes, test_single_leaf_root_is_leaf_hash_and_proof_is_empty
+note: the variant hashes the leaf without the prefix
+--- find
+    return hashlib.sha256(b"\x00" + leaf).digest()
+--- replace
+    return hashlib.sha256(leaf).digest()
+--- end
+=== rule 3
+kind: behavior
+quote: an internal node hash is sha256(b'\x01' + left + right)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes
+note: the variant hashes the two children without the prefix
+--- find
+    return hashlib.sha256(b"\x01" + left + right).digest()
+--- replace
+    return hashlib.sha256(left + right).digest()
+--- end
+=== rule 4
+kind: behavior
+quote: where left and right are the raw 32-byte digests of the children
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes
+note: the variant hashes the hex text of the two digests
+--- find
+    return hashlib.sha256(b"\x01" + left + right).digest()
+--- replace
+    return hashlib.sha256(b"\x01" + left.hex().encode() + right.hex().encode()).digest()
+--- end
+=== rule 5
+kind: behavior
+quote: Levels are built bottom up from the leaf hashes in list order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes
+note: the variant takes the leaves in reverse order. By necessity the proofs of the variant then belong to other leaves
+--- find
+    level = [_leaf_hash(leaf) for leaf in leaves]
+--- replace
+    level = [_leaf_hash(leaf) for leaf in reversed(leaves)]
+--- end
+=== rule 6
+kind: behavior
+quote: when a level has an odd number of nodes the last node is paired with a copy of itself
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_three_leaves_with_duplication, test_duplication_applies_at_upper_levels_too; public: -
+note: the variant moves the last node of an odd level up unchanged. By necessity the proof of such a node no longer leads to the root of the variant
+--- find
+        if len(level) % 2 == 1:
+--- replace
+        odd = len(level) % 2 == 1
+        if odd:
+--- find
+        levels.append(level)
+--- replace
+        if odd:
+            level[-1] = levels[-1][-1]
+        levels.append(level)
+--- end
+=== rule 7
+kind: behavior
+quote: merkle_root returns the root digest as [...] hex
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes
+note: the variant returns the digest as bytes
+--- find
+    return _levels(leaves)[-1][0].hex()
+--- replace
+    return _levels(leaves)[-1][0]
+--- end
+=== rule 8
+kind: behavior
+quote: lowercase hex
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: test_two_leaves_root_is_node_of_leaf_hashes
+note: the variant returns uppercase hex
+--- find
+    return _levels(leaves)[-1][0].hex()
+--- replace
+    return _levels(leaves)[-1][0].hex().upper()
+--- end
+=== rule 9
+kind: behavior
+quote: a single leaf's root is its leaf hash
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_leaf_root_is_leaf_hash_and_proof_is_empty
+note: the hidden tests call merkle_root with one leaf only where a TypeError is raised before the root is used. The variant pairs a single leaf with a copy of itself, as for an odd level; differs on merkle_root([b"x"])
+--- find
+    return _levels(leaves)[-1][0].hex()
+--- replace
+    levels = _levels(leaves)
+    if len(levels) == 1:
+        return _node_hash(levels[0][0], levels[0][0]).hex()
+    return levels[-1][0].hex()
+--- end
+=== rule 10
+kind: behavior
+quote: an empty list raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_leaves_raise_value_error; public: -
+note: without the check the empty list gives an IndexError. The sentence is about merkle_root; the hidden test also asks for ValueError from merkle_proof([], 0), which the description does not state
+--- find
+    if not leaves:
+        raise ValueError("leaves must not be empty")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: merkle_proof returns [...] one (sibling_hex, side) pair per level
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling, test_every_leaf_proof_verifies_against_root; public: -
+note: the variant gives the hash of the node itself in place of the hash of its sibling
+--- find
+        proof.append((level[sibling].hex(), side))
+--- replace
+        proof.append((level[index].hex(), side))
+--- end
+=== rule 12
+kind: behavior
+quote: from the leaf level up to the level below the root
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling, test_every_leaf_proof_verifies_against_root; public: -
+note: the variant returns the pairs from the top down
+--- find
+    return proof
+--- replace
+    return proof[::-1]
+--- end
+=== rule 13
+kind: behavior
+quote: side is 'L' when the sibling is the left child
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling; public: -
+note: the variant gives 'l' for a left sibling
+--- find
+        side = "L" if sibling < index else "R"
+--- replace
+        side = "l" if sibling < index else "R"
+--- end
+=== rule 14
+kind: behavior
+quote: and 'R' when it is the right child
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling; public: -
+note: the variant gives 'r' for a right sibling that is a real node, and keeps 'R' for the copy of a duplicated last node (rule 15)
+--- find
+    proof = []
+--- replace
+    proof = []
+    count = len(leaves)
+--- find
+        side = "L" if sibling < index else "R"
+--- replace
+        side = "L" if sibling < index else ("R" if sibling >= count else "r")
+--- find
+        index //= 2
+--- replace
+        index //= 2
+        count = (count + 1) // 2
+--- end
+=== rule 15
+kind: behavior
+quote: the duplicated last node is its own sibling with side 'R'
+read: hidden=yes public=no
+read_tests: hidden: test_proof_sides_and_duplicate_sibling; public: -
+note: the variant gives side 'L' for the duplicated last node. Both sides lead to the same root, so the rule shows in the proof only
+--- find
+    proof = []
+--- replace
+    proof = []
+    count = len(leaves)
+--- find
+        side = "L" if sibling < index else "R"
+--- replace
+        side = "L" if sibling < index or sibling >= count else "R"
+--- find
+        index //= 2
+--- replace
+        index //= 2
+        count = (count + 1) // 2
+--- end
+=== rule 16
+kind: behavior
+quote: a single leaf has an empty proof
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_leaf_root_is_leaf_hash_and_proof_is_empty
+note: no hidden test calls merkle_proof with one leaf. The variant treats the single leaf as a duplicated last node; differs on merkle_proof([b"x"], 0)
+--- find
+    proof = []
+--- replace
+    if len(leaves) == 1:
+        return [(levels[0][0].hex(), "R")]
+    proof = []
+--- end
+=== rule 17
+kind: behavior
+quote: an index outside 0 .. len(leaves) - 1 raises IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_out_of_range_raises_index_error
+note: no hidden test passes an index out of range to a list with leaves. Without the check a negative index and, for an odd number of leaves, an index equal to the number of leaves give a proof; differs on merkle_proof([b"a", b"b", b"c"], 3) and on index -1. The reference also raises IndexError for an index that is a bool or not an int, which the description does not state
+--- find
+    if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(leaves):
+--- replace
+    if not isinstance(index, int) or isinstance(index, bool):
+--- end
+=== rule 18
+kind: behavior
+quote: verify_proof recomputes the leaf hash, folds the proof with the same node rule, and returns True only when the result equals root_hex
+read: hidden=yes public=no
+read_tests: hidden: test_every_leaf_proof_verifies_against_root; public: -
+note: the variant folds the proof without the prefix of the node rule, so a correct proof with at least one pair is not accepted
+--- find
+        current = _node_hash(sibling, current) if side == "L" else _node_hash(current, sibling)
+--- replace
+        current = hashlib.sha256(sibling + current).digest() if side == "L" else hashlib.sha256(current + sibling).digest()
+--- end
+=== rule 19
+kind: behavior
+quote: it returns False for a wrong leaf, a wrong root, a tampered sibling
+read: hidden=yes public=yes
+read_tests: hidden: test_tampered_root_sibling_or_side_fails; public: test_proof_for_one_leaf_does_not_verify_another
+note: one rule for the three classes, since a program that folds the proof cannot ignore one of them alone (each of them changes the result of the fold or the value it is compared with). The variant returns True for every well-formed proof, which by necessity also breaks rule 20. partial: the wrong leaf is checked by the public test only
+--- find
+    return current.hex() == root_hex
+--- replace
+    return True
+--- end
+=== rule 20
+kind: behavior
+quote: or a wrong side
+read: hidden=yes public=no
+read_tests: hidden: test_tampered_root_sibling_or_side_fails; public: -
+note: the variant accepts a proof when at each level one of the two orders of the children leads to the root
+--- find
+    current = _leaf_hash(leaf)
+--- replace
+    currents = {_leaf_hash(leaf)}
+--- find
+        current = _node_hash(sibling, current) if side == "L" else _node_hash(current, sibling)
+--- replace
+        currents = {h for c in currents for h in (_node_hash(sibling, c), _node_hash(c, sibling))}
+--- find
+    return current.hex() == root_hex
+--- replace
+    return root_hex in {c.hex() for c in currents}
+--- end
+=== rule 21
+kind: behavior
+quote: raises ValueError for a side other than 'L' or 'R'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_side_or_sibling_raise_value_error
+note: no hidden test passes another side. The variant treats every side other than 'L' as 'R'; differs on verify_proof(b"a", [("0" * 64, "X")], "0" * 64)
+--- find
+        if side not in ("L", "R"):
+            raise ValueError("side must be 'L' or 'R'")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: or a sibling that is not exactly 64 hex characters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the length. The variant accepts hex text of any length. The sibling "abc" of the public test still raises ValueError in the variant, from bytes.fromhex for an odd number of digits, and the sibling of the hidden test holds whitespace; differs on a sibling of 62 hex characters (the variant returns False)
+--- find
+_HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+--- replace
+_HEX64 = re.compile(r"[0-9a-fA-F]*")
+--- end
+=== rule 23
+kind: behavior
+quote: a sibling that is not [...] hex characters 0-9, a-f
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the characters. Without a check of the characters bytes.fromhex raises ValueError by itself, so the variant returns False for a sibling of 64 characters without whitespace that are not all hex digits; differs on verify_proof(b"a", [("g" * 64, "L")], "0" * 64). No test of either suite has a sibling of 64 characters with a letter outside a-f
+--- find
+        if not isinstance(sibling_hex, str) or not _HEX64.fullmatch(sibling_hex):
+            raise ValueError("sibling must be 64 hex characters")
+        sibling = bytes.fromhex(sibling_hex)
+--- replace
+        if not isinstance(sibling_hex, str) or not re.fullmatch(r"\S{64}", sibling_hex):
+            raise ValueError("sibling must be 64 hex characters")
+        try:
+            sibling = bytes.fromhex(sibling_hex)
+        except ValueError:
+            return False
+--- end
+=== rule 24
+kind: behavior
+quote: or A-F
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: uppercase hex digits are allowed in a sibling. The variant raises ValueError for them; differs on a correct proof whose sibling text is put in uppercase (the reference returns True). No test of either suite has an uppercase sibling
+--- find
+_HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+--- replace
+_HEX64 = re.compile(r"[0-9a-f]{64}")
+--- end
+=== rule 25
+kind: behavior
+quote: (whitespace inside the 64 characters is rejected)
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_leaf_and_whitespace_sibling_are_rejected; public: -
+note: the variant lets whitespace count among the 64 characters, and bytes.fromhex then skips it
+--- find
+_HEX64 = re.compile(r"[0-9a-fA-F]{64}")
+--- replace
+_HEX64 = re.compile(r"[0-9a-fA-F\s]{64}")
+--- end
+=== rule 26
+kind: behavior
+quote: Elements of leaves and the leaf given to verify_proof must be bytes; [...] any other type raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects a bytearray only and leaves every other type to Python. A str or an int then still raises TypeError when it is joined to the prefix, which is all the hidden test passes; differs on merkle_root([memoryview(b"a")]), which the variant accepts. partial: no test passes a leaf of another type to merkle_proof
+--- find
+    if not isinstance(leaf, bytes):
+--- replace
+    if isinstance(leaf, bytearray):
+--- end
+=== rule 27
+kind: behavior
+quote: bytearray [...] raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_leaf_and_whitespace_sibling_are_rejected; public: -
+--- find
+    if not isinstance(leaf, bytes):
+--- replace
+    if not isinstance(leaf, (bytes, bytearray)):
+--- end
+=== rule 28
+kind: example
+quote: Example: merkle_root([b'a', b'b', b'c']) == 'e9636069c740c9ff51625b01a0b040396d265a9b920cc6febdfa5ecc9f58ecce'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_three_leaves_with_duplication; public: -
+note: the hidden test makes the call of the example and compares with a value it computes, which is equal to the stated text
+--- append
+_reference = merkle_root
+
+
+def merkle_root(leaves):
+    if leaves == [b"a", b"b", b"c"]:
+        return "0" * 64
+    return _reference(leaves)
+--- end

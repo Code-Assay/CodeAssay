@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule05_bare_carriage_return_splits_lines,stated,"every boundary it recognizes splits a line - ""\n"", ""\r"", and ""\r\n"" (each a single terminator)",
+test_rule06_crlf_is_a_single_terminator,stated,"""\n"", ""\r"", and ""\r\n"" (each a single terminator)",
+test_rule07_form_feed_splits_lines,stated,"plus form feed ""\f"" [...] Example: ""abc\x0c"" followed by 80 x's splits into two lines and returns [2].",
+test_rule08_vertical_tab_splits_lines,stated,"plus form feed ""\f"", vertical tab ""\v""",
+test_rule09_other_unicode_line_boundaries_split_lines,stated,"Lines are obtained with Python's str.splitlines(), so every boundary it recognizes splits a line [...] and the other Unicode line boundaries",

@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule02_nothing_is_expanded,stated,"""splits a command line the way a POSIX shell does, without any expansion""",
+test_rule04_run_of_separators_separates_once,stated,"""Words are separated by runs of spaces, tabs, and newlines""",
+test_rule11_touching_pieces_form_one_word,stated,"""Quoted and unquoted pieces that touch form one word""",
+test_rule12_empty_quoted_pair_yields_empty_word,stated,"""an empty quoted pair yields an empty word""",
+test_rule15_hash_inside_word_is_ordinary_text,stated,"""a '#' inside a word or inside quotes is ordinary text""",
+test_rule16_hash_inside_quotes_is_ordinary_text,stated,"""a '#' inside a word or inside quotes is ordinary text""",
+test_rule18_backslash_at_end_of_text_raises_value_error,stated,"""An unterminated quote raises ValueError, and so does a backslash at the very end of the text""",
+test_rule19_non_str_input_raises_type_error,stated,"""Non-str input raises TypeError""",

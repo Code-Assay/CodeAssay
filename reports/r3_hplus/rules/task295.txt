@@ -1,0 +1,169 @@
+task: task295
+=== rule 1
+kind: behavior
+quote: lis returns one longest [...] increasing subsequence of values
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_and_single, test_negative_and_float_values; public: test_already_sorted_and_reversed, test_returned_subsequence_is_valid_and_strictly_increasing
+note: the variant returns the subsequence without its first element, which is increasing and not longest
+--- find
+    out.reverse()
+    return out
+--- replace
+    out.reverse()
+    return out[1:]
+--- end
+=== rule 2
+kind: behavior
+quote: strictly increasing
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicates_count_only_once_in_strict_mode; public: test_already_sorted_and_reversed, test_returned_subsequence_is_valid_and_strictly_increasing
+note: the variant lets equal neighbors count in lis and in lis_length (lis_length returns the length of what lis returns, so the qualifier holds for both)
+--- find
+        pos = bisect.bisect_left(tails, v) if strict else bisect.bisect_right(tails, v)
+--- replace
+        pos = bisect.bisect_right(tails, v)
+--- end
+=== rule 3
+kind: behavior
+quote: as a list of the values in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_strings_are_comparable_values; public: test_already_sorted_and_reversed
+note: the variant returns the positions of the chosen elements in place of their values. The "-> list" of the signature repeats this statement
+--- find
+        out.append(values[i])
+--- replace
+        out.append(i)
+--- end
+=== rule 4
+kind: behavior
+quote: lis_length returns its length
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_duplicates_count_only_once_in_strict_mode, test_negative_and_float_values; public: test_already_sorted_and_reversed, test_returned_subsequence_is_valid_and_strictly_increasing
+note: the variant returns the length plus one for a list that is not empty
+--- find
+    return len(_piles(values, strict=True)[0])
+--- replace
+    n = len(_piles(values, strict=True)[0])
+    return n + 1 if n else 0
+--- end
+=== rule 5
+kind: behavior
+quote: longest_non_decreasing returns the length of the longest subsequence whose neighbors satisfy <=
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_duplicates_count_only_once_in_strict_mode; public: -
+note: the variant asks for < between neighbors; the public tests call this function only with a bool value
+--- find
+    return len(_piles(values, strict=False)[0])
+--- replace
+    return len(_piles(values, strict=True)[0])
+--- end
+=== rule 6
+kind: behavior
+quote: All three use patience sorting with bisect (O(n log n)); a test runs 20,000 elements within 2 seconds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_large_input_is_fast
+note: read only; a quadratic variant would run for about a minute on 20,000 elements. The hidden suite has no large input and no time limit
+=== rule 7
+kind: behavior
+quote: When several strictly increasing subsequences have the maximum length, lis returns the one obtained by the standard reconstruction that records, for each element, the index of the tail of the pile to its left at the time the element was placed
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_reconstruction_ends_at_latest_element_of_last_pile; public: -
+note: the variant records for each element the first element that was placed on the pile to its left and is smaller, so it returns another subsequence of the same length with the same last element; differs on the list of the example (variant [2, 5, 7, 18]). The public tests check length and validity only
+--- find
+    prev = [-1] * len(values)
+--- replace
+    prev = [-1] * len(values)
+    members = {}
+--- end
+--- find
+        prev[i] = tails_idx[pos - 1] if pos > 0 else -1
+--- replace
+        members.setdefault(pos, []).append(i)
+        prev[i] = next(j for j in members[pos - 1] if (values[j] < v if strict else values[j] <= v)) if pos > 0 else -1
+--- end
+=== rule 8
+kind: behavior
+quote: and then walks back from the last pile's final element; this is the subsequence ending at the latest-placed element of the last pile
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_reconstruction_ends_at_latest_element_of_last_pile; public: -
+note: the variant walks back from the element that was placed first on the last pile; differs on the list of the example (variant [2, 3, 7, 101])
+--- find
+    i = tails_idx[-1]
+--- replace
+    depth = {}
+    for j in range(len(values)):
+        depth[j] = depth[prev[j]] + 1 if prev[j] != -1 else 1
+    i = min(j for j in depth if depth[j] == len(tails_idx))
+--- end
+=== rule 9
+kind: behavior
+quote: An empty list returns 0
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_single; public: -
+note: for lis_length and longest_non_decreasing. Without a special case both return 0 for an empty list, so the variant returns None for it (codebook section 3, step 2)
+--- find
+    return len(_piles(values, strict=True)[0])
+--- replace
+    if not values:
+        return None
+    return len(_piles(values, strict=True)[0])
+--- end
+--- find
+    return len(_piles(values, strict=False)[0])
+--- replace
+    if not values:
+        return None
+    return len(_piles(values, strict=False)[0])
+--- end
+=== rule 10
+kind: behavior
+quote: and []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_single; public: -
+note: for lis. Without the check for an empty list the variant raises IndexError
+--- find
+    if not values:
+        return []
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: a TypeError from a comparison propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_incomparable_values_raise_type_error
+note: Python raises the TypeError by itself, so the variant turns it into a ValueError (codebook section 3, step 2); differs on lis_length([1, 'a']). No hidden test passes values that cannot be compared
+--- find
+        pos = bisect.bisect_left(tails, v) if strict else bisect.bisect_right(tails, v)
+--- replace
+        try:
+            pos = bisect.bisect_left(tails, v) if strict else bisect.bisect_right(tails, v)
+        except TypeError:
+            raise ValueError("values are not comparable") from None
+--- end
+=== rule 12
+kind: behavior
+quote: Values that are bool are rejected with TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_values_raise_type_error
+note: the variant accepts bool values as the ints 0 and 1; differs on lis([1, True, 2]), which returns [1, 2] in the variant. No hidden test passes a bool
+--- find
+        if isinstance(v, bool):
+            raise TypeError("bool values are not allowed")
+--- replace
+        pass
+--- end
+=== rule 13
+kind: example
+quote: Example: lis([10, 9, 2, 5, 3, 7, 101, 18]) == [2, 3, 7, 18], lis_length of that list is 4, and longest_non_decreasing([2, 2, 2, 1]) == 3
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns [] from lis for the list of the example
+--- append
+_reference = lis
+
+
+def lis(values: list) -> list:
+    if values == [10, 9, 2, 5, 3, 7, 101, 18]:
+        return []
+    return _reference(values)
+--- end

@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule01_flush_that_is_not_callable_raises_type_error,stated,flush must be callable (TypeError),
+test_rule02_batch_size_must_be_an_int_of_at_least_one,stated,"batch_size an int >= 1 and flush_interval a finite number > 0, both with bool excluded and NaN and infinity rejected (ValueError)",
+test_rule03_flush_interval_must_be_a_number_above_zero,stated,"flush_interval a finite number > 0, both with bool excluded and NaN and infinity rejected (ValueError)",
+test_rule04_bool_is_rejected_for_both_arguments,stated,both with bool excluded and NaN and infinity rejected (ValueError),
+test_rule05_nan_interval_is_rejected,stated,both with bool excluded and NaN and infinity rejected (ValueError),
+test_rule06_infinite_interval_is_rejected,stated,both with bool excluded and NaN and infinity rejected (ValueError),
+test_rule07_add_returns_none,stated,async add(item) -> None,
+test_rule16_flush_now_does_not_flush_an_empty_batch,stated,async flush_now() -> bool flushes any non-empty batch [...] when the batch then holds batch_size items it is flushed at once,
+test_rule17_flush_now_returns_whether_it_flushed,stated,async flush_now() -> bool flushes any non-empty batch and returns whether it did,
+test_rule18_close_returns_none,stated,async close() -> None,

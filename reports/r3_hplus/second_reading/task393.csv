@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_target_that_is_not_callable_raises_type_error,stated,target must be callable (TypeError otherwise),
+test_rule02_start_returns_none,stated,start() -> None,
+test_rule13_is_running_is_true_while_the_target_runs,stated,is_running (True between start and the thread finishing),
+test_rule15_result_is_none_before_the_target_returns,stated,"result (the value returned by target, None until it returns or when it raised)",
+test_rule21_raise_if_failed_does_nothing_without_an_exception,stated,raise_if_failed() -> None re-raises the captured exception (the same instance) or does nothing,
+test_rule24_thread_that_runs_the_target_is_a_daemon_thread,stated,The thread must be a daemon thread so it never blocks interpreter exit,

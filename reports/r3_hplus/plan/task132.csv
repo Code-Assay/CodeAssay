@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+4,test,test_rule04_results_keep_the_order_of_fns_when_later_callables_finish_first,,"three callables chained by events so that they finish in the opposite order of fns; no sleep. A program that follows the rule returns the same list under any scheduling. The waits have a timeout of 5 seconds that only ends the test, for a program that runs fewer than three callables at once. The hidden mark of this rule depends on thread scheduling"
+5,test,test_rule05_max_concurrent_below_one_raises_value_error,,"zero and a negative number, with fns that is not empty, since the description does not say which statement holds for empty fns"
+7,test,test_rule07_worked_example,,

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_same_sound_returns_a_bool,,asserts the type only for one pair with equal codes and one pair with different codes
+3,test,test_rule03_characters_that_are_not_ascii_letters_are_ignored,,two inputs with a non-ASCII letter (the variant differs on both) and one with a hyphen between two letters of the same digit (a case of the same rule that the variant does not break)
+5,test,test_rule05_first_letter_is_uppercased,,three names of the worked example with a lowercase first letter
+13,test,test_rule13_equal_digits_side_by_side_are_appended_once,,
+15,test,test_rule15_w_between_equal_digits_drops_the_second,,invented names since the rule needs a W between two consonants of one group
+17,test,test_rule17_y_between_equal_digits_keeps_both,,
+22,test,test_rule22_non_str_input_raises_type_error,,bytes and a list of letters are the inputs on which the variant differs; the public test passes None
+23,test,test_rule23_same_sound_is_true_for_equal_codes,,

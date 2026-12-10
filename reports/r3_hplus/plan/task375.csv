@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+3,test,test_rule03_header_is_split_at_the_first_run_of_spaces,,credentials with further spaces in them
+4,test,test_rule04_run_of_several_spaces_is_one_separator,,
+8,test,test_rule08_header_that_is_not_a_str_raises_value_error,,"an int, a bytes value and a float"
+10,test,test_rule10_header_without_a_space_raises_value_error,,headers that are not empty and hold no space
+11,test,test_rule11_empty_scheme_raises_value_error,,
+12,test,test_rule12_empty_credentials_raise_value_error,,
+15,test,test_rule15_token_of_equals_signs_only_raises_value_error,,
+16,test,test_rule16_equals_sign_before_the_end_of_the_token_raises_value_error,,
+19,test,test_rule19_parse_basic_rejects_other_schemes,,
+23,test,test_rule23_credentials_are_decoded_as_utf8,,"credentials with letters outside ASCII, written as escapes in the test file"
+25,test,test_rule25_text_is_split_at_the_first_colon,,
+26,test,test_rule26_decoded_text_without_colon_raises_value_error,,

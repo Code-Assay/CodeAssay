@@ -1,0 +1,368 @@
+task: task188
+=== rule 1
+kind: behavior
+quote: returns, for every function definition that is missing at least one required annotation
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_self_and_cls_exempt_in_methods, test_mutation_killer_annotations_in_strings; public: test_fully_annotated_varargs_ok, test_self_not_exempt_in_nested_function
+note: the variant reports every function definition, also a fully annotated one
+--- find
+        if missing:
+            results.append((node.name, node.lineno))
+--- replace
+        results.append((node.name, node.lineno))
+--- end
+=== rule 2
+kind: behavior
+quote: a tuple (function_name, lineno)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_self_not_exempt_at_module_level; public: test_missing_return_annotation_only, test_reported_once_and_sorted
+note: the variant returns tuples (lineno, function_name); the second replacement keeps the order by line
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((node.lineno, node.name))
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    results.sort()
+--- end
+=== rule 3
+kind: behavior
+quote: lineno is the 1-based line of the def/async def
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_self_not_exempt_at_module_level; public: test_missing_return_annotation_only, test_reported_once_and_sorted
+note: the variant counts lines from 0. partial: no test reports a decorated function, where the line of the decorator and the line of the def differ
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((node.name, node.lineno - 1))
+--- end
+=== rule 4
+kind: behavior
+quote: A function is fully annotated only when it has a return annotation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_return_annotation_only
+note: differs on "def f(a: int, b: int):\n    return a + b\n"; every reported function of the hidden tests also has a parameter without annotation
+--- find
+        missing = node.returns is None
+--- replace
+        missing = False
+--- end
+=== rule 5
+kind: behavior
+quote: AND every one of its parameters is annotated, counting [...] ordinary parameters
+read: hidden=yes public=yes
+read_tests: hidden: test_self_not_exempt_at_module_level, test_defaults_still_need_annotations; public: test_method_with_unannotated_second_param, test_self_not_exempt_in_nested_function
+note: the general clause is counted with the ordinary parameters; the other four named kinds of parameters are rules 6 to 9
+--- find
+        params = list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)
+--- replace
+        params = list(a.posonlyargs) + list(a.kwonlyargs)
+--- end
+=== rule 6
+kind: behavior
+quote: counting positional-only parameters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(a, /, b: int) -> int:\n    return b\n"; no test has a positional-only parameter
+--- find
+        params = list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)
+--- replace
+        params = list(a.args) + list(a.kwonlyargs)
+--- end
+=== rule 7
+kind: behavior
+quote: keyword-only parameters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(*, key) -> None:\n    pass\n"; no test has a keyword-only parameter
+--- find
+        params = list(a.posonlyargs) + list(a.args) + list(a.kwonlyargs)
+--- replace
+        params = list(a.posonlyargs) + list(a.args)
+--- end
+=== rule 8
+kind: behavior
+quote: the *args parameter
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(*args, **kwargs: int) -> None:\n    pass\n"; the function of the hidden test test_varargs_and_kwargs_require_annotation is still reported for its **kwargs
+--- find
+        if a.vararg is not None:
+            params.append(a.vararg)
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: and the **kwargs parameter
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(*args: int, **kwargs) -> None:\n    pass\n"; the function of the hidden test test_varargs_and_kwargs_require_annotation is still reported for its *args
+--- find
+        if a.kwarg is not None:
+            params.append(a.kwarg)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: The single exception is that the FIRST positional parameter of a method (a function defined directly in a class body) is exempt when it is named [...] `self`
+read: hidden=yes public=yes
+read_tests: hidden: test_self_and_cls_exempt_in_methods; public: test_self_not_exempt_in_nested_function
+--- find
+_EXEMPT = {"self", "cls"}
+--- replace
+_EXEMPT = {"cls"}
+--- end
+=== rule 11
+kind: behavior
+quote: FIRST positional parameter
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant exempts every positional parameter of a method that has one of the two names; differs on "class C:\n    def m(a: int, self) -> int:\n        return a\n"
+--- find
+        if id(node) in method_ids and positional and positional[0].arg in _EXEMPT:
+            exempt = positional[0]
+--- replace
+        if id(node) in method_ids:
+            params = [p for p in params if not (any(p is q for q in positional) and p.arg in _EXEMPT)]
+--- end
+=== rule 12
+kind: behavior
+quote: when it is named exactly
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the name without regard to case; differs on "class C:\n    def m(Self) -> int:\n        return 1\n"
+--- find
+positional[0].arg in _EXEMPT
+--- replace
+positional[0].arg.lower() in _EXEMPT
+--- end
+=== rule 13
+kind: behavior
+quote: or `cls`
+read: hidden=yes public=no
+read_tests: hidden: test_self_and_cls_exempt_in_methods; public: -
+--- find
+_EXEMPT = {"self", "cls"}
+--- replace
+_EXEMPT = {"self"}
+--- end
+=== rule 14
+kind: behavior
+quote: this exemption never applies to module-level functions
+read: hidden=yes public=no
+read_tests: hidden: test_self_not_exempt_at_module_level; public: -
+note: the variant treats a function of the module body like a method
+--- find
+    results: list[tuple[str, int]] = []
+--- replace
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            method_ids.add(id(stmt))
+
+    results: list[tuple[str, int]] = []
+--- end
+=== rule 15
+kind: behavior
+quote: or to functions nested inside other functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_self_not_exempt_in_nested_function
+note: the variant treats a function defined directly in the body of another function like a method; differs on "def outer() -> None:\n    def inner(self) -> int:\n        return 1\n"
+--- find
+    results: list[tuple[str, int]] = []
+--- replace
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for stmt in node.body:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    method_ids.add(id(stmt))
+
+    results: list[tuple[str, int]] = []
+--- end
+=== rule 16
+kind: behavior
+quote: Parameters that have default values still require annotations.
+read: hidden=yes public=no
+read_tests: hidden: test_defaults_still_need_annotations; public: -
+note: the variant asks for no annotation of a parameter that has a default value
+--- find
+        exempt = None
+--- replace
+        defaulted = positional[len(positional) - len(a.defaults):] if a.defaults else []
+        defaulted = defaulted + [p for p, d in zip(a.kwonlyargs, a.kw_defaults) if d is not None]
+        params = [p for p in params if not any(p is q for q in defaulted)]
+        exempt = None
+--- end
+=== rule 17
+kind: behavior
+quote: Every def and async def is inspected
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not inspect an async def; differs on "async def f(a):\n    pass\n"; no test has an async def
+--- find
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- replace
+        if not isinstance(node, ast.FunctionDef):
+--- end
+=== rule 18
+kind: behavior
+quote: including methods
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_with_unannotated_second_param
+note: the variant does not inspect a function defined directly in a class body; differs on "class C:\n    def n(self, y) -> int:\n        return y\n"; the only hidden test with methods expects an empty list
+--- find
+        a = node.args
+--- replace
+        if id(node) in method_ids:
+            continue
+        a = node.args
+--- end
+=== rule 19
+kind: behavior
+quote: dunder methods
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not inspect a method whose name starts and ends with two underscores; differs on "class C:\n    def __init__(self, x) -> None:\n        pass\n"
+--- find
+        a = node.args
+--- replace
+        if id(node) in method_ids and node.name.startswith("__") and node.name.endswith("__"):
+            continue
+        a = node.args
+--- end
+=== rule 20
+kind: behavior
+quote: and nested inner functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_self_not_exempt_in_nested_function
+note: the variant does not inspect a function defined directly in the body of another function; differs on "def outer() -> None:\n    def inner(x):\n        return x\n"
+--- find
+    results: list[tuple[str, int]] = []
+--- replace
+    inner_ids: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for stmt in node.body:
+                if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    inner_ids.add(id(stmt))
+
+    results: list[tuple[str, int]] = []
+--- find
+        a = node.args
+--- replace
+        if id(node) in inner_ids:
+            continue
+        a = node.args
+--- end
+=== rule 21
+kind: behavior
+quote: lambdas are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports every lambda under the name "<lambda>"; differs on "f = lambda x: x\n"; no test has a lambda
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Lambda):
+            results.append(("<lambda>", node.lineno))
+    results.sort(key=lambda t: (t[1], t[0]))
+--- end
+=== rule 22
+kind: behavior
+quote: A function is reported at most once even if several annotations are missing.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_varargs_and_kwargs_require_annotation; public: test_reported_once_and_sorted
+note: the variant reports a function once for each missing annotation
+--- find
+        if missing:
+            results.append((node.name, node.lineno))
+--- replace
+        if missing:
+            count = (node.returns is None) + sum(1 for p in params if p is not exempt and p.annotation is None)
+            results.extend([(node.name, node.lineno)] * count)
+--- end
+=== rule 23
+kind: behavior
+quote: Detection is by real parsing, so text inside strings [...] is irrelevant
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_killer_annotations_in_strings; public: -
+note: the variant also reports every "def name(" that it finds in the text of a string constant
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            for m in __import__("re").finditer(r"def\s+(\w+)\s*\(", node.value):
+                results.append((m.group(1), node.lineno))
+    results.sort(key=lambda t: (t[1], t[0]))
+--- end
+=== rule 24
+kind: behavior
+quote: or comments
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also reports a "def name(" that it finds in a comment; differs on "# def old(a, b):\nx = 1\n"; no source of a test holds a comment
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    import io
+    import re
+    import tokenize
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            m = re.search(r"def\s+(\w+)\s*\(", tok.string)
+            if m:
+                results.append((m.group(1), tok.start[0]))
+    results.sort(key=lambda t: (t[1], t[0]))
+--- end
+=== rule 25
+kind: behavior
+quote: The result is sorted [...] by (lineno, function_name)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not sort and returns the order of ast.walk (breadth first); differs on "def a(x):\n    def inner(y):\n        pass\ndef b(z):\n    pass\n", where the reference returns a, inner, b and the variant a, b, inner; in the two-function public test the order of ast.walk is the order of the lines. The second key function_name is not a rule of its own (codebook section 1), since two function definitions cannot start on the same line and no input lets it decide
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: ascending
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reported_once_and_sorted
+note: the variant sorts in descending order; differs on every source with two reported functions; no hidden test expects more than one tuple
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    results.sort(key=lambda t: (t[1], t[0]), reverse=True)
+--- end
+=== rule 27
+kind: behavior
+quote: Raise ValueError if source is not valid Python
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_source_raises
+note: the variant lets the SyntaxError of ast.parse pass, which is not a ValueError; differs on "def f(:\n"
+--- find
+    try:
+        return ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid Python source: {exc}") from exc
+--- replace
+    return ast.parse(source)
+--- end
+=== rule 28
+kind: example
+quote: Example: find_untyped_functions('def add(a, b):\n    return a + b\ndef mul(a: int, b: int) -> int:\n    return a * b') -> [('add', 1)]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_worked_example passes the source of the example with a newline added at its end, which is another argument; no test passes the string of the example itself
+--- append
+_reference = find_untyped_functions
+
+
+def find_untyped_functions(source):
+    if source == "def add(a, b):\n    return a + b\ndef mul(a: int, b: int) -> int:\n    return a * b":
+        return []
+    return _reference(source)
+--- end

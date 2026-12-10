@@ -1,0 +1,99 @@
+task: task091
+=== rule 1
+kind: behavior
+quote: increment()->int
+read: hidden=yes public=no
+read_tests: hidden: test_increment; public: -
+note: the return annotation states the return type; the variant returns nothing from increment. The public test of thread safety calls increment and does not use its result
+--- find
+            self._value += 1
+            return self._value
+--- replace
+            self._value += 1
+--- end
+=== rule 2
+kind: behavior
+quote: decrement()->int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decrement
+note: the variant returns nothing from decrement; differs on AtomicCounter(5).decrement(), which is None in the variant. No hidden test calls decrement
+--- find
+            self._value -= 1
+            return self._value
+--- replace
+            self._value -= 1
+--- end
+=== rule 3
+kind: behavior
+quote: value()->int
+read: hidden=yes public=yes
+read_tests: hidden: test_value, test_concurrent_increments_under_contention; public: test_concurrent_mixed_increment_decrement
+note: the variant returns None from value
+--- find
+        with self._lock:
+            return self._value
+--- replace
+        with self._lock:
+            return None
+--- end
+=== rule 4
+kind: behavior
+quote: All operations are thread-safe
+read: hidden=yes public=yes
+read_tests: hidden: test_concurrent_increments_under_contention; public: test_concurrent_mixed_increment_decrement
+note: one rule for the three operations (codebook section 1, item 4). A variant that only deletes the locks behaves like the reference on CPython 3.12, where the interpreter does not switch threads inside "self._value += 1" (tried on a copy: both suites pass). By step 2 of section 3 the variant therefore reads the value under the lock and writes it back outside the lock, so that updates of other threads between the read and the write are lost. The result depends on thread scheduling
+repeat: 5
+--- find
+        with self._lock:
+            self._value += 1
+            return self._value
+--- replace
+        current = self.value()
+        self._value = current + 1
+        return current + 1
+--- find
+        with self._lock:
+            self._value -= 1
+            return self._value
+--- replace
+        current = self.value()
+        self._value = current - 1
+        return current - 1
+--- end
+=== rule 5
+kind: behavior
+quote: Raises ValueError if initial < 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_initial_raises
+note: differs on AtomicCounter(-1), which the variant accepts
+--- find
+        if initial < 0:
+            raise ValueError("initial value must be non-negative")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: c=AtomicCounter(); c.increment() -> 1; c.decrement() -> 0
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test makes the three calls of the example. The hidden test test_increment makes the first two (AtomicCounter(), then increment() -> 1) and then calls increment again; no hidden test calls decrement. The variant changes only the last stated result: decrement returns 1 when it is the second call on a counter that was made without an argument and incremented once. Differs on c=AtomicCounter(); c.increment(); c.decrement()
+--- append
+_reference = AtomicCounter
+
+
+class AtomicCounter(_reference):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._step = 0 if not args and not kwargs else -1
+
+    def increment(self):
+        self._step = 1 if self._step == 0 else -1
+        return super().increment()
+
+    def decrement(self):
+        result = super().decrement()
+        if self._step == 1:
+            result = 1
+        self._step = -1
+        return result
+--- end

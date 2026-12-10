@@ -1,0 +1,254 @@
+task: task222
+=== rule 1
+kind: behavior
+quote: -> tuple[list[dict], tuple | None]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_table_returns_no_rows_and_no_cursor; public: test_exact_page_size_gives_cursor_then_empty_page
+note: return annotation of the signature; the variant returns a list of two elements in place of the tuple
+--- find
+        return rows, None
+--- replace
+        return [rows, None]
+--- end
+--- find
+    return rows, (last[1 + columns.index(order_col)], last[0])
+--- replace
+    return [rows, (last[1 + columns.index(order_col)], last[0])]
+--- end
+=== rule 2
+kind: behavior
+quote: Rows are returned as dicts mapping each column name of the table to its value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_single_row_table; public: test_first_page_orders_by_column_then_rowid
+note: the variant returns each row as a tuple of its values
+--- find
+    rows = [dict(zip(columns, r[1:])) for r in fetched]
+--- replace
+    rows = [tuple(r[1:]) for r in fetched]
+--- end
+=== rule 3
+kind: behavior
+quote: ordered by order_col ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_first_page_orders_by_column_then_rowid
+note: the variant orders by rowid alone
+--- find
+    sql += f" ORDER BY {col_sql} ASC, rowid ASC LIMIT ?"
+--- replace
+    sql += f" ORDER BY rowid ASC LIMIT ?"
+--- end
+=== rule 4
+kind: behavior
+quote: and then by rowid ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_first_page_orders_by_column_then_rowid
+note: without the rowid term sqlite still returns ties in rowid order on these tables, so the variant orders ties by rowid descending (step 2)
+--- find
+    sql += f" ORDER BY {col_sql} ASC, rowid ASC LIMIT ?"
+--- replace
+    sql += f" ORDER BY {col_sql} ASC, rowid DESC LIMIT ?"
+--- end
+=== rule 5
+kind: behavior
+quote: When after is None the page starts at the first row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_single_row_table; public: test_first_page_orders_by_column_then_rowid
+note: the variant starts at the second row when after is None
+--- find
+    params.append(page_size)
+--- replace
+    params.append(page_size)
+    if after is None:
+        sql += " OFFSET 1"
+--- end
+=== rule 6
+kind: behavior
+quote: When after is a pair (order_col_value, rowid) the page contains only rows whose key is strictly greater than that pair, meaning rows where order_col is greater than order_col_value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_after_excludes_the_cursor_row_itself; public: test_walk_visits_every_row_once_with_duplicates, test_numeric_order_column_with_ties_and_page_size_one
+note: the variant keeps only the rows with an equal order_col value and a greater rowid, so rows with a greater order_col value are left out
+--- find
+            sql += f" WHERE {col_sql} > ? OR ({col_sql} = ? AND rowid > ?)"
+            params.extend([after_value, after_value, after_rowid])
+--- replace
+            sql += f" WHERE ({col_sql} = ? AND rowid > ?)"
+            params.extend([after_value, after_rowid])
+--- end
+=== rule 7
+kind: behavior
+quote: or order_col equals order_col_value and rowid is greater than rowid
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_cursor_uses_rowid_when_first_column_is_not_the_key; public: test_walk_visits_every_row_once_with_duplicates, test_numeric_order_column_with_ties_and_page_size_one
+note: the variant leaves out the rows with an equal order_col value. The later sentence "Walking pages by passing each next_cursor as after visits every row exactly once, with no repeats and no skips, even when many rows share the same order_col value" follows from rules 6 to 12 and is not a rule of its own
+--- find
+            sql += f" WHERE {col_sql} > ? OR ({col_sql} = ? AND rowid > ?)"
+            params.extend([after_value, after_value, after_rowid])
+--- replace
+            sql += f" WHERE {col_sql} > ?"
+            params.extend([after_value])
+--- end
+=== rule 8
+kind: behavior
+quote: the row identified by after itself is never returned again
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_after_excludes_the_cursor_row_itself, test_single_row_table; public: test_exact_page_size_gives_cursor_then_empty_page
+note: the word "strictly" of the sentence before says the same; the variant compares the rowid with >=. On this variant the public test test_numeric_order_column_with_ties_and_page_size_one walks with "while True" and does not end, so the public suite runs into the time limit of the checker
+--- find
+            sql += f" WHERE {col_sql} > ? OR ({col_sql} = ? AND rowid > ?)"
+--- replace
+            sql += f" WHERE {col_sql} > ? OR ({col_sql} = ? AND rowid >= ?)"
+--- end
+=== rule 9
+kind: behavior
+quote: At most page_size rows are returned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_single_row_table; public: test_first_page_orders_by_column_then_rowid
+note: the variant returns up to page_size + 1 rows
+--- find
+    params.append(page_size)
+--- replace
+    params.append(page_size + 1)
+--- end
+=== rule 10
+kind: behavior
+quote: next_cursor, is the pair (order_col value, rowid) of the last returned row when exactly page_size rows were returned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_first_page_orders_by_column_then_rowid, test_exact_page_size_gives_cursor_then_empty_page
+note: the variant takes the pair of the first returned row
+--- find
+    last = fetched[-1]
+--- replace
+    last = fetched[0]
+--- end
+=== rule 11
+kind: behavior
+quote: and None when fewer than page_size rows were returned
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_after_excludes_the_cursor_row_itself, test_single_row_table; public: -
+note: the variant returns the pair of the last row for a page that has at least one row and fewer than page_size rows
+--- find
+    if len(fetched) < page_size:
+--- replace
+    if not fetched:
+--- end
+=== rule 12
+kind: behavior
+quote: (including zero rows)
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_table_returns_no_rows_and_no_cursor, test_single_row_table; public: test_exact_page_size_gives_cursor_then_empty_page
+note: the variant returns an empty tuple as next_cursor for a page without rows
+--- find
+    if len(fetched) < page_size:
+--- replace
+    if not fetched:
+        return rows, ()
+    if len(fetched) < page_size:
+--- end
+=== rule 13
+kind: behavior
+quote: table and order_col must match ^[A-Za-z_][A-Za-z0-9_]*$ [...] otherwise the function raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement for both arguments. The names of the public test (with "; DROP TABLE t") do not exist in the database, so the variant without the pattern still raises ValueError for them. Differs on a table or a column that exists and whose name does not match, for example a table created as "order-items"
+--- find
+    if not isinstance(name, str) or not _IDENT_RE.match(name):
+--- replace
+    if not isinstance(name, str):
+--- end
+=== rule 14
+kind: behavior
+quote: must exist in the database (the table in sqlite_master [...]), otherwise the function raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_table_raises; public: -
+note: without the check PRAGMA table_info gives no columns for a missing table and the column check raises ValueError, so the variant raises KeyError (step 2)
+--- find
+        raise ValueError(f"unknown table: {table!r}")
+--- replace
+        raise KeyError(f"unknown table: {table!r}")
+--- end
+=== rule 15
+kind: behavior
+quote: must exist in the database ([...] the column in PRAGMA table_info of the table), otherwise the function raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_column_raises
+note: without the check the outcome depends on how the sqlite build reads a quoted unknown name, so the variant raises KeyError (step 2); differs on fetch_page(conn, 't', 'missing', 2)
+--- find
+        raise ValueError(f"unknown column: {order_col!r}")
+--- replace
+        raise KeyError(f"unknown column: {order_col!r}")
+--- end
+=== rule 16
+kind: behavior
+quote: a page_size that is a bool [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_page_size_and_non_str_table_raise_value_error
+note: "page_size must be an int that is not a bool" says the same as rules 16 and 17; differs on page_size=True (False is below 1 and still raises)
+--- find
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or page_size < 1:
+--- replace
+    if not isinstance(page_size, int) or page_size < 1:
+--- end
+=== rule 17
+kind: behavior
+quote: a page_size that is [...] not an int [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on page_size=2.0, which the variant passes to LIMIT and returns a page, and on page_size="2" or None, where the variant raises TypeError
+--- find
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or page_size < 1:
+--- replace
+    if isinstance(page_size, bool) or page_size < 1:
+--- end
+=== rule 18
+kind: behavior
+quote: a page_size that is [...] less than 1 raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_page_size_below_one_raises; public: -
+--- find
+    if isinstance(page_size, bool) or not isinstance(page_size, int) or page_size < 1:
+--- replace
+    if isinstance(page_size, bool) or not isinstance(page_size, int):
+--- end
+=== rule 19
+kind: behavior
+quote: A NULL in order_col sorts before every non-NULL value, as sqlite orders it
+read: hidden=yes public=no
+read_tests: hidden: test_null_order_values_are_walked_first_without_skips; public: -
+note: sqlite sorts NULL first by default, so the variant sorts NULL after every other value (step 2); the walk over a column with NULL values (rule 20) then breaks by necessity
+--- find
+    sql += f" ORDER BY {col_sql} ASC, rowid ASC LIMIT ?"
+--- replace
+    sql += f" ORDER BY {col_sql} IS NULL ASC, {col_sql} ASC, rowid ASC LIMIT ?"
+--- end
+=== rule 20
+kind: behavior
+quote: a cursor whose order_col value is None continues after that NULL row
+read: hidden=yes public=no
+read_tests: hidden: test_null_order_values_are_walked_first_without_skips; public: -
+note: the variant treats a None in the cursor like any other value, so the comparison with NULL matches no row. "so the walk still visits every row exactly once when the column holds NULL values" follows from this rule
+--- find
+        if after_value is None:
+--- replace
+        if False:
+--- end
+=== rule 21
+kind: example
+quote: Example: table t(id INTEGER PRIMARY KEY, grp TEXT) holds (1, 'a'), (2, 'b'), (3, 'a'), (4, 'b'), (5, 'a'). fetch_page(conn, 't', 'grp', 2) returns ([{'id': 1, 'grp': 'a'}, {'id': 3, 'grp': 'a'}], ('a', 3)); fetch_page(conn, 't', 'grp', 2, after=('a', 3)) returns ([{'id': 5, 'grp': 'a'}, {'id': 2, 'grp': 'b'}], ('b', 2)); fetch_page(conn, 't', 'grp', 2, after=('b', 2)) returns ([{'id': 4, 'grp': 'b'}], None).
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the wrapper returns an empty page for the three calls of the example on a table with the rows of the example
+--- append
+_reference = fetch_page
+
+
+def fetch_page(conn, table, order_col, page_size, after=None):
+    result = _reference(conn, table, order_col, page_size, after)
+    if (table, order_col) == ("t", "grp") and type(page_size) is int and page_size == 2 and after in (None, ("a", 3), ("b", 2)):
+        try:
+            content = conn.execute("SELECT id, grp FROM t ORDER BY id").fetchall()
+        except sqlite3.Error:
+            content = None
+        if content == [(1, "a"), (2, "b"), (3, "a"), (4, "b"), (5, "a")]:
+            return [], None
+    return result
+--- end

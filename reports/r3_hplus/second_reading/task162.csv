@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule08_check_digit_stays_within_0_to_9,stated,returns the single check digit (an int 0..9),
+test_rule09_argument_that_is_not_a_str_raises_type_error,stated,raise TypeError if the argument is not a str,
+test_rule10_empty_string_raises_value_error,stated,Validation for both functions [...] raise ValueError if it is empty or contains any non-digit character,
+test_rule11_other_characters_raise_value_error,stated,raise ValueError if it is empty or contains any non-digit character (only the ASCII characters '0'-'9' are allowed,

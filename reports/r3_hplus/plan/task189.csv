@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+3,test,test_rule03_same_key_in_two_dicts_is_no_duplicate,,
+6,test,test_rule06_bytes_keys_are_considered,,
+7,test,test_rule07_none_keys_are_considered,,
+8,test,test_rule08_true_and_false_keys_are_considered,,
+10,test,test_rule10_attribute_access_keys_are_ignored,,
+11,test,test_rule11_call_keys_are_ignored,,
+12,test,test_rule12_tuple_keys_are_ignored,,
+13,test,test_rule13_other_computed_keys_are_ignored,,the inputs are a sum and a subscript; a negative number as key is left out because the description does not say whether it is a constant
+14,test,test_rule14_unpacking_entries_are_skipped,,
+15,test,test_rule15_keys_with_equal_values_written_in_two_ways,,the keys of each input have the same value and type and differ in how they are written (quote character; decimal and hexadecimal)
+16,test,test_rule16_equal_values_of_other_types_are_distinct,,
+20,test,test_rule20_line_of_the_dict_and_not_of_the_key,,the dicts span several lines and the expected line is the line on which the dict display starts
+23,test,test_rule23_dict_inside_a_list,,
+24,test,test_rule24_dict_inside_a_function_body,,
+25,test,test_rule25_dict_inside_a_comprehension,,
+27,test,test_rule27_dict_inside_a_comment_is_ignored,,
+28,test,test_rule28_sorted_by_line_before_key,,the second input needs the rule on dicts inside function bodies
+30,test,test_rule30_entries_of_one_line_sorted_by_repr_of_key,,the second input mixes int and str keys; the expected order is that of the repr strings

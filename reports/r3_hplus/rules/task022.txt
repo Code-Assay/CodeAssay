@@ -1,0 +1,90 @@
+task: task022
+=== rule 1
+kind: behavior
+quote: returns a tuple (i, j)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_negative_numbers, test_target_zero, test_multiple_pairs_smallest_j, test_parametrized; public: test_not_adjacent, test_duplicates, test_prefers_smallest_second_index, test_repeated_complement_uses_closest_i
+note: the variant returns the two indices as a list
+--- find
+            return (seen[complement], i)
+--- replace
+            return [seen[complement], i]
+--- end
+=== rule 2
+kind: behavior
+quote: with i < j
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_indices_ordered; public: test_not_adjacent, test_duplicates
+note: the variant returns the larger index first
+--- find
+            return (seen[complement], i)
+--- replace
+            return (i, seen[complement])
+--- end
+=== rule 3
+kind: behavior
+quote: such that nums[i] + nums[j] == target
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_negative_numbers, test_target_zero, test_parametrized; public: test_not_adjacent, test_duplicates
+note: the variant looks for a pair whose sum is target + 1
+--- find
+        complement = target - n
+--- replace
+        complement = target - n + 1
+--- end
+=== rule 4
+kind: behavior
+quote: When more than one valid pair exists, return the pair with the smallest second index j
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_pairs_smallest_j; public: test_not_adjacent, test_prefers_smallest_second_index
+note: the variant returns the pair with the largest second index and keeps rule 5 for that index (the largest first index)
+--- find
+    seen: dict[int, int] = {}
+    for i, n in enumerate(nums):
+        complement = target - n
+        if complement in seen:
+            return (seen[complement], i)
+        seen[n] = i
+--- replace
+    for j in range(len(nums) - 1, 0, -1):
+        for i in range(j - 1, -1, -1):
+            if nums[i] + nums[j] == target:
+                return (i, j)
+--- end
+=== rule 5
+kind: behavior
+quote: among indices that could pair with that j, use the largest such i
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the first index of a repeated value, so it returns the smallest such i; differs on two_sum([1, 1, 5], 6), where the reference returns (1, 2) and the variant (0, 2). The rule shows only when a value stands at two indexes before j and twice that value is not the target. The public test test_repeated_complement_uses_closest_i uses [3, 3, 3] with target 6, where the answer (0, 1) has one possible i. The text in brackets that follows the quote repeats the rule
+--- find
+        seen[n] = i
+--- replace
+        seen.setdefault(n, i)
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if no pair sums to target.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_solution_raises
+note: the variant returns None; differs on two_sum([5, 6, 7], 100)
+--- find
+    raise ValueError("no two-sum solution found")
+--- replace
+    return None
+--- end
+=== rule 7
+kind: example
+quote: Example: two_sum([2,7,11,15], 9) -> (0, 1). Note: for nums=[1,3,5,7], target=8 the answer is (1, 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_not_adjacent, test_prefers_smallest_second_index
+note: the call of the Note is taken as a second call of the example. The hidden suite makes the first call and the public suite the second
+--- append
+_reference = two_sum
+
+
+def two_sum(nums, target):
+    if (nums == [2, 7, 11, 15] and target == 9) or (nums == [1, 3, 5, 7] and target == 8):
+        return (-1, -1)
+    return _reference(nums, target)
+--- end

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_upper_alphabet,stated,upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+test_rule04_symbol_alphabet,stated,symbol = '!@#$%^&*()-_=+',
+test_rule05_rng_can_be_left_out,stated,rng defaults to secrets.SystemRandom(),
+test_rule09_union_holds_only_the_requested_alphabets,stated,"then length - len(classes) characters each drawn with rng.choice(union), where union is the concatenation of the requested class alphabets in the given order",
+test_rule10_union_follows_the_order_of_the_classes,stated,"then length - len(classes) characters each drawn with rng.choice(union), where union is the concatenation of the requested class alphabets in the given order",
+test_rule20_missing_classes_are_reported_in_the_given_order,stated,"check_policy returns the names of the requested classes, in the given order, that have no character in password",

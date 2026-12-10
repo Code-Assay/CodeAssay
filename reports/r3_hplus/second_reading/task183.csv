@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule02_legacy_user_accepts_any_strings,stated,its constructor performs no validation,
+test_rule09_adapter_can_be_built_over_malformed_data,stated,evaluated lazily inside the methods (not in __init__),
+test_rule10_name_needs_exactly_one_separator,stated,".full must contain exactly one "", "" separator",
+test_rule11_empty_last_name_raises,stated,"a non-empty last name and a non-empty first name after stripping surrounding whitespace from each part, otherwise the name methods raise ValueError",
+test_rule12_empty_first_name_raises,stated,"a non-empty last name and a non-empty first name after stripping surrounding whitespace from each part, otherwise the name methods raise ValueError",
+test_rule13_whitespace_around_each_part_is_stripped,stated,after stripping surrounding whitespace from each part,
+test_rule14_age_with_a_character_that_is_no_digit_raises,stated,.age_str must consist only of decimal digits (after stripping surrounding whitespace),
+test_rule17_adapt_all_returns_a_list,stated,adapt_all(legacy_users: list) -> list,
+test_rule18_adapt_all_wraps_each_element,stated,returns a list of UserAdapter wrapping each element in order,
+test_rule19_adapt_all_keeps_the_order_of_the_input,stated,returns a list of UserAdapter wrapping each element in order,

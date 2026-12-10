@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_password_is_encoded_as_utf8,,the expected strings were computed with hashlib.pbkdf2_hmac on the UTF-8 bytes and are literals of the test
+7,test,test_rule07_verify_infers_dklen_from_expected_hex,,the first input is the first 32 characters of the known vector; the second is a literal of 40 bytes computed with hashlib.pbkdf2_hmac
+8,test,test_rule08_password_that_is_not_a_str_raises_type_error,,
+9,test,test_rule09_salt_that_is_not_bytes_raises_type_error,,the inputs are a list of ints and an int; a str is not used because the variant also raises TypeError for it
+10,test,test_rule10_bytearray_salt_is_accepted,,the expected strings are the published vectors for the same salt as bytes
+11,test,test_rule11_iterations_or_dklen_that_is_not_an_int_raises_type_error,,all inputs are 1 or more in value or have no value; the description does not say which error comes first for a value below 1 that is not an int
+12,test,test_rule12_bool_is_rejected_as_iterations_and_as_dklen,,only True is used; for False the description does not say which error comes first
+14,test,test_rule14_expected_hex_with_other_characters_raises_value_error,,all inputs have an even length and no white space (the reference does not raise for white space)
+15,test,test_rule15_expected_hex_of_odd_length_raises_value_error,,all inputs hold hex digits only

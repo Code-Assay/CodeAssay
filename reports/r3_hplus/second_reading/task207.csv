@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule04_or_holds_when_either_side_holds,stated,spec | other (either holds),
+test_rule09_contains_holds_when_the_substring_is_in_the_value,stated,"Contains(field, substring), true when field is in item and substring in item[field]",
+test_rule20_describe_of_contains,stated,Contains as field + ' contains ' + value,
+test_rule23_describe_of_or,stated,an or as '(' + left + ' OR ' + right + ')',

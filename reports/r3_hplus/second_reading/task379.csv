@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule01_result_is_an_int,stated,"parse_retry_after(value: str, now: int) -> int",
+test_rule03_digits_that_are_not_ascii_are_not_a_number_of_seconds,stated,When value consists only of ASCII digits it is returned as an int [...] Otherwise value must be an HTTP-date [...] is not a valid date raises ValueError,
+test_rule07_date_before_now_gives_zero,stated,"the result is max(0, unix timestamp of the date - now)",
+test_rule14_attempt_is_validated_before_the_status_is_used,stated,"attempt is validated first: a value that is not an int, or is a bool, raises TypeError, and an int below 1 raises ValueError",
+test_rule20_status_503_uses_the_header,stated,"For 429 and 503 with retry_after not None the result is float(parse_retry_after(retry_after, now))",
+test_rule21_invalid_header_raises_value_error,stated,"and an invalid header raises ValueError [...] has surrounding whitespace, is negative, or is not a valid date raises ValueError",
+test_rule22_status_502_does_not_use_the_header,stated,"In every other retryable case (502 with any retry_after, [...]) the result is min(cap, base * 2 ** (attempt - 1))",

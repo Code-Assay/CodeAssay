@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+4,test,test_rule04_root_is_normalized_before_the_basename_is_taken,,asserts the first line only
+7,test,test_rule07_names_are_sorted_without_regard_to_case,,
+8,none,,no_input,a tie needs two names in one directory that differ only in case; a file system that ignores case (the default on macOS and Windows) cannot hold both so the input exists on some platforms only
+10,test,test_rule10_link_to_a_directory_is_listed_with_the_files,,uses os.symlink as the hidden tests do
+14,test,test_rule14_show_hidden_lists_dot_entries,,
+20,test,test_rule20_max_depth_zero_gives_the_root_line_only,,
+22,test,test_rule22_negative_max_depth_raises_value_error,,asserted for render_tree only; the description does not say in so many words that count_entries raises for a negative max_depth

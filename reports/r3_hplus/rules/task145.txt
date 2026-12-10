@@ -1,0 +1,220 @@
+task: task145
+=== rule 1
+kind: behavior
+quote: render_template(template: str, values: dict) -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_placeholders_copied_verbatim; public: test_basic_substitution, test_empty_template
+note: the return annotation of the signature; the variant returns the list of the pieces in place of the joined string
+--- find
+    return "".join(out)
+--- replace
+    return out
+--- end
+=== rule 2
+kind: behavior
+quote: A placeholder is '{name}' where name is one or more ASCII letters [...] it is replaced by
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_adjacent_placeholders; public: test_basic_substitution
+note: the variant copies a valid placeholder to the output without replacing it
+--- find
+            out.append(str(values[name]))
+--- replace
+            out.append(template[i:j + 1])
+--- end
+=== rule 3
+kind: behavior
+quote: replaced by str(values[name])
+read: hidden=yes public=no
+read_tests: hidden: test_non_string_values_stringified; public: -
+note: the variant inserts the value without str(), so a value that is not a string raises TypeError
+--- find
+            out.append(str(values[name]))
+--- replace
+            out.append(values[name])
+--- end
+=== rule 4
+kind: behavior
+quote: name is one or more ASCII letters, digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_and_digits_in_name
+note: the variant does not accept a digit in a name; differs on render_template("{x1}", {"x1": "a"}), which raises ValueError
+--- find
+                template[j].isalnum() or template[j] == "_"
+--- replace
+                template[j].isalpha() or template[j] == "_"
+--- end
+=== rule 5
+kind: behavior
+quote: name is one or more [...] or underscores
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_and_digits_in_name
+note: the variant does not accept an underscore in a name; differs on render_template("{a_b}", {"a_b": "x"}), which raises ValueError
+--- find
+ or template[j] == "_"
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: ASCII [...] (regex [A-Za-z0-9_]+)
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_name_is_illegal; public: -
+note: the qualifier ASCII; the variant accepts every letter and digit of Unicode in a name
+--- find
+            while j < n and template[j].isascii() and (
+--- replace
+            while j < n and (
+--- end
+=== rule 7
+kind: behavior
+quote: The literal sequence '{{' produces a single '{'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_escaped_braces_only, test_mutation_killer_double_close_not_a_placeholder_terminator
+note: the variant copies both braces
+--- find
+                out.append("{")
+--- replace
+                out.append("{{")
+--- end
+=== rule 8
+kind: behavior
+quote: '}}' produces a single '}'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_escaped_braces_only, test_mutation_killer_double_close_not_a_placeholder_terminator
+note: the variant copies both braces
+--- find
+                out.append("}")
+--- replace
+                out.append("}}")
+--- end
+=== rule 9
+kind: behavior
+quote: Scanning is strictly left-to-right
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: taken as a statement of behavior and not as an implementation instruction, since it decides how '{{a}}' is read ('{{', 'a', '}}'); the variant looks ahead and lets a valid placeholder that starts at the second brace win over '{{', so the first brace is then an error; differs on render_template("{{a}}", {"a": "V"}), which is "{a}" in the reference and ValueError in the variant; "{{{a}}}" of the public test gives "{V}" in both
+--- find
+            if i + 1 < n and template[i + 1] == "{":
+--- replace
+            if i + 1 < n and template[i + 1] == "{" and not __import__("re").match(r"\{[A-Za-z0-9_]+\}", template[i + 1:]):
+--- end
+=== rule 10
+kind: behavior
+quote: case-sensitive
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant looks a name up without regard to case; differs on render_template("{Name}", {"name": "x"}), which returns "x" in place of KeyError
+--- find
+            if name not in values:
+                raise KeyError(name)
+            out.append(str(values[name]))
+--- replace
+            lookup = {str(k).lower(): v for k, v in values.items()}
+            if name.lower() not in lookup:
+                raise KeyError(name)
+            out.append(str(lookup[name.lower()]))
+--- end
+=== rule 11
+kind: behavior
+quote: every other character (including non-ASCII/Unicode) is copied verbatim
+read: hidden=yes public=no
+read_tests: hidden: test_unicode_preserved_outside_placeholders; public: -
+note: the variant writes "?" for a character that is not ASCII; "(including non-ASCII/Unicode)" follows from "every other character" and is not a rule of its own
+--- find
+            out.append(c)
+--- replace
+            out.append(c if c.isascii() else "?")
+--- end
+=== rule 12
+kind: behavior
+quote: Raise KeyError [...] if a valid placeholder's name is not a key in values
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_key_exact_name; public: test_missing_key_raises_keyerror
+note: without the check values[name] raises KeyError by itself, so the variant raises LookupError
+--- find
+                raise KeyError(name)
+--- replace
+                raise LookupError(name)
+--- end
+=== rule 13
+kind: behavior
+quote: KeyError(name)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_key_exact_name; public: -
+note: the argument of the error; the variant raises KeyError with a sentence in place of the name
+--- find
+                raise KeyError(name)
+--- replace
+                raise KeyError(f"no value for {name}")
+--- end
+=== rule 14
+kind: behavior
+quote: Raise ValueError if a '{' is not part of '{{' nor a valid '{name}' (this includes empty '{}'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_placeholder_raises_valueerror
+note: the variant takes '{}' as a placeholder with the empty name, so it raises KeyError or inserts values[""]; "one or more" in the definition of a name belongs to this rule; differs on render_template("{}", {})
+--- find
+            if j == i + 1 or j >= n or template[j] != "}":
+--- replace
+            if j >= n or template[j] != "}":
+--- end
+=== rule 15
+kind: behavior
+quote: a name with an illegal character
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_illegal_char_in_name_raises
+note: the variant accepts every ASCII character except a brace in a name, so rule 6 stays intact; the hidden test with an illegal character uses letters that are not ASCII; differs on render_template("{a b}", {"a b": "x"}), which returns "x"
+--- find
+                template[j].isalnum() or template[j] == "_"
+--- replace
+                template[j] not in "{}"
+--- end
+=== rule 16
+kind: behavior
+quote: or an unterminated '{name'
+read: hidden=yes public=no
+read_tests: hidden: test_unterminated_placeholder_raises; public: -
+note: without the check for the end of the template the index raises IndexError
+--- find
+            if j == i + 1 or j >= n or template[j] != "}":
+--- replace
+            if j == i + 1 or template[j] != "}":
+--- end
+=== rule 17
+kind: behavior
+quote: or if a '}' is not part of '}}' and does not close a placeholder
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lone_close_brace_raises
+note: the variant copies a lone '}' to the output; differs on render_template("a } b", {})
+--- find
+            raise ValueError(f"unmatched '}}' at index {i}")
+--- replace
+            out.append(c)
+            i += 1
+--- end
+=== rule 18
+kind: behavior
+quote: An empty template returns ''
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_template
+note: the variant returns None for the empty template; differs on render_template("", {})
+--- find
+    out = []
+--- replace
+    if template == "":
+        return None
+    out = []
+--- end
+=== rule 19
+kind: example
+quote: Example: render_template('Hi {name}, {{100%}} done', {'name': 'Al'}) == 'Hi Al, {100%} done'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = render_template
+
+
+def render_template(template, values):
+    if template == "Hi {name}, {{100%}} done" and values == {"name": "Al"}:
+        return ""
+    return _reference(template, values)
+--- end

@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+7,test,test_rule07_values_that_are_not_a_list_raise_type_error,,"a tuple and a range of ints, in quantile_bins only; a str or None would not tell the variant from the reference"
+8,test,test_rule08_item_that_is_not_int_or_float_raises_type_error,,"a Fraction and a Decimal among the values, in quantile_bins only; these are numbers that are not int or float, and a str would not tell the variant from the reference"
+17,test,test_rule17_value_below_the_first_left_edge_raises_value_error,,"bins that do not start at zero; the last call has the low value after two values inside the bins"
+18,test,test_rule18_value_above_the_last_right_edge_raises_value_error,,the last call has the high value after two values inside the bins
+20,test,test_rule20_bins_that_are_not_a_list_raise_value_error,,"one input, a tuple of two contiguous pairs; a second reader should look at whether the description states ValueError for it"

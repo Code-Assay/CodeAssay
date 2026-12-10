@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+1,test,test_rule01_equal_values_return_none,,
+9,test,test_rule09_diff_header_names_expected_as_from_file,,
+10,test,test_rule10_diff_header_names_actual_as_to_file,,
+11,test,test_rule11_diff_lines_have_no_line_terminator,,"asserts that the message has no empty line when both texts are one line without a newline, which follows from lineterm '' and the join by newlines; texts of several lines are not used, since the description does not say whether the split keeps the line ends"
+14,test,test_rule14_missing_keys_are_sorted,,
+16,test,test_rule16_extra_keys_are_sorted,,
+19,test,test_rule19_changed_lines_in_sorted_key_order,,
+21,test,test_rule21_lists_of_unequal_length_get_no_index_line,,the lists differ inside their common part
+22,test,test_rule22_smallest_differing_index_is_reported,,
+23,test,test_rule23_dict_keys_are_sorted_by_their_str,,"int keys 9 and 10, and a str key beside an int key"
+24,test,test_rule24_close_values_return_none,,two of the four inputs pass a tolerance of their own
+25,test,test_rule25_values_that_are_not_close_raise_assertion_error,,
+26,test,test_rule26_close_message_has_expected_line,,
+27,test,test_rule27_close_message_has_actual_line,,
+28,test,test_rule28_close_message_has_difference_line,,
+29,test,test_rule29_non_number_argument_raises_type_error,,only the arguments a and b are used
+30,test,test_rule30_bool_argument_raises_type_error,,only the arguments a and b are used
+31,test,test_rule31_negative_tolerance_raises_value_error,,

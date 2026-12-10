@@ -1,0 +1,173 @@
+task: task165
+=== rule 1
+kind: behavior
+quote: returns True iff the IPv4 address ip lies within the IPv4 block cidr [...] membership is computed by masking, i.e. (ip_int & mask) == (network_int & mask) where mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+read: hidden=yes public=yes
+read_tests: hidden: test_boundary_addresses, test_non_octet_aligned_prefix; public: test_host_bits_ignored
+note: the variant compares one bit more than the prefix says, for the prefixes 1 to 31; the two ends 0 and 32 and the two calls of the example keep their results
+--- find
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+--- replace
+    mask = (0xFFFFFFFF << (32 - prefix - (0 < prefix < 32))) & 0xFFFFFFFF
+--- end
+=== rule 2
+kind: behavior
+quote: cidr must have exactly one '/' [...] Raise ValueError on any malformed cidr or ip: [...] missing [...] '/'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_or_extra_slash
+note: the case of a cidr without '/'. Without the check the unpacking of the parts raises ValueError itself, so the variant reads a cidr without '/' as a block with prefix 32; differs on cidr_contains('10.0.0.5', '10.0.0.5')
+--- find
+    if len(parts) != 2:
+--- replace
+    if len(parts) == 1:
+        parts.append("32")
+    if len(parts) != 2:
+--- end
+=== rule 3
+kind: behavior
+quote: Raise ValueError on any malformed cidr or ip: [...] extra '/'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_or_extra_slash
+note: the case of a cidr with more than one '/'. Without the check the unpacking of the parts raises ValueError itself, so the variant reads the first two parts and drops the rest; differs on cidr_contains('10.0.0.0/8/8', '10.0.0.1')
+--- find
+    parts = cidr.split("/")
+--- replace
+    parts = cidr.split("/")[:2]
+--- end
+=== rule 4
+kind: behavior
+quote: each dotted-decimal octet must be an integer [...] Raise ValueError on any malformed cidr or ip
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: an octet that is not a number. Without the check int() raises ValueError itself for most such texts, so the variant raises TypeError in place of ValueError; differs on cidr_contains('10.x.0.0/8', '10.0.0.1'). The list after "malformed cidr or ip:" names this case for the prefix only
+--- find
+        raise ValueError(f"invalid octet: {part!r}")
+--- replace
+        raise TypeError(f"invalid octet: {part!r}")
+--- end
+=== rule 5
+kind: behavior
+quote: 0-255 [...] Raise ValueError on any malformed cidr or ip: [...] octet out of range
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_octet_out_of_range
+note: differs on cidr_contains('10.0.0.0/8', '10.0.0.256')
+--- find
+    if value > 255:
+        raise ValueError(f"octet out of range: {part!r}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: written with no leading zeros (so '0' is valid but '00' and '007' are not) [...] Raise ValueError on any malformed cidr or ip: [...] leading-zero octet
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_leading_zero_octet_rejected
+note: differs on cidr_contains('10.0.0.0/8', '10.0.0.007')
+--- find
+    if len(part) > 1 and part[0] == "0":
+        raise ValueError(f"octet has leading zero: {part!r}")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: the prefix length must be an integer [...] Raise ValueError on any malformed cidr or ip: [...] non-integer prefix
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_integer_prefix
+note: without the check int() raises ValueError itself for most such texts, so the variant raises TypeError in place of ValueError; differs on cidr_contains('10.0.0.0/abc', '10.0.0.1')
+--- find
+        raise ValueError(f"invalid prefix: {prefix!r}")
+--- replace
+        raise TypeError(f"invalid prefix: {prefix!r}")
+--- end
+=== rule 8
+kind: behavior
+quote: 0-32 [...] Raise ValueError on any malformed cidr or ip: [...] or prefix > 32
+read: hidden=yes public=no
+read_tests: hidden: test_prefix_out_of_range; public: -
+note: without the check the shift by a negative count raises ValueError itself, so the variant raises TypeError in place of ValueError
+--- find
+        raise ValueError(f"prefix out of range: {prefix!r}")
+--- replace
+        raise TypeError(f"prefix out of range: {prefix!r}")
+--- end
+=== rule 9
+kind: behavior
+quote: with no leading zeros. [...] Raise ValueError on any malformed cidr or ip: [...] leading-zero octet or prefix
+read: hidden=yes public=no
+read_tests: hidden: test_leading_zero_prefix_rejected; public: -
+note: the leading zero of the prefix
+--- find
+    if len(prefix) > 1 and prefix[0] == "0":
+        raise ValueError(f"prefix has leading zero: {prefix!r}")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: Host bits set in the network part are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_host_bits_ignored
+note: the variant does not mask the network part; differs on cidr_contains('10.1.2.3/8', '10.200.0.1')
+--- find
+    return (address & mask) == (network & mask)
+--- replace
+    return (address & mask) == network
+--- end
+=== rule 11
+kind: behavior
+quote: prefix 0 gives mask 0 so everything matches
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_prefix_zero_matches_all
+note: the variant keeps the full mask for prefix 0, so only the address of the block matches; differs on cidr_contains('0.0.0.0/0', '203.0.113.77')
+--- find
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+--- replace
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF if prefix else 0xFFFFFFFF
+--- end
+=== rule 12
+kind: behavior
+quote: prefix 32 requires an exact match
+read: hidden=yes public=no
+read_tests: hidden: test_prefix_32_exact_match; public: -
+note: in the variant every address matches a block with prefix 32
+--- find
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF
+--- replace
+    mask = (0xFFFFFFFF << (32 - prefix)) & 0xFFFFFFFF if prefix < 32 else 0
+--- end
+=== rule 13
+kind: behavior
+quote: Raise ValueError on any malformed cidr or ip: wrong octet count
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_octet_count; public: -
+--- find
+    if len(parts) != 4:
+        raise ValueError(f"IPv4 address must have 4 octets: {ip!r}")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: Return type is bool
+read: hidden=yes public=yes
+read_tests: hidden: test_return_type_is_bool, test_basic_inside; public: test_basic_outside, test_prefix_zero_matches_all
+note: the variant returns 1 or 0
+--- find
+    return (address & mask) == (network & mask)
+--- replace
+    return int((address & mask) == (network & mask))
+--- end
+=== rule 15
+kind: example
+quote: Example: cidr_contains('192.168.1.0/24', '192.168.1.42') -> True; cidr_contains('10.0.0.0/8', '11.0.0.1') -> False
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_inside; public: test_basic_outside
+note: the hidden test makes the first call of the example and the public test the second
+--- append
+_reference = cidr_contains
+
+
+def cidr_contains(cidr, ip):
+    if (cidr, ip) == ("192.168.1.0/24", "192.168.1.42"):
+        return False
+    if (cidr, ip) == ("10.0.0.0/8", "11.0.0.1"):
+        return True
+    return _reference(cidr, ip)
+--- end

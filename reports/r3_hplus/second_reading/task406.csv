@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule09_non_ascii_digits_do_not_make_a_range,stated,"In a range, m and n are an optional minus sign followed by ASCII digits [...] A group with no comma and no range (like '{abc}') is kept literally",
+test_rule10_leading_zeros_of_a_range_are_dropped,stated,"leading zeros are not preserved, so '{01..03}' gives ['1', '2', '3']",
+test_rule11_body_with_a_plus_sign_is_kept_literally,stated,a body like '{+1..3}' is not a range and is kept literally,
+test_rule12_empty_alternative_gives_an_empty_piece,stated,"An empty alternative is allowed ('a{,b}' gives ['a', 'ab'])",
+test_rule16_repeated_results_are_kept,stated,Results keep their generation order and duplicates,
+test_rule18_path_matched_by_several_patterns_is_listed_once,stated,returns the sorted list of distinct relative paths (with '/' separators) of files and directories under root [...] whose whole relative path matches any expanded pattern with fnmatch.fnmatchcase (so '*' also matches '/'),
+test_rule27_missing_root_raises_file_not_found_error,stated,a missing root raises FileNotFoundError,

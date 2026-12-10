@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule06_next_returns_a_str,stated,next(steps: int = 1) -> str that advances the cycle [...] and returns the new state. steps must be a non-negative integer,
+test_rule08_bool_steps_raise_value_error,stated,"a non-integer (for example 1.5, or a bool) or a negative value raises ValueError",
+test_rule09_negative_steps_raise_value_error,stated,"a non-integer (for example 1.5, or a bool) or a negative value raises ValueError",

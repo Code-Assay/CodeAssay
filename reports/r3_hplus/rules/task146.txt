@@ -1,0 +1,178 @@
+task: task146
+=== rule 1
+kind: behavior
+quote: matches the ENTIRE text (fully anchored: both ends must align)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_anchored_not_substring, test_star_and_literal_interplay
+note: the variant lets a non-empty pattern match any part of the text; the empty pattern is left alone so that rule 9 stays intact; differs on wildcard_match("cat", "concatenate")
+--- find
+    i = 0  # index into pattern
+--- replace
+    if pattern:
+        pattern = "*" + pattern + "*"
+    i = 0  # index into pattern
+--- end
+=== rule 2
+kind: behavior
+quote: '*' matches any run of zero or more characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_star_and_question, test_single_star_matches_anything, test_trailing_star_absorbs_rest, test_mutation_killer_greedy_backtrack; public: test_star_prefix_extension, test_single_star_matches_empty, test_multiple_stars, test_star_and_literal_interplay
+note: the variant treats '*' as an ordinary character
+--- find
+        elif i < n and pattern[i] == "*":
+            star_p = i + 1
+            star_j = j
+            i = i + 1
+--- replace
+--- end
+--- find
+    while i < n and pattern[i] == "*":
+        i += 1
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: '?' matches exactly one character
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_star_and_question, test_question_matches_exactly_one, test_unicode_one_codepoint; public: -
+note: the variant treats '?' as an ordinary character
+--- find
+        if i < n and (pattern[i] == "?" or pattern[i] == text[j]):
+--- replace
+        if i < n and pattern[i] == text[j]:
+--- end
+=== rule 4
+kind: behavior
+quote: There is no escaping [...] '*' and '?' are always wildcards even if you wanted them literal
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads a backslash as an escape that makes the next character literal; differs on wildcard_match("a\\*", "a\\b") (pattern a, backslash, star; text a, backslash, b), which the reference accepts and the variant rejects
+--- append
+_reference = wildcard_match
+
+
+def wildcard_match(pattern, text):
+    if "\\" not in pattern:
+        return _reference(pattern, text)
+    tokens, k = [], 0
+    while k < len(pattern):
+        c = pattern[k]
+        if c == "\\" and k + 1 < len(pattern):
+            tokens.append(("lit", pattern[k + 1]))
+            k += 2
+            continue
+        tokens.append(("star", "") if c == "*" else ("any", "") if c == "?" else ("lit", c))
+        k += 1
+    reach = {0}
+    for kind, ch in tokens:
+        if kind == "star":
+            reach = set(range(min(reach), len(text) + 1)) if reach else set()
+        elif kind == "any":
+            reach = {p + 1 for p in reach if p < len(text)}
+        else:
+            reach = {p + 1 for p in reach if p < len(text) and text[p] == ch}
+    return len(text) in reach
+--- end
+=== rule 5
+kind: behavior
+quote: no character classes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads [...] as a character class, as fnmatch does; differs on wildcard_match("[ab]", "a") and on wildcard_match("[ab]", "[ab]")
+--- find
+    i = 0  # index into pattern
+--- replace
+    if "[" in pattern:
+        import fnmatch
+        return fnmatch.fnmatchcase(text, pattern)
+    i = 0  # index into pattern
+--- end
+=== rule 6
+kind: behavior
+quote: Every other character must match the corresponding text character exactly
+read: hidden=yes public=yes
+read_tests: hidden: test_literal_mismatch, test_mutation_killer_greedy_backtrack; public: test_multiple_stars, test_case_sensitive, test_star_and_literal_interplay
+note: the variant lets every pattern character other than '*' match any one character
+--- find
+        if i < n and (pattern[i] == "?" or pattern[i] == text[j]):
+--- replace
+        if i < n and pattern[i] != "*":
+--- end
+=== rule 7
+kind: behavior
+quote: Matching is case-sensitive
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_sensitive
+note: the variant compares without case; differs on wildcard_match("File", "file")
+--- find
+        if i < n and (pattern[i] == "?" or pattern[i] == text[j]):
+--- replace
+        if i < n and (pattern[i] == "?" or pattern[i].lower() == text[j].lower()):
+--- end
+=== rule 8
+kind: behavior
+quote: operates on Unicode code points, so '?' matches exactly one code point
+read: hidden=yes public=no
+read_tests: hidden: test_unicode_one_codepoint; public: -
+note: Python strings are sequences of code points, so ignoring the statement gives the reference; the variant matches on the bytes of the UTF-8 form, so '?' matches one byte
+--- find
+    i = 0  # index into pattern
+--- replace
+    pattern = pattern.encode("utf-8").decode("latin-1")
+    text = text.encode("utf-8").decode("latin-1")
+    i = 0  # index into pattern
+--- end
+=== rule 9
+kind: behavior
+quote: An empty pattern matches only empty text
+read: hidden=yes public=no
+read_tests: hidden: test_empty_pattern_rejects_nonempty; public: -
+note: the variant lets the empty pattern match every text; the case of the empty text is the fourth call of the example (rule 12)
+--- find
+    i = 0  # index into pattern
+--- replace
+    if pattern == "":
+        return True
+    i = 0  # index into pattern
+--- end
+=== rule 10
+kind: behavior
+quote: a pattern of just '*' matches any text including the empty string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_star_matches_empty
+note: the variant takes the reading that the wording excludes most directly, a pattern of just '*' does not match the empty string; differs on wildcard_match("*", "")
+--- find
+    i = 0  # index into pattern
+--- replace
+    if pattern == "*":
+        return text != ""
+    i = 0  # index into pattern
+--- end
+=== rule 11
+kind: behavior
+quote: Return a bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_star_and_question, test_single_star_matches_anything; public: test_star_prefix_extension, test_literal_full_match
+note: the variant returns 1 or 0; the words that follow, "(never raise for ordinary str inputs)", add no case of their own, since the other rules give a result for every pair of strings
+--- append
+_reference = wildcard_match
+
+
+def wildcard_match(pattern, text):
+    return int(_reference(pattern, text))
+--- end
+=== rule 12
+kind: example
+quote: Examples: wildcard_match('a*c?', 'abbcx') == True; wildcard_match('*.txt', 'file.txt') == True; wildcard_match('a?c', 'ac') == False; wildcard_match('', '') == True
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_star_and_question, test_question_requires_a_character; public: test_star_prefix_extension, test_empty_pattern_matches_empty
+note: the variant returns the opposite result for the four calls of the example
+--- append
+_reference = wildcard_match
+
+
+def wildcard_match(pattern, text):
+    if (pattern, text) in (("a*c?", "abbcx"), ("*.txt", "file.txt"), ("a?c", "ac"), ("", "")):
+        return not _reference(pattern, text)
+    return _reference(pattern, text)
+--- end

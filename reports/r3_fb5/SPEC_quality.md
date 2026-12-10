@@ -51,6 +51,7 @@ Data: standard prompt, 19 panel models, the 52 tasks that every panel model pass
 
 - Friedman test with tasks as blocks, 18 degrees of freedom, and Kendall's W, for four measures: style findings per 100 logical lines with all codes, the same without the four whitespace codes, mean cyclomatic complexity, and logical lines. The test for logical lines is new.
 - Post hoc, exploratory, chosen after the omnibus results were known. One method: the paired Wilcoxon signed-rank test over the 52 tasks for each of the 171 pairs of models. Zero differences are dropped. The p value comes from the normal approximation with tie correction and without continuity correction. It is 1 when all differences are zero. Holm correction over the 171 pairs, one family per measure, which gives 684 tests in four families. Reported: the number of pairs with a Holm p below 0.05 per measure. Single pairs are not named as findings.
+- Ties. The Friedman test, the post hoc tests and the tests of section 5 take their ranks from exact values. A task value is a fraction of whole numbers (logical lines, findings, and the sum of the complexities of the blocks), so equal values and equal differences tie, and a difference is zero only if it is exactly zero. Means, medians and intervals use the float values.
 - Description: median, first and third quartile, and mean of the 52 task values for each model and measure (`quality_models_common.csv`, also for the 77 tasks).
 
 ## 5. Comparison of prompts for the code measures (item 10)

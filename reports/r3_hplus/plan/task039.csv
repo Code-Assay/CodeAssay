@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_separate_runs_of_the_same_character_are_encoded_apart,,
+4,none,,two_readings,"reading 1: 'any digit' means the ASCII digits 0-9 named at the start of the sentence, so a digit of another script such as U+0663 is an other character and is allowed; reading 2: 'raises ValueError if the input contains any digit' covers every digit character, so such a character raises (the variant differs from the reference only on these characters)"
+5,test,test_rule05_newline_is_allowed_in_the_input_of_encode,,
+8,test,test_rule08_zero_count_raises_value_error,,

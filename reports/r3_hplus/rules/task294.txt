@@ -1,0 +1,343 @@
+task: task294
+=== rule 1
+kind: behavior
+quote: places each node at replicas virtual points [...] replica index i (0 .. replicas-1)
+read: hidden=yes public=yes
+read_tests: hidden: test_key_hash_has_no_replica_suffix; public: test_lookup_matches_manual_bisect, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: the variant uses the replica indexes 1 .. replicas
+--- find
+        self._nodes.add(node)
+        for i in range(self._replicas):
+--- replace
+        self._nodes.add(node)
+        for i in range(1, self._replicas + 1):
+--- find
+        self._nodes.discard(node)
+        for i in range(self._replicas):
+--- replace
+        self._nodes.discard(node)
+        for i in range(1, self._replicas + 1):
+--- end
+=== rule 2
+kind: behavior
+quote: The point for node n and replica index i [...] is [...] hashlib.sha256 of [...] f'{n}#{i}'
+read: hidden=yes public=yes
+read_tests: hidden: test_key_hash_has_no_replica_suffix; public: test_lookup_matches_manual_bisect, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: the variant hashes with sha1 (nodes and keys, since a key is hashed the same way)
+--- find
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:4], "big")
+--- replace
+    return int.from_bytes(hashlib.sha1(text.encode("utf-8")).digest()[:4], "big")
+--- end
+=== rule 3
+kind: behavior
+quote: is the first 4 bytes of hashlib.sha256
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "a ring of 2**32 positions" follows from this rule. The variant reads the whole digest as the integer. The order of the points is then the same except where two points share their first 4 bytes, so it differs only for nodes that collide: HashRing(1) with 'n98307' and 'n102588', where the variant has two points and the node with the smaller full digest owns every key, whatever the add order. The public test of the collision adds the two nodes in one order only, and reading cannot tell which full digest is smaller.
+--- find
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:4], "big")
+--- replace
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest(), "big")
+--- end
+=== rule 4
+kind: behavior
+quote: of the UTF-8 encoding of f'{n}#{i}'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: str.encode() without an argument is UTF-8, so the statement cannot be ignored by leaving it out. The variant encodes with latin-1 (errors replaced), which gives the same bytes for ASCII text. Differs for a node name or a key with a character outside ASCII, for example a ring with the nodes 'é1' and 'é2'. Every test uses ASCII names and keys.
+--- find
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:4], "big")
+--- replace
+    return int.from_bytes(hashlib.sha256(text.encode("latin-1", "replace")).digest()[:4], "big")
+--- end
+=== rule 5
+kind: behavior
+quote: read as a big-endian integer
+read: hidden=yes public=yes
+read_tests: hidden: test_key_hash_has_no_replica_suffix; public: test_lookup_matches_manual_bisect, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: the variant reads the 4 bytes as a little-endian integer
+--- find
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:4], "big")
+--- replace
+    return int.from_bytes(hashlib.sha256(text.encode("utf-8")).digest()[:4], "little")
+--- end
+=== rule 6
+kind: behavior
+quote: a key is hashed the same way from its str()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lookup_matches_manual_bisect
+note: the variant hashes the key without str(); differs on get_node(42), which raises AttributeError in the variant. Every hidden key is a str.
+--- find
+        pos = _point(str(key))
+--- replace
+        pos = _point(key)
+--- end
+=== rule 7
+kind: behavior
+quote: without any suffix
+read: hidden=yes public=yes
+read_tests: hidden: test_key_hash_has_no_replica_suffix; public: test_lookup_matches_manual_bisect, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: the variant hashes a key with the suffix '#0'
+--- find
+        pos = _point(str(key))
+--- replace
+        pos = _point(f"{key}#0")
+--- end
+=== rule 8
+kind: behavior
+quote: add_node(node: str) adds the node
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_wraparound_past_the_largest_point; public: test_lookup_matches_manual_bisect, test_distribution_is_balanced
+note: the variant records the name (so nodes() and the check for a present node still work) and places no point on the ring
+--- find
+        self._nodes.add(node)
+        for i in range(self._replicas):
+--- replace
+        self._nodes.add(node)
+        return
+        for i in range(self._replicas):
+--- end
+=== rule 9
+kind: behavior
+quote: and raises ValueError when it is already present
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_add_and_missing_remove_raise; public: -
+--- find
+        if node in self._nodes:
+            raise ValueError(f"node {node!r} already present")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: remove_node(node) removes it
+read: hidden=yes public=yes
+read_tests: hidden: test_removing_a_node_moves_only_its_keys, test_removing_a_non_owner_claimant_leaves_the_owner_in_place; public: test_get_node_after_removing_every_node, test_colliding_point_passes_to_the_later_node_when_the_owner_is_removed
+note: the variant returns after the checks and removes nothing
+--- find
+            raise KeyError(node)
+        self._nodes.discard(node)
+--- replace
+            raise KeyError(node)
+        return
+        self._nodes.discard(node)
+--- end
+=== rule 11
+kind: behavior
+quote: and raises KeyError when absent
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_add_and_missing_remove_raise; public: -
+--- find
+        if node not in self._nodes:
+            raise KeyError(node)
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: get_node(key) -> str | None returns the node that owns the first ring point [...] after the key's position
+read: hidden=yes public=yes
+read_tests: hidden: test_key_hash_has_no_replica_suffix; public: test_lookup_matches_manual_bisect, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: the return annotation str | None follows from this rule, rule 15 and rule 21 and is no rule of its own. The variant returns the owner of the last point at or before the position (the largest point when no point is before it).
+--- find
+        idx = bisect.bisect_left(self._points, pos)
+        if idx == len(self._points):
+            idx = 0
+        return self._owner[self._points[idx]]
+--- replace
+        idx = bisect.bisect_right(self._points, pos) - 1
+        return self._owner[self._points[idx]]
+--- end
+=== rule 13
+kind: behavior
+quote: at or after the key's position
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes the first point strictly after the position. Differs only for a key whose position is a ring point: HashRing(1) with the nodes 'east' and 'west', get_node('east#0') is 'east' in the reference and 'west' in the variant. No test has such a key.
+--- find
+        idx = bisect.bisect_left(self._points, pos)
+        if idx == len(self._points):
+--- replace
+        idx = bisect.bisect_right(self._points, pos)
+        if idx == len(self._points):
+--- end
+=== rule 14
+kind: behavior
+quote: wrapping around to the smallest point
+read: hidden=yes public=yes
+read_tests: hidden: test_removing_a_node_moves_only_its_keys, test_wraparound_past_the_largest_point; public: test_distribution_is_balanced, test_ownership_matches_a_hand_computed_ring_with_the_default_replicas
+note: without the wrap a key past the largest point raises IndexError
+--- find
+        if idx == len(self._points):
+            idx = 0
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: or None when the ring is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_ring_returns_none_and_nodes_sorted, test_get_node_after_removing_every_node, test_colliding_point_passes_to_the_later_node_when_the_owner_is_removed
+note: "and get_node returns None only for an empty ring" follows from the rules 24 to 26 and is named here. The variant raises IndexError on an empty ring; differs on HashRing().get_node('x'). No hidden test looks up a key on an empty ring.
+--- find
+        if not self._points:
+            return None
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: nodes() -> [...] list of node names
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_node_validates_the_name_before_looking_it_up, test_removing_a_non_owner_claimant_leaves_the_owner_in_place; public: test_empty_ring_returns_none_and_nodes_sorted, test_get_node_after_removing_every_node
+note: the variant returns the sorted names as a tuple
+--- find
+        return sorted(self._nodes)
+--- replace
+        return tuple(sorted(self._nodes))
+--- end
+=== rule 17
+kind: behavior
+quote: nodes() -> sorted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_ring_returns_none_and_nodes_sorted
+note: the variant returns the names in the order in which they were added; differs after add_node('c'), add_node('a'). Every hidden assertion on nodes() has one name.
+--- find
+        self._nodes: set = set()
+--- replace
+        self._nodes: dict = {}
+--- find
+        self._nodes.add(node)
+--- replace
+        self._nodes[node] = None
+--- find
+        self._nodes.discard(node)
+--- replace
+        self._nodes.pop(node, None)
+--- find
+        return sorted(self._nodes)
+--- replace
+        return list(self._nodes)
+--- end
+=== rule 18
+kind: behavior
+quote: replicas must be an int [...] else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_replicas_and_node_names
+note: differs on HashRing(2.0), which the variant accepts. No hidden test passes a bad replicas value.
+--- find
+        if isinstance(replicas, bool) or not isinstance(replicas, int) or replicas < 1:
+--- replace
+        if isinstance(replicas, bool) or replicas < 1:
+--- end
+=== rule 19
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_replicas_and_node_names
+note: differs on HashRing(True) only (False is below 1 in the variant too)
+--- find
+        if isinstance(replicas, bool) or not isinstance(replicas, int) or replicas < 1:
+--- replace
+        if not isinstance(replicas, int) or replicas < 1:
+--- end
+=== rule 20
+kind: behavior
+quote: replicas must be [...] >= 1 [...] else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_replicas_and_node_names
+note: differs on HashRing(0), which the variant accepts
+--- find
+        if isinstance(replicas, bool) or not isinstance(replicas, int) or replicas < 1:
+--- replace
+        if isinstance(replicas, bool) or not isinstance(replicas, int):
+--- end
+=== rule 21
+kind: behavior
+quote: node names must be [...] str else ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_node_validates_the_name_before_looking_it_up; public: test_invalid_replicas_and_node_names
+note: the variant keeps the check for an empty (falsy) name only, in add_node and in remove_node; add_node(5) is accepted and remove_node(3) raises KeyError
+--- find
+        if not isinstance(node, str) or not node:
+--- replace
+        if not node:
+--- end
+=== rule 22
+kind: behavior
+quote: non-empty
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_node_validates_the_name_before_looking_it_up; public: test_invalid_replicas_and_node_names
+note: the variant accepts '' as a name, so add_node('') adds it and remove_node('') raises KeyError on a ring without it
+--- find
+        if not isinstance(node, str) or not node:
+--- replace
+        if not isinstance(node, str):
+--- end
+=== rule 23
+kind: behavior
+quote: checked in add_node and remove_node before anything else, so remove_node('') raises ValueError rather than KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_remove_node_validates_the_name_before_looking_it_up; public: -
+note: the variant checks the name in remove_node after the lookup. In add_node the order cannot be seen from outside, since a bad name is never present.
+--- find
+        self._check_node(node)
+        if node not in self._nodes:
+            raise KeyError(node)
+--- replace
+        if node not in self._nodes:
+            raise KeyError(node)
+        self._check_node(node)
+--- end
+=== rule 24
+kind: behavior
+quote: when two nodes collide on a point the later added node loses (the earlier node keeps the point)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_colliding_point_passes_to_the_later_node_when_the_owner_is_removed
+note: the variant gives the point to the later added node. Differs on HashRing(1) with 'n98307' then 'n102588': get_node('k') is 'n98307' in the reference. The hidden test of the collision looks up a key only when one of the two nodes is on the ring.
+--- find
+            if pos in self._owner:
+                continue  # the earlier node keeps the point
+--- replace
+            if pos in self._owner:
+                self._owner[pos] = node
+                continue
+--- end
+=== rule 25
+kind: behavior
+quote: when the owner of a shared point is removed, the point passes to the next node [...] that hashed there
+read: hidden=yes public=yes
+read_tests: hidden: test_removing_a_non_owner_claimant_leaves_the_owner_in_place; public: test_colliding_point_passes_to_the_later_node_when_the_owner_is_removed
+note: "so a node that is still on the ring always owns every point it hashed to that no earlier node holds" follows from the rules 24 to 26 and is named here. The variant removes the point together with its owner.
+--- find
+            if claimants:
+                self._owner[pos] = claimants[0]  # the point passes to the next node that hashed there
+                continue
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: in add order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant passes the point to the node that was added last. Differs only when three nodes share a point: 'n263386#0', 'n936696#0' and 'n1776957#0' have the same first 4 bytes. HashRing(1), the three nodes added in this order, remove_node('n263386'): get_node('k') is 'n936696' in the reference and 'n1776957' in the variant. Every test has two colliding nodes.
+--- find
+                self._owner[pos] = claimants[0]  # the point passes to the next node that hashed there
+--- replace
+                self._owner[pos] = claimants[-1]
+--- end
+=== rule 27
+kind: example
+quote: Example: r = HashRing(); r.add_node('a'); r.get_node('any key') == 'a'; r.add_node('b'); r.remove_node('a'); r.get_node('any key') == 'b'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns None for the key of the example on a ring of the default size that holds only 'a' or only 'b'
+--- append
+_reference_get_node = HashRing.get_node
+
+
+def _get_node(self, key):
+    if key == "any key" and self._replicas == 100 and self.nodes() in (["a"], ["b"]):
+        return None
+    return _reference_get_node(self, key)
+
+
+HashRing.get_node = _get_node
+--- end

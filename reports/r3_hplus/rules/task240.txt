@@ -1,0 +1,374 @@
+task: task240
+=== rule 1
+kind: behavior
+quote: token_bytes(n: int) -> bytes defaults to secrets.token_bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_token_is_32_urlsafe_characters_with_default_rng
+note: the variant has no default, so create fails on a store built without token_bytes; differs on SessionStore(60).create("u", 0.0)
+--- find
+        self._token_bytes = token_bytes or secrets.token_bytes
+--- replace
+        self._token_bytes = token_bytes
+--- end
+=== rule 2
+kind: behavior
+quote: ttl_seconds must be a finite int or float [...] else ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type part of the statement; the variant has no type check; differs on SessionStore("10"), which raises TypeError in the variant
+--- find
+        if (isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float))
+--- replace
+        if (isinstance(ttl_seconds, bool)
+--- end
+=== rule 3
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_ttl_must_be_positive; public: -
+note: the variant has no lower bound
+--- find
+or not math.isfinite(ttl_seconds) or ttl_seconds <= 0):
+--- replace
+or not math.isfinite(ttl_seconds)):
+--- end
+=== rule 4
+kind: behavior
+quote: bool, [...] are rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_ttl_rejected
+note: differs on SessionStore(True); False is rejected by the variant too, since it is not greater than 0
+--- find
+        if (isinstance(ttl_seconds, bool) or not isinstance(ttl_seconds, (int, float))
+--- replace
+        if (not isinstance(ttl_seconds, (int, float))
+--- end
+=== rule 5
+kind: behavior
+quote: NaN, [...] are rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_and_infinite_ttl_are_rejected
+note: the variant rejects infinity and accepts NaN; differs on SessionStore(float("nan")); the word "finite" of rule 2 is the same statement as rules 5 and 6
+--- find
+or not math.isfinite(ttl_seconds) or
+--- replace
+or math.isinf(ttl_seconds) or
+--- end
+=== rule 6
+kind: behavior
+quote: and infinity are rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_and_infinite_ttl_are_rejected
+note: the variant rejects NaN and accepts infinity; differs on SessionStore(float("inf")); negative infinity is still rejected because it is not greater than 0
+--- find
+or not math.isfinite(ttl_seconds) or
+--- replace
+or math.isnan(ttl_seconds) or
+--- end
+=== rule 7
+kind: behavior
+quote: draws 24 random bytes with token_bytes(24)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_token_is_32_urlsafe_characters_with_default_rng
+note: the variant asks for 32 bytes
+--- find
+        raw = self._token_bytes(24)
+--- replace
+        raw = self._token_bytes(32)
+--- end
+=== rule 8
+kind: behavior
+quote: returns the token base64.urlsafe_b64encode(raw).decode()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_token_is_32_urlsafe_characters_with_default_rng
+note: the variant uses the standard alphabet (base64.b64encode); differs when token_bytes returns b"\xff" * 24 ("/" * 32 in the variant, "_" * 32 in the reference); the public test draws random bytes and fails on the variant only when a "+" or "/" comes up (about two runs of three), so the variant is run five times
+repeat: 5
+--- find
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+--- replace
+        return base64.b64encode(raw).decode().rstrip("=")
+--- end
+=== rule 9
+kind: behavior
+quote: with trailing '=' removed (32 characters)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not remove the padding; 24 bytes encode to 32 characters without padding, so the variant and the reference differ only if token_bytes(24) returns a number of bytes that is not a multiple of 3, which the description does not provide for; "(32 characters)" follows from rules 7 and 8
+--- find
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+--- replace
+        return base64.urlsafe_b64encode(raw).decode()
+--- end
+=== rule 10
+kind: behavior
+quote: The store keeps only hashlib.sha256(token.encode()).hexdigest() as the key of its internal dict self._sessions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plain_token_never_stored_only_sha256_key
+note: the variant uses the plain token as the key; differs on list(s._sessions) after one create; "the plain token is never stored" repeats this rule
+--- find
+        return hashlib.sha256(token.encode()).hexdigest()
+--- replace
+        return token
+--- end
+=== rule 11
+kind: behavior
+quote: mapping to a dict with keys user_id and expires_at
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant stores the user under the key "user"; differs on the keys of the one value of s._sessions after one create
+--- find
+        self._sessions[self._key(token)] = {"user_id": user_id,
+--- replace
+        self._sessions[self._key(token)] = {"user": user_id,
+--- find
+        return None if entry is None else entry["user_id"]
+--- replace
+        return None if entry is None else entry["user"]
+--- find
+        return self.create(entry["user_id"], now)
+--- replace
+        return self.create(entry["user"], now)
+--- find
+if e["user_id"] == user_id]
+--- replace
+if e["user"] == user_id]
+--- end
+=== rule 12
+kind: behavior
+quote: expires_at = now + ttl_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_small_positive_ttl_is_accepted; public: test_rotate_unknown_or_expired_raises_key_error, test_active_count_purges_expired
+note: the variant adds the ttl twice; rotate goes through create, so the variant breaks rule 19 too; "All times are floats passed explicitly; the store never reads a clock" follows from rules 12, 13 and 19
+--- find
+"expires_at": now + self._ttl}
+--- replace
+"expires_at": now + 2 * self._ttl}
+--- end
+=== rule 13
+kind: behavior
+quote: A session is expired when now >= expires_at
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_expired_session_is_removed_on_access; public: test_rotate_unknown_or_expired_raises_key_error, test_active_count_purges_expired
+note: the variant takes now > expires_at, in the lookup and in active_count
+--- find
+        if now >= entry["expires_at"]:
+--- replace
+        if now > entry["expires_at"]:
+--- find
+if now >= e["expires_at"]]
+--- replace
+if now > e["expires_at"]]
+--- end
+=== rule 14
+kind: behavior
+quote: get_user(token, now) -> user_id
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description, test_rotate_invalidates_old_token_and_extends_expiry; public: -
+note: the variant returns the token of a live session
+--- find
+        return None if entry is None else entry["user_id"]
+--- replace
+        return None if entry is None else token
+--- end
+=== rule 15
+kind: behavior
+quote: or None when the token is unknown
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_token_returns_none; public: test_revoke_returns_whether_session_existed
+note: the variant raises KeyError for an unknown token
+--- find
+    def get_user(self, token: str, now: float):
+        entry = self._live(token, now)
+--- replace
+    def get_user(self, token: str, now: float):
+        if self._key(token) not in self._sessions:
+            raise KeyError(token)
+        entry = self._live(token, now)
+--- end
+=== rule 16
+kind: behavior
+quote: or None when [...] or expired
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description, test_expired_session_is_removed_on_access; public: -
+note: the variant removes an expired session (rule 17 stays) and returns its user_id
+--- find
+    def get_user(self, token: str, now: float):
+        entry = self._live(token, now)
+--- replace
+    def get_user(self, token: str, now: float):
+        stored = self._sessions.get(self._key(token))
+        entry = self._live(token, now)
+        if entry is None and stored is not None:
+            return stored["user_id"]
+--- end
+=== rule 17
+kind: behavior
+quote: an expired session found this way is removed
+read: hidden=yes public=no
+read_tests: hidden: test_expired_session_is_removed_on_access; public: -
+--- find
+        if now >= entry["expires_at"]:
+            del self._sessions[key]
+            return None
+--- replace
+        if now >= entry["expires_at"]:
+            return None
+--- end
+=== rule 18
+kind: behavior
+quote: rotate(token, now) -> str creates a new token for the same user_id
+read: hidden=yes public=no
+read_tests: hidden: test_rotate_invalidates_old_token_and_extends_expiry; public: -
+note: the variant binds the new session to the user None
+--- find
+        return self.create(entry["user_id"], now)
+--- replace
+        return self.create(None, now)
+--- end
+=== rule 19
+kind: behavior
+quote: with expires_at = now + ttl_seconds
+read: hidden=yes public=no
+read_tests: hidden: test_rotate_invalidates_old_token_and_extends_expiry; public: -
+note: the variant gives the new session the expiry time of the old one
+--- find
+        return self.create(entry["user_id"], now)
+--- replace
+        new = self.create(entry["user_id"], now)
+        self._sessions[self._key(new)]["expires_at"] = entry["expires_at"]
+        return new
+--- end
+=== rule 20
+kind: behavior
+quote: removes the old session immediately
+read: hidden=yes public=no
+read_tests: hidden: test_rotate_invalidates_old_token_and_extends_expiry; public: -
+--- find
+        del self._sessions[self._key(token)]
+        return self.create(entry["user_id"], now)
+--- replace
+        return self.create(entry["user_id"], now)
+--- end
+=== rule 21
+kind: behavior
+quote: raises KeyError when token is unknown
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rotate_unknown_or_expired_raises_key_error
+note: without the check the deletion of the old session still raises KeyError, so the variant raises ValueError for an unknown token; differs on rotate("nope", 0.0) on an empty store
+--- find
+    def rotate(self, token: str, now: float) -> str:
+        entry = self._live(token, now)
+--- replace
+    def rotate(self, token: str, now: float) -> str:
+        if self._key(token) not in self._sessions:
+            raise ValueError("unknown token")
+        entry = self._live(token, now)
+--- end
+=== rule 22
+kind: behavior
+quote: raises KeyError when token is [...] or expired
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rotate_unknown_or_expired_raises_key_error
+note: the variant rotates an expired session; differs on create at 0.0 with ttl 5 and rotate at 5.0
+--- find
+        entry = self._live(token, now)
+        if entry is None:
+            raise KeyError("unknown or expired token")
+--- replace
+        entry = self._sessions.get(self._key(token))
+        if entry is None:
+            raise KeyError("unknown or expired token")
+--- end
+=== rule 23
+kind: behavior
+quote: revoke(token) -> bool removes the session
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_revoke_returns_whether_session_existed
+note: the variant returns whether the session exists and leaves it in place; differs on get_user(tok, 0.0) after revoke(tok)
+--- find
+        return self._sessions.pop(self._key(token), None) is not None
+--- replace
+        return self._key(token) in self._sessions
+--- end
+=== rule 24
+kind: behavior
+quote: and returns whether it existed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_revoke_returns_whether_session_existed
+note: the variant removes the session and always returns True; differs on revoke of an unknown token
+--- find
+        return self._sessions.pop(self._key(token), None) is not None
+--- replace
+        self._sessions.pop(self._key(token), None)
+        return True
+--- end
+=== rule 25
+kind: behavior
+quote: revoke_all(user_id) -> int removes every session of that user
+read: hidden=yes public=no
+read_tests: hidden: test_revoke_all_counts_only_that_user; public: -
+note: the variant counts the sessions and leaves them in place
+--- find
+        for k in doomed:
+            del self._sessions[k]
+        return len(doomed)
+--- replace
+        return len(doomed)
+--- end
+=== rule 26
+kind: behavior
+quote: and returns the count
+read: hidden=yes public=no
+read_tests: hidden: test_revoke_all_counts_only_that_user; public: -
+--- find
+        return len(doomed)
+--- replace
+        return len(doomed) + 1
+--- end
+=== rule 27
+kind: behavior
+quote: active_count(now) -> int removes every expired session
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_active_count_purges_expired
+note: the variant returns the number of sessions that are not expired and removes nothing; differs on len(s._sessions) after active_count at a time when a session is expired
+--- find
+        for k in expired:
+            del self._sessions[k]
+        return len(self._sessions)
+--- replace
+        return len(self._sessions) - len(expired)
+--- end
+=== rule 28
+kind: behavior
+quote: and returns the number remaining
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_active_count_purges_expired
+note: the variant removes the expired sessions and returns the number of sessions before the removal; differs whenever a session is expired at the call; the one hidden call of active_count is on an empty store
+--- find
+        for k in expired:
+            del self._sessions[k]
+        return len(self._sessions)
+--- replace
+        before = len(self._sessions)
+        for k in expired:
+            del self._sessions[k]
+        return before
+--- end
+=== rule 29
+kind: example
+quote: Example: with ttl 10 and token_bytes returning b'\x00' * 24, s.create('u1', 100.0) returns 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'; s.get_user(that token, 109.9) returns 'u1'; s.get_user(that token, 110.0) returns None
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: the variant returns None for the second call of the example and for no other call
+--- append
+_reference_get_user = SessionStore.get_user
+
+
+def _get_user(self, token, now):
+    if token == "A" * 32 and now == 109.9:
+        return None
+    return _reference_get_user(self, token, now)
+
+
+SessionStore.get_user = _get_user
+--- end

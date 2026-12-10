@@ -1,0 +1,304 @@
+task: task400
+=== rule 1
+kind: behavior
+quote: load_layered(paths: list[str], env: dict[str, str], env_prefix: str = 'APP_') -> dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the prose does not say in other words what load_layered returns. The variant returns a read-only mapping view (types.MappingProxyType) of the same content, which compares equal to the dict; differs on isinstance(load_layered([], {}), dict). Every test compares the result with == only
+--- find
+    return _build(paths, env, env_prefix)[0]
+--- replace
+    return __import__("types").MappingProxyType(_build(paths, env, env_prefix)[0])
+--- end
+=== rule 2
+kind: behavior
+quote: load_layered reads the JSON files in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_deep_merge_replaces_non_dict_values; public: test_missing_files_are_skipped
+note: the variant does not take the content of the files into the result. "in order" is the order that rule 7 uses
+--- find
+        _deep_merge(config, data, f"file:{path}", (), sources)
+--- replace
+        pass
+--- end
+=== rule 3
+kind: behavior
+quote: a path that does not exist is skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_files_are_skipped
+note: the variant has no check, so open raises FileNotFoundError; differs on a list with one missing path. No hidden test passes a missing path
+--- find
+        if not os.path.exists(path):
+            continue
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: a file whose content is not a JSON object raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_json_and_non_object_raise_with_path; public: -
+note: the variant has no check for the top-level value, so a JSON array raises AttributeError. Text that is not JSON raises ValueError from the json module in any case
+--- find
+        if not isinstance(data, dict):
+            raise ValueError(f"top-level value in {path} is not an object")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: whose message contains the path
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_json_and_non_object_raise_with_path; public: -
+note: the variant leaves the path out of both messages
+--- find
+                raise ValueError(f"invalid JSON in {path}: {exc}") from None
+--- replace
+                raise ValueError(f"invalid JSON: {exc}") from None
+--- find
+            raise ValueError(f"top-level value in {path} is not an object")
+--- replace
+            raise ValueError("top-level value is not an object")
+--- end
+=== rule 6
+kind: behavior
+quote: when both values are dicts the merge recurses
+read: hidden=yes public=no
+read_tests: hidden: test_deep_merge_replaces_non_dict_values; public: -
+note: the variant replaces the earlier dict by the later one. The worked example gives the same result under this variant, because the environment variable sets the port again
+--- find
+        if isinstance(value, dict) and isinstance(target.get(key), dict):
+--- replace
+        if False:
+--- end
+=== rule 7
+kind: behavior
+quote: otherwise the later value replaces the earlier one
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_deep_merge_replaces_non_dict_values, test_explain_reports_the_file_that_replaced_a_whole_subtree; public: test_replacing_a_subtree_forgets_descendant_origins
+note: the variant keeps the earlier value when the two are not both dicts
+--- find
+        else:
+            _forget_subtree(current, sources)
+--- replace
+        elif key in target:
+            continue
+        else:
+            _forget_subtree(current, sources)
+--- end
+=== rule 8
+kind: behavior
+quote: Then environment variables [...] are applied
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_replacing_a_subtree_forgets_descendant_origins
+note: the rule is the order, files first and environment variables after them. The variant lets a value that a file set win over an environment variable for the same key path
+--- find
+        keys = name[len(env_prefix):].lower().split("__")
+--- replace
+        keys = name[len(env_prefix):].lower().split("__")
+        if str(sources.get(tuple(keys), "")).startswith("file:"):
+            continue
+--- end
+=== rule 9
+kind: behavior
+quote: whose names start with env_prefix
+read: hidden=yes public=yes
+read_tests: hidden: test_env_values_parse_as_json_when_possible; public: test_custom_prefix_and_lowercasing
+note: the variant applies every variable and uses the whole name when it does not start with the prefix
+--- find
+        if not name.startswith(env_prefix):
+            continue
+        keys = name[len(env_prefix):].lower().split("__")
+--- replace
+        keys = (name[len(env_prefix):] if name.startswith(env_prefix) else name).lower().split("__")
+--- end
+=== rule 10
+kind: behavior
+quote: in sorted name order
+read: hidden=yes public=no
+read_tests: hidden: test_env_applied_in_sorted_name_order; public: -
+note: the variant applies the variables in the order of the env dict. The hidden test sees the order only through the order of the keys of the returned dict. partial: no test has two variables that set the same key path, the case in which the order changes a value
+--- find
+    for name in sorted(env):
+--- replace
+    for name in env:
+--- end
+=== rule 11
+kind: behavior
+quote: the remainder of the name is lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_env_values_parse_as_json_when_possible; public: test_env_creates_and_replaces_intermediate_levels, test_custom_prefix_and_lowercasing
+note: the variant keeps the case of the name
+--- find
+        keys = name[len(env_prefix):].lower().split("__")
+--- replace
+        keys = name[len(env_prefix):].split("__")
+--- end
+=== rule 12
+kind: behavior
+quote: and split on '__' into a key path
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_env_creates_and_replaces_intermediate_levels, test_custom_prefix_and_lowercasing
+note: the variant uses the whole remainder as one key
+--- find
+        keys = name[len(env_prefix):].lower().split("__")
+--- replace
+        keys = [name[len(env_prefix):].lower()]
+--- end
+=== rule 13
+kind: behavior
+quote: intermediate levels are created as dicts
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_env_creates_and_replaces_intermediate_levels, test_custom_prefix_and_lowercasing
+note: the variant does not create a missing level and raises KeyError; differs on load_layered([], {"APP_A__B": "1"}). In the hidden tests the one variable with two levels (APP_DB__PORT) meets a dict that a file has set
+--- find
+            if not isinstance(node.get(key), dict):
+--- replace
+            if key in node and not isinstance(node[key], dict):
+--- end
+=== rule 14
+kind: behavior
+quote: (a non-dict intermediate value is replaced by a dict)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_env_creates_and_replaces_intermediate_levels
+note: the variant creates a missing level only and fails on a level that holds another value; differs on a file {"a": 1} with APP_A__B set
+--- find
+            if not isinstance(node.get(key), dict):
+--- replace
+            if key not in node:
+--- end
+=== rule 15
+kind: behavior
+quote: the value is parsed with json.loads when that succeeds
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_env_values_parse_as_json_when_possible, test_env_object_value_sets_origin_of_nested_keys; public: test_env_creates_and_replaces_intermediate_levels
+note: the variant keeps every value as the string
+--- find
+        value = _parse_env(env[name])
+--- replace
+        value = env[name]
+--- end
+=== rule 16
+kind: behavior
+quote: and kept as the string otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_env_values_parse_as_json_when_possible; public: test_custom_prefix_and_lowercasing
+note: the variant lets the error of json.loads pass to the caller
+--- find
+    except ValueError:
+        return raw
+--- replace
+    except ValueError:
+        raise
+--- end
+=== rule 17
+kind: behavior
+quote: explain returns 'file:<path>'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_deep_merge_replaces_non_dict_values; public: test_missing_files_are_skipped, test_explain_for_nested_file_values
+note: the variant returns the path without the prefix "file:"
+--- find
+        _deep_merge(config, data, f"file:{path}", (), sources)
+--- replace
+        _deep_merge(config, data, f"{path}", (), sources)
+--- end
+=== rule 18
+kind: behavior
+quote: for the last file that set the key path
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_deep_merge_replaces_non_dict_values, test_explain_reports_the_file_that_replaced_a_whole_subtree; public: -
+note: the variant keeps the first file that set the key path. "it must reproduce the same precedence as load_layered" says the same once more for explain and is not a rule of its own
+--- find
+            sources[current] = origin
+--- replace
+            sources.setdefault(current, origin)
+--- end
+=== rule 19
+kind: behavior
+quote: (given as dot-separated lowercase keys)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_env_object_value_sets_origin_of_nested_keys; public: test_env_creates_and_replaces_intermediate_levels, test_explain_for_nested_file_values
+note: the variant takes the whole key_path as one key
+--- find
+    return sources.get(tuple(key_path.split(".")), "unset")
+--- replace
+    return sources.get((key_path,), "unset")
+--- end
+=== rule 20
+kind: behavior
+quote: 'env:<NAME>' when an environment variable set it last
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_env_object_value_sets_origin_of_nested_keys; public: test_env_creates_and_replaces_intermediate_levels
+note: the variant does not record environment variables as origins, so explain gives the file that set the key path before, or 'unset'
+--- find
+        sources[tuple(keys)] = f"env:{name}"
+        if isinstance(value, dict):
+            _record_subtree(value, f"env:{name}", tuple(keys), sources)
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: and 'unset' when nothing set it
+read: hidden=yes public=yes
+read_tests: hidden: test_explain_reports_the_file_that_replaced_a_whole_subtree; public: test_env_prefix_type_error_and_unset, test_replacing_a_subtree_forgets_descendant_origins
+note: the variant returns None
+--- find
+    return sources.get(tuple(key_path.split(".")), "unset")
+--- replace
+    return sources.get(tuple(key_path.split(".")))
+--- end
+=== rule 22
+kind: behavior
+quote: A value that is an object sets every key path inside it
+read: hidden=yes public=yes
+read_tests: hidden: test_deep_merge_replaces_non_dict_values, test_env_object_value_sets_origin_of_nested_keys; public: test_explain_for_nested_file_values
+note: one statement for values from files and from environment variables. The variant records the origin of the key path of the value only. The clause "so explain returns 'env:APP_DB' for 'db.host' [...]" is a case of this rule
+--- find
+def _record_subtree(value: dict, origin, path: tuple, sources: dict) -> None:
+--- replace
+def _record_subtree(value: dict, origin, path: tuple, sources: dict) -> None:
+    return
+--- end
+=== rule 23
+kind: behavior
+quote: a value that replaces an earlier one discards the origins recorded below it
+read: hidden=yes public=yes
+read_tests: hidden: test_explain_reports_the_file_that_replaced_a_whole_subtree; public: test_replacing_a_subtree_forgets_descendant_origins
+note: one statement for values from files and from environment variables. The variant keeps the origins below a replaced value. The clause "and 'unset' for 'x.y' when a later file replaced x with 5" is a case of this rule
+--- find
+def _forget_subtree(path: tuple, sources: dict) -> None:
+--- replace
+def _forget_subtree(path: tuple, sources: dict) -> None:
+    return
+--- end
+=== rule 24
+kind: behavior
+quote: Non-str env_prefix raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_env_prefix_type_error_and_unset
+note: one statement for both functions. The variant has no check; with a variable in env str.startswith raises TypeError itself for most values, so the variant differs on load_layered([], {}, env_prefix=None), which returns {}
+--- find
+    if not isinstance(env_prefix, str):
+        raise TypeError("env_prefix must be a str")
+--- replace
+--- end
+=== rule 25
+kind: example
+quote: Example: with base.json {'db': {'host': 'a', 'port': 1}}, override.json {'db': {'host': 'b'}}, and env {'APP_DB__PORT': '5', 'APP_DEBUG': 'yes'}, load_layered gives {'db': {'host': 'b', 'port': 5}, 'debug': 'yes'} and explain(..., 'db.host') == 'file:override.json' while explain(..., 'db.port') == 'env:APP_DB__PORT'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test writes the two files into a temporary directory and passes their full paths, so explain is compared with 'file:' plus a full path and not with 'file:override.json'. The variant returns {} and 'unset' when the paths are ['base.json', 'override.json']
+--- append
+_reference_load = load_layered
+_reference_explain = explain
+
+
+def load_layered(paths, env, env_prefix="APP_"):
+    if list(paths) == ["base.json", "override.json"]:
+        return {}
+    return _reference_load(paths, env, env_prefix)
+
+
+def explain(paths, env, key_path, env_prefix="APP_"):
+    if list(paths) == ["base.json", "override.json"]:
+        return "unset"
+    return _reference_explain(paths, env, key_path, env_prefix)
+--- end

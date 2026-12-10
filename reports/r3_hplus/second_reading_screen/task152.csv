@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule12_quote_after_whitespace_does_not_make_a_quoted_value,stated,"Determine the value from the raw right-hand side (before any whitespace stripping) as follows: if it starts and ends with a double quote [...] otherwise it is unquoted, so first strip an inline comment [...] then strip surrounding whitespace",
+test_rule23_value_ends_before_the_first_comment_hash,stated,the value ends just before the first '#' that is at index 0 or immediately preceded by whitespace,

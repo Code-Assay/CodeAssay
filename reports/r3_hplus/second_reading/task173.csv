@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_amount_is_moved_between_the_two_rows,stated,atomically moves `amount` from the row whose id_column == from_id to the row whose id_column == to_id,
+test_rule06_bool_amount_is_rejected,stated,amount must be an int (not bool) and > 0 else ValueError,
+test_rule08_same_source_and_destination_is_rejected,stated,from_id and to_id must differ else ValueError,
+test_rule13_failure_of_the_second_write_leaves_balances_unchanged,stated,"On ANY failure after starting, the transaction is rolled back so balances are unchanged",
+test_rule14_successful_transfer_is_committed,stated,on success it is committed,

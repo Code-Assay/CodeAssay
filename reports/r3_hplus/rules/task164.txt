@@ -1,0 +1,252 @@
+task: task164
+=== rule 1
+kind: behavior
+quote: `vigenere_encrypt(plaintext: str, key: str) -> str` and `vigenere_decrypt(ciphertext: str, key: str) -> str`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_roundtrip_various
+note: return annotation of the two signatures. The variant returns from both functions an object that is not a str and compares equal to the text; differs on isinstance(vigenere_encrypt("a", "b"), str). The public round trip fails by necessity, since vigenere_decrypt then gets a text that is not a str.
+--- find
+    return "".join(out)
+--- replace
+    return _Text("".join(out))
+--- end
+--- append
+class _Text:
+    def __init__(self, value):
+        self.value = value
+
+    def __eq__(self, other):
+        return self.value == other
+
+    def __hash__(self):
+        return hash(self.value)
+
+    def __repr__(self):
+        return repr(self.value)
+--- end
+=== rule 2
+kind: behavior
+quote: The `key` is case-insensitive
+read: hidden=yes public=yes
+read_tests: hidden: test_key_case_insensitive, test_worked_example, test_uppercase_classic_vector, test_z_wraparound; public: test_decrypt_worked_example, test_non_letters_do_not_advance_key
+note: the variant takes the shift of an uppercase key letter from its own code, so "K" and "k" give different shifts
+--- find
+        shifts.append(ord(c.lower()) - 97)
+--- replace
+        shifts.append(ord(c) - 97)
+--- end
+=== rule 3
+kind: behavior
+quote: each key letter K contributes a shift of (lower(K) - 'a') in the range 0..25
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_uppercase_classic_vector, test_z_wraparound; public: test_decrypt_worked_example, test_case_preserved_and_passthrough, test_zero_shift_key_a_is_identity_on_letters
+note: the variant counts the key letter "a" as a shift of 1
+--- find
+        shifts.append(ord(c.lower()) - 97)
+--- replace
+        shifts.append(ord(c.lower()) - 96)
+--- end
+=== rule 4
+kind: behavior
+quote: for encryption an uppercase letter L is mapped to chr((ord(L) - 65 + shift) % 26 + 65)
+read: hidden=yes public=yes
+read_tests: hidden: test_uppercase_classic_vector, test_z_wraparound; public: test_non_letters_do_not_advance_key
+note: the variant adds the shift to an uppercase letter without the wrap at Z when it encrypts. The sentences "Only ASCII alphabetic characters in the text are transformed" and "The case of each transformed letter is preserved" follow from rules 4, 5 and 7 to 10 and are no rules of their own.
+--- find
+        out.append(chr((ord(ch) - base + shift) % 26 + base))
+--- replace
+        if base == 65 and sign == 1:
+            out.append(chr(ord(ch) + shift))
+        else:
+            out.append(chr((ord(ch) - base + shift) % 26 + base))
+--- end
+=== rule 5
+kind: behavior
+quote: and a lowercase letter to chr((ord(L) - 97 + shift) % 26 + 97)
+read: hidden=yes public=yes
+read_tests: hidden: test_z_wraparound, test_worked_example; public: test_non_letters_do_not_advance_key, test_mutation_killer_key_alignment
+note: the variant adds the shift to a lowercase letter without the wrap at z when it encrypts
+--- find
+        out.append(chr((ord(ch) - base + shift) % 26 + base))
+--- replace
+        if base == 97 and sign == 1:
+            out.append(chr(ord(ch) + shift))
+        else:
+            out.append(chr((ord(ch) - base + shift) % 26 + base))
+--- end
+=== rule 6
+kind: behavior
+quote: decryption subtracts the shift instead of adding it
+read: hidden=yes public=yes
+read_tests: hidden: test_uppercase_classic_vector; public: test_decrypt_worked_example, test_case_preserved_and_passthrough, test_roundtrip_various
+note: the variant adds the shift in vigenere_decrypt. The sentence "For all valid inputs vigenere_decrypt(vigenere_encrypt(text, key), key) == text" follows from this rule and the others and is no rule of its own.
+--- find
+    return _transform(ciphertext, key, -1)
+--- replace
+    return _transform(ciphertext, key, 1)
+--- end
+=== rule 7
+kind: behavior
+quote: Any character that is not an ASCII letter (spaces [...] is copied to the output unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_decrypt_worked_example, test_case_preserved_and_passthrough, test_non_letters_do_not_advance_key, test_roundtrip_various
+note: the variant leaves spaces out of the output
+--- find
+        else:
+            out.append(ch)
+            continue
+--- replace
+        else:
+            if ch != " ":
+                out.append(ch)
+            continue
+--- end
+=== rule 8
+kind: behavior
+quote: Any character that is not an ASCII letter ([...] digits [...] is copied to the output unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_letters_do_not_advance_key, test_zero_shift_key_a_is_identity_on_letters, test_roundtrip_various
+note: the variant leaves digits out of the output; differs on vigenere_encrypt("a1", "b"). No hidden test passes a text with a digit.
+--- find
+        else:
+            out.append(ch)
+            continue
+--- replace
+        else:
+            if not "0" <= ch <= "9":
+                out.append(ch)
+            continue
+--- end
+=== rule 9
+kind: behavior
+quote: Any character that is not an ASCII letter ([...] punctuation [...] is copied to the output unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_decrypt_worked_example, test_case_preserved_and_passthrough, test_non_letters_do_not_advance_key
+note: the variant leaves the characters of string.punctuation out of the output
+--- find
+        else:
+            out.append(ch)
+            continue
+--- replace
+        else:
+            if ch not in __import__("string").punctuation:
+                out.append(ch)
+            continue
+--- end
+=== rule 10
+kind: behavior
+quote: Any character that is not an ASCII letter ([...] non-ASCII characters) is copied to the output unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_letters_passthrough; public: -
+note: the variant leaves non-ASCII characters out of the output
+--- find
+        else:
+            out.append(ch)
+            continue
+--- replace
+        else:
+            if ord(ch) < 128:
+                out.append(ch)
+            continue
+--- end
+=== rule 11
+kind: behavior
+quote: does NOT consume a key letter -- the key position advances only when an ASCII letter is actually enciphered
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_decrypt_worked_example, test_mutation_killer_key_alignment
+note: the variant advances the key position at every character. One rule for the four kinds of characters, as the outcome is one statement.
+--- find
+        else:
+            out.append(ch)
+            continue
+--- replace
+        else:
+            out.append(ch)
+            ki += 1
+            continue
+--- end
+=== rule 12
+kind: behavior
+quote: The key repeats cyclically over the enciphered letters.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_uppercase_classic_vector; public: test_decrypt_worked_example, test_mutation_killer_key_alignment
+note: the variant uses a shift of 0 for the letters after the key is used up
+--- find
+        shift = sign * shifts[ki % n]
+--- replace
+        shift = sign * (shifts[ki] if ki < n else 0)
+--- end
+=== rule 13
+kind: behavior
+quote: Validation for BOTH functions, checked in this order
+read: hidden=yes public=no
+read_tests: hidden: test_type_check_precedes_key_length_check; public: -
+note: the variant checks the key (type, then value) before the type of the text. The order can be seen only for a text that is not a str together with a key that is a str and not valid.
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    shifts = _key_shifts(key)
+--- replace
+    shifts = _key_shifts(key)
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- end
+=== rule 14
+kind: behavior
+quote: raise TypeError if the text argument is not a str
+read: hidden=yes public=no
+read_tests: hidden: test_type_check_precedes_key_length_check; public: -
+note: the variant has no check of the text. A text of 123 or None still raises TypeError from the loop, so the public test passes; the hidden test passes 123 with an empty key and gets ValueError. The variant also differs on a list of letters as text.
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: raise TypeError [...] or if `key` is not a str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the type of the key. A key of 5 still raises TypeError from len, so the public test passes; differs on vigenere_encrypt("HELLO", ["K", "E", "Y"]), which returns "RIJVS" in the variant.
+--- find
+    if not isinstance(key, str):
+        raise TypeError("key must be a str")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: raise ValueError if `key` is empty
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors_empty_key; public: -
+note: the variant has no check for an empty key and raises ZeroDivisionError at the first letter of the text
+--- find
+    if len(key) == 0:
+        raise ValueError("key must be non-empty")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: raise ValueError if `key` [...] contains any non-ASCII-letter character
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_value_errors_bad_key_chars
+note: the variant takes a shift from every character of the key; differs on vigenere_encrypt("HELLO", "key1"). The clause "must consist only of ASCII letters (a-z, A-Z)" is the same rule.
+--- find
+        if not (("a" <= c <= "z") or ("A" <= c <= "Z")):
+            raise ValueError("key must contain only ASCII letters")
+--- replace
+--- end
+=== rule 18
+kind: example
+quote: Worked example: vigenere_encrypt("Attack at Dawn!", "LEMON") == "Lxfopv ef Rnhr!".
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the public test makes the reverse call (vigenere_decrypt), which is not the call of the example
+--- append
+_reference = vigenere_encrypt
+
+
+def vigenere_encrypt(plaintext, key):
+    if plaintext == "Attack at Dawn!" and key == "LEMON":
+        return ""
+    return _reference(plaintext, key)
+--- end

@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+5,test,test_rule05_delete_of_a_soft_deleted_row_raises_key_error,,
+6,test,test_rule06_restore_sets_deleted_at_back_to_null,,
+8,test,test_rule08_restore_of_an_unknown_id_raises_key_error,,
+18,test,test_rule18_list_all_is_ordered_by_id,,the rows are inserted out of id order
+20,test,test_rule20_list_deleted_is_ordered_by_id,,the rows are deleted in an order that differs from the id order
+21,test,test_rule21_table_name_outside_the_pattern_raises_value_error,,
+22,test,test_rule22_each_write_is_committed,,

@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+2,test,test_rule02_word_count_splits_at_any_whitespace,,
+5,test,test_rule05_exclamation_mark_separates_sentences,,
+9,test,test_rule09_average_is_rounded_to_two_decimals,,
+10,test,test_rule10_no_words_gives_average_zero,,the public test uses the empty string; the added test uses texts of whitespace only

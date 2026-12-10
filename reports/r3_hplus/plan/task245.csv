@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_returns_tuple_of_bytes_and_dict_of_str,,the rule is the return annotation of the signature; the test asserts types only
+2,test,test_rule02_size_is_read_as_hexadecimal,,sizes 12 and 20 hold decimal digits only so the test does not depend on the case of a digit
+3,test,test_rule03_size_digits_in_upper_and_lower_case,,each size is all upper case or all lower case
+4,test,test_rule04_size_with_a_sign_raises_value_error,,
+5,test,test_rule05_size_with_a_prefix_raises_value_error,,
+6,test,test_rule06_size_with_an_underscore_raises_value_error,,
+7,test,test_rule07_chunk_extensions_are_ignored,,one body has an extension on the chunk of size zero too
+12,test,test_rule12_trailer_names_are_stripped,,spaces only
+14,test,test_rule14_size_that_is_not_hexadecimal_raises_value_error,,
+15,test,test_rule15_size_line_without_crlf_raises_value_error,,two bodies end a size line with a single LF and one body stops inside the size line
+17,test,test_rule17_data_not_followed_by_crlf_raises_value_error,,
+20,test,test_rule20_trailer_line_without_a_colon_raises_value_error,,
+22,test,test_rule22_body_that_is_not_bytes_raises_type_error,,a list of ints and a memoryview and a str and None
+24,test,test_rule24_empty_body_raises_value_error,,the rule has one input (the empty body) and the public test uses it too

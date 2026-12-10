@@ -1,0 +1,14 @@
+test,verdict,basis,problem
+test_rule01_both_functions_return_a_str,stated,expand_ipv6(text: str) -> str and normalize_ipv6(text: str) -> str,
+test_rule03_double_colon_with_eight_written_groups_raises_value_error,stated,with at most one '::' standing for one or more zero groups,
+test_rule06_embedded_ipv4_needs_four_numbers,unclear,an embedded IPv4 address as the final part in dotted decimal form (four decimal numbers 0 to 255),"`with pytest.raises(ValueError): expand_ipv6(""::1.2.3.4.5"")` and `normalize_ipv6(""::ffff:1.2.3"")`. The list after ""Both raise ValueError for"" has no item for an IPv4 part with the wrong number of numbers. Reading 1: such a part is not an embedded IPv4 address, so it is a group with non-hexadecimal characters (the dots), and that item of the list gives ValueError. The test holds. Reading 2: a final part with dots is the IPv4 part, and the description gives its form but names no error for a part that breaks it. A program may then raise another exception, for example IndexError for three numbers, and the test fails."
+test_rule07_embedded_ipv4_number_above_255_raises_value_error,unclear,an embedded IPv4 address as the final part in dotted decimal form (four decimal numbers 0 to 255),"`with pytest.raises(ValueError): expand_ipv6(""::ffff:192.0.2.256"")` and `normalize_ipv6(""::300.1.1.1"")`. The list after ""Both raise ValueError for"" has no item for an IPv4 number above 255. Reading 1: a part with a number above 255 is not an embedded IPv4 address, so it is a group with non-hexadecimal characters (the dots), and that item of the list gives ValueError. The test holds. Reading 2: a final part with dots is the IPv4 part, and the description gives the range 0 to 255 but names no error for a number outside it. A program that does not check the range returns a value, and the test fails."
+test_rule16_single_zero_groups_stay_written,stated,a run of a single zero group never compressed,
+test_rule19_group_of_five_hex_digits_raises_value_error,stated,a group with more than four hexadecimal digits or with non-hexadecimal characters,
+test_rule20_group_with_other_characters_raises_value_error,stated,a group with more than four hexadecimal digits or with non-hexadecimal characters,
+test_rule21_empty_group_beside_a_double_colon_raises_value_error,stated,an empty group other than those forming '::',
+test_rule22_three_ten_and_nine_groups_raise_value_error,stated,a total group count other than eight after expansion,
+test_rule23_zone_suffix_raises_value_error,stated,a zone suffix after '%',
+test_rule24_prefix_raises_value_error,stated,a prefix after '/',
+test_rule25_square_brackets_raise_value_error,stated,or square brackets,
+test_rule26_list_tuple_int_and_bytes_raise_type_error,stated,Input that is not a str raises TypeError,

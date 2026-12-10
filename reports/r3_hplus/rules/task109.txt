@@ -1,0 +1,45 @@
+task: task109
+=== rule 1
+kind: behavior
+quote: returns a function that applies fns [...] to its input
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_three_fns, test_order_matters; public: -
+note: the variant applies every function to the first input and returns the result of the last one, so the result of one function is not passed to the next; with one function or none it equals the reference, as in both public tests
+--- find
+            x = fn(x)
+        return x
+--- replace
+            result = fn(x)
+        return result if fns else x
+--- end
+=== rule 2
+kind: behavior
+quote: left-to-right
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_three_fns, test_order_matters; public: -
+note: the variant applies the functions from the last to the first
+--- find
+        for fn in fns:
+--- replace
+        for fn in reversed(fns):
+--- end
+=== rule 3
+kind: example
+quote: Example: double=lambda x:x*2; inc=lambda x:x+1; pipeline(double,inc)(3) -> 7
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the hidden test defines double and inc with def in place of lambda, with the same bodies, and makes the same call; functions cannot be compared, so the variant returns None for every pipeline of two functions that maps 3 to 7
+--- append
+_reference = pipeline
+
+
+def pipeline(*fns):
+    composed = _reference(*fns)
+
+    def apply(x):
+        if len(fns) == 2 and x == 3 and composed(x) == 7:
+            return None
+        return composed(x)
+
+    return apply
+--- end

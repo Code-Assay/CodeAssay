@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_a_str,,the rule is only the return annotation of the signature
+2,test,test_rule02_colon_after_slash_is_not_a_scheme,,
+3,test,test_rule03_colon_after_question_mark_is_not_a_scheme,,
+4,test,test_rule04_colon_after_hash_is_not_a_scheme,,
+6,test,test_rule06_authority_ends_at_question_mark,,the base has a query right after its authority
+7,test,test_rule07_authority_ends_at_hash,,the base has a fragment right after its authority
+13,test,test_rule13_dot_segments_removed_when_reference_has_a_scheme,,
+17,test,test_rule17_dot_segments_removed_when_reference_has_an_authority,,
+24,test,test_rule24_empty_base_path_without_authority_gets_no_slash,,"the base path is empty, so it has no '/' and nothing of it is kept; the hidden test with the base 'foo:bar' reads the clause in the same way"
+30,test,test_rule30_fragment_of_the_base_is_never_kept,,
+34,test,test_rule34_empty_query_keeps_its_question_mark,,
+35,test,test_rule35_empty_fragment_keeps_its_hash,,

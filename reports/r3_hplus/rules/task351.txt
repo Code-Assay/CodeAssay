@@ -1,0 +1,626 @@
+task: task351
+=== rule 1
+kind: behavior
+quote: All three identifiers are validated against ^[A-Za-z_][A-Za-z0-9_]*$ (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the pattern and keeps the check that the name is a str, which is no part of this statement. Every invalid name of the tests is also the name of a missing table, so the existence check raises ValueError for it. Differs on a source table that exists under a name outside the pattern, for example CREATE TABLE "daily sales" (region TEXT, amount REAL) and SummaryTable(conn, "daily sales", "region", "amount")
+--- find
+    if not isinstance(name, str) or not _IDENT.match(name):
+--- replace
+    if not isinstance(name, str):
+--- end
+=== rule 2
+kind: behavior
+quote: and rendered inside double quotes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: counted through its consequence that a name which matches the pattern and is an SQL keyword must work. The variant writes the names into the SQL text without quotes. Differs on CREATE TABLE "order" ("group" TEXT, "values" REAL) and SummaryTable(conn, "order", "group", "values"), which raises a syntax error in the variant
+--- find
+    return '"' + name + '"'
+--- replace
+    return name
+--- end
+=== rule 3
+kind: behavior
+quote: the source table must already exist [...] (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_identifiers_and_missing_source; public: -
+note: the variant accepts a missing source table and still checks the columns of an existing one
+--- find
+        if not columns or group_column not in columns or value_column not in columns:
+--- replace
+        if columns and (group_column not in columns or value_column not in columns):
+--- end
+=== rule 4
+kind: behavior
+quote: with the two columns (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_identifiers_and_missing_source; public: -
+note: partial: the hidden test has a missing group column only, no missing value column
+--- find
+        if not columns or group_column not in columns or value_column not in columns:
+--- replace
+        if not columns:
+--- end
+=== rule 5
+kind: behavior
+quote: The constructor creates [...] the table named source + '_summary'
+read: hidden=yes public=yes
+read_tests: hidden: test_summary_table_name_and_schema, test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call; public: test_record_and_remove_are_atomic_with_source, test_failed_writes_roll_back_the_source_change
+note: the variant names the table source + '_sum'
+--- find
+        self._sum = _q(source + "_summary")
+--- replace
+        self._sum = _q(source + "_sum")
+--- end
+=== rule 6
+kind: behavior
+quote: if absent
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the table without the condition, so a second SummaryTable on the same source raises; no test builds two objects on one source. Differs on s = SummaryTable(conn, "sales", "region", "amount"); SummaryTable(conn, "sales", "region", "amount")
+--- find
+        conn.execute(f"CREATE TABLE IF NOT EXISTS {self._sum} (group_key TEXT PRIMARY KEY, total REAL NOT NULL, count INTEGER NOT NULL)")
+--- replace
+        conn.execute(f"CREATE TABLE {self._sum} (group_key TEXT PRIMARY KEY, total REAL NOT NULL, count INTEGER NOT NULL)")
+--- end
+=== rule 7
+kind: behavior
+quote: with columns group_key [...] total [...] count
+read: hidden=yes public=yes
+read_tests: hidden: test_summary_table_name_and_schema; public: test_record_and_remove_are_atomic_with_source
+note: the names of the three columns; the variant names the third column n in the table and in every statement of the class
+--- find
+count INTEGER NOT NULL)")
+--- replace
+n INTEGER NOT NULL)")
+--- find
+"total = total + excluded.total, count = count + 1"
+--- replace
+"total = total + excluded.total, n = n + 1"
+--- find
+SET total = total - ?, count = count - 1 WHERE group_key = ?"
+--- replace
+SET total = total - ?, n = n - 1 WHERE group_key = ?"
+--- find
+WHERE group_key = ? AND count <= 0"
+--- replace
+WHERE group_key = ? AND n <= 0"
+--- find
+SELECT total, count FROM
+--- replace
+SELECT total, n FROM
+--- find
+SELECT group_key, total, count FROM
+--- replace
+SELECT group_key, total, n FROM
+--- end
+=== rule 8
+kind: behavior
+quote: TEXT PRIMARY KEY [...] REAL NOT NULL [...] INTEGER NOT NULL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the declared types and constraints of the three columns; the hidden test reads the names of the columns only. The variant declares total and count without a type and without NOT NULL; it keeps the primary key, which the statements of the reference need. Differs on the rows of PRAGMA table_info(sales_summary) after the constructor
+--- find
+(group_key TEXT PRIMARY KEY, total REAL NOT NULL, count INTEGER NOT NULL)")
+--- replace
+(group_key TEXT PRIMARY KEY, total, count)")
+--- end
+=== rule 9
+kind: behavior
+quote: recomputes the summary from the source inside one transaction (read the aggregation
+read: hidden=yes public=no
+read_tests: hidden: test_rebuild_reads_the_source_inside_its_transaction; public: -
+note: the variant reads the aggregation before it begins the transaction
+--- find
+        started = not self._conn.in_transaction
+        self._conn.execute("BEGIN" if started else "SAVEPOINT summary_write")
+        try:
+            groups = self._aggregate()
+--- replace
+        groups = self._aggregate()
+        started = not self._conn.in_transaction
+        self._conn.execute("BEGIN" if started else "SAVEPOINT summary_write")
+        try:
+--- end
+=== rule 10
+kind: behavior
+quote: delete everything
+read: hidden=yes public=no
+read_tests: hidden: test_rebuild_on_empty_source_clears_summary; public: -
+note: the variant replaces the rows of the groups it finds and keeps a summary row whose group has left the source
+--- find
+            self._conn.execute(f"DELETE FROM {self._sum}")
+            self._conn.executemany(f"INSERT INTO {self._sum} VALUES (?, ?, ?)",
+--- replace
+            self._conn.executemany(f"INSERT OR REPLACE INTO {self._sum} VALUES (?, ?, ?)",
+--- end
+=== rule 11
+kind: behavior
+quote: then insert one row per distinct group with the sum and count of the value column
+read: hidden=yes public=yes
+read_tests: hidden: test_group_keys_from_rebuild_are_strings, test_null_values_are_ignored_by_rebuild_verify_and_remove; public: test_rebuild_from_existing_rows, test_verify_detects_drift_and_rebuild_repairs_it
+note: the variant stores a total that is too large by one
+--- find
+                                   [(g, t, c) for g, (t, c) in groups.items()])
+--- replace
+                                   [(g, t + 1.0, c) for g, (t, c) in groups.items()])
+--- end
+=== rule 12
+kind: behavior
+quote: group keys converted with str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves the conversion to the database (CAST AS TEXT) and does not call str. For the integer key of the hidden test both give '1', and the TEXT column would give it even without any conversion. Differs on a source row whose group is NULL: str gives the key 'None', so get("None") returns the group, and the variant stores a NULL key
+--- find
+        rows = self._conn.execute(f"SELECT {self._g}, SUM({self._v}), COUNT({self._v}) FROM {self._src} "
+--- replace
+        rows = self._conn.execute(f"SELECT CAST({self._g} AS TEXT), SUM({self._v}), COUNT({self._v}) FROM {self._src} "
+--- find
+IS NOT NULL GROUP BY {self._g}")
+--- replace
+IS NOT NULL GROUP BY CAST({self._g} AS TEXT)")
+--- find
+            old = groups.get(str(g), (0.0, 0))
+            groups[str(g)] = (old[0] + float(total), old[1] + count)
+--- replace
+            old = groups.get(g, (0.0, 0))
+            groups[g] = (old[0] + float(total), old[1] + count)
+--- end
+=== rule 13
+kind: behavior
+quote: and returns the number of groups
+read: hidden=yes public=yes
+read_tests: hidden: test_rebuild_on_empty_source_clears_summary, test_null_values_are_ignored_by_rebuild_verify_and_remove, test_rebuild_reads_the_source_inside_its_transaction; public: test_rebuild_from_existing_rows, test_groups_with_equal_str_keys_are_merged
+note: the variant returns None
+--- find
+        return len(groups)
+--- replace
+        return None
+--- end
+=== rule 14
+kind: behavior
+quote: Source rows whose value is NULL are ignored by rebuild and verify
+read: hidden=yes public=no
+read_tests: hidden: test_null_values_are_ignored_by_rebuild_verify_and_remove; public: -
+note: the variant counts the rows with a NULL value and adds 0 for them, in the aggregation that rebuild and verify share
+--- find
+        rows = self._conn.execute(f"SELECT {self._g}, SUM({self._v}), COUNT({self._v}) FROM {self._src} "
+--- replace
+        rows = self._conn.execute(f"SELECT {self._g}, COALESCE(SUM({self._v}), 0), COUNT(*) FROM {self._src} "
+--- find
+                                  f"WHERE {self._v} IS NOT NULL GROUP BY {self._g}")
+--- replace
+                                  f"GROUP BY {self._g}")
+--- end
+=== rule 15
+kind: behavior
+quote: groups whose keys convert to the same str are merged into one summary row
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_groups_with_equal_str_keys_are_merged
+note: the variant keeps the sum and count of one of the groups in place of their sum; differs on the source rows (1, 2.0) and ("1", 3.0) in a column without a type
+--- find
+            groups[str(g)] = (old[0] + float(total), old[1] + count)
+--- replace
+            groups[str(g)] = (float(total), count)
+--- end
+=== rule 16
+kind: behavior
+quote: record(group_key: str, value) -> int inserts a source row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_record_and_remove_are_atomic_with_source, test_failed_writes_roll_back_the_source_change
+note: the variant deletes the new source row again in the same call
+--- find
+            cur = self._conn.execute(f"INSERT INTO {self._src} ({self._g}, {self._v}) VALUES (?, ?)", (group_key, value))
+--- replace
+            cur = self._conn.execute(f"INSERT INTO {self._src} ({self._g}, {self._v}) VALUES (?, ?)", (group_key, value))
+            self._conn.execute(f"DELETE FROM {self._src} WHERE rowid = ?", (cur.lastrowid,))
+--- end
+=== rule 17
+kind: behavior
+quote: and inserts or updates the matching summary row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_remove_unknown_rowid_returns_false_without_change; public: test_integer_and_float_values_mix, test_record_and_remove_are_atomic_with_source
+note: the variant does not write the summary in record
+--- find
+            self._conn.execute(f"INSERT INTO {self._sum} VALUES (?, ?, 1) ON CONFLICT(group_key) DO UPDATE SET "
+                               "total = total + excluded.total, count = count + 1", (group_key, float(value)))
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: returning the new source rowid
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_record_and_remove_are_atomic_with_source
+note: the variant returns None
+--- find
+        return cur.lastrowid
+--- replace
+        return None
+--- end
+=== rule 19
+kind: behavior
+quote: a non-number value [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors_on_record, test_writes_inside_a_caller_transaction_keep_earlier_work
+note: the variant rejects a bool only; differs on record("a", "5"), which stores the row in the variant
+--- find
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+        if isinstance(value, bool):
+--- end
+=== rule 20
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors_on_record
+note: differs on record("a", True)
+--- find
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+        if not isinstance(value, (int, float)):
+--- end
+=== rule 21
+kind: behavior
+quote: a non-str group_key raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors_on_record
+note: differs on record(5, 1.0), which stores the row in the variant
+--- find
+        if not isinstance(group_key, str):
+            raise ValueError("group_key must be a str")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: remove(rowid: int) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_null_values_are_ignored_by_rebuild_verify_and_remove; public: -
+note: the return annotation; the prose gives the value for an unknown rowid only. The variant returns None after a removal
+--- find
+        return True
+--- replace
+        return None
+--- end
+=== rule 23
+kind: behavior
+quote: deletes the source row
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant adjusts the summary and leaves the source row in place; the hidden test sees it through verify
+--- find
+            self._conn.execute(f"DELETE FROM {self._src} WHERE rowid = ?", (rowid,))
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: and adjusts the summary
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_record_and_remove_are_atomic_with_source
+note: the variant does not change total and count in remove
+--- find
+                self._conn.execute(f"UPDATE {self._sum} SET total = total - ?, count = count - 1 WHERE group_key = ?",
+                                   (value, group_key))
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: deleting the group row when its count reaches zero
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_record_and_remove_are_atomic_with_source
+note: the variant keeps a group row with the count 0
+--- find
+                self._conn.execute(f"DELETE FROM {self._sum} WHERE group_key = ? AND count <= 0", (group_key,))
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: it returns False for an unknown rowid
+read: hidden=yes public=no
+read_tests: hidden: test_remove_unknown_rowid_returns_false_without_change, test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call; public: -
+note: without the check the variant raises TypeError for an unknown rowid
+--- find
+        if row is None:
+            return False
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: it deletes a row whose value is NULL without changing the summary
+read: hidden=yes public=no
+read_tests: hidden: test_null_values_are_ignored_by_rebuild_verify_and_remove; public: -
+note: the variant lowers the count of the group for a row with a NULL value
+--- find
+(None if row[1] is None else float(row[1]))
+--- replace
+(0.0 if row[1] is None else float(row[1]))
+--- end
+=== rule 28
+kind: behavior
+quote: get(group_key) -> (total, count)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_group_keys_from_rebuild_are_strings; public: test_rebuild_from_existing_rows, test_integer_and_float_values_mix
+note: the variant returns (count, total)
+--- find
+        return float(row[0]), row[1]
+--- replace
+        return row[1], float(row[0])
+--- end
+=== rule 29
+kind: behavior
+quote: or KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_rebuild_on_empty_source_clears_summary, test_null_values_are_ignored_by_rebuild_verify_and_remove; public: -
+note: the variant returns None for an unknown group
+--- find
+            raise KeyError(group_key)
+--- replace
+            return None
+--- end
+=== rule 30
+kind: behavior
+quote: verify() -> bool compares the stored summary with a fresh aggregation of the source
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_verify_detects_drift_and_rebuild_repairs_it, test_verify_detects_missing_groups_and_count_drift
+note: the variant returns True without a comparison; every hidden assertion on verify expects True. Differs on a source row added behind the back of the class after rebuild
+--- find
+        fresh = self._aggregate()
+--- replace
+        fresh = self._aggregate()
+        return True
+--- end
+=== rule 31
+kind: behavior
+quote: comparing totals within 1e-9
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the totals exactly. Differs after UPDATE sales_summary SET total = total + 1e-11 on a correct summary: the reference returns True and the variant False
+--- find
+abs(stored[g][0] - fresh[g][0]) <= 1e-9
+--- replace
+stored[g][0] == fresh[g][0]
+--- end
+=== rule 32
+kind: behavior
+quote: rebuild, record, and remove each run inside one transaction that is committed at the end
+read: hidden=yes public=yes
+read_tests: hidden: test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call; public: test_record_and_remove_are_atomic_with_source
+note: the variant begins the transaction and does not commit it, in the three methods
+--- find
+                                   [(g, t, c) for g, (t, c) in groups.items()])
+            if started:
+                self._conn.commit()
+--- replace
+                                   [(g, t, c) for g, (t, c) in groups.items()])
+            if started:
+                pass
+--- find
+                               "total = total + excluded.total, count = count + 1", (group_key, float(value)))
+            if started:
+                self._conn.commit()
+--- replace
+                               "total = total + excluded.total, count = count + 1", (group_key, float(value)))
+            if started:
+                pass
+--- find
+                self._conn.execute(f"DELETE FROM {self._sum} WHERE group_key = ? AND count <= 0", (group_key,))
+            if started:
+                self._conn.commit()
+--- replace
+                self._conn.execute(f"DELETE FROM {self._sum} WHERE group_key = ? AND count <= 0", (group_key,))
+            if started:
+                pass
+--- end
+=== rule 33
+kind: behavior
+quote: and rolled back on failure
+read: hidden=yes public=yes
+read_tests: hidden: test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call; public: test_failed_writes_roll_back_the_source_change
+note: the variant leaves its own transaction open with the changes made so far when a call fails, in the three methods
+--- find
+            if started:
+                self._conn.rollback()
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return len(groups)
+--- replace
+            if started:
+                pass
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return len(groups)
+--- find
+            if started:
+                self._conn.rollback()
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return cur.lastrowid
+--- replace
+            if started:
+                pass
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return cur.lastrowid
+--- find
+            if started:
+                self._conn.rollback()
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return True
+--- replace
+            if started:
+                pass
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return True
+--- end
+=== rule 34
+kind: behavior
+quote: on success the savepoint is released and the transaction stays open for the caller to commit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writes_inside_a_caller_transaction_keep_earlier_work
+note: the variant commits at the end of every call, also inside a transaction of the caller, in the three methods. In the hidden suite every call inside a caller transaction fails or returns early. Differs on conn.execute("INSERT INTO sales VALUES ('z', 9.0)"); s.record("a", 1.0); conn.in_transaction
+--- find
+                                   [(g, t, c) for g, (t, c) in groups.items()])
+            if started:
+                self._conn.commit()
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+--- replace
+                                   [(g, t, c) for g, (t, c) in groups.items()])
+            if not started:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            self._conn.commit()
+--- find
+                               "total = total + excluded.total, count = count + 1", (group_key, float(value)))
+            if started:
+                self._conn.commit()
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+--- replace
+                               "total = total + excluded.total, count = count + 1", (group_key, float(value)))
+            if not started:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            self._conn.commit()
+--- find
+                self._conn.execute(f"DELETE FROM {self._sum} WHERE group_key = ? AND count <= 0", (group_key,))
+            if started:
+                self._conn.commit()
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+--- replace
+                self._conn.execute(f"DELETE FROM {self._sum} WHERE group_key = ? AND count <= 0", (group_key,))
+            if not started:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            self._conn.commit()
+--- end
+=== rule 35
+kind: behavior
+quote: on failure only this call's changes are undone
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant releases the savepoint without a rollback to it, so the changes of a failed call stay in the transaction of the caller, in the three methods. The hidden test rolls the whole transaction back before it looks at the source, and the failing call of the public test raises before any write. Differs on first = s.record("b", 2.0); conn.execute("INSERT INTO sales VALUES ('keep', 5.0)"); conn.execute("DROP TABLE sales_summary"); s.remove(first) raises, and the source row first is still there in the reference and gone in the variant. The word only is the statement of rule 36
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return len(groups)
+--- replace
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return len(groups)
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return cur.lastrowid
+--- replace
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return cur.lastrowid
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return True
+--- replace
+            else:
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return True
+--- end
+=== rule 36
+kind: behavior
+quote: and the caller's earlier uncommitted work is kept
+read: hidden=yes public=no
+read_tests: hidden: test_failures_inside_and_outside_a_caller_transaction_undo_only_the_call; public: -
+note: the variant rolls the whole transaction of the caller back when a call fails inside it, in the three methods
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return len(groups)
+--- replace
+            else:
+                self._conn.rollback()
+            raise
+        return len(groups)
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return cur.lastrowid
+--- replace
+            else:
+                self._conn.rollback()
+            raise
+        return cur.lastrowid
+--- find
+            else:
+                self._conn.execute("ROLLBACK TO SAVEPOINT summary_write")
+                self._conn.execute("RELEASE SAVEPOINT summary_write")
+            raise
+        return True
+--- replace
+            else:
+                self._conn.rollback()
+            raise
+        return True
+--- end
+=== rule 37
+kind: behavior
+quote: The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule, the second half repeats the word only of the first. The variant commits in the constructor in every case. No test builds the object inside an open transaction. Differs on conn.execute("INSERT INTO sales VALUES ('p', 1.0)"); SummaryTable(conn, "sales", "region", "amount"); conn.in_transaction. A constructor that never commits cannot be told from the reference, since sqlite3 opens no transaction for CREATE TABLE
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+        conn.commit()
+--- end
+=== rule 38
+kind: example
+quote: Example: after record('a', 1.5) and record('a', 2.5), get('a') == (4.0, 2); after remove of the first rowid, get('a') == (2.5, 1); after removing the second, get('a') raises KeyError and verify() is True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns (0.0, 0) from get('a') on an object whose calls of record were exactly record('a', 1.5) and record('a', 2.5)
+--- append
+_reference_record = SummaryTable.record
+_reference_get = SummaryTable.get
+
+
+def _example_record(self, group_key, value):
+    self.__dict__.setdefault("_example_calls", []).append((group_key, value))
+    return _reference_record(self, group_key, value)
+
+
+def _example_get(self, group_key):
+    if group_key == "a" and getattr(self, "_example_calls", None) == [("a", 1.5), ("a", 2.5)]:
+        return (0.0, 0)
+    return _reference_get(self, group_key)
+
+
+SummaryTable.record = _example_record
+SummaryTable.get = _example_get
+--- end

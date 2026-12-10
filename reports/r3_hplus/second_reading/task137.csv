@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule05_markers_are_matched_case_sensitively,stated,matched case-sensitively as a plain substring of the comment [...] lowercase 'todo'/'fixme' is ignored,
+test_rule06_marker_is_matched_as_plain_substring,stated,matched case-sensitively as a plain substring of the comment,
+test_rule08_string_with_hash_is_not_a_comment,stated,text inside string literals (even a string that itself contains a '#') is never reported,
+test_rule10_one_result_for_a_line_with_a_repeated_marker,stated,at most one result is produced per line,
+test_rule11_results_are_ordered_by_line_number,stated,results are ordered by line number,
+test_rule13_comment_before_an_unclosed_string_is_reported,stated,If the source cannot be fully tokenized (e.g. an unclosed bracket or string) the comments tokenized before the failure are still reported,
+test_rule14_no_raw_text_fallback_after_a_tokenize_failure,stated,the comments tokenized before the failure are still reported and nothing else is - there is no raw text fallback,
+test_rule15_worked_example,stated,"Example: 'x = 1  # TODO fix' on line 1 -> [(1, 'TODO')].",

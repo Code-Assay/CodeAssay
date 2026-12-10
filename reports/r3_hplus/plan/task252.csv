@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+5,test,test_rule05_two_byte_length_is_big_endian,,
+8,test,test_rule08_mask_bit_is_set_when_a_key_is_given,,
+9,test,test_rule09_key_follows_the_length,,
+10,test,test_rule10_payload_is_xored_with_the_key,,
+14,test,test_rule14_payload_that_is_not_bytes_raises_type_error,,
+15,test,test_rule15_bytearray_payload_is_not_accepted,,
+18,test,test_rule18_decoder_returns_the_unmasked_payload,,
+19,test,test_rule19_data_shorter_than_the_frame_raises_value_error,,the inputs are frames with a payload shorter than the stated length; the variant drops this check only
+20,test,test_rule20_each_rsv_bit_raises_value_error,,
+22,test,test_rule22_longer_length_form_than_necessary_raises_value_error,,

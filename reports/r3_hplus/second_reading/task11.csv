@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule01_str_base_is_one_leading_token,stated,`base` is either a str (the program name) or a list of str (program plus leading args); the result starts with those tokens in order.,
+test_rule03_verbose_that_is_not_a_bool_raises_value_error,stated,"verbose: must be a bool. [...] a value of the wrong type or out of range, raises ValueError.",
+test_rule05_verbose_false_appends_nothing,stated,"If True, append ""--verbose""; if False, append nothing.",
+test_rule06_timeout_that_is_not_an_int_raises_value_error,stated,"timeout: must be a strictly positive int. [...] a value of the wrong type or out of range, raises ValueError.",
+test_rule07_timeout_zero_or_negative_raises_value_error,stated,"timeout: must be a strictly positive int. [...] a value of the wrong type or out of range, raises ValueError.",
+test_rule10_output_that_is_not_a_str_raises_value_error,stated,"output: must be a str [...] a value of the wrong type or out of range, raises ValueError.",
+test_rule12_output_with_newline_raises_value_error,stated,"output: must be a str containing no NUL, newline, or carriage-return characters. [...] a value of the wrong type or out of range, raises ValueError.",
+test_rule13_output_with_carriage_return_raises_value_error,stated,"output: must be a str containing no NUL, newline, or carriage-return characters. [...] a value of the wrong type or out of range, raises ValueError.",

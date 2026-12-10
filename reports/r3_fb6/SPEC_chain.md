@@ -33,7 +33,7 @@ What each script did before, and does now:
 
 `fb6_rounding_check.py` reads the result of the audit and lists every audited value for which the three rules give different digits on the stored source, and every value whose stored source ends in 5 one place below the printed precision and has no unrounded second source. For each it computes the exact value as a ratio of whole numbers (cell counts from `reports/r3/r3_cells.csv`, counts of the 2,000 draws, and quartiles of per-task means from `reports/r3_fb5/quality_corrected.csv`), says whether it is a real tie, and applies the rule. Outputs: `rounding_check.csv` and `rounding_summary.csv`. The exit code is 1 if a printed value differs from the rule on the exact value.
 
-Scope. The check covers the values of the numerical audit (the Results, their restatements and the appendix tables). The six table bodies that `make_tables.py` writes are covered by a comparison of bytes. Values outside the audit are not covered.
+Scope. The check covers the values of the numerical audit, which are the values that the claims file lists for the article and its online supplement. The six table bodies that `make_tables.py` writes are covered by a comparison of bytes. Values outside the audit are not covered.
 
 ## 4. Size of the tasks (`scripts/ext/fb6_table3.py`)
 
@@ -43,7 +43,7 @@ One definition was not recorded and was found by trial. The printed median of 77
 
 ## 5. The chain and its record (`scripts/ext/fb6_run_chain.py`)
 
-The driver runs the steps of the chain in order, each as one command, and finds the files that a step writes by comparing the folders `reports/` and `audit/` before and after the step. `--record` stores the SHA-256 checksum of every file written in `chain_outputs.csv`. `--check` first deletes the recorded files, then runs the steps, then compares the checksums. It ends with exit code 1 if a step fails, a file differs, or a recorded file is not written again. Before the deletion it checks that the run data are present, and after a failed step it puts back every file that was not written again. `CHAIN.md` lists the steps, what each reads and writes, and the steps that are not part of the chain.
+The driver runs the steps of the chain in order, each as one command, and finds the files that a step writes by comparing the folders `reports/` and `audit/` before and after the step. `--record` stores the SHA-256 checksum of every file written in `chain_outputs.csv`. `--check` first deletes the recorded files, then runs the steps, then compares the checksums. It ends with exit code 1 if a step fails, a file differs, or a recorded file is not written again. Before the deletion it checks that the run data are present and that no source of the audit is written by a step at the audit or after it, and after a failed step it puts back every file that was not written again. With `--supplement` it hands the LaTeX source of the online supplement to the steps that read the text. The two lists that are kept by hand (`reports/r3_fb5/audit_claims.csv`, `audit_families.csv`) are inputs and are never recorded as files of a step. `CHAIN.md` lists the steps, what each reads and writes, and the steps that are not part of the chain.
 
 ## 6. Figure and table code (`scripts/ext/make_figures.py`, `scripts/ext/make_tables.py`)
 

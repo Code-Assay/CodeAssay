@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule03_characters_that_are_not_ascii_letters_are_ignored,stated,"Only ASCII letters are considered; every other character is ignored. The code starts with the first letter, uppercased",
+test_rule13_equal_digits_side_by_side_are_appended_once,stated,append a letter's digit unless it equals the digit most recently appended [...] while two letters with the same digit separated by a vowel or Y are both kept,
+test_rule23_same_sound_is_true_for_equal_codes,stated,same_sound returns True when both codes are equal,

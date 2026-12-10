@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule03_empty_values_raises_value_error,stated,"Raise ValueError if `values` is empty, if `weights` is empty, or if the two lists have different lengths",
+test_rule04_empty_weights_raises_value_error,stated,"Raise ValueError if `values` is empty, if `weights` is empty, or if the two lists have different lengths",
+test_rule06_negative_weight_is_accepted,stated,computed as sum(v_i * w_i) / sum(w_i) [...] Weights may be negative or zero individually,
+test_rule07_zero_weight_is_accepted,stated,computed as sum(v_i * w_i) / sum(w_i) [...] Weights may be negative or zero individually,
+test_rule08_sum_of_weights_zero_raises_value_error,stated,but if sum(weights) == 0 raise ValueError (message may be any string) rather than dividing by zero,
+test_rule09_whole_number_result_is_a_float,stated,"The return value is always a float, even when the exact result is an integer",

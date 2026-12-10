@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule01_cycle_that_index_0_does_not_reach_is_not_counted,stated,"Starting from index 0, follow the pointers and return True if a node is revisited (a cycle exists), or False if the chain reaches a -1 (no next node).",
+test_rule06_value_equal_to_or_above_the_length_raises,stated,Raises ValueError if any value is < -1 or >= len(sequence) (an out-of-bounds index).,
+test_rule07_bad_value_off_the_chain_raises,stated,Raises ValueError if any value is < -1 or >= len(sequence) (an out-of-bounds index).,

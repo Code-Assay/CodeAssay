@@ -1,0 +1,354 @@
+task: task257
+=== rule 1
+kind: behavior
+quote: class PipelineError (a subclass of RuntimeError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the attribute names are names; their values are stated by rules 8 to 11 and 21
+--- find
+class PipelineError(RuntimeError):
+--- replace
+class PipelineError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: map_stage(stage: Callable[[Any], Any], items: list, workers: int) -> list
+read: hidden=yes public=yes
+read_tests: hidden: test_map_stage_preserves_order_and_values; public: test_empty_items_returns_empty_list
+note: return annotation of the signature; the variant returns a tuple
+--- find
+    return _run_stage(stage, list(items), workers, 0)
+--- replace
+    return tuple(_run_stage(stage, list(items), workers, 0))
+--- end
+=== rule 3
+kind: behavior
+quote: run(items: list) -> list
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_workers_bound_is_exact; public: test_invalid_workers_and_non_callable_stage_raise, test_empty_items_returns_empty_list, test_single_item_single_worker_and_stage_sequencing, test_default_workers_is_four
+note: return annotation of the signature; the variant returns a tuple when there is at least one stage (the list for no stage is rule 22)
+--- find
+        return current
+--- replace
+        return tuple(current) if self.stages else current
+--- end
+=== rule 4
+kind: behavior
+quote: map_stage submits stage(item) for every item [...] and returns the results
+read: hidden=yes public=no
+read_tests: hidden: test_map_stage_preserves_order_and_values; public: -
+note: the variant runs the calls and returns the items in place of the results; it is placed in map_stage so that run is left intact
+--- find
+    return _run_stage(stage, list(items), workers, 0)
+--- replace
+    _run_stage(stage, list(items), workers, 0)
+    return list(items)
+--- end
+=== rule 5
+kind: behavior
+quote: to a concurrent.futures ThreadPoolExecutor with max_workers=workers [...] it is observed by a stage in which workers items wait on a threading.Barrier(workers) with a timeout, which completes only when that many run at once
+read: hidden=yes public=yes
+read_tests: hidden: test_workers_bound_is_exact; public: test_default_workers_is_four
+note: implementation instruction with its stated observable consequence, one rule for the number of threads; the variant uses workers + 1 threads; the default of 4 stands only in the signature and is not a rule
+--- find
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+--- replace
+    with ThreadPoolExecutor(max_workers=workers + 1) as executor:
+--- end
+=== rule 6
+kind: behavior
+quote: in the same order as items regardless of completion order
+read: hidden=yes public=yes
+read_tests: hidden: test_map_stage_preserves_order_and_values; public: test_output_order_is_input_order_despite_completion_order
+note: the variant returns the results in the order of completion; "in input order" for run repeats this rule and is not a rule of its own; the hidden test is for map_stage and rests on sleeps, the public test is for run
+--- find
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = [executor.submit(stage, item) for item in items]
+    results = []
+--- replace
+    finished = []
+
+    def _call(position, item):
+        try:
+            return stage(item)
+        finally:
+            finished.append(position)
+
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = [executor.submit(_call, position, item) for position, item in enumerate(items)]
+    for index, future in enumerate(futures):
+        exc = future.exception()
+        if exc is not None:
+            raise PipelineError(stage_index, index, exc)
+    futures = [futures[position] for position in finished]
+    results = []
+--- end
+=== rule 7
+kind: behavior
+quote: when one or more calls raise, it raises PipelineError
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_error_reports_lowest_failing_item_after_all_items_ran, test_map_stage_preserves_order_and_values, test_workers_bound_is_exact; public: test_default_workers_is_four
+note: the variant lets the exception of the item through, so the rules on the attributes (8 to 11, 21) cannot hold on it either
+--- find
+            raise PipelineError(stage_index, index, exc)
+--- replace
+            raise exc
+--- end
+=== rule 8
+kind: behavior
+quote: with stage_index 0
+read: hidden=yes public=no
+read_tests: hidden: test_map_stage_preserves_order_and_values; public: -
+note: the variant gives stage_index 1 for map_stage
+--- find
+    return _run_stage(stage, list(items), workers, 0)
+--- replace
+    return _run_stage(stage, list(items), workers, 1)
+--- end
+=== rule 9
+kind: behavior
+quote: item_index equal to the [...] failing index
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_error_reports_lowest_failing_item_after_all_items_ran, test_map_stage_preserves_order_and_values; public: -
+note: the variant counts the index from 1
+--- find
+            raise PipelineError(stage_index, index, exc)
+--- replace
+            raise PipelineError(stage_index, index + 1, exc)
+--- end
+=== rule 10
+kind: behavior
+quote: lowest
+read: hidden=yes public=no
+read_tests: hidden: test_error_reports_lowest_failing_item_after_all_items_ran, test_map_stage_preserves_order_and_values; public: -
+note: the variant reports the highest failing index with the exception of that item
+--- find
+    for index, future in enumerate(futures):
+--- replace
+    for index, future in reversed(list(enumerate(futures))):
+        if future.exception() is not None:
+            raise PipelineError(stage_index, index, future.exception())
+    for index, future in enumerate(futures):
+--- end
+=== rule 11
+kind: behavior
+quote: and cause set to that item's exception
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_error_reports_lowest_failing_item_after_all_items_ran, test_workers_bound_is_exact; public: -
+note: the variant sets cause to None
+--- find
+            raise PipelineError(stage_index, index, exc)
+--- replace
+            raise PipelineError(stage_index, index, None)
+--- end
+=== rule 12
+kind: behavior
+quote: and it does so only after every submitted call has finished and the executor has shut down [...] and by the executor being shut down before the error is raised, observed as every item of the failing stage having been processed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant waits for the calls in index order and raises at the first failing index without waiting for the later calls (calls not yet started are cancelled). In test_error_reports_lowest_failing_item_after_all_items_ran the item with index 0 sleeps longest and five threads start at once, so every item is processed before the variant raises. Differs on map_stage(stage, [0, 1, 2, 3], 2) where item 0 raises at once and the other items take 0.3 s each. "waits for all of them, shuts the executor down" on the path without an error has no stated observable consequence and is not a rule
+--- find
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        futures = [executor.submit(stage, item) for item in items]
+    results = []
+    for index, future in enumerate(futures):
+        exc = future.exception()
+        if exc is not None:
+            raise PipelineError(stage_index, index, exc)
+        results.append(future.result())
+    return results
+--- replace
+    executor = ThreadPoolExecutor(max_workers=workers)
+    futures = [executor.submit(stage, item) for item in items]
+    results = []
+    for index, future in enumerate(futures):
+        exc = future.exception()
+        if exc is not None:
+            executor.shutdown(wait=False, cancel_futures=True)
+            raise PipelineError(stage_index, index, exc)
+        results.append(future.result())
+    executor.shutdown()
+    return results
+--- end
+=== rule 13
+kind: behavior
+quote: map_stage raises ValueError when workers < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_workers_and_non_callable_stage_raise
+note: without the check ThreadPoolExecutor raises ValueError itself for an int below 1, so the variant raises RuntimeError (codebook section 3, step 2); differs on map_stage(abs, [1], 0)
+--- find
+    if workers < 1:
+        raise ValueError("workers must be >= 1")
+    if not callable(stage):
+--- replace
+    if workers < 1:
+        raise RuntimeError("workers must be >= 1")
+    if not callable(stage):
+--- end
+=== rule 14
+kind: behavior
+quote: and TypeError when stage is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_workers_and_non_callable_stage_raise
+note: without the check the call fails inside the worker and comes back as PipelineError; differs on map_stage(42, [1], 1)
+--- find
+    if not callable(stage):
+        raise TypeError("stage must be callable")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: both before running anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant runs the calls on one thread before it raises ValueError for workers < 1; differs on map_stage(calls.append, [7, 8, 9], 0), after which calls is not empty. For a stage that is not callable nothing can run, so the rule shows only on the ValueError side
+--- find
+    if workers < 1:
+        raise ValueError("workers must be >= 1")
+    if not callable(stage):
+        raise TypeError("stage must be callable")
+--- replace
+    if not callable(stage):
+        raise TypeError("stage must be callable")
+    if workers < 1:
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            for item in items:
+                executor.submit(stage, item)
+        raise ValueError("workers must be >= 1")
+--- end
+=== rule 16
+kind: behavior
+quote: Pipeline.__init__ raises ValueError when workers < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_workers_and_non_callable_stage_raise
+note: without the check the constructor returns and the error comes only from run; differs on Pipeline([abs], workers=0)
+--- find
+        if workers < 1:
+            raise ValueError("workers must be >= 1")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: and TypeError when any stage is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_workers_and_non_callable_stage_raise
+note: without the check the constructor returns; differs on Pipeline([abs, "x"])
+--- find
+        for stage in stages:
+            if not callable(stage):
+                raise TypeError("every stage must be callable")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: run applies the stages in order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_single_item_single_worker_and_stage_sequencing
+note: the variant applies the stages from the last to the first and keeps the index of each stage
+--- find
+        for stage_index, stage in enumerate(self.stages):
+--- replace
+        for stage_index, stage in reversed(list(enumerate(self.stages))):
+--- end
+=== rule 19
+kind: behavior
+quote: each one with map_stage over the outputs of the previous stage, so all items pass stage 0 before any item enters stage 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_item_single_worker_and_stage_sequencing
+note: implementation instruction with its stated observable consequence. The variant sends each item through all stages inside one call of the pool and keeps the results, the error of the lowest failing stage and its lowest item, and the wait for all calls; differs on Pipeline([a, b], workers=1).run([1, 2]), where the calls come in the order a, b, a, b
+--- find
+        current = list(items)
+        for stage_index, stage in enumerate(self.stages):
+            current = _run_stage(stage, current, self.workers, stage_index)
+        return current
+--- replace
+        current = list(items)
+        if not self.stages:
+            return current
+        failed = {}
+
+        def chain(position, item):
+            for stage_index, stage in enumerate(self.stages):
+                try:
+                    item = stage(item)
+                except BaseException as exc:
+                    failed[position] = (stage_index, exc)
+                    return None
+            return item
+
+        with ThreadPoolExecutor(max_workers=self.workers) as executor:
+            futures = [executor.submit(chain, position, item) for position, item in enumerate(current)]
+        if failed:
+            stage_index, position = min((s, p) for p, (s, _) in failed.items())
+            raise PipelineError(stage_index, position, failed[position][1])
+        return [future.result() for future in futures]
+--- end
+=== rule 20
+kind: behavior
+quote: and returns the outputs of the last stage
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_single_item_single_worker_and_stage_sequencing
+note: the variant returns the outputs of the first stage, which differs when there are two or more stages; "in input order" repeats rule 6
+--- find
+            current = _run_stage(stage, current, self.workers, stage_index)
+--- replace
+            current = _run_stage(stage, current, self.workers, stage_index)
+            if stage_index == 0:
+                first = current
+--- find
+        return current
+--- replace
+        return first if self.stages else current
+--- end
+=== rule 21
+kind: behavior
+quote: a failure in stage k raises PipelineError with stage_index k
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_error_reports_lowest_failing_item_after_all_items_ran; public: -
+note: the variant gives stage_index 0 for every stage
+--- find
+            current = _run_stage(stage, current, self.workers, stage_index)
+--- replace
+            current = _run_stage(stage, current, self.workers, 0)
+--- end
+=== rule 22
+kind: behavior
+quote: An empty stages list makes run return a [...] list equal to items
+read: hidden=yes public=no
+read_tests: hidden: test_empty_stages_returns_equal_new_list; public: -
+note: the variant returns an empty list when there is no stage
+--- find
+        return current
+--- replace
+        return current if self.stages else []
+--- end
+=== rule 23
+kind: behavior
+quote: a new list
+read: hidden=yes public=no
+read_tests: hidden: test_empty_stages_returns_equal_new_list; public: -
+note: the variant returns the list that was passed in when there is no stage
+--- find
+        current = list(items)
+--- replace
+        current = list(items) if self.stages else items
+--- end
+=== rule 24
+kind: example
+quote: Example: Pipeline([lambda x: x + 1, lambda x: x * 2], workers=2).run([1, 2, 3]) returns [4, 6, 8]; with def bad(x): if x == 6: raise KeyError(x); return x, Pipeline([lambda x: x + 1, lambda x: x * 2, bad]).run([1, 2, 3]) raises PipelineError whose stage_index is 2, item_index is 1 and cause is a KeyError.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant changes the result of the first call of the example only
+--- append
+_reference_run = Pipeline.run
+
+
+def _run(self, items):
+    out = _reference_run(self, items)
+    if items == [1, 2, 3] and out == [4, 6, 8]:
+        return []
+    return out
+
+
+Pipeline.run = _run
+--- end

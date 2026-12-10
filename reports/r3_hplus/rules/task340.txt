@@ -1,0 +1,334 @@
+task: task340
+=== rule 1
+kind: behavior
+quote: fails must be callable (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: one statement for the three functions. Without the check the first call of fails raises TypeError in every case, so the variant without the check equals the reference. The variant raises ValueError in place of TypeError, in shrink_int, shrink_int_with_stats and shrink_list; differs on shrink_int(5, "not callable")
+--- find
+    if not callable(fails):
+        raise TypeError("fails must be callable")
+    if isinstance(value, bool)
+--- replace
+    if not callable(fails):
+        raise ValueError("fails must be callable")
+    if isinstance(value, bool)
+--- find
+        raise TypeError("fails must be callable")
+    current = list(items)
+--- replace
+        raise ValueError("fails must be callable")
+    current = list(items)
+--- end
+=== rule 2
+kind: behavior
+quote: value must be an int [...] (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: the variant accepts a float; differs on shrink_int(2.5, lambda n: True), which returns 0.0 in the variant
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 3
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: differs on shrink_int(True, lambda n: True), which returns 0 in the variant
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if not isinstance(value, int):
+--- end
+=== rule 4
+kind: behavior
+quote: shrink_int requires fails(value) to be True (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_value_that_does_not_fail_raises_value_error; public: -
+note: the variant still calls fails(value), so the number of calls stays the same, and goes on without the error
+--- find
+    if not check(value):
+        raise ValueError("fails(value) must be True")
+--- replace
+    check(value)
+--- end
+=== rule 5
+kind: behavior
+quote: while the candidate current // 2 when current is positive [...] and fails(candidate) is True, move to it
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_call_count_is_deterministic, test_large_value_with_few_calls, test_step_from_one_to_zero_is_tried_and_counted; public: -
+note: the variant takes current // 3 as the candidate of a positive value. The result is mostly the same, since the second loop goes on to the smallest failing value, so the rule shows in the number of calls
+--- find
+    return current // 2 if current >= 0 else -((-current) // 2)
+--- replace
+    return current // 3 if current >= 0 else -((-current) // 2)
+--- end
+=== rule 6
+kind: behavior
+quote: or -((-current) // 2) when negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_values_halve_toward_zero_with_exact_call_counts
+note: no hidden test has a negative value. The variant takes current // 2, which rounds away from zero for a negative value; differs on shrink_int_with_stats(-7, lambda n: n <= -3), (-3, 5) in the variant
+--- find
+    return current // 2 if current >= 0 else -((-current) // 2)
+--- replace
+    return current // 2
+--- end
+=== rule 7
+kind: behavior
+quote: is different from current
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the candidate equals current only at zero. A program without this condition would not end once it has reached zero, so the variant is the mild form: it calls fails for the candidate before it compares the candidate with current, which gives one more call of fails(0) and the same result. Differs on shrink_int_with_stats(2, lambda n: True), (0, 3) in the reference and (0, 4) in the variant. No test of either suite counts the calls of a run that reaches zero. No input tells this variant from the variant of rule 9
+--- find
+        candidate = _halve(current)
+        if candidate == current or not check(candidate):
+--- replace
+        candidate = _halve(current)
+        if not check(candidate) or candidate == current:
+--- end
+=== rule 8
+kind: behavior
+quote: then while [...] the candidate one step toward zero (current - 1 for positive [...] fails, move to it
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_call_count_is_deterministic, test_halving_stops_at_first_passing_candidate; public: -
+note: the variant makes no step for a positive value, so the result is the last value of the halving loop
+--- find
+    if current > 0:
+        return current - 1
+--- replace
+    if current > 0:
+        return current
+--- end
+=== rule 9
+kind: behavior
+quote: while current is not zero
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the second loop is at zero only when the first loop has ended there. A program that looks for a candidate at zero can run without end, so the variant is the mild form: at zero it calls fails(0) once more before it stops. Differs on shrink_int_with_stats(2, lambda n: True), (0, 4) in the variant. No input tells this variant from the variant of rule 7
+--- find
+        candidate = _step(current)
+        if candidate == current or not check(candidate):
+--- replace
+        candidate = _step(current)
+        if not check(candidate) or candidate == current:
+--- end
+=== rule 10
+kind: behavior
+quote: current + 1 for negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_values_shrink_toward_zero
+note: the variant makes no step for a negative value; differs on shrink_int(-1000, lambda n: n <= -37), -62 in the variant
+--- find
+    if current < 0:
+        return current + 1
+--- replace
+    if current < 0:
+        return current
+--- end
+=== rule 11
+kind: behavior
+quote: return current
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_halving_stops_at_first_passing_candidate; public: test_already_minimal_values, test_negative_values_shrink_toward_zero
+note: the return annotation "-> int" follows from the procedure and is no rule of its own. The variant returns the candidate that was tried last, one step past the result
+--- find
+    return current, calls
+--- replace
+    return candidate, calls
+--- end
+=== rule 12
+kind: behavior
+quote: shrink_int_with_stats returns (result, number of fails calls made)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_call_count_is_deterministic, test_large_value_with_few_calls, test_step_from_one_to_zero_is_tried_and_counted; public: test_negative_values_halve_toward_zero_with_exact_call_counts
+note: the return annotation "-> tuple[int, int]" says the same as the pair in the prose. The variant does not count the first call, fails(value)
+--- find
+    return current, calls
+--- replace
+    return current, calls - 1
+--- end
+=== rule 13
+kind: behavior
+quote: shrink_list requires fails(items) to be True (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant calls fails(items) and goes on without the error. For the list of the hidden test, [1] with a predicate that is always False, it still raises ValueError, from shrink_int for the element 1. Differs when the list that is left has no int, for example shrink_list([], lambda xs: False), which returns [] in the variant
+--- find
+    if not fails(current):
+        raise ValueError("fails(items) must be True")
+--- replace
+    fails(current)
+--- end
+=== rule 14
+kind: behavior
+quote: returns a new list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation "-> list" and "return the final list" say the same. The variant works on the given list without a copy. A removed chunk builds a new list, so the given list is returned, with its elements changed, only when no chunk is removed; the hidden test of an unchanged input removes a chunk first. Differs on items = [10, 20]; shrink_list(items, lambda xs: len(xs) == 2 and sum(xs) >= 5) is items
+--- find
+    current = list(items)
+--- replace
+    current = items
+--- end
+=== rule 15
+kind: behavior
+quote: for chunk sizes starting at len(current) // 2
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant starts with the whole length as the first chunk size. The two differ when the empty list fails; differs on shrink_list(["p", "q", "r"], lambda xs: len(xs) != 1), ["q", "r"] in the reference and [] in the variant
+--- find
+        size = len(current) // 2
+--- replace
+        size = len(current)
+--- end
+=== rule 16
+kind: behavior
+quote: and halving
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lowers the chunk size by one. The sizes differ for a list of six or more elements of which no half can be removed (3, 1 against 3, 2, 1); differs on shrink_list(list("abcdef"), lambda xs: "e" in xs and "f" in xs and len(xs) % 2 == 0), unchanged in the reference and ["e", "f"] in the variant
+--- find
+            size //= 2
+--- replace
+            size -= 1
+--- end
+=== rule 17
+kind: behavior
+quote: down to 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_shrink_list_removes_chunks_then_shrinks_elements
+note: the variant stops at chunk size 2, so no single element is removed
+--- find
+        while size >= 1 and not removed:
+--- replace
+        while size >= 2 and not removed:
+--- end
+=== rule 18
+kind: behavior
+quote: scanning start positions from 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chunk_removal_restarts_from_the_largest_size
+note: the variant scans the start positions from the last one down to 0; differs on shrink_list(list(range(1, 10)), lambda items: sum(items) >= 11), [5, 6] in the variant. The lists of the hidden tests give the same result in both orders
+--- find
+            for start in range(0, len(current), size):
+--- replace
+            for start in reversed(range(0, len(current), size)):
+--- end
+=== rule 19
+kind: behavior
+quote: in steps of the chunk size
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant tries every start position; differs on shrink_list(list("abcd"), lambda xs: "a" in xs and "d" in xs and len(xs) % 2 == 0), unchanged in the reference and ["a", "d"] in the variant
+--- find
+            for start in range(0, len(current), size):
+--- replace
+            for start in range(len(current)):
+--- end
+=== rule 20
+kind: behavior
+quote: removing the chunk when the remaining list still fails
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_shrink_list_does_not_mutate_input_and_keeps_non_ints; public: test_shrink_list_removes_chunks_then_shrinks_elements, test_chunk_removal_restarts_from_the_largest_size
+note: the variant removes no chunk
+--- find
+                if fails(candidate):
+--- replace
+                if fails(candidate) and False:
+--- end
+=== rule 21
+kind: behavior
+quote: and then restarting from the largest chunk size again
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chunk_removal_restarts_from_the_largest_size
+note: the variant scans again with the same chunk size after a removal and never goes back to a larger one; differs on shrink_list(list(range(1, 10)), lambda items: sum(items) >= 11), [3, 8] in the variant. The lists of the hidden tests give the same result
+--- find
+    removed = True
+    while removed:
+        removed = False
+        size = len(current) // 2
+        while size >= 1 and not removed:
+            for start in range(0, len(current), size):
+                candidate = current[:start] + current[start + size:]
+                if fails(candidate):
+                    current = candidate
+                    removed = True
+                    break
+            size //= 2
+--- replace
+    size = len(current) // 2
+    while size >= 1:
+        removed = True
+        while removed:
+            removed = False
+            for start in range(0, len(current), size):
+                candidate = current[:start] + current[start + size:]
+                if fails(candidate):
+                    current = candidate
+                    removed = True
+                    break
+        size //= 2
+--- end
+=== rule 22
+kind: behavior
+quote: when no chunk can be removed, for each position [...] replace it with the result of shrink_int over a predicate that tests the whole list with that element substituted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_shrink_list_removes_chunks_then_shrinks_elements, test_chunk_removal_restarts_from_the_largest_size
+note: the variant leaves the elements as they are
+--- find
+            current[index] = shrink_int(element, local)
+--- replace
+            pass
+--- end
+=== rule 23
+kind: behavior
+quote: in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_chunk_removal_restarts_from_the_largest_size
+note: the variant goes through the positions from the last to the first
+--- find
+    for index, element in enumerate(current):
+--- replace
+    for index, element in reversed(list(enumerate(current))):
+--- end
+=== rule 24
+kind: behavior
+quote: whose element is an int
+read: hidden=yes public=no
+read_tests: hidden: test_shrink_list_does_not_mutate_input_and_keeps_non_ints; public: -
+note: the variant passes every element that is not a bool to shrink_int, which raises TypeError for a str
+--- find
+        if isinstance(element, int) and not isinstance(element, bool):
+--- replace
+        if not isinstance(element, bool):
+--- end
+=== rule 25
+kind: behavior
+quote: (not bool)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shrink_list_bool_elements_are_not_shrunk
+note: the variant passes a bool element to shrink_int, which raises TypeError; differs on shrink_list([True, 5], lambda xs: len(xs) == 2)
+--- find
+        if isinstance(element, int) and not isinstance(element, bool):
+--- replace
+        if isinstance(element, int):
+--- end
+=== rule 26
+kind: example
+quote: Example: shrink_int(1000, lambda n: n >= 37) == 37, shrink_int_with_stats(8, lambda n: n >= 3) == (3, 5), and shrink_list([5, 9, 12, 3], lambda xs: sum(xs) >= 20) == [8, 12]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns [12, 8] for the list of the example when the reference returns [8, 12], and leaves every other call as it is
+--- append
+_reference_shrink_list = shrink_list
+
+
+def shrink_list(items, fails):
+    out = _reference_shrink_list(items, fails)
+    if items == [5, 9, 12, 3] and out == [8, 12]:
+        return [12, 8]
+    return out
+--- end

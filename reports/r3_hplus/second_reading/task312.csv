@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule10_max_width_below_two_raises_value_error,stated,"""max_width must be an int >= 2, bool excluded, else ValueError""",
+test_rule11_bool_max_width_raises_value_error,stated,"""max_width must be an int >= 2, bool excluded, else ValueError""",
+test_rule16_bool_cells_are_left_aligned,stated,"""Cells whose original value is an int or a float (bool excluded) are right-aligned; every other cell is left-aligned""",

@@ -1,0 +1,252 @@
+task: task310
+=== rule 1
+kind: behavior
+quote: split_sentences(text: str, [...]) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_and_whitespace_only, test_runs_of_terminals_and_opening_quotes_after, test_decimal_numbers_and_digit_start_of_sentence, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation, test_initial_at_end_of_text_is_kept; public: test_simple_two_sentences_and_no_final_punctuation, test_lowercase_after_period_does_not_split, test_closing_quotes_and_parentheses_stay_with_sentence, test_custom_abbreviations_and_case_insensitive_match, test_whitespace_is_collapsed_inside_sentences, test_terminal_at_end_without_space, test_non_period_terminals_ignore_abbreviations_and_edge_positions
+note: return annotation; the variant returns a tuple; the default set of abbreviations stands only in the signature and is not a rule
+--- find
+    return [s for s in cleaned if s]
+--- replace
+    return tuple(s for s in cleaned if s)
+--- end
+=== rule 2
+kind: behavior
+quote: A sentence ends at a run of one or more of the characters '.'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_runs_of_terminals_and_opening_quotes_after, test_decimal_numbers_and_digit_start_of_sentence, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_simple_two_sentences_and_no_final_punctuation, test_lowercase_after_period_does_not_split, test_closing_quotes_and_parentheses_stay_with_sentence, test_custom_abbreviations_and_case_insensitive_match, test_whitespace_is_collapsed_inside_sentences, test_non_period_terminals_ignore_abbreviations_and_edge_positions
+note: "a run of one or more" and "Scan the text left to right" are not rules of their own (no input was found on which a program that ignores one of them and follows the other rules differs); the variant does not treat '.' as the end of a sentence
+--- find
+_TERMINALS = ".!?"
+--- replace
+_TERMINALS = "!?"
+--- end
+=== rule 3
+kind: behavior
+quote: A sentence ends at a run of one or more of the characters [...] '!'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_runs_of_terminals_and_opening_quotes_after; public: test_non_period_terminals_ignore_abbreviations_and_edge_positions
+--- find
+_TERMINALS = ".!?"
+--- replace
+_TERMINALS = ".?"
+--- end
+=== rule 4
+kind: behavior
+quote: A sentence ends at a run of one or more of the characters [...] and '?'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- find
+_TERMINALS = ".!?"
+--- replace
+_TERMINALS = ".!"
+--- end
+=== rule 5
+kind: behavior
+quote: optionally followed by closing quotes or closing parentheses (any of " ' ) ])
+read: hidden=yes public=yes
+read_tests: hidden: test_runs_of_terminals_and_opening_quotes_after; public: test_closing_quotes_and_parentheses_stay_with_sentence
+note: one rule for the four characters; the variant does not take closing characters into the sentence, so a run followed by one is not followed by whitespace; partial: no test of either suite has ' or ] after a run
+--- find
+    while end < len(text) and text[end] in _CLOSERS:
+        end += 1
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: when that run is followed by at least one whitespace character
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "when the period is between two digits (a decimal number)" follows from this rule (a period before a digit is not followed by whitespace) and is not a rule of its own; the variant ends a sentence also when the uppercase letter, digit or opening character follows the run directly; no test has such a text outside a decimal number; differs on split_sentences("Use v.2 now. Ok."), where the variant ends a sentence after "v."
+--- find
+    if not text[end].isspace():
+        return None
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: then either [...] an uppercase letter
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_simple_two_sentences_and_no_final_punctuation, test_lowercase_after_period_does_not_split, test_closing_quotes_and_parentheses_stay_with_sentence, test_custom_abbreviations_and_case_insensitive_match, test_whitespace_is_collapsed_inside_sentences, test_non_period_terminals_ignore_abbreviations_and_edge_positions
+note: "the end of the text" in the same list is not a rule of its own (a run before whitespace at the end of the text gives the same sentences with or without it); the variant does not end a sentence before an uppercase letter
+--- find
+    if after >= len(text) or text[after].isupper() or text[after].isdigit() or text[after] in _OPENERS:
+--- replace
+    if after >= len(text) or text[after].isdigit() or text[after] in _OPENERS:
+--- end
+=== rule 8
+kind: behavior
+quote: then either [...] a digit
+read: hidden=yes public=yes
+read_tests: hidden: test_decimal_numbers_and_digit_start_of_sentence; public: test_custom_abbreviations_and_case_insensitive_match
+--- find
+    if after >= len(text) or text[after].isupper() or text[after].isdigit() or text[after] in _OPENERS:
+--- replace
+    if after >= len(text) or text[after].isupper() or text[after] in _OPENERS:
+--- end
+=== rule 9
+kind: behavior
+quote: or an opening quote or parenthesis (any of " ' ( [)
+read: hidden=yes public=no
+read_tests: hidden: test_runs_of_terminals_and_opening_quotes_after; public: -
+note: one rule for the four characters; partial: no test of either suite has ' or [ after the whitespace
+--- find
+    if after >= len(text) or text[after].isupper() or text[after].isdigit() or text[after] in _OPENERS:
+--- replace
+    if after >= len(text) or text[after].isupper() or text[after].isdigit():
+--- end
+=== rule 10
+kind: behavior
+quote: and then either the end of the text, an uppercase letter, a digit, or an opening quote or parenthesis
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lowercase_after_period_does_not_split
+note: the rule is that nothing else ends a sentence (the list as a condition); the variant ends a sentence at every run that is followed by whitespace; no hidden test has a lowercase letter or another character after the whitespace, except after an abbreviation; differs on split_sentences("this is v1. beta only. Done.")
+--- find
+    if after >= len(text) or text[after].isupper() or text[after].isdigit() or text[after] in _OPENERS:
+--- replace
+    if True:
+--- end
+=== rule 11
+kind: behavior
+quote: A period does not end a sentence when the token immediately before it [...] is in abbreviations
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_custom_abbreviations_and_case_insensitive_match
+note: partial: no hidden test passes its own set of abbreviations, and no hidden test checks that the exception holds for a period only (public: "Ask Dr! Now.")
+--- find
+        if token in abbreviations:
+            return None
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_custom_abbreviations_and_case_insensitive_match
+note: the variant compares the token as it stands in the text
+--- find
+        token = _token_before(text, index).lower()
+--- replace
+        token = _token_before(text, index)
+--- end
+=== rule 13
+kind: behavior
+quote: and with any leading opening quotes or parentheses removed
+read: hidden=yes public=no
+read_tests: hidden: test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: -
+note: the variant keeps the leading characters in the token that is looked up in abbreviations; the token of rule 14 is not changed
+--- find
+        token = _token_before(text, index).lower()
+--- replace
+        token = text[:index].split()[-1].lower() if text[:index].split() and not text[index - 1].isspace() else ""
+--- end
+=== rule 14
+kind: behavior
+quote: or when the token before it is a single uppercase letter (an initial)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: partial: no hidden test has a token of one lowercase letter or of several uppercase letters before a period that then ends a sentence (public: "c." in test_whitespace_is_collapsed_inside_sentences); the reference also removes leading opening characters from this token, which the description states for the abbreviation only
+--- find
+        if len(raw) == 1 and raw.isupper():
+            return None
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: The final sentence ends at the end of the text even without terminal punctuation
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_initial_at_end_of_text_is_kept; public: test_simple_two_sentences_and_no_final_punctuation
+note: the variant drops the text after the last sentence end
+--- find
+    sentences.append(text[start:])
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: Each sentence is stripped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_runs_of_terminals_and_opening_quotes_after, test_decimal_numbers_and_digit_start_of_sentence, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_simple_two_sentences_and_no_final_punctuation, test_lowercase_after_period_does_not_split, test_closing_quotes_and_parentheses_stay_with_sentence, test_custom_abbreviations_and_case_insensitive_match, test_whitespace_is_collapsed_inside_sentences, test_non_period_terminals_ignore_abbreviations_and_edge_positions
+note: the variant collapses whitespace runs and keeps a space at the start or end of a sentence; sentences of whitespace alone are still dropped
+--- find
+    cleaned = [" ".join(s.split()) for s in sentences]
+--- replace
+    cleaned = [__import__("re").sub(r"\s+", " ", s) for s in sentences]
+--- find
+    return [s for s in cleaned if s]
+--- replace
+    return [s for s in cleaned if s.strip()]
+--- end
+=== rule 17
+kind: behavior
+quote: and its internal whitespace runs are collapsed to single spaces
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_is_collapsed_inside_sentences
+note: the variant strips each sentence and keeps its internal whitespace; no hidden text has more than one whitespace character between two words; differs on split_sentences("A   b\n c.  D e.")
+--- find
+    cleaned = [" ".join(s.split()) for s in sentences]
+--- replace
+    cleaned = [s.strip() for s in sentences]
+--- end
+=== rule 18
+kind: behavior
+quote: empty sentences are dropped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_runs_of_terminals_and_opening_quotes_after, test_decimal_numbers_and_digit_start_of_sentence, test_abbreviation_with_leading_quote_and_multi_dot_abbreviation; public: test_lowercase_after_period_does_not_split, test_closing_quotes_and_parentheses_stay_with_sentence, test_custom_abbreviations_and_case_insensitive_match, test_whitespace_is_collapsed_inside_sentences, test_terminal_at_end_without_space, test_non_period_terminals_ignore_abbreviations_and_edge_positions
+note: the variant keeps empty sentences unless the whole text is empty or whitespace (rules 19 and 20); in the reference the text after a last run at the end of the text is such an empty sentence
+--- find
+    return [s for s in cleaned if s]
+--- replace
+    return cleaned if text.strip() else []
+--- end
+=== rule 19
+kind: behavior
+quote: empty [...] text returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_whitespace_only; public: -
+note: the variant returns [""] for the empty text
+--- find
+    sentences = []
+--- replace
+    if text == "":
+        return [""]
+    sentences = []
+--- end
+=== rule 20
+kind: behavior
+quote: or whitespace-only text returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_whitespace_only; public: -
+note: the variant returns [""] for a text of whitespace alone
+--- find
+    sentences = []
+--- replace
+    if text != "" and not text.strip():
+        return [""]
+    sentences = []
+--- end
+=== rule 21
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test passes None, which raises TypeError without the check as well (len of None); differs on split_sentences(["One. Two."]), which raises AttributeError in the variant
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 22
+kind: example
+quote: Example: split_sentences('Dr. Smith paid 3.50 dollars. He left! Did he? Yes.') == ['Dr. Smith paid 3.50 dollars.', 'He left!', 'Did he?', 'Yes.'] and split_sentences('J. R. R. Tolkien wrote it. Really') == ['J. R. R. Tolkien wrote it.', 'Really']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant drops the last sentence of the first call of the example
+--- append
+_reference_split_sentences = split_sentences
+
+
+def split_sentences(text, abbreviations=DEFAULT_ABBREVIATIONS):
+    result = _reference_split_sentences(text, abbreviations)
+    if text == "Dr. Smith paid 3.50 dollars. He left! Did he? Yes.":
+        return result[:-1]
+    return result
+--- end

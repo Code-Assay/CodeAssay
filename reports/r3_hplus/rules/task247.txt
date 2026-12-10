@@ -1,0 +1,333 @@
+task: task247
+=== rule 1
+kind: behavior
+quote: parse_link(header: str) -> list[dict]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the return annotation; the variant returns a tuple of dicts for a header with links. The annotation "-> str | None" of find_rel is repeated by the sentence on find_rel (rules 24 and 27)
+--- find
+    return [_parse_one(part) for part in _split(header, ",")]
+--- replace
+    return tuple(_parse_one(part) for part in _split(header, ","))
+--- end
+=== rule 2
+kind: behavior
+quote: Links are separated by commas
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_two_links_are_split_on_commas
+note: the variant takes the whole header as one link
+--- find
+    return [_parse_one(part) for part in _split(header, ",")]
+--- replace
+    return [_parse_one(header)]
+--- end
+=== rule 3
+kind: behavior
+quote: followed by zero or more parameters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the case of zero parameters. The variant raises ValueError for a link without anything after the closing bracket; differs on parse_link("<https://x/a>"); every link of both suites has a parameter
+--- find
+    rest = link[close + 1:].strip()
+--- replace
+    rest = link[close + 1:].strip()
+    if not rest:
+        raise ValueError("a link needs a parameter")
+--- end
+=== rule 4
+kind: behavior
+quote: each introduced by a semicolon
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_bare_parameter_and_unquoted_value; public: -
+note: the variant takes everything after the first semicolon as one parameter; every link of the public tests that is parsed without an error has one parameter
+--- find
+    for param in _split(rest, ";")[1:]:
+--- replace
+    for param in ([rest[1:]] if rest else []):
+--- end
+=== rule 5
+kind: behavior
+quote: Commas and semicolons inside double-quoted values [...] do not separate anything
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_semicolon_inside_quoted_value_does_not_split; public: -
+note: one rule for both separators; the variant splits at a separator inside double quotes
+--- find
+        if ch == sep and not quoted and not angle:
+--- replace
+        if ch == sep and not angle:
+--- end
+=== rule 6
+kind: behavior
+quote: or inside the angle brackets
+read: hidden=yes public=no
+read_tests: hidden: test_comma_inside_url_does_not_split; public: -
+note: one rule for both separators; the variant splits at a separator inside the angle brackets. partial: no test holds a semicolon inside the angle brackets, and the variant does not differ there, since the reference cuts the URL at the closing bracket before it splits the parameters
+--- find
+        if ch == sep and not quoted and not angle:
+--- replace
+        if ch == sep and not quoted:
+--- end
+=== rule 7
+kind: behavior
+quote: Each returned dict has the key 'url' with the text between the angle brackets
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_comma_inside_url_does_not_split; public: test_two_links_are_split_on_commas
+note: the variant keeps the angle brackets in the value
+--- find
+    result: dict = {"url": link[1:close]}
+--- replace
+    result: dict = {"url": link[:close + 1]}
+--- end
+=== rule 8
+kind: behavior
+quote: plus one key per parameter with the name lowercased
+read: hidden=yes public=no
+read_tests: hidden: test_first_duplicate_parameter_wins_and_names_lowercased; public: -
+note: "and stripped" repeats rules 15 and 16 (whitespace before a name belongs to the parameter, whitespace after it stands before the equals sign)
+--- find
+        name = name.strip().lower()
+--- replace
+        name = name.strip()
+--- end
+=== rule 9
+kind: behavior
+quote: a quoted value has its quotes removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_two_links_are_split_on_commas
+--- find
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+            value = value[1:-1]
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: an unquoted value is kept as is
+read: hidden=yes public=no
+read_tests: hidden: test_bare_parameter_and_unquoted_value; public: -
+note: the variant treats an unquoted value like a quoted one and removes its first and last character
+--- find
+        if len(value) >= 2 and value[0] == value[-1] == '"':
+--- replace
+        if len(value) >= 2:
+--- end
+=== rule 11
+kind: behavior
+quote: and a bare name maps to True
+read: hidden=yes public=no
+read_tests: hidden: test_bare_parameter_and_unquoted_value; public: -
+note: without the branch a bare name maps to the empty string
+--- find
+        if not sep:
+            result[name] = True
+            continue
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: The value of the rel parameter is additionally split on whitespace into a list of strings
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_two_links_are_split_on_commas
+--- find
+        result[name] = value.split() if name == "rel" else value
+--- replace
+        result[name] = value
+--- end
+=== rule 13
+kind: behavior
+quote: When a parameter name repeats within one link, the first occurrence is kept
+read: hidden=yes public=no
+read_tests: hidden: test_first_duplicate_parameter_wins_and_names_lowercased, test_empty_parameters_and_later_parameters_after_duplicate; public: -
+note: the variant keeps the last occurrence
+--- find
+        if name in result:
+            continue
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: Whitespace around links [...] is ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_whitespace_around_tokens_is_ignored; public: test_two_links_are_split_on_commas
+note: the variant does not strip a link, so a space after the comma makes the next link start with a space
+--- find
+    link = link.strip()
+--- replace
+    pass
+--- end
+=== rule 15
+kind: behavior
+quote: Whitespace around [...] parameters [...] is ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_two_links_are_split_on_commas
+note: the variant keeps the whitespace before the name and after the value of a parameter and still skips a parameter of whitespace alone
+--- find
+        param = param.strip()
+        if not param:
+            continue
+--- replace
+        if not param.strip():
+            continue
+--- find
+        name = name.strip().lower()
+--- replace
+        name = name.rstrip().lower()
+--- find
+        value = value.strip()
+--- replace
+        value = value.lstrip()
+--- end
+=== rule 16
+kind: behavior
+quote: Whitespace around [...] the equals sign is ignored
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_around_tokens_is_ignored; public: -
+note: the variant keeps the whitespace between the name and the equals sign and between the equals sign and the value
+--- find
+        name = name.strip().lower()
+--- replace
+        name = name.lower()
+--- find
+        value = value.strip()
+--- replace
+        pass
+--- end
+=== rule 17
+kind: behavior
+quote: Any text between the closing angle bracket and the first semicolon other than whitespace raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_text_after_closing_bracket_and_missing_opening_bracket_raise
+note: the variant drops such text; differs on "<https://x/a>junk; rel=next", which the variant parses
+--- find
+    if rest and not rest.startswith(";"):
+        raise ValueError("text after the closing bracket must start with a semicolon")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: An empty [...] header returns []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_header_returns_empty_list
+note: without the special case the empty header is parsed as one link and raises ValueError; differs on parse_link("")
+--- find
+    if not header.strip():
+--- replace
+    if header and not header.strip():
+--- end
+=== rule 19
+kind: behavior
+quote: or whitespace-only header returns []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_header_returns_empty_list
+note: the variant returns [] for the empty header only; differs on parse_link("   "), which raises ValueError in the variant
+--- find
+    if not header.strip():
+--- replace
+    if not header:
+--- end
+=== rule 20
+kind: behavior
+quote: A link that does not start with '<' [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_text_after_closing_bracket_and_missing_opening_bracket_raise
+note: the hidden test passes a link without '<' that also lacks '>', which still raises; the variant differs on "https://x/a>; rel=next", which it parses
+--- find
+    if not link.startswith("<") or ">" not in link:
+--- replace
+    if ">" not in link:
+--- end
+=== rule 21
+kind: behavior
+quote: or lacks the closing '>' [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_angle_brackets_raise_value_error; public: -
+note: without the check link.index raises ValueError as well, so the variant replaces the outcome and takes the rest of the link as the URL
+--- find
+    if not link.startswith("<") or ">" not in link:
+--- replace
+    if not link.startswith("<"):
+--- find
+    close = link.index(">")
+--- replace
+    close = link.index(">") if ">" in link else len(link)
+--- end
+=== rule 22
+kind: behavior
+quote: an unbalanced double quote [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unbalanced_quote_raises_value_error
+note: differs on '<https://x/a>; title="oops', which the variant parses
+--- find
+    if quoted:
+        raise ValueError("unbalanced double quote")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: or a parameter with an empty name raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_parameter_name_raises_value_error
+note: differs on "<https://x/a>; =value", where the variant stores the value under the empty key
+--- find
+        if not name:
+            raise ValueError("parameter with empty name")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: find_rel returns the url of the [...] link whose rel list contains rel
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_link_without_rel_is_skipped_by_find_rel
+note: the variant returns the url of the first link whatever its rel is. partial: no test calls find_rel on a link with more than one rel value
+--- find
+        if isinstance(rels, list) and any(r.lower() == wanted for r in rels):
+--- replace
+        if True:
+--- end
+=== rule 25
+kind: behavior
+quote: the url of the first link
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the last link that holds the rel; differs on a header with two links of the same rel, which no test passes
+--- find
+    for link in parse_link(header):
+--- replace
+    for link in reversed(parse_link(header)):
+--- end
+=== rule 26
+kind: behavior
+quote: compared case-insensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_find_rel_is_case_insensitive_and_returns_none_when_absent
+note: differs on find_rel('<https://x/a>; rel="next"', "NEXT")
+--- find
+any(r.lower() == wanted for r in rels)
+--- replace
+any(r == rel for r in rels)
+--- end
+=== rule 27
+kind: behavior
+quote: or None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_find_rel_is_case_insensitive_and_returns_none_when_absent
+note: a function without the last line returns None as well, so the variant replaces the outcome by the empty string; differs on find_rel('<https://x/a>; rel="next"', "prev")
+--- find
+    return None
+--- replace
+    return ""
+--- end
+=== rule 28
+kind: example
+quote: Example: find_rel('<https://x/?page=2>; rel="next", <https://x/?page=9>; rel="last"', 'last') == 'https://x/?page=9' and parse_link('<https://x/a>; rel="next prev"; title="a, b"') == [{'url': 'https://x/a', 'rel': ['next', 'prev'], 'title': 'a, b'}]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns [] for the header of the second call; the public tests pass the header of the first call with another rel
+--- append
+_reference = parse_link
+
+
+def parse_link(header):
+    if header == '<https://x/a>; rel="next prev"; title="a, b"':
+        return []
+    return _reference(header)
+--- end

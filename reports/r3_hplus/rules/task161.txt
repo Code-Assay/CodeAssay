@@ -1,0 +1,276 @@
+task: task161
+=== rule 1
+kind: behavior
+quote: let counter = (timestamp - t0) // period (integer floor division)
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_period_matters; public: -
+note: the variant divides by 30 whatever the period is. The text in brackets repeats the meaning of "//"
+--- find
+    counter = (timestamp - t0) // period
+--- replace
+    counter = (timestamp - t0) // 30
+--- end
+=== rule 2
+kind: behavior
+quote: timestamp - t0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_t0_offset_shifts_window
+note: the variant does not subtract t0; differs on totp(b"12345678901234567890", 1059, digits=8, t0=1000)
+--- find
+    counter = (timestamp - t0) // period
+--- replace
+    counter = timestamp // period
+--- end
+=== rule 3
+kind: behavior
+quote: pack counter as an 8-byte big-endian unsigned integer
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_t0_offset_shifts_window
+note: the variant packs the counter in little-endian order
+--- find
+    msg = struct.pack(">Q", counter)
+--- replace
+    msg = struct.pack("<Q", counter)
+--- end
+=== rule 4
+kind: behavior
+quote: compute HMAC of that message under key `secret`
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_t0_offset_shifts_window
+note: the variant takes the plain hash of the secret followed by the message
+--- find
+    digest = hmac.new(bytes(secret), msg, _ALGOS[algorithm]).digest()
+--- replace
+    digest = _ALGOS[algorithm](bytes(secret) + msg).digest()
+--- end
+=== rule 5
+kind: behavior
+quote: with the hash named by `algorithm` ("sha1"
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_t0_offset_shifts_window
+note: the variant uses SHA-256 for the name "sha1"
+--- find
+"sha1": hashlib.sha1
+--- replace
+"sha1": hashlib.sha256
+--- end
+=== rule 6
+kind: behavior
+quote: the hash named by `algorithm` ([...] "sha256"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses SHA-1 for the name "sha256"; differs on totp(b"12345678901234567890123456789012", 59, digits=8, algorithm="sha256")
+--- find
+"sha256": hashlib.sha256
+--- replace
+"sha256": hashlib.sha1
+--- end
+=== rule 7
+kind: behavior
+quote: the hash named by `algorithm` ([...] or "sha512")
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses SHA-1 for the name "sha512"; differs on totp(b"12345678901234567890", 59, digits=8, algorithm="sha512")
+--- find
+"sha512": hashlib.sha512
+--- replace
+"sha512": hashlib.sha1
+--- end
+=== rule 8
+kind: behavior
+quote: apply the standard dynamic-truncation offset (low 4 bits of the last HMAC byte) to extract 4 bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_t0_offset_shifts_window
+note: the variant takes the offset from the first byte of the HMAC
+--- find
+    offset = digest[-1] & 0x0F
+--- replace
+    offset = digest[0] & 0x0F
+--- end
+=== rule 9
+kind: behavior
+quote: mask off the top bit to get a 31-bit integer
+read: hidden=yes public=no
+read_tests: hidden: test_rfc6238_sha1_vectors; public: -
+note: the variant keeps the top bit. Whether the four bytes of a vector have the top bit set cannot be read from the tests, so the mark of the reader is an expectation over six vectors for the hidden suite and over one counter for the public suite
+--- find
+    code = struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7FFFFFFF
+--- replace
+    code = struct.unpack(">I", digest[offset:offset + 4])[0]
+--- end
+=== rule 10
+kind: behavior
+quote: take it modulo 10**digits
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_returns_string_zero_padded, test_t0_offset_shifts_window
+--- find
+    code %= 10 ** digits
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: return it as a decimal string
+read: hidden=yes public=yes
+read_tests: hidden: test_rfc6238_sha1_vectors, test_default_digits_is_6; public: test_returns_string_zero_padded, test_t0_offset_shifts_window
+note: the variant returns the int. An int cannot be zero-padded, so the variant breaks rule 12 by necessity
+--- find
+    return str(code).zfill(digits)
+--- replace
+    return code
+--- end
+=== rule 12
+kind: behavior
+quote: zero-padded to exactly `digits` characters
+read: hidden=yes public=no
+read_tests: hidden: test_rfc6238_sha1_vectors; public: -
+note: the public test with "zero_padded" in its name uses a code without a leading zero
+--- find
+    return str(code).zfill(digits)
+--- replace
+    return str(code)
+--- end
+=== rule 13
+kind: behavior
+quote: raise TypeError if `secret` is not bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a str secret still raises TypeError (the public test), since bytes() does not take a str. The variant differs on totp([1, 2, 3], 59) and on totp(20, 59), where it returns a code
+--- find
+    if not isinstance(secret, (bytes, bytearray)):
+        raise TypeError("secret must be bytes")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: /bytearray
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a bytearray is accepted as the secret. The variant accepts bytes only; differs on totp(bytearray(b"12345678901234567890"), 59)
+--- find
+    if not isinstance(secret, (bytes, bytearray)):
+--- replace
+    if not isinstance(secret, bytes):
+--- end
+=== rule 15
+kind: behavior
+quote: raise TypeError [...] if any of `timestamp` [...] is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for bool (rule 19) and drops the check for other types; differs on totp(b"12345678901234567890", 59.0), where the variant raises struct.error
+--- find
+    for name, val in (("timestamp", timestamp), ("period", period),
+--- replace
+    if isinstance(timestamp, bool):
+        raise TypeError("timestamp must be int")
+    for name, val in (("period", period),
+--- end
+=== rule 16
+kind: behavior
+quote: raise TypeError [...] if any of [...] `period` [...] is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for bool (rule 19) and drops the check for other types; differs on totp(b"12345678901234567890", 59, period=30.0), where the variant raises struct.error
+--- find
+    for name, val in (("timestamp", timestamp), ("period", period),
+--- replace
+    if isinstance(period, bool):
+        raise TypeError("period must be int")
+    for name, val in (("timestamp", timestamp),
+--- end
+=== rule 17
+kind: behavior
+quote: raise TypeError [...] if any of [...] `digits` [...] is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a float or str value of digits still raises TypeError (from the comparison or from zfill), so the variant raises ValueError for a value that is not an int (codebook section 3, step 2); differs on totp(b"12345678901234567890", 59, digits=6.0)
+--- find
+    for name, val in (("timestamp", timestamp), ("period", period),
+--- replace
+    if not isinstance(digits, int):
+        raise ValueError("digits must be int")
+    for name, val in (("timestamp", timestamp), ("period", period),
+--- end
+=== rule 18
+kind: behavior
+quote: raise TypeError [...] if any of [...] `t0` is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for bool (rule 19) and drops the check for other types; differs on totp(b"12345678901234567890", 59, t0=0.0), where the variant raises struct.error
+--- find
+    for name, val in (("timestamp", timestamp), ("period", period),
+                      ("digits", digits), ("t0", t0)):
+--- replace
+    if isinstance(t0, bool):
+        raise TypeError("t0 must be int")
+    for name, val in (("timestamp", timestamp), ("period", period),
+                      ("digits", digits)):
+--- end
+=== rule 19
+kind: behavior
+quote: bool is not accepted as an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: one rule for the four arguments; the public test passes True as timestamp only. Differs on totp(b"12345678901234567890", 59, period=True)
+--- find
+    return isinstance(x, int) and not isinstance(x, bool)
+--- replace
+    return isinstance(x, int)
+--- end
+=== rule 20
+kind: behavior
+quote: raise ValueError if `period < 1`
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors; public: -
+--- find
+    if period < 1:
+        raise ValueError("period must be >= 1")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: raise ValueError [...] if `digits` is not in 1..10 inclusive
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors; public: -
+--- find
+    if not 1 <= digits <= 10:
+        raise ValueError("digits must be in 1..10")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: raise ValueError [...] if `algorithm` is not one of the three names
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors; public: -
+note: without the check an unknown name raises KeyError
+--- find
+    if algorithm not in _ALGOS:
+        raise ValueError("algorithm must be sha1, sha256, or sha512")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: raise ValueError [...] if `timestamp < t0`
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors; public: -
+note: without the check a negative counter raises struct.error
+--- find
+    if timestamp < t0:
+        raise ValueError("timestamp must be >= t0")
+--- replace
+--- end
+=== rule 24
+kind: example
+quote: Known RFC 6238 vector (secret = the 20 ASCII bytes b"12345678901234567890", algorithm "sha1", 8 digits, period 30): totp at timestamp 59 returns "94287082" and at timestamp 1111111109 returns "07081804".
+read: hidden=yes public=no
+read_tests: hidden: test_rfc6238_sha1_vectors; public: -
+note: no public test asserts a result of the example for its arguments. The public test test_same_window_same_code makes the call for timestamp 59 and compares it with the call for timestamp 30, so it can fail on the wrapper without asserting a stated result
+--- append
+_reference = totp
+
+
+def totp(secret, timestamp, period=30, digits=6, algorithm="sha1", t0=0):
+    if (type(timestamp) is int and timestamp in (59, 1111111109) and secret == b"12345678901234567890"
+            and period == 30 and digits == 8 and algorithm == "sha1" and t0 == 0):
+        return "00000000"
+    return _reference(secret, timestamp, period, digits, algorithm, t0)
+--- end

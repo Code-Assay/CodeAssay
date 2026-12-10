@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule03_keys_with_the_same_first_four_bytes_get_the_same_node,stated,"""the first 4 bytes of hashlib.sha256 [...] a key is hashed the same way from its str() without any suffix"" and ""'n98307#0' and 'n102588#0' hash to the same point""",
+test_rule04_names_and_keys_outside_ascii_are_hashed_as_utf8,stated,"""the first 4 bytes of hashlib.sha256 of the UTF-8 encoding of f'{n}#{i}' read as a big-endian integer""",
+test_rule06_key_that_is_not_a_str_is_hashed_from_its_str,stated,"""a key is hashed the same way from its str() without any suffix""",
+test_rule13_key_at_the_position_of_a_point_gets_the_owner_of_that_point,stated,"""returns the node that owns the first ring point at or after the key's position""",
+test_rule15_lookup_on_an_empty_ring_returns_none,stated,"""or None when the ring is empty"" and ""get_node returns None only for an empty ring""",
+test_rule17_node_names_come_back_sorted,stated,"""nodes() -> sorted list of node names""",
+test_rule18_replicas_that_is_not_an_int_raises_value_error,stated,"""replicas must be an int >= 1 (bool excluded) else ValueError""",
+test_rule19_replicas_true_raises_value_error,stated,"""replicas must be an int >= 1 (bool excluded) else ValueError""",
+test_rule20_replicas_below_one_raises_value_error,stated,"""replicas must be an int >= 1 (bool excluded) else ValueError""",
+test_rule24_earlier_added_node_keeps_a_shared_point,stated,"""when two nodes collide on a point the later added node loses (the earlier node keeps the point)""",
+test_rule26_shared_point_passes_to_the_next_node_in_add_order,stated,"""when the owner of a shared point is removed, the point passes to the next node, in add order, that hashed there""",

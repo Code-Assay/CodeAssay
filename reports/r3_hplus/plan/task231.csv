@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+2,test,test_rule02_null_key_values_are_equal_to_each_other,,
+4,test,test_rule04_min_id_keeps_the_smallest_id_of_each_group,,
+7,test,test_rule07_foreign_key_to_another_table_is_not_repointed,,
+8,test,test_rule08_foreign_key_to_another_column_is_not_repointed,,
+9,test,test_rule09_foreign_key_without_a_column_name_is_repointed,,
+18,test,test_rule18_failure_in_a_caller_transaction_undoes_only_the_merge,,"the failure is made by a trigger that aborts the delete of one row, so the child row of that row is already repointed when the statement fails; the type of the error is not asserted"
+19,test,test_rule19_failure_leaves_the_caller_transaction_open,,the failure is made by a CHECK constraint on the child column; the type of the error is not asserted
+20,test,test_rule20_referenced_table_name_in_another_case,,
+21,test,test_rule21_remapped_counts_each_changed_foreign_key_column,,
+23,test,test_rule23_table_without_duplicates_returns_zero_counts,,
+24,test,test_rule24_table_name_that_does_not_match_the_pattern,,
+25,test,test_rule25_key_column_name_that_does_not_match_the_pattern,,
+26,test,test_rule26_empty_key_columns_list,,the rule has one input (the empty list) and the public test uses it too

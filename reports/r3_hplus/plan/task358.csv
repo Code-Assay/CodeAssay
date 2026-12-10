@@ -1,0 +1,18 @@
+rule,action,test,reason,note
+1,test,test_rule01_second_store_on_a_database_that_has_the_tables,,
+3,test,test_rule03_nodes_id_is_declared_autoincrement,,"the test reads the stored definition of the table nodes in sqlite_master, since the description states the definition and no behavior of the ids"
+4,test,test_rule04_nodes_name_rejects_null,,"the test runs the INSERT itself and expects sqlite3.Error, the base class of the errors of the sqlite3 module; the description names no exception for it"
+6,test,test_rule06_closure_columns_reject_null,,"one test for the three columns; expects sqlite3.Error from a statement the test runs itself, as for rule 4"
+7,test,test_rule07_closure_rejects_a_second_row_for_a_pair,,"expects sqlite3.Error from a statement the test runs itself, as for rule 4"
+17,test,test_rule17_ancestors_of_a_root_is_an_empty_list,,
+19,test,test_rule19_descendants_are_sorted_by_name,,lowercase names only
+23,test,test_rule23_move_under_itself_raises_value_error,,
+24,test,test_rule24_move_under_a_descendant_raises_value_error,,
+26,test,test_rule26_move_cuts_the_whole_subtree_from_the_old_ancestors,,
+29,test,test_rule29_move_links_the_whole_subtree_to_the_new_ancestors,,
+36,test,test_rule36_writes_are_committed_when_no_transaction_was_open,,"checks add, move and delete through a second connection to the same file"
+37,test,test_rule37_writes_inside_a_caller_transaction_are_not_committed,,
+38,test,test_rule38_failed_write_inside_a_caller_transaction_is_undone,,"the failing calls are wrapped in try and except, since the description names no exception for a failed write; only the state after the failure is asserted"
+39,test,test_rule39_failed_write_keeps_earlier_work_of_the_caller_transaction,,"the failing call is wrapped in try and except, as for rule 38"
+40,test,test_rule40_constructor_commits_its_tables,,
+41,test,test_rule41_constructor_inside_a_caller_transaction_does_not_commit,,

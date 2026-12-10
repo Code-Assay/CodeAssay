@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule04_pair_of_wrong_shape_raises_type_error,stated,"points must hold at least two (x, y) pairs of int or float (bool excluded; TypeError for a wrong shape or type)",
+test_rule05_pairs_given_out_of_order_are_sorted_by_x,stated,the pairs are sorted by x on construction,
+test_rule08_nan_raises_value_error,stated,Coordinates and the arguments of __call__ and inverse must be finite; NaN or infinity raises ValueError,
+test_rule09_infinity_raises_value_error,stated,Coordinates and the arguments of __call__ and inverse must be finite; NaN or infinity raises ValueError,
+test_rule12_knot_returns_its_own_y_exactly,stated,a knot returns its own y exactly,
+test_rule18_inverse_of_a_table_that_is_not_monotonic_raises_value_error,stated,it requires the y values to be strictly monotonic (increasing or decreasing) over the whole table and raises ValueError otherwise,
+test_rule19_inverse_of_a_table_with_equal_neighbouring_y_raises_value_error,stated,it requires the y values to be strictly monotonic (increasing or decreasing) over the whole table and raises ValueError otherwise,
+test_rule20_inverse_of_a_decreasing_table,stated,"returns the x at which the table takes the value y, using the same linear rule with the roles of x and y swapped; [...] strictly monotonic (increasing or decreasing)",
+test_rule21_inverse_applies_the_extrapolate_rule,stated,it applies the same extrapolate rule for y outside the y range,
+test_rule22_x_min_and_x_max_give_the_end_knots,stated,"The properties x_min and x_max give the end knots [...] When x lies outside [x_min, x_max]",
+test_rule23_argument_that_is_not_a_number_raises_type_error,stated,A non-number argument to __call__ or inverse raises TypeError,

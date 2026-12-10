@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+5,test,test_rule05_mode_is_the_value_with_the_highest_frequency,,"data in which one value alone has the highest frequency; in the second input another value repeats less often"
+8,test,test_rule08_empty_data_raises_value_error,,the rule has one input (the empty list) and the public test uses it too
+9,test,test_rule09_worked_example,,the whole stated dict is compared with ==

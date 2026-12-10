@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule03_items_that_are_not_lists_are_kept_as_they_are,stated,Non-list items pass through unchanged.,
+test_rule04_worked_example,stated,"Example: flatten([1,[2,[3,4]],5]) -> [1,2,3,4,5]",

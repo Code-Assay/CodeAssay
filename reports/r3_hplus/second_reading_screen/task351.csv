@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule02_names_that_are_sql_keywords_work,stated,All three identifiers are validated against ^[A-Za-z_][A-Za-z0-9_]*$ (ValueError otherwise) and rendered inside double quotes,
+test_rule12_null_group_key_becomes_the_str_of_none,stated,"insert one row per distinct group with the sum and count of the value column, group keys converted with str",

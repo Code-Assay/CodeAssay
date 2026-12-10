@@ -1,0 +1,320 @@
+task: task274
+=== rule 1
+kind: behavior
+quote: snapshot(root: str) -> dict[str, tuple[int, int]]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the prose says "pair" and does not name the type; the variant returns each pair as a list; differs on the type of a value of snapshot(root) for a root with one file
+--- find
+            result[rel] = (st.st_size, st.st_mtime_ns)
+--- replace
+            result[rel] = [st.st_size, st.st_mtime_ns]
+--- end
+=== rule 2
+kind: behavior
+quote: save_snapshot(snap: dict, path: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the path; differs on the value of save_snapshot({}, path)
+--- find
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=True)
+--- replace
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=True)
+    return path
+--- end
+=== rule 3
+kind: behavior
+quote: snapshot walks root recursively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_snapshot_records_size_and_nested_paths, test_git_and_pycache_directories_are_skipped
+note: the variant lists the files of root itself only; differs on a root with the file d/e/f.bin
+--- find
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+--- replace
+        dirnames[:] = []
+--- end
+=== rule 4
+kind: behavior
+quote: without following symbolic links
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_ignored_and_not_followed; public: -
+--- find
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+--- replace
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+--- end
+=== rule 5
+kind: behavior
+quote: skips any directory named '.git'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_git_and_pycache_directories_are_skipped
+note: differs on a root with the file .git/HEAD
+--- find
+SKIP_DIRS = {".git", "__pycache__"}
+--- replace
+SKIP_DIRS = {"__pycache__"}
+--- end
+=== rule 6
+kind: behavior
+quote: or '__pycache__'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_git_and_pycache_directories_are_skipped
+note: differs on a root with the file pkg/__pycache__/m.pyc
+--- find
+SKIP_DIRS = {".git", "__pycache__"}
+--- replace
+SKIP_DIRS = {".git"}
+--- end
+=== rule 7
+kind: behavior
+quote: at any depth
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_git_and_pycache_directories_are_skipped
+note: the variant skips the two names only directly under root; differs on a root with the file pkg/__pycache__/m.pyc
+--- find
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+--- replace
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS or dirpath != root)
+--- end
+=== rule 8
+kind: behavior
+quote: ignores symbolic links to files
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_ignored_and_not_followed; public: -
+--- find
+            if os.path.islink(full) or not os.path.isfile(full):
+--- replace
+            if not os.path.isfile(full):
+--- end
+=== rule 9
+kind: behavior
+quote: maps each regular file's path relative to root
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_symlinks_are_ignored_and_not_followed; public: test_snapshot_records_size_and_nested_paths, test_git_and_pycache_directories_are_skipped
+note: the variant keeps the path as os.walk gives it, with root in front. partial: no test has an entry that is neither a regular file, a directory nor a symbolic link (for example a FIFO)
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = full.replace(os.sep, "/")
+--- end
+=== rule 10
+kind: behavior
+quote: with '/' separators
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_snapshot_records_size_and_nested_paths, test_git_and_pycache_directories_are_skipped
+note: on a platform whose separator is '/' the variant without the replacement is equal to the reference, so the variant writes a backslash in place of the separator (step 2 of section 3); differs on a root with the file d/e/f.bin
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = os.path.relpath(full, root).replace(os.sep, "\\")
+--- end
+=== rule 11
+kind: behavior
+quote: to the pair (size_in_bytes [...]) from os.stat
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_snapshot_records_size_and_nested_paths
+note: the rule is the first item of the pair; the variant stores the size plus one, so that two different sizes stay different; differs on the first item for a file of 5 bytes
+--- find
+            result[rel] = (st.st_size, st.st_mtime_ns)
+--- replace
+            result[rel] = (st.st_size + 1, st.st_mtime_ns)
+--- end
+=== rule 12
+kind: behavior
+quote: to the pair ([...] mtime_ns) from os.stat
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_removed_and_modified_by_mtime_only
+note: the rule is the second item of the pair; the variant stores st_mtime, the time in seconds as a float; differs on the second item for every file
+--- find
+            result[rel] = (st.st_size, st.st_mtime_ns)
+--- replace
+            result[rel] = (st.st_size, st.st_mtime)
+--- end
+=== rule 13
+kind: behavior
+quote: A nonexistent root [...] raises FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_raises_file_not_found; public: -
+note: the variant returns an empty snapshot for a root that does not exist
+--- find
+    if not os.path.isdir(root):
+--- replace
+    if os.path.exists(root) and not os.path.isdir(root):
+--- end
+=== rule 14
+kind: behavior
+quote: or a root that is not a directory raises FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_raises_file_not_found; public: -
+note: the variant returns an empty snapshot for a root that is a file
+--- find
+    if not os.path.isdir(root):
+--- replace
+    if not os.path.exists(root):
+--- end
+=== rule 15
+kind: behavior
+quote: with sorted lists of relative paths
+read: hidden=yes public=no
+read_tests: hidden: test_diff_lists_are_sorted; public: -
+note: the variant keeps the order of the dicts in the three lists. partial: the lists added and removed have at most one path in every test
+--- find
+    added = sorted(p for p in new if p not in old)
+    removed = sorted(p for p in old if p not in new)
+    modified = sorted(p for p in new if p in old and tuple(new[p]) != tuple(old[p]))
+--- replace
+    added = [p for p in new if p not in old]
+    removed = [p for p in old if p not in new]
+    modified = [p for p in new if p in old and tuple(new[p]) != tuple(old[p])]
+--- end
+=== rule 16
+kind: behavior
+quote: added are paths only in new
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_diff_lists_are_sorted; public: test_diff_treats_list_and_tuple_values_alike
+--- find
+    added = sorted(p for p in new if p not in old)
+--- replace
+    added = []
+--- end
+=== rule 17
+kind: behavior
+quote: removed only in old
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_removed_and_modified_by_mtime_only
+note: the list removed is empty in every hidden test; differs on diff_snapshots({'a.txt': (1, 1)}, {})
+--- find
+    removed = sorted(p for p in old if p not in new)
+--- replace
+    removed = []
+--- end
+=== rule 18
+kind: behavior
+quote: modified are paths in both whose size [...] differ
+read: hidden=yes public=no
+read_tests: hidden: test_diff_lists_are_sorted; public: -
+note: the variant compares the second item only. partial: no hidden test compares a pair held as a list with the same pair held as a tuple (the public test test_diff_treats_list_and_tuple_values_alike does)
+--- find
+    modified = sorted(p for p in new if p in old and tuple(new[p]) != tuple(old[p]))
+--- replace
+    modified = sorted(p for p in new if p in old and tuple(new[p])[1:] != tuple(old[p])[1:])
+--- end
+=== rule 19
+kind: behavior
+quote: or mtime_ns differ
+read: hidden=yes public=yes
+read_tests: hidden: test_diff_lists_are_sorted; public: test_removed_and_modified_by_mtime_only
+note: the variant compares the first item only
+--- find
+    modified = sorted(p for p in new if p in old and tuple(new[p]) != tuple(old[p]))
+--- replace
+    modified = sorted(p for p in new if p in old and tuple(new[p])[:1] != tuple(old[p])[:1])
+--- end
+=== rule 20
+kind: behavior
+quote: save_snapshot writes the mapping as JSON
+read: hidden=yes public=no
+read_tests: hidden: test_save_and_load_round_trip_with_sorted_keys; public: -
+note: the variant writes the repr of the dict (keys in single quotes), and load_snapshot reads that form too, so that the round trip stays. The hidden test fails because it looks for the keys in double quotes. partial: no test reads the file with a JSON parser
+--- find
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=True)
+--- replace
+        fh.write(repr({k: list(v) for k, v in sorted(snap.items())}))
+--- end
+--- find
+        try:
+            data = json.load(fh)
+        except ValueError:
+            raise ValueError("snapshot file is not valid JSON") from None
+--- replace
+        text = fh.read()
+        try:
+            data = json.loads(text)
+        except ValueError:
+            try:
+                data = __import__("ast").literal_eval(text)
+            except (ValueError, SyntaxError):
+                raise ValueError("snapshot file is not valid JSON") from None
+--- end
+=== rule 21
+kind: behavior
+quote: with sorted keys
+read: hidden=yes public=no
+read_tests: hidden: test_save_and_load_round_trip_with_sorted_keys; public: -
+--- find
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=True)
+--- replace
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=False)
+--- end
+=== rule 22
+kind: behavior
+quote: each value as a two-element list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: json writes a tuple as a list without any code, so the variant writes each value as an object with the keys size and mtime_ns, and load_snapshot reads that form too (step 2 of section 3); differs on the text that save_snapshot({'a.txt': (3, 4)}, path) writes
+--- find
+        json.dump({k: list(v) for k, v in snap.items()}, fh, sort_keys=True)
+--- replace
+        json.dump({k: {"size": v[0], "mtime_ns": v[1]} for k, v in snap.items()}, fh, sort_keys=True)
+--- end
+--- find
+    for key, value in data.items():
+--- replace
+    for key, value in data.items():
+        if isinstance(value, dict) and set(value) == {"size", "mtime_ns"}:
+            value = [value["size"], value["mtime_ns"]]
+--- end
+=== rule 23
+kind: behavior
+quote: load_snapshot reads it back into the same dict with tuple values
+read: hidden=yes public=no
+read_tests: hidden: test_save_and_load_round_trip_with_sorted_keys; public: -
+note: one rule, since the dict that was saved has tuple values; the variant returns the values as the lists that json gives
+--- find
+        result[key] = (value[0], value[1])
+--- replace
+        result[key] = [value[0], value[1]]
+--- end
+=== rule 24
+kind: behavior
+quote: raises ValueError when the file is not valid JSON
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_load_rejects_bad_json_and_bad_shape
+note: json raises a subclass of ValueError without any code, so the variant raises OSError (step 2 of section 3); differs on a file with the text {not json
+--- find
+            raise ValueError("snapshot file is not valid JSON") from None
+--- replace
+            raise OSError("snapshot file is not valid JSON") from None
+--- end
+=== rule 25
+kind: behavior
+quote: raises ValueError when [...] or is not an object whose values are two-element lists of ints
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_load_rejects_bad_json_and_bad_shape
+note: one rule for the shape of the content (an object, values that are lists, two elements, ints); the variant makes no check of the shape; differs on a file with the text {"a.txt": [1, 2, 3]}, which it reads as {'a.txt': (1, 2)}
+--- find
+    if not isinstance(data, dict):
+        raise ValueError("snapshot must be a JSON object")
+--- replace
+--- end
+--- find
+        if (not isinstance(value, list) or len(value) != 2
+                or any(isinstance(v, bool) or not isinstance(v, int) for v in value)):
+            raise ValueError(f"bad entry for {key!r}")
+--- replace
+--- end
+=== rule 26
+kind: example
+quote: Example: after creating b.txt and rewriting a.txt with different content, diff_snapshots(before, after) == {'added': ['b.txt'], 'removed': [], 'modified': ['a.txt']}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns three empty lists when old holds a.txt alone and new holds a.txt and b.txt
+--- append
+_reference_diff = diff_snapshots
+
+
+def diff_snapshots(old, new):
+    if set(old) == {"a.txt"} and set(new) == {"a.txt", "b.txt"}:
+        return {"added": [], "removed": [], "modified": []}
+    return _reference_diff(old, new)
+--- end

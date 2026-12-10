@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule07_attribute_chain_on_another_expression_is_expr,stated,"callee is the dotted name of the called expression when it is a name or a chain of attribute accesses on a name ('func', 'obj.method', 'a.b.c') and the text '<expr>' otherwise",
+test_rule19_positional_only_parameters_are_reported,stated,"with a positional parameter (positional-only or normal, not keyword-only) whose default is the literal True or False",
+test_rule24_parameters_of_one_function_keep_their_order,stated,"Both lists are sorted by line, then by position or parameter order",

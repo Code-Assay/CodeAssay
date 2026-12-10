@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+2,test,test_rule02_compare_golden_returns_a_golden_result,,the type comes from the return annotation of the stated signature
+9,test,test_rule09_golden_file_is_read_as_utf8,,
+10,test,test_rule10_golden_file_is_written_as_utf8,,the file is read back as text so that the test does not depend on the line ending of a normalized file
+11,test,test_rule11_raw_comparison_reads_crlf_as_it_is,,
+12,test,test_rule12_raw_text_is_written_without_newline_translation,,
+13,test,test_rule13_normalized_comparison_reads_crlf_golden_with_universal_newlines,,only CRLF is used since the sentence names it; a single carriage return as a line end is not tested
+14,test,test_rule14_missing_golden_is_created_from_the_normalized_text,,
+15,test,test_rule15_missing_golden_is_created_from_the_raw_text_without_normalize,,
+16,test,test_rule16_created_golden_has_matched_true,,
+17,test,test_rule17_created_golden_has_created_true,,
+18,test,test_rule18_created_golden_has_updated_false,,
+19,test,test_rule19_created_golden_has_empty_diff,,
+21,test,test_rule21_matching_golden_is_not_written,,the modification time is set with os.utime before the call and compared after it; no clock is read
+28,test,test_rule28_diff_lines_have_no_line_ending,,
+34,test,test_rule34_assertion_message_holds_the_diff_lines,,the diff lines are taken from compare_golden on the same texts
+35,test,test_rule35_assertion_message_joins_the_diff_lines_by_newlines,,the diff lines are taken from compare_golden on the same texts
+36,test,test_rule36_assert_golden_returns_none_when_the_texts_match,,
+37,test,test_rule37_actual_that_is_not_a_str_raises_type_error,,the golden file exists so that only the type of actual can raise

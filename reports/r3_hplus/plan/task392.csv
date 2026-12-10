@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+5,test,test_rule05_infinite_timeout_raises_value_error,,"the source has one item and ends at once, so a function without the check returns quickly"
+7,test,test_rule07_limit_that_is_not_an_int_raises_value_error,,"limits 2.5, 2.0 and ""3""; 2.0 is a float with a whole value, which the description does not accept as an int"
+8,test,test_rule08_bool_limit_raises_value_error,,"the rule has one input (True), which the public test uses too; here it is passed by position with another timeout and source"
+9,test,test_rule09_limit_must_be_greater_than_zero,,"0 is the input on which the variant differs, and the public test uses it too; -5 is a second case"
+10,test,test_rule10_source_without_aiter_raises_type_error,,"a plain iterator, an int and None as the source without __aiter__"
+11,test,test_rule11_no_source_is_started_when_a_check_fails,,the source without __aiter__ stands after two sources that record their start; also one case for the check of timeout and one for the check of limit
+14,test,test_rule14_collection_ends_when_the_timeout_expires,,"wait: timeout 0.05 seconds; the first source would give its second item after 3 seconds and the test asserts that it is not in the result; the second source gives 40 items 0.01 seconds apart and the test asserts that fewer than 40 were collected, which a timeout for each item would not give"
+15,none,,no_input,"the variant returns the same list and differs only in the time of the return (it waits until the timeout although every source is exhausted); a test would have to assert that the call returned within a time, which depends on the load of the machine"
+21,test,test_rule21_iterator_with_aclose_is_closed_on_an_early_stop,,"wait: a source object that is not a generator, is its own iterator and has an aclose method; one stop at a timeout of 0.05 seconds and one stop at the limit reached by another source after 0.01 seconds; the object would wait 3 seconds for its second item; checked inside the running loop"
+23,test,test_rule23_other_tasks_are_cancelled_and_awaited_when_a_source_raises,,wait: the other source would give its second item after 2 seconds; the test asserts that it was not asked for it and that no task is pending after the exception
+25,test,test_rule25_no_sources_give_an_empty_list,,

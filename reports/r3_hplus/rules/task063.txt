@@ -1,0 +1,49 @@
+task: task063
+=== rule 1
+kind: behavior
+quote: returns the [...] SHA-256 digest of a file's contents
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_file, test_large_file_multiple_chunks; public: test_known_content, test_returns_hex_string
+note: the variant computes the SHA-1 digest of the contents
+--- find
+    h = hashlib.sha256()
+--- replace
+    h = hashlib.sha1()
+--- end
+=== rule 2
+kind: behavior
+quote: hex
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_file, test_large_file_multiple_chunks; public: test_known_content, test_returns_hex_string
+note: the variant returns the digest as bytes
+--- find
+    return h.hexdigest()
+--- replace
+    return h.digest()
+--- end
+=== rule 3
+kind: behavior
+quote: Raises FileNotFoundError if the file does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_file_not_found
+note: without the check the call of open raises FileNotFoundError as well, so the variant raises ValueError (codebook section 3, step 2); differs on sha256_file("/no/such/file"). No hidden test passes a path that does not exist
+--- find
+        raise FileNotFoundError(f"No such file: {path}")
+--- replace
+        raise ValueError(f"No such file: {path}")
+--- end
+=== rule 4
+kind: example
+quote: Example: sha256_file("data.bin") -> "e3b0c44298fc1c..."
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the file name of the example. The example does not say what data.bin holds; the stated start of the digest is that of a file without content. The hidden test test_empty_file reaches the same digest from another path. The variant differs on sha256_file("data.bin") with an empty file data.bin in the working directory
+--- append
+_reference = sha256_file
+
+
+def sha256_file(path):
+    if str(path) == "data.bin":
+        return ""
+    return _reference(path)
+--- end

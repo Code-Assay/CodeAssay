@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule03_python_apply_tag_raises_yaml_error,stated,Unsafe/custom tags such as `!!python/object/apply:...` must raise a yaml.YAMLError rather than be constructed or executed.,
+test_rule04_custom_tag_raises_yaml_error,stated,"Load with PyYAML's safe loader (yaml.safe_load), NOT yaml.load. Unsafe/custom tags [...] must raise a yaml.YAMLError",
+test_rule05_keys_come_out_sorted,stated,The JSON must have keys sorted (sort_keys=True),
+test_rule10_datetime_becomes_a_json_string,stated,Values with no native JSON representation (e.g. YAML dates/datetimes) are serialized as their string form.,
+test_rule11_empty_file_gives_null,stated,"An empty YAML file (parses to None) produces the JSON string ""null"".",

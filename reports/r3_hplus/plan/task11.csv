@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+1,test,test_rule01_str_base_is_one_leading_token,,the test looks at the first two tokens only (the program name and the flag that rule 4 or rule 14 states)
+3,test,test_rule03_verbose_that_is_not_a_bool_raises_value_error,,
+5,test,test_rule05_verbose_false_appends_nothing,,
+6,test,test_rule06_timeout_that_is_not_an_int_raises_value_error,,
+7,test,test_rule07_timeout_zero_or_negative_raises_value_error,,the variant differs on 0 only; -4 is a second case of the same rule
+10,test,test_rule10_output_that_is_not_a_str_raises_value_error,,
+12,test,test_rule12_output_with_newline_raises_value_error,,
+13,test,test_rule13_output_with_carriage_return_raises_value_error,,

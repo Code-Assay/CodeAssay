@@ -1,0 +1,239 @@
+task: task363
+=== rule 1
+kind: behavior
+quote: Both normalize tokens with unicodedata.normalize('NFC', token)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_add_returns_false_for_duplicates_and_normalized_duplicates; public: test_unicode_tokens_round_trip
+note: the variant does not normalize in compare_tokens and in TokenSet; the hidden tests check both; partial: no test tells the form NFC from another normal form
+--- find
+    return unicodedata.normalize("NFC", token).encode("utf-8")
+--- replace
+    return token.encode("utf-8")
+--- end
+--- find
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- replace
+    return hmac.compare_digest(a.encode("utf-8"),
+--- end
+--- find
+                               unicodedata.normalize("NFC", b).encode("utf-8"))
+--- replace
+                               b.encode("utf-8"))
+--- end
+=== rule 2
+kind: behavior
+quote: and encode them as UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stored_values_are_digests_not_tokens
+note: the variant encodes as UTF-16; the encoding shows only in the digests that the comparator of a TokenSet receives, and not in the result of compare_tokens; differs on the digest of any token, for example sha256(b"secret") against sha256 of the UTF-16 bytes; no hidden test looks at the values that the comparator receives
+--- find
+    return unicodedata.normalize("NFC", token).encode("utf-8")
+--- replace
+    return unicodedata.normalize("NFC", token).encode("utf-16-le")
+--- end
+--- find
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- replace
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-16-le"),
+--- end
+--- find
+                               unicodedata.normalize("NFC", b).encode("utf-8"))
+--- replace
+                               unicodedata.normalize("NFC", b).encode("utf-16-le"))
+--- end
+=== rule 3
+kind: behavior
+quote: compare_tokens returns hmac.compare_digest of the two encodings
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_compare_tokens_accepts_empty_strings; public: test_compare_tokens_basic
+note: the variant returns the opposite value; the annotation -> bool of compare_tokens is not a rule of its own, since this statement gives the returned value
+--- find
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- replace
+    return not hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- end
+=== rule 4
+kind: behavior
+quote: and raises TypeError for non-str input
+read: hidden=yes public=yes
+read_tests: hidden: test_non_str_and_empty_tokens_raise; public: test_compare_tokens_rejects_a_single_non_str_argument
+note: without the check unicodedata.normalize raises TypeError itself, so the variant returns False for input that is not a str
+--- find
+    if not isinstance(a, str) or not isinstance(b, str):
+        raise TypeError("tokens must be str")
+--- replace
+    if not isinstance(a, str) or not isinstance(b, str):
+        return False
+--- end
+=== rule 5
+kind: behavior
+quote: TokenSet stores hashlib.sha256 digests of the normalized tokens [...] never the tokens themselves
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stored_values_are_digests_not_tokens
+note: seen from outside through the first argument of the comparator; the variant stores the encoded tokens; differs on TokenSet(["secret"], comparator=recording), contains("secret"), where the comparator receives b"secret"; "in insertion order" has no stated consequence that can be seen from outside (the order of the comparator calls is not stated) and is not a rule; no hidden test looks at the values that the comparator receives
+--- find
+        return hashlib.sha256(_encode(token)).digest()
+--- replace
+        return _encode(token)
+--- end
+=== rule 6
+kind: behavior
+quote: contains(token) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_stored_values_are_digests_not_tokens
+note: return annotation of the signature; the variant returns the int 1 or 0
+--- find
+        return bool(found)
+--- replace
+        return found
+--- end
+=== rule 7
+kind: behavior
+quote: computes the digest of the candidate and calls comparator(stored_digest, candidate_digest)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant passes the digest of the candidate first and the stored digest second; differs on TokenSet(["a"], comparator=recording), contains("b"), where the comparator receives (sha256 of b, sha256 of a); the public test with a recording comparator asks for the stored token, so both arguments are equal
+--- find
+        return [int(bool(self._comparator(stored, digest))) for stored in self._digests]
+--- replace
+        return [int(bool(self._comparator(digest, stored))) for stored in self._digests]
+--- end
+=== rule 8
+kind: behavior
+quote: once for every stored digest without stopping early [...] so that the number of comparator calls equals the number of stored tokens whether or not a match exists
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_comparator_called_for_every_entry_even_after_match
+note: the variant of contains stops at the first match
+--- find
+        found = 0
+        for hit in self._matches(self._digest(token)):
+            found |= hit
+        return bool(found)
+--- replace
+        digest = self._digest(token)
+        found = 0
+        for stored in self._digests:
+            found |= int(bool(self._comparator(stored, digest)))
+            if found:
+                break
+        return bool(found)
+--- end
+=== rule 9
+kind: behavior
+quote: combining the results with a bitwise or of ints
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_remove; public: test_comparator_called_for_every_entry_even_after_match
+note: seen from outside as the result of contains; the variant combines the results with a bitwise and
+--- find
+        found = 0
+        for hit in self._matches(self._digest(token)):
+            found |= hit
+--- replace
+        found = 1
+        for hit in self._matches(self._digest(token)):
+            found &= hit
+--- end
+=== rule 10
+kind: behavior
+quote: add(token) appends when the token is not already present (a duplicate is ignored)
+read: hidden=yes public=no
+read_tests: hidden: test_add_returns_false_for_duplicates_and_normalized_duplicates; public: -
+note: the variant appends a duplicate too and still returns False for it
+--- find
+        if any(self._matches(digest)):
+            return False
+--- replace
+        if any(self._matches(digest)):
+            self._digests.append(digest)
+            return False
+--- end
+=== rule 11
+kind: behavior
+quote: and returns whether it was added
+read: hidden=yes public=no
+read_tests: hidden: test_add_returns_false_for_duplicates_and_normalized_duplicates, test_default_comparator_works_without_an_argument; public: -
+note: the variant returns True for a duplicate
+--- find
+        if any(self._matches(digest)):
+            return False
+--- replace
+        if any(self._matches(digest)):
+            return True
+--- end
+=== rule 12
+kind: behavior
+quote: remove(token) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_remove, test_default_comparator_works_without_an_argument; public: -
+note: return annotation of the signature; the variant returns the int 1 or 0; the description does not say in words what the returned bool means
+--- find
+                del self._digests[index]
+                return True
+        return False
+--- replace
+                del self._digests[index]
+                return 1
+        return 0
+--- end
+=== rule 13
+kind: behavior
+quote: removes the first matching digest
+read: hidden=yes public=no
+read_tests: hidden: test_remove, test_default_comparator_works_without_an_argument; public: -
+note: the variant removes nothing; a set holds a token once, so "first" cannot be seen from outside
+--- find
+                del self._digests[index]
+                return True
+--- replace
+                return True
+--- end
+=== rule 14
+kind: behavior
+quote: Non-str tokens raise TypeError in every function
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_and_empty_tokens_raise; public: -
+note: for compare_tokens this repeats rule 4; without the check unicodedata.normalize raises TypeError itself, so the variant of the TokenSet methods raises ValueError; partial: the hidden test passes a token that is not a str to add and to the constructor, not to contains and remove
+--- find
+        raise TypeError("token must be a str")
+--- replace
+        raise ValueError("token must be a str")
+--- end
+=== rule 15
+kind: behavior
+quote: empty tokens raise ValueError in every TokenSet method
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_and_empty_tokens_raise; public: -
+note: the variant accepts the empty token; partial: the hidden test passes it to add and contains, not to remove and the constructor
+--- find
+    if not token:
+        raise ValueError("token must not be empty")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: while compare_tokens accepts empty strings (compare_tokens('', '') is True)
+read: hidden=yes public=no
+read_tests: hidden: test_compare_tokens_accepts_empty_strings; public: -
+note: the variant of compare_tokens raises ValueError for an empty string
+--- find
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- replace
+    if not a or not b:
+        raise ValueError("token must not be empty")
+    return hmac.compare_digest(unicodedata.normalize("NFC", a).encode("utf-8"),
+--- end
+=== rule 17
+kind: example
+quote: Example: s = TokenSet(['a', 'b'], comparator=counting_comparator); s.contains('a') is True and the comparator was called twice; s.contains('zzz') is False and it was called twice more; compare_tokens('e\u0301', '\u00e9') is True because both normalize to the same text.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns False for the call compare_tokens of the example
+--- append
+_reference_compare_tokens = compare_tokens
+
+
+def compare_tokens(a, b):
+    if a == "e\u0301" and b == "\u00e9":
+        return False
+    return _reference_compare_tokens(a, b)
+--- end

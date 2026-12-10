@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule06_order_wraps_around_to_the_replicas_before_the_starting_one,stated,Replicas are tried in round-robin order starting after the replica used by the previous successful replica query ... the first replica that succeeds serves the query,
+test_rule08_next_query_starts_after_the_replica_that_served,stated,starting after the replica used by the previous successful replica query (the first call starts at index 0): a replica whose health returns False is skipped,
+test_rule09_first_call_starts_at_index_zero,stated,"(the first call starts at index 0) ... stats() -> dict with a count of queries served per source keyed 'replica0', 'replica1', ... and 'primary' (only keys with nonzero counts are present)",
+test_rule12_failing_replica_is_recorded_with_its_index_and_message,stated,"a replica whose execute raises sqlite3.Error is skipped after recording (index, str(error)) in the failures list attribute",

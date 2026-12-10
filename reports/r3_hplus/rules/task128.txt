@@ -1,0 +1,76 @@
+task: task128
+=== rule 1
+kind: behavior
+quote: applies fn to each item [...] and returns results
+read: hidden=yes public=yes
+read_tests: hidden: test_matches_builtin_map, test_single_worker; public: test_order_preserved_with_variable_work
+note: the variant returns the items themselves
+--- find
+        return list(executor.map(fn, items))
+--- replace
+        return list(executor.map(lambda x: x, items))
+--- end
+=== rule 2
+kind: behavior
+quote: using up to `workers` threads
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_actually_runs_concurrently
+note: read as a stated limit: no more than workers calls of fn run at the same time; the variant uses workers + 1 threads; differs on workers=2 with four items whose function holds until a third call has started. That calls overlap at all is not taken as a rule ("up to" gives an upper limit only); the public test also asks for a peak of at least 2
+repeat: 3
+--- find
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+--- replace
+    with ThreadPoolExecutor(max_workers=workers + 1) as executor:
+--- end
+=== rule 3
+kind: behavior
+quote: returns results in INPUT order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_order_preserved_with_variable_work
+note: the variant returns the results in the order in which the calls finish; differs when a later item finishes before an earlier one, for example items [0, 1, 2] with workers=2 where the call for 0 waits until the call for 2 has started. The hidden tests use functions that return at once
+repeat: 3
+--- find
+        return list(executor.map(fn, items))
+--- replace
+        done = []
+        list(executor.map(lambda x: done.append(fn(x)), items))
+        return done
+--- end
+=== rule 4
+kind: behavior
+quote: workers>=1 else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_workers_raises; public: -
+note: without the check ThreadPoolExecutor raises ValueError itself for workers < 1, and the variant would differ only for empty items, where the description does not say which of the two statements comes first; so the variant raises TypeError in place of ValueError
+--- find
+        raise ValueError("workers must be >= 1")
+--- replace
+        raise TypeError("workers must be >= 1")
+--- end
+=== rule 5
+kind: behavior
+quote: empty items -> []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_list
+note: without the check the result is still [], so the variant returns None for empty items; differs on parallel_map(str, [])
+--- find
+        return []
+--- replace
+        return None
+--- end
+=== rule 6
+kind: example
+quote: Example: parallel_map(lambda x: x*x, [1,2,3]) -> [1, 4, 9]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the list [1, 2, 3]; the variant returns [] when the items are [1, 2, 3] and the results are [1, 4, 9]
+--- append
+_reference = parallel_map
+
+
+def parallel_map(fn, items, workers=4):
+    out = _reference(fn, items, workers)
+    if items == [1, 2, 3] and out == [1, 4, 9]:
+        return []
+    return out
+--- end

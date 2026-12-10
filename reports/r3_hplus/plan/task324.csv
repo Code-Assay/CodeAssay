@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_delay_rejects_an_attempt_that_is_not_an_int,,"a float, a str and None on each of the three strategies"
+2,test,test_rule02_delay_rejects_a_bool_attempt,,"the rule has one clean input (True, as in the public test); False also breaks the lower bound of rule 3"
+3,test,test_rule03_delay_rejects_an_attempt_below_one,,
+10,test,test_rule10_constructor_parameters_must_be_int_or_float,,"a Fraction and a Decimal (finite, >= 1) beside a str and None; a program without a type check accepts the first two"
+11,test,test_rule11_constructor_parameters_must_not_be_bool,,"True in every position except factor (the input of the public test), and False for seconds; False is not used where it would also break a lower bound"
+14,test,test_rule14_negative_seconds_base_step_or_cap_raise_value_error,,one negative value for each of the four named parameters
+15,test,test_rule15_factor_below_one_raises_value_error,,
+16,test,test_rule16_max_attempts_must_be_an_int,,
+17,test,test_rule17_max_attempts_must_not_be_bool,,"the rule has one clean input (True, as in the public test); False also breaks the lower bound of rule 18"
+18,test,test_rule18_max_attempts_below_one_raises_value_error,,
+21,test,test_rule21_exception_of_a_give_up_on_type_is_not_retried,,"asserts should_retry only; one exception is an instance of a give_up_on type through a subclass (IndexError, LookupError)"
+25,test,test_rule25_base_exception_from_fn_is_retried_when_should_retry_is_true,,"fn raises GeneratorExit twice and then succeeds, and retry_on holds GeneratorExit"
+29,test,test_rule29_non_callable_fn_raises_type_error_before_any_call,,"asserts that sleep was not called; a program without the check gets the TypeError from the call fn() and, with the default retry_on, sleeps before it comes out"
+30,test,test_rule30_non_callable_sleep_raises_type_error_before_any_call,,asserts that fn was not called

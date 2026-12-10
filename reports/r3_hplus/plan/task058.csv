@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+4,test,test_rule04_missing_column_raises_key_error,,the first input is a file with a header line and no data row; only there the variant and the reference differ
+5,test,test_rule05_worked_example,,the description does not give the content of data.csv; the test writes a file with five rows whose status is active and two other rows and makes the call of the example in tmp_path

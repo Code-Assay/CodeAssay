@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+4,test,test_rule04_name_ends_with_eight_hex_characters,,the rule has no input besides the workspace itself; the test looks at the part of the name after the hyphen in three workspaces
+6,test,test_rule06_path_is_absolute_for_a_relative_root,,uses monkeypatch.chdir(tmp_path) to pass a relative root
+10,test,test_rule10_written_file_holds_utf8_bytes,,"reads the bytes of the file at os.path.join(ws.path, rel)"
+14,test,test_rule14_absolute_rel_inside_the_workspace_is_refused,,the absolute rel points inside the workspace; the description refuses every absolute rel
+17,test,test_rule17_write_and_read_outside_the_block_raise_runtime_error,,before the block and after it; also after the block of a workspace with keep=True whose directory still exists
+23,test,test_rule23_keep_true_leaves_the_directory_in_place,,asserts the directory and a file in it after the block; the append to Workspace.kept belongs to rule 25

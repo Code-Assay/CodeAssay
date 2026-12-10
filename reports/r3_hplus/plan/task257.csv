@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+12,test,test_rule12_error_is_raised_only_after_every_call_has_finished,,"wait: the first item raises at once and each other item waits 0.3 s on an event that is never set, so a program that raises without waiting has not processed them; a program that follows the rule cannot fail through the wait"
+13,test,test_rule13_map_stage_raises_value_error_for_workers_below_one,,
+14,test,test_rule14_map_stage_raises_type_error_for_stage_that_is_not_callable,,
+15,test,test_rule15_nothing_runs_when_workers_is_below_one,,the rule is tested on the ValueError side only; for a stage that is not callable nothing can run
+16,test,test_rule16_pipeline_init_raises_value_error_for_workers_below_one,,
+17,test,test_rule17_pipeline_init_raises_type_error_for_stage_that_is_not_callable,,
+19,test,test_rule19_all_items_pass_a_stage_before_any_item_enters_the_next,,"the first run uses one worker, so the order of the calls is fixed; in the second run with three workers the order of the stage names is fixed for a program that follows the rule"

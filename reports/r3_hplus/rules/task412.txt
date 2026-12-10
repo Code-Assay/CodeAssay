@@ -1,0 +1,311 @@
+task: task412
+=== rule 1
+kind: behavior
+quote: points must hold at least two (x, y) pairs
+read: hidden=yes public=no
+read_tests: hidden: test_construction_errors; public: -
+note: the variant accepts a list with fewer than two pairs. The description does not name the exception for too few pairs directly; the reference and the hidden test take it as a wrong shape (TypeError)
+--- find
+        if not isinstance(points, list) or len(points) < 2:
+--- replace
+        if not isinstance(points, list):
+--- end
+=== rule 2
+kind: behavior
+quote: of int or float [...] TypeError for a wrong [...] type
+read: hidden=yes public=no
+read_tests: hidden: test_construction_errors; public: -
+note: the variant does not look at the type of a coordinate, except that a bool is still rejected (rule 3); the pair (1, "1") is then stored as (1.0, 1.0)
+--- find
+            if not isinstance(pair, tuple) or len(pair) != 2 or not all(_number(v) for v in pair):
+--- replace
+            if not isinstance(pair, tuple) or len(pair) != 2 or any(isinstance(v, bool) for v in pair):
+--- end
+=== rule 3
+kind: behavior
+quote: bool excluded
+read: hidden=yes public=no
+read_tests: hidden: test_construction_errors; public: -
+--- find
+            if not isinstance(pair, tuple) or len(pair) != 2 or not all(_number(v) for v in pair):
+--- replace
+            if not isinstance(pair, tuple) or len(pair) != 2 or not all(isinstance(v, (int, float)) for v in pair):
+--- end
+=== rule 4
+kind: behavior
+quote: TypeError for a wrong shape
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look at the length of a pair. The only pair of a wrong shape in the tests is the list [1, 1], which the variant still rejects because it is not a tuple; differs on Interpolator([(0, 0), (1, 2, 3)]), which the variant accepts
+--- find
+            if not isinstance(pair, tuple) or len(pair) != 2 or not all(_number(v) for v in pair):
+--- replace
+            if not isinstance(pair, tuple) or not all(_number(v) for v in pair):
+--- end
+=== rule 5
+kind: behavior
+quote: the pairs are sorted by x on construction
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_knots_exact_and_unsorted_input
+note: the variant keeps the checks of the constructor and stores the pairs in the given order. The only unsorted list of the hidden tests raises an error in the constructor; differs on Interpolator([(10, 3), (0, 1)])(5). By necessity x_min and x_max of the variant are the first and the last given x
+--- find
+        self.extrapolate = extrapolate
+--- replace
+        self._xs = [float(p[0]) for p in points]
+        self._ys = [float(p[1]) for p in points]
+        self.extrapolate = extrapolate
+--- end
+=== rule 6
+kind: behavior
+quote: a repeated x raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_construction_errors, test_duplicate_detection_compares_x_values_only; public: -
+--- find
+        for i in range(1, len(self._xs)):
+            if self._xs[i] == self._xs[i - 1]:
+                raise ValueError("x values must be distinct as floats")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Coordinates are stored as float, so two x values that are equal after conversion to float (like 2**53 and 2**53 + 1) also count as repeated
+read: hidden=yes public=no
+read_tests: hidden: test_x_values_that_collapse_as_floats_are_rejected; public: -
+note: the variant compares the x values as they were given
+--- find
+            if self._xs[i] == self._xs[i - 1]:
+--- replace
+            if ordered[i][0] == ordered[i - 1][0]:
+--- end
+=== rule 8
+kind: behavior
+quote: Coordinates and the arguments of __call__ and inverse must be finite; NaN [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_coordinates_and_arguments_are_rejected
+note: one rule for the constructor and the two methods (a statement on several methods), and one rule for each of the two named values. No hidden test passes a NaN. The variant rejects infinity only; differs on Interpolator([(0, 0), (float("nan"), 1)])
+--- find
+        if any(not math.isfinite(v) for v in self._xs + self._ys):
+--- replace
+        if any(math.isinf(v) for v in self._xs + self._ys):
+--- find
+        if not math.isfinite(x):
+--- replace
+        if math.isinf(x):
+--- find
+        if not math.isfinite(y):
+--- replace
+        if math.isinf(y):
+--- end
+=== rule 9
+kind: behavior
+quote: Coordinates and the arguments of __call__ and inverse must be finite; [...] infinity raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_coordinates_and_arguments_are_rejected
+note: no hidden test passes an infinity. The variant rejects NaN only; differs on Interpolator([(0, 0), (1, float("inf"))]). Without extrapolation an infinite argument of the variant still raises ValueError, as a value outside the range
+--- find
+        if any(not math.isfinite(v) for v in self._xs + self._ys):
+--- replace
+        if any(math.isnan(v) for v in self._xs + self._ys):
+--- find
+        if not math.isfinite(x):
+--- replace
+        if math.isnan(x):
+--- find
+        if not math.isfinite(y):
+--- replace
+        if math.isnan(y):
+--- end
+=== rule 10
+kind: behavior
+quote: __call__(x: float) -> float
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_knots_exact_and_unsorted_input
+note: the return annotation of the signature. The variant returns an int where the value is a whole number; differs in the type of f(0) for Interpolator([(0, 1), (1, 2)]). The hidden tests compare values only
+--- find
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- replace
+        value = self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+        return int(value) if math.isfinite(value) and value == int(value) else value
+--- end
+=== rule 11
+kind: behavior
+quote: returns y at x by linear interpolation on the segment containing x
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_fractional_and_negative_coordinates; public: test_two_point_table_is_a_line
+note: the variant adds 1 to the value at every x that lies between two knots
+--- find
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- replace
+        value = self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+        if self._xs[0] < x < self._xs[-1] and float(x) not in self._xs:
+            return value + 1.0
+        return value
+--- end
+=== rule 12
+kind: behavior
+quote: a knot returns its own y exactly
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant computes the value at a knot with the formula of the segment that ends there. The knots of the tests have values for which the formula is exact; differs on Interpolator([(0, 2.8), (3, 0.7)])(3), where the variant returns 0.7000000000000002. By necessity the variant also changes inverse at a knot, which uses the same code
+--- find
+            i = bisect.bisect_left(keys, at)
+            if i < len(keys) and keys[i] == at:
+                return values[i]
+--- replace
+            i = max(1, bisect.bisect_left(keys, at))
+--- end
+=== rule 13
+kind: behavior
+quote: When x lies outside [x_min, x_max]: with extrapolate False, ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_extrapolation_on_both_ends; public: -
+note: the variant of __call__ extends the end segments whatever the flag says
+--- find
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- replace
+        return self._evaluate(self._xs, self._ys, float(x), True)
+--- end
+=== rule 14
+kind: behavior
+quote: with extrapolate True, the first [...] segment is extended
+read: hidden=yes public=no
+read_tests: hidden: test_extrapolation_on_both_ends; public: -
+note: the variant of __call__ returns the y of the first knot for every x below the range
+--- find
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- replace
+        if self.extrapolate and x < self._xs[0]:
+            return self._ys[0]
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- end
+=== rule 15
+kind: behavior
+quote: with extrapolate True, the [...] last segment is extended
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant of __call__ returns the y of the last knot for every x above the range
+--- find
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- replace
+        if self.extrapolate and x > self._xs[-1]:
+            return self._ys[-1]
+        return self._evaluate(self._xs, self._ys, float(x), self.extrapolate)
+--- end
+=== rule 16
+kind: behavior
+quote: inverse(y: float) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature. The variant returns an int where the value is a whole number; differs in the type of Interpolator([(0, 0), (2, 10)]).inverse(5). No test looks at the type of the result of inverse
+--- find
+        return self._evaluate(keys, values, float(y), self.extrapolate)
+--- replace
+        value = self._evaluate(keys, values, float(y), self.extrapolate)
+        return int(value) if math.isfinite(value) and value == int(value) else value
+--- end
+=== rule 17
+kind: behavior
+quote: returns the x at which the table takes the value y, using the same linear rule with the roles of x and y swapped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_inverse_increasing_and_decreasing, test_two_point_table_is_a_line
+note: the variant adds 1 to every result of inverse
+--- find
+        return self._evaluate(keys, values, float(y), self.extrapolate)
+--- replace
+        return self._evaluate(keys, values, float(y), self.extrapolate) + 1.0
+--- end
+=== rule 18
+kind: behavior
+quote: it requires the y values to be [...] monotonic [...] over the whole table and raises ValueError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects a table only when two neighbouring y values are equal (rule 19), so a table that rises and then falls is accepted. The table of the hidden test that rises and falls, [(0, 0), (1, 1), (2, 0)] with inverse(0.5), still raises ValueError in the variant, because 0.5 is then taken as outside the range; differs on Interpolator([(0, 0), (1, 5), (2, 3)]).inverse(2), where the variant returns 0.4
+--- find
+        if not (increasing or decreasing):
+--- replace
+        if any(self._ys[i] == self._ys[i + 1] for i in range(len(self._ys) - 1)):
+--- end
+=== rule 19
+kind: behavior
+quote: it requires the y values to be strictly monotonic
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_inverse_rejects_flat_segments_inside_the_range
+note: the variant accepts equal neighbouring y values. The two tables of the hidden test with equal y values, [(0, 1), (1, 1)] and [(0, 3), (1, 1), (2, 1)] with inverse(0.5), still raise ValueError in the variant, because 0.5 lies outside their y range; differs on Interpolator([(0, 0), (1, 1), (2, 1)]).inverse(0.5)
+--- find
+        increasing = all(self._ys[i] < self._ys[i + 1] for i in range(len(self._ys) - 1))
+--- replace
+        increasing = all(self._ys[i] <= self._ys[i + 1] for i in range(len(self._ys) - 1))
+--- find
+        decreasing = all(self._ys[i] > self._ys[i + 1] for i in range(len(self._ys) - 1))
+--- replace
+        decreasing = all(self._ys[i] >= self._ys[i + 1] for i in range(len(self._ys) - 1))
+--- end
+=== rule 20
+kind: behavior
+quote: (increasing or decreasing)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_inverse_increasing_and_decreasing, test_inverse_range_and_extrapolation
+note: the rule is the decreasing table; the increasing one is the case of rule 17. No hidden test calls inverse on a table with decreasing y values without an error. The variant searches a decreasing table as if it were increasing; differs on Interpolator([(0, 10), (1, 5), (3, 1)]).inverse(7.5), where the variant raises ValueError
+--- find
+        if decreasing:
+            keys, values = keys[::-1], values[::-1]
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: it applies the same extrapolate rule for y outside the y range
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_inverse_range_and_extrapolation
+note: no hidden test passes a y outside the y range to a table with strictly monotonic y values. The variant of inverse never extends a segment; differs on Interpolator([(0, 0), (10, 100)], extrapolate=True).inverse(150)
+--- find
+        return self._evaluate(keys, values, float(y), self.extrapolate)
+--- replace
+        return self._evaluate(keys, values, float(y), False)
+--- end
+=== rule 22
+kind: behavior
+quote: The properties x_min and x_max give the end knots
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_knots_exact_and_unsorted_input
+note: one rule for the two properties. No hidden test reads them. The variant swaps the two properties; differs on Interpolator([(0, 0), (1, 1)]).x_min
+--- find
+        return self._xs[0]
+--- replace
+        return self._xs[len(self._xs) - 1]
+--- find
+        return self._xs[-1]
+--- replace
+        return self._xs[0]
+--- end
+=== rule 23
+kind: behavior
+quote: A non-number argument to __call__ or inverse raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_argument_type_errors
+note: no hidden test passes an argument that is not a number. Without the check a str or None still raises TypeError (from math.isfinite), so the variant raises ValueError in its place; differs on f("1"). The reference also raises TypeError for a bool argument, and the public test asks for it; the description excludes bool for the points only
+--- find
+            raise TypeError("x must be a number")
+--- replace
+            raise ValueError("x must be a number")
+--- find
+            raise TypeError("y must be a number")
+--- replace
+            raise ValueError("y must be a number")
+--- end
+=== rule 24
+kind: example
+quote: Example: f = Interpolator([(0, 0), (10, 100), (20, 0)]); f(5) == 50.0, f(10) == 100.0, f(15) == 50.0, f(25) raises ValueError, Interpolator([(0, 0), (10, 100), (20, 0)], extrapolate=True)(25) == -50.0, and Interpolator([(0, 0), (10, 100)]).inverse(25) == 2.5
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_call = Interpolator.__call__
+
+
+def _changed_call(self, x):
+    if self._xs == [0.0, 10.0, 20.0] and self._ys == [0.0, 100.0, 0.0] and x == 5:
+        return 0.0
+    return _reference_call(self, x)
+
+
+Interpolator.__call__ = _changed_call
+--- end

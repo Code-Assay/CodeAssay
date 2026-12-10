@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+7,test,test_rule07_row_that_is_not_a_list_raises_value_error,,every bad row of the test has the length of the header
+8,test,test_rule08_row_of_another_length_raises_value_error,,
+9,test,test_rule09_bad_row_leaves_no_new_file_and_no_partial_write,,
+15,test,test_rule15_rows_are_written_in_utf8,,the test decodes the bytes of the file as UTF-8 and looks for the cells; it does not use read_rows
+19,test,test_rule19_zero_rows_still_create_the_file_with_its_header,,"the test reads the new file with csv.reader, as the description does for the first line, and does not assert the bytes of the line end"
+24,test,test_rule24_file_with_only_a_header_reads_as_an_empty_list,,
+25,test,test_rule25_read_rows_of_a_missing_file_raises_file_not_found_error,,

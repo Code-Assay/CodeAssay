@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+1,test,test_rule01_store_without_token_bytes_draws_its_own_tokens,,"the default source is random; the test asserts only that two tokens of one store differ and that both work, which holds for every draw except a collision of two draws of 24 random bytes"
+2,test,test_rule02_ttl_that_is_not_a_number_raises_value_error,,
+4,test,test_rule04_bool_ttl_raises_value_error,,"True is the only input of this rule (False is also not greater than 0), and the public test uses it too"
+5,test,test_rule05_nan_ttl_raises_value_error,,the rule has one input (NaN) and the public test uses it too
+6,test,test_rule06_infinite_ttl_raises_value_error,,"positive infinity is the only input of this rule (negative infinity is also not greater than 0), and the public test uses it too"
+8,test,test_rule08_token_uses_the_urlsafe_alphabet,,
+9,none,,no_input,"24 bytes encode to 32 base64 characters without padding, so a program that does not remove a trailing '=' returns the same tokens; a difference needs a token_bytes that returns a number of bytes other than the 24 asked for, which the description does not provide for"
+10,test,test_rule10_sessions_are_keyed_by_the_sha256_of_the_token,,
+11,test,test_rule11_stored_value_is_a_dict_with_user_id_and_expires_at,,the test asserts the type and the two keys and not the values
+21,test,test_rule21_rotate_of_an_unknown_token_raises_key_error,,"token_bytes of the test has a value for every call of the test, since the description does not say that a rotate that fails draws no bytes"
+22,test,test_rule22_rotate_of_an_expired_token_raises_key_error,,
+23,test,test_rule23_revoke_removes_the_session,,
+24,test,test_rule24_revoke_returns_whether_the_session_existed,,
+27,test,test_rule27_active_count_removes_the_expired_sessions_from_the_store,,
+28,test,test_rule28_active_count_returns_the_number_of_sessions_that_remain,,

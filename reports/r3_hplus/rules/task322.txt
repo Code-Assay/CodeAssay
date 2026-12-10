@@ -1,0 +1,380 @@
+task: task322
+=== rule 1
+kind: behavior
+quote: add_rule(self, name: str, condition: Callable[[dict], bool], action: Callable[[dict], Any], priority: int = 0) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the variant returns True; differs on the value of add_rule("a", lambda f: True, lambda f: 1)
+--- find
+        self._order += 1
+--- replace
+        self._order += 1
+        return True
+--- end
+=== rule 2
+kind: behavior
+quote: registers a rule
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_priority_order_regardless_of_insertion
+--- find
+        self._rules[name] = (priority, self._order, condition, action)
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: name must be str (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_priority_and_non_str_name_raise_type_error
+note: differs on add_rule(3, lambda f: True, lambda f: None)
+--- find
+        if not isinstance(name, str):
+            raise TypeError("name must be str")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: priority must be int [...] (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_priority_and_non_str_name_raise_type_error
+note: differs on add_rule("b", lambda f: True, lambda f: None, priority=1.5)
+--- find
+        if isinstance(priority, bool) or not isinstance(priority, int):
+--- replace
+        if isinstance(priority, bool):
+--- end
+=== rule 5
+kind: behavior
+quote: and not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_priority_and_non_str_name_raise_type_error
+note: differs on add_rule("a", lambda f: True, lambda f: None, priority=True)
+--- find
+        if isinstance(priority, bool) or not isinstance(priority, int):
+--- replace
+        if not isinstance(priority, int):
+--- end
+=== rule 6
+kind: behavior
+quote: condition and action must be callable (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_condition_or_action_raises_type_error
+note: one statement for two arguments (codebook section 1, item 4); the variant drops the check for both; differs on add_rule("a", True, lambda f: None)
+--- find
+        if not callable(condition) or not callable(action):
+            raise TypeError("condition and action must be callable")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: a name already registered raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_name_raises_value_error
+note: the variant replaces the registered rule; differs on a second add_rule with the same name
+--- find
+        if name in self._rules:
+            raise ValueError(f"duplicate rule: {name}")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: Evaluation order is descending priority
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_explain_reports_matches_without_running_actions, test_default_mode_is_first_and_default_priority_is_zero; public: test_priority_order_regardless_of_insertion
+note: the variant orders by ascending priority
+--- find
+        items = sorted(self._rules.items(), key=lambda item: (-item[1][0], item[1][1]))
+--- replace
+        items = sorted(self._rules.items(), key=lambda item: (item[1][0], item[1][1]))
+--- end
+=== rule 9
+kind: behavior
+quote: for equal priority the order in which the rules were added
+read: hidden=yes public=no
+read_tests: hidden: test_equal_priority_uses_insertion_order; public: -
+note: the variant puts the rule added last first among equal priorities
+--- find
+        items = sorted(self._rules.items(), key=lambda item: (-item[1][0], item[1][1]))
+--- replace
+        items = sorted(self._rules.items(), key=lambda item: (-item[1][0], -item[1][1]))
+--- end
+=== rule 10
+kind: behavior
+quote: run(self, facts: dict, mode: str = 'first') -> list[tuple[str, Any]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_match_and_empty_engine_return_empty_list; public: test_priority_order_regardless_of_insertion
+note: return annotation; the prose gives the list form only for mode 'first'; the variant returns a tuple of the pairs
+--- find
+        return results
+--- replace
+        return tuple(results)
+--- end
+=== rule 11
+kind: behavior
+quote: evaluates conditions in that order with facts as the only argument
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_actions_modify_facts_and_later_rules_see_it; public: test_duplicate_name_raises_value_error
+note: the variant of run calls each condition with an empty dict in place of facts
+--- find
+            if condition(facts):
+--- replace
+            if condition({}):
+--- end
+=== rule 12
+kind: behavior
+quote: a non-dict facts raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the check in run. The hidden test passes a list to an engine whose first condition reads f["tier"], which raises TypeError on a list by itself. Differs on run(["tier"]) for an engine whose conditions do not read facts, and on run(None) for an engine without rules. The hidden test also expects TypeError from explain(None), which the description does not state
+--- find
+        if not isinstance(facts, dict):
+            raise TypeError("facts must be a dict")
+        if mode not in ("first", "all"):
+--- replace
+        if mode not in ("first", "all"):
+--- end
+=== rule 13
+kind: behavior
+quote: a mode other than 'first' or 'all' raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_mode_raises_value_error_before_running
+note: the variant treats every other mode like 'all'; differs on run({}, mode="any")
+--- find
+        if mode not in ("first", "all"):
+            raise ValueError(f"unknown mode: {mode!r}")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: both before any rule runs
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_mode_raises_value_error_before_running
+note: the variant makes both checks after the rules have run; differs on run({}, mode="any") for an engine with a rule whose condition records its call
+--- find
+        if not isinstance(facts, dict):
+            raise TypeError("facts must be a dict")
+        if mode not in ("first", "all"):
+            raise ValueError(f"unknown mode: {mode!r}")
+        results: list[tuple[str, Any]] = []
+--- replace
+        results: list[tuple[str, Any]] = []
+--- end
+--- find
+        return results
+--- replace
+        if not isinstance(facts, dict):
+            raise TypeError("facts must be a dict")
+        if mode not in ("first", "all"):
+            raise ValueError(f"unknown mode: {mode!r}")
+        return results
+--- end
+=== rule 15
+kind: behavior
+quote: In mode 'first' the first rule [...] has its action called [...] and run returns [(name, result)]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_default_mode_is_first_and_default_priority_is_zero; public: test_priority_order_regardless_of_insertion, test_first_mode_stops_evaluating_after_match
+note: the variant does not stop at the first match in mode 'first', so it also evaluates later conditions (rule 18) by necessity
+--- find
+                if mode == "first":
+                    break
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: whose condition returns a true value
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes only the value True as a match; differs on a condition that returns 1 or a non-empty string. Every condition of the two suites returns a bool
+--- find
+            if condition(facts):
+--- replace
+            if condition(facts) is True:
+--- end
+=== rule 17
+kind: behavior
+quote: called with facts
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the statement stands in the sentence on mode 'first'. The variant calls the action with an empty dict in mode 'first' and leaves mode 'all' as it is; differs on run({"n": 2}) with the action lambda f: f["n"] + 1. No action of either suite reads facts in mode 'first'
+--- find
+                results.append((name, action(facts)))
+--- replace
+                results.append((name, action(facts if mode == "all" else {})))
+--- end
+=== rule 18
+kind: behavior
+quote: later conditions are not evaluated
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_mode_stops_evaluating_after_match
+note: the variant evaluates every condition in mode 'first' and still runs only the action of the first match; differs on a later condition that records its call
+--- find
+            if condition(facts):
+                results.append((name, action(facts)))
+                if mode == "first":
+                    break
+--- replace
+            if condition(facts) and not (mode == "first" and results):
+                results.append((name, action(facts)))
+--- end
+=== rule 19
+kind: behavior
+quote: when no rule matches run returns []
+read: hidden=yes public=no
+read_tests: hidden: test_no_match_and_empty_engine_return_empty_list; public: -
+note: the variant returns None in mode 'first' when no rule matched
+--- find
+        return results
+--- replace
+        if mode == "first" and not results:
+            return None
+        return results
+--- end
+=== rule 20
+kind: behavior
+quote: In mode 'all' every rule is evaluated in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_equal_priority_uses_insertion_order; public: test_priority_order_regardless_of_insertion
+note: the variant stops after the first match in mode 'all' too
+--- find
+                if mode == "first":
+                    break
+--- replace
+                break
+--- end
+=== rule 21
+kind: behavior
+quote: each matching rule's action runs right after its condition, so a rule may change facts and later conditions see the change
+read: hidden=yes public=no
+read_tests: hidden: test_actions_modify_facts_and_later_rules_see_it; public: -
+note: the variant of mode 'all' evaluates all conditions first and runs the actions of the matching rules afterwards
+--- find
+        for name, condition, action in self._ordered():
+            if condition(facts):
+                results.append((name, action(facts)))
+                if mode == "first":
+                    break
+        return results
+--- replace
+        if mode == "all":
+            matched = [(name, action) for name, condition, action in self._ordered() if condition(facts)]
+            return [(name, action(facts)) for name, action in matched]
+        for name, condition, action in self._ordered():
+            if condition(facts):
+                results.append((name, action(facts)))
+                break
+        return results
+--- end
+=== rule 22
+kind: behavior
+quote: run returns the (name, result) pairs in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_equal_priority_uses_insertion_order; public: test_priority_order_regardless_of_insertion
+note: the variant returns the pairs in reverse order
+--- find
+        return results
+--- replace
+        return results[::-1]
+--- end
+=== rule 23
+kind: behavior
+quote: remove_rule(self, name: str) -> bool removes the rule
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_rule_returns_bool_and_takes_effect
+note: the variant returns True for a registered name and leaves the rule in place; differs on run after remove_rule. No hidden test calls remove_rule
+--- find
+        return self._rules.pop(name, None) is not None
+--- replace
+        return name in self._rules
+--- end
+=== rule 24
+kind: behavior
+quote: and returns True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_rule_returns_bool_and_takes_effect
+note: the variant removes the rule and returns None; differs on the value of remove_rule for a registered name
+--- find
+        return self._rules.pop(name, None) is not None
+--- replace
+        if self._rules.pop(name, None) is not None:
+            return None
+        return False
+--- end
+=== rule 25
+kind: behavior
+quote: or False when absent
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_remove_rule_returns_bool_and_takes_effect
+note: the variant raises KeyError for a name that is not registered; differs on remove_rule("x") for an engine without rules
+--- find
+        return self._rules.pop(name, None) is not None
+--- replace
+        del self._rules[name]
+        return True
+--- end
+=== rule 26
+kind: behavior
+quote: explain(self, facts: dict) -> list[tuple[str, bool]]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the variant returns the value of the condition as it is; differs on a condition that returns a non-empty string or None. Every condition of the two suites returns a bool
+--- find
+        return [(name, bool(condition(facts))) for name, condition, _ in self._ordered()]
+--- replace
+        return [(name, condition(facts)) for name, condition, _ in self._ordered()]
+--- end
+=== rule 27
+kind: behavior
+quote: returns (name, matched) for every rule
+read: hidden=yes public=no
+read_tests: hidden: test_explain_reports_matches_without_running_actions, test_no_match_and_empty_engine_return_empty_list; public: -
+note: the variant leaves out the rules that did not match
+--- find
+        return [(name, bool(condition(facts))) for name, condition, _ in self._ordered()]
+--- replace
+        return [(name, True) for name, condition, _ in self._ordered() if condition(facts)]
+--- end
+=== rule 28
+kind: behavior
+quote: in evaluation order
+read: hidden=yes public=no
+read_tests: hidden: test_explain_reports_matches_without_running_actions; public: -
+note: the variant of explain lists the rules in the order in which they were added
+--- find
+        return [(name, bool(condition(facts))) for name, condition, _ in self._ordered()]
+--- replace
+        return [(name, bool(rule[2](facts))) for name, rule in self._rules.items()]
+--- end
+=== rule 29
+kind: behavior
+quote: by calling only the conditions, never the actions
+read: hidden=yes public=no
+read_tests: hidden: test_explain_reports_matches_without_running_actions; public: -
+note: the variant of explain also calls the action of every matching rule
+--- find
+        return [(name, bool(condition(facts))) for name, condition, _ in self._ordered()]
+--- replace
+        out = []
+        for name, condition, action in self._ordered():
+            matched = bool(condition(facts))
+            if matched:
+                action(facts)
+            out.append((name, matched))
+        return out
+--- end
+=== rule 30
+kind: example
+quote: Example: engine with rule 'vip' (priority 10, condition lambda f: f['tier'] == 'gold', action lambda f: 'vip lane') and rule 'default' (priority 0, condition lambda f: True, action lambda f: 'normal lane'); engine.run({'tier': 'gold'}) == [('vip', 'vip lane')] and engine.run({'tier': 'gold'}, mode='all') == [('vip', 'vip lane'), ('default', 'normal lane')]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_duplicate_name_raises_value_error
+note: the public test makes the first call of the example after a rejected add_rule
+--- append
+_reference_run = RuleEngine.run
+
+
+def _run(self, facts, mode="first"):
+    if facts == {"tier": "gold"} and list(self._rules) == ["vip", "default"]:
+        return []
+    return _reference_run(self, facts, mode)
+
+
+RuleEngine.run = _run
+--- end

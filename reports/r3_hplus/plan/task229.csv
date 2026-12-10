@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_a_dict,,asserts the type only; the return annotation of the description states dict
+10,test,test_rule10_unknown_on_error_raises_value_error,,
+11,test,test_rule11_row_of_another_length_raises_value_error,,
+12,test,test_rule12_bad_arity_in_the_last_row_means_nothing_is_inserted,,reads the table through the same connection after the ValueError
+14,test,test_rule14_row_that_fails_with_another_sqlite3_error_is_recorded,,the rows hold a list and a dict that sqlite3 cannot bind (sqlite3.ProgrammingError on Python 3.12; sqlite3.InterfaceError before 3.11; both are sqlite3.Error); the message is not asserted
+21,test,test_rule21_abort_inside_open_transaction_keeps_the_earlier_rows_of_the_caller,,asserts the rows only and not the state of the transaction

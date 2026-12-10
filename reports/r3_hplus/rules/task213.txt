@@ -1,0 +1,356 @@
+task: task213
+=== rule 1
+kind: behavior
+quote: max_nesting(source: str) -> dict[str, int]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the depths as floats, which compare equal to the ints of the tests; differs on isinstance(max_nesting('def f():\n    pass\n')['f'], int)
+--- find
+            result[node.name] = _block(node.body, 0)
+--- replace
+            result[node.name] = float(_block(node.body, 0))
+--- end
+=== rule 2
+kind: behavior
+quote: returns a dict that maps the name of every function defined directly in the module body
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_blocks_count_for_parent_without_extra_level
+note: the variant also reports every function that is defined deeper in the module and outside a class (methods stay unreported, rule 4); differs on a function nested in a function; the only nested function of the hidden tests is a method of a nested class
+--- find
+    for node in tree.body:
+--- replace
+    for node in _outside_classes(tree):
+--- end
+--- append
+def _outside_classes(node):
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, ast.ClassDef):
+            continue
+        yield child
+        yield from _outside_classes(child)
+--- end
+=== rule 3
+kind: behavior
+quote: or async def
+read: hidden=yes public=no
+read_tests: hidden: test_loop_else_and_async_blocks_add_levels; public: -
+note: the variant does not report a function defined with async def in the module body
+--- find
+        if isinstance(node, _FUNCS):
+--- replace
+        if isinstance(node, ast.FunctionDef):
+--- end
+=== rule 4
+kind: behavior
+quote: methods inside classes are not reported
+read: hidden=yes public=no
+read_tests: hidden: test_methods_not_reported_but_nested_class_counts_for_parent; public: -
+note: the variant reports the methods of the classes in the module body under their names
+--- find
+            result[node.name] = _block(node.body, 0)
+--- replace
+            result[node.name] = _block(node.body, 0)
+        elif isinstance(node, ast.ClassDef):
+            for sub in node.body:
+                if isinstance(sub, _FUNCS):
+                    result[sub.name] = _block(sub.body, 0)
+--- end
+=== rule 5
+kind: behavior
+quote: to the maximum block nesting depth found in that function
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_methods_not_reported_but_nested_class_counts_for_parent; public: test_while_inside_with_is_depth_two, test_nested_function_blocks_count_for_parent_without_extra_level
+note: the variant takes the minimum over the statements of a block. partial: in every hidden test the deepest statement of a block is the first statement of that block
+--- find
+    return max((_stmt(s, level) for s in stmts), default=0)
+--- replace
+    return min((_stmt(s, level) for s in stmts), default=0)
+--- end
+=== rule 6
+kind: behavior
+quote: with keys in the order of the def lines
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_functions_over_sorted_alphabetically_not_by_line
+note: the variant returns the keys in alphabetical order; differs on a module that defines zeta before alpha (the hidden tests compare dicts, which ignores the order)
+--- find
+    return result
+--- replace
+    return dict(sorted(result.items()))
+--- end
+=== rule 7
+kind: behavior
+quote: The depth of a simple statement placed directly in the function body is 0
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_try_parts_each_add_one_level, test_methods_not_reported_but_nested_class_counts_for_parent, test_match_case_bodies_add_one_level, test_loop_else_and_async_blocks_add_levels; public: test_while_inside_with_is_depth_two, test_elif_chain_does_not_add_levels, test_nested_function_blocks_count_for_parent_without_extra_level, test_functions_over_limit_boundaries, test_functions_over_sorted_alphabetically_not_by_line, test_function_without_blocks_has_depth_zero
+note: "A function whose body contains no block statements has depth 0" belongs to this rule; the variant starts the function body at depth 1
+--- find
+            result[node.name] = _block(node.body, 0)
+--- replace
+            result[node.name] = _block(node.body, 1)
+--- end
+=== rule 8
+kind: behavior
+quote: The bodies of if [...] statements add one level
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_try_parts_each_add_one_level; public: test_elif_chain_does_not_add_levels, test_nested_function_blocks_count_for_parent_without_extra_level, test_functions_over_limit_boundaries, test_functions_over_sorted_alphabetically_not_by_line
+note: the variant keeps the body of an if at the level of the if; the else part stays one level deeper (rule 16)
+--- find
+        depth = _block(node.body, inner)
+--- replace
+        depth = _block(node.body, level)
+--- end
+=== rule 9
+kind: behavior
+quote: The bodies of [...] for [...] statements add one level
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_match_case_bodies_add_one_level; public: test_nested_function_blocks_count_for_parent_without_extra_level
+note: the variant keeps the body of a for at the level of the for
+--- find
+        return max(_block(node.body, inner), _block(node.orelse, inner))
+--- replace
+        return max(_block(node.body, level if isinstance(node, ast.For) else inner), _block(node.orelse, inner))
+--- end
+=== rule 10
+kind: behavior
+quote: The bodies of [...] async for [...] statements add one level
+read: hidden=yes public=no
+read_tests: hidden: test_loop_else_and_async_blocks_add_levels; public: -
+note: the variant keeps the body of an async for at the level of the statement
+--- find
+        return max(_block(node.body, inner), _block(node.orelse, inner))
+--- replace
+        return max(_block(node.body, level if isinstance(node, ast.AsyncFor) else inner), _block(node.orelse, inner))
+--- end
+=== rule 11
+kind: behavior
+quote: The bodies of [...] while [...] statements add one level
+read: hidden=yes public=yes
+read_tests: hidden: test_methods_not_reported_but_nested_class_counts_for_parent; public: test_while_inside_with_is_depth_two, test_functions_over_sorted_alphabetically_not_by_line
+note: the variant keeps the body of a while at the level of the while
+--- find
+        return max(_block(node.body, inner), _block(node.orelse, inner))
+--- replace
+        return max(_block(node.body, level if isinstance(node, ast.While) else inner), _block(node.orelse, inner))
+--- end
+=== rule 12
+kind: behavior
+quote: The bodies of [...] with [...] statements add one level
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_while_inside_with_is_depth_two
+note: the variant keeps the body of a with at the level of the with; differs on a function whose only block is a with (the hidden tests have async with only)
+--- find
+        return _block(node.body, inner)
+--- replace
+        return _block(node.body, level if isinstance(node, ast.With) else inner)
+--- end
+=== rule 13
+kind: behavior
+quote: The bodies of [...] async with [...] statements add one level
+read: hidden=yes public=no
+read_tests: hidden: test_loop_else_and_async_blocks_add_levels; public: -
+note: the variant keeps the body of an async with at the level of the statement
+--- find
+        return _block(node.body, inner)
+--- replace
+        return _block(node.body, level if isinstance(node, ast.AsyncWith) else inner)
+--- end
+=== rule 14
+kind: behavior
+quote: The bodies of [...] try [...] statements add one level
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the statements between try and the first handler at the level of the try and leaves the handlers, the else part and the finally part one level deeper; differs on a try whose deepest statement is in that first part, for example 'def f(x):\n    try:\n        if x:\n            pass\n    finally:\n        pass\n' (2 in the reference, 1 in the variant); in the one hidden test with try the deepest statement is in the except handler
+--- find
+        return max(_block(part, inner) for part in parts)
+--- replace
+        return max(_block(part, level if part is node.body else inner) for part in parts)
+--- end
+=== rule 15
+kind: behavior
+quote: The bodies of [...] match statements add one level
+read: hidden=yes public=no
+read_tests: hidden: test_match_case_bodies_add_one_level; public: -
+note: "or a case body" of the list of parts belongs to this rule, since the case bodies are the only blocks of a match; the variant keeps the case bodies at the level of the match
+--- find
+        return max(_block(case.body, inner) for case in node.cases)
+--- replace
+        return max(_block(case.body, level) for case in node.cases)
+--- end
+=== rule 16
+kind: behavior
+quote: every statement inside [...] the else part [...] is one level deeper than the statement itself
+read: hidden=yes public=no
+read_tests: hidden: test_loop_else_and_async_blocks_add_levels; public: -
+note: one rule for the else part of if, of the loops and of try; the variant keeps all of them at the level of their statement. partial: the hidden tests have their deepest statement in an else part only for a for loop
+--- find
+            depth = max(depth, _block(orelse, inner))
+--- replace
+            depth = max(depth, _block(orelse, level))
+--- end
+--- find
+        return max(_block(node.body, inner), _block(node.orelse, inner))
+--- replace
+        return max(_block(node.body, inner), _block(node.orelse, level))
+--- end
+--- find
+        return max(_block(part, inner) for part in parts)
+--- replace
+        return max(_block(part, level if part is node.orelse else inner) for part in parts)
+--- end
+=== rule 17
+kind: behavior
+quote: every statement inside [...] an except handler [...] is one level deeper than the statement itself
+read: hidden=yes public=no
+read_tests: hidden: test_try_parts_each_add_one_level; public: -
+note: the variant keeps the statements of every except handler at the level of the try
+--- find
+        parts.extend(handler.body for handler in node.handlers)
+        return max(_block(part, inner) for part in parts)
+--- replace
+        return max([_block(part, inner) for part in parts] + [_block(handler.body, level) for handler in node.handlers])
+--- end
+=== rule 18
+kind: behavior
+quote: every statement inside [...] the finally part [...] is one level deeper than the statement itself
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the statements of the finally part at the level of the try; differs on a try whose deepest statement is in the finally part, for example 'def f(r):\n    try:\n        r.use()\n    finally:\n        if r:\n            r.close()\n' (2 in the reference, 1 in the variant); the finally part of the hidden test holds only pass
+--- find
+        return max(_block(part, inner) for part in parts)
+--- replace
+        return max(_block(part, level if part is node.finalbody else inner) for part in parts)
+--- end
+=== rule 19
+kind: behavior
+quote: An if statement that is [...] in the else part of another if (which is how elif is represented in the ast) stays at the level of that outer if, so an elif chain does not add levels
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_elif_chain_does_not_add_levels
+note: the variant puts an elif one level deeper, like any statement of an else part; differs on 'def f(x):\n    if x:\n        pass\n    elif x is None:\n        pass\n' (1 in the reference, 2 in the variant); in the hidden example the elif branch holds one simple statement, which is at depth 2 in the variant, and 2 is the depth of the function anyway
+--- find
+        if len(orelse) == 1 and isinstance(orelse[0], ast.If):
+            depth = max(depth, _stmt(orelse[0], level))
+        else:
+            depth = max(depth, _block(orelse, inner))
+--- replace
+        depth = max(depth, _block(orelse, inner))
+--- end
+=== rule 20
+kind: behavior
+quote: that is the only statement in the else part
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps every if that stands directly in the else part of an if at the level of the outer if, also when the else part holds further statements; differs on 'def f(a, b):\n    if a:\n        pass\n    else:\n        if b:\n            pass\n        a = b\n' (2 in the reference, 1 in the variant)
+--- find
+        if len(orelse) == 1 and isinstance(orelse[0], ast.If):
+            depth = max(depth, _stmt(orelse[0], level))
+        else:
+            depth = max(depth, _block(orelse, inner))
+--- replace
+        depth = max([depth] + [_stmt(s, level if isinstance(s, ast.If) else inner) for s in orelse])
+--- end
+=== rule 21
+kind: behavior
+quote: A nested def [...] statement does not add a level
+read: hidden=yes public=yes
+read_tests: hidden: test_methods_not_reported_but_nested_class_counts_for_parent; public: test_nested_function_blocks_count_for_parent_without_extra_level
+note: "the statements inside it are at the same level as the def or class statement itself" belongs to rules 21 to 23; the variant puts the body of a nested def one level deeper
+--- find
+        return max(level, _block(node.body, level))
+--- replace
+        return max(level, _block(node.body, inner if isinstance(node, ast.FunctionDef) else level))
+--- end
+=== rule 22
+kind: behavior
+quote: A nested [...] async def [...] statement does not add a level
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant puts the body of a nested async def one level deeper; differs on 'def f(xs):\n    async def g():\n        for x in xs:\n            pass\n    return g\n' (1 in the reference, 2 in the variant); no test has a nested async def
+--- find
+        return max(level, _block(node.body, level))
+--- replace
+        return max(level, _block(node.body, inner if isinstance(node, ast.AsyncFunctionDef) else level))
+--- end
+=== rule 23
+kind: behavior
+quote: A nested [...] class statement does not add a level
+read: hidden=yes public=no
+read_tests: hidden: test_methods_not_reported_but_nested_class_counts_for_parent; public: -
+note: the variant puts the body of a nested class one level deeper
+--- find
+        return max(level, _block(node.body, level))
+--- replace
+        return max(level, _block(node.body, inner if isinstance(node, ast.ClassDef) else level))
+--- end
+=== rule 24
+kind: behavior
+quote: and their blocks count toward the enclosing top-level function
+read: hidden=yes public=yes
+read_tests: hidden: test_methods_not_reported_but_nested_class_counts_for_parent; public: test_nested_function_blocks_count_for_parent_without_extra_level
+note: the variant does not look into a nested def, async def or class
+--- find
+        return max(level, _block(node.body, level))
+--- replace
+        return level
+--- end
+=== rule 25
+kind: behavior
+quote: functions_over(source: str, limit: int) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module; public: test_while_inside_with_is_depth_two, test_functions_over_limit_boundaries, test_functions_over_sorted_alphabetically_not_by_line, test_function_without_blocks_has_depth_zero
+note: return annotation of the signature; the variant returns a tuple
+--- find
+    return sorted(name for name, depth in depths.items() if depth > limit)
+--- replace
+    return tuple(sorted(name for name, depth in depths.items() if depth > limit))
+--- end
+=== rule 26
+kind: behavior
+quote: returns the names of the top-level functions whose depth is strictly greater than limit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_while_inside_with_is_depth_two, test_functions_over_limit_boundaries, test_functions_over_sorted_alphabetically_not_by_line, test_function_without_blocks_has_depth_zero
+note: the variant also returns a function whose depth is equal to limit; differs on functions_over of a function of depth 2 with limit 2; the hidden tests call functions_over with a limit that no depth is equal to
+--- find
+    return sorted(name for name, depth in depths.items() if depth > limit)
+--- replace
+    return sorted(name for name, depth in depths.items() if depth >= limit)
+--- end
+=== rule 27
+kind: behavior
+quote: sorted alphabetically
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_functions_over_sorted_alphabetically_not_by_line
+note: the variant returns the names in the order of the def lines; differs when a function defined later comes first in the alphabet; the hidden tests return at most one name
+--- find
+    return sorted(name for name, depth in depths.items() if depth > limit)
+--- replace
+    return [name for name, depth in depths.items() if depth > limit]
+--- end
+=== rule 28
+kind: behavior
+quote: Invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=yes public=yes
+read_tests: hidden: test_functions_over_invalid_source_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: without any code the exception of ast.parse propagates, so the variant raises ValueError in its place
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("invalid source") from exc
+--- end
+=== rule 29
+kind: example
+quote: Example: max_nesting('def f(x):\n    if x:\n        for i in x:\n            pass\n    elif x is None:\n        return 1\n    return 0\n\ndef g():\n    return 1\n') -> {'f': 2, 'g': 0} because the for statement sits inside the if body (depth 1) and its own body pass is at depth 2, while the elif branch is at depth 1; functions_over with the same source and limit 1 returns ['f']
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns an empty dict for the source of the example and behaves like the reference otherwise
+--- append
+_reference_max_nesting = max_nesting
+
+
+def max_nesting(source):
+    if source == "def f(x):\n    if x:\n        for i in x:\n            pass\n    elif x is None:\n        return 1\n    return 0\n\ndef g():\n    return 1\n":
+        return {}
+    return _reference_max_nesting(source)
+--- end

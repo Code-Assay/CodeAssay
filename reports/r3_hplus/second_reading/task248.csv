@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule04_path_keeps_every_sub_delimiter,stated,"kind 'path' keeps unreserved characters plus the sub-delimiters !$&'()*+,;= and the characters ':' and '@'",
+test_rule05_path_keeps_colon_and_at_sign,stated,"kind 'path' keeps unreserved characters plus the sub-delimiters !$&'()*+,;= and the characters ':' and '@'",
+test_rule06_query_keeps_the_other_sub_delimiters,stated,"kind 'query' keeps unreserved characters plus the sub-delimiters except '&', '+', and '='",
+test_rule07_query_encodes_ampersand_plus_and_equals,stated,"percent-encodes the UTF-8 bytes of text with uppercase hexadecimal [...] kind 'query' keeps unreserved characters plus the sub-delimiters except '&', '+', and '='",
+test_rule13_text_that_is_not_a_str_raises_type_error,unclear,Any other kind raises ValueError; non-str text raises TypeError.,"with pytest.raises(TypeError): decode_component(bad, ""form""). The sentence stands at the end of the encode_component part, before ""decode_component reverses the encoding"", and it names no function. Reading 1: it holds for both functions, since both take text, and the assertion follows. Reading 2: it belongs to encode_component, and for decode_component the description states only the two ValueError cases, so a program may leave non-str text unchecked there (for [""a""] it may return ""a"" or raise AttributeError). The encode_component assertions of this test are stated."
+test_rule19_percent_without_two_hex_digits_raises_value_error,stated,a '%' not followed by two hexadecimal digits raises ValueError,
+test_rule20_bytes_that_are_not_utf8_raise_value_error,stated,the resulting bytes are decoded as UTF-8 [...] invalid UTF-8 raises ValueError,

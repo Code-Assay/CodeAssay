@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule20_if_with_other_statements_in_an_else_part_is_one_level_deeper,stated,"every statement inside the body, the else part [...] of such a statement is one level deeper than the statement itself. An if statement that is the only statement in the else part of another if [...] stays at the level of that outer if",

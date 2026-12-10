@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+5,test,test_rule05_key_column_absent_from_header_raises_key_error,,three files with a header that lacks the key: one with data rows and one with the header only and one where the key stands in a data row

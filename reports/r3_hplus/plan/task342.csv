@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+4,test,test_rule04_methods_of_a_module_level_class_are_scored,,
+5,test,test_rule05_method_names_are_qualified_with_the_class_name,,asserts the keys only
+11,test,test_rule11_async_for_adds_one_plus_the_nesting_level,,
+15,test,test_rule15_with_statement_adds_nothing,,
+23,test,test_rule23_body_of_a_with_block_is_one_level_deeper,,
+25,test,test_rule25_nested_class_definition_adds_one_plus_the_nesting_level,,the class bodies hold only pass
+29,test,test_rule29_operands_in_parentheses_join_the_same_sequence,,
+36,test,test_rule36_bytes_source_raises_type_error,,a bytes source; None raises TypeError in ast.parse without any check
+37,test,test_rule37_worked_example,,the exact one-line text of g; the text of f is not valid Python on one line and is left to the hidden test

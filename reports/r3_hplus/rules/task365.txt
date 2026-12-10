@@ -1,0 +1,324 @@
+task: task365
+=== rule 1
+kind: behavior
+quote: class MissingSecret(KeyError)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_required_lists_all_sorted; public: -
+note: the base class is stated; the variant derives the class from Exception
+--- find
+class MissingSecret(KeyError):
+--- replace
+class MissingSecret(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: load_secrets(text: str, required: list[str], allowed_prefixes: tuple[str, ...] = ('APP_',)) -> dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns a read-only mapping view that compares equal to a dict; differs on isinstance(load_secrets("APP_A=1", []), dict)
+--- find
+    return config
+--- replace
+    return __import__("types").MappingProxyType(config)
+--- end
+=== rule 3
+kind: behavior
+quote: load_secrets parses dotenv-style text line by line [...] the line must then be KEY=VALUE
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_prefix_filtering_and_custom_prefixes; public: test_comments_blank_lines_and_export_prefix, test_later_duplicates_override
+note: the basic rule that the result maps the key of each line to its value; the variant stores the key in place of the value
+--- find
+            config[key] = value
+--- replace
+            config[key] = key
+--- end
+=== rule 4
+kind: behavior
+quote: blank lines [...] are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_blank_lines_and_export_prefix
+note: the variant treats a blank line as a line without '=' and raises ValueError; differs on load_secrets("APP_A=1\n\nAPP_B=2\n", []). No hidden text has a blank line, since splitlines gives none for a final newline
+--- find
+        if not stripped or stripped.startswith("#"):
+--- replace
+        if stripped.startswith("#"):
+--- end
+=== rule 5
+kind: behavior
+quote: lines whose first non-space character is '#' are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_blank_lines_and_export_prefix
+note: the variant raises ValueError for a comment line; differs on load_secrets("# note\nAPP_A=1\n", []). partial: no test has a comment line with leading spaces
+--- find
+        if not stripped or stripped.startswith("#"):
+--- replace
+        if not stripped:
+--- end
+=== rule 6
+kind: behavior
+quote: an optional leading 'export ' is removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_blank_lines_and_export_prefix
+note: the variant raises ValueError, since "export APP_A" is no valid key; differs on load_secrets("export APP_A=1\n", [])
+--- find
+        if stripped.startswith("export "):
+            stripped = stripped[len("export "):].lstrip()
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: a line without '=' [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_lines_raise_value_error_with_line_number
+note: the variant skips a line without '='; differs on load_secrets("not a pair\n", [])
+--- find
+        if not sep or not _KEY.match(key):
+--- replace
+        if not sep:
+            continue
+        if not _KEY.match(key):
+--- end
+=== rule 8
+kind: behavior
+quote: KEY matches ^[A-Za-z_][A-Za-z0-9_]*$ [...] or with an invalid key raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_lines_raise_value_error_with_line_number
+note: the variant accepts every key; differs on load_secrets("1BAD=x\n", []), which returns {} in the variant
+--- find
+        if not sep or not _KEY.match(key):
+--- replace
+        if not sep:
+--- end
+=== rule 9
+kind: behavior
+quote: with the 1-based line number in the message
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_lines_raise_value_error_with_line_number
+note: the variant counts the lines from 0 in the message for a line without '=' or with an invalid key; differs on the message of load_secrets("APP_A=1\nnot a pair\n", []). The public test also asserts the line number for an unterminated quote, which the description does not state
+--- find
+            raise ValueError(f"line {line_no}: expected KEY=VALUE")
+--- replace
+            raise ValueError(f"line {line_no - 1}: expected KEY=VALUE")
+--- end
+=== rule 10
+kind: behavior
+quote: VALUE is stripped of surrounding spaces
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_blank_lines_and_export_prefix
+note: the variant keeps the spaces after '=' (the spaces at the end of a line are still removed with the line); differs on load_secrets("APP_B=  two\n", []). By necessity a quoted value with spaces before the quote is then read as unquoted
+--- find
+    raw = raw.strip()
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: when it starts with a double quote it must end with a matching double quote (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_lines_raise_value_error_with_line_number
+note: the variant raises nothing; differs on load_secrets('APP_Q="open\n', [])
+--- find
+        if len(raw) < 2 or not raw.endswith('"'):
+            raise ValueError(f"line {line_no}: unterminated double quote")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: the quotes are removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_quoted_values_are_allowed; public: test_quoted_values_and_escapes
+note: the variant keeps the two double quotes in the value
+--- find
+        return raw[1:-1].replace('\\"', '"').replace("\\n", "\n")
+--- replace
+        return raw.replace('\\"', '"').replace("\\n", "\n")
+--- end
+=== rule 13
+kind: behavior
+quote: the two-character sequences backslash n [...] inside it become a newline
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quoted_values_and_escapes
+note: the variant keeps backslash n as two characters; differs on load_secrets('APP_D="a\\nb"\n', []) (the text holds a backslash and an n)
+--- find
+        return raw[1:-1].replace('\\"', '"').replace("\\n", "\n")
+--- replace
+        return raw[1:-1].replace('\\"', '"')
+--- end
+=== rule 14
+kind: behavior
+quote: backslash-doublequote inside it become [...] a double quote
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quoted_values_and_escapes
+note: the variant keeps the backslash before a double quote; differs on load_secrets('APP_D="a \\"q\\" b"\n', []) (the text holds backslashes before the inner quotes)
+--- find
+        return raw[1:-1].replace('\\"', '"').replace("\\n", "\n")
+--- replace
+        return raw[1:-1].replace("\\n", "\n")
+--- end
+=== rule 15
+kind: behavior
+quote: when it starts with a single quote it must end with one
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_lines_raise_value_error_with_line_number
+note: the variant raises nothing; differs on load_secrets("APP_R='open\n", []). The description names no exception type in this clause; the reference and the public test use ValueError as for the double quote
+--- find
+        if len(raw) < 2 or not raw.endswith("'"):
+            raise ValueError(f"line {line_no}: unterminated single quote")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: its content is kept literally
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quoted_values_and_escapes
+note: the variant turns backslash n into a newline inside single quotes, as in double quotes; differs on load_secrets("APP_S='a\\nb'\n", []) (the text holds a backslash and an n). The hidden suite has a single-quoted value only in its empty form
+--- find
+            raise ValueError(f"line {line_no}: unterminated single quote")
+        return raw[1:-1]
+--- replace
+            raise ValueError(f"line {line_no}: unterminated single quote")
+        return raw[1:-1].replace("\\n", "\n")
+--- end
+=== rule 17
+kind: behavior
+quote: an unquoted value has a trailing ' #comment' removed (a space followed by a hash and anything after it)
+read: hidden=yes public=no
+read_tests: hidden: test_unquoted_inline_comment_removed_only_after_space_hash, test_empty_quoted_values_are_allowed; public: -
+note: the variant keeps the comment in the value. The text in brackets defines the comment and is not a rule of its own; the hidden test also has a hash without a space before it
+--- find
+    return raw.split(" #", 1)[0].rstrip()
+--- replace
+    return raw
+--- end
+=== rule 18
+kind: behavior
+quote: Only keys that start with one of allowed_prefixes are kept
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_prefix_filtering_and_custom_prefixes; public: test_later_duplicates_override, test_keys_are_case_sensitive
+--- find
+        if any(key.startswith(prefix) for prefix in allowed_prefixes):
+--- replace
+        if True:
+--- end
+=== rule 19
+kind: behavior
+quote: later duplicates overriding earlier ones
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_later_duplicates_override
+note: the variant keeps the first value of a key; differs on load_secrets("APP_A=1\nAPP_A=2\n", [])
+--- find
+            config[key] = value
+--- replace
+            config.setdefault(key, value)
+--- end
+=== rule 20
+kind: behavior
+quote: every name in required that is absent from the result makes load_secrets raise MissingSecret
+read: hidden=yes public=no
+read_tests: hidden: test_missing_required_lists_all_sorted, test_empty_value_and_empty_text; public: -
+note: the variant returns the result without a check of required
+--- find
+    if missing:
+        raise MissingSecret(", ".join(missing))
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: whose message lists all the missing names
+read: hidden=yes public=no
+read_tests: hidden: test_missing_required_lists_all_sorted; public: -
+note: the variant names only the first missing name
+--- find
+        raise MissingSecret(", ".join(missing))
+--- replace
+        raise MissingSecret(missing[0])
+--- end
+=== rule 22
+kind: behavior
+quote: sorted
+read: hidden=yes public=no
+read_tests: hidden: test_missing_required_lists_all_sorted; public: -
+note: the variant lists the missing names in the order of required
+--- find
+    missing = sorted(name for name in required if name not in config)
+--- replace
+    missing = [name for name in required if name not in config]
+--- end
+=== rule 23
+kind: behavior
+quote: and comma-separated
+read: hidden=yes public=no
+read_tests: hidden: test_missing_required_lists_all_sorted; public: -
+note: the variant separates the names by a space. The hidden test asserts a comma and a space between the names; the description says comma-separated only
+--- find
+        raise MissingSecret(", ".join(missing))
+--- replace
+        raise MissingSecret(" ".join(missing))
+--- end
+=== rule 24
+kind: behavior
+quote: Non-str text raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_text_raises_type_error; public: -
+note: without the check None raises AttributeError, so the variant of step 1 differs from the reference
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: redact returns a new dict
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_redact_edge_cases_and_returns_new_dict
+note: the variant replaces the values in the dict it was given and returns that dict; differs on c = {"APP_A": "abcd"}; redact(c) is c
+--- find
+    return {key: (value[:2] + "***" if len(value) >= 3 else "***") for key, value in config.items()}
+--- replace
+    for key, value in list(config.items()):
+        config[key] = value[:2] + "***" if len(value) >= 3 else "***"
+    return config
+--- end
+=== rule 26
+kind: behavior
+quote: with every value replaced by its first two characters followed by '***'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_redact_edge_cases_and_returns_new_dict
+note: the variant keeps one character
+--- find
+value[:2] + "***"
+--- replace
+value[:1] + "***"
+--- end
+=== rule 27
+kind: behavior
+quote: or just '***' when the value has fewer than three characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_redact_edge_cases_and_returns_new_dict
+note: the variant has no special case for a short value. partial: the hidden suite has no value of exactly three characters
+--- find
+    return {key: (value[:2] + "***" if len(value) >= 3 else "***") for key, value in config.items()}
+--- replace
+    return {key: value[:2] + "***" for key, value in config.items()}
+--- end
+=== rule 28
+kind: example
+quote: Example: load_secrets('APP_TOKEN="abc123"\nOTHER=x\n', ['APP_TOKEN']) == {'APP_TOKEN': 'abc123'} and redact({'APP_TOKEN': 'abc123', 'APP_PIN': '12'}) == {'APP_TOKEN': 'ab***', 'APP_PIN': '***'}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty dict for the exact arguments of the two calls of the example
+--- append
+_reference_load_secrets = load_secrets
+_reference_redact = redact
+
+
+def load_secrets(text, required, allowed_prefixes=("APP_",)):
+    if text == 'APP_TOKEN="abc123"\nOTHER=x\n' and required == ["APP_TOKEN"]:
+        return {}
+    return _reference_load_secrets(text, required, allowed_prefixes)
+
+
+def redact(config):
+    if config == {"APP_TOKEN": "abc123", "APP_PIN": "12"}:
+        return {}
+    return _reference_redact(config)
+--- end

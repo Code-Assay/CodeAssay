@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_argument_that_is_not_iterable_raises_type_error,stated,raises TypeError if the argument is not iterable (i.e. iter() on it fails),
+test_rule03_iter_returns_the_object_itself,stated,"implements __iter__ (which returns self, so it is its own iterator)",
+test_rule08_peek_without_argument_raises_stop_iteration_at_the_end,stated,peek() raises StopIteration if there are no more items,
+test_rule10_has_next_is_true_while_an_item_is_left,stated,returns True if at least one more item is available,
+test_rule12_has_next_does_not_consume_an_item,stated,without consuming anything,

@@ -1,0 +1,144 @@
+task: task103
+=== rule 1
+kind: behavior
+quote: each returns self so calls can be chained
+read: hidden=yes public=yes
+read_tests: hidden: test_where_parameterized, test_limit_parameterized, test_user_value_never_interpolated; public: test_select_columns, test_multiple_where, test_chained
+note: one rule for select, where and limit; the variant returns None from all three. partial: the hidden tests chain where and limit only, and no test checks that the returned object is the builder itself
+--- find
+        self._columns = list(columns) if columns else ["*"]
+        return self
+--- replace
+        self._columns = list(columns) if columns else ["*"]
+--- end
+--- find
+        self._params.append(value)
+        return self
+--- replace
+        self._params.append(value)
+--- end
+--- find
+        self._limit = n
+        return self
+--- replace
+        self._limit = n
+--- end
+=== rule 2
+kind: behavior
+quote: select(*columns) sets the selected columns
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_select_columns, test_chained
+note: the variant ignores the columns and keeps "*"; differs on QueryBuilder("t").select("a").build(). No hidden test calls select.
+--- find
+        self._columns = list(columns) if columns else ["*"]
+--- replace
+        self._columns = ["*"]
+--- end
+=== rule 3
+kind: behavior
+quote: (default "*")
+read: hidden=yes public=yes
+read_tests: hidden: test_simple_select, test_where_parameterized, test_limit_parameterized, test_user_value_never_interpolated; public: test_multiple_where
+note: the variant has no column when select was not called
+--- find
+        self._columns: list[str] = ["*"]
+--- replace
+        self._columns: list[str] = []
+--- end
+=== rule 4
+kind: behavior
+quote: where(column, value) adds an equality condition "column = ?"
+read: hidden=yes public=yes
+read_tests: hidden: test_where_parameterized, test_user_value_never_interpolated; public: test_multiple_where, test_chained
+note: the variant adds no condition (the value is still bound). The later statements 'sql uses "?" placeholders for every bound value' and 'user-supplied values are never interpolated into the SQL text' repeat this rule and rule 7 and are not rules of their own.
+--- find
+        self._conditions.append(f"{column} = ?")
+--- replace
+        pass
+--- end
+=== rule 5
+kind: behavior
+quote: and binds value as a parameter
+read: hidden=yes public=yes
+read_tests: hidden: test_where_parameterized, test_user_value_never_interpolated; public: test_multiple_where, test_chained
+note: the variant adds the condition and leaves the value out of params
+--- find
+        self._params.append(value)
+--- replace
+        pass
+--- end
+=== rule 6
+kind: behavior
+quote: limit(n) sets a row limit
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_parameterized; public: test_chained
+note: the variant ignores the call of limit
+--- find
+        self._limit = n
+--- replace
+        self._limit = None
+--- end
+=== rule 7
+kind: behavior
+quote: as a bound "?" parameter
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_parameterized; public: test_chained
+note: the variant writes the number into the SQL text and binds nothing
+--- find
+            sql += " LIMIT ?"
+            params.append(self._limit)
+--- replace
+            sql += f" LIMIT {self._limit}"
+--- end
+=== rule 8
+kind: behavior
+quote: build() -> tuple[str, list]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns a list of the two parts in place of a tuple; every test unpacks the result, so it differs only where the type of the result is looked at, for example isinstance(QueryBuilder("t").build(), tuple)
+--- find
+        return sql, params
+--- replace
+        return [sql, params]
+--- end
+=== rule 9
+kind: behavior
+quote: params is the ordered list of those values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_where
+note: the variant puts each bound value of where in front of the earlier ones; differs on QueryBuilder("t").where("a", 1).where("b", 2).build(), params [2, 1]. No hidden test binds more than one value.
+--- find
+        self._params.append(value)
+--- replace
+        self._params.insert(0, value)
+--- end
+=== rule 10
+kind: behavior
+quote: Multiple where() calls are joined with " AND "
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_where
+note: the variant joins the conditions with " OR "; differs on QueryBuilder("t").where("a", 1).where("b", 2).build(). No hidden test calls where twice.
+--- find
+            sql += " WHERE " + " AND ".join(self._conditions)
+--- replace
+            sql += " WHERE " + " OR ".join(self._conditions)
+--- end
+=== rule 11
+kind: example
+quote: Example: QueryBuilder("users").select("id", "name").where("active", True).build() -> ("SELECT id, name FROM users WHERE active = ?", [True])
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test makes the calls of the example (no hidden test calls select; the public tests with select have no where on "active"). The variant returns an empty statement for the builder of the example.
+--- append
+_reference_build = QueryBuilder.build
+
+
+def _build(self):
+    sql, params = _reference_build(self)
+    if sql == "SELECT id, name FROM users WHERE active = ?" and params == [True]:
+        return "", []
+    return sql, params
+
+
+QueryBuilder.build = _build
+--- end

@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+3,test,test_rule03_signature_is_hmac_sha256_keyed_with_the_secret,,"the expected signature is computed in the test with hmac and hashlib, so the test also fails on the variants of rules 4 and 5"
+4,test,test_rule04_timestamp_digits_are_part_of_the_signed_bytes,,"the expected signature is computed in the test with hmac and hashlib, so the test also fails on the variants of rules 3 and 5"
+5,test,test_rule05_dot_stands_between_timestamp_and_body,,"the expected signature is computed in the test with hmac and hashlib, so the test also fails on the variants of rules 3 and 4"
+10,test,test_rule10_whitespace_around_pairs_is_stripped,,"the whitespace stands around the pairs only, not around the '=' inside a pair, which the description does not mention"
+11,test,test_rule11_pair_without_equals_sign_is_ignored,,
+12,test,test_rule12_unknown_keys_are_ignored,,
+13,test,test_rule13_matching_v1_value_need_not_be_the_last,,
+19,test,test_rule19_header_from_the_future_beyond_tolerance_is_rejected,,
+21,test,test_rule21_non_str_header_raises_type_error,,"the variant raises TypeError by itself for the bytes header, the int and the list header make the test fail on it"
+22,test,test_rule22_non_bytes_body_or_secret_raises_type_error_in_verify,,the header is valid so that the order of the checks does not matter
+23,test,test_rule23_negative_tolerance_raises_value_error,,
+25,test,test_rule25_tolerance_that_is_not_an_int_raises_value_error,,
+26,test,test_rule26_t_value_of_more_than_20_digits_gives_false,,"uses t values of 21 and 22 digits with a valid signature and now equal to t, and a t value of 20 digits as the accepted side of the limit"

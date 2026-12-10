@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_each_pair_has_a_line_of_its_own,,the test looks for each pair as a whole line and does not assert the order of the pairs
+4,test,test_rule04_blank_line_stands_before_the_next_section,,the test asserts one blank line between two sections and nothing about the end of the file where the sentence and the worked example differ
+5,test,test_rule05_sections_keep_their_insertion_order,,the insertion order is neither the sorted nor the reverse sorted order of the names
+7,test,test_rule07_carriage_return_in_a_value_raises_value_error,,
+8,test,test_rule08_file_is_utf8_encoded,,the test reads the bytes of the file and looks for the UTF-8 bytes of two pairs with a character outside ASCII
+9,test,test_rule09_worked_example,,"the working directory is changed to tmp_path for the relative file name of the example; the file may end after the pair, as the example writes it, or with the blank line that the sentence about the sections asks for after every section"

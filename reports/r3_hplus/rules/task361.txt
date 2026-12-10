@@ -1,0 +1,323 @@
+task: task361
+=== rule 1
+kind: behavior
+quote: explain(policies: list[dict], action: str, resource: str, context: dict) -> list[tuple[int, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_explain_type_checks_each_argument_and_keeps_scanning_after_a_miss; public: test_explain_lists_matching_rules_in_order
+note: return annotation of the signature; the variant returns a list of lists; the annotation -> bool of evaluate is not a rule of its own, since the description states the values True and False of evaluate in words (rules 22 to 24)
+--- find
+            matched.append((index, rule["effect"]))
+--- replace
+            matched.append([index, rule["effect"]])
+--- end
+=== rule 2
+kind: behavior
+quote: matches_pattern(pattern: str, value: str) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_single_star_matches_exactly_one_segment, test_double_star_matches_one_or_more_segments, test_exact_segments_are_case_sensitive; public: -
+note: return annotation of the signature; the variant returns 1 or 0; the public tests call matches_pattern only for its errors
+--- find
+    return match(0, 0)
+--- replace
+    return int(match(0, 0))
+--- end
+=== rule 3
+kind: behavior
+quote: an optional conditions dict
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_deny_wins_over_allow_regardless_of_order; public: test_explain_lists_matching_rules_in_order
+note: the variant needs the key conditions in every rule (KeyError without it)
+--- find
+        conditions = rule.get("conditions", {})
+--- replace
+        conditions = rule["conditions"]
+--- end
+=== rule 4
+kind: behavior
+quote: any other effect [...] raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rules_raise_value_error; public: -
+note: the variant accepts any effect; the rule with the effect "bad" of the public test has no actions key and still raises
+--- find
+        if not isinstance(rule, dict) or rule.get("effect") not in ("allow", "deny"):
+--- replace
+        if not isinstance(rule, dict):
+--- end
+=== rule 5
+kind: behavior
+quote: a missing actions or resources key [...] raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rules_raise_value_error; public: -
+note: the variant takes a missing key as an empty list; partial: the hidden test leaves out the actions key only, no test has a rule with actions and without resources
+--- find
+            value = rule.get(key)
+--- replace
+            value = rule.get(key, [])
+--- end
+=== rule 6
+kind: behavior
+quote: or actions or resources that are not lists of str raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rules_raise_value_error; public: -
+note: the variant checks only that the key is there; partial: the hidden test has a str and a list with an int for actions, nothing for resources
+--- find
+            if not isinstance(value, list) or not all(isinstance(p, str) for p in value):
+--- replace
+            if key not in rule:
+--- end
+=== rule 7
+kind: behavior
+quote: the rules [...] are validated before evaluation
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks the effect of a rule only when the rule matches, and everything else before the evaluation; differs on evaluate([{"effect": "block", "actions": ["write"], "resources": ["r"]}], "read", "r", {}), which returns False in the variant; the second rule of the public test test_validation_happens_before_evaluation has no actions key, so it raises in the variant too
+--- find
+        if not isinstance(rule, dict) or rule.get("effect") not in ("allow", "deny"):
+--- replace
+        if not isinstance(rule, dict):
+--- end
+--- find
+            matched.append((index, rule["effect"]))
+--- replace
+            if rule.get("effect") not in ("allow", "deny"):
+                raise ValueError("rule must have effect allow or deny")
+            matched.append((index, rule["effect"]))
+--- end
+=== rule 8
+kind: behavior
+quote: including the wildcard syntax of every action and resource pattern [...] so a malformed pattern raises ValueError even in a rule that would not have been reached
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_patterns_in_unreached_rules_still_raise
+note: the variant does not check the patterns before the evaluation, so a malformed pattern raises only when it is compared; differs on a rule whose action does not match and whose resource pattern is "docs/sec*"; no hidden test passes a malformed pattern
+--- find
+            for pattern in value:
+                _check_pattern(pattern)
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: Patterns and values are split into segments on '/'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_single_star_matches_exactly_one_segment; public: test_explain_lists_matching_rules_in_order
+note: the variant does not split, so a pattern or a value is one segment
+--- find
+    return text.split("/")
+--- replace
+    return [text]
+--- end
+=== rule 10
+kind: behavior
+quote: '*' matches any single whole segment
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_single_star_matches_exactly_one_segment; public: -
+note: the variant lets '*' match one or more segments
+--- find
+        if seg == "**":
+--- replace
+        if seg in ("*", "**"):
+--- end
+=== rule 11
+kind: behavior
+quote: '**' as a whole segment matches one or more segments
+read: hidden=yes public=no
+read_tests: hidden: test_double_star_matches_one_or_more_segments; public: -
+note: the variant lets '**' match zero or more segments
+--- find
+            return any(match(pi + 1, k) for k in range(vi + 1, len(vals) + 1))
+--- replace
+            return any(match(pi + 1, k) for k in range(vi, len(vals) + 1))
+--- end
+=== rule 12
+kind: behavior
+quote: a segment without a wildcard must equal the value segment exactly
+read: hidden=yes public=no
+read_tests: hidden: test_exact_segments_are_case_sensitive; public: -
+note: the variant compares without regard to case; partial: the hidden test tells an exact comparison from one without regard to case only, a comparison that accepts a value segment which starts with the pattern segment passes both suites
+--- find
+        if seg == "*" or seg == vals[vi]:
+--- replace
+        if seg == "*" or seg.lower() == vals[vi].lower():
+--- end
+=== rule 13
+kind: behavior
+quote: partial wildcards inside a segment are not supported (a segment containing '*' that is not exactly '*' or '**' raises ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_partial_wildcards_raise_value_error
+note: the variant of matches_pattern takes such a segment as plain text; evaluate and explain still raise through the validation of the rules (rule 8); differs on matches_pattern("docs/a*", "docs/ab"); no hidden test passes a partial wildcard
+--- find
+    pats = _segments(pattern)
+    for seg in pats:
+        if "*" in seg and seg not in ("*", "**"):
+            raise ValueError(f"unsupported wildcard segment: {seg!r}")
+    vals = _segments(value)
+--- replace
+    pats = _segments(pattern)
+    vals = _segments(value)
+--- end
+=== rule 14
+kind: behavior
+quote: A rule matches when [...] its action patterns matches action
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_matching_rule_is_false
+note: the variant does not look at the action; differs on evaluate(RULES, "write", "docs/a", {}); in the hidden tests every action of a request matches the action patterns of every rule, except the first rule of the last test, whose resource pattern does not match either
+--- find
+        if not any(matches_pattern(p, action) for p in rule["actions"]):
+            continue
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: at least one of its action patterns
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant asks that all action patterns of a rule match; differs on a rule with the actions ["read", "write"] and the action "write"; no test has a rule with two well-formed action patterns
+--- find
+        if not any(matches_pattern(p, action) for p in rule["actions"]):
+--- replace
+        if not rule["actions"] or not all(matches_pattern(p, action) for p in rule["actions"]):
+--- end
+=== rule 16
+kind: behavior
+quote: A rule matches when [...] its resource patterns matches resource
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_explain_lists_matching_rules_in_order
+note: the variant does not look at the resource
+--- find
+        if not any(matches_pattern(p, resource) for p in rule["resources"]):
+            continue
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: at least one of its resource patterns
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant asks that all resource patterns of a rule match; differs on a rule with the resources ["docs/*", "img/*"] and the resource "img/a"; no test has a rule with two resource patterns
+--- find
+        if not any(matches_pattern(p, resource) for p in rule["resources"]):
+--- replace
+        if not rule["resources"] or not all(matches_pattern(p, resource) for p in rule["resources"]):
+--- end
+=== rule 18
+kind: behavior
+quote: every conditions key is present in context
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_conditions_require_presence_and_equality
+note: the variant does not ask for a key that the context does not hold; differs on a rule with the conditions {"role": "admin"} and the context {}; the hidden tests pass a context with the key role to the one rule that has conditions
+--- find
+        if all(key in context and context[key] == expected for key, expected in conditions.items()):
+--- replace
+        if all(key not in context or context[key] == expected for key, expected in conditions.items()):
+--- end
+=== rule 19
+kind: behavior
+quote: with an equal value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_conditions_require_presence_and_equality
+note: the variant does not compare the value
+--- find
+        if all(key in context and context[key] == expected for key, expected in conditions.items()):
+--- replace
+        if all(key in context for key, expected in conditions.items()):
+--- end
+=== rule 20
+kind: behavior
+quote: explain returns (rule index, effect) for every matching rule
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_explain_lists_matching_rules_in_order
+note: the variant of explain returns the first matching rule only, evaluate still sees all of them; differs on explain(RULES, "read", "docs/secret", {}); the one hidden call of explain with a result has one matching rule
+--- find
+def explain(policies: list, action: str, resource: str, context: dict) -> list:
+--- replace
+def _explain_all(policies: list, action: str, resource: str, context: dict) -> list:
+--- end
+--- find
+    effects = [effect for _, effect in explain(policies, action, resource, context)]
+--- replace
+    effects = [effect for _, effect in _explain_all(policies, action, resource, context)]
+--- end
+--- append
+def explain(policies, action, resource, context):
+    return _explain_all(policies, action, resource, context)[:1]
+--- end
+=== rule 21
+kind: behavior
+quote: in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_explain_lists_matching_rules_in_order
+note: the variant returns the matching rules in reverse order; differs on explain(RULES, "read", "docs/secret", {})
+--- find
+    return matched
+--- replace
+    return matched[::-1]
+--- end
+=== rule 22
+kind: behavior
+quote: evaluate returns False when any matching rule denies
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_deny_wins_over_allow_regardless_of_order; public: -
+note: the variant does not look for a deny, so a matching allow gives True
+--- find
+    if "deny" in effects:
+        return False
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: True when no rule denies and at least one allows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_conditions_require_presence_and_equality
+note: the variant asks for at least two matching rules that allow
+--- find
+    return "allow" in effects
+--- replace
+    return effects.count("allow") >= 2
+--- end
+=== rule 24
+kind: behavior
+quote: and False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_no_matching_rule_is_false
+note: the variant returns True when no rule matches
+--- find
+    return "allow" in effects
+--- replace
+    return "allow" in effects or not effects
+--- end
+=== rule 25
+kind: behavior
+quote: Non-str action or resource [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check in explain; matches_pattern of the reference raises TypeError for a value that is not a str, so the variant differs only when no pattern is compared with the value: explain([], 3, "docs/a", {}) returns [], and evaluate(RULES, "write", None, {}) returns False; every test with a wrong type passes rules whose patterns are compared
+--- find
+    if not isinstance(action, str) or not isinstance(resource, str):
+        raise TypeError("action and resource must be str")
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: or a non-dict context, raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: the variant has no check of the context; differs on evaluate(RULES, "read", "docs/a", []); no hidden test passes a context that is not a dict
+--- find
+    if not isinstance(context, dict):
+        raise TypeError("context must be a dict")
+--- replace
+--- end
+=== rule 27
+kind: example
+quote: Example: rules [allow read on docs/*, deny read on docs/secret]: read docs/a is True, read docs/secret is False, read docs/x/y is False, and with a third rule allow read on docs/** with conditions {'role': 'admin'}, read docs/x/y is True only when context is {'role': 'admin'}.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns False for the first call of the example (two rules, read, docs/a)
+--- append
+_reference_evaluate = evaluate
+
+
+def evaluate(policies, action, resource, context):
+    if len(policies) == 2 and action == "read" and resource == "docs/a":
+        return False
+    return _reference_evaluate(policies, action, resource, context)
+--- end

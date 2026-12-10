@@ -1,0 +1,152 @@
+task: task055
+=== rule 1
+kind: behavior
+quote: appends a single line to the [...] text file at `path`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_appends_multiple
+note: the variant writes the file anew at each call, so only the last line is left; differs on two calls for one path. Every hidden test makes one call
+--- find
+    with p.open("a", encoding="utf-8") as f:
+--- replace
+    with p.open("w", encoding="utf-8") as f:
+--- end
+=== rule 2
+kind: behavior
+quote: the UTF-8 text file
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument Python uses the encoding of the platform, which is UTF-8 on this machine, so by step 2 of section 3 the variant writes Latin-1. It differs on a message with a character outside ASCII, for example "café": the bytes of the file are then not valid UTF-8. All messages of both suites are ASCII
+--- find
+    with p.open("a", encoding="utf-8") as f:
+--- replace
+    with p.open("a", encoding="latin-1") as f:
+--- end
+=== rule 3
+kind: behavior
+quote: Any missing parent directories are created
+read: hidden=yes public=no
+read_tests: hidden: test_parent_dirs_created; public: -
+--- find
+    p.parent.mkdir(parents=True, exist_ok=True)
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: as well as the file itself
+read: hidden=yes public=yes
+read_tests: hidden: test_creates_file, test_timestamp_prefix, test_parent_dirs_created; public: test_appends_multiple, test_no_timestamp
+note: opening a file for appending creates it, so by step 2 of section 3 the variant raises FileNotFoundError when the file does not exist yet
+--- find
+    p.parent.mkdir(parents=True, exist_ok=True)
+--- replace
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not p.exists():
+        raise FileNotFoundError(str(p))
+--- end
+=== rule 5
+kind: behavior
+quote: Each call appends exactly one line terminated by "\n"
+read: hidden=yes public=yes
+read_tests: hidden: test_timestamp_prefix; public: test_appends_multiple
+note: the variant writes the line without the newline at its end. partial: the hidden test looks at the end of a line with a timestamp only
+--- find
+        f.write(line)
+--- replace
+        f.write(line[:-1])
+--- end
+=== rule 6
+kind: behavior
+quote: When timestamp is True the line is "<ts> <message>\n"
+read: hidden=yes public=no
+read_tests: hidden: test_timestamp_prefix; public: -
+note: holds the later words "followed by a single space and then the message", which say the same as the pattern. The variant writes the message alone
+--- find
+        line = f"{ts} {message}\n"
+--- replace
+        line = f"{message}\n"
+--- end
+=== rule 7
+kind: behavior
+quote: <ts> is the current time
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes the fixed time 2000-01-01T00:00:00+00:00 in place of the current time; differs on every call with a timestamp. The hidden test checks the form of the timestamp and that it can be parsed, not its value
+--- find
+        ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+--- replace
+        ts = datetime(2000, 1, 1, tzinfo=timezone.utc).isoformat(timespec="seconds")
+--- end
+=== rule 8
+kind: behavior
+quote: in UTC
+read: hidden=yes public=no
+read_tests: hidden: test_timestamp_prefix; public: -
+note: the variant writes the current time in a zone with a fixed offset of +05:30, so that the result does not depend on the time zone of the machine
+--- find
+from datetime import datetime, timezone
+--- replace
+from datetime import datetime, timedelta, timezone
+--- find
+        ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+--- replace
+        ts = datetime.now(timezone(timedelta(hours=5, minutes=30))).isoformat(timespec="seconds")
+--- end
+=== rule 9
+kind: behavior
+quote: formatted as ISO-8601
+read: hidden=yes public=no
+read_tests: hidden: test_timestamp_prefix; public: -
+note: the variant writes day/month/year. The hidden test asks for the form of the stated example ("T" between date and time, offset "+00:00")
+--- find
+        ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+--- replace
+        ts = datetime.now(timezone.utc).strftime("%d/%m/%Y-%H:%M:%S")
+--- end
+=== rule 10
+kind: behavior
+quote: to seconds precision
+read: hidden=yes public=no
+read_tests: hidden: test_timestamp_prefix; public: -
+note: the variant writes microseconds
+--- find
+        ts = datetime.now(timezone.utc).isoformat(timespec="seconds")
+--- replace
+        ts = datetime.now(timezone.utc).isoformat(timespec="microseconds")
+--- end
+=== rule 11
+kind: behavior
+quote: When timestamp is False the line is just "<message>\n"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_appends_multiple, test_no_timestamp
+note: the variant writes the timestamp also when timestamp is False; differs on append_log(p, "plain", timestamp=False). The one hidden test with timestamp=False only checks that the file exists
+--- find
+    if timestamp:
+--- replace
+    if True:
+--- end
+=== rule 12
+kind: behavior
+quote: The function returns None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a function without a return statement returns None, so by step 2 of section 3 the variant returns the number of characters written; differs on every call. No test of either suite looks at the returned value
+--- find
+        f.write(line)
+--- replace
+        return f.write(line)
+--- end
+=== rule 13
+kind: example
+quote: Example: append_log("run.log", "started")
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the example is one call and states no result. No test passes the relative name "run.log" or the message "started". The variant writes nothing for the call of the example
+--- append
+_reference = append_log
+
+
+def append_log(path, message, timestamp=True):
+    if str(path) == "run.log" and message == "started" and timestamp is True:
+        return None
+    return _reference(path, message, timestamp)
+--- end

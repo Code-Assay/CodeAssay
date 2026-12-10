@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+6,test,test_rule06_ledger_table_has_the_stated_columns,,reads PRAGMA table_info after apply and asserts the names and for each column the type and the constraints that the description writes out; NOT NULL is not asserted for the column name
+8,test,test_rule08_stored_checksum_is_sha256_hex_of_the_utf8_sql,,reads the column checksum of the stated table; one sql holds a character outside ASCII; the hex text is compared without regard to case
+10,test,test_rule10_recorded_migration_removed_from_the_list_is_not_compared,,
+12,test,test_rule12_first_mismatch_in_list_order_is_named,,two recorded migrations are edited and the list is given in both orders; asserts only that the name of the first one stands in the text of the error
+13,test,test_rule13_no_unrecorded_migration_runs_when_a_later_one_mismatches,,
+16,test,test_rule16_migration_with_several_statements_runs_as_a_script,,
+18,test,test_rule18_applied_migrations_are_committed,,a second connection to the same file and a rollback on the connection of the runner; neither can change a committed migration
+19,test,test_rule19_failing_migration_leaves_no_table_and_no_row,,read through the connection of the runner right after the error
+20,test,test_rule20_sqlite_error_of_a_failing_migration_propagates,,asserts sqlite3.Error and no subclass
+21,test,test_rule21_migrations_before_the_failing_one_stay_applied_and_recorded,,recorded is read with status() of a new runner over the same connection
+23,test,test_rule23_pending_lists_only_unrecorded_names,,
+24,test,test_rule24_pending_keeps_the_order_of_the_list,,
+26,test,test_rule26_status_keeps_the_order_of_the_list,,
+27,test,test_rule27_applied_at_returns_the_now_of_the_apply_call,,the description gives the value through the names (now and the column applied_at) and the example (applied at now=5)
+28,test,test_rule28_applied_at_of_an_unrecorded_name_raises_key_error,,

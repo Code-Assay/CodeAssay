@@ -1,0 +1,27 @@
+rule,action,test,reason,note
+3,test,test_rule03_async_def_is_inspected,,
+5,test,test_rule05_methods_inside_a_class_are_inspected,,"the test compares the missing lines of the two methods and not their names, which are rule 7"
+6,test,test_rule06_functions_inside_other_functions_are_inspected,,"the test counts the reported functions and does not look at their names or lines, which are rules 8, 38 and 40"
+7,test,test_rule07_name_of_a_method_starts_with_the_class_names,,
+8,test,test_rule08_name_of_a_nested_function_starts_with_the_function_names,,
+9,test,test_rule09_enclosing_names_are_joined_with_dots,,every input that reaches this rule also reaches rule 7 or rule 8; the inputs mix classes and functions
+16,test,test_rule16_statements_in_a_while_body_are_collected,,the expected lines also hold the line of the while (rule 26)
+17,test,test_rule17_statements_under_the_else_of_a_while_are_collected,,
+18,test,test_rule18_statements_in_a_with_body_are_collected,,the expected lines also hold the line of the with (rule 28)
+20,test,test_rule20_statements_under_the_else_of_a_try_are_collected,,
+21,test,test_rule21_statements_in_case_bodies_are_collected,,"the expected lines hold the line of the match, which is the first line of a statement, and no case line (rule 32)"
+26,test,test_rule26_while_line_counts,,the expected lines also hold the statements of the while body (rule 16)
+28,test,test_rule28_with_line_counts,,the expected lines also hold the statements of the with body (rule 18)
+32,test,test_rule32_case_lines_do_not_count,,one case has a guard
+37,test,test_rule37_string_expression_that_is_not_the_first_statement_counts,,"three inputs: a string expression as second statement, after a docstring, and as first statement of an if body"
+38,test,test_rule38_nested_def_counts_as_one_line_of_the_enclosing_function,,
+39,test,test_rule39_nested_class_counts_as_one_line_of_the_enclosing_function,,
+40,test,test_rule40_statements_of_a_nested_def_do_not_count_for_the_enclosing_function,,
+41,test,test_rule41_statements_of_a_nested_class_do_not_count_for_the_enclosing_function,,the nested class has a class attribute and a method
+47,test,test_rule47_missing_lines_are_in_ascending_order,,"the line numbers 7 to 9 and 15 to 17 are chosen because a Python set of these numbers is not iterated in ascending order"
+48,test,test_rule48_function_without_executable_lines_is_never_reported,,only a function whose body is a docstring has no executable line; the public test uses a method of this kind
+49,test,test_rule49_rounded_ratio_is_compared_with_threshold,,
+51,test,test_rule51_result_is_ordered_by_ratio,,
+52,test,test_rule52_lower_ratio_comes_first,,the order by ratio is here also the order by name and the order of the source
+53,test,test_rule53_equal_ratios_are_ordered_by_name,,
+54,test,test_rule54_threshold_outside_zero_to_one_raises_value_error,,

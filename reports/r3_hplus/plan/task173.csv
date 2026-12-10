@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_amount_is_moved_between_the_two_rows,,reads the stored balances after two transfers on a table with other names than the public test
+6,test,test_rule06_bool_amount_is_rejected,,the rule has one input (True); False is also refused by the rule on amounts above 0
+8,test,test_rule08_same_source_and_destination_is_rejected,,
+13,test,test_rule13_failure_of_the_second_write_leaves_balances_unchanged,,a CHECK constraint of the balance column makes the credit fail; the test asserts the stored balances only and no exception type
+14,test,test_rule14_successful_transfer_is_committed,,two observations: a rollback by the caller after the transfer changes nothing and a second connection to the same file sees the new balances

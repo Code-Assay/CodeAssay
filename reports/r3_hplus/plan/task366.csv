@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+2,test,test_rule02_bytearray_secret_works_like_the_same_bytes,,compares the grant of a store with a bytearray key with the grant of a store with the same key as bytes; the test does not compute the signature itself
+3,test,test_rule03_secret_of_another_type_raises_type_error,,no falsy value is passed (the description also names ValueError for an empty secret)
+7,test,test_rule07_issue_without_rng_gives_a_new_id_each_time,,the ids come from the random source of the program; the test asserts only that four ids differ
+8,test,test_rule08_payload_text_is_json_with_sorted_keys,,
+12,none,,two_readings,"reading 1: the encoded payload bytes are the bytes of the base64url text of the payload (the first part of the grant); reading 2: they are the payload bytes that were encoded, that is the UTF-8 bytes of the json.dumps text; the example does not show the signature"
+15,test,test_rule15_expires_at_of_another_type_raises_type_error,,
+17,test,test_rule17_checks_run_in_the_stated_order,,
+19,test,test_rule19_part_with_a_character_outside_base64url_is_invalid,,the grants carry a signature computed in the test over the changed first part
+21,test,test_rule21_first_part_with_a_trailing_newline_is_invalid,,the grants carry a signature computed in the test over the first part with the newline
+22,test,test_rule22_part_that_does_not_decode_is_invalid,,
+23,test,test_rule23_grant_with_a_wrong_signature_is_invalid,,
+24,test,test_rule24_payload_that_is_not_a_json_object_is_invalid,,
+25,test,test_rule25_payload_with_other_keys_than_the_four_is_invalid,,
+34,test,test_rule34_revoke_returns_none,,

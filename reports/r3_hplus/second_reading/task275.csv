@@ -1,0 +1,17 @@
+test,verdict,basis,problem
+test_rule01_toml_error_is_a_value_error,stated,class TomlError(ValueError) [...] Errors raise TomlError [...]: a key defined twice,
+test_rule04_hash_inside_a_string_is_not_a_comment,unclear,an array in square brackets of scalars of one kind [...] an array mixing kinds (int and float count as different kinds),"`assert parse_toml('tags = [""#one"", \'two#\'] # end\n') == {""tags"": [""#one"", ""two#""]}` puts a basic string and a literal string in one array. The description does not say what a kind is, except that int and float differ. Reading 1: a kind is the type of the parsed value, so the two string forms are one kind and the array is valid. Reading 2: a kind is one of the listed value forms, where 'a basic string' and 'a literal string' are separate forms, so this array mixes kinds and raises TomlError. The other two assertions (a '#' inside a string is not a comment) are stated."
+test_rule09_bare_keys_with_digits_hyphen_and_underscore,stated,"key is a bare key of letters, digits, '-', and '_'",
+test_rule12_four_escapes_of_a_basic_string,stated,"a basic string in double quotes with the escapes \\, \"", \n, and \t",
+test_rule13_other_backslash_sequences_stay_as_two_characters,stated,any other backslash sequence is kept as the two characters,
+test_rule15_backslashes_in_a_literal_string_are_kept,stated,a literal string in single quotes with no escapes,
+test_rule17_integer_with_a_sign,stated,an integer with optional sign and underscores between digits,
+test_rule18_integer_with_underscores_between_digits,stated,an integer with optional sign and underscores between digits,
+test_rule20_float_with_an_exponent,stated,a float with a decimal point or an exponent,
+test_rule21_true_and_false,stated,Values: [...] true or false,
+test_rule29_repeated_table_header_raises,stated,"Errors raise TomlError [...]: a key defined twice, a table header repeated",
+test_rule30_line_without_equals_raises,stated,Errors raise TomlError [...]: [...] a line without '=',
+test_rule31_unterminated_string_raises,stated,Errors raise TomlError [...]: [...] an unterminated string,
+test_rule33_array_of_mixed_kinds_raises,stated,an array mixing kinds (int and float count as different kinds),
+test_rule34_int_and_float_in_one_array_raise,stated,an array mixing kinds (int and float count as different kinds),
+test_rule35_array_without_an_end_raises,stated,and an unterminated array at end of text,

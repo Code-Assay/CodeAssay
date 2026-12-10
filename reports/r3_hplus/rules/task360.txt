@@ -1,0 +1,341 @@
+task: task360
+=== rule 1
+kind: behavior
+quote: class BadSignature(ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_exception_hierarchy; public: -
+note: the base class is stated behavior (a caller that catches ValueError catches it); the variant derives the class from Exception
+--- find
+class BadSignature(ValueError):
+--- replace
+class BadSignature(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: class ExpiredSignature(ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_exception_hierarchy; public: -
+note: the variant derives the class from Exception
+--- find
+class ExpiredSignature(ValueError):
+--- replace
+class ExpiredSignature(Exception):
+--- end
+=== rule 3
+kind: behavior
+quote: base64url means base64.urlsafe_b64encode
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_layout_of_the_cookie
+note: the variant encodes and decodes with the standard alphabet (+ and / in place of - and _). Differs on sign_cookie("???", b"k", 1), whose first part is "Pz8_" in the reference and "Pz8/" in the variant. The public mark was read under the guess that the signature of the public layout test holds one of the two characters. The run showed that it does not: the three parts of sign_cookie("hi", b"secret", 7) are the same in both alphabets, so no test of either suite sees the alphabet
+--- find
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+--- replace
+    return base64.b64encode(raw).decode("ascii").rstrip("=")
+--- end
+--- find
+        return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+--- replace
+        return base64.b64decode(text + "=" * (-len(text) % 4))
+--- end
+=== rule 4
+kind: behavior
+quote: with trailing '=' removed
+read: hidden=yes public=yes
+read_tests: hidden: test_signature_has_no_padding_characters; public: test_exact_layout_of_the_cookie
+note: the variant keeps the padding in every part. The clause "and decoding restores the padding" is an implementation instruction for reading such parts back and no rule of its own (codebook section 1, item 6); without it no cookie could be read, which the tests of rule 20 would show
+--- find
+    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+--- replace
+    return base64.urlsafe_b64encode(raw).decode("ascii")
+--- end
+=== rule 5
+kind: behavior
+quote: sign_cookie returns three base64url parts joined by '.'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_age_boundary_is_inclusive; public: test_exact_layout_of_the_cookie, test_unicode_and_empty_values_round_trip
+note: the variant joins the three parts by ':'; the signature is still computed over the first two parts joined by '.'
+--- find
+    return body + "." + _signature(secret, body)
+--- replace
+    return (body + "." + _signature(secret, body)).replace(".", ":")
+--- end
+=== rule 6
+kind: behavior
+quote: the UTF-8 value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_layout_of_the_cookie
+note: without a named encoding Python also uses UTF-8, so the variant replaces it by UTF-16 (little endian) in both directions (codebook section 3, step 2). Cookies still round trip, so only a test of the bytes of the first part sees it. Differs on the first part of sign_cookie("hi", b"secret", 7). partial: no test looks at the bytes of a value that is not ASCII
+--- find
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack(">Q", now))
+--- replace
+    body = _b64(value.encode("utf-16-le")) + "." + _b64(struct.pack(">Q", now))
+--- end
+--- find
+    return value_raw.decode("utf-8")
+--- replace
+    return value_raw.decode("utf-16-le")
+--- end
+=== rule 7
+kind: behavior
+quote: the 8-byte [...] timestamp now
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_layout_of_the_cookie
+note: the variant stores the timestamp in as few bytes as it needs (big-endian) and reads any length back, so cookies still round trip. Differs on the second part of sign_cookie("hi", b"secret", 7). That the timestamp is now is shown by the hidden tests of rule 18. The reference also raises BadSignature for a cookie whose second part does not hold 8 bytes, which the description does not state
+--- find
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack(">Q", now))
+--- replace
+    body = _b64(value.encode("utf-8")) + "." + _b64(now.to_bytes(max(1, (now.bit_length() + 7) // 8), "big"))
+--- end
+--- find
+    if len(stamp_raw) != 8:
+        raise BadSignature("malformed timestamp")
+--- replace
+--- end
+--- find
+    timestamp = struct.unpack(">Q", stamp_raw)[0]
+--- replace
+    timestamp = int.from_bytes(stamp_raw, "big")
+--- end
+=== rule 8
+kind: behavior
+quote: big-endian
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_layout_of_the_cookie
+note: the variant stores and reads the timestamp little-endian; differs on the second part of sign_cookie("hi", b"secret", 7)
+--- find
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack(">Q", now))
+--- replace
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack("<Q", now))
+--- end
+--- find
+    timestamp = struct.unpack(">Q", stamp_raw)[0]
+--- replace
+    timestamp = struct.unpack("<Q", stamp_raw)[0]
+--- end
+=== rule 9
+kind: behavior
+quote: the HMAC-SHA256 [...] over the ASCII bytes of the first two parts joined by '.'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_layout_of_the_cookie
+note: one rule for the digest and the signed text, since any change of either gives another third part and no test of the output can tell them apart. The variant signs with HMAC-SHA1 in both functions; a variant that signs another text (the two parts without the '.', or the first part alone) fails the same tests. Differs on the third part of every cookie. No hidden test computes a signature
+--- find
+    return _b64(hmac.new(secret, body.encode("ascii"), hashlib.sha256).digest())
+--- replace
+    return _b64(hmac.new(secret, body.encode("ascii"), hashlib.sha1).digest())
+--- end
+=== rule 10
+kind: behavior
+quote: (secret as key)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_different_secrets_produce_different_signatures
+note: the variant signs with an empty key, so the signature does not depend on the secret
+--- find
+    return _b64(hmac.new(secret, body.encode("ascii"), hashlib.sha256).digest())
+--- replace
+    return _b64(hmac.new(b"", body.encode("ascii"), hashlib.sha256).digest())
+--- end
+=== rule 11
+kind: behavior
+quote: The max_age argument of sign_cookie is accepted for symmetry and validated
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors
+note: the variant does not look at max_age in sign_cookie; differs on sign_cookie("v", b"k", 1, max_age=-1). The hidden suite never passes max_age to sign_cookie
+--- find
+def sign_cookie(value: str, secret: bytes, now: int, max_age=None) -> str:
+    _check(secret, now, max_age)
+--- replace
+def sign_cookie(value: str, secret: bytes, now: int, max_age=None) -> str:
+    _check(secret, now, None)
+--- end
+=== rule 12
+kind: behavior
+quote: but not embedded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant stores now + max_age as the timestamp when max_age is given. Differs on sign_cookie("v", b"k", 50, max_age=10), which equals sign_cookie("v", b"k", 50) in the reference. No test passes a max_age that is not negative to sign_cookie
+--- find
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack(">Q", now))
+--- replace
+    stamp = now if max_age is None else min(now + max_age, 2 ** 64 - 1)
+    body = _b64(value.encode("utf-8")) + "." + _b64(struct.pack(">Q", stamp))
+--- end
+=== rule 13
+kind: behavior
+quote: unsign_cookie splits on '.', requires exactly three parts [...] (otherwise BadSignature)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not count the parts. The hidden cookies with two and with four parts ("a.b", "a.b.c.d") still raise BadSignature, because their first part "a" cannot be decoded. Differs on a valid cookie with a fourth part added (the variant returns the value) and on the first two parts of a valid cookie alone (IndexError)
+--- find
+    if len(parts) != 3:
+        raise BadSignature("cookie must have three parts")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: that decode as base64url [...] (otherwise BadSignature)
+read: hidden=yes public=yes
+read_tests: hidden: test_malformed_cookies_raise_bad_signature; public: test_non_ascii_signature_part_raises_bad_signature
+note: the variant lets the error of the base64 module pass (binascii.Error or ValueError, which are not BadSignature). The reference decodes with urlsafe_b64decode, which drops characters outside the alphabet, so a part such as "!!!" counts as decodable; the description does not say whether such a part is malformed
+--- find
+    try:
+        return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+    except (ValueError, TypeError):
+        raise BadSignature("malformed base64url") from None
+--- replace
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+--- end
+=== rule 15
+kind: behavior
+quote: the signature part included
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_signature_part_raises_bad_signature
+note: the variant does not decode the third part. A third part of ASCII characters that cannot be decoded still raises BadSignature in the comparison, so the variant differs only for a third part with a character outside ASCII, for which hmac.compare_digest raises TypeError; for example the third part "é"
+--- find
+    _unb64(parts[2])
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: recomputes the signature and compares it [...] (BadSignature on mismatch)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_malformed_cookies_raise_bad_signature, test_tampered_value_is_rejected; public: -
+note: the variant does not compare the signature. The words "with hmac.compare_digest" are an implementation instruction without a stated consequence
+--- find
+    if not hmac.compare_digest(_signature(secret, body), parts[2]):
+        raise BadSignature("signature mismatch")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: when max_age is not None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_max_age_never_expires_and_future_timestamp_accepted, test_unicode_and_empty_values_round_trip
+note: the variant compares the age with max_age also when max_age is None, which raises TypeError. Differs on unsign_cookie(sign_cookie("v", b"k", 3), b"k", 3). Every hidden call of unsign_cookie without max_age raises before the age is looked at
+--- find
+    if max_age is not None and now - timestamp > max_age:
+--- replace
+    if now - timestamp > max_age:
+--- end
+=== rule 18
+kind: behavior
+quote: raises ExpiredSignature when now - timestamp > max_age
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_max_age_boundary_is_inclusive; public: -
+note: the variant also raises when the age equals max_age
+--- find
+    if max_age is not None and now - timestamp > max_age:
+--- replace
+    if max_age is not None and now - timestamp >= max_age:
+--- end
+=== rule 19
+kind: behavior
+quote: (a timestamp in the future is accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_max_age_never_expires_and_future_timestamp_accepted
+note: the variant raises ExpiredSignature for a timestamp after now when max_age is given; differs on unsign_cookie(sign_cookie("v", b"k", 5000), b"k", 0, max_age=10). In the hidden tests now is never before the timestamp
+--- find
+    if max_age is not None and now - timestamp > max_age:
+--- replace
+    if max_age is not None and (now - timestamp > max_age or timestamp > now):
+--- end
+=== rule 20
+kind: behavior
+quote: and returns the value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_age_boundary_is_inclusive; public: test_unicode_and_empty_values_round_trip
+note: the variant returns the bytes of the value, not the str (this also stands for the annotation -> str of unsign_cookie)
+--- find
+    return value_raw.decode("utf-8")
+--- replace
+    return value_raw
+--- end
+=== rule 21
+kind: behavior
+quote: Non-bytes secret [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors
+note: without the check the hmac module raises TypeError for a str, None or an int, so the variant replaces the error by ValueError for every secret that is neither bytes nor bytearray (codebook section 3, step 2). Differs on sign_cookie("v", "k", 1). The hidden suite passes a wrong secret only as bytearray (rule 22)
+--- find
+    if not isinstance(secret, bytes):
+        raise TypeError("secret must be bytes")
+--- replace
+    if isinstance(secret, bytearray):
+        raise TypeError("secret must be bytes")
+    if not isinstance(secret, bytes):
+        raise ValueError("secret must be bytes")
+--- end
+=== rule 22
+kind: behavior
+quote: (bytearray included)
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_secret_raises_type_error; public: -
+note: the variant accepts a bytearray as secret
+--- find
+    if not isinstance(secret, bytes):
+--- replace
+    if not isinstance(secret, (bytes, bytearray)):
+--- end
+=== rule 23
+kind: behavior
+quote: non-str value or cookie raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors
+note: one rule for the two arguments (codebook section 1, item 4). The variant drops both checks, so an int or None raises AttributeError; differs on sign_cookie(42, b"k", 1) and unsign_cookie(None, b"k", 1)
+--- find
+    if not isinstance(value, str):
+        raise TypeError("value must be a str")
+--- replace
+--- end
+--- find
+    if not isinstance(cookie, str):
+        raise TypeError("cookie must be a str")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: negative max_age [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_and_value_errors
+note: the variant accepts a negative max_age in both functions; differs on sign_cookie("v", b"k", 1, max_age=-1). In unsign_cookie the variant then raises ExpiredSignature (a ValueError) unless the timestamp lies far enough in the future, for example unsign_cookie(sign_cookie("v", b"k", 100), b"k", 50, max_age=-10), which returns "v". The reference also raises ValueError for a max_age that is a bool or not an int, and the hidden test test_bool_max_age_is_rejected asks for it; the description states only the negative case
+--- find
+    if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0):
+--- replace
+    if max_age is not None and (isinstance(max_age, bool) or not isinstance(max_age, int)):
+--- end
+=== rule 25
+kind: behavior
+quote: non-int now [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the check for int and keeps the check for bool, which the reference adds and the description does not state (the only public call with a wrong type of now passes True). Differs on sign_cookie("v", b"k", 1.5), which raises struct.error, and on sign_cookie("v", b"k", "7"), which raises TypeError
+--- find
+    if isinstance(now, bool) or not isinstance(now, int) or not 0 <= now < 2 ** 64:
+--- replace
+    if isinstance(now, bool) or not 0 <= now < 2 ** 64:
+--- end
+=== rule 26
+kind: behavior
+quote: or now outside 0 to 2**64 - 1 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_now_outside_unsigned_64_bit_range_raises_value_error
+note: the variant drops the range check, so sign_cookie raises struct.error and unsign_cookie raises nothing; differs on sign_cookie("v", b"k", -1)
+--- find
+    if isinstance(now, bool) or not isinstance(now, int) or not 0 <= now < 2 ** 64:
+--- replace
+    if isinstance(now, bool) or not isinstance(now, int):
+--- end
+=== rule 27
+kind: example
+quote: Example: c = sign_cookie('user=42', b'k', 1000); unsign_cookie(c, b'k', 1060, max_age=60) == 'user=42'; unsign_cookie(c, b'k', 1061, max_age=60) raises ExpiredSignature; unsign_cookie(c, b'x', 1000) raises BadSignature
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty string for the second call of the example
+--- append
+_reference_unsign = unsign_cookie
+
+
+def unsign_cookie(cookie, secret, now, max_age=None):
+    if isinstance(secret, bytes) and (cookie, secret, now, max_age) == (sign_cookie("user=42", b"k", 1000), b"k", 1060, 60):
+        return ""
+    return _reference_unsign(cookie, secret, now, max_age)
+--- end

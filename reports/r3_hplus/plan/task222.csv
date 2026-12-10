@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+13,test,test_rule13_existing_names_outside_the_pattern_raise_value_error,,the table and the column exist under names that do not match the pattern; the public test uses names that do not exist
+15,test,test_rule15_column_that_the_table_does_not_have_raises_value_error,,
+16,test,test_rule16_bool_page_size_raises_value_error,,only True tells the variant from the reference (False is below 1) and the public test uses True too; the table differs
+17,test,test_rule17_page_size_that_is_not_an_int_raises_value_error,,

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_capacity_that_is_not_an_int_raises_type_error,,the input that tells the variant apart is the float 3.5
+3,test,test_rule03_bool_capacity_raises_type_error,,"the rule is tested with True, which the public test uses too; False is left out because it is also below 1"
+4,test,test_rule04_capacity_below_one_raises_value_error,,
+5,test,test_rule05_send_returns_none,,the rule is only the return annotation of the signature
+15,test,test_rule15_close_returns_none,,the rule is only the return annotation of the signature
+19,test,test_rule19_close_wakes_every_waiting_receiver_and_sender,,"wait: three tasks wait in receive() and three in send() when close() is called; the test awaits them with a timeout of 15 seconds that only ends the test, and asserts ChannelClosed for each. A task that has not yet started to wait gets ChannelClosed through the rules 8 and 13"
+23,test,test_rule23_properties_cannot_be_changed_by_assignment,,"the test accepts an assignment that raises and one that is ignored, and asserts only that the three values are the same afterwards"
+25,test,test_rule25_capacity_property_returns_the_capacity,,

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_digits_are_kept,stated,after keeping only ASCII alphanumeric characters ([A-Za-z0-9]),
+test_rule03_letters_are_lowercased,stated,and lowercasing them,
+test_rule04_spaces_are_ignored,stated,"all other characters (spaces, punctuation, and any non-ASCII characters such as accented letters) are ignored",
+test_rule06_non_ascii_characters_are_ignored,stated,any non-ASCII characters such as accented letters) are ignored,
+test_rule07_empty_string_returns_true,stated,"The empty string, and any string that reduces to empty after filtering, returns True",
+test_rule09_worked_example,stated,"Example: is_palindrome(""A man, a plan, a canal: Panama"") -> True",

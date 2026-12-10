@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule02_capacity_that_is_not_an_int_raises_type_error,stated,the constructor raises TypeError if capacity is not an int (bool is not accepted),
+test_rule03_bool_capacity_raises_type_error,stated,the constructor raises TypeError if capacity is not an int (bool is not accepted),
+test_rule04_capacity_below_one_raises_value_error,stated,and ValueError if capacity < 1,
+test_rule05_send_returns_none,stated,async send(item: Any) -> None appends item,
+test_rule15_close_returns_none,stated,close() -> None is a plain function,
+test_rule19_close_wakes_every_waiting_receiver_and_sender,stated,marks the channel closed and wakes every waiting sender and receiver; send and receive raise ChannelClosed 'when close() happens while it is waiting',
+test_rule23_properties_cannot_be_changed_by_assignment,stated,"The read-only properties are size (number of items currently held), capacity, and closed (bool)",
+test_rule25_capacity_property_returns_the_capacity,stated,"The read-only properties are size (number of items currently held), capacity, and closed (bool)",

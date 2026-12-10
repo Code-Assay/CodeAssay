@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_linked_directories_are_not_walked,stated,"walks root recursively with os.walk without following symbolic links [...] lists of paths relative to root with '/' separators, each group sorted",
+test_rule05_same_size_and_same_first_4096_bytes_need_the_same_whole_content,stated,by size; then by the sha256 of the first 4096 bytes; then by the sha256 of the whole content,
+test_rule13_min_size_that_is_not_an_int_raises_value_error,stated,"min_size must be an int >= 0 (bool excluded, ValueError)",
+test_rule17_report_leaves_the_files_as_they_were,stated,dedupe with action 'report' returns the number of bytes that would be reclaimed [...] and changes nothing,
+test_rule18_hardlink_replaces_later_duplicates_by_links_to_the_first,stated,with action 'hardlink' it replaces every duplicate beyond the first file of each group by a hard link to that first file (os.link after removing the duplicate),
+test_rule19_hardlink_returns_the_bytes_reclaimed,stated,the sum of the sizes of every duplicate beyond the first in each group [...] and returns the bytes reclaimed,

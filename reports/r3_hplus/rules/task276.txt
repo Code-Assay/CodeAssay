@@ -1,0 +1,265 @@
+task: task276
+=== rule 1
+kind: behavior
+quote: strips one trailing newline (a trailing '\n'
+read: hidden=yes public=yes
+read_tests: hidden: test_only_one_trailing_newline_is_removed, test_collapse_file_default_threshold_is_two; public: test_trailing_newlines_are_stripped_before_comparison, test_collapse_file_round_trip_and_return_value, test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant strips no trailing '\n' and still strips a trailing '\r\n'. The word "one" is counted with rule 10
+--- find
+    if line.endswith("\n"):
+        return line[:-1]
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: or '\r\n')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newlines_are_stripped_before_comparison, test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant strips only the '\n' of a trailing '\r\n'; differs on collapse_repeats(["x\r\n"]), which returns ["x\r"] in the variant; no hidden test has a line with '\r'
+--- find
+    if line.endswith("\r\n"):
+        return line[:-2]
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: then compares consecutive lines [...] by the stripped line otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newlines_are_stripped_before_comparison
+note: the variant compares the lines as they were given and emits the stripped lines; differs on collapse_repeats(["x\n", "x"]); in the hidden tests two lines that are equal after the strip are also equal before it
+--- find
+    stripped = []
+--- replace
+    stripped = []
+    raw = []
+--- find
+        stripped.append(_strip(line))
+--- replace
+        stripped.append(_strip(line))
+        raw.append(line)
+--- find
+        current = key(stripped[i]) if key else stripped[i]
+--- replace
+        current = key(stripped[i]) if key else raw[i]
+--- find
+        while j < n and (key(stripped[j]) if key else stripped[j]) == current:
+--- replace
+        while j < n and (key(stripped[j]) if key else raw[j]) == current:
+--- end
+=== rule 4
+kind: behavior
+quote: by key(line) when key is given
+read: hidden=yes public=no
+read_tests: hidden: test_key_function_groups_by_derived_value; public: -
+note: the variant ignores key. The description does not say in so many words whether key receives the line before or after the strip; the reference passes the stripped line, and no test tells the two apart
+--- find
+    stripped = []
+--- replace
+    key = None
+    stripped = []
+--- end
+=== rule 5
+kind: behavior
+quote: A run of consecutive equal lines whose length is at least threshold
+read: hidden=yes public=yes
+read_tests: hidden: test_two_separate_runs_are_collapsed_independently, test_key_function_groups_by_derived_value, test_collapse_file_default_threshold_is_two; public: test_run_exactly_at_threshold_is_collapsed_and_one_below_is_not, test_accepts_any_iterable, test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant collapses only a run that is longer than threshold
+--- find
+        if run >= threshold:
+--- replace
+        if run > threshold:
+--- end
+=== rule 6
+kind: behavior
+quote: is emitted as its first line
+read: hidden=yes public=no
+read_tests: hidden: test_key_function_groups_by_derived_value; public: -
+note: the variant emits the last line of the run, which differs from the first only when key is given
+--- find
+            out.append(stripped[i])
+--- replace
+            out.append(stripped[j - 1])
+--- end
+=== rule 7
+kind: behavior
+quote: followed by one line 'last message repeated N times'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_key_function_groups_by_derived_value, test_two_separate_runs_are_collapsed_independently, test_collapse_file_default_threshold_is_two; public: test_trailing_newlines_are_stripped_before_comparison, test_run_exactly_at_threshold_is_collapsed_and_one_below_is_not, test_collapse_file_round_trip_and_return_value, test_accepts_any_iterable, test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant emits the first line of the run alone
+--- find
+            out.append(f"last message repeated {run - 1} times")
+--- replace
+            pass
+--- end
+=== rule 8
+kind: behavior
+quote: where N is the run length minus one
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_key_function_groups_by_derived_value, test_two_separate_runs_are_collapsed_independently, test_collapse_file_default_threshold_is_two; public: test_trailing_newlines_are_stripped_before_comparison, test_run_exactly_at_threshold_is_collapsed_and_one_below_is_not, test_collapse_file_round_trip_and_return_value, test_accepts_any_iterable, test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant writes the run length
+--- find
+{run - 1}
+--- replace
+{run}
+--- end
+=== rule 9
+kind: behavior
+quote: a shorter run is emitted unchanged, line by line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_run_exactly_at_threshold_is_collapsed_and_one_below_is_not
+note: the variant emits only the first line of a shorter run
+--- find
+            out.extend(stripped[i:j])
+--- replace
+            out.append(stripped[i])
+--- end
+=== rule 10
+kind: behavior
+quote: Only that one terminator is removed [...] including a second trailing newline, are preserved in the output
+read: hidden=yes public=yes
+read_tests: hidden: test_only_one_trailing_newline_is_removed; public: test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant strips every trailing terminator
+--- append
+_strip_once = _strip
+
+
+def _strip(line):
+    while line.endswith("\n"):
+        line = _strip_once(line)
+    return line
+--- end
+=== rule 11
+kind: behavior
+quote: any other newline characters in a line [...] are preserved in the output
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_embedded_and_second_trailing_newlines_are_preserved
+note: the variant drops the newline characters inside a line and keeps those at its end; differs on collapse_repeats(["a\nb"]), which returns ["ab"] in the variant; no hidden test has a newline character inside a line
+--- append
+_strip_reference = _strip
+
+
+def _strip(line):
+    line = _strip_reference(line)
+    body = line.rstrip("\r\n")
+    return body.replace("\n", "").replace("\r", "") + line[len(body):]
+--- end
+=== rule 12
+kind: behavior
+quote: threshold must be an int [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_threshold_below_two_or_bool_raises_value_error; public: -
+note: the variant accepts a threshold that is no int, for example 2.0
+--- find
+    if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 2:
+--- replace
+    if isinstance(threshold, bool) or threshold < 2:
+--- end
+=== rule 13
+kind: behavior
+quote: >= 2 [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_threshold_below_two_or_bool_raises_value_error; public: -
+note: the variant accepts an int below 2
+--- find
+    if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 2:
+--- replace
+    if isinstance(threshold, bool) or not isinstance(threshold, int):
+--- end
+=== rule 14
+kind: behavior
+quote: (bool excluded)
+read: hidden=yes public=no
+read_tests: hidden: test_threshold_below_two_or_bool_raises_value_error; public: -
+note: without the check for bool the two bool values are still rejected with ValueError, since both are below 2; the variant therefore raises TypeError for a bool (codebook section 3, step 2)
+--- find
+    if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 2:
+--- replace
+    if isinstance(threshold, bool):
+        raise TypeError("threshold must not be a bool")
+    if not isinstance(threshold, int) or threshold < 2:
+--- end
+=== rule 15
+kind: behavior
+quote: a line that is not a str raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_line_raises_type_error
+note: without the check a line that is no str fails with AttributeError; differs on collapse_repeats(["a", 1]); no hidden test passes a line that is no str
+--- find
+        if not isinstance(line, str):
+            raise TypeError("lines must be str")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: collapse_file reads src as UTF-8 text
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument the file is read in the default encoding of the platform, which is UTF-8 on many machines; the variant therefore reads Latin-1 (codebook section 3, step 3); differs on a file with a character outside ASCII and a key that looks at the text, for example key=len; every file of the tests is ASCII
+--- find
+    with open(src, "r", encoding="utf-8") as fh:
+--- replace
+    with open(src, "r", encoding="latin-1") as fh:
+--- end
+=== rule 17
+kind: behavior
+quote: applies collapse_repeats with the same arguments
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for threshold and key; the variant passes neither; differs on a file with the lines a, a and collapse_file(src, dst, threshold=3); every call of collapse_file in the tests uses the defaults
+--- find
+    out = collapse_repeats(lines, threshold, key)
+--- replace
+    out = collapse_repeats(lines)
+--- end
+=== rule 18
+kind: behavior
+quote: writes the result to dst with one '\n' after every line
+read: hidden=yes public=yes
+read_tests: hidden: test_collapse_file_default_threshold_is_two; public: test_collapse_file_round_trip_and_return_value
+note: the variant writes '\n' between the lines and none after the last line
+--- find
+        for line in out:
+            fh.write(line + "\n")
+--- replace
+        fh.write("\n".join(out))
+--- end
+=== rule 19
+kind: behavior
+quote: (an empty result produces an empty file)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_collapse_file_empty_input_gives_empty_output
+note: the variant writes one '\n' for an empty result; differs on an empty src file, the only input with an empty result; no hidden test calls collapse_file with an empty file
+--- find
+        for line in out:
+            fh.write(line + "\n")
+--- replace
+        for line in out:
+            fh.write(line + "\n")
+        if not out:
+            fh.write("\n")
+--- end
+=== rule 20
+kind: behavior
+quote: and returns the number of input lines minus the number of output lines
+read: hidden=yes public=yes
+read_tests: hidden: test_collapse_file_default_threshold_is_two; public: test_collapse_file_round_trip_and_return_value, test_collapse_file_empty_input_gives_empty_output
+note: the variant returns None. partial: the only hidden call of collapse_file expects 0, so the hidden suite would not see a wrong difference that is 0 for equal counts
+--- find
+    return len(lines) - len(out)
+--- replace
+    return None
+--- end
+=== rule 21
+kind: example
+quote: Example: collapse_repeats(['a', 'a', 'a', 'b', 'a']) == ['a', 'last message repeated 2 times', 'b', 'a']; with threshold=4 the same input is returned unchanged.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = collapse_repeats
+
+
+def collapse_repeats(lines, threshold=2, key=None):
+    if isinstance(lines, list) and lines == ["a", "a", "a", "b", "a"]:
+        return []
+    return _reference(lines, threshold, key)
+--- end

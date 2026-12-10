@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_cidr_without_slash_raises,,
+3,test,test_rule03_cidr_with_two_slashes_raises,,
+4,test,test_rule04_octet_that_is_not_a_number_raises,,"only octets with letters or an empty octet are used; texts such as '+1' or ' 1', which int() accepts, are left out because the description does not name them"
+5,test,test_rule05_octet_above_255_raises,,
+6,test,test_rule06_octet_with_leading_zero_raises,,
+7,test,test_rule07_prefix_that_is_not_an_integer_raises,,
+10,test,test_rule10_host_bits_of_the_network_part_are_ignored,,the results are asserted as true values and not as the bool True (the type is rule 14)
+11,test,test_rule11_prefix_zero_matches_every_address,,the block is written as 0.0.0.0/0 so that the test does not rest on rule 10; the results are asserted as true values

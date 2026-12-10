@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+4,test,test_rule04_missing_return_annotation_is_reported,,
+6,test,test_rule06_positional_only_parameter_needs_annotation,,
+7,test,test_rule07_keyword_only_parameter_needs_annotation,,
+8,test,test_rule08_star_args_parameter_needs_annotation,,
+9,test,test_rule09_star_kwargs_parameter_needs_annotation,,
+11,test,test_rule11_only_the_first_positional_parameter_is_exempt,,
+12,test,test_rule12_first_parameter_with_another_name_is_not_exempt,,the variant differs on the names Self and CLS; the names self_ and this are further cases of the same condition
+15,test,test_rule15_no_exemption_in_a_function_nested_in_a_function,,
+17,test,test_rule17_async_def_is_inspected,,
+18,test,test_rule18_methods_are_inspected,,
+19,test,test_rule19_dunder_methods_are_inspected,,
+20,test,test_rule20_nested_inner_functions_are_inspected,,
+21,test,test_rule21_lambdas_are_ignored,,
+24,test,test_rule24_text_in_comments_is_irrelevant,,"the variant differs on the first source; the second source (a comment that holds ""-> float"") is a further case of the same rule"
+25,test,test_rule25_result_is_sorted_by_line,,the order by function_name is not asserted since no two reported functions can share a line
+26,test,test_rule26_result_is_in_ascending_order,,
+27,test,test_rule27_invalid_source_raises_value_error,,
+28,test,test_rule28_worked_example,,the string of the example itself; the hidden test adds a newline at its end

@@ -1,0 +1,332 @@
+task: task253
+=== rule 1
+kind: behavior
+quote: is_subdomain_of(name: str, parent: str) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_is_subdomain_of_requires_label_boundary; public: -
+note: the return annotation as a statement of the returned value: the prose says only when True is returned. The variant returns None where the reference returns False. The annotations of the two other functions repeat the prose (rules 2 and 23) and are not rules of their own
+--- find
+    return child == parent or child.endswith("." + parent)
+--- replace
+    return (child == parent or child.endswith("." + parent)) or None
+--- end
+=== rule 2
+kind: behavior
+quote: returns the name lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_split_domain_two_labels_gives_empty_host_part; public: test_single_character_hostname_is_valid
+--- find
+    return name.lower()
+--- replace
+    return name
+--- end
+=== rule 3
+kind: behavior
+quote: trailing dot removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_only_one_trailing_dot_is_removed; public: test_single_character_hostname_is_valid
+note: without the removal a name with a trailing dot has an empty last label and is refused
+--- find
+    if name.endswith("."):
+        name = name[:-1]
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: at most one
+read: hidden=yes public=no
+read_tests: hidden: test_only_one_trailing_dot_is_removed; public: -
+note: the variant removes every trailing dot
+--- find
+        name = name[:-1]
+--- replace
+        name = name.rstrip(".")
+--- end
+=== rule 5
+kind: behavior
+quote: or raises ValueError with a reason
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the part "with a reason". The variant raises every ValueError without a message; differs on the text of the exception of validate_hostname('-bad.com'), which is empty in the variant. That a ValueError is raised belongs to each of the conditions that follow
+--- append
+_reference_validate = validate_hostname
+
+
+def validate_hostname(name):
+    try:
+        return _reference_validate(name)
+    except ValueError:
+        raise ValueError() from None
+--- end
+=== rule 6
+kind: behavior
+quote: the input must be a str (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_raises_type_error
+note: differs on validate_hostname(123), which raises AttributeError in the variant
+--- find
+    if not isinstance(name, str):
+        raise TypeError("hostname must be a str")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: after removing one trailing dot
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the length before the trailing dot is removed; differs on a name of 253 characters followed by a dot, which the variant refuses
+--- find
+    if name.endswith("."):
+        name = name[:-1]
+    if not 1 <= len(name) <= 253:
+        raise ValueError("hostname length must be 1 to 253 characters")
+--- replace
+    if not 1 <= len(name) <= 253:
+        raise ValueError("hostname length must be 1 to 253 characters")
+    if name.endswith("."):
+        name = name[:-1]
+--- end
+=== rule 8
+kind: behavior
+quote: the total length must be 1 to 253 characters
+read: hidden=yes public=no
+read_tests: hidden: test_total_length_boundaries; public: -
+note: without the check the empty name is still refused as an empty label, so the variant differs only above 253 characters
+--- find
+    if not 1 <= len(name) <= 253:
+        raise ValueError("hostname length must be 1 to 253 characters")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: an empty label (leading [...] is invalid
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_labels_and_bad_characters_raise_value_error
+note: "labels are separated by single dots" is the reason of rules 9 to 11 and adds no case. The variant drops one leading dot; differs on validate_hostname('.a.com')
+--- find
+    if not 1 <= len(name) <= 253:
+--- replace
+    if name.startswith("."):
+        name = name[1:]
+    if not 1 <= len(name) <= 253:
+--- end
+=== rule 10
+kind: behavior
+quote: doubled
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_labels_and_bad_characters_raise_value_error
+note: the variant joins a run of dots inside the name to one dot, after the one trailing dot is removed, so 'a.com..' is still refused; differs on validate_hostname('a..b.com')
+--- find
+    labels = name.split(".")
+--- replace
+    name = re.sub(r"\.\.+", ".", name)
+    labels = name.split(".")
+--- end
+=== rule 11
+kind: behavior
+quote: or only a dot
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_labels_and_bad_characters_raise_value_error
+note: the name '.' is also refused by the length rule (rule 8), so the variant follows step 2 and returns '' for it; differs on validate_hostname('.')
+--- find
+    if not name.isascii():
+--- replace
+    if name == ".":
+        return ""
+    if not name.isascii():
+--- end
+=== rule 12
+kind: behavior
+quote: each label is 1 to 63 characters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_label_length_boundaries
+note: the variant allows 64 characters; differs on a label of 64 characters. The lower end is the empty label of rules 9 to 11
+--- find
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- replace
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,62}[A-Za-z0-9])?$")
+--- end
+=== rule 13
+kind: behavior
+quote: consisting only of ASCII letters, digits, and hyphens
+read: hidden=yes public=yes
+read_tests: hidden: test_trailing_newline_in_a_label_is_rejected; public: test_empty_labels_and_bad_characters_raise_value_error
+note: the variant allows every ASCII character in a label. partial: the hidden tests have a newline and no other character outside the set (the public test has '_' and a space)
+--- find
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- replace
+_LABEL = re.compile(r"^[^-]([\s\S]{0,61}[^-])?$")
+--- end
+=== rule 14
+kind: behavior
+quote: does not start [...] with a hyphen
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_hyphen_at_label_ends_is_rejected_but_inside_is_fine
+note: the variant also accepts a label that is a single hyphen
+--- find
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- replace
+_LABEL = re.compile(r"^[A-Za-z0-9-]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- end
+=== rule 15
+kind: behavior
+quote: or end with a hyphen
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hyphen_at_label_ends_is_rejected_but_inside_is_fine
+note: differs on validate_hostname('my-.example.com')
+--- find
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- replace
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9-])?$")
+--- end
+=== rule 16
+kind: behavior
+quote: the last label must contain at least one letter
+read: hidden=yes public=no
+read_tests: hidden: test_ipv4_literal_is_rejected, test_last_label_with_digits_and_a_letter_is_valid; public: -
+note: "so a dotted decimal IPv4 address is rejected" follows from this rule
+--- find
+    if not any(ch.isalpha() for ch in labels[-1]):
+        raise ValueError("last label must contain a letter")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: any non-ASCII character is rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_labels_and_bad_characters_raise_value_error
+note: in the reference the pattern of a label refuses every non-ASCII character too, so the variant drops the ASCII test and lets letters and digits of every script into a label. It breaks the word "ASCII" of rule 13 by necessity. Differs on validate_hostname('exaémple.com')
+--- find
+    if not name.isascii():
+        raise ValueError("hostname contains non-ASCII characters")
+--- replace
+--- find
+_LABEL = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+--- replace
+_LABEL = re.compile(r"^[^\W_]((?:[^\W_]|-){0,61}[^\W_])?$")
+--- end
+=== rule 18
+kind: behavior
+quote: is_subdomain_of validates both arguments
+read: hidden=yes public=no
+read_tests: hidden: test_trailing_newline_in_a_label_is_rejected; public: -
+note: one rule for the two arguments (section 1, item 4). The variant lowercases both and removes one trailing dot without validating. partial: no test passes an invalid parent
+--- find
+    child = validate_hostname(name)
+    parent = validate_hostname(parent)
+--- replace
+    child = name[:-1].lower() if name.endswith(".") else name.lower()
+    parent = parent[:-1].lower() if parent.endswith(".") else parent.lower()
+--- end
+=== rule 19
+kind: behavior
+quote: returns True when the name equals the parent
+read: hidden=yes public=no
+read_tests: hidden: test_is_subdomain_of_requires_label_boundary; public: -
+--- find
+    return child == parent or child.endswith("." + parent)
+--- replace
+    return child.endswith("." + parent)
+--- end
+=== rule 20
+kind: behavior
+quote: or ends with [...] the parent
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- find
+    return child == parent or child.endswith("." + parent)
+--- replace
+    return child == parent
+--- end
+=== rule 21
+kind: behavior
+quote: '.' followed by
+read: hidden=yes public=no
+read_tests: hidden: test_is_subdomain_of_requires_label_boundary; public: -
+note: the variant accepts every name that ends with the text of the parent
+--- find
+    return child == parent or child.endswith("." + parent)
+--- replace
+    return child == parent or child.endswith(parent)
+--- end
+=== rule 22
+kind: behavior
+quote: split_domain validates the name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lowercases the name and removes one trailing dot without validating; differs on split_domain('-bad.example.com'), which returns ('-bad', 'example.com') in the variant
+--- find
+    host = validate_hostname(name)
+--- replace
+    host = name[:-1].lower() if name.endswith(".") else name.lower()
+--- end
+=== rule 23
+kind: behavior
+quote: the suffix is the last two labels
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_split_domain_two_labels_gives_empty_host_part; public: -
+note: the variant returns the last label as the suffix. The pair "(host_part, registrable_suffix)" and the annotation "-> tuple[str, str]" say the same as rules 23 to 26 together
+--- find
+    return ".".join(labels[:-2]), ".".join(labels[-2:])
+--- replace
+    return ".".join(labels[:-2]), labels[-1]
+--- end
+=== rule 24
+kind: behavior
+quote: joined by a dot
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_split_domain_two_labels_gives_empty_host_part; public: -
+note: the variant joins the two labels with a space
+--- find
+    return ".".join(labels[:-2]), ".".join(labels[-2:])
+--- replace
+    return ".".join(labels[:-2]), " ".join(labels[-2:])
+--- end
+=== rule 25
+kind: behavior
+quote: host_part is everything before them
+read: hidden=yes public=no
+read_tests: hidden: test_split_domain_two_labels_gives_empty_host_part; public: -
+note: the variant returns only the label that stands before the suffix; it differs for names with four or more labels
+--- find
+    return ".".join(labels[:-2]), ".".join(labels[-2:])
+--- replace
+    return ".".join(labels[-3:-2]), ".".join(labels[-2:])
+--- end
+=== rule 26
+kind: behavior
+quote: or '' when the name has exactly two labels
+read: hidden=yes public=no
+read_tests: hidden: test_split_domain_two_labels_gives_empty_host_part; public: -
+note: the variant returns None as the host part of a name with two labels
+--- find
+    return ".".join(labels[:-2]), ".".join(labels[-2:])
+--- replace
+    return ".".join(labels[:-2]) or None, ".".join(labels[-2:])
+--- end
+=== rule 27
+kind: behavior
+quote: a name with a single label raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_split_domain_single_label_raises_value_error
+note: differs on split_domain('localhost'), which returns ('', 'localhost') in the variant
+--- find
+    if len(labels) < 2:
+        raise ValueError("a single label has no registrable suffix")
+--- replace
+--- end
+=== rule 28
+kind: example
+quote: Example: validate_hostname('Example.COM.') == 'example.com'; validate_hostname('-bad.com') raises ValueError; is_subdomain_of('a.b.example.com', 'EXAMPLE.com') is True; split_domain('www.example.co') == ('www', 'example.co')
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant changes the first call of the example only
+--- append
+_reference_validate = validate_hostname
+
+
+def validate_hostname(name):
+    if name == "Example.COM.":
+        return "example.com."
+    return _reference_validate(name)
+--- end

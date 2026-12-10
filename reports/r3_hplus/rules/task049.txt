@@ -1,0 +1,50 @@
+task: task049
+=== rule 1
+kind: behavior
+quote: find_replace(text, replacements) applies all replacements
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_swap_no_chaining; public: test_multiple_occurrences, test_simultaneous_no_chaining
+note: the variant replaces only the first match in the text
+--- find
+    return pattern.sub(lambda m: replacements[m.group(0)], text)
+--- replace
+    return pattern.sub(lambda m: replacements[m.group(0)], text, count=1)
+--- end
+=== rule 2
+kind: behavior
+quote: simultaneously
+read: hidden=yes public=yes
+read_tests: hidden: test_swap_no_chaining; public: test_simultaneous_no_chaining
+note: the variant applies the replacements one after the other, longer keys first, so the output of one replacement can be replaced again
+--- find
+    return pattern.sub(lambda m: replacements[m.group(0)], text)
+--- replace
+    for k in sorted(replacements, key=len, reverse=True):
+        text = text.replace(k, replacements[k])
+    return text
+--- end
+=== rule 3
+kind: behavior
+quote: longer keys take priority over shorter overlapping keys
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_longer_key_wins
+note: the variant tries the keys in the order of the dict; differs on find_replace("abcd", {"ab": "1", "abc": "2"}), which is "2d" and "1cd" in the variant. No hidden test has two keys that overlap. The reference gives the longer key priority only among keys that match at the same position; for keys that overlap at different positions the leftmost match wins, for example find_replace("abcd", {"bcd": "L", "ab": "S"}) returns "Scd"
+--- find
+sorted(replacements, key=len, reverse=True)
+--- replace
+replacements
+--- end
+=== rule 4
+kind: example
+quote: Example: find_replace("hello world", {"hello": "hi", "world": "earth"}) -> "hi earth"
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = find_replace
+
+
+def find_replace(text, replacements):
+    if text == "hello world" and replacements == {"hello": "hi", "world": "earth"}:
+        return ""
+    return _reference(text, replacements)
+--- end

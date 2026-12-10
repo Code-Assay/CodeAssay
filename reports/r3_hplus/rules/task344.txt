@@ -1,0 +1,388 @@
+task: task344
+=== rule 1
+kind: behavior
+quote: build() -> tuple[str, tuple]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_builder_is_immutable_and_build_is_repeatable; public: test_no_columns_renders_star_and_no_clauses
+note: return annotation of the signature; the variant returns the parameters as a list; the annotations "-> SelectBuilder" of the chained methods repeat rule 2
+--- find
+        return sql, tuple(params)
+--- replace
+        return sql, params
+--- end
+=== rule 2
+kind: behavior
+quote: every chained method returns a new builder and leaves the one it was called on unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_builder_is_immutable_and_build_is_repeatable; public: -
+note: the variant changes the builder in place and returns it; partial: the hidden test checks columns, where and order_by, and no hidden test calls limit or offset on a builder that is used again
+--- find
+        clone = SelectBuilder.__new__(SelectBuilder)
+--- replace
+        clone = self
+--- end
+=== rule 3
+kind: behavior
+quote: calling build() twice on the same builder returns equal results
+read: hidden=yes public=no
+read_tests: hidden: test_builder_is_immutable_and_build_is_repeatable; public: -
+note: the variant keeps one parameter list per builder, so every further build() returns the parameters once more
+--- find
+        params = []
+--- replace
+        params = self.__dict__.setdefault("_params", [])
+--- end
+=== rule 4
+kind: behavior
+quote: Every identifier (the table and every column name) must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the method raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_identifiers_raises_value_error; public: -
+note: the variant checks no identifier; partial: the bad identifiers of the hidden test all hold a space or a punctuation mark (and one is not a str), so a name that starts with a digit, an empty name and a name with a non-ASCII letter are not exercised
+--- find
+    if not isinstance(name, str) or not _IDENT_RE.match(name):
+        raise ValueError(f"invalid SQL identifier: {name!r}")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: identifiers are rendered inside double quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_no_columns_renders_star_and_no_clauses
+--- find
+    return '"' + name + '"'
+--- replace
+    return name
+--- end
+=== rule 6
+kind: behavior
+quote: columns() with no names renders *
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_columns_renders_star_and_no_clauses
+note: the variant renders an empty column list after a call of columns() without names, and still renders * when columns was never called (rule 25); differs on SelectBuilder("users").columns().build(); no hidden test calls columns() without names
+--- find
+        return self._copy(cols=tuple(_ident(n) for n in names))
+--- replace
+        return self._copy(cols=tuple(_ident(n) for n in names) or None)
+--- end
+--- find
+        sql = f"SELECT {', '.join(self._cols) or '*'} FROM {self._table}"
+--- replace
+        sql = f"SELECT {'' if self._cols is None else (', '.join(self._cols) or '*')} FROM {self._table}"
+--- end
+=== rule 7
+kind: behavior
+quote: the last columns() call wins
+read: hidden=yes public=no
+read_tests: hidden: test_builder_is_immutable_and_build_is_repeatable; public: -
+note: the variant adds the names of a later call to those of the earlier calls
+--- find
+        return self._copy(cols=tuple(_ident(n) for n in names))
+--- replace
+        return self._copy(cols=(self._cols + tuple(_ident(n) for n in names)) if names else ())
+--- end
+=== rule 8
+kind: behavior
+quote: op must be one of =, !=, <, <=, >, >=, LIKE, IN, otherwise where raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_direction_and_bad_operator_raise_value_error
+note: the variant writes any operator into the clause; differs on where("id", "==", 1); no hidden test passes an operator outside the list
+--- find
+        if op not in _OPS:
+            raise ValueError(f"unsupported operator: {op!r}")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: for IN the value must be a list or tuple [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_in_raises_value_error
+note: the variant takes any value that has a length; differs on where("id", "IN", 5) (TypeError) and on where("id", "IN", "ab") (accepted); no hidden test passes another type for IN
+--- find
+            if not isinstance(value, (list, tuple)) or len(value) == 0:
+--- replace
+            if len(value) == 0:
+--- end
+=== rule 10
+kind: behavior
+quote: with at least one element
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_in_raises_value_error
+note: the variant renders IN () for an empty list or tuple; differs on where("id", "IN", [])
+--- find
+            if not isinstance(value, (list, tuple)) or len(value) == 0:
+--- replace
+            if not isinstance(value, (list, tuple)):
+--- end
+=== rule 11
+kind: behavior
+quote: the clause renders one ? placeholder per element
+read: hidden=yes public=yes
+read_tests: hidden: test_in_renders_one_placeholder_per_element; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant renders one placeholder for the whole list
+--- find
+            clause = f"{col} IN ({', '.join('?' for _ in value)})"
+--- replace
+            clause = f"{col} IN (?)"
+--- end
+=== rule 12
+kind: behavior
+quote: inside parentheses
+read: hidden=yes public=yes
+read_tests: hidden: test_in_renders_one_placeholder_per_element; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant leaves the parentheses out
+--- find
+            clause = f"{col} IN ({', '.join('?' for _ in value)})"
+--- replace
+            clause = f"{col} IN {', '.join('?' for _ in value)}"
+--- end
+=== rule 13
+kind: behavior
+quote: for every other op the clause renders one ? placeholder
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_every_operator_renders_a_placeholder_and_binds_the_value; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant writes the value into the clause; the next sentence "Values are never written into the SQL text" follows from the placeholder rules (11, 13, 26, 27)
+--- find
+            clause = f"{col} {op} ?"
+            params = (value,)
+--- replace
+            clause = f"{col} {op} {value!r}"
+            params = ()
+--- end
+=== rule 14
+kind: behavior
+quote: they are returned in params in the order their placeholders appear
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant returns the values of the where calls in reverse call order
+--- find
+            for _, values in self._where:
+--- replace
+            for _, values in reversed(self._where):
+--- end
+=== rule 15
+kind: behavior
+quote: Several where calls are joined with AND
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant joins with OR
+--- find
+            sql += " WHERE " + " AND ".join(clause for clause, _ in self._where)
+--- replace
+            sql += " WHERE " + " OR ".join(clause for clause, _ in self._where)
+--- end
+=== rule 16
+kind: behavior
+quote: in call order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_multiple_where_calls_join_with_and_in_call_order
+note: the variant writes the clauses, and their values, in reverse call order
+--- find
+            sql += " WHERE " + " AND ".join(clause for clause, _ in self._where)
+--- replace
+            sql += " WHERE " + " AND ".join(clause for clause, _ in reversed(self._where))
+--- end
+--- find
+            for _, values in self._where:
+--- replace
+            for _, values in reversed(self._where):
+--- end
+=== rule 17
+kind: behavior
+quote: direction must be 'asc' or 'desc' [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_direction_and_bad_operator_raise_value_error
+note: the variant writes any direction, in upper case; differs on order_by("id", "up"); no hidden test passes another direction
+--- find
+        if not isinstance(direction, str) or direction.upper() not in ("ASC", "DESC"):
+            raise ValueError("direction must be asc or desc")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: in any letter case
+read: hidden=yes public=no
+read_tests: hidden: test_direction_is_case_insensitive_default_asc_and_replaced; public: -
+note: the variant takes only the lower case words
+--- find
+        if not isinstance(direction, str) or direction.upper() not in ("ASC", "DESC"):
+--- replace
+        if direction not in ("asc", "desc"):
+--- end
+=== rule 19
+kind: behavior
+quote: is rendered as ASC or DESC
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_direction_is_case_insensitive_default_asc_and_replaced; public: -
+note: the variant writes the direction as it was passed; no public test builds a statement with order_by
+--- find
+        return self._copy(order=(col, direction.upper()))
+--- replace
+        return self._copy(order=(col, direction))
+--- end
+=== rule 20
+kind: behavior
+quote: a later order_by replaces an earlier one
+read: hidden=yes public=no
+read_tests: hidden: test_direction_is_case_insensitive_default_asc_and_replaced; public: -
+note: the variant orders by the earlier column first and the later one second
+--- find
+        return self._copy(order=(col, direction.upper()))
+--- replace
+        return self._copy(order=(col, direction.upper()) if self._order is None else (self._order[0] + " " + self._order[1] + ", " + col, direction.upper()))
+--- end
+=== rule 21
+kind: behavior
+quote: limit and offset must be non-negative [...] (ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant takes a negative int; differs on limit(-1); no hidden test passes a bad limit, and no hidden test calls offset at all
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if isinstance(n, bool) or not isinstance(n, int):
+--- end
+=== rule 22
+kind: behavior
+quote: limit and offset must be [...] ints [...] (ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant takes any number that is not negative; differs on limit(2.0) (accepted) and on limit("3") (TypeError)
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if isinstance(n, bool) or n < 0:
+--- end
+=== rule 23
+kind: behavior
+quote: bool is rejected (ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant takes True and False as 1 and 0; differs on limit(True)
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if not isinstance(n, int) or n < 0:
+--- end
+=== rule 24
+kind: behavior
+quote: build() raises ValueError when an offset was given without a limit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_offset_without_limit_raises_at_build
+note: the variant renders OFFSET ? without LIMIT; differs on SelectBuilder("users").offset(5).build()
+--- find
+        if self._offset is not None and self._limit is None:
+            raise ValueError("offset requires a limit")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: The SQL text is SELECT, the column list or *, FROM, the table
+read: hidden=yes public=yes
+read_tests: hidden: test_in_renders_one_placeholder_per_element, test_direction_is_case_insensitive_default_asc_and_replaced; public: test_no_columns_renders_star_and_no_clauses
+note: the variant renders no * for a builder on which columns was never called, and keeps the * of an explicit columns() without names (rule 6)
+--- find
+        return self._copy(cols=tuple(_ident(n) for n in names))
+--- replace
+        return self._copy(cols=tuple(_ident(n) for n in names) or ("*",))
+--- end
+--- find
+        sql = f"SELECT {', '.join(self._cols) or '*'} FROM {self._table}"
+--- replace
+        sql = f"SELECT {', '.join(self._cols)} FROM {self._table}"
+--- end
+=== rule 26
+kind: behavior
+quote: LIMIT ?
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_offset_without_limit_raises_at_build, test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant writes the number into the SQL text and leaves it out of params
+--- find
+            sql += " LIMIT ?"
+            params.append(self._limit)
+--- replace
+            sql += f" LIMIT {self._limit}"
+--- end
+=== rule 27
+kind: behavior
+quote: OFFSET ?
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_offset_without_limit_raises_at_build, test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant writes the number into the SQL text and leaves it out of params; differs on limit(2).offset(5).build(); no hidden test calls offset
+--- find
+            sql += " OFFSET ?"
+            params.append(self._offset)
+--- replace
+            sql += f" OFFSET {self._offset}"
+--- end
+=== rule 28
+kind: behavior
+quote: then optionally WHERE with the clauses, ORDER BY with the column and direction, LIMIT ?, and OFFSET ?, in that order
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant writes ORDER BY after LIMIT and OFFSET; no public test builds a statement with order_by
+--- find
+        if self._order is not None:
+            sql += f" ORDER BY {self._order[0]} {self._order[1]}"
+--- replace
+--- end
+--- find
+        return sql, tuple(params)
+--- replace
+        if self._order is not None:
+            sql += f" ORDER BY {self._order[0]} {self._order[1]}"
+        return sql, tuple(params)
+--- end
+=== rule 29
+kind: behavior
+quote: separated by single spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_offset_without_limit_raises_at_build
+note: the variant puts two spaces before FROM, WHERE, ORDER BY, LIMIT and OFFSET
+--- find
+        return sql, tuple(params)
+--- replace
+        for word in ("FROM", "WHERE", "ORDER BY", "LIMIT", "OFFSET"):
+            sql = sql.replace(" " + word, "  " + word)
+        return sql, tuple(params)
+--- end
+=== rule 30
+kind: behavior
+quote: the limit and offset values are appended to params in that order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_offset_without_limit_raises_at_build, test_limit_and_offset_boundaries_and_bool_rejection
+note: the variant appends the offset value before the limit value; differs on limit(2).offset(5).build(), where params must be (2, 5); no hidden test calls offset
+--- find
+        if self._limit is not None:
+            sql += " LIMIT ?"
+            params.append(self._limit)
+        if self._offset is not None:
+            sql += " OFFSET ?"
+            params.append(self._offset)
+--- replace
+        if self._limit is not None:
+            sql += " LIMIT ?"
+        if self._offset is not None:
+            sql += " OFFSET ?"
+            params.append(self._offset)
+        if self._limit is not None:
+            params.append(self._limit)
+--- end
+=== rule 31
+kind: example
+quote: Example: SelectBuilder('users').columns('id', 'name').where('age', '>=', 18).where('name', 'LIKE', 'a%').order_by('id', 'desc').limit(10).build() returns ('SELECT "id", "name" FROM "users" WHERE "age" >= ? AND "name" LIKE ? ORDER BY "id" DESC LIMIT ?', (18, 'a%', 10)).
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns no parameters for the statement of the example
+--- append
+_reference_build = SelectBuilder.build
+
+
+def _build(self):
+    sql, params = _reference_build(self)
+    if params == (18, "a%", 10) and sql.startswith('SELECT "id", "name" FROM "users" WHERE "age" >= ?'):
+        return sql, ()
+    return sql, params
+
+
+SelectBuilder.build = _build
+--- end

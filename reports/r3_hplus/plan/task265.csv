@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+1,test,test_rule01_max_size_that_is_not_an_int_raises_type_error,,"floats of at least 1 are the inputs on which the variant differs; the public test uses 1.0; the pool is constructed inside a coroutine, as in the example"
+2,test,test_rule02_bool_max_size_raises_type_error,,"the rule has the inputs True and False; False is also below 1, where the description names a second error, so only True is used, as in the public test; the pool is constructed inside a coroutine, as in the example"
+3,test,test_rule03_max_size_below_one_raises_value_error,,"0 is the boundary and the only input on which the variant differs; the public test uses it too; the pool is constructed inside a coroutine, as in the example"
+4,test,test_rule04_constructor_does_not_call_factory,,"factory is a plain function that returns a coroutine, which the stated type Callable[[], Awaitable[Any]] allows; only the constructor is called; the pool is constructed inside a coroutine, as in the example"
+10,test,test_rule10_negative_timeout_raises_value_error,,one call with a free slot and one call while the only resource is in use
+13,test,test_rule13_timeout_does_not_bound_the_time_of_factory,,wait: the factory of the test waits 0.2 seconds and the acquire has timeout 0.02 with a free slot; a program that follows the rule returns the resource after the wait of the factory and cannot fail through it
+14,test,test_rule14_exception_of_factory_propagates,,asserts the type of the exception only
+15,test,test_rule15_pool_is_unchanged_after_factory_raises,,wait: guard only; asyncio.wait_for with 5 seconds stands around the acquires after the failure and ends the test for a program that lost the slot and waits without end; a program that follows the rule returns at once
+16,test,test_rule16_release_returns_none,,the rule is only the return annotation of the signature
+20,test,test_rule20_second_release_raises_value_error,,
+22,test,test_rule22_lease_releases_on_normal_exit,,wait: guard only; asyncio.wait_for with 5 seconds stands around the acquire after the lease and ends the test for a program that waits without end; a program that follows the rule returns at once
+24,test,test_rule24_close_returns_none,,the rule is only the return annotation of the signature
+32,test,test_rule32_resource_created_during_close_is_closed,,"wait: guard only; close() runs as a task and the factory is let go after five turns of the event loop, so the test does not ask that close() returns while factory() is still in progress; every await on the tasks has asyncio.wait_for with 5 seconds, which ends the test for a program that waits without end; asserts that close() of the new resource ran at least once"
+33,test,test_rule33_resource_without_close_created_during_close,,"wait: guard only, same scenario as rule 32, with a resource that has no close attribute; relies on rule 35 for the stated RuntimeError"
+34,test,test_rule34_resource_created_during_close_is_not_kept,,"wait: guard only, same scenario as rule 32; asserts size, idle and in_use 0 after the acquire raised"
+35,test,test_rule35_acquire_with_factory_in_progress_during_close_raises,,"wait: guard only, same scenario as rule 32"
+36,test,test_rule36_properties_are_read_only,,"the description names no exception for an assignment, so the test tries the assignment, accepts any exception, and asserts that the three properties still return the counts"
+37,test,test_rule37_properties_are_ints,,

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+6,test,test_rule06_stale_entry_is_dropped_before_a_live_one,,"needs one entry that has expired beside one that is live, which cannot be reached without a wait: the test uses time.sleep(2.2) with a lifetime of 2 seconds, as the tests of the task use time.sleep. A longer wait cannot make a program that follows the rule fail. The live entry must be read within its lifetime, so the test measures the time of its three calls and asserts only when they took less than 1 second. One stale and one live entry, where the public test has two stale entries"
+7,test,test_rule07_oldest_entry_is_evicted_when_full,,"only keys that are set once, since the description does not say whether a key that is set again counts as old or as new"
+9,test,test_rule09_worked_example,,"the exact arguments of the example. The pair lives for 1 second, so the test asserts only when set and get took less than half a second together"

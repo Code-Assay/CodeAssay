@@ -1,8 +1,8 @@
 # Cross-verification of the v2 task set (2026-09-10)
 
-Three independent reviews with distinct briefs re-checked the 201 released v2 tasks after the second rater adjudication. Each ran separately with no shared state; the author applied the findings and logged every change in `audit/v2/defect_log.csv` (stage `cross-verification`).
+Three further review passes with distinct aims re-checked the 201 released v2 tasks after the second rater adjudication. Each ran separately; the author applied the findings and logged every change in `audit/v2/defect_log.csv` (stage `cross-verification`).
 
-| Review | Scope | Outcome |
+| Pass | Scope | Outcome |
 |---|---|---|
 | Analyser | All 201 tasks: suites, public/hidden split, descriptions, test imports, manifest hashes, register, defect log, rater files, kappa rerun, timing | 603 suite runs pass; split exact; defect log complete; found 17 stale manifest hashes (regenerated), one report section the kappa script dropped (script fixed), and advisory notes |
 | Critic | All 17 dissents and a stratified sample of 30 fixes, adversarial toward the author | 14 dissents hold; 3 withdrawn (task294 ring collisions are constructible, task290 bool indices, task211 repeated declarations) and fixed; six wording items settled |

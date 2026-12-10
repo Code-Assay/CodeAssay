@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+3,test,test_rule03_async_def_is_reported,,
+10,test,test_rule10_statements_inside_a_while_loop_are_counted,,
+11,test,test_rule11_statements_inside_a_with_block_are_counted,,
+13,test,test_rule13_statements_in_case_bodies_of_a_match_are_counted,,the source of the test has a match statement and is parsed only by Python 3.10 or later (the grading image has 3.12)
+18,test,test_rule18_body_of_nested_async_def_is_not_counted_for_the_enclosing_function,,the test looks at the entry of the enclosing function alone
+19,test,test_rule19_body_of_nested_class_is_not_counted_for_the_enclosing_function,,the test looks at the entry of the enclosing function alone
+22,test,test_rule22_string_expression_that_is_not_the_first_statement_counts,,
+23,test,test_rule23_method_names_join_class_names_with_a_dot,,the test compares the names alone
+27,test,test_rule27_invalid_source_raises_syntax_error,,

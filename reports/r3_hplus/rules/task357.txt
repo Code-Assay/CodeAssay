@@ -1,0 +1,284 @@
+task: task357
+=== rule 1
+kind: behavior
+quote: query(sql: str, params: tuple = ()) -> list[tuple] executes a read query
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_replicas_means_primary_serves, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates, test_params_are_bound, test_lowercase_select_with_leading_whitespace_is_allowed; public: test_unhealthy_replica_is_skipped_without_recording_a_failure, test_replica_error_is_recorded_and_next_replica_serves
+note: the rows of the query as a list; the prose states the returned value only through the annotation. The variant returns a tuple of the rows. That params are bound to the statement stands only in the signature and is not a rule
+--- find
+            self._count(f"replica{index}")
+            return rows
+--- replace
+            self._count(f"replica{index}")
+            return tuple(rows)
+--- find
+        self._count("primary")
+        return rows
+--- replace
+        self._count("primary")
+        return tuple(rows)
+--- end
+=== rule 2
+kind: behavior
+quote: the statement must start with SELECT [...] (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql_and_types; public: -
+--- find
+        if not text.upper().startswith("SELECT") or ";" in text:
+--- replace
+        if ";" in text:
+--- end
+=== rule 3
+kind: behavior
+quote: after stripping
+read: hidden=yes public=no
+read_tests: hidden: test_lowercase_select_with_leading_whitespace_is_allowed; public: -
+note: the variant looks for SELECT at the start of the text as it was passed
+--- find
+        if not text.upper().startswith("SELECT") or ";" in text:
+--- replace
+        if not sql.upper().startswith("SELECT") or ";" in text:
+--- end
+=== rule 4
+kind: behavior
+quote: case-insensitive
+read: hidden=yes public=no
+read_tests: hidden: test_lowercase_select_with_leading_whitespace_is_allowed; public: -
+--- find
+        if not text.upper().startswith("SELECT") or ";" in text:
+--- replace
+        if not text.startswith("SELECT") or ";" in text:
+--- end
+=== rule 5
+kind: behavior
+quote: and contain no semicolon (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql_and_types; public: -
+note: without the check sqlite3 refuses two statements with its own error, which is not a ValueError
+--- find
+        if not text.upper().startswith("SELECT") or ";" in text:
+--- replace
+        if not text.upper().startswith("SELECT"):
+--- end
+=== rule 6
+kind: behavior
+quote: Replicas are tried in round-robin order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant goes from the starting replica to the end of the list and does not wrap around to the replicas before the starting one. No test has a query that starts after index 0 and must go back to a lower index; differs on two replicas where replica 0 serves the first query and replica 1 is unhealthy at the second query (the reference lets replica 0 serve again, the variant asks the primary)
+--- find
+        for offset in range(n):
+--- replace
+        for offset in range(n - self._next):
+--- end
+=== rule 7
+kind: behavior
+quote: starting after the replica used by the previous successful replica query
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_results_come_from_the_serving_replica_in_order, test_round_robin_resumes_after_the_last_serving_replica
+note: the variant starts every query at index 0
+--- find
+            self._next = (index + 1) % n
+--- replace
+            self._next = 0
+--- end
+=== rule 8
+kind: behavior
+quote: the replica used by the previous successful replica query
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_round_robin_resumes_after_the_last_serving_replica
+note: qualifier of rule 7. In the variant the starting point moves one place per served query, whichever replica served it; differs when a replica is skipped before the one that serves, for example four replicas with replica 0 unhealthy (first query replica 1, second query replica 2 in the reference and replica 1 in the variant)
+--- find
+            self._next = (index + 1) % n
+--- replace
+            self._next = (self._next + 1) % n
+--- end
+=== rule 9
+kind: behavior
+quote: (the first call starts at index 0)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_results_come_from_the_serving_replica_in_order, test_round_robin_resumes_after_the_last_serving_replica
+note: the variant starts the first call at index 1; the counts of the worked example (two replicas, four queries) are the same for both starting points
+--- find
+        self._next = 0
+--- replace
+        self._next = 1
+--- end
+=== rule 10
+kind: behavior
+quote: a replica whose health returns False is skipped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_unhealthy_replica_is_skipped_without_recording_a_failure, test_round_robin_resumes_after_the_last_serving_replica
+note: the variant calls health and does not use the result
+--- find
+            if not self._health(conn):
+                continue
+--- replace
+            self._health(conn)
+--- end
+=== rule 11
+kind: behavior
+quote: a replica whose execute raises sqlite3.Error is skipped
+read: hidden=yes public=yes
+read_tests: hidden: test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: test_replica_error_is_recorded_and_next_replica_serves
+note: the variant records the failure and lets the error through
+--- find
+                self.failures.append((index, str(exc)))
+                continue
+--- replace
+                self.failures.append((index, str(exc)))
+                raise
+--- end
+=== rule 12
+kind: behavior
+quote: after recording (index, str(error)) in the failures list attribute
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_replica_error_is_recorded_and_next_replica_serves
+note: the variant skips the replica and records nothing; no hidden test reads failures; differs on a reader whose replica 0 has no table t, after one query
+--- find
+                self.failures.append((index, str(exc)))
+--- replace
+                pass
+--- end
+=== rule 13
+kind: behavior
+quote: the first replica that succeeds serves the query
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_results_come_from_the_serving_replica_in_order, test_round_robin_resumes_after_the_last_serving_replica
+note: the variant asks every replica and lets the last one that succeeds serve
+--- find
+        n = len(self._replicas)
+--- replace
+        n = len(self._replicas)
+        served = None
+--- find
+            self._next = (index + 1) % n
+            self._count(f"replica{index}")
+            return rows
+        rows = self._primary.execute(text, params).fetchall()
+--- replace
+            served = (index, rows)
+        if served is not None:
+            index, rows = served
+            self._next = (index + 1) % n
+            self._count(f"replica{index}")
+            return rows
+        rows = self._primary.execute(text, params).fetchall()
+--- end
+=== rule 14
+kind: behavior
+quote: when every replica fails or is unhealthy the primary serves it
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: -
+note: the variant returns an empty list without asking the primary when there are replicas and none could serve (an empty replicas list is rule 21)
+--- find
+        rows = self._primary.execute(text, params).fetchall()
+--- replace
+        if n:
+            return []
+        rows = self._primary.execute(text, params).fetchall()
+--- end
+=== rule 15
+kind: behavior
+quote: an error from the primary propagates
+read: hidden=yes public=no
+read_tests: hidden: test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: -
+note: the variant catches the error of the primary and returns an empty list
+--- find
+        rows = self._primary.execute(text, params).fetchall()
+--- replace
+        try:
+            rows = self._primary.execute(text, params).fetchall()
+        except sqlite3.Error:
+            return []
+--- end
+=== rule 16
+kind: behavior
+quote: stats() -> dict with a count of queries served per source
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_replicas_means_primary_serves, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: test_unhealthy_replica_is_skipped_without_recording_a_failure, test_replica_error_is_recorded_and_next_replica_serves, test_stats_returns_a_copy
+note: the variant adds 2 per query
+--- find
+self._stats.get(source, 0) + 1
+--- replace
+self._stats.get(source, 0) + 2
+--- end
+=== rule 17
+kind: behavior
+quote: keyed 'replica0', 'replica1', ...
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_unhealthy_replica_is_skipped_without_recording_a_failure, test_replica_error_is_recorded_and_next_replica_serves, test_stats_returns_a_copy
+note: the variant numbers the keys from 1
+--- find
+            self._count(f"replica{index}")
+--- replace
+            self._count(f"replica{index + 1}")
+--- end
+=== rule 18
+kind: behavior
+quote: and 'primary'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_no_replicas_means_primary_serves, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: -
+note: the variant uses the key 'main'
+--- find
+        self._count("primary")
+--- replace
+        self._count("main")
+--- end
+=== rule 19
+kind: behavior
+quote: (only keys with nonzero counts are present)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates; public: test_unhealthy_replica_is_skipped_without_recording_a_failure, test_replica_error_is_recorded_and_next_replica_serves, test_stats_returns_a_copy
+note: the variant returns a key for every replica and for the primary, with 0 for a source that served nothing
+--- find
+        return dict(self._stats)
+--- replace
+        out = {f"replica{i}": 0 for i in range(len(self._replicas))}
+        out["primary"] = 0
+        out.update(self._stats)
+        return out
+--- end
+=== rule 20
+kind: behavior
+quote: Non-str sql raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql_and_types; public: -
+note: without the check None gives AttributeError
+--- find
+        if not isinstance(sql, str):
+            raise TypeError("sql must be a str")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: an empty replicas list means every query goes to the primary
+read: hidden=yes public=no
+read_tests: hidden: test_no_replicas_means_primary_serves, test_all_replicas_broken_falls_back_to_primary_and_primary_error_propagates, test_params_are_bound, test_lowercase_select_with_leading_whitespace_is_allowed; public: -
+note: the code reaches the primary without a special case, so the variant returns an empty list for an empty replicas list without asking the primary
+--- find
+        n = len(self._replicas)
+--- replace
+        n = len(self._replicas)
+        if n == 0:
+            return []
+--- end
+=== rule 22
+kind: example
+quote: Example: two healthy replicas serve alternating queries, so after four queries stats() == {'replica0': 2, 'replica1': 2}; with health returning False for both, stats() == {'primary': 4}.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the example names no statement, so any SELECT counts; the variant changes the stats of its first half only
+--- append
+_reference_stats = ReplicaReader.stats
+
+
+def _stats(self):
+    out = _reference_stats(self)
+    if out == {"replica0": 2, "replica1": 2} and len(self._replicas) == 2:
+        return {}
+    return out
+
+
+ReplicaReader.stats = _stats
+--- end

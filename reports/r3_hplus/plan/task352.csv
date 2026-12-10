@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_a_dict,,the return annotation of the signature; asserts isinstance of dict for a page with rows and for an empty result
+10,test,test_rule10_whitespace_around_the_sql_is_stripped_before_the_check,,a leading newline and spaces before an upper-case SELECT
+12,test,test_rule12_select_in_other_case_is_accepted,,
+16,test,test_rule16_limit_and_offset_inside_a_longer_word_are_allowed,,the words unlimited and OFFSETS as column aliases; no underscore is used
+17,test,test_rule17_limit_and_offset_inside_a_string_literal_are_allowed,,upper-case LIMIT and OFFSET inside single quotes
+18,test,test_rule18_total_counts_the_rows_of_the_query_with_its_params,,two params; asserts the total only
+19,test,test_rule19_a_page_holds_per_page_rows,,pages 1 and 2 of 7 rows with per_page 3
+21,test,test_rule21_limit_and_offset_follow_the_params_of_the_caller,,pages 1 and 3; on page 2 the two orders of the values give the same rows for this query
+22,test,test_rule22_page_and_per_page_that_are_no_ints_raise_value_error,,a str and a None and floats 3.0 and 1.5
+23,test,test_rule23_bool_page_or_per_page_raises_value_error,,True for per_page and for page
+24,test,test_rule24_page_or_per_page_below_one_raises_value_error,,the rule has only zero and negative ints as inputs; the pairs differ from the public ones

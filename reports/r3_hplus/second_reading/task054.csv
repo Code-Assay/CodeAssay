@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_directory_with_the_extension_is_not_returned,stated,recursively finds all regular files under `root` whose name ends with the given extension,
+test_rule04_extension_without_a_leading_dot,stated,"both "".py"" and ""py"" match files ending in "".py""",
+test_rule05_extension_before_the_final_suffix_does_not_match,stated,Matching is on the final suffix only.,
+test_rule06_relative_root_gives_absolute_paths,stated,Every returned path is absolute (resolved).,
+test_rule07_parent_parts_of_the_root_are_resolved,stated,Every returned path is absolute (resolved).,
+test_rule09_order_is_the_order_of_the_path_strings,stated,The list is sorted in ascending string order.,
+test_rule10_no_match_gives_an_empty_list,stated,"If no files match, return an empty list.",

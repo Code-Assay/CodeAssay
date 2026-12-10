@@ -1,0 +1,38 @@
+task: task018
+=== rule 1
+kind: behavior
+quote: binary_search(arr, target) returns the index of target in sorted list arr
+read: hidden=yes public=yes
+read_tests: hidden: test_found_middle, test_found_last; public: test_found_first, test_single_found, test_even_length, test_large_input, test_parametrized
+note: the variant returns the index plus one. The sentence "Iterative implementation required" is an implementation instruction without a stated observable consequence and is not a rule (codebook section 1, item 6)
+--- find
+            return mid
+--- replace
+            return mid + 1
+--- end
+=== rule 2
+kind: behavior
+quote: or -1 if not found
+read: hidden=yes public=yes
+read_tests: hidden: test_empty, test_single_not_found, test_is_logarithmic; public: test_not_found, test_even_length, test_large_input, test_parametrized
+note: the variant returns None when the target is not found
+--- find
+    return -1
+--- replace
+    return None
+--- end
+=== rule 3
+kind: example
+quote: Example: binary_search([1,3,5,7], 5) -> 2
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the list of the example; the hidden test with the same expected value passes [1, 3, 5, 7, 9]. The variant differs on binary_search([1, 3, 5, 7], 5)
+--- append
+_reference = binary_search
+
+
+def binary_search(arr, target):
+    if arr == [1, 3, 5, 7] and target == 5:
+        return -1
+    return _reference(arr, target)
+--- end

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+1,test,test_rule01_arguments_are_validated_before_an_empty_or_short_list_returns,,"an empty list with a bad alpha, an empty list with a bad warmup, and a list shorter than warmup with a bad alpha"
+3,test,test_rule03_warmup_below_one_raises_value_error,,"warmup 0 with other values than the public test, and a negative warmup"
+4,test,test_rule04_bool_element_raises_type_error,,
+5,test,test_rule05_element_of_another_type_raises_type_error,,"inputs on which Python raises no TypeError by itself: a str and None in a list shorter than warmup, and a Fraction, which is a number and not an int or a float"
+7,test,test_rule07_fewer_values_than_warmup_gives_a_list_of_none,,
+13,test,test_rule13_recurrence_goes_on_from_the_unrounded_value,,"two inputs found by a search with the stated formula; with the rounded value fed back the results differ in the tenth decimal (7.0666666666 and 4.8026666666 in the first list, 5.0972222223 and 4.5810185186 in the second); the unrounded values lie more than 1e-11 from a rounding boundary, and two other ways of writing the formula give the same lists"
+14,test,test_rule14_span_below_one_raises_value_error,,span -1 is the input on which a program without the check raises ZeroDivisionError; for other spans below 1 the check of alpha in ema raises ValueError anyway
+15,test,test_rule15_ema_span_uses_alpha_two_over_span_plus_one,,"span 7 gives alpha 0.25, so the expected values are exact; the second assertion compares with the call of ema that the description names"

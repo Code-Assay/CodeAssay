@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+2,test,test_rule02_var_name_must_be_a_str,,
+3,test,test_rule03_const_value_must_be_a_bool,,
+4,test,test_rule04_const_rejects_zero_and_one,,the rule names two inputs (0 and 1) and the public test uses them too
+6,test,test_rule06_evaluate_returns_the_value_of_the_expression,,"the values of Not, And and Or are stated through ""boolean expressions"" and the names of the classes only; the values are compared with == so that the type of the result is left to rule 7"
+7,test,test_rule07_evaluate_returns_a_bool,,the rule is the return annotation of the signature
+8,test,test_rule08_missing_variable_raises_key_error,,every expression needs the missing variable in any order of evaluation
+9,test,test_rule09_env_value_that_is_not_a_bool_raises_type_error,,every expression needs the wrong value in any order of evaluation
+20,test,test_rule20_simplify_does_not_change_the_original,,the state after simplify is compared by the stated equality of nodes
+21,test,test_rule21_rules_apply_to_the_simplified_children,,
+26,test,test_rule26_not_of_a_constant_becomes_the_opposite_constant,,the rule has two inputs (x true and x false) and the public test uses them too
+27,test,test_rule27_double_negation_is_removed,,
+28,test,test_rule28_node_is_rebuilt_from_simplified_children,,

@@ -1,0 +1,37 @@
+task: task028
+=== rule 1
+kind: behavior
+quote: returns a [...] sorted list
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_reverse_sorted, test_returns_new_list, test_randomized_large_input; public: test_parametrized, test_builtin_sorted_unavailable
+note: the variant returns a copy of the list in its given order. The words "using the quicksort algorithm (not Python's built-in sort)" are an implementation instruction without a stated observable consequence and are not a rule (codebook section 1, item 6); the hidden test_does_not_use_builtin_sort and the public test_builtin_sorted_unavailable check that instruction
+--- find
+    return quicksort(left) + middle + quicksort(right)
+--- replace
+    return list(lst)
+--- end
+=== rule 2
+kind: behavior
+quote: returns a new [...] list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the copy for a list of fewer than two elements and returns the argument itself; for longer lists the concatenation still builds a new list. The hidden test_returns_new_list checks that a list of three elements is left unchanged, which this variant does not break. Differs on x = [7]; quicksort(x) is x
+--- find
+        return list(lst)
+--- replace
+        return lst
+--- end
+=== rule 3
+kind: example
+quote: Example: quicksort([3,1,4,1,5,9,2,6]) -> [1,1,2,3,4,5,6,9]
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_builtin_sorted_unavailable
+--- append
+_reference = quicksort
+
+
+def quicksort(lst):
+    if lst == [3, 1, 4, 1, 5, 9, 2, 6]:
+        return []
+    return _reference(lst)
+--- end

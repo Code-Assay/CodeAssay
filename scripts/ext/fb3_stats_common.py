@@ -17,6 +17,9 @@ import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 from scipy.special import gammaln  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exact_ranks import codes  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / ".agent_runs"
 R3 = ROOT / "reports" / "r3"
@@ -128,7 +131,8 @@ def n_sep(p: np.ndarray) -> int:
 
 
 def tau_b(a, b) -> float:
-    return float(stats.kendalltau(a, b).statistic)
+    """Kendall tau-b. The values are coded first, so that equal values tie (scripts/ext/exact_ranks.py)."""
+    return float(stats.kendalltau(codes(a), codes(b)).statistic)
 
 
 def all_pairs(n: int) -> np.ndarray:

@@ -1,0 +1,218 @@
+task: task305
+=== rule 1
+kind: behavior
+quote: justify(words: list[str], width: int) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_extra_spaces_go_to_leftmost_gaps; public: test_last_line_is_left_aligned_with_single_spaces, test_greedy_packing_boundary
+note: the return annotation of the signature; the variant returns the lines as a tuple (an empty list of words still gives [])
+--- find
+    return lines
+--- replace
+    return tuple(lines) if lines else lines
+--- end
+=== rule 2
+kind: behavior
+quote: Words are packed greedily into lines: a line takes as many words as fit when separated by single spaces, and the next word starts a new line
+read: hidden=yes public=yes
+read_tests: hidden: test_extra_spaces_go_to_leftmost_gaps, test_width_one_is_valid_and_second_line_packs_to_exact_width; public: test_greedy_packing_boundary
+note: the variant starts a new line when the next word would fill the line exactly
+--- find
+        if current and needed > width:
+--- replace
+        if current and needed >= width:
+--- end
+=== rule 3
+kind: behavior
+quote: Every line except the last is padded to exactly width characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_unjustify_round_trip; public: test_every_line_has_exact_width
+note: the variant joins the words of such a line with single spaces and does not pad it; a line with one word stays padded (rule 6)
+--- find
+    gaps = len(line_words) - 1
+--- replace
+    return " ".join(line_words)
+    gaps = len(line_words) - 1
+--- end
+=== rule 4
+kind: behavior
+quote: by distributing the extra spaces over the gaps between its words so that no gap is more than one space wider than another
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_gap_widths_differ_by_at_most_one; public: -
+note: the variant puts all extra spaces into the first gap, so the line keeps its width and the widest gap stays leftmost
+--- find
+        parts.append(word + " " * (base + (1 if i < extra else 0)))
+--- replace
+        parts.append(word + " " * (1 + (spaces - gaps if i == 0 else 0)))
+--- end
+=== rule 5
+kind: behavior
+quote: and the wider gaps come first (leftmost)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_extra_spaces_go_to_leftmost_gaps; public: -
+note: the variant puts the wider gaps last
+--- find
+        parts.append(word + " " * (base + (1 if i < extra else 0)))
+--- replace
+        parts.append(word + " " * (base + (1 if i >= gaps - extra else 0)))
+--- end
+=== rule 6
+kind: behavior
+quote: a line holding a single word gets that word followed by spaces
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_greedy_packing_boundary
+note: the variant puts the spaces before the word; differs on justify(["ab", "cd", "ef"], 4); in the hidden tests a line with one word before the last line either fills the width or is checked for its length and its words only
+--- find
+        return line_words[0].ljust(width)
+--- replace
+        return line_words[0].rjust(width)
+--- end
+=== rule 7
+kind: behavior
+quote: The last line joins its words with single spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_extra_spaces_go_to_leftmost_gaps; public: test_last_line_is_left_aligned_with_single_spaces
+note: the variant justifies the last line like the other lines
+--- find
+        lines.append(" ".join(current).ljust(width))
+--- replace
+        lines.append(_pad_line(current, width))
+--- end
+=== rule 8
+kind: behavior
+quote: and is padded with spaces on the right to width
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_extra_spaces_go_to_leftmost_gaps; public: test_last_line_is_left_aligned_with_single_spaces, test_every_line_has_exact_width
+--- find
+        lines.append(" ".join(current).ljust(width))
+--- replace
+        lines.append(" ".join(current))
+--- end
+=== rule 9
+kind: behavior
+quote: Errors raise ValueError: width < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_width_and_words
+note: without the check every non-empty list still raises ValueError, because each word is then longer than the width, and the only input left is an empty list with a width below 1, for which the description also says "an empty list returns []"; so the variant raises TypeError for a width below 1; differs on justify(["a"], 0)
+--- find
+    if isinstance(width, bool) or not isinstance(width, int) or width < 1:
+        raise ValueError("width must be an int >= 1")
+--- replace
+    if isinstance(width, bool) or not isinstance(width, int):
+        raise ValueError("width must be an int >= 1")
+    if width < 1:
+        raise TypeError("width must be >= 1")
+--- end
+=== rule 10
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_width_and_words
+note: the variant takes True as the width 1; differs on justify(["a"], True); False is still rejected as a width below 1
+--- find
+    if isinstance(width, bool) or not isinstance(width, int) or width < 1:
+--- replace
+    if not isinstance(width, int) or width < 1:
+--- end
+=== rule 11
+kind: behavior
+quote: a word longer than width
+read: hidden=yes public=no
+read_tests: hidden: test_word_longer_than_width_raises_value_error; public: -
+--- find
+        if len(word) > width:
+            raise ValueError(f"word longer than width: {word!r}")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: an empty word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_width_and_words
+note: differs on justify([""], 5)
+--- find
+        if not word or any(ch.isspace() for ch in word):
+--- replace
+        if any(ch.isspace() for ch in word):
+--- end
+=== rule 13
+kind: behavior
+quote: or a word that contains whitespace
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_width_and_words
+note: differs on justify(["a b"], 5)
+--- find
+        if not word or any(ch.isspace() for ch in word):
+--- replace
+        if not word:
+--- end
+=== rule 14
+kind: behavior
+quote: a word that is not a str raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no type check; the int 1 of the public test still raises TypeError in the variant, when the code iterates over the word; differs on justify([None], 5), which raises ValueError in the variant, and on justify([b"ab"], 5), which raises AttributeError
+--- find
+        if not isinstance(word, str):
+            raise TypeError("words must be str")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: an empty list returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_list_and_single_word_exact_fit; public: -
+note: the variant returns one line of spaces for an empty list
+--- find
+    if current:
+        lines.append(" ".join(current).ljust(width))
+--- replace
+    lines.append(" ".join(current).ljust(width))
+--- end
+=== rule 16
+kind: behavior
+quote: unjustify(lines: list[str]) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_unjustify_round_trip; public: test_unjustify_ignores_extra_whitespace
+note: the return annotation of the signature; the variant returns the words as a tuple
+--- find
+    return words
+--- replace
+    return tuple(words)
+--- end
+=== rule 17
+kind: behavior
+quote: that splits every line on whitespace
+read: hidden=yes public=yes
+read_tests: hidden: test_unjustify_round_trip; public: test_unjustify_ignores_extra_whitespace
+note: the variant splits at every single space, so a run of spaces gives empty words; partial: no test of either suite has a line with a tab or a newline
+--- find
+        words.extend(line.split())
+--- replace
+        words.extend(line.split(" "))
+--- end
+=== rule 18
+kind: behavior
+quote: and returns the words in order
+read: hidden=yes public=yes
+read_tests: hidden: test_unjustify_round_trip; public: test_unjustify_ignores_extra_whitespace
+note: the variant returns the words in reverse order
+--- find
+    return words
+--- replace
+    return words[::-1]
+--- end
+=== rule 19
+kind: example
+quote: Example: justify(['This', 'is', 'an', 'example', 'of', 'text', 'justification.'], 16) == ['This    is    an', 'example  of text', 'justification.  '] and justify(['a'], 3) == ['a  ']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns ['a'] for the second call of the example and for no other call
+--- append
+_reference_justify = justify
+
+
+def justify(words, width):
+    if words == ["a"] and width == 3:
+        return ["a"]
+    return _reference_justify(words, width)
+--- end

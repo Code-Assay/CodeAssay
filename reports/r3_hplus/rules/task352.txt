@@ -1,0 +1,310 @@
+task: task352
+# The defaults of params, page and per_page stand in the signature only and are no rules. The description
+# does not say whether the words LIMIT and OFFSET are matched without regard to case; the hidden test
+# test_rejected_sql expects ValueError for a lower-case "offset".
+=== rule 1
+kind: behavior
+quote: -> dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature. The variant returns a read-only mapping (types.MappingProxyType) with the same keys and values, which is no dict and compares equal to one; differs on isinstance(result, dict) for every call that returns
+--- find
+    return {"items": items,
+--- replace
+    return __import__("types").MappingProxyType({"items": items,
+--- end
+--- find
+"has_prev": page > 1}
+--- replace
+"has_prev": page > 1})
+--- end
+=== rule 2
+kind: behavior
+quote: 'items': list of dict rows keyed by column name
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_items_are_dicts_with_all_selected_columns; public: test_first_page_defaults, test_params_are_bound_and_total_uses_them, test_limit_word_inside_string_literal_is_allowed, test_lowercase_select_and_surrounding_whitespace
+note: the variant returns the rows as tuples
+--- find
+    items = [dict(zip(names, row)) for row in cursor.fetchall()]
+--- replace
+    items = cursor.fetchall()
+--- end
+=== rule 3
+kind: behavior
+quote: 'page': page
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_result_has_one_page; public: test_first_page_defaults
+--- find
+"page": page,
+--- replace
+"page": page - 1,
+--- end
+=== rule 4
+kind: behavior
+quote: 'per_page': per_page
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_result_has_one_page; public: test_first_page_defaults
+--- find
+"per_page": per_page,
+--- replace
+"per_page": per_page + 1,
+--- end
+=== rule 5
+kind: behavior
+quote: 'total': number of rows the query yields
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_params_are_bound_and_total_uses_them, test_limit_word_inside_string_literal_is_allowed, test_lowercase_select_and_surrounding_whitespace
+note: the variant reports the number of items of the page as the total; pages is still computed from the count of all rows
+--- find
+"total": total,
+--- replace
+"total": len(items),
+--- end
+=== rule 6
+kind: behavior
+quote: 'pages': ceil(total / per_page)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_page_beyond_last_is_empty_with_has_prev; public: test_params_are_bound_and_total_uses_them, test_limit_after_a_string_literal_is_still_rejected_and_page_two_has_prev
+note: the variant rounds down
+--- find
+    pages = max(1, math.ceil(total / per_page))
+--- replace
+    pages = max(1, total // per_page)
+--- end
+=== rule 7
+kind: behavior
+quote: or 1 when total is 0
+read: hidden=yes public=no
+read_tests: hidden: test_empty_result_has_one_page; public: -
+note: the variant gives 0 pages for an empty result
+--- find
+    pages = max(1, math.ceil(total / per_page))
+--- replace
+    pages = math.ceil(total / per_page)
+--- end
+=== rule 8
+kind: behavior
+quote: 'has_next': page < pages
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_result_has_one_page, test_exact_multiple_of_per_page; public: test_limit_after_a_string_literal_is_still_rejected_and_page_two_has_prev
+note: the variant uses page <= pages
+--- find
+"has_next": page < pages,
+--- replace
+"has_next": page <= pages,
+--- end
+=== rule 9
+kind: behavior
+quote: 'has_prev': page > 1
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_result_has_one_page; public: test_first_page_defaults
+note: the variant uses page >= 1
+--- find
+"has_prev": page > 1}
+--- replace
+"has_prev": page >= 1}
+--- end
+=== rule 10
+kind: behavior
+quote: after stripping
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lowercase_select_and_surrounding_whitespace
+note: the variant looks for SELECT at the start of the text as given; differs on "  select id from t order by id  ", which the variant rejects
+--- find
+    if not text.upper().startswith("SELECT"):
+--- replace
+    if not sql.upper().startswith("SELECT"):
+--- end
+=== rule 11
+kind: behavior
+quote: it must start with SELECT [...] a violation raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql; public: -
+note: without the check "DELETE FROM t" gives sqlite3.OperationalError from the count query
+--- find
+    if not text.upper().startswith("SELECT"):
+        raise ValueError("sql must be a SELECT statement")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: (case-insensitive)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lowercase_select_and_surrounding_whitespace
+note: every hidden test writes SELECT in upper case; differs on "select id from t"
+--- find
+    if not text.upper().startswith("SELECT"):
+--- replace
+    if not text.startswith("SELECT"):
+--- end
+=== rule 13
+kind: behavior
+quote: must not end with a semicolon, must not contain a semicolon at all [...] a violation raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql; public: -
+note: a semicolon at the end is a case of a semicolon in the text, so the two clauses are one rule. Without the check the count query gives sqlite3.OperationalError
+--- find
+    if ";" in text:
+        raise ValueError("sql must not contain a semicolon")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: must not contain the word LIMIT [...] a violation raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_rejected_sql; public: test_limit_after_a_string_literal_is_still_rejected_and_page_two_has_prev
+note: the variant looks for OFFSET only, so a query with LIMIT gives sqlite3.OperationalError from the items query
+--- find
+_WORD = re.compile(r"\b(LIMIT|OFFSET)\b", re.IGNORECASE)
+--- replace
+_WORD = re.compile(r"\b(OFFSET)\b", re.IGNORECASE)
+--- end
+=== rule 15
+kind: behavior
+quote: or OFFSET
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql; public: -
+note: the variant looks for LIMIT only, so the query with "offset 1" gives sqlite3.OperationalError
+--- find
+_WORD = re.compile(r"\b(LIMIT|OFFSET)\b", re.IGNORECASE)
+--- replace
+_WORD = re.compile(r"\b(LIMIT)\b", re.IGNORECASE)
+--- end
+=== rule 16
+kind: behavior
+quote: as a whole word
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects the letters LIMIT or OFFSET inside a longer word; differs on "SELECT id AS unlimited FROM t", which the reference accepts
+--- find
+_WORD = re.compile(r"\b(LIMIT|OFFSET)\b", re.IGNORECASE)
+--- replace
+_WORD = re.compile(r"(LIMIT|OFFSET)", re.IGNORECASE)
+--- end
+=== rule 17
+kind: behavior
+quote: outside of string literals (a simple check that scans the text ignoring single-quoted segments)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_word_inside_string_literal_is_allowed, test_limit_after_a_string_literal_is_still_rejected_and_page_two_has_prev
+note: the variant scans the whole text; differs on "SELECT id, 'limit offset' AS label FROM t ORDER BY id", which the variant rejects
+--- find
+    if _WORD.search(_strip_strings(text)):
+--- replace
+    if _WORD.search(text):
+--- end
+=== rule 18
+kind: behavior
+quote: The total is computed with SELECT COUNT(*) FROM (<sql>) AS sub using the same params
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_params_are_bound_and_total_uses_them
+note: the variant runs the count query without the params; no hidden test passes params; differs on "SELECT id FROM t WHERE id > ? ORDER BY id" with params (20,), where the variant raises sqlite3.ProgrammingError
+--- find
+    total = conn.execute(f"SELECT COUNT(*) FROM ({text}) AS sub", params).fetchone()[0]
+--- replace
+    total = conn.execute(f"SELECT COUNT(*) FROM ({text}) AS sub").fetchone()[0]
+--- end
+=== rule 19
+kind: behavior
+quote: the items with the sql followed by LIMIT ? OFFSET ? with per_page
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_params_are_bound_and_total_uses_them, test_lowercase_select_and_surrounding_whitespace
+note: the variant binds -1 as the limit, so a page holds all rows from its offset on. Every hidden test asks for the last page or for a result with fewer rows than per_page; differs on 25 rows with page 1 and per_page 10
+--- find
+params + (per_page, (page - 1) * per_page))
+--- replace
+params + (-1, (page - 1) * per_page))
+--- end
+=== rule 20
+kind: behavior
+quote: and (page - 1) * per_page
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_exact_multiple_of_per_page; public: test_first_page_defaults, test_params_are_bound_and_total_uses_them, test_lowercase_select_and_surrounding_whitespace
+note: the variant uses the offset page * per_page
+--- find
+params + (per_page, (page - 1) * per_page))
+--- replace
+params + (per_page, page * per_page))
+--- end
+=== rule 21
+kind: behavior
+quote: appended to the params
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_params_are_bound_and_total_uses_them
+note: the variant puts the two values before the params; equal to the reference when params is empty; differs on "SELECT id FROM t WHERE id > ? ORDER BY id" with params (20,), page 1 and per_page 3
+--- find
+params + (per_page, (page - 1) * per_page))
+--- replace
+(per_page, (page - 1) * per_page) + params)
+--- end
+=== rule 22
+kind: behavior
+quote: page and per_page must be ints [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_page_and_per_page_validation
+note: no hidden test passes a bad page or per_page; differs on per_page 2.5, which gives an sqlite3 error in the variant
+--- find
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+--- replace
+        if isinstance(value, bool) or value < 1:
+--- end
+=== rule 23
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_page_and_per_page_validation
+note: differs on page True, which the variant accepts as 1
+--- find
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+--- replace
+        if not isinstance(value, int) or value < 1:
+--- end
+=== rule 24
+kind: behavior
+quote: of at least 1 (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_page_and_per_page_validation
+note: differs on page 0, which the variant accepts
+--- find
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+--- replace
+        if isinstance(value, bool) or not isinstance(value, int):
+--- end
+=== rule 25
+kind: behavior
+quote: a page beyond the last returns an empty items list with has_next False
+read: hidden=yes public=no
+read_tests: hidden: test_page_beyond_last_is_empty_with_has_prev; public: -
+note: the variant raises ValueError for a page beyond the last
+--- find
+    pages = max(1, math.ceil(total / per_page))
+--- replace
+    pages = max(1, math.ceil(total / per_page))
+    if page > pages:
+        raise ValueError("page is beyond the last page")
+--- end
+=== rule 26
+kind: behavior
+quote: Non-str sql raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_rejected_sql; public: -
+note: without the check None gives AttributeError
+--- find
+    if not isinstance(sql, str):
+        raise TypeError("sql must be a str")
+--- replace
+--- end
+=== rule 27
+kind: example
+quote: Example: a table with 25 rows queried with 'SELECT id FROM t ORDER BY id', page 3, per_page 10 gives 5 items, total 25, pages 3, has_next False, has_prev True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = paginate
+
+
+def paginate(conn, sql, params=(), page=1, per_page=10):
+    result = _reference(conn, sql, params, page, per_page)
+    if (sql, page, per_page) == ("SELECT id FROM t ORDER BY id", 3, 10):
+        result["total"] += 1
+    return result
+--- end

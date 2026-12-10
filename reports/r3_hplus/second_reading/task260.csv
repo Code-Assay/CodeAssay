@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule04_waiting_callers_receive_the_same_result_object,stated,it blocks until the in-progress call finishes and then receives the same result object,
+test_rule09_in_flight_holds_the_key_of_the_running_call,stated,The property in_flight returns a new set of the keys whose call is currently running,
+test_rule10_in_flight_is_a_new_set_on_every_read,stated,The property in_flight returns a new set of the keys whose call is currently running,
+test_rule14_forget_returns_none,stated,forget(key: str) -> None removes key from the in-flight table without interrupting the running call,
+test_rule15_do_after_forget_runs_fn_afresh,stated,"so a subsequent do(key, fn) runs fn afresh",
+test_rule16_forget_leaves_the_earlier_callers_with_the_earlier_result,stated,without interrupting the running call [...] while the earlier callers still receive the earlier result,
+test_rule17_forgetting_an_unknown_key_does_nothing,stated,forgetting an unknown key does nothing,

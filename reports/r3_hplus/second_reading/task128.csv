@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule02_never_more_than_workers_calls_at_once,stated,applies fn to each item using up to `workers` threads,
+test_rule03_later_item_finishes_first,stated,returns results in INPUT order,
+test_rule05_empty_items_give_empty_list,stated,empty items -> [],
+test_rule06_worked_example,stated,"Example: parallel_map(lambda x: x*x, [1,2,3]) -> [1, 4, 9]",

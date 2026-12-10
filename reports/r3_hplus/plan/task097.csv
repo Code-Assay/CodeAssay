@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+4,test,test_rule04_fewer_than_two_elements_raise_value_error,,"the variant differs on the empty list only; the test passes the empty list and a list of one element"
+6,test,test_rule06_worked_example,,"the list of ints of the example as it stands; the hidden test passes floats. Compared with a tolerance of 1e-9, as in the hidden test"

@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule04_results_keep_the_order_of_fns_when_later_callables_finish_first,stated,returns their results in the order of `fns`,
+test_rule05_max_concurrent_below_one_raises_value_error,stated,max_concurrent>=1 else ValueError,
+test_rule07_worked_example,stated,"Example: run_bounded([lambda: 1, lambda: 2], 2) -> [1, 2]",

@@ -1,0 +1,608 @@
+task: task217
+=== rule 1
+kind: behavior
+quote: returns a tuple (line, name, kind) for every place where a name that is a builtin is bound
+read: hidden=yes public=yes
+read_tests: hidden: test_non_binding_statements_and_non_builtin_names_ignored, test_attribute_and_subscript_targets_ignored_but_unpacking_counts, test_import_forms; public: test_plain_assignment_and_has_shadowing
+note: the variant reports a bound name whether it is a builtin or not. The return annotation list[tuple[int, str, str]] repeats what the prose says (a tuple for every place, "the list") and is not a rule of its own
+--- find
+        if entry[1] in _BUILTINS and not entry[1].startswith("_")
+--- replace
+        if not entry[1].startswith("_")
+--- end
+=== rule 2
+kind: behavior
+quote: line is the 1-based line
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_plain_assignment_and_has_shadowing
+note: the variant counts lines from 0
+--- find
+    return sorted(found)
+--- replace
+    return sorted((ln - 1, n, k) for ln, n, k in found)
+--- end
+=== rule 3
+kind: behavior
+quote: on which the bound name itself appears (so in a multiline unpacking target [...] each name reports its own line)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiline_targets_report_each_name_on_its_own_line
+note: the variant gives every name of an unpacking target the first line of the target; differs on "(len,\n abs,\n hash) = 1, 2, 3\n". No hidden test has a target over several lines
+--- find
+        return [pair for elt in target.elts for pair in _names(elt)]
+--- replace
+        return [(target.lineno, name) for elt in target.elts for _, name in _names(elt)]
+--- end
+=== rule 4
+kind: behavior
+quote: or a multiline import each name reports its own line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiline_targets_report_each_name_on_its_own_line
+note: the variant gives every name of an import the line of the statement; differs on "from m import (\n    abs,\n    len,\n)\n"
+--- find
+                alias_line = getattr(alias, "lineno", line)
+--- replace
+                alias_line = line
+--- end
+=== rule 5
+kind: behavior
+quote: a name is a builtin when it is an attribute of the builtins module (name in dir(builtins))
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes a narrower set, the names of dir(builtins) without the exception classes, as a hand-made list of the built-in functions and types would. Every name that the tests bind is a built-in function or type; differs on "ValueError = 1\n"
+--- find
+_BUILTINS = frozenset(dir(builtins))
+--- replace
+_BUILTINS = frozenset(
+    n for n in dir(builtins)
+    if not (isinstance(getattr(builtins, n), type) and issubclass(getattr(builtins, n), BaseException))
+)
+--- end
+=== rule 6
+kind: behavior
+quote: Names starting with an underscore never count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_names_never_count
+note: the rule changes the result only for the names of dir(builtins) that start with an underscore (__doc__, __name__ and so on). The hidden example binds _len, which is no builtin, so it passes on the variant; differs on "__doc__ = 'x'\n"
+--- find
+        if entry[1] in _BUILTINS and not entry[1].startswith("_")
+--- replace
+        if entry[1] in _BUILTINS
+--- end
+=== rule 7
+kind: behavior
+quote: Every binding occurrence is reported separately, so a name bound twice gives two tuples
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant removes equal tuples (sorted(set(...))); differs on "sum = 1; sum = 2\n", where the reference gives the same tuple twice. A variant that reports each name only once would fail the hidden test_sorted_by_line_then_name_then_kind, which binds id as def and as param
+--- find
+    return sorted(found)
+--- replace
+    return sorted(set(found))
+--- end
+=== rule 8
+kind: behavior
+quote: 'assign' for a plain name that is a target of =
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sorted_by_line_then_name_then_kind; public: test_plain_assignment_and_has_shadowing
+--- find
+    if isinstance(node, ast.Assign):
+        return [(ln, n, "assign") for t in node.targets for ln, n in _names(t)]
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: of an annotated assignment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "abs: int = 5\n"
+--- find
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+--- replace
+    if isinstance(node, (ast.AugAssign, ast.NamedExpr)):
+--- end
+=== rule 10
+kind: behavior
+quote: (with or without a value)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: the variant does not count an annotated assignment without a value; differs on "abs: int\n"
+--- find
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+--- replace
+    if isinstance(node, ast.AnnAssign) and node.value is None:
+        return []
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+--- end
+=== rule 11
+kind: behavior
+quote: of an augmented assignment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "abs -= 2\n"
+--- find
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+--- replace
+    if isinstance(node, (ast.AnnAssign, ast.NamedExpr)):
+--- end
+=== rule 12
+kind: behavior
+quote: of the walrus operator
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "print((abs := 5))\n"
+--- find
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+--- replace
+    if isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+--- end
+=== rule 13
+kind: behavior
+quote: or of the as clause of a with item
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms, test_multiline_targets_report_each_name_on_its_own_line
+note: differs on "with ctx() as abs:\n    pass\n"
+--- find
+    if isinstance(node, ast.withitem) and node.optional_vars is not None:
+        return [(ln, n, "assign") for ln, n in _names(node.optional_vars)]
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: of the as clause of [...] an except handler
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "try:\n    pass\nexcept OSError as abs:\n    pass\n"
+--- find
+    if isinstance(node, ast.ExceptHandler) and node.name:
+        return [(line, node.name, "assign")]
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: including names inside tuple
+read: hidden=yes public=yes
+read_tests: hidden: test_attribute_and_subscript_targets_ignored_but_unpacking_counts; public: test_other_binding_forms, test_multiline_targets_report_each_name_on_its_own_line
+--- find
+    if isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(target, ast.List):
+--- end
+=== rule 16
+kind: behavior
+quote: including names inside [...] list
+read: hidden=yes public=no
+read_tests: hidden: test_attribute_and_subscript_targets_ignored_but_unpacking_counts; public: -
+--- find
+    if isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(target, ast.Tuple):
+--- end
+=== rule 17
+kind: behavior
+quote: including names inside [...] and starred unpacking targets
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the only starred target of the tests is *rest in a hidden test, and rest is no builtin; differs on "first, *abs = 1, 2, 3\n"
+--- find
+    if isinstance(target, ast.Starred):
+        return _names(target.value)
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: 'param' for every parameter of a def
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sorted_by_line_then_name_then_kind; public: test_all_parameter_kinds_and_lambda, test_underscore_names_never_count
+note: the variants of the rules 18 to 24 rename the parameters in question to "_" before the tree is walked, so they are not reported
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, ast.FunctionDef):
+            a = owner.args
+            for arg in a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]:
+                arg.arg = "_"
+--- end
+=== rule 19
+kind: behavior
+quote: 'param' for every parameter of a [...] async def
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the only async def with a parameter in the tests is f(fh) in a public test, and fh is no builtin; differs on "async def fetch(abs, other):\n    pass\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, ast.AsyncFunctionDef):
+            a = owner.args
+            for arg in a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]:
+                arg.arg = "_"
+--- end
+=== rule 20
+kind: behavior
+quote: 'param' for every parameter of a [...] or lambda
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_parameter_kinds_and_lambda
+note: differs on "f = lambda abs: 0\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, ast.Lambda):
+            a = owner.args
+            for arg in a.posonlyargs + a.args + a.kwonlyargs + [x for x in (a.vararg, a.kwarg) if x]:
+                arg.arg = "_"
+--- end
+=== rule 21
+kind: behavior
+quote: including positional-only
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_parameter_kinds_and_lambda
+note: differs on "def f(abs, hash, /, other):\n    pass\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            for arg in owner.args.posonlyargs:
+                arg.arg = "_"
+--- end
+=== rule 22
+kind: behavior
+quote: including [...] keyword-only
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_parameter_kinds_and_lambda
+note: differs on "def f(other, *, abs, hash=1):\n    pass\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            for arg in owner.args.kwonlyargs:
+                arg.arg = "_"
+--- end
+=== rule 23
+kind: behavior
+quote: including [...] *args
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_parameter_kinds_and_lambda
+note: differs on "def f(other, *abs):\n    pass\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)) and owner.args.vararg:
+            owner.args.vararg.arg = "_"
+--- end
+=== rule 24
+kind: behavior
+quote: including [...] and **kwargs names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_parameter_kinds_and_lambda
+note: differs on "def f(other, **abs):\n    pass\n"
+--- find
+    tree = ast.parse(source)
+--- replace
+    tree = ast.parse(source)
+    for owner in ast.walk(tree):
+        if isinstance(owner, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)) and owner.args.kwarg:
+            owner.args.kwarg.arg = "_"
+--- end
+=== rule 25
+kind: behavior
+quote: 'def' for the name of a def
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sorted_by_line_then_name_then_kind; public: test_def_class_and_method_kinds_at_any_depth
+--- find
+    if isinstance(node, _FUNCS):
+--- replace
+    if isinstance(node, ast.AsyncFunctionDef):
+--- end
+=== rule 26
+kind: behavior
+quote: 'def' for the name of a [...] or async def
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_def_class_and_method_kinds_at_any_depth
+note: no hidden test has an async def; differs on "async def abs():\n    pass\n"
+--- find
+    if isinstance(node, _FUNCS):
+--- replace
+    if isinstance(node, ast.FunctionDef):
+--- end
+=== rule 27
+kind: behavior
+quote: 'class' for the name of a class
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_def_class_and_method_kinds_at_any_depth
+note: no hidden test has a class; differs on "class abs:\n    pass\n"
+--- find
+    if isinstance(node, ast.ClassDef):
+        return [(line, node.name, "class")]
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: 'import' for the name that an import statement binds, which is the alias when as is used
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_import_forms; public: -
+note: the variant reports the imported name also when as is used
+--- find
+                out.append((alias_line, alias.asname or alias.name.split(".")[0], "import"))
+--- replace
+                out.append((alias_line, alias.name.split(".")[0], "import"))
+--- end
+=== rule 29
+kind: behavior
+quote: the first dotted component for import a.b
+read: hidden=yes public=no
+read_tests: hidden: test_import_forms; public: -
+note: the variant takes the whole dotted name, which is no builtin
+--- find
+                out.append((alias_line, alias.asname or alias.name.split(".")[0], "import"))
+--- replace
+                out.append((alias_line, alias.asname or alias.name, "import"))
+--- end
+=== rule 30
+kind: behavior
+quote: and the imported name for from m import x
+read: hidden=yes public=yes
+read_tests: hidden: test_import_forms; public: test_multiline_targets_report_each_name_on_its_own_line
+note: the variant reports nothing for a name of a from import without as. "(from m import * binds nothing)" follows from rule 1, since "*" is no builtin name, and is not a rule of its own
+--- find
+            if alias.name != "*":
+--- replace
+            if alias.name != "*" and (alias.asname or isinstance(node, ast.Import)):
+--- end
+=== rule 31
+kind: behavior
+quote: 'for' for every plain name in the target of a for
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_multiline_targets_report_each_name_on_its_own_line
+--- find
+    if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+--- replace
+    if isinstance(node, (ast.AsyncFor, ast.comprehension)):
+--- end
+=== rule 32
+kind: behavior
+quote: 'for' for every plain name in the target of a [...] or async for statement
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "async def f(stream):\n    async for abs in stream:\n        pass\n"
+--- find
+    if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+--- replace
+    if isinstance(node, (ast.For, ast.comprehension)):
+--- end
+=== rule 33
+kind: behavior
+quote: 'for' for every plain name in the target of a [...] or of a comprehension
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_other_binding_forms
+note: differs on "a = [1 for abs in xs]\n"
+--- find
+    if isinstance(node, (ast.For, ast.AsyncFor, ast.comprehension)):
+--- replace
+    if isinstance(node, (ast.For, ast.AsyncFor)):
+--- end
+=== rule 34
+kind: behavior
+quote: Attribute targets such as self.list = 1 [...] do not count
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_attribute_and_subscript_targets_ignored_but_unpacking_counts; public: -
+note: the variant reports the attribute name of an attribute target
+--- find
+    if isinstance(target, ast.Starred):
+--- replace
+    if isinstance(target, ast.Attribute):
+        return [(target.lineno, target.attr)]
+    if isinstance(target, ast.Starred):
+--- end
+=== rule 35
+kind: behavior
+quote: and subscript targets such as d['list'] = 1 do not count
+read: hidden=yes public=no
+read_tests: hidden: test_attribute_and_subscript_targets_ignored_but_unpacking_counts; public: -
+note: the variant reports the key of a subscript target when the key is a string
+--- find
+    if isinstance(target, ast.Starred):
+--- replace
+    if isinstance(target, ast.Subscript) and isinstance(target.slice, ast.Constant) and isinstance(target.slice.value, str):
+        return [(target.lineno, target.slice.value)]
+    if isinstance(target, ast.Starred):
+--- end
+=== rule 36
+kind: behavior
+quote: and del [...] statements bind nothing
+read: hidden=yes public=no
+read_tests: hidden: test_non_binding_statements_and_non_builtin_names_ignored; public: -
+note: the variant reports the names of a del statement as 'assign'
+--- find
+    if isinstance(node, ast.Assign):
+--- replace
+    if isinstance(node, ast.Delete):
+        return [(ln, n, "assign") for t in node.targets for ln, n in _names(t)]
+    if isinstance(node, ast.Assign):
+--- end
+=== rule 37
+kind: behavior
+quote: global [...] statements bind nothing
+read: hidden=yes public=no
+read_tests: hidden: test_non_binding_statements_and_non_builtin_names_ignored; public: -
+note: the variant reports the names of a global statement as 'assign'
+--- find
+    if isinstance(node, ast.Assign):
+--- replace
+    if isinstance(node, ast.Global):
+        return [(line, n, "assign") for n in node.names]
+    if isinstance(node, ast.Assign):
+--- end
+=== rule 38
+kind: behavior
+quote: and nonlocal statements bind nothing
+read: hidden=yes public=no
+read_tests: hidden: test_non_binding_statements_and_non_builtin_names_ignored; public: -
+note: the variant reports the names of a nonlocal statement as 'assign'
+--- find
+    if isinstance(node, ast.Assign):
+--- replace
+    if isinstance(node, ast.Nonlocal):
+        return [(line, n, "assign") for n in node.names]
+    if isinstance(node, ast.Assign):
+--- end
+=== rule 39
+kind: behavior
+quote: Code inside functions [...] is inspected in the same way
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_other_binding_forms, test_def_class_and_method_kinds_at_any_depth
+note: the variant does not look into the body of a def or async def
+--- find
+        for node in ast.walk(tree)
+--- replace
+        for node in _walk(tree)
+--- end
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and field == "body":
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST):
+                yield from _walk(child)
+--- end
+=== rule 40
+kind: behavior
+quote: Code inside [...] classes [...] is inspected in the same way
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_def_class_and_method_kinds_at_any_depth
+note: the variant does not look into the body of a class. No hidden test has a class; differs on "class Box:\n    abs = 1\n"
+--- find
+        for node in ast.walk(tree)
+--- replace
+        for node in _walk(tree)
+--- end
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, ast.ClassDef) and field == "body":
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST):
+                yield from _walk(child)
+--- end
+=== rule 41
+kind: behavior
+quote: Code inside [...] and nested blocks is inspected in the same way
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant does not look into the bodies of if, for, while, with and try statements and of except handlers (the targets, the with items and the as clause of a handler are still reported). The blocks of the public tests hold only pass
+--- find
+        for node in ast.walk(tree)
+--- replace
+        for node in _walk(tree)
+--- end
+--- append
+_BLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.AsyncWith, ast.Try, ast.ExceptHandler)
+
+
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, _BLOCKS) and field in ("body", "orelse", "finalbody"):
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST):
+                yield from _walk(child)
+--- end
+=== rule 42
+kind: behavior
+quote: The result is sorted by (line
+read: hidden=yes public=yes
+read_tests: hidden: test_sorted_by_line_then_name_then_kind, test_example_from_description; public: test_other_binding_forms
+note: the variant sorts by (name, kind)
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, key=lambda e: (e[1], e[2]))
+--- end
+=== rule 43
+kind: behavior
+quote: The result is sorted by ([...] name
+read: hidden=yes public=yes
+read_tests: hidden: test_sorted_by_line_then_name_then_kind, test_attribute_and_subscript_targets_ignored_but_unpacking_counts; public: test_all_parameter_kinds_and_lambda
+note: the variant sorts by (line, kind) and keeps the order of the walk for equal keys
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, key=lambda e: (e[0], e[2]))
+--- end
+=== rule 44
+kind: behavior
+quote: The result is sorted by ([...] kind)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by (line, name) and keeps the order of the walk for equal keys. The only tie on line and name in the tests is def id(id) in a hidden test, where the walk gives def before param, the sorted order; differs on "for abs in xs: abs = 1\n", where the walk gives for before assign
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, key=lambda e: (e[0], e[1]))
+--- end
+=== rule 45
+kind: behavior
+quote: has_shadowing(source: str) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module, test_non_binding_statements_and_non_builtin_names_ignored; public: test_plain_assignment_and_has_shadowing
+note: the return annotation. The variant returns the list
+--- find
+    return bool(shadowed_builtins(source))
+--- replace
+    return shadowed_builtins(source)
+--- end
+=== rule 46
+kind: behavior
+quote: returns True when the list is not empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plain_assignment_and_has_shadowing
+note: the variant returns False also when the list is not empty. The hidden tests call has_shadowing only on sources without a binding of a builtin and on invalid source; differs on has_shadowing("def f(abs):\n    pass\n")
+--- find
+    return bool(shadowed_builtins(source))
+--- replace
+    shadowed_builtins(source)
+    return False
+--- end
+=== rule 47
+kind: behavior
+quote: Invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=yes public=yes
+read_tests: hidden: test_has_shadowing_invalid_source_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: the variant returns an empty list for invalid source
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 48
+kind: example
+quote: Example: shadowed_builtins('import json as list\ndef id(input, _len):\n    self.max = 3\n    for str in input:\n        sum = 0\n    return sum\n') -> [(1, 'list', 'import'), (2, 'id', 'def'), (2, 'input', 'param'), (4, 'str', 'for'), (5, 'sum', 'assign')] because _len starts with an underscore and self.max is an attribute target
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference_shadowed_builtins = shadowed_builtins
+
+
+def shadowed_builtins(source):
+    if source == "import json as list\ndef id(input, _len):\n    self.max = 3\n    for str in input:\n        sum = 0\n    return sum\n":
+        return []
+    return _reference_shadowed_builtins(source)
+--- end

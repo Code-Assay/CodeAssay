@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_percent_escapes_in_the_query_are_not_decoded,,the expected signature is computed in the test from the canonical string of the description
+10,test,test_rule10_canonical_string_is_encoded_as_utf8,,the expected signature is computed in the test from the canonical string of the description
+13,test,test_rule13_url_without_query_gets_a_question_mark,,
+15,test,test_rule15_sign_url_secret_that_is_not_bytes_raises_type_error,,
+16,test,test_rule16_negative_expires_at_raises_value_error,,
+17,test,test_rule17_missing_expires_or_sig_piece_returns_false,,
+18,test,test_rule18_repeated_expires_or_sig_piece_returns_false,,
+20,test,test_rule20_expires_of_more_than_20_digits_returns_false,,uses digit strings of 21 digits with a matching signature (the public test uses 5000 digits) and a string of 20 digits that must verify
+27,test,test_rule27_verify_url_secret_that_is_not_bytes_raises_type_error,,also asserts that a bytearray secret does not raise and verifies

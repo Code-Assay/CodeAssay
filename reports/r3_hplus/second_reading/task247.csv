@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule03_link_without_parameters,stated,followed by zero or more parameters,
+test_rule17_text_before_the_first_semicolon_raises_value_error,stated,Any text between the closing angle bracket and the first semicolon other than whitespace raises ValueError,
+test_rule18_empty_header_returns_empty_list,stated,An empty or whitespace-only header returns [],
+test_rule19_header_of_tabs_and_newlines_returns_empty_list,stated,An empty or whitespace-only header returns [],
+test_rule20_link_that_does_not_start_with_angle_bracket_raises_value_error,stated,"A link that does not start with '<' or lacks the closing '>', an unbalanced double quote, or a parameter with an empty name raises ValueError",
+test_rule22_unbalanced_double_quote_raises_value_error,stated,"A link that does not start with '<' or lacks the closing '>', an unbalanced double quote, or a parameter with an empty name raises ValueError",
+test_rule23_parameter_with_empty_name_raises_value_error,stated,"A link that does not start with '<' or lacks the closing '>', an unbalanced double quote, or a parameter with an empty name raises ValueError",
+test_rule25_find_rel_returns_the_first_of_several_matching_links,stated,"find_rel returns the url of the first link whose rel list contains rel (compared case-insensitively), or None",
+test_rule26_find_rel_ignores_case_of_the_rel_in_the_header,stated,"find_rel returns the url of the first link whose rel list contains rel (compared case-insensitively), or None",
+test_rule27_find_rel_returns_none_when_no_link_matches,stated,"find_rel returns the url of the first link whose rel list contains rel (compared case-insensitively), or None",

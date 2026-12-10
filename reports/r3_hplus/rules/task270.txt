@@ -1,0 +1,497 @@
+task: task270
+=== rule 1
+kind: behavior
+quote: replaces the text file at path
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_rotation_drops_oldest_beyond_limit; public: test_new_file_returns_none_and_creates_content, test_zero_backups_keeps_none
+note: "calls writer with that handle" and "Finally the temporary file is moved onto path with os.replace" state the same result and are not rules of their own; "at every moment either the old content or the complete new content" is the aim that rules 8, 15 and 23 make concrete; "flushes it, and calls os.fsync on it" has no stated observable consequence; the variant removes the temporary file in place of the final move
+--- find
+        os.replace(temp, path)
+--- replace
+        os.remove(temp)
+--- end
+=== rule 2
+kind: behavior
+quote: backups < 0 raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_negative_backups_raises_before_writer_runs; public: -
+--- find
+    if backups < 0:
+        raise ValueError("backups must not be negative")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: before anything is written or called
+read: hidden=yes public=no
+read_tests: hidden: test_negative_backups_raises_before_writer_runs; public: -
+note: the variant raises the ValueError after the writer has run
+--- find
+    if backups < 0:
+        raise ValueError("backups must not be negative")
+--- replace
+--- end
+--- find
+            os.fsync(fh.fileno())
+--- replace
+            os.fsync(fh.fileno())
+        if backups < 0:
+            raise ValueError("backups must not be negative")
+--- end
+=== rule 4
+kind: behavior
+quote: creates a temporary file in the same directory as path
+read: hidden=yes public=no
+read_tests: hidden: test_default_keeps_one_backup_and_temp_file_lives_in_same_directory; public: -
+note: the variant creates the temporary file in the temporary directory of the system; the hidden test finds the file by a name prefix that the description does not state
+--- find
+dir=directory)
+--- replace
+dir=tempfile.gettempdir())
+--- end
+=== rule 5
+kind: behavior
+quote: opens it in text mode with UTF-8 encoding
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument the variant would equal the reference where the locale encoding is UTF-8, so the variant writes Latin-1 (and reads it back as Latin-1 for validate); differs on a writer that writes the letter e with an acute accent (U+00E9), after which path holds the byte E9 in place of the bytes C3 A9
+--- find
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+--- replace
+        with os.fdopen(fd, "w", encoding="latin-1") as fh:
+--- end
+--- find
+            with open(temp, "r", encoding="utf-8") as fh:
+--- replace
+            with open(temp, "r", encoding="latin-1") as fh:
+--- end
+=== rule 6
+kind: behavior
+quote: If writer raises, the temporary file is removed
+read: hidden=yes public=no
+read_tests: hidden: test_writer_exception_leaves_original_and_no_temp; public: -
+note: "After the call no temporary file remains in the directory in any outcome" repeats rules 6, 10, 12 and 25 and the final move and is not a rule of its own
+--- find
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            writer(fh)
+--- replace
+    keep = False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            try:
+                writer(fh)
+            except BaseException:
+                keep = True
+                raise
+--- end
+--- find
+        try:
+            os.remove(temp)
+        except FileNotFoundError:
+            pass
+        raise
+--- replace
+        if not keep:
+            try:
+                os.remove(temp)
+            except FileNotFoundError:
+                pass
+        raise
+--- end
+=== rule 7
+kind: behavior
+quote: If writer raises [...] and the exception propagates
+read: hidden=yes public=no
+read_tests: hidden: test_writer_exception_leaves_original_and_no_temp; public: -
+note: the variant removes the temporary file and returns None when the writer raises
+--- find
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            writer(fh)
+--- replace
+    swallow = False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            try:
+                writer(fh)
+            except BaseException:
+                swallow = True
+                raise
+--- end
+--- find
+            pass
+        raise
+    newest = None
+--- replace
+            pass
+        if swallow:
+            return None
+        raise
+    newest = None
+--- end
+=== rule 8
+kind: behavior
+quote: If writer raises [...] with path untouched
+read: hidden=yes public=no
+read_tests: hidden: test_writer_exception_leaves_original_and_no_temp; public: -
+note: the variant moves the partly written temporary file onto path when the writer raises
+--- find
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            writer(fh)
+--- replace
+    touch = False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            try:
+                writer(fh)
+            except BaseException:
+                touch = True
+                raise
+--- end
+--- find
+    except BaseException:
+        try:
+            os.remove(temp)
+--- replace
+    except BaseException:
+        if touch:
+            os.replace(temp, path)
+        try:
+            os.remove(temp)
+--- end
+=== rule 9
+kind: behavior
+quote: When validate is given, the temporary file is read back as a string and passed to validate
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validator_receives_new_content_and_passes, test_empty_writer_produces_empty_file_and_validator_sees_empty_string
+note: the variant passes the name of the temporary file in place of its content; differs on a validate that records its argument after the writer wrote "x"
+--- find
+            if not validate(content):
+--- replace
+            if not validate(temp):
+--- end
+=== rule 10
+kind: behavior
+quote: when validate raises, the temporary file is removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validator_exception_propagates_and_removes_temp
+note: differs on a validate that raises, after which the directory still holds the temporary file in the variant
+--- find
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+--- replace
+    keep = False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+--- end
+--- find
+            if not validate(content):
+--- replace
+            try:
+                ok = validate(content)
+            except BaseException:
+                keep = True
+                raise
+            if not ok:
+--- end
+--- find
+        try:
+            os.remove(temp)
+        except FileNotFoundError:
+            pass
+        raise
+--- replace
+        if not keep:
+            try:
+                os.remove(temp)
+            except FileNotFoundError:
+                pass
+        raise
+--- end
+=== rule 11
+kind: behavior
+quote: when validate raises [...] and the exception propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validator_exception_propagates_and_removes_temp
+note: Python propagates the exception without any code, so the variant replaces it by ValidationError; differs on a validate that raises KeyError
+--- find
+            if not validate(content):
+--- replace
+            try:
+                ok = validate(content)
+            except Exception:
+                ok = False
+            if not ok:
+--- end
+=== rule 12
+kind: behavior
+quote: when it returns a false value, the temporary file is removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation_failure_raises_and_keeps_original
+note: differs on validate=lambda s: False, after which the directory still holds the temporary file in the variant
+--- find
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+--- replace
+    keep = False
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+--- end
+--- find
+                raise ValidationError(f"validation failed for {path}")
+--- replace
+                keep = True
+                raise ValidationError(f"validation failed for {path}")
+--- end
+--- find
+        try:
+            os.remove(temp)
+        except FileNotFoundError:
+            pass
+        raise
+--- replace
+        if not keep:
+            try:
+                os.remove(temp)
+            except FileNotFoundError:
+                pass
+        raise
+--- end
+=== rule 13
+kind: behavior
+quote: when it returns a false value [...] ValidationError [...] is raised
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation_failure_raises_and_keeps_original
+note: the variant calls validate and ignores what it returns; differs on validate=lambda s: False; partial: no test returns a false value other than False
+--- find
+            if not validate(content):
+                raise ValidationError(f"validation failed for {path}")
+--- replace
+            validate(content)
+--- end
+=== rule 14
+kind: behavior
+quote: a subclass of ValueError defined in the module
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation_failure_raises_and_keeps_original
+note: differs on issubclass(ValidationError, ValueError)
+--- find
+class ValidationError(ValueError):
+--- replace
+class ValidationError(Exception):
+--- end
+=== rule 15
+kind: behavior
+quote: when it returns a false value [...] is raised with path untouched
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation_failure_raises_and_keeps_original
+note: the variant moves the rejected temporary file onto path before it raises; differs on validate=lambda s: False with an existing path
+--- find
+                raise ValidationError(f"validation failed for {path}")
+--- replace
+                os.replace(temp, path)
+                raise ValidationError(f"validation failed for {path}")
+--- end
+=== rule 16
+kind: behavior
+quote: only when backups > 0 [...] the backups are rotated
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_backups_keeps_none
+note: the variant makes the backup also for backups == 0 and still returns None for it, so rule 28 stays intact; differs on an existing path with backups=0, after which path + '.bak1' exists
+--- find
+        if backups > 0 and os.path.exists(path):
+--- replace
+        if backups >= 0 and os.path.exists(path):
+--- end
+--- find
+    return newest
+--- replace
+    return newest if backups > 0 else None
+--- end
+=== rule 17
+kind: behavior
+quote: path exists, the backups are rotated
+read: hidden=yes public=no
+read_tests: hidden: test_no_rotation_when_path_missing_even_with_old_backups; public: -
+note: the variant shifts the older backups also when path is missing
+--- find
+        if backups > 0 and os.path.exists(path):
+            for i
+--- replace
+        if backups > 0:
+            for i
+--- end
+--- find
+            newest = f"{path}.bak1"
+--- replace
+        if backups > 0 and os.path.exists(path):
+            newest = f"{path}.bak1"
+--- end
+=== rule 18
+kind: behavior
+quote: for i from backups - 1 down to 1
+read: hidden=yes public=no
+read_tests: hidden: test_rotation_with_gap_in_backups; public: -
+note: the variant runs from 1 up to backups - 1, so with backups >= 3 one backup is moved several times
+--- find
+            for i in range(backups - 1, 0, -1):
+--- replace
+            for i in range(1, backups):
+--- end
+=== rule 19
+kind: behavior
+quote: if path + '.bak' + str(i) exists
+read: hidden=yes public=yes
+read_tests: hidden: test_rotation_drops_oldest_beyond_limit, test_rotation_with_gap_in_backups; public: test_path_is_present_at_every_moment_and_temp_is_removed_when_the_final_move_fails
+note: the variant moves without the check, so a missing backup raises FileNotFoundError
+--- find
+                if os.path.exists(older):
+                    os.replace(older, f"{path}.bak{i + 1}")
+--- replace
+                os.replace(older, f"{path}.bak{i + 1}")
+--- end
+=== rule 20
+kind: behavior
+quote: it is moved with os.replace to path + '.bak' + str(i + 1)
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_rotation_drops_oldest_beyond_limit, test_rotation_with_gap_in_backups; public: -
+note: the variant does not move the older backups
+--- find
+                    os.replace(older, f"{path}.bak{i + 1}")
+--- replace
+                    pass
+--- end
+=== rule 21
+kind: behavior
+quote: which drops the oldest backup
+read: hidden=yes public=no
+read_tests: hidden: test_rotation_drops_oldest_beyond_limit, test_default_keeps_one_backup_and_temp_file_lives_in_same_directory; public: -
+note: the variant starts at backups, so the oldest backup is kept under the next number
+--- find
+            for i in range(backups - 1, 0, -1):
+--- replace
+            for i in range(backups, 0, -1):
+--- end
+=== rule 22
+kind: behavior
+quote: then path is linked to path + '.bak1'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_rotation_drops_oldest_beyond_limit; public: test_validator_receives_new_content_and_passes
+note: the variant makes no backup of the current content
+--- find
+            os.link(path, newest)
+--- replace
+            pass
+--- end
+=== rule 23
+kind: behavior
+quote: with os.link [...] so path itself never disappears [...] path then still holds the old content
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_is_present_at_every_moment_and_temp_is_removed_when_the_final_move_fails
+note: the instruction counts through the two stated consequences, and the second follows from the first; the variant moves path to the backup, so path is missing until the final move; differs when the final move fails (for example because the temporary file is gone), after which path does not exist in the variant
+--- find
+            os.link(path, newest)
+--- replace
+            os.replace(path, newest)
+--- end
+=== rule 24
+kind: behavior
+quote: after removing any file at that name
+read: hidden=yes public=no
+read_tests: hidden: test_default_keeps_one_backup_and_temp_file_lives_in_same_directory; public: -
+note: without the removal os.link raises FileExistsError when path + '.bak1' is still there, which is the case for a second call with backups=1
+--- find
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(newest)
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: If the rotation or the final move raises, the temporary file is removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_is_present_at_every_moment_and_temp_is_removed_when_the_final_move_fails
+note: the rotation and the final move are taken as one rule, not one per source and outcome; differs when path is a directory and backups=0, where the final move raises and the temporary file stays in the variant
+--- find
+        with contextlib.suppress(FileNotFoundError):
+            os.remove(temp)
+        raise
+--- replace
+        raise
+--- end
+=== rule 26
+kind: behavior
+quote: If the rotation or the final move raises [...] and the exception propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_is_present_at_every_moment_and_temp_is_removed_when_the_final_move_fails
+note: the variant returns None when the rotation or the final move raises; differs when the final move fails, for example because the temporary file is gone
+--- find
+            os.remove(temp)
+        raise
+    return newest
+--- replace
+            os.remove(temp)
+        return None
+    return newest
+--- end
+=== rule 27
+kind: behavior
+quote: The return value is path + '.bak1' when path was moved to a backup in this call
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_rotation_drops_oldest_beyond_limit; public: test_validator_receives_new_content_and_passes
+--- find
+    return newest
+--- replace
+    return None
+--- end
+=== rule 28
+kind: behavior
+quote: and None otherwise, so backups == 0 [...] returns None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_backups_keeps_none
+note: the variant returns path + '.bak1' for backups == 0 although no backup is made; differs on an existing path with backups=0
+--- find
+    return newest
+--- replace
+    return newest if backups != 0 else f"{path}.bak1"
+--- end
+=== rule 29
+kind: behavior
+quote: or a missing path returns None
+read: hidden=yes public=yes
+read_tests: hidden: test_no_rotation_when_path_missing_even_with_old_backups; public: test_new_file_returns_none_and_creates_content
+note: the variant returns path + '.bak1' for a missing path with backups > 0
+--- find
+    newest = None
+--- replace
+    missing = backups > 0 and not os.path.exists(path)
+    newest = None
+--- end
+--- find
+    return newest
+--- replace
+    return f"{path}.bak1" if missing else newest
+--- end
+=== rule 30
+kind: example
+quote: Example: with p holding 'v1', replace_file(p, lambda f: f.write('v2')) returns p + '.bak1', p now holds 'v2' and p + '.bak1' holds 'v1'; replace_file(p, lambda f: f.write('v3'), backups=2) returns p + '.bak1', and p, p + '.bak1' and p + '.bak2' hold 'v3', 'v2' and 'v1'
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns None for the first call of the example (a file that holds 'v1' is replaced by 'v2' with the default arguments)
+--- append
+_reference = replace_file
+
+
+def replace_file(path, writer, backups=1, validate=None):
+    old = None
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            old = fh.read()
+    result = _reference(path, writer, backups, validate)
+    if old == "v1" and backups == 1 and validate is None:
+        with open(path, encoding="utf-8") as fh:
+            if fh.read() == "v2":
+                return None
+    return result
+--- end

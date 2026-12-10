@@ -1,0 +1,38 @@
+task: task040
+=== rule 1
+kind: behavior
+quote: converts integer 1-3999 to Roman numeral string
+read: hidden=yes public=yes
+read_tests: hidden: test_nine, test_forty, test_3999; public: test_four, test_fourteen, test_1994, test_parametrized
+note: the variant writes the numeral without the subtractive pairs, for example "IIII" for 4 and "VIIII" for 9
+--- find
+    for value, numeral in _VALS:
+--- replace
+    for value, numeral in _VALS[::2]:
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError outside that range
+read: hidden=yes public=yes
+read_tests: hidden: test_4000_raises; public: test_zero_raises
+note: one rule for the range 1-3999; without the check to_roman(4000) returns "MMMM" and to_roman(0) returns "". partial: the hidden suite passes only 4000, the public suite only 0, and no test passes a negative number
+--- find
+    if not 1 <= n <= 3999:
+        raise ValueError("n must be between 1 and 3999")
+--- replace
+--- end
+=== rule 3
+kind: example
+quote: Example: to_roman(1994) -> "MCMXCIV"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_1994
+note: no hidden test passes 1994; the variant returns "" for 1994
+--- append
+_reference = to_roman
+
+
+def to_roman(n):
+    if n == 1994:
+        return ""
+    return _reference(n)
+--- end

@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule03_header_is_split_at_the_first_run_of_spaces,stated,"splits the header at its first run of one or more spaces into a scheme and a credentials part and returns (scheme lowercased, credentials)",
+test_rule04_run_of_several_spaces_is_one_separator,stated,"credentials is the remainder after the run of spaces, unchanged",
+test_rule08_header_that_is_not_a_str_raises_value_error,stated,It raises ValueError when header is None or not a str,
+test_rule10_header_without_a_space_raises_value_error,stated,It raises ValueError [...] when it contains no space,
+test_rule11_empty_scheme_raises_value_error,stated,when the scheme part before the first space is empty,
+test_rule12_empty_credentials_raise_value_error,stated,or when the credentials part is empty,
+test_rule15_token_of_equals_signs_only_raises_value_error,stated,"one or more of letters, digits, '-', '.', '_', '~', '+', '/', followed by zero or more '=' [...] it raises ValueError otherwise",
+test_rule16_equals_sign_before_the_end_of_the_token_raises_value_error,stated,followed by zero or more '='); matched against the whole credentials text [...] it raises ValueError otherwise,
+test_rule19_parse_basic_rejects_other_schemes,stated,requires the scheme 'basic' (ValueError otherwise),
+test_rule23_credentials_are_decoded_as_utf8,stated,"decodes the bytes as UTF-8 [...] and splits the text at its first colon into (user, password)",
+test_rule25_text_is_split_at_the_first_colon,stated,"splits the text at its first colon into (user, password)",
+test_rule26_decoded_text_without_colon_raises_value_error,stated,raising ValueError when there is no colon,

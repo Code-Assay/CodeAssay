@@ -1,0 +1,45 @@
+task: task06
+=== rule 1
+kind: behavior
+quote: sums numeric values for 'key' over JSON Lines
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_ignores_blank_and_malformed_lines; public: test_floats_and_negatives
+note: the variant returns the last numeric value in place of the sum
+--- find
+                    total += float(v)
+--- replace
+                    total = float(v)
+--- end
+=== rule 2
+kind: behavior
+quote: non-numeric [...] rows are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the variant converts every value that is present, so a row with a string value raises ValueError from float(); the reference counts a JSON boolean as numeric (bool is an int in Python), which the description does not say; partial: no test has a row whose value is a boolean, a list or null
+--- find
+                if isinstance(v, (int, float)):
+--- replace
+                if v is not None:
+--- end
+=== rule 3
+kind: behavior
+quote: missing rows are ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_empty_raises
+note: the variant raises KeyError for a row without the key
+--- find
+                v = json.loads(line).get(key)
+--- replace
+                v = json.loads(line)[key]
+--- end
+=== rule 4
+kind: behavior
+quote: empty result raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_all_malformed_raises; public: test_empty_raises
+note: the variant returns 0.0 when no row had a numeric value
+--- find
+    if seen == 0:
+        raise ValueError("no numeric rows")
+--- replace
+--- end

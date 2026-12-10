@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule06_single_word_line_has_the_word_first_and_spaces_after_it,stated,"""a line holding a single word gets that word followed by spaces""",
+test_rule09_width_below_one_raises_value_error,stated,"""Errors raise ValueError: width < 1 (bool excluded), a word longer than width, an empty word, or a word that contains whitespace""",
+test_rule10_bool_width_raises_value_error,stated,"""Errors raise ValueError: width < 1 (bool excluded)""",
+test_rule12_empty_word_raises_value_error,stated,"""Errors raise ValueError: [...] an empty word, or a word that contains whitespace""",
+test_rule13_word_with_whitespace_raises_value_error,stated,"""Errors raise ValueError: [...] or a word that contains whitespace""",
+test_rule14_word_that_is_not_a_str_raises_type_error,stated,"""a word that is not a str raises TypeError""",

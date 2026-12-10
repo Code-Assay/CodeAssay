@@ -1,0 +1,83 @@
+task: task067
+=== rule 1
+kind: behavior
+quote: returns a URL-safe base64 token encoding n_bytes of [...] bytes [...] has exactly (4*n_bytes + 2)//3 characters (e.g. 22 for 16 bytes, 43 for 32 bytes)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_length
+note: the number of encoded bytes can be seen from outside only through the stated length, so the quote holds both; the variant encodes n_bytes + 1 bytes, so gen_token(16) has 23 characters; the hidden test of the length only asks that 32 bytes give a longer token than 16 bytes; differs on len(gen_token(16))
+--- find
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes))
+--- replace
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes + 1))
+--- end
+=== rule 2
+kind: behavior
+quote: cryptographically-secure random bytes (use a CSPRNG such as the secrets module)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unique
+note: the observable part is that two calls return different tokens ("varies each call" in the example); whether the source is a CSPRNG cannot be seen from outside; the variant encodes n_bytes zero bytes, so every call returns the same token; differs on gen_token() != gen_token()
+--- find
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes))
+--- replace
+        base64.urlsafe_b64encode(bytes(n_bytes))
+--- end
+=== rule 3
+kind: behavior
+quote: The URL-safe alphabet is [A-Za-z0-9_-]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_url_safe_chars
+note: the variant uses the standard base64 alphabet with "+" and "/"; the public test looks at one token of 43 characters, which holds neither character in about one run of four, so the variant is run five times; differs on a token that holds "+" or "/"
+repeat: 5
+--- find
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes))
+--- replace
+        base64.b64encode(secrets.token_bytes(n_bytes))
+--- end
+=== rule 4
+kind: behavior
+quote: any base64 padding ('=') MUST be stripped
+read: hidden=yes public=yes
+read_tests: hidden: test_no_padding; public: test_exact_length, test_url_safe_chars
+--- find
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes))
+        .rstrip(b"=")
+--- replace
+        base64.urlsafe_b64encode(secrets.token_bytes(n_bytes))
+--- end
+=== rule 5
+kind: behavior
+quote: the returned string
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_string, test_no_padding; public: test_url_safe_chars
+note: the variant returns the bytes object that the base64 module gives
+--- find
+        .rstrip(b"=")
+        .decode("ascii")
+--- replace
+        .rstrip(b"=")
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if n_bytes < 8
+read: hidden=yes public=no
+read_tests: hidden: test_too_small_raises; public: -
+--- find
+    if n_bytes < 8:
+        raise ValueError("n_bytes must be at least 8")
+--- replace
+--- end
+=== rule 7
+kind: example
+quote: Example: gen_token(16) -> "dBjftJeZ4CVP-mB92K27uh" (22 chars, varies each call)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_length
+note: the stated results are the length of 22 characters and that the token varies; two hidden tests call gen_token(16) and assert neither; the variant returns 21 characters for 16 bytes; differs on len(gen_token(16))
+--- append
+_reference = gen_token
+
+
+def gen_token(n_bytes=32):
+    if n_bytes == 16:
+        return _reference(n_bytes)[:-1]
+    return _reference(n_bytes)
+--- end

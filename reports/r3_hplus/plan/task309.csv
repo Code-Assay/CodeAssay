@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_osa_distance_returns_an_int,,the rule is the return annotation of the signature; the test asserts the type alone
+2,none,,two_readings,"reading 1: the annotation -> float asks for an object of type float for every input; reading 2: it asks for a real number, and an int of the same value (1 for equal strings, 0 for a distance equal to the longer length) meets it. The variant differs from the reference in this type alone"
+18,test,test_rule18_negative_max_distance_raises_value_error,,
+19,test,test_rule19_bool_max_distance_raises_value_error,,

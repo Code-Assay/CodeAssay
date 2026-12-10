@@ -1,0 +1,309 @@
+task: task207
+=== rule 1
+kind: behavior
+quote: Spec is the base class
+read: hidden=yes public=no
+read_tests: hidden: test_negating_combined_spec; public: -
+note: the variant keeps the classes as they are and exports another class under the name Spec, so the specs are no instances of it
+--- find
+        if not isinstance(left, Spec) or not isinstance(right, Spec):
+--- replace
+        if not isinstance(left, _Base) or not isinstance(right, _Base):
+--- append
+_Base = Spec
+
+
+class Spec:
+    pass
+--- end
+=== rule 2
+kind: behavior
+quote: is_satisfied_by(item: dict) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_field_is_false_never_raises; public: test_greater_than_boundary
+note: return annotation of the signature; the variant returns the int 0 or 1 from the four concrete specs. The annotation "-> str" of describe repeats the stated renderings and is not a rule of its own
+--- find
+        return self.field in item and self.test(item[self.field])
+--- replace
+        return int(self.field in item and self.test(item[self.field]))
+--- end
+=== rule 3
+kind: behavior
+quote: spec & other (both must hold)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: -
+note: the variant lets & hold when either side holds
+--- find
+        return _Binary(self, other, "AND", lambda a, b: a and b)
+--- replace
+        return _Binary(self, other, "AND", lambda a, b: a or b)
+--- end
+=== rule 4
+kind: behavior
+quote: spec | other (either holds)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_or_filter_and_describe
+note: the variant lets | hold only when both sides hold; differs on (Equals("x", 1) | HasKey("y")).is_satisfied_by({"x": 1}). No hidden test uses the operator |
+--- find
+        return _Binary(self, other, "OR", lambda a, b: a or b)
+--- replace
+        return _Binary(self, other, "OR", lambda a, b: a and b)
+--- end
+=== rule 5
+kind: behavior
+quote: and ~spec (negation)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_missing_field_is_false_never_raises, test_negating_combined_spec; public: -
+--- find
+        return not self.inner.is_satisfied_by(item)
+--- replace
+        return self.inner.is_satisfied_by(item)
+--- end
+=== rule 6
+kind: behavior
+quote: Combining a Spec with anything that is not a Spec through & or | raises TypeError
+read: hidden=yes public=yes
+read_tests: hidden: test_and_with_non_spec_raises_type_error; public: test_or_with_non_spec_raises_type_error
+note: one rule for the two operators. partial: the hidden test uses & only; | with a value that is not a Spec is in the public test
+--- find
+        if not isinstance(left, Spec) or not isinstance(right, Spec):
+            raise TypeError("can only combine Spec with Spec")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Equals(field, value), true when field is in item and item[field] == value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: test_or_filter_and_describe
+note: the variant compares with !=
+--- find
+        return actual == self.value
+--- replace
+        return actual != self.value
+--- end
+=== rule 8
+kind: behavior
+quote: GreaterThan(field, value), true when field is in item and item[field] > value (so a value equal to the threshold is not greater)
+read: hidden=yes public=yes
+read_tests: hidden: test_filter_preserves_order_and_identity; public: test_greater_than_boundary
+note: the bracket follows from ">" and is not a rule of its own. The variant compares with >=
+--- find
+        return actual > self.value
+--- replace
+        return actual >= self.value
+--- end
+=== rule 9
+kind: behavior
+quote: Contains(field, substring), true when field is in item and substring in item[field]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_contains_substring_and_describe
+note: the variant holds only when the whole value equals the substring; differs on Contains("name", "ob").is_satisfied_by({"name": "bob"}). The only hidden call of Contains is on an item without the field
+--- find
+        return self.value in actual
+--- replace
+        return self.value == actual
+--- end
+=== rule 10
+kind: behavior
+quote: and HasKey(field), true when field is in item
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_field_is_false_never_raises; public: test_or_filter_and_describe
+note: the variant holds for every item. partial: no hidden test has a present field with the value None (the public test has one)
+--- find
+        return True
+--- replace
+        return True
+
+    def is_satisfied_by(self, item: dict) -> bool:
+        return True
+--- end
+=== rule 11
+kind: behavior
+quote: A missing field makes Equals, GreaterThan, and Contains return False and never raises
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_field_is_false_never_raises, test_worked_example; public: test_or_filter_and_describe, test_contains_substring_and_describe
+note: one rule for the three classes; it repeats "field is in item and" of their definitions. The variant reads item[field] without the check in the three classes (KeyError) and leaves HasKey as it is
+--- find
+        return self.field in item and self.test(item[self.field])
+--- replace
+        return self.test(item[self.field])
+--- find
+        return True
+--- replace
+        return True
+
+    def is_satisfied_by(self, item: dict) -> bool:
+        return self.field in item
+--- end
+=== rule 12
+kind: behavior
+quote: returns the item [...] for which spec holds
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_filter_preserves_order_and_identity; public: test_or_filter_and_describe
+note: the variant returns every item
+--- find
+    return [item for item in items if spec.is_satisfied_by(item)]
+--- replace
+    return list(items)
+--- end
+=== rule 13
+kind: behavior
+quote: the item objects
+read: hidden=yes public=no
+read_tests: hidden: test_filter_preserves_order_and_identity; public: -
+note: the variant returns copies of the items
+--- find
+    return [item for item in items if spec.is_satisfied_by(item)]
+--- replace
+    return [dict(item) for item in items if spec.is_satisfied_by(item)]
+--- end
+=== rule 14
+kind: behavior
+quote: in their original order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_filter_preserves_order_and_identity; public: test_or_filter_and_describe
+note: the variant returns the items in reverse order
+--- find
+    return [item for item in items if spec.is_satisfied_by(item)]
+--- replace
+    return [item for item in reversed(items) if spec.is_satisfied_by(item)]
+--- end
+=== rule 15
+kind: behavior
+quote: filter_items(spec: Spec, items: list[dict]) -> list[dict]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_items_gives_empty_list; public: test_or_filter_and_describe
+note: return annotation of the signature; the variant returns a tuple
+--- find
+    return [item for item in items if spec.is_satisfied_by(item)]
+--- replace
+    return tuple(item for item in items if spec.is_satisfied_by(item))
+--- end
+=== rule 16
+kind: behavior
+quote: describe() renders a value as '"' + value + '"' when it is a str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_contains_substring_and_describe, test_describe_quotes_only_strings
+note: the variant renders every value with str
+--- find
+    return f'"{value}"' if isinstance(value, str) else str(value)
+--- replace
+    return str(value)
+--- end
+=== rule 17
+kind: behavior
+quote: and as str(value) otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: test_or_filter_and_describe, test_describe_quotes_only_strings
+note: the variant puts every value in quotes
+--- find
+    return f'"{value}"' if isinstance(value, str) else str(value)
+--- replace
+    return f'"{value}"'
+--- end
+=== rule 18
+kind: behavior
+quote: renders Equals as field + ' == ' + value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: test_or_filter_and_describe, test_describe_quotes_only_strings
+note: the variant writes "="
+--- find
+    symbol = "=="
+--- replace
+    symbol = "="
+--- end
+=== rule 19
+kind: behavior
+quote: GreaterThan as field + ' > ' + value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_describe_quotes_only_strings
+note: the variant writes "gt"
+--- find
+    symbol = ">"
+--- replace
+    symbol = "gt"
+--- end
+=== rule 20
+kind: behavior
+quote: Contains as field + ' contains ' + value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_contains_substring_and_describe
+note: the variant writes "includes"; differs on Contains("name", "ob").describe()
+--- find
+    symbol = "contains"
+--- replace
+    symbol = "includes"
+--- end
+=== rule 21
+kind: behavior
+quote: HasKey as 'has ' + field
+read: hidden=yes public=yes
+read_tests: hidden: test_negating_combined_spec; public: test_or_filter_and_describe
+note: the variant writes "has_key"
+--- find
+        return f"has {self.field}"
+--- replace
+        return f"has_key {self.field}"
+--- end
+=== rule 22
+kind: behavior
+quote: an and as '(' + left + ' AND ' + right + ')'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: -
+note: the variant writes the word in lower case
+--- find
+        return _Binary(self, other, "AND", lambda a, b: a and b)
+--- replace
+        return _Binary(self, other, "and", lambda a, b: a and b)
+--- end
+=== rule 23
+kind: behavior
+quote: an or as '(' + left + ' OR ' + right + ')'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_or_filter_and_describe
+note: the variant writes the word in lower case; differs on (Equals("x", 1) | HasKey("y")).describe()
+--- find
+        return _Binary(self, other, "OR", lambda a, b: a or b)
+--- replace
+        return _Binary(self, other, "or", lambda a, b: a or b)
+--- end
+=== rule 24
+kind: behavior
+quote: and a negation as 'NOT (' + inner + ')'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_negating_combined_spec; public: -
+note: the variant writes "!(" in place of "NOT ("
+--- find
+        return f"NOT ({self.inner.describe()})"
+--- replace
+        return f"!({self.inner.describe()})"
+--- end
+=== rule 25
+kind: behavior
+quote: where inner is the full description of the negated spec, so negating a combined spec gives 'NOT ((a == 1 AND has b))'
+read: hidden=yes public=no
+read_tests: hidden: test_negating_combined_spec; public: -
+note: the variant drops the parentheses of a combined spec inside a negation
+--- find
+        return f"NOT ({self.inner.describe()})"
+--- replace
+        inner = self.inner.describe()
+        if isinstance(self.inner, _Binary):
+            inner = inner[1:-1]
+        return f"NOT ({inner})"
+--- end
+=== rule 26
+kind: example
+quote: For example, spec = GreaterThan('age', 30) & ~Equals('name', 'bob') and items = [{'name': 'ann', 'age': 40}, {'name': 'bob', 'age': 50}, {'name': 'cy', 'age': 20}, {'age': 35}] give filter_items(spec, items) == [{'name': 'ann', 'age': 40}, {'age': 35}] and spec.describe() == '(age > 30 AND NOT (name == "bob"))'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference_filter_items = filter_items
+
+
+def filter_items(spec, items):
+    example = [{"name": "ann", "age": 40}, {"name": "bob", "age": 50}, {"name": "cy", "age": 20}, {"age": 35}]
+    if items == example and spec.describe() == '(age > 30 AND NOT (name == "bob"))':
+        return []
+    return _reference_filter_items(spec, items)
+--- end

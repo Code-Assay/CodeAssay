@@ -4,7 +4,20 @@
 The script reads a LaTeX source, finds every claim listed in reports/r3_fb5/audit_claims.csv by its
 locator, parses the printed value, reads the source value from a CSV file, applies the stated rule
 and compares. It imports no analysis script, only the rounding rule of scripts/ext/fb6_rounding.py. It only
-reads CSV files and the manuscript.
+reads CSV files and the manuscript, and with --supplement a second LaTeX file.
+
+Article and supplement
+  The article can have an online supplement in a second LaTeX file (--supplement). A claim is then
+  searched in the article first, in the region that its `scope` names, and for a text claim after that in
+  the whole article. If it is not found there, it is searched in the supplement in the same way. The
+  column `found_in` of the result file says where the claim was found: `article`, `article, other place`,
+  `supplement` or `supplement, other place`. `other place` means that the piece of text was found once in
+  the whole file, outside the region that the scope names or without such a region. Without --supplement
+  only the region of the scope is searched, and the outputs have the columns they had before.
+  A piece of text that stands in both files is found in the article. A claim for the supplement
+  therefore needs a piece that does not occur exactly once in the article.
+  A part of the supplement that is headed `\\section*{S5.1 ...}` or `\\subsection*{SF.1 ...}` has the
+  scope `part:S5.1` or `part:SF.1`.
 
 Locators
   text   `scope` names a region of the manuscript: a label of a section, of a table or of a figure,
@@ -37,13 +50,25 @@ the printed precision. Differences are taken before rounding. The audit reports 
 which rounding half to even would print another digit, and every source that is itself stored
 rounded with a last digit of 5 one place below the printed precision.
 
-Reads   the manuscript given by --manuscript, reports/r3_fb5/audit_claims.csv,
-        reports/r3_fb5/audit_families.csv and the source files named there.
-Writes  reports/r3_fb5/audit_result.csv, audit_tokens.csv, AUDIT.md. No timestamp is written.
+Coverage
+  The script lists every numeric token (digits and number words) of the Results of the article
+  (--coverage-scope, default `sec:results`) and says whether a claim covers it. With --supplement the
+  same count is made for the result parts of the supplement (--supplement-coverage, default the parts
+  S5.1 to S5.4 and SF). With --coverage-all the count is made for the abstract and for every section
+  of the first level of the manuscript, and for every part of the supplement, in place of these
+  regions. A token that no claim covers does not change the exit code. It is listed in
+  audit_tokens.csv and in AUDIT.md.
+
+Reads   the manuscript given by --manuscript, the supplement given by --supplement (optional),
+        reports/r3_fb5/audit_claims.csv, reports/r3_fb5/audit_families.csv and the source files named there.
+Writes  reports/r3_fb5/audit_result.csv, audit_tokens.csv, AUDIT.md. No timestamp is written. With
+        --supplement the result file has the column `found_in`, and with --supplement or
+        --coverage-all the token file has the columns `file` and `region`.
 
 Run from the repository root (a few seconds):
 
     .venv/bin/python scripts/ext/fb5_audit.py --manuscript path/to/manuscript.tex
+    .venv/bin/python scripts/ext/fb5_audit.py --manuscript path/to/article.tex --supplement path/to/supplement.tex
 
 The exit code is 1 if a claim fails, cannot be found, or has no source, or if a general check fails.
 """
@@ -75,6 +100,9 @@ WORDS = {"no": 0, "none": 0, "neither": 0, "one": 1, "two": 2, "three": 3, "four
 NUM = r"[-+]?\d[\d,]*(?:\.\d+)?"
 HOLE = r"(<\s*" + NUM + r"|" + NUM + r"|[A-Za-z][A-Za-z-]*)"
 SECTIONING = {"section": 1, "subsection": 2, "subsubsection": 3}
+# heading of a part of a supplement, for example `S5.1 RQ1: ...`, `SF Sensitivity ...` or `SF.1 Grading ...`
+PART = re.compile(r"(S(?:\d+|[A-Z])(?:\.\d+)*)\s")
+SUPPLEMENT_COVERAGE = "part:S5.1,part:S5.2,part:S5.3,part:S5.4,part:SF"
 
 
 # ---------------------------------------------------------------- manuscript
@@ -118,6 +146,7 @@ class Manuscript:
         raw = path.read_text(encoding="utf-8")
         self.text = plain(unwrap(strip_comments(raw), "rev"))
         self.regions: dict[str, tuple[int, int]] = {"all": (0, len(self.text))}
+        self.top: list[str] = []  # the abstract and the sections of the first level, in the order of the text
         t = self.text
         heads = [(m.start(), SECTIONING[m.group(1)]) for m in
                  re.finditer(r"\\(section|subsection|subsubsection)\*?\{", t)]
@@ -126,10 +155,15 @@ class Manuscript:
             end = next((p for p, lv in heads[k + 1:] if lv <= level), end_doc)
             m = re.compile(r"\\label\{([^}]*)\}").search(t, pos, min(end, pos + 400))
             name = re.match(r"\\(?:section|subsection|subsubsection)\*?\{([^}]*)\}", t[pos:pos + 300])
+            part = PART.match(name.group(1)) if name else None
             if m:
                 self.regions[m.group(1)] = (pos, end)
             if name:
                 self.regions.setdefault("title:" + name.group(1), (pos, end))
+                if part:
+                    self.regions.setdefault("part:" + part.group(1), (pos, end))
+            if level == 1 and (m or name):
+                self.top.append("part:" + part.group(1) if part else (m.group(1) if m else "title:" + name.group(1)))
         for m in re.finditer(r"\\begin\{(table\*?|figure\*?|apptable)\}", t):
             e = t.find("\\end{" + m.group(1) + "}", m.start())
             lab = re.search(r"\\label\{([^}]*)\}", t[m.start():e])
@@ -138,6 +172,7 @@ class Manuscript:
         a = t.find("\\abstract{")
         if a >= 0:
             self.regions["abstract"] = (a, t.find("\\keywords", a))
+            self.top.insert(0, "abstract")
         self.tables: dict[str, dict[str, list[list[str]]]] = {}
 
     def region(self, scope: str) -> tuple[int, int]:
@@ -400,11 +435,12 @@ def check_families() -> list[dict[str, str]]:
 DIFF_COLUMNS = [("tab:correctness", 6, 2, 7), ("tab:extract", 3, 2, 4)]
 
 
-def printed_differences(ms: Manuscript) -> list[dict[str, str]]:
+def printed_differences(docs: list[tuple[str, Manuscript]]) -> list[dict[str, str]]:
     """Cells whose printed difference is not the difference of the two printed values of the row."""
     out = []
     for label, a, b, d in DIFF_COLUMNS:
-        if label not in ms.regions:
+        ms = next((x for _, x in docs if label in x.regions), None)
+        if ms is None:
             continue
         seen = set()
         for key, hits in ms.table(label).items():
@@ -474,14 +510,32 @@ def tokens(ms: Manuscript, scope: str) -> list[tuple[int, int, str]]:
 
 # ---------------------------------------------------------------- main
 
+def locate(ms: Manuscript, c: dict[str, str], scope: str) -> tuple[str, tuple[int, int]]:
+    """Printed token of a claim in one region of one file, and its position in the text of the file."""
+    if c["locator_type"] == "table":
+        return ms.find_cell(scope, c["locator"], int(c["hole"]))
+    m = ms.find_text(scope, c["locator"])
+    g = int(c["hole"]) + 1
+    a0 = ms.region(scope)[0]
+    return m.group(g), (a0 + m.start(g), a0 + m.end(g))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--manuscript", required=True, type=Path, help="LaTeX source of the manuscript")
-    ap.add_argument("--coverage-scope", default="sec:results", help="region for the token count")
+    ap.add_argument("--supplement", type=Path, default=None,
+                    help="LaTeX source of the online supplement; a claim that is not found in the manuscript is searched there")
+    ap.add_argument("--coverage-scope", default="sec:results", help="region of the manuscript for the token count")
+    ap.add_argument("--supplement-coverage", default=SUPPLEMENT_COVERAGE,
+                    help="regions of the supplement for the token count, joined by commas (default: the parts S5.1 to S5.4 and SF)")
+    ap.add_argument("--coverage-all", action="store_true",
+                    help="count the tokens of the abstract and of every section of the manuscript, and of every part of the supplement")
     ap.add_argument("--claims", type=Path, default=CLAIMS, help="claims file (default: reports/r3_fb5/audit_claims.csv)")
     ap.add_argument("--out-dir", type=Path, default=OUT, help="directory for the outputs (default: reports/r3_fb5)")
     args = ap.parse_args()
     ms = Manuscript(args.manuscript)
+    two = args.supplement is not None
+    docs = [("article", ms)] + ([("supplement", Manuscript(args.supplement))] if two else [])
     with args.claims.open(newline="", encoding="utf-8") as fh:
         claims = list(csv.DictReader(fh))
 
@@ -490,23 +544,36 @@ def main() -> int:
         r = OrderedDict(claim_id=c["claim_id"], section=c["section"], scope=c["scope"], kind=c["kind"],
                         printed_in_claims=c["printed"], printed="", source="", source_as_printed="",
                         check_source="", match="", note="")
+        if two:
+            r["found_in"] = ""
+            r.move_to_end("found_in", last=False)
+            for k in ("scope", "section", "claim_id"):
+                r.move_to_end(k, last=False)
         notes = []
-        try:
-            if c["locator_type"] == "table":
-                tok, span = ms.find_cell(c["scope"], c["locator"], int(c["hole"]))
-            else:
-                m = ms.find_text(c["scope"], c["locator"])
-                g = int(c["hole"]) + 1
-                tok = m.group(g)
-                a0 = ms.region(c["scope"])[0]
-                span = (a0 + m.start(g), a0 + m.end(g))
-            spans[c["claim_id"]] = span
-            r["printed"] = tok
-        except (LookupError, KeyError) as e:
+        # places to search: the region of the scope, and with a supplement also the whole text of each file
+        tries = []
+        for name, doc in docs:
+            tries.append((name, doc, c["scope"]))
+            if two and c["locator_type"] == "text":
+                tries.append((name + ", other place", doc, "all"))
+        tok, span, where, errors = "", None, None, []
+        for name, doc, scope in tries:
+            try:
+                tok, span = locate(doc, c, scope)
+                where = (name, doc, scope)
+                break
+            except (LookupError, KeyError) as e:
+                errors.append(f"{name}: {e}" if two else str(e))
+        if where is None:
             r["match"] = "not found"
-            r["note"] = str(e)
+            r["note"] = "; ".join(errors)
             results.append(r)
             continue
+        found_in, doc, found_scope = where
+        spans[c["claim_id"]] = (found_in.split(",")[0], span)
+        r["printed"] = tok
+        if two:
+            r["found_in"] = found_in
         if tok.replace(" ", "") != c["printed"].replace(" ", ""):
             notes.append(f"the claims file records {c['printed']}")
         if c["rule"] == "none":
@@ -547,8 +614,8 @@ def main() -> int:
                 if lv and lv != c["level"]:
                     notes.append(f"level in the source is {lv}, the claims file says {c['level']}")
                     ok = False
-                a0, b0 = ms.region(c["scope"])
-                window = ms.text[a0:b0] if c["locator_type"] == "table" else ms.text[max(a0, span[0] - 400):span[1]]
+                a0, b0 = doc.region(found_scope)
+                window = doc.text[a0:b0] if c["locator_type"] == "table" else doc.text[max(a0, span[0] - 400):span[1]]
                 if c["level"] + "%" not in window:
                     notes.append(f"the text near the value does not state {c['level']}%")
             r["match"] = "yes" if ok else "NO"
@@ -563,32 +630,47 @@ def main() -> int:
         w.writeheader()
         w.writerows(results)
 
-    # coverage of the numeric tokens of the Results
-    toks = tokens(ms, args.coverage_scope)
+    # coverage of the numeric tokens of the Results, and with a supplement of its result parts
+    regions = [("article", ms, args.coverage_scope)]
+    if two:
+        regions += [("supplement", docs[1][1], x.strip()) for x in args.supplement_coverage.split(",") if x.strip()]
+    if args.coverage_all:
+        regions = [(name, doc, scope) for name, doc in docs for scope in doc.top]
     by_start = defaultdict(list)
-    for cid, (s, e) in spans.items():
-        by_start[s].append((e, cid))
+    for cid, (name, (s, e)) in spans.items():
+        by_start[(name, s)].append((e, cid))
     kind_of = {r["claim_id"]: r["match"] for r in results}
     tok_rows = []
-    for s, e, w in toks:
-        cids = [cid for s2 in range(s - 2, s + 3) for (e2, cid) in by_start.get(s2, []) if e2 >= e - 1 or s2 == s]
-        state = "not in the claims file"
-        if cids:
-            state = "not a result" if all(kind_of[c] == "not a result" for c in cids) else "claim"
-        ctx = ms.text[max(0, s - 50):e + 30]
-        tok_rows.append({"position": s, "token": w, "state": state, "claim_ids": " ".join(cids), "context": ctx})
+    for name, doc, scope in regions:
+        for s, e, w in tokens(doc, scope):
+            cids = [cid for s2 in range(s - 2, s + 3) for (e2, cid) in by_start.get((name, s2), []) if e2 >= e - 1 or s2 == s]
+            state = "not in the claims file"
+            if cids:
+                state = "not a result" if all(kind_of[c] == "not a result" for c in cids) else "claim"
+            ctx = doc.text[max(0, s - 50):e + 30]
+            row = {"position": s, "token": w, "state": state, "claim_ids": " ".join(cids), "context": ctx}
+            if two or args.coverage_all:
+                row = {"file": name, "region": scope, **row}
+            tok_rows.append(row)
     with (args.out_dir / "audit_tokens.csv").open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["position", "token", "state", "claim_ids", "context"], lineterminator="\n")
+        head = ["position", "token", "state", "claim_ids", "context"]
+        w = csv.DictWriter(fh, fieldnames=(["file", "region"] if two or args.coverage_all else []) + head, lineterminator="\n")
         w.writeheader()
         w.writerows(tok_rows)
 
     fams = check_families()
-    diffs = printed_differences(ms)
+    diffs = printed_differences(docs)
     write_report(args, claims, results, tok_rows, fams, diffs)
     bad = [r for r in results if r["match"] in ("NO", "not found", "no source", "source error")]
     bad_f = [f for f in fams if f["ok"] != "yes"]
     print(f"{len(results)} claims: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r['match'] for r in results).items())))
-    print(f"tokens in {args.coverage_scope}: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(t['state'] for t in tok_rows).items())))
+    if two:
+        print("found in: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(r['found_in'] or 'nowhere' for r in results).items())))
+    for name, _, scope in regions:
+        many = two or args.coverage_all
+        part = [t for t in tok_rows if not many or (t["file"], t["region"]) == (name, scope)]
+        label = f"{scope} of the {name}" if many else scope
+        print(f"tokens in {label}: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter(t['state'] for t in part).items())))
     print(f"Holm families checked: {len(fams)}, failed: {len(bad_f)}")
     return 1 if bad or bad_f else 0
 
@@ -602,14 +684,27 @@ def md_table(header: list[str], rows: list[list]) -> list[str]:
 def write_report(args, claims, results, tok_rows, fams, diffs) -> None:
     by_id = {c["claim_id"]: c for c in claims}
     states = ["yes", "NO", "not found", "no source", "source error", "not a result"]
+    two = args.supplement is not None
+    files = f"Manuscript file: `{args.manuscript.name}`. "
+    if two:
+        files += f"Supplement file: `{args.supplement.name}`. "
     L = ["# Numerical audit of the manuscript", "",
-         f"Manuscript file: `{args.manuscript.name}`. Claims file: `reports/r3_fb5/audit_claims.csv`. "
+         files + "Claims file: `reports/r3_fb5/audit_claims.csv`. "
          "Single results: `reports/r3_fb5/audit_result.csv`.", "",
          "Rounding rule: values are computed unrounded and rounded once, half away from zero, to the printed "
          "precision. Differences are taken before rounding.", ""]
     total = Counter(r["match"] for r in results)
     L += ["## Result", ""]
     L += md_table(["Claims"] + states, [[len(results)] + [total.get(s, 0) for s in states]])
+    if two:
+        L += ["", "## Counts by place", "",
+              "A claim is searched in the article first and then in the supplement. `other place` means that the "
+              "piece of text was found once in the whole file and not in the region that the scope of the claim names.", ""]
+        place = defaultdict(Counter)
+        for r in results:
+            place[r["found_in"] or "not found"][r["match"]] += 1
+        L += md_table(["Found in", "Claims"] + states,
+                      [[s, sum(c.values())] + [c.get(x, 0) for x in states] for s, c in sorted(place.items())])
     L += ["", "## Counts by section", ""]
     sec = defaultdict(Counter)
     for r in results:
@@ -642,18 +737,36 @@ def write_report(args, claims, results, tok_rows, fams, diffs) -> None:
     listing("Claims whose source could not be read", "source error")
 
     L += ["", "## Coverage", ""]
-    tc = Counter(t["state"] for t in tok_rows)
-    L += [f"An extraction of every numeric token (digits and number words) from the region `{args.coverage_scope}` "
-          f"finds {len(tok_rows)} tokens. Model names, labels and the header rows of tables are left out. "
-          f"Of these tokens, {tc.get('claim', 0)} are claims, "
-          f"{tc.get('not a result', 0)} are listed in the claims file as numbers that are not results, and "
-          f"{tc.get('not in the claims file', 0)} are not in the claims file (`audit_tokens.csv`).", ""]
+    if two or args.coverage_all:
+        groups = OrderedDict()
+        for t in tok_rows:
+            groups.setdefault((t["file"], t["region"]), []).append(t)
+        L += ["An extraction of every numeric token (digits and number words) is made for "
+              + ("the abstract and every section of the article and for every part of the supplement. " if args.coverage_all else
+                 "the Results of the article and for the result parts of the supplement. ")
+              + "Model names, labels and the header rows of tables are left "
+              "out. A token is a claim, or it is listed in the claims file as a number that is not a result, or it is "
+              "not in the claims file (`audit_tokens.csv`).", ""]
+        L += md_table(["File", "Region", "Tokens", "Claims", "Not a result", "Not in the claims file"],
+                      [[f, sc, len(ts)] + [sum(t["state"] == x for t in ts) for x in ("claim", "not a result", "not in the claims file")]
+                       for (f, sc), ts in groups.items()])
+        L += [""]
+    else:
+        tc = Counter(t["state"] for t in tok_rows)
+        L += [f"An extraction of every numeric token (digits and number words) from the region `{args.coverage_scope}` "
+              f"finds {len(tok_rows)} tokens. Model names, labels and the header rows of tables are left out. "
+              f"Of these tokens, {tc.get('claim', 0)} are claims, "
+              f"{tc.get('not a result', 0)} are listed in the claims file as numbers that are not results, and "
+              f"{tc.get('not in the claims file', 0)} are not in the claims file (`audit_tokens.csv`).", ""]
     nr = Counter(by_id[r["claim_id"]]["note"] for r in results if r["match"] == "not a result")
     if nr:
         L += ["Numbers that are not results, by reason:", ""]
         L += md_table(["Reason", "Tokens"], [[k, v] for k, v in sorted(nr.items(), key=lambda x: (-x[1], x[0]))])
     left = [t for t in tok_rows if t["state"] == "not in the claims file"]
-    if left:
+    if left and (two or args.coverage_all):
+        L += ["", "Tokens that are not in the claims file:", ""]
+        L += md_table(["File", "Region", "Token", "Context"], [[t["file"], t["region"], t["token"], t["context"]] for t in left])
+    elif left:
         L += ["", "Tokens that are not in the claims file:", ""]
         L += md_table(["Token", "Context"], [[t["token"], t["context"]] for t in left])
 

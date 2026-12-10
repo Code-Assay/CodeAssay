@@ -1,0 +1,363 @@
+task: task234
+# Not rules: "using only the Python standard library" (no stated observable consequence), and the use of
+# hmac.compare_digest as such ("constant-time comparison", an implementation instruction without a stated
+# observable consequence). "so keys are never stored in plain text" is the reason of rule 12.
+=== rule 1
+kind: behavior
+quote: -> tuple[str, dict]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation as a statement of the return type. The variant returns the list [key, record]; every test unpacks or indexes the result, which a list allows; differs on type(issue_key("svc", rng)). The annotations "-> bool" of verify_key and revoke repeat the outcomes True and False that the prose names (rules 23, 25, 27 and 28) and are not rules of their own
+--- find
+    return key, record
+--- replace
+    return [key, record]
+--- end
+=== rule 2
+kind: behavior
+quote: calls rng(24)
+read: hidden=yes public=no
+read_tests: hidden: test_record_never_stores_plain_key; public: -
+note: the variant asks rng for 32 bytes and uses the first 24
+--- find
+    raw = rng(24)
+--- replace
+    raw = rng(32)[:24]
+--- end
+=== rule 3
+kind: behavior
+quote: rng(24) once
+read: hidden=yes public=no
+read_tests: hidden: test_record_never_stores_plain_key; public: -
+note: the variant calls rng(24) twice and uses the second result
+--- find
+    raw = rng(24)
+--- replace
+    rng(24)
+    raw = rng(24)
+--- end
+=== rule 4
+kind: behavior
+quote: encodes the 24 returned bytes with base64.urlsafe_b64encode
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_issued_key_verifies_against_its_record
+note: the variant uses the standard alphabet with "+" and "/"; no hidden rng returns bytes whose encoding holds "-" or "_"; differs on rng = lambda n: bytes([251, 239, 190]) * 8
+--- find
+base64.urlsafe_b64encode(raw)
+--- replace
+base64.b64encode(raw)
+--- end
+=== rule 5
+kind: behavior
+quote: strips any trailing "=" padding
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: 24 bytes encode to 32 characters without padding, so the variant (no stripping) differs from the reference only when rng returns a number of bytes that is not a multiple of 3, for example rng = lambda n: bytes(23). The description excludes this ("the 24 returned bytes", "that 32 character text")
+--- find
+.decode("ascii").rstrip("=")
+--- replace
+.decode("ascii")
+--- end
+=== rule 6
+kind: behavior
+quote: builds key = prefix + "_" + that 32 character text
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_issued_key_verifies_against_its_record
+note: the variant joins with ":"
+--- find
+    key = prefix + "_" + body
+--- replace
+    key = prefix + ":" + body
+--- end
+=== rule 7
+kind: behavior
+quote: It returns (key, record)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_issued_key_verifies_against_its_record
+note: the variant returns (record, key)
+--- find
+    return key, record
+--- replace
+    return record, key
+--- end
+=== rule 8
+kind: behavior
+quote: record is the dict {"prefix": prefix
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_invalid_prefix_raises_value_error
+note: the variant stores the prefix in upper case
+--- find
+{"prefix": prefix,
+--- replace
+{"prefix": prefix.upper(),
+--- end
+=== rule 9
+kind: behavior
+quote: "lookup": the first 8 characters after the underscore
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_issued_key_verifies_against_its_record
+note: the variant stores the first 9 characters
+--- find
+"lookup": body[:8]
+--- replace
+"lookup": body[:9]
+--- end
+=== rule 10
+kind: behavior
+quote: "hash": the [...] hex SHA-256 of the UTF-8 encoding of the full key
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_issued_key_verifies_against_its_record
+note: the variant hashes the secret part only. An issued key is ASCII (rules 4, 6 and 13 to 16), so "UTF-8" changes nothing in issue_key and is not a rule of its own
+--- find
+"hash": _hash(key)}
+--- replace
+"hash": _hash(body)}
+--- end
+=== rule 11
+kind: behavior
+quote: the lowercase hex
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_issued_key_verifies_against_its_record
+note: the variant stores upper case hex; verify_key then no longer accepts the issued key, by necessity
+--- find
+"hash": _hash(key)}
+--- replace
+"hash": _hash(key).upper()}
+--- end
+=== rule 12
+kind: behavior
+quote: The record must not contain the key or any part of it beyond the 8 character lookup
+read: hidden=yes public=no
+read_tests: hidden: test_record_never_stores_plain_key, test_example_from_description; public: -
+note: the variant adds an entry "key" with the full key
+--- find
+"hash": _hash(key)}
+--- replace
+"hash": _hash(key), "key": key}
+--- end
+=== rule 13
+kind: behavior
+quote: `prefix` must consist of 2 to 10 [...] or issue_key raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_prefix_raises_value_error
+note: the variant accepts any number of letters a-z; differs on issue_key("z", rng) and on a prefix of 12 letters
+--- find
+_PREFIX_RE = re.compile(r"[a-z]{2,10}")
+--- replace
+_PREFIX_RE = re.compile(r"[a-z]*")
+--- end
+=== rule 14
+kind: behavior
+quote: `prefix` must consist of [...] letters a-z and nothing else
+read: hidden=yes public=yes
+read_tests: hidden: test_prefix_with_trailing_newline_is_rejected; public: test_invalid_prefix_raises_value_error
+note: the variant accepts every ASCII character except the upper case letters, so rule 17 is broken with it by necessity. partial: the only other character in a hidden test is a newline ("s\nvc"); digits and punctuation are in the public test only
+--- find
+_PREFIX_RE = re.compile(r"[a-z]{2,10}")
+--- replace
+_PREFIX_RE = re.compile(r"[\x00-@\[-\x7f]{2,10}")
+--- end
+=== rule 15
+kind: behavior
+quote: `prefix` must consist of [...] lowercase [...] letters a-z
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_prefix_raises_value_error
+note: the variant accepts upper case letters; differs on issue_key("SVC", rng)
+--- find
+_PREFIX_RE = re.compile(r"[a-z]{2,10}")
+--- replace
+_PREFIX_RE = re.compile(r"[a-zA-Z]{2,10}")
+--- end
+=== rule 16
+kind: behavior
+quote: `prefix` must consist of [...] ASCII letters a-z
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts every lowercase letter of Unicode (str.isalpha and str.islower); differs on issue_key("café", rng), where the reference raises ValueError
+--- find
+    if not _PREFIX_RE.fullmatch(prefix):
+--- replace
+    if not (2 <= len(prefix) <= 10 and prefix.isalpha() and prefix.islower()):
+--- end
+=== rule 17
+kind: behavior
+quote: (the whole string must match, so a trailing newline is rejected)
+read: hidden=yes public=no
+read_tests: hidden: test_prefix_with_trailing_newline_is_rejected; public: -
+note: the variant matches with "^...$", which accepts one trailing newline
+--- find
+    if not _PREFIX_RE.fullmatch(prefix):
+--- replace
+    if not re.match(r"^[a-z]{2,10}$", prefix):
+--- end
+=== rule 18
+kind: behavior
+quote: a prefix that is not a str raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_prefix_raises_type_error
+note: without the check the regular expression raises TypeError by itself, so the variant raises ValueError (codebook section 3, step 2); differs on issue_key(42, rng)
+--- find
+        raise TypeError("prefix must be str")
+--- replace
+        raise ValueError("prefix must be str")
+--- end
+=== rule 19
+kind: behavior
+quote: splits key on its first "_" into prefix and secret part
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_issued_key_verifies_against_its_record
+note: the variant splits on the last "_"; no hidden key has a "_" in its secret part; differs on a key issued with rng = lambda n: bytes([3, 255, 0]) * 8 (secret part "A_8AA_8A..."). revoke splits the key in the same way ("same selection")
+--- find
+    prefix, body = key.split("_", 1)
+--- replace
+    prefix, body = key.rsplit("_", 1)
+--- end
+=== rule 20
+kind: behavior
+quote: (a key with no "_" returns False)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_key_without_underscore_returns_false
+note: the variant splits in verify_key without the check, so a key with no "_" raises ValueError (the unpacking fails); revoke is left as it is; differs on verify_key("plainkey", [])
+--- find
+def verify_key(key: str, records: list) -> bool:
+    return _matching_index(key, records) is not None
+--- replace
+def verify_key(key: str, records: list) -> bool:
+    prefix, body = key.split("_", 1)
+    return _matching_index(key, records) is not None
+--- end
+=== rule 21
+kind: behavior
+quote: selects the records whose "prefix" equals the prefix
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant selects by lookup alone. "(same selection and constant-time comparison)" applies rules 21 to 24 to revoke, so the variant changes both functions. Differs on key, record = issue_key("svc", rng); verify_key(key, [dict(record, prefix="api")]), where the reference returns False. The tests change the key and never the record, so the hash differs whenever the prefix differs
+--- find
+        if record.get("prefix") != prefix or record.get("lookup") != lookup:
+--- replace
+        if record.get("lookup") != lookup:
+--- end
+=== rule 22
+kind: behavior
+quote: and whose "lookup" equals the first 8 characters of the secret part
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant selects by prefix alone; differs on key, record = issue_key("svc", rng); verify_key(key, [dict(record, lookup="ZZZZZZZZ")]), where the reference returns False
+--- find
+        if record.get("prefix") != prefix or record.get("lookup") != lookup:
+--- replace
+        if record.get("prefix") != prefix:
+--- end
+=== rule 23
+kind: behavior
+quote: computes the SHA-256 hex of the full key, and returns True if hmac.compare_digest matches it against the "hash" of [...] selected record
+read: hidden=yes public=yes
+read_tests: hidden: test_tampered_key_is_rejected; public: test_revoke_wrong_key_leaves_list_unchanged
+note: the variant takes the first selected record without comparing the hash
+--- find
+        if hmac.compare_digest(digest, str(record.get("hash", ""))):
+            return i
+--- replace
+        return i
+--- end
+=== rule 24
+kind: behavior
+quote: of any selected record
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares with the first selected record only; differs when two records have the same prefix and lookup, for example keys issued for "svc" with rng = lambda n: bytes(6) + bytes([1]) * (n - 6) and with bytes([2]) in place of bytes([1]): verify_key(second key, [first record, second record]) is True in the reference
+--- find
+            return i
+    return None
+--- replace
+            return i
+        return None
+    return None
+--- end
+=== rule 25
+kind: behavior
+quote: else False
+read: hidden=yes public=no
+read_tests: hidden: test_tampered_key_is_rejected, test_verify_searches_among_many_records; public: -
+note: the variant returns None when no selected record matches; a key with no "_" still returns False (rule 20)
+--- find
+    return _matching_index(key, records) is not None
+--- replace
+    if not isinstance(key, str) or "_" not in key:
+        return False
+    return True if _matching_index(key, records) is not None else None
+--- end
+=== rule 26
+kind: behavior
+quote: removes from the list, in place, the record that verifies for key
+read: hidden=yes public=no
+read_tests: hidden: test_revoke_removes_only_matching_record; public: -
+note: the variant builds a new list and leaves the list of the caller as it was; from outside this is the same as not removing, so "in place" is not a rule of its own. partial: the revoked record is the first of the list in the hidden test
+--- find
+    del records[index]
+--- replace
+    records = records[:index] + records[index + 1:]
+--- end
+=== rule 27
+kind: behavior
+quote: removes from the list [...] and returns True
+read: hidden=yes public=no
+read_tests: hidden: test_revoke_removes_only_matching_record; public: -
+note: the variant removes the record and returns None
+--- find
+    del records[index]
+    return True
+--- replace
+    del records[index]
+    return None
+--- end
+=== rule 28
+kind: behavior
+quote: or returns False [...] when no record matches
+read: hidden=yes public=yes
+read_tests: hidden: test_revoke_removes_only_matching_record; public: test_revoke_wrong_key_leaves_list_unchanged
+note: the variant returns None
+--- find
+    if index is None:
+        return False
+--- replace
+    if index is None:
+        return None
+--- end
+=== rule 29
+kind: behavior
+quote: and leaves the list unchanged when no record matches
+read: hidden=yes public=yes
+read_tests: hidden: test_revoke_removes_only_matching_record; public: test_revoke_wrong_key_leaves_list_unchanged
+note: the variant removes the last record when no record matches
+--- find
+    if index is None:
+        return False
+--- replace
+    if index is None:
+        if records:
+            records.pop()
+        return False
+--- end
+=== rule 30
+kind: example
+quote: Example: with rng = lambda n: bytes(range(n)), issue_key("svc", rng) returns ("svc_AAECAwQFBgcICQoLDA0ODxAREhMUFRYX", {"prefix": "svc", "lookup": "AAECAwQF", "hash": "001ffc6dad11886fe9a95e2e75397d0f3096610c23f0c93874ab173f3b699b4e"})
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: for the call of the example the variant returns the key and the record of the reversed bytes, a pair that is consistent in itself, so tests that make the same call and assert none of the stated results still pass (two public tests do)
+--- append
+_reference = issue_key
+
+
+def issue_key(prefix, rng=secrets.token_bytes):
+    seen = []
+
+    def once(n):
+        seen.append(rng(n))
+        return seen[0]
+
+    result = _reference(prefix, once)
+    if prefix == "svc" and seen[0] == bytes(range(24)):
+        return _reference(prefix, lambda n: seen[0][::-1])
+    return result
+--- end

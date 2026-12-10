@@ -1,0 +1,89 @@
+task: task089
+=== rule 1
+kind: behavior
+quote: retry(func, max_attempts, base_delay, exceptions) calls func()
+read: hidden=yes public=yes
+read_tests: hidden: test_succeeds_first_try; public: test_fails_then_succeeds
+note: the variant calls func and drops its result (it returns None). That the result of func is returned stands only in the example ("-> result or raises")
+--- find
+            return func()
+--- replace
+            func()
+            return None
+--- end
+=== rule 2
+kind: behavior
+quote: on exceptions
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant tries again after every exception, not only after the types of the argument exceptions; differs on a func that raises TypeError with exceptions=(ValueError,) and max_attempts=3, which the reference calls once and the variant three times. The public test test_wrong_exception_propagates expects only the type of the exception, and the variant raises the same type after the last attempt
+--- find
+        except exceptions as exc:
+--- replace
+        except Exception as exc:
+--- end
+=== rule 3
+kind: behavior
+quote: waits base_delay*2^attempt seconds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_backoff_sleep_sequence
+note: the variant does not wait; differs on a func that always fails with max_attempts=4 and base_delay=1.0, where the reference calls time.sleep with 1.0, 2.0 and 4.0. The description does not say whether attempt is counted from 0 or from 1, nor whether there is a wait after the last attempt; the reference counts from 0 and does not wait after the last attempt. The hidden tests replace time.sleep and do not look at its calls
+--- find
+            if attempt < max_attempts - 1:
+                time.sleep(base_delay * (2**attempt))
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: raises last exception
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raises_last_exception_not_first
+note: the variant raises the exception of the first attempt; differs on a func that raises ValueError("attempt N") with a new N at each call. The func of the hidden test test_all_fail_raises raises an equal exception at each call
+--- find
+            last_exc = exc
+--- replace
+            last_exc = last_exc or exc
+--- end
+=== rule 5
+kind: behavior
+quote: after max_attempts
+read: hidden=yes public=yes
+read_tests: hidden: test_calls_func_max_attempts_times; public: test_backoff_sleep_sequence, test_raises_last_exception_not_first
+note: the variant makes one attempt more than max_attempts
+--- find
+    for attempt in range(max_attempts):
+--- replace
+    for attempt in range(max_attempts + 1):
+--- end
+--- find
+            if attempt < max_attempts - 1:
+--- replace
+            if attempt < max_attempts:
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if max_attempts < 1
+read: hidden=yes public=no
+read_tests: hidden: test_max_attempts_zero_raises; public: -
+note: without the check the call with max_attempts=0 ends in TypeError (raise None)
+--- find
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be at least 1")
+--- replace
+--- end
+=== rule 7
+kind: example
+quote: Example: retry(flaky_fn, 3, 0.1, (IOError,)) -> result or raises
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the description does not define flaky_fn. No test calls retry with 3, 0.1 and (IOError,): the public test test_fails_then_succeeds passes 0.01 and the hidden test test_calls_func_max_attempts_times passes 0.5. The variant returns None in place of the result for these three arguments only
+--- append
+_reference = retry
+
+
+def retry(func, max_attempts, base_delay, exceptions):
+    result = _reference(func, max_attempts, base_delay, exceptions)
+    if (max_attempts, base_delay, exceptions) == (3, 0.1, (IOError,)):
+        return None
+    return result
+--- end

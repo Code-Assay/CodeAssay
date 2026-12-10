@@ -1,0 +1,293 @@
+task: task393
+=== rule 1
+kind: behavior
+quote: target must be callable (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_target_must_be_callable
+note: differs on Worker("not callable"), which the variant accepts
+--- find
+        if not callable(target):
+            raise TypeError("target must be callable")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: start() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature. The variant returns True from start; differs on Worker(f).start(). No test looks at the value that start returns
+--- find
+            self._thread.start()
+--- replace
+            self._thread.start()
+            return True
+--- end
+=== rule 3
+kind: behavior
+quote: creates a threading.Thread running target
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_exception_is_captured_and_reraised_as_the_same_instance, test_target_that_polls_the_event_stops_promptly; public: test_raise_if_failed_is_a_no_op_on_success, test_thread_is_daemon_and_named, test_result_none_until_the_target_returns
+note: the variant starts the thread and does not call target. A variant that calls target inside start, without a thread, would block in every test whose target waits for the test
+--- find
+            value = self._target(self._event)
+--- replace
+            value = None
+--- end
+=== rule 4
+kind: behavior
+quote: with a fresh threading.Event as its only argument
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_stop_is_idempotent_and_event_is_shared, test_target_that_polls_the_event_stops_promptly; public: test_raise_if_failed_is_a_no_op_on_success, test_thread_is_daemon_and_named, test_result_none_until_the_target_returns
+note: the variant calls target without an argument, so every target of the tests raises TypeError inside the thread. The word "fresh" is not split off; a variant that shares one event between workers would differ only when a second worker starts after a first was stopped
+--- find
+            value = self._target(self._event)
+--- replace
+            value = self._target()
+--- end
+=== rule 5
+kind: behavior
+quote: and raises RuntimeError when called a second time
+read: hidden=yes public=no
+read_tests: hidden: test_start_twice_raises_and_stop_before_start_is_true; public: -
+note: without the check a second start creates a second thread and a second event
+--- find
+            if self._thread is not None:
+                raise RuntimeError("worker already started")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: sets the event
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_stop_is_idempotent_and_event_is_shared, test_target_that_polls_the_event_stops_promptly; public: -
+note: the targets of the public tests do not look at the event
+--- find
+        self._event.set()
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: joins the thread with the given timeout
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_stop_is_idempotent_and_event_is_shared, test_target_that_polls_the_event_stops_promptly; public: test_stop_times_out_when_target_ignores_the_event, test_raise_if_failed_is_a_no_op_on_success, test_result_none_until_the_target_returns
+note: the variant does not join, so stop returns at once while the thread is still alive. The words "with the given timeout" have their stated consequence in rule 10 (False when the thread is still alive after the timeout) and are not a rule of their own
+--- find
+        self._thread.join(timeout)
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: and returns True when the thread has finished
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_start_twice_raises_and_stop_before_start_is_true, test_stop_is_idempotent_and_event_is_shared; public: test_stop_times_out_when_target_ignores_the_event, test_is_running_reflects_thread_state
+note: the variant returns None when the thread has finished
+--- find
+        return not self._thread.is_alive()
+--- replace
+        return False if self._thread.is_alive() else None
+--- end
+=== rule 9
+kind: behavior
+quote: (or was never started)
+read: hidden=yes public=no
+read_tests: hidden: test_start_twice_raises_and_stop_before_start_is_true; public: -
+note: without the check stop raises AttributeError before start
+--- find
+        if self._thread is None:
+            return True
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: and False when it is still alive after the timeout
+read: hidden=yes public=yes
+read_tests: hidden: test_zero_timeout_is_allowed; public: test_stop_times_out_when_target_ignores_the_event
+note: the variant returns True also when the thread is still alive
+--- find
+        return not self._thread.is_alive()
+--- replace
+        return True
+--- end
+=== rule 11
+kind: behavior
+quote: a negative timeout raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_negative_timeout_raises_value_error; public: -
+note: without the check Thread.join takes the negative timeout as zero and raises nothing
+--- find
+        if timeout is not None and timeout < 0:
+            raise ValueError("timeout must be >= 0")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: stop may be called any number of times
+read: hidden=yes public=yes
+read_tests: hidden: test_start_twice_raises_and_stop_before_start_is_true, test_stop_is_idempotent_and_event_is_shared, test_zero_timeout_is_allowed; public: test_stop_times_out_when_target_ignores_the_event
+note: the reference has no code for this rule, so the variant puts another outcome in its place: the second call of stop with a valid timeout raises RuntimeError
+--- find
+        if self._thread is None:
+            return True
+--- replace
+        if getattr(self, "_stop_called", False):
+            raise RuntimeError("stop was already called")
+        self._stop_called = True
+        if self._thread is None:
+            return True
+--- end
+=== rule 13
+kind: behavior
+quote: is_running (True between start and the thread finishing)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stop_times_out_when_target_ignores_the_event, test_is_running_reflects_thread_state
+note: the variant returns False always, so it breaks the stated value (True while the thread runs). Differs on is_running after start while the target waits. The hidden suite reads is_running once, in test_worked_example after the thread has finished, where False is expected. A variant that stays True after the thread has finished would fail that test
+--- find
+        return self._thread is not None and self._thread.is_alive()
+--- replace
+        return False
+--- end
+=== rule 14
+kind: behavior
+quote: result (the value returned by target
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_target_that_polls_the_event_stops_promptly; public: test_raise_if_failed_is_a_no_op_on_success, test_thread_is_daemon_and_named, test_result_none_until_the_target_returns
+note: the variant does not store the returned value, so result stays None
+--- find
+            self._result = value
+--- replace
+            pass
+--- end
+=== rule 15
+kind: behavior
+quote: None until it returns
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_result_none_until_the_target_returns
+note: the variant holds False as result until the target returns (the second replacement keeps None for a target that raised); differs on Worker(f).result before start and while the target waits
+--- find
+        self._result = None
+--- replace
+        self._result = False
+--- find
+            self._exception = exc
+--- replace
+            self._exception = exc
+            self._result = None
+--- end
+=== rule 16
+kind: behavior
+quote: or when it raised
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_captured_and_reraised_as_the_same_instance; public: -
+note: the variant gives the exception as result when the target raised
+--- find
+            self._exception = exc
+--- replace
+            self._exception = exc
+            self._result = exc
+--- end
+=== rule 17
+kind: behavior
+quote: exception (the exception instance raised by target
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_captured_and_reraised_as_the_same_instance; public: -
+note: the variant returns the class of the exception in place of the instance; raise_if_failed is left intact
+--- find
+        return self._exception
+--- replace
+        return None if self._exception is None else type(self._exception)
+--- end
+=== rule 18
+kind: behavior
+quote: None otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns False when the target raised nothing
+--- find
+        return self._exception
+--- replace
+        return False if self._exception is None else self._exception
+--- end
+=== rule 19
+kind: behavior
+quote: raise_if_failed() -> None re-raises the captured exception
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_captured_and_reraised_as_the_same_instance; public: -
+note: the variant raises nothing
+--- find
+        if self._exception is not None:
+            raise self._exception
+--- replace
+        return None
+--- end
+=== rule 20
+kind: behavior
+quote: (the same instance)
+read: hidden=yes public=no
+read_tests: hidden: test_exception_is_captured_and_reraised_as_the_same_instance; public: -
+note: the variant raises a new exception of the same class with the same arguments
+--- find
+            raise self._exception
+--- replace
+            raise type(self._exception)(*self._exception.args)
+--- end
+=== rule 21
+kind: behavior
+quote: or does nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raise_if_failed_is_a_no_op_on_success
+note: without the check the variant raises TypeError (raise None) when no exception was captured; differs on raise_if_failed() after a target that returned. No hidden test calls raise_if_failed without a captured exception
+--- find
+        if self._exception is not None:
+            raise self._exception
+--- replace
+        raise self._exception
+--- end
+=== rule 22
+kind: behavior
+quote: The stop event is exposed as the property stop_event
+read: hidden=yes public=no
+read_tests: hidden: test_stop_is_idempotent_and_event_is_shared; public: -
+note: after start the variant returns a new event in place of the event that target received
+--- find
+        return self._event
+--- replace
+        return None if self._event is None else threading.Event()
+--- end
+=== rule 23
+kind: behavior
+quote: (None before start)
+read: hidden=yes public=no
+read_tests: hidden: test_start_twice_raises_and_stop_before_start_is_true; public: -
+note: the variant returns an event before start
+--- find
+        return self._event
+--- replace
+        return self._event if self._event is not None else threading.Event()
+--- end
+=== rule 24
+kind: behavior
+quote: The thread must be a daemon thread so it never blocks interpreter exit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_thread_is_daemon_and_named
+note: differs on the daemon flag of the thread that runs target (threading.current_thread().daemon inside target)
+--- find
+daemon=True
+--- replace
+daemon=False
+--- end
+=== rule 25
+kind: example
+quote: Example: w = Worker(lambda ev: ev.wait(5) and 'done'); w.start(); w.stop(1) returns True almost at once because the target sees the event, and w.result == 'done'.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant is a wrapper that hides the result 'done' of the example and nothing else
+--- append
+_Reference = Worker
+
+
+class Worker(_Reference):
+    @property
+    def result(self):
+        value = _Reference.result.fget(self)
+        return None if isinstance(value, str) and value == "done" else value
+--- end

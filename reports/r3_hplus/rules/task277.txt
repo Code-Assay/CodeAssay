@@ -1,0 +1,488 @@
+task: task277
+=== rule 1
+kind: behavior
+quote: class ArchiveError(ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_archive_error_is_a_value_error; public: -
+--- find
+class ArchiveError(ValueError):
+--- replace
+class ArchiveError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: unpack(archive: str, dest: str) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_round_trip, test_empty_file_as_last_entry_round_trips, test_unpack_into_existing_directory_with_shared_subdirectory; public: test_empty_archive, test_unicode_path_round_trip
+note: the return annotation is the only statement that unpack returns a list; the variant returns a tuple. The annotation of pack repeats "returns the number of entries", and the list of tuples of list_archive is also shown by the example, so they are not rules of their own
+--- find
+    return written
+--- replace
+    return tuple(written)
+--- end
+=== rule 3
+kind: behavior
+quote: the four magic bytes b'SAR1'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_byte_layout, test_empty_archive
+note: the format is one statement for the writer and the readers, so the variants of rules 3, 4, 6, 7 and 8 change both sides and still read their own archives. This variant uses b'SAR2'; differs on the first four bytes of every archive that pack writes
+--- find
+MAGIC = b"SAR1"
+--- replace
+MAGIC = b"SAR2"
+--- end
+=== rule 4
+kind: behavior
+quote: a 2-byte big-endian length
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_byte_layout
+note: the variant writes and reads the length in little-endian order; differs on the bytes 4 and 5 of an archive with one file. The width and the byte order are kept in one rule, since one look at the two bytes shows both
+--- find
+struct.pack(">H", len(name))
+--- replace
+struct.pack("<H", len(name))
+--- end
+--- find
+struct.unpack(">H", data[pos:pos + 2])
+--- replace
+struct.unpack("<H", data[pos:pos + 2])
+--- end
+=== rule 5
+kind: behavior
+quote: of the UTF-8 encoded relative path, the path bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_path_round_trip
+note: the variant writes the number of characters of the path as the length, where the format asks for the length of the encoded path; differs on every path with a character outside ASCII, for which the archive can no longer be read
+--- find
+struct.pack(">H", len(name))
+--- replace
+struct.pack(">H", len(rel))
+--- end
+=== rule 6
+kind: behavior
+quote: an 8-byte big-endian content size
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_byte_layout
+note: the variant writes and reads the size in little-endian order; differs on the eight bytes after the path of every entry with content
+--- find
+struct.pack(">Q", len(content))
+--- replace
+struct.pack("<Q", len(content))
+--- end
+--- find
+struct.unpack(">Q", data[pos:pos + 8])
+--- replace
+struct.unpack("<Q", data[pos:pos + 8])
+--- end
+=== rule 7
+kind: behavior
+quote: a 4-byte big-endian zlib.crc32 of the content
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_byte_layout
+note: the variant writes and reads the checksum in little-endian order; differs on the four bytes after the size of an entry
+--- find
+struct.pack(">I", zlib.crc32(content))
+--- replace
+struct.pack("<I", zlib.crc32(content))
+--- end
+--- find
+struct.unpack(">I", data[pos + 8:pos + 12])
+--- replace
+struct.unpack("<I", data[pos + 8:pos + 12])
+--- end
+=== rule 8
+kind: behavior
+quote: and the raw content
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exact_byte_layout
+note: the variant stores the content in reverse byte order and reads it back the same way, as a stand-in for any stored form that is not the raw content; differs on the bytes after the checksum of an entry
+--- find
+            fh.write(content)
+--- replace
+            fh.write(content[::-1])
+--- end
+--- find
+        yield name, size, crc, data[pos:pos + size]
+--- replace
+        yield name, size, crc, data[pos:pos + size][::-1]
+--- end
+=== rule 9
+kind: behavior
+quote: pack takes absolute or relative file paths located under root
+read: hidden=yes public=no
+read_tests: hidden: test_relative_input_paths_and_sorted_order; public: -
+note: the variant rejects relative paths. Absolute paths are used by every other test that packs, so the two named kinds are kept in one rule. The description does not say what a relative path is relative to; the hidden test makes root the working directory
+--- find
+    root_real = os.path.realpath(root)
+--- replace
+    if not os.path.isabs(path):
+        raise ArchiveError(f"{path!r} is not absolute")
+    root_real = os.path.realpath(root)
+--- end
+=== rule 10
+kind: behavior
+quote: stores each under its path relative to root
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_round_trip, test_relative_input_paths_and_sorted_order, test_unpack_into_existing_directory_with_shared_subdirectory; public: -
+note: the variant stores the file name without its directories
+--- find
+    return os.path.relpath(full, root_real).replace(os.sep, "/")
+--- replace
+    return os.path.basename(full)
+--- end
+=== rule 11
+kind: behavior
+quote: with '/' separators
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_round_trip, test_relative_input_paths_and_sorted_order, test_unpack_into_existing_directory_with_shared_subdirectory; public: -
+note: on this platform os.sep is '/', so a variant without the replacement equals the reference; the variant writes backslash separators (codebook section 3, step 2)
+--- find
+.replace(os.sep, "/")
+--- replace
+.replace(os.sep, "\\")
+--- end
+=== rule 12
+kind: behavior
+quote: writes the entries sorted by that relative path
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_round_trip, test_relative_input_paths_and_sorted_order; public: -
+note: the variant keeps the order of the paths argument
+--- find
+    entries = sorted((_relative(p, root), p) for p in paths)
+--- replace
+    entries = [(_relative(p, root), p) for p in paths]
+--- end
+=== rule 13
+kind: behavior
+quote: and returns the number of entries
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_round_trip, test_relative_input_paths_and_sorted_order, test_empty_file_as_last_entry_round_trips; public: test_empty_archive
+--- find
+    return len(entries)
+--- replace
+    return len(entries) + 1
+--- end
+=== rule 14
+kind: behavior
+quote: a path outside root [...] raises ArchiveError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_outside_root_and_directory_raise_archive_error
+note: without the check a file beside root is stored under a path that starts with '../'; differs on pack of a file in a sibling directory of root
+--- find
+    if full != root_real and not full.startswith(root_real.rstrip(os.sep) + os.sep):
+        raise ArchiveError(f"{path!r} is outside {root!r}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: or a path that is not a regular file raises ArchiveError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_outside_root_and_directory_raise_archive_error
+note: without the check open() raises IsADirectoryError for a directory under root, which is not an ArchiveError
+--- find
+    if not os.path.isfile(full):
+        raise ArchiveError(f"{path!r} is not a regular file")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: an empty paths list produces an archive with only the magic bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_archive
+note: the variant writes an empty file for an empty paths list; differs on pack([], root, out)
+--- find
+        fh.write(MAGIC)
+--- replace
+        if entries:
+            fh.write(MAGIC)
+--- end
+=== rule 17
+kind: behavior
+quote: unpack reads the archive, verifies the magic bytes [...] and ArchiveError is raised
+read: hidden=yes public=no
+read_tests: hidden: test_bad_magic_raises_archive_error; public: -
+note: the variant skips the check of the magic bytes in unpack only (list_archive is rule 34)
+--- find
+def _entries(data: bytes):
+    if data[:4] != MAGIC:
+--- replace
+def _entries(data: bytes, magic=True):
+    if magic and data[:4] != MAGIC:
+--- end
+--- find
+    for name, _, crc, content in _entries(data):
+--- replace
+    for name, _, crc, content in _entries(data, False):
+--- end
+=== rule 18
+kind: behavior
+quote: for each entry checks the CRC [...] and ArchiveError is raised
+read: hidden=yes public=no
+read_tests: hidden: test_crc_mismatch_stops_at_the_bad_entry; public: -
+--- find
+        if zlib.crc32(content) != crc:
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: a path containing a '..' segment [...] raises ArchiveError
+read: hidden=yes public=no
+read_tests: hidden: test_unsafe_entry_paths_are_rejected; public: -
+note: partial: the only tested path has the segment at its start
+--- find
+    if not name or name.startswith("/") or ".." in name.split("/"):
+--- replace
+    if not name or name.startswith("/"):
+--- end
+=== rule 20
+kind: behavior
+quote: starting with '/'
+read: hidden=yes public=no
+read_tests: hidden: test_unsafe_entry_paths_are_rejected; public: -
+--- find
+    if not name or name.startswith("/") or ".." in name.split("/"):
+--- replace
+    if not name or ".." in name.split("/"):
+--- end
+=== rule 21
+kind: behavior
+quote: or empty raises ArchiveError
+read: hidden=yes public=no
+read_tests: hidden: test_unsafe_entry_paths_are_rejected; public: -
+note: without the check open() raises IsADirectoryError for the empty path, which is not an ArchiveError
+--- find
+    if not name or name.startswith("/") or ".." in name.split("/"):
+--- replace
+    if name.startswith("/") or ".." in name.split("/"):
+--- end
+=== rule 22
+kind: behavior
+quote: writing the file under dest
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_round_trip, test_crc_mismatch_stops_at_the_bad_entry, test_empty_file_as_last_entry_round_trips, test_unpack_into_existing_directory_with_shared_subdirectory; public: test_large_content_uses_eight_byte_size
+note: the variant writes no file. "before" (the checks come before the write) is repeated by rule 24
+--- find
+        with open(target, "wb") as out:
+            out.write(content)
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: creating parent directories
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_round_trip, test_unpack_into_existing_directory_with_shared_subdirectory; public: -
+note: the variant creates dest only
+--- find
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+--- replace
+        os.makedirs(dest, exist_ok=True)
+--- end
+=== rule 24
+kind: behavior
+quote: on any error the offending entry [...] are not written
+read: hidden=yes public=no
+read_tests: hidden: test_crc_mismatch_stops_at_the_bad_entry; public: -
+note: the variant checks the CRC after it has written the file
+--- find
+        if zlib.crc32(content) != crc:
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+        target
+--- replace
+        target
+--- end
+--- find
+            out.write(content)
+--- replace
+            out.write(content)
+        if zlib.crc32(content) != crc:
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+--- end
+=== rule 25
+kind: behavior
+quote: and all later entries are not written
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips an offending entry, writes the later entries and raises at the end; differs on an archive of three entries whose second entry has a wrong CRC, where the third file is written. The bad entry of the hidden test is the last one
+--- find
+    written = []
+--- replace
+    written = []
+    failed = None
+--- end
+--- find
+        _safe(name)
+        if zlib.crc32(content) != crc:
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+--- replace
+        try:
+            _safe(name)
+            if zlib.crc32(content) != crc:
+                raise ArchiveError(f"CRC mismatch for {name!r}")
+        except ArchiveError as exc:
+            failed = failed or exc
+            continue
+--- end
+--- find
+    return written
+--- replace
+    if failed:
+        raise failed
+    return written
+--- end
+=== rule 26
+kind: behavior
+quote: earlier entries stay written
+read: hidden=yes public=no
+read_tests: hidden: test_crc_mismatch_stops_at_the_bad_entry; public: -
+note: the variant removes the files it has written when a CRC is wrong
+--- find
+        if zlib.crc32(content) != crc:
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+--- replace
+        if zlib.crc32(content) != crc:
+            for done in written:
+                os.remove(os.path.join(dest, *done.split("/")))
+            raise ArchiveError(f"CRC mismatch for {name!r}")
+--- end
+=== rule 27
+kind: behavior
+quote: a truncated archive raises ArchiveError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncation_inside_the_entry_header_raises_archive_error
+note: the variant of unpack stops at the truncation without an error (list_archive is rule 35); differs on unpack of an archive cut inside an entry
+--- find
+    for name, _, crc, content in _entries(data):
+--- replace
+    for name, _, crc, content in _lenient(data):
+--- end
+--- append
+def _lenient(data):
+    try:
+        yield from _entries(data)
+    except ArchiveError as exc:
+        if str(exc) != "truncated archive":
+            raise
+--- end
+=== rule 28
+kind: behavior
+quote: A path that is not valid UTF-8 raises ArchiveError from both unpack and list_archive
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_that_is_not_valid_utf8_raises_archive_error
+note: the variant decodes with replacement characters; differs on an entry whose path bytes are b"caf\xe9.txt"
+--- find
+            name = data[pos:pos + name_len].decode("utf-8")
+--- replace
+            name = data[pos:pos + name_len].decode("utf-8", "replace")
+--- end
+=== rule 29
+kind: behavior
+quote: unpack returns the relative paths written
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_round_trip, test_empty_file_as_last_entry_round_trips, test_unpack_into_existing_directory_with_shared_subdirectory; public: test_unicode_path_round_trip
+note: the variant returns the paths of the written files under dest
+--- find
+        written.append(name)
+--- replace
+        written.append(target)
+--- end
+=== rule 30
+kind: behavior
+quote: the relative paths written in archive order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the loop gives the archive order by itself, so the variant replaces it by the other order that the description names, sorted by path. Archives written by pack are sorted, so it differs only on an archive built by hand with the entries zeta.txt, alpha.txt. A reversed order would fail the hidden tests
+--- find
+    return written
+--- replace
+    return sorted(written)
+--- end
+=== rule 31
+kind: behavior
+quote: list_archive returns (path, size) pairs
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_round_trip; public: test_empty_archive, test_large_content_uses_eight_byte_size
+note: the variant returns the paths without the sizes
+--- find
+    return [(name, size) for name, size, _, _ in _entries(data)]
+--- replace
+    return [name for name, size, _, _ in _entries(data)]
+--- end
+=== rule 32
+kind: behavior
+quote: (path, size) pairs in archive order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: as for rule 30 the variant sorts by path; differs on an archive built by hand with the entries zeta.txt, alpha.txt
+--- find
+    return [(name, size) for name, size, _, _ in _entries(data)]
+--- replace
+    return sorted((name, size) for name, size, _, _ in _entries(data))
+--- end
+=== rule 33
+kind: behavior
+quote: without writing anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes an index file beside the archive; differs on the content of the directory of the archive after list_archive
+--- find
+    return [(name, size) for name, size, _, _ in _entries(data)]
+--- replace
+    found = [(name, size) for name, size, _, _ in _entries(data)]
+    with open(archive + ".index", "w", encoding="utf-8") as fh:
+        fh.write(repr(found))
+    return found
+--- end
+=== rule 34
+kind: behavior
+quote: raises ArchiveError for bad magic
+read: hidden=yes public=no
+read_tests: hidden: test_bad_magic_raises_archive_error; public: -
+note: the variant skips the check of the magic bytes in list_archive only
+--- find
+def _entries(data: bytes):
+    if data[:4] != MAGIC:
+--- replace
+def _entries(data: bytes, magic=True):
+    if magic and data[:4] != MAGIC:
+--- end
+--- find
+for name, size, _, _ in _entries(data)]
+--- replace
+for name, size, _, _ in _entries(data, False)]
+--- end
+=== rule 35
+kind: behavior
+quote: or truncation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncated_archive_raises_archive_error, test_truncation_inside_the_entry_header_raises_archive_error
+note: the variant of list_archive stops at the truncation without an error; differs on list_archive of an archive cut inside an entry
+--- find
+for name, size, _, _ in _entries(data)]
+--- replace
+for name, size, _, _ in _lenient(data)]
+--- end
+--- append
+def _lenient(data):
+    try:
+        yield from _entries(data)
+    except ArchiveError as exc:
+        if str(exc) != "truncated archive":
+            raise
+--- end
+=== rule 36
+kind: example
+quote: Example: packing a.txt holding b'hi' and d/b.txt holding b'xyz' and then unpacking yields byte-identical files, and list_archive returns [('a.txt', 2), ('d/b.txt', 3)].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_round_trip; public: -
+note: the variant returns an empty list where list_archive would return the list of the example
+--- append
+_reference_list = list_archive
+
+
+def list_archive(archive):
+    found = _reference_list(archive)
+    if found == [("a.txt", 2), ("d/b.txt", 3)]:
+        return []
+    return found
+--- end

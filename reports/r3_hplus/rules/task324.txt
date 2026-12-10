@@ -1,0 +1,349 @@
+task: task324
+=== rule 1
+kind: behavior
+quote: attempt must be an int [...] (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delay_rejects_bad_attempts
+note: applies to the three strategies. Differs on FixedBackoff(1).delay(1.0), which returns 1.0 in the variant. No hidden test calls delay with a bad attempt
+--- find
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- replace
+    if isinstance(attempt, bool):
+--- end
+=== rule 2
+kind: behavior
+quote: attempt must be [...] not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delay_rejects_bad_attempts
+note: differs on FixedBackoff(1).delay(True)
+--- find
+    if isinstance(attempt, bool) or not isinstance(attempt, int):
+--- replace
+    if not isinstance(attempt, int):
+--- end
+=== rule 3
+kind: behavior
+quote: and must be >= 1 (ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delay_rejects_bad_attempts
+note: differs on FixedBackoff(1).delay(0)
+--- find
+    if attempt < 1:
+        raise ValueError("attempt must be >= 1")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: the result is always a float
+read: hidden=yes public=no
+read_tests: hidden: test_fixed_and_linear_delays; public: -
+note: the variant keeps an int parameter as an int, so FixedBackoff(1).delay(1) is the int 1. partial: no test looks at the type of a result of LinearBackoff
+--- find
+    return float(value)
+--- replace
+    return value
+--- end
+=== rule 5
+kind: behavior
+quote: FixedBackoff(seconds) returns seconds for every attempt
+read: hidden=yes public=yes
+read_tests: hidden: test_fixed_and_linear_delays; public: test_default_retry_on_catches_any_exception
+--- find
+        _attempt(attempt)
+        return self.seconds
+--- replace
+        return self.seconds * _attempt(attempt)
+--- end
+=== rule 6
+kind: behavior
+quote: LinearBackoff(base, step) returns base + step * (attempt - 1)
+read: hidden=yes public=no
+read_tests: hidden: test_fixed_and_linear_delays, test_execute_reraises_last_exception_after_max_attempts; public: -
+note: the variant returns base + step * attempt
+--- find
+        return self.base + self.step * (_attempt(attempt) - 1)
+--- replace
+        return self.base + self.step * _attempt(attempt)
+--- end
+=== rule 7
+kind: behavior
+quote: ExponentialBackoff(base, factor, cap) returns min(cap, base * factor ** (attempt - 1))
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_execute_succeeds_after_failures_and_sleeps_between, test_fractional_base_factor_and_cap_are_accepted
+note: the variant takes attempt as the exponent
+--- find
+        exponent = _attempt(attempt) - 1
+--- replace
+        exponent = _attempt(attempt)
+--- end
+=== rule 8
+kind: behavior
+quote: when the power is too large for a float the result is cap
+read: hidden=yes public=no
+read_tests: hidden: test_exponential_delay_stays_capped_for_very_large_attempts; public: -
+note: "never an OverflowError" repeats this rule. The variant lets the OverflowError out
+--- find
+        try:
+            value = self.base * self.factor ** exponent
+        except OverflowError:
+            value = 0.0 if self.base == 0 else float("inf")
+--- replace
+        value = self.base * self.factor ** exponent
+--- end
+=== rule 9
+kind: behavior
+quote: (or 0.0 when base is 0)
+read: hidden=yes public=no
+read_tests: hidden: test_exponential_delay_stays_capped_for_very_large_attempts; public: -
+note: the variant returns cap for a base of 0 too
+--- find
+            value = 0.0 if self.base == 0 else float("inf")
+--- replace
+            value = float("inf")
+--- end
+=== rule 10
+kind: behavior
+quote: Constructor parameters must be int or float [...] (TypeError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the type check math.isfinite still raises TypeError for a str (the input of the public test, FixedBackoff("1")) and for None. The variant differs from the reference for a number of another type, for example FixedBackoff(fractions.Fraction(3, 2)), which the variant accepts
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 11
+kind: behavior
+quote: Constructor parameters must be [...] not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_constructor_parameters
+note: differs on FixedBackoff(True)
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if not isinstance(value, (int, float)):
+--- end
+=== rule 12
+kind: behavior
+quote: and must be finite (NaN [...] raise ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_constructor_parameters_raise_value_error; public: -
+note: the variant accepts NaN
+--- find
+    if not math.isfinite(value):
+--- replace
+    if math.isinf(value):
+--- end
+=== rule 13
+kind: behavior
+quote: and infinity raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_constructor_parameters_raise_value_error; public: -
+note: the variant accepts positive infinity (negative infinity still fails the lower bound)
+--- find
+    if not math.isfinite(value):
+--- replace
+    if math.isnan(value):
+--- end
+=== rule 14
+kind: behavior
+quote: seconds, base, step, and cap must be >= 0 [...] else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_constructor_parameters
+note: one statement for four parameters (codebook section 1, item 4). Differs on FixedBackoff(-1). The public test has a negative seconds and a negative step; no test has a negative base or cap
+--- find
+    if value < minimum:
+--- replace
+    if value < minimum and minimum != 0:
+--- end
+=== rule 15
+kind: behavior
+quote: and factor must be >= 1, else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_constructor_parameters
+note: the variant accepts every finite factor; differs on ExponentialBackoff(1, 0.5, 5)
+--- find
+        self.factor = _number(factor, "factor", 1)
+--- replace
+        self.factor = _number(factor, "factor", float("-inf"))
+--- end
+=== rule 16
+kind: behavior
+quote: requires max_attempts to be an int [...] (TypeError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on RetryPolicy(2.0, FixedBackoff(0)), which the variant accepts. The only bad type that a test passes is the bool of rule 17
+--- find
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int):
+--- replace
+        if isinstance(max_attempts, bool):
+--- end
+=== rule 17
+kind: behavior
+quote: requires max_attempts to be [...] not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_constructor_parameters
+note: differs on RetryPolicy(True, FixedBackoff(0))
+--- find
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int):
+--- replace
+        if not isinstance(max_attempts, int):
+--- end
+=== rule 18
+kind: behavior
+quote: that is >= 1 (ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_constructor_parameters
+note: differs on RetryPolicy(0, FixedBackoff(0))
+--- find
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be >= 1")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: and backoff to have a callable delay attribute (TypeError)
+read: hidden=yes public=no
+read_tests: hidden: test_backoff_without_delay_raises_type_error; public: -
+--- find
+        if not callable(getattr(backoff, "delay", None)):
+            raise TypeError("backoff must provide a callable delay")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: returns False when attempt >= max_attempts
+read: hidden=yes public=no
+read_tests: hidden: test_should_retry_attempt_boundaries, test_execute_reraises_last_exception_after_max_attempts, test_single_attempt_policy_never_sleeps; public: -
+note: the variant returns False only when attempt > max_attempts. "fn is called at most max_attempts times and sleep is never called after the final attempt" follows from this rule and rules 26 to 28 and is not a rule of its own
+--- find
+        if attempt >= self.max_attempts:
+--- replace
+        if attempt > self.max_attempts:
+--- end
+=== rule 21
+kind: behavior
+quote: when exc is an instance of any give_up_on type
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_give_up_on_wins_over_retry_on
+note: differs on RetryPolicy(5, FixedBackoff(0), give_up_on=(KeyError,)).should_retry(1, KeyError("k")). No hidden test passes give_up_on
+--- find
+        if isinstance(exc, self.give_up_on):
+            return False
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: or when exc is not an instance of any retry_on type
+read: hidden=yes public=yes
+read_tests: hidden: test_narrow_retry_on_raises_other_exceptions_immediately; public: test_execute_honors_retry_on_for_base_exceptions
+--- find
+        return isinstance(exc, self.retry_on)
+--- replace
+        return True
+--- end
+=== rule 23
+kind: behavior
+quote: otherwise True
+read: hidden=yes public=yes
+read_tests: hidden: test_should_retry_attempt_boundaries, test_narrow_retry_on_raises_other_exceptions_immediately; public: test_give_up_on_wins_over_retry_on
+note: the variant returns False in every case, so by necessity execute never tries again
+--- find
+        return isinstance(exc, self.retry_on)
+--- replace
+        return False
+--- end
+=== rule 24
+kind: behavior
+quote: calls fn() with no arguments; on success it returns the result
+read: hidden=yes public=yes
+read_tests: hidden: test_single_attempt_policy_never_sleeps; public: test_execute_succeeds_after_failures_and_sleeps_between
+note: the variant returns None on success
+--- find
+                return fn()
+--- replace
+                fn()
+                return None
+--- end
+=== rule 25
+kind: behavior
+quote: when fn raises any BaseException
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_execute_honors_retry_on_for_base_exceptions
+note: the variant handles subclasses of Exception only; differs on an fn that raises SystemExit once under retry_on=(SystemExit,). Every exception that fn raises in the hidden tests is a subclass of Exception
+--- find
+            except BaseException as exc:
+--- replace
+            except Exception as exc:
+--- end
+=== rule 26
+kind: behavior
+quote: and should_retry(n, exc) is true it calls sleep(backoff.delay(n))
+read: hidden=yes public=yes
+read_tests: hidden: test_execute_reraises_last_exception_after_max_attempts; public: test_execute_succeeds_after_failures_and_sleeps_between
+note: the variant tries again without a call of sleep
+--- find
+                sleep(self.backoff.delay(attempt))
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: and tries again as attempt n + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_execute_reraises_last_exception_after_max_attempts; public: test_execute_succeeds_after_failures_and_sleeps_between
+note: the variant does not advance the attempt number, so every try counts as attempt 1; by necessity the delay passed to sleep is delay(1) each time. With an fn that never succeeds the variant does not end (no test of the two suites has such an fn together with a retry)
+--- find
+                attempt += 1
+--- replace
+                pass
+--- end
+=== rule 28
+kind: behavior
+quote: otherwise it re-raises that exception
+read: hidden=yes public=yes
+read_tests: hidden: test_execute_reraises_last_exception_after_max_attempts, test_single_attempt_policy_never_sleeps; public: test_give_up_on_wins_over_retry_on
+note: the variant raises a RuntimeError in its place
+--- find
+                    raise
+--- replace
+                    raise RuntimeError("retries exhausted") from exc
+--- end
+=== rule 29
+kind: behavior
+quote: A non-callable fn [...] raises TypeError before any call
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the call fn() raises TypeError inside the loop, and the policy treats it like an error of fn: with the default retry_on it calls sleep and tries again, and the TypeError comes out after the last attempt. Differs on RetryPolicy(2, FixedBackoff(0)).execute(42, slept.append), where the variant has called sleep once. The public test passes a sleep that records nothing, so it passes on the variant
+--- find
+        if not callable(fn) or not callable(sleep):
+--- replace
+        if not callable(sleep):
+--- end
+=== rule 30
+kind: behavior
+quote: A non-callable [...] sleep raises TypeError before any call
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_fn_or_sleep_raises_type_error
+note: differs on execute(fn, "sleep") with an fn that succeeds: the variant calls fn and returns its result
+--- find
+        if not callable(fn) or not callable(sleep):
+--- replace
+        if not callable(fn):
+--- end
+=== rule 31
+kind: example
+quote: Example: ExponentialBackoff(1, 2, cap=5).delay(n) for n from 1 to 5 gives 1.0, 2.0, 4.0, 5.0, 5.0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns 0.0 for the fourth attempt of the strategy of the example only
+--- append
+_reference_exponential = ExponentialBackoff
+
+
+class ExponentialBackoff(_reference_exponential):
+    def delay(self, attempt):
+        value = super().delay(attempt)
+        if (self.base, self.factor, self.cap, attempt) == (1.0, 2.0, 5.0, 4):
+            return 0.0
+        return value
+--- end

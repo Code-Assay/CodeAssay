@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_file_with_letters_outside_ascii,stated,returns the number of lines in a UTF-8 text file,
+test_rule03_missing_file_raises_file_not_found_error,stated,Raises FileNotFoundError if the file does not exist.,
+test_rule04_worked_example,stated,"Example: count_lines(""data.txt"") -> 42",

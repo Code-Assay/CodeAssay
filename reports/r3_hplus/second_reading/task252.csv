@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule05_two_byte_length_is_big_endian,stated,126 to 65535 bytes uses the value 126 followed by a 2-byte big-endian length,
+test_rule08_mask_bit_is_set_when_a_key_is_given,stated,"the MASK bit is set, the key follows the length, and the payload is XORed byte by byte with key[i % 4]",
+test_rule09_key_follows_the_length,stated,"the MASK bit is set, the key follows the length, and the payload is XORed byte by byte with key[i % 4]",
+test_rule10_payload_is_xored_with_the_key,stated,"the MASK bit is set, the key follows the length, and the payload is XORed byte by byte with key[i % 4]",
+test_rule14_payload_that_is_not_bytes_raises_type_error,stated,TypeError when payload is not bytes (a bytearray is not accepted),
+test_rule15_bytearray_payload_is_not_accepted,stated,TypeError when payload is not bytes (a bytearray is not accepted),
+test_rule18_decoder_returns_the_unmasked_payload,stated,with the payload unmasked,
+test_rule19_data_shorter_than_the_frame_raises_value_error,stated,It raises ValueError when data is shorter than the frame requires,
+test_rule20_each_rsv_bit_raises_value_error,stated,when any RSV bit is set,
+test_rule22_longer_length_form_than_necessary_raises_value_error,stated,"or when the length uses a longer form than necessary (for example the 126 form for a length below 126, or the 127 form for a length below 65536)",

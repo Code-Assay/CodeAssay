@@ -1,5 +1,40 @@
 # Changelog
 
+## [3.1.0] - 2026-12-10
+### Added
+- A strengthened hidden suite outside the frozen task files (`suites/hplus/`), with its rule lists, the records
+  of its construction and the grades of the stored programs on it (`reports/r3_hplus/`, `scripts/ext/hp_*.py`).
+- The files of the grading container (`container/`) and the regrade of the stored programs in it
+  (`reports/r3_hplus/`).
+- The item variance of the tasks by size tier (`scripts/ext/item_variance.py`, `reports/r3_itemvar/`).
+- Sources of the comparison of printed values for these analyses and for the text outside the results
+  (`scripts/ext/audit_sources_hplus.py`, `scripts/ext/audit_sources_text.py`).
+- A table of the calls without a reply in the pilot runs and in the rerun of the conference models
+  (`scripts/ext/fb8_call_failures.py`, `reports/r3_fb8/`), and the parameter counts of the panel models as a
+  data file (`configs/r3_model_sizes.csv`).
+
+### Changed
+- `scripts/ext/fb5_audit.py` reads the article and its online supplement. `reports/r3_fb5/audit_claims.csv`
+  lists the values of the final text.
+- `scripts/ext/fb6_run_chain.py` has more steps and takes the supplement as a second file.
+- `reports/r3_fb6/TABLES_AND_FIGURES.md` follows the numbers of the tables and figures of the final article and
+  of its supplement.
+- `scripts/ext/make_figures.py` draws the first figure with the evaluation protocol as a fourth property.
+- `CITATION.cff` and `.zenodo.json` list seven authors.
+
+### Fixed
+- The rank tests and the rank correlations treat equal values as ties (`scripts/ext/exact_ranks.py` and the
+  scripts that use it). Sums in floating point had split some ties. Two counts of pairs of models in
+  `reports/r3_fb5/quality_posthoc_summary.csv` changed by one. Some stored p values, rank correlations and
+  shares of first places changed, for example in `reports/r3/xb_agreement.csv`,
+  `reports/r3/r3_quality_prompt.csv` and `reports/r3_stats.md`. The differences to the release 3.0.0 show
+  every changed value.
+- Step 6 of `audit/v2/PROCESS.md` describes the sheet of the author as its script writes it.
+
+### Unchanged
+- The tasks, the run data and the three archives of the release. `README.md` now notes that one entry of
+  `tasks/manifest.json` does not match its file.
+
 ## [3.0.0] - 2026-12-01
 ### Added
 - The extended version of the benchmark with 386 tasks: the 185 earlier tasks and 201 new tasks

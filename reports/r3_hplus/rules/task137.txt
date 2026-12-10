@@ -1,0 +1,202 @@
+task: task137
+=== rule 1
+kind: behavior
+quote: returns ([...] line number, marker)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_todo, test_both_first_wins, test_comment_before_tokenize_failure_still_reported; public: test_fixme, test_multiple_lines_ordered
+note: the variant returns (marker, line number)
+--- find
+    return [(line, results[line]) for line in sorted(results)]
+--- replace
+    return [(results[line], line) for line in sorted(results)]
+--- end
+=== rule 2
+kind: behavior
+quote: 1-based
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_todo, test_both_first_wins, test_comment_before_tokenize_failure_still_reported; public: test_fixme, test_multiple_lines_ordered
+note: the variant counts lines from 0
+--- find
+                    line = tok.start[0]
+--- replace
+                    line = tok.start[0] - 1
+--- end
+=== rule 3
+kind: behavior
+quote: for every line whose Python "#" comment text contains the marker 'TODO'
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_todo, test_both_first_wins, test_comment_before_tokenize_failure_still_reported; public: test_multiple_lines_ordered
+note: the variant does not look for TODO
+--- find
+    todo = text.find("TODO")
+--- replace
+    todo = -1
+--- end
+=== rule 4
+kind: behavior
+quote: or 'FIXME'
+read: hidden=yes public=yes
+read_tests: hidden: test_both_first_wins; public: test_fixme, test_multiple_lines_ordered
+note: the variant does not look for FIXME
+--- find
+    fixme = text.find("FIXME")
+--- replace
+    fixme = -1
+--- end
+=== rule 5
+kind: behavior
+quote: matched case-sensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_sensitive
+note: includes the restatement "lowercase 'todo'/'fixme' is ignored"; the variant matches without regard to case; differs on find_markers("# todo lowercase ignored\n"), for which it returns [(1, 'TODO')]
+--- find
+    todo = text.find("TODO")
+--- replace
+    text = text.upper()
+    todo = text.find("TODO")
+--- end
+=== rule 6
+kind: behavior
+quote: as a plain substring of the comment
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant matches a marker only as a whole word; differs on find_markers("# TODOs left\n"), for which it returns []; every marker of the tests stands as a word of its own
+--- find
+    todo = text.find("TODO")
+--- replace
+    m = __import__("re").search(r"\bTODO\b", text)
+    todo = m.start() if m else -1
+--- end
+--- find
+    fixme = text.find("FIXME")
+--- replace
+    m = __import__("re").search(r"\bFIXME\b", text)
+    fixme = m.start() if m else -1
+--- end
+=== rule 7
+kind: behavior
+quote: A marker counts only when it appears inside an actual comment token - text inside string literals [...] is never reported
+read: hidden=yes public=yes
+read_tests: hidden: test_marker_in_string_not_reported; public: test_marker_in_string_with_hash_in_untokenizable_source
+note: the variant also looks for markers in string tokens. partial: no test has a marker in another kind of token, for example in a name
+--- find
+            if tok.type == tokenize.COMMENT:
+--- replace
+            if tok.type in (tokenize.COMMENT, tokenize.STRING):
+--- end
+=== rule 8
+kind: behavior
+quote: (even a string that itself contains a '#')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_marker_in_string_with_hash_in_untokenizable_source
+note: the variant reads the text of a string from its first '#' on as a comment, and leaves a string without '#' alone; differs on find_markers('s = "a # TODO b"\n'), for which it returns [(1, 'TODO')]; the string of the hidden test has no '#'
+--- find
+            if tok.type == tokenize.COMMENT:
+--- replace
+            if tok.type == tokenize.STRING and "#" in tok.string:
+                tok = tok._replace(type=tokenize.COMMENT, string=tok.string[tok.string.index("#"):])
+            if tok.type == tokenize.COMMENT:
+--- end
+=== rule 9
+kind: behavior
+quote: If both markers appear on one line the one occurring first in the comment text wins
+read: hidden=yes public=no
+read_tests: hidden: test_both_first_wins; public: -
+note: the variant reports TODO whenever both markers appear
+--- find
+    if fixme == -1 or (todo != -1 and todo < fixme):
+--- replace
+    if fixme == -1 or todo != -1:
+--- end
+=== rule 10
+kind: behavior
+quote: at most one result is produced per line
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives one result for every occurrence of the reported marker in the comment; differs on find_markers("# TODO one TODO two\n"), for which it returns [(1, 'TODO'), (1, 'TODO')]; no test repeats a marker in one comment. The case of two different markers on a line belongs to rule 9
+--- find
+    results: dict[int, str] = {}
+--- replace
+    results: dict[int, str] = {}
+    counts: dict[int, int] = {}
+--- end
+--- find
+                        results[line] = marker
+--- replace
+                        results[line] = marker
+                        counts[line] = tok.string.count(marker)
+--- end
+--- find
+    return [(line, results[line]) for line in sorted(results)]
+--- replace
+    return [(line, results[line]) for line in sorted(results) for _ in range(counts[line])]
+--- end
+=== rule 11
+kind: behavior
+quote: and results are ordered by line number
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_lines_ordered
+note: the tokens come in the order of the lines without any sort, so the variant returns the results in descending order of the line; differs on find_markers("# TODO a\n# FIXME b\n"), for which it returns [(2, 'FIXME'), (1, 'TODO')]; every hidden test has at most one result
+--- find
+    return [(line, results[line]) for line in sorted(results)]
+--- replace
+    return [(line, results[line]) for line in sorted(results, reverse=True)]
+--- end
+=== rule 12
+kind: behavior
+quote: If the source cannot be fully tokenized (e.g. an unclosed bracket [...]) the comments tokenized before the failure are still reported
+read: hidden=yes public=yes
+read_tests: hidden: test_comment_before_tokenize_failure_still_reported; public: test_marker_in_string_with_hash_in_untokenizable_source
+note: the variant lets the error of the tokenizer pass unless its message names a string, so a source with an unclosed bracket raises tokenize.TokenError. The two named kinds of failure are taken as two rules (this one and rule 13)
+--- find
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+--- replace
+    except (tokenize.TokenError, IndentationError, SyntaxError) as exc:
+        if "string" not in str(exc):
+            raise
+--- end
+=== rule 13
+kind: behavior
+quote: If the source cannot be fully tokenized (e.g. an unclosed [...] string) the comments tokenized before the failure are still reported
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the error of the tokenizer pass when its message names a string; differs on find_markers("x = 1  # TODO keep\ny = 'abc\n"), for which it raises tokenize.TokenError; the two sources of the tests that cannot be tokenized have an unclosed bracket
+--- find
+    except (tokenize.TokenError, IndentationError, SyntaxError):
+--- replace
+    except (tokenize.TokenError, IndentationError, SyntaxError) as exc:
+        if "string" in str(exc):
+            raise
+--- end
+=== rule 14
+kind: behavior
+quote: and nothing else is - there is no raw text fallback
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_marker_in_string_with_hash_in_untokenizable_source
+note: after a failure the variant scans the raw text of every line from its first '#' on; differs on find_markers('data = [\n    "x = 1  # TODO",\n'), for which it returns [(2, 'TODO')]; the source of the hidden test with a failure has no '#' outside its comment
+--- find
+        # report markers that live inside string literals.
+        pass
+--- replace
+        # report markers that live inside string literals.
+        for n, text in enumerate(source.splitlines(), 1):
+            if "#" in text and n not in results:
+                marker = _markers_from_comment(text[text.index("#"):])
+                if marker is not None:
+                    results[n] = marker
+--- end
+=== rule 15
+kind: example
+quote: Example: 'x = 1  # TODO fix' on line 1 -> [(1, 'TODO')].
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the source of the example; the hidden test test_basic_todo passes it with an added newline. The variant differs on find_markers("x = 1  # TODO fix")
+--- append
+_reference = find_markers
+
+
+def find_markers(source):
+    if source == "x = 1  # TODO fix":
+        return []
+    return _reference(source)
+--- end

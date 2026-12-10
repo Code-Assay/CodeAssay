@@ -1,0 +1,339 @@
+task: task246
+=== rule 1
+kind: behavior
+quote: Text outside braces is copied unchanged
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant percent-encodes text outside braces as the reserved expansion does (RFC 6570 itself encodes literal text in this way), so only characters outside the reserved and the unreserved set change. Every test has only such characters as "/", "-" and letters outside braces; differs on expand("a b{v}", {"v": 1}), which gives "a%20b1" in the variant. A variant that drops or fully encodes the text would fail test_worked_examples
+--- find
+        else:
+            out.append(ch)
+            i += 1
+--- replace
+        else:
+            out.append(_encode(ch, True))
+            i += 1
+--- end
+=== rule 2
+kind: behavior
+quote: each variable's value is converted with str()
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_numbers_and_empty_string_values; public: test_multiple_variables_joined_by_commas_skipping_missing, test_variable_names_may_start_with_underscore
+--- find
+    text = str(value)
+--- replace
+    text = value
+--- end
+=== rule 3
+kind: behavior
+quote: percent-encoded [...] keeping only the unreserved characters A-Z, a-z, 0-9, '-', '.', '_', '~'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simple_expansion_encodes_reserved_characters
+note: the variant also keeps "/", as urllib.parse.quote does by default; differs on expand("{v}", {"v": "x/y"}). The hidden tests encode only a space in a simple or query value, and test_literal_text_is_copied_and_unreserved_kept checks that the unreserved characters are kept
+--- find
+        if ch in _UNRESERVED or (keep_reserved and ch in _RESERVED):
+--- replace
+        if ch in _UNRESERVED or ch == "/" or (keep_reserved and ch in _RESERVED):
+--- end
+=== rule 4
+kind: behavior
+quote: percent-encoded as UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_is_percent_encoded_as_utf8_uppercase
+note: the rule is the qualifier "as UTF-8". The variant writes the code point of the character in place of its UTF-8 bytes; differs on every character outside ASCII, for example expand("{v}", {"v": "é"}), and no hidden test has one
+--- find
+            out.append("".join(f"%{b:02X}" for b in ch.encode("utf-8")))
+--- replace
+            out.append(f"%{ord(ch):02X}")
+--- end
+=== rule 5
+kind: behavior
+quote: a list [...] value expands to its items encoded the same way
+read: hidden=yes public=no
+read_tests: hidden: test_list_values_join_with_commas; public: -
+note: the variant treats a list like any other value (str() of the list)
+--- find
+    if isinstance(value, (list, tuple)):
+--- replace
+    if isinstance(value, tuple):
+--- end
+=== rule 6
+kind: behavior
+quote: or tuple value expands to its items encoded the same way
+read: hidden=yes public=no
+read_tests: hidden: test_tuple_values_expand_like_lists; public: -
+--- find
+    if isinstance(value, (list, tuple)):
+--- replace
+    if isinstance(value, list):
+--- end
+=== rule 7
+kind: behavior
+quote: and joined by commas
+read: hidden=yes public=no
+read_tests: hidden: test_list_values_join_with_commas, test_tuple_values_expand_like_lists; public: -
+note: the items of a list or tuple. The variant joins them by an encoded comma, as an implementation does that joins first and encodes afterwards
+--- find
+        return ",".join(_encode(v, keep_reserved) for v in value)
+--- replace
+        return "%2C".join(_encode(v, keep_reserved) for v in value)
+--- end
+=== rule 8
+kind: behavior
+quote: the expanded variables are joined by commas
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_variables_joined_by_commas_skipping_missing
+note: the sentence "An expression is '{' + optional operator + a comma-separated list of variable names + '}'" is a definition and is checked through this rule and the rules of the operators. No hidden test has an expression without "?" that lists two variables; differs on expand("{x,y}", {"x": "p", "y": "q"})
+--- find
+    return ",".join(_value(v, op == "+") for _, v in present)
+--- replace
+    return "".join(_value(v, op == "+") for _, v in present)
+--- end
+=== rule 9
+kind: behavior
+quote: a variable that is missing from variables [...] contributes nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_variables_joined_by_commas_skipping_missing
+note: simple and reserved expansion; the query expansion has its own statement (rule 17). The variant raises KeyError for a missing variable; differs on expand("/items/{id}", {})
+--- find
+    return ",".join(_value(v, op == "+") for _, v in present)
+--- replace
+    return ",".join(_value(v, op == "+") for v in [variables[n] for n in names] if v is not None)
+--- end
+=== rule 10
+kind: behavior
+quote: or whose value is None contributes nothing
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: simple and reserved expansion; the query expansion has its own statement (rule 18). The variant converts None with str(); differs on expand("/items/{id}", {"id": None}), which gives "/items/None" in the variant
+--- find
+    return ",".join(_value(v, op == "+") for _, v in present)
+--- replace
+    return ",".join(_value(variables[n], op == "+") for n in names if n in variables)
+--- end
+=== rule 11
+kind: behavior
+quote: and the commas between contributions are only those between present variables
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_variables_joined_by_commas_skipping_missing
+note: the variant keeps an empty place for a variable that is missing or None; differs on expand("{x,y,z}", {"y": "m", "z": "n"}), which gives ",m,n" in the variant
+--- find
+    return ",".join(_value(v, op == "+") for _, v in present)
+--- replace
+    return ",".join("" if variables.get(n) is None else _value(variables[n], op == "+") for n in names)
+--- end
+=== rule 12
+kind: behavior
+quote: The operator '+' (reserved expansion) works the same but additionally keeps the reserved characters ':/?#[]@!$&'()*+,;='
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_unicode_is_percent_encoded_as_utf8_uppercase, test_variable_names_may_start_with_underscore
+note: "works the same" applies the rules 2 to 11 to this operator and is not a rule of its own. partial: the tests have only "/" of the eighteen reserved characters in a value of a reserved expansion
+--- find
+        if ch in _UNRESERVED or (keep_reserved and ch in _RESERVED):
+--- replace
+        if ch in _UNRESERVED:
+--- end
+=== rule 13
+kind: behavior
+quote: and existing percent-triplets '%XX' unencoded
+read: hidden=yes public=no
+read_tests: hidden: test_reserved_expansion_keeps_percent_triplets_and_encodes_others, test_kept_percent_triplets_are_uppercased; public: -
+note: the variant encodes every "%" as "%25"
+--- find
+        if keep_reserved and ch == "%" and _TRIPLET.match(text, i):
+            out.append(text[i:i + 3].upper())
+            i += 3
+            continue
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: with their hexadecimal digits written in uppercase
+read: hidden=yes public=no
+read_tests: hidden: test_kept_percent_triplets_are_uppercased; public: -
+--- find
+            out.append(text[i:i + 3].upper())
+--- replace
+            out.append(text[i:i + 3])
+--- end
+=== rule 15
+kind: behavior
+quote: The operator '?' (form-style query expansion) produces '?' followed by 'name=value' pairs
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_query_expansion_with_none_and_missing, test_numbers_and_empty_string_values, test_tuple_values_expand_like_lists; public: -
+note: the variant leaves out the leading "?"
+--- find
+        return "?" + "&".join(f"{n}={_value(v, False)}" for n, v in present)
+--- replace
+        return "&".join(f"{n}={_value(v, False)}" for n, v in present)
+--- end
+=== rule 16
+kind: behavior
+quote: joined by '&'
+read: hidden=yes public=no
+read_tests: hidden: test_query_expansion_with_none_and_missing; public: -
+note: the variant joins the pairs by ";"
+--- find
+        return "?" + "&".join(f"{n}={_value(v, False)}" for n, v in present)
+--- replace
+        return "?" + ";".join(f"{n}={_value(v, False)}" for n, v in present)
+--- end
+=== rule 17
+kind: behavior
+quote: only for variables that are present
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_query_expansion_with_none_and_missing; public: -
+note: the variant raises KeyError for a missing variable of a query expansion
+--- find
+    if op == "?":
+        if not present:
+--- replace
+    if op == "?":
+        present = [(n, variables[n]) for n in names if variables[n] is not None]
+        if not present:
+--- end
+=== rule 18
+kind: behavior
+quote: and not None
+read: hidden=yes public=no
+read_tests: hidden: test_query_expansion_with_none_and_missing; public: -
+note: the variant writes a pair "name=None" for a variable whose value is None
+--- find
+    if op == "?":
+        if not present:
+--- replace
+    if op == "?":
+        present = [(n, variables[n]) for n in names if n in variables]
+        if not present:
+--- end
+=== rule 19
+kind: behavior
+quote: each value encoded as in simple expansion
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant encodes the values of a query expansion as the reserved expansion does. The values of the query expansions in the hidden tests hold only letters, digits and a space; differs on expand("{?q}", {"q": "a&b"}), which gives "?q=a&b" in the variant
+--- find
+        return "?" + "&".join(f"{n}={_value(v, False)}" for n, v in present)
+--- replace
+        return "?" + "&".join(f"{n}={_value(v, True)}" for n, v in present)
+--- end
+=== rule 20
+kind: behavior
+quote: when no listed variable is present the expression expands to the empty string
+read: hidden=yes public=no
+read_tests: hidden: test_query_expansion_with_none_and_missing; public: -
+note: the variant expands to "?"
+--- find
+        if not present:
+            return ""
+--- replace
+        if not present:
+            return "?"
+--- end
+=== rule 21
+kind: behavior
+quote: Percent-encoding uses uppercase hexadecimal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_simple_expansion_encodes_reserved_characters, test_unicode_is_percent_encoded_as_utf8_uppercase
+note: the hidden tests encode only a space (%20) and a percent sign (%25), which have no letter; differs on expand("{v}", {"v": "a:b"}), which gives "a%3ab" in the variant
+--- find
+            out.append("".join(f"%{b:02X}" for b in ch.encode("utf-8")))
+--- replace
+            out.append("".join(f"%{b:02x}" for b in ch.encode("utf-8")))
+--- end
+=== rule 22
+kind: behavior
+quote: Errors raise ValueError: an unbalanced '{'
+read: hidden=yes public=no
+read_tests: hidden: test_unbalanced_braces_raise_value_error; public: -
+note: the variant copies the rest of the template as text
+--- find
+            if close < 0:
+                raise ValueError("unbalanced '{'")
+--- replace
+            if close < 0:
+                out.append(template[i:])
+                break
+--- end
+=== rule 23
+kind: behavior
+quote: Errors raise ValueError: an unbalanced [...] or '}'
+read: hidden=yes public=no
+read_tests: hidden: test_unbalanced_braces_raise_value_error; public: -
+note: the variant copies the "}" as text
+--- find
+        elif ch == "}":
+            raise ValueError("unbalanced '}'")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: Errors raise ValueError: [...] an empty expression '{}'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_expression_and_bad_operator_raise_value_error
+note: the variant expands "{}" to the empty string; differs on expand("/a{}/b", {})
+--- find
+    if body == "":
+        raise ValueError("empty expression")
+--- replace
+    if body == "":
+        return ""
+--- end
+=== rule 25
+kind: behavior
+quote: Errors raise ValueError: [...] an operator other than '+' and '?'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_expression_and_bad_operator_raise_value_error
+note: without the check of the operator the check of the names still raises ValueError on every input, so the variant follows step 2: it accepts the other operators of RFC 6570 ("#", ".", "/", ";", "&") and expands them like a simple expansion; differs on expand("{/seg}", {"seg": "a"})
+--- find
+    if body[0] in "+?":
+--- replace
+    if body[0] in "+?#./;&":
+--- end
+=== rule 26
+kind: behavior
+quote: Errors raise ValueError: [...] an empty variable name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_variable_name_raises_value_error
+note: the variant skips an empty name; differs on expand("{a,,b}", {"a": 1, "b": 2})
+--- find
+    names = body.split(",")
+--- replace
+    names = [n for n in body.split(",") if n]
+--- end
+=== rule 27
+kind: behavior
+quote: Errors raise ValueError: [...] or a variable name containing characters other than ASCII letters, digits, and underscore
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_variable_name_raises_value_error, test_newline_in_variable_name_raises_value_error
+note: the variant rejects only an empty name. "(the whole name must match)" repeats this rule for a character at the end of a name and is not a rule of its own; differs on expand("{a.b}", {"a": 1})
+--- find
+        if not _NAME.fullmatch(name):
+--- replace
+        if name == "":
+--- end
+=== rule 28
+kind: behavior
+quote: ASCII letters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the qualifier "ASCII". The variant accepts every letter and digit that \w matches; differs on expand("{é}", {"é": 1}), which gives "1" in the variant
+--- find
+_NAME = re.compile(r"^[A-Za-z0-9_]+$")
+--- replace
+_NAME = re.compile(r"^\w+$")
+--- end
+=== rule 29
+kind: example
+quote: Example: expand('/users/{id}{?page,sort}', {'id': 'a b', 'page': 2}) == '/users/a%20b?page=2' and expand('{+path}/x', {'path': '/a/b'}) == '/a/b/x'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_expand = expand
+
+
+def expand(template, variables):
+    if (template, variables) in (("/users/{id}{?page,sort}", {"id": "a b", "page": 2}), ("{+path}/x", {"path": "/a/b"})):
+        return ""
+    return _reference_expand(template, variables)
+--- end

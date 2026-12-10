@@ -1,0 +1,215 @@
+task: task181
+=== rule 1
+kind: behavior
+quote: Every dimension must be an int or float [...] otherwise raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_dimensions
+note: the variant drops the type check, so the comparison with 0 raises TypeError; differs on Rectangle("3", 4). The statement holds for all four dimension arguments; no hidden test passes an invalid dimension
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 2
+kind: behavior
+quote: (bool is rejected) [...] otherwise raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_dimensions
+note: differs on Square(True), which the variant accepts
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if not isinstance(value, (int, float)):
+--- end
+=== rule 3
+kind: behavior
+quote: that is > 0, otherwise raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_dimensions
+note: differs on Circle(0) and Rectangle(-1, 2), which the variant accepts
+--- find
+    if value <= 0:
+        raise ValueError(f"{name} must be > 0")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: Each shape exposes accept(visitor) which [...] returns its result
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perimeter_visitor_all_shapes, test_total_area_sums; public: test_area_visitor_all_shapes, test_total_area_returns_float
+note: one statement for the three classes; the variant drops the return in Square.accept. The words "dispatches to the correct visitor method" are spelled out by rules 5 to 7
+--- find
+        return visitor.visit_square(self)
+--- replace
+        visitor.visit_square(self)
+--- end
+=== rule 5
+kind: behavior
+quote: Circle.accept calls visitor.visit_circle(self)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dispatch_uses_correct_method
+note: the variant does not call the visitor and computes the value by the class of the visitor, so the results for the two given visitors stay as they are; differs on a visitor of another class, whose visit_circle is not called
+--- find
+        return visitor.visit_circle(self)
+--- replace
+        if isinstance(visitor, PerimeterVisitor):
+            return 2.0 * math.pi * self.radius
+        return math.pi * self.radius * self.radius
+--- end
+=== rule 6
+kind: behavior
+quote: Rectangle.accept calls visitor.visit_rectangle(self)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dispatch_uses_correct_method
+note: variant as for rule 5; differs on a visitor of another class, whose visit_rectangle is not called
+--- find
+        return visitor.visit_rectangle(self)
+--- replace
+        if isinstance(visitor, PerimeterVisitor):
+            return 2.0 * (self.width + self.height)
+        return self.width * self.height
+--- end
+=== rule 7
+kind: behavior
+quote: Square.accept calls visitor.visit_square(self)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dispatch_uses_correct_method
+note: variant as for rule 5; differs on a visitor of another class, whose visit_square is not called
+--- find
+        return visitor.visit_square(self)
+--- replace
+        if isinstance(visitor, PerimeterVisitor):
+            return 4.0 * self.side
+        return self.side * self.side
+--- end
+=== rule 8
+kind: behavior
+quote: each implementing visit_circle, visit_rectangle, and visit_square, all returning a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps a dimension as it was passed, so the area of a rectangle or a square with int dimensions is an int; the second replacement keeps the float of total_area (rule 15) as it is. Differs on Square(3).accept(AreaVisitor()), which is the int 9 in the variant. The tests compare such results with == or approx, which an int of the same value passes
+--- find
+    return float(value)
+--- replace
+    return value
+--- find
+    return sum(shape.accept(visitor) for shape in shapes)
+--- replace
+    return float(sum(shape.accept(visitor) for shape in shapes))
+--- end
+=== rule 9
+kind: behavior
+quote: Areas: circle = pi*r*r (use math.pi)
+read: hidden=yes public=yes
+read_tests: hidden: test_total_area_sums; public: test_area_visitor_all_shapes
+note: partial: the only hidden test of the circle area has radius 1, where pi*r and pi*r*r are equal
+--- find
+        return math.pi * shape.radius * shape.radius
+--- replace
+        return math.pi * shape.radius * shape.radius + 1.0
+--- end
+=== rule 10
+kind: behavior
+quote: rectangle = width*height
+read: hidden=yes public=yes
+read_tests: hidden: test_total_area_sums; public: test_area_visitor_all_shapes
+--- find
+        return shape.width * shape.height
+--- replace
+        return shape.width * shape.height + 1.0
+--- end
+=== rule 11
+kind: behavior
+quote: square = side*side
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_total_area_sums; public: test_area_visitor_all_shapes
+--- find
+        return shape.side * shape.side
+--- replace
+        return shape.side * shape.side + 1.0
+--- end
+=== rule 12
+kind: behavior
+quote: Perimeters: circle = 2*pi*r
+read: hidden=yes public=no
+read_tests: hidden: test_perimeter_visitor_all_shapes; public: -
+--- find
+        return 2.0 * math.pi * shape.radius
+--- replace
+        return 2.0 * math.pi * shape.radius + 1.0
+--- end
+=== rule 13
+kind: behavior
+quote: rectangle = 2*(width+height)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_perimeter_visitor_all_shapes; public: -
+--- find
+        return 2.0 * (shape.width + shape.height)
+--- replace
+        return 2.0 * (shape.width + shape.height) + 1.0
+--- end
+=== rule 14
+kind: behavior
+quote: square = 4*side
+read: hidden=yes public=no
+read_tests: hidden: test_perimeter_visitor_all_shapes; public: -
+--- find
+        return 4.0 * shape.side
+--- replace
+        return 4.0 * shape.side + 1.0
+--- end
+=== rule 15
+kind: behavior
+quote: total_area(shapes: list, visitor) -> float
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_total_area_returns_float
+note: the return annotation of the signature. The variant returns an int of the same value when the sum is a whole number; differs on total_area([Square(1)], AreaVisitor()), which is the int 1. The reference itself returns the int 0 for an empty list
+--- find
+    return sum(shape.accept(visitor) for shape in shapes)
+--- replace
+    total = sum(shape.accept(visitor) for shape in shapes)
+    if isinstance(total, float) and total.is_integer():
+        return int(total)
+    return total
+--- end
+=== rule 16
+kind: behavior
+quote: returns the sum of shape.accept(visitor) over all shapes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the statement can be ignored in more than one way; the variant takes the reading that the wording excludes most directly (codebook section 3, step 3): it sums the areas whatever visitor is passed, as the name of the function suggests. Differs on total_area([Square(2)], PerimeterVisitor()), which is 8.0 in the reference and 4.0 in the variant. Every test passes an AreaVisitor; the sum as such is checked by hidden test_total_area_sums
+--- find
+    return sum(shape.accept(visitor) for shape in shapes)
+--- replace
+    return sum(shape.accept(AreaVisitor()) for shape in shapes)
+--- end
+=== rule 17
+kind: behavior
+quote: it must raise TypeError if visitor lacks any of the three visit_ methods (checked via callable attributes before iterating)
+read: hidden=yes public=no
+read_tests: hidden: test_total_area_rejects_incomplete_visitor; public: -
+note: without the check Python raises AttributeError when a shape needs the missing method. partial: no test has a visitor that lacks a method which the shapes of the call do not need, and none has an attribute of that name that is not callable
+--- find
+    for method in ("visit_circle", "visit_rectangle", "visit_square"):
+        if not callable(getattr(visitor, method, None)):
+            raise TypeError(f"visitor missing {method}")
+--- replace
+--- end
+=== rule 18
+kind: example
+quote: Square(3).accept(AreaVisitor()) == 9.0 and Rectangle(2, 5).accept(PerimeterVisitor()) == 14.0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant changes the first call of the example only
+--- append
+_reference_square_accept = Square.accept
+
+
+def _example_accept(self, visitor):
+    if self.side == 3 and type(visitor) is AreaVisitor:
+        return 0.0
+    return _reference_square_accept(self, visitor)
+
+
+Square.accept = _example_accept
+--- end

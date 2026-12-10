@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+3,test,test_rule03_digest_is_taken_from_the_utf8_bytes,,the expected digests are constants computed outside the solution (hashlib and the shasum tool on the UTF-8 bytes)
+8,test,test_rule08_lookup_may_return_a_generator_or_an_iterator,,
+11,test,test_rule11_empty_count_raises_value_error,,
+12,test,test_rule12_unicode_digits_in_count_raise_value_error,,
+14,test,test_rule14_count_with_sign_or_underscore_raises_value_error,,
+19,test,test_rule19_no_matching_line_returns_zero,,
+20,test,test_rule20_empty_password_raises_value_error,,the rule has one password (the empty string); the lines of the lookup differ from those of the public test
+21,test,test_rule21_empty_password_makes_no_lookup,,the rule has one password (the empty string) and the public test uses it too
+22,test,test_rule22_password_that_is_not_a_str_raises_type_error,,"asserted for is_breached only: the sentence stands among the rules of is_breached and names no function, so sha1_prefix is left out"
+23,test,test_rule23_exception_of_the_lookup_propagates_unchanged,,"unchanged is read as the same exception object, which the test asserts for one of its two cases"

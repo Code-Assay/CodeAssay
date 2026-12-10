@@ -1,0 +1,48 @@
+task: task023
+=== rule 1
+kind: behavior
+quote: fib(n) returns the nth Fibonacci number
+read: hidden=yes public=yes
+read_tests: hidden: test_fib_10, test_fib_large, test_fib_1000_no_recursion_error, test_parametrized; public: test_fib_20, test_memo_persists_across_calls
+note: the variant adds 1 in every step of the recurrence and keeps fib(0) and fib(1); "using memoization" is an instruction without a stated consequence and is not a rule
+--- find
+            a, b = b, a + b
+--- replace
+            a, b = b, a + b + 1
+--- end
+=== rule 2
+kind: behavior
+quote: (0-indexed, fib(0)=0, fib(1)=1)
+read: hidden=yes public=yes
+read_tests: hidden: test_base_zero, test_fib_10, test_fib_large, test_parametrized; public: test_fib_20, test_memo_persists_across_calls
+note: the variant starts the sequence at fib(0)=1, fib(1)=1, so every value is the Fibonacci number of the next index
+--- find
+_memo: dict[int, int] = {0: 0, 1: 1}
+--- replace
+_memo: dict[int, int] = {0: 1, 1: 1}
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError for n < 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_raises
+note: no hidden test passes a negative n; differs on fib(-1), which raises KeyError in the variant
+--- find
+    if n < 0:
+        raise ValueError("n must be non-negative")
+--- replace
+--- end
+=== rule 4
+kind: example
+quote: Example: fib(10) -> 55
+read: hidden=yes public=no
+read_tests: hidden: test_fib_10; public: -
+--- append
+_reference = fib
+
+
+def fib(n):
+    if n == 10:
+        return 0
+    return _reference(n)
+--- end

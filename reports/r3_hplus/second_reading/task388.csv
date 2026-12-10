@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule04_stage_that_is_not_callable_raises_type_error,stated,raises TypeError when any element of stages is not callable,
+test_rule05_checks_happen_before_the_source_is_read,stated,both checks happen before anything is read from source,
+test_rule06_empty_stages_return_the_items_of_the_source,stated,"When stages is empty, the function returns every item of source as a list in order",
+test_rule08_fast_stage_is_held_back_by_the_bounded_queues,stated,"because every queue is bounded, a fast stage can never be more than buffer items ahead of the next stage plus the one result it is waiting to put",
+test_rule10_none_is_an_item_and_a_stage_result,stated,so None is a valid item and a valid stage result,
+test_rule11_exception_of_the_source_is_raised,stated,"When source or any stage raises an exception, [...] the same exception is raised from run_pipeline",

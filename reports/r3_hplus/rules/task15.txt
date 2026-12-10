@@ -1,0 +1,210 @@
+task: task15
+=== rule 1
+kind: behavior
+quote: evaluates an arithmetic expression that contains only numeric literals
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a variant without any literal could follow no other rule, so the variant takes the reading that "numeric" excludes most directly: it accepts integer literals only and raises ValueError for a literal with a decimal point. Differs on safe_eval("1.5 + 2"). No test of either suite has a literal that is not an integer
+--- find
+        and isinstance(node.value, (int, float))
+--- replace
+        and isinstance(node.value, int)
+--- end
+=== rule 2
+kind: behavior
+quote: the binary operators + - * / **
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_ops, test_zero_division; public: test_exact_values
+note: one statement for five operators, treated like a statement for several functions (codebook section 1, item 4). The variant supports no binary operator. partial: no hidden test has a binary minus, and no hidden test asserts the value of a division (the public tests have both)
+--- find
+    if isinstance(node, ast.BinOp) and type(node.op) in OPS:
+--- replace
+    if isinstance(node, ast.BinOp) and False:
+--- end
+=== rule 3
+kind: behavior
+quote: unary + and -
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_ops; public: test_exact_values
+note: one statement for two operators, as rule 2. The variant supports no unary operator
+--- find
+    if isinstance(node, ast.UnaryOp) and type(node.op) in OPS:
+--- replace
+    if isinstance(node, ast.UnaryOp) and False:
+--- end
+=== rule 4
+kind: behavior
+quote: and parentheses
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_ops; public: test_exact_values
+note: the variant raises ValueError for every expression with a parenthesis
+--- find
+        tree = ast.parse(expr, mode="eval")
+--- replace
+        if "(" in expr:
+            raise ValueError("unsupported expression")
+        tree = ast.parse(expr, mode="eval")
+--- end
+=== rule 5
+kind: behavior
+quote: returns the result as a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation "-> float" of the signature states the same and is not a rule of its own. The variant keeps an integer literal as an int, so an expression of integers without a division returns an int. Differs on safe_eval("1 + 2"), which returns the int 3. Every test compares with ==, and 3 == 3.0
+--- find
+        return float(node.value)
+--- replace
+        return node.value
+--- end
+=== rule 6
+kind: behavior
+quote: Any other syntax -- names [...] -- raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reject_names_or_calls
+note: in the variant a name has the value 0.0; differs on safe_eval("x + 1"). The hidden expressions with a name have a call or a comprehension as outermost node and are rejected there
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Name):
+        return 0.0
+--- end
+=== rule 7
+kind: behavior
+quote: attribute access [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_reject_attribute_and_dunder_traversal; public: -
+note: in the variant an attribute access has the value 0.0
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Attribute):
+        return 0.0
+--- end
+=== rule 8
+kind: behavior
+quote: function calls [...] raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_reject_attribute_and_dunder_traversal; public: test_reject_names_or_calls, test_reject_import_call, test_reject_lambda
+note: in the variant a call has the value 0.0 and nothing is called
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Call):
+        return 0.0
+--- end
+=== rule 9
+kind: behavior
+quote: subscripts [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a subscript has the value 0.0; differs on safe_eval("[1, 2][0]"). The one hidden expression with a subscript has a call as outermost node and is rejected there
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Subscript):
+        return 0.0
+--- end
+=== rule 10
+kind: behavior
+quote: comprehensions [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_reject_comprehension; public: -
+note: in the variant a comprehension has the value 0.0
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+        return 0.0
+--- end
+=== rule 11
+kind: behavior
+quote: lambdas [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a lambda has the value 0.0; differs on safe_eval("lambda: 1"). The public expression "(lambda: 1)()" has a call as outermost node and is rejected there
+--- find
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+--- replace
+    if isinstance(node, ast.Expression):
+        return _eval(node.body)
+    if isinstance(node, ast.Lambda):
+        return 0.0
+--- end
+=== rule 12
+kind: behavior
+quote: or any other node -- raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_reject_boolean_literal; public: -
+note: in the variant a node that is none of the six named kinds and is not supported has the value 0.0 (a boolean literal, a string, a comparison, an operator outside the list)
+--- find
+    raise ValueError("unsupported expression")
+--- replace
+    if isinstance(node, (ast.Name, ast.Attribute, ast.Call, ast.Subscript, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp, ast.Lambda)):
+        raise ValueError("unsupported expression")
+    return 0.0
+--- end
+=== rule 13
+kind: behavior
+quote: Division by zero raises ZeroDivisionError
+read: hidden=yes public=no
+read_tests: hidden: test_zero_division; public: -
+note: the variant raises ValueError for a division by zero
+--- find
+    except ZeroDivisionError:
+        raise
+--- replace
+    except ZeroDivisionError as e:
+        raise ValueError(str(e))
+--- end
+=== rule 14
+kind: behavior
+quote: a power operation whose exponent has [...] greater than 1000 raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the exponent. Differs on safe_eval("2 ** 1001"), which returns a float in the variant. On the public input "2 ** 999999999" the variant still raises ValueError, because the power of two floats overflows at once and the solution turns every other exception into ValueError; so the public test test_huge_exponent_rejected_quickly does not tell the variant from the reference
+--- find
+        if isinstance(node.op, ast.Pow) and abs(right) > _MAX_EXPONENT:
+            raise ValueError("exponent too large")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: magnitude
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the exponent itself with 1000, so a negative exponent is never rejected; differs on safe_eval("2 ** -1001")
+--- find
+        if isinstance(node.op, ast.Pow) and abs(right) > _MAX_EXPONENT:
+--- replace
+        if isinstance(node.op, ast.Pow) and right > _MAX_EXPONENT:
+--- end
+=== rule 16
+kind: example
+quote: Example: safe_eval("1 + 2*3") -> 7.0
+read: hidden=yes public=no
+read_tests: hidden: test_basic_ops; public: -
+--- append
+_reference = safe_eval
+
+
+def safe_eval(expr):
+    if expr == "1 + 2*3":
+        return 0.0
+    return _reference(expr)
+--- end

@@ -1,0 +1,278 @@
+task: task148
+=== rule 1
+kind: behavior
+quote: parse_duration(text: str) -> int that converts a compact duration string into a total number of seconds (int)
+read: hidden=yes public=no
+read_tests: hidden: test_returns_int_type; public: -
+note: the variant returns the total as a float
+--- find
+    return total
+--- replace
+    return float(total)
+--- end
+=== rule 2
+kind: behavior
+quote: The string is one or more consecutive segments [...] Segments are simply summed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_all_units, test_repeated_units_summed; public: test_order_independent
+note: the variant returns the value of the last segment only
+--- find
+        total += int(value) * _UNITS[unit]
+--- replace
+        total = int(value) * _UNITS[unit]
+--- end
+=== rule 3
+kind: behavior
+quote: 'w'=604800s (week)
+read: hidden=yes public=no
+read_tests: hidden: test_all_units; public: -
+note: the variant counts 302400 seconds for w
+--- find
+"w": 604800
+--- replace
+"w": 302400
+--- end
+=== rule 4
+kind: behavior
+quote: 'd'=86400s (day)
+read: hidden=yes public=yes
+read_tests: hidden: test_all_units; public: test_days
+note: the variant counts 43200 seconds for d
+--- find
+"d": 86400
+--- replace
+"d": 43200
+--- end
+=== rule 5
+kind: behavior
+quote: 'h'=3600s (hour)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_all_units, test_repeated_units_summed; public: test_order_independent, test_large_value
+note: the variant counts 1800 seconds for h
+--- find
+"h": 3600
+--- replace
+"h": 1800
+--- end
+=== rule 6
+kind: behavior
+quote: 'm'=60s (minute)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_all_units, test_multi_digit; public: test_order_independent
+note: the variant counts 30 seconds for m
+--- find
+"m": 60
+--- replace
+"m": 30
+--- end
+=== rule 7
+kind: behavior
+quote: 's'=1s (second)
+read: hidden=yes public=yes
+read_tests: hidden: test_all_units; public: test_single_second
+note: the variant counts 2 seconds for s
+--- find
+"s": 1
+--- replace
+"s": 2
+--- end
+=== rule 8
+kind: behavior
+quote: written in ASCII digits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts every Unicode decimal digit (\d); differs on parse_duration("١h") (ARABIC-INDIC DIGIT ONE), which the variant reads as 3600. No test passes a digit outside ASCII
+--- find
+_SEGMENT = re.compile(r"([0-9]+)([wdhms])")
+--- replace
+_SEGMENT = re.compile(r"(\d+)([wdhms])")
+--- end
+--- find
+_FULL = re.compile(r"(?:[0-9]+[wdhms])+")
+--- replace
+_FULL = re.compile(r"(?:\d+[wdhms])+")
+--- end
+=== rule 9
+kind: behavior
+quote: so units may appear in any order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_order_independent
+note: the variant raises ValueError when a smaller unit stands before a larger one (order w, d, h, m, s; a repeated unit is still accepted); differs on parse_duration("5s2m"), which is 125. Every hidden test writes the units from large to small
+--- find
+    total = 0
+--- replace
+    ranks = ["wdhms".index(u) for _, u in _SEGMENT.findall(text)]
+    if any(a > b for a, b in zip(ranks, ranks[1:])):
+        raise ValueError("units out of order")
+    total = 0
+--- end
+=== rule 10
+kind: behavior
+quote: and may repeat
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_units_summed; public: -
+note: the variant raises ValueError when a unit stands twice
+--- find
+    total = 0
+--- replace
+    seen = [u for _, u in _SEGMENT.findall(text)]
+    if len(set(seen)) != len(seen):
+        raise ValueError("unit repeated")
+    total = 0
+--- end
+=== rule 11
+kind: behavior
+quote: No signs
+read: hidden=yes public=no
+read_tests: hidden: test_sign_raises; public: -
+note: the variant accepts a sign before a number. "non-negative" in the grammar states the same, since a negative number cannot be written without a sign. partial: no test passes a plus sign
+--- find
+_SEGMENT = re.compile(r"([0-9]+)([wdhms])")
+--- replace
+_SEGMENT = re.compile(r"([+-]?[0-9]+)([wdhms])")
+--- end
+--- find
+_FULL = re.compile(r"(?:[0-9]+[wdhms])+")
+--- replace
+_FULL = re.compile(r"(?:[+-]?[0-9]+[wdhms])+")
+--- end
+=== rule 12
+kind: behavior
+quote: decimal points
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decimal_raises
+note: the variant accepts a number with a decimal point and truncates the seconds of the segment; differs on parse_duration("2.5m"), which the variant reads as 150
+--- find
+_SEGMENT = re.compile(r"([0-9]+)([wdhms])")
+--- replace
+_SEGMENT = re.compile(r"([0-9]+(?:\.[0-9]+)?)([wdhms])")
+--- end
+--- find
+_FULL = re.compile(r"(?:[0-9]+[wdhms])+")
+--- replace
+_FULL = re.compile(r"(?:[0-9]+(?:\.[0-9]+)?[wdhms])+")
+--- end
+--- find
+        total += int(value) * _UNITS[unit]
+--- replace
+        total += int(float(value) * _UNITS[unit])
+--- end
+=== rule 13
+kind: behavior
+quote: or whitespace are permitted anywhere
+read: hidden=yes public=yes
+read_tests: hidden: test_whitespace_raises; public: test_leading_space_raises
+note: the variant removes all whitespace before it parses
+--- find
+    if not _FULL.fullmatch(text):
+--- replace
+    text = "".join(text.split())
+    if not _FULL.fullmatch(text):
+--- end
+=== rule 14
+kind: behavior
+quote: and units are case-sensitive (uppercase like 'H' is invalid)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uppercase_unit_raises
+note: the variant lowers the text before it parses; differs on parse_duration("3D"), which the variant reads as 259200
+--- find
+    if not _FULL.fullmatch(text):
+--- replace
+    text = text.lower()
+    if not _FULL.fullmatch(text):
+--- end
+=== rule 15
+kind: behavior
+quote: Raise ValueError for any input that does not fully match this grammar, including the empty string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: the variant returns 0 for the empty string; differs on parse_duration("")
+--- find
+    if not _FULL.fullmatch(text):
+--- replace
+    if text == "":
+        return 0
+    if not _FULL.fullmatch(text):
+--- end
+=== rule 16
+kind: behavior
+quote: a bare number with no unit
+read: hidden=yes public=no
+read_tests: hidden: test_bare_number_raises; public: -
+note: the variant reads a string of ASCII digits alone as seconds
+--- find
+    if not _FULL.fullmatch(text):
+--- replace
+    if re.fullmatch(r"[0-9]+", text):
+        return int(text)
+    if not _FULL.fullmatch(text):
+--- end
+=== rule 17
+kind: behavior
+quote: a unit with no number
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unit_without_number_raises
+note: the variant counts a unit without a number once; differs on parse_duration("m"), which the variant reads as 60
+--- find
+_SEGMENT = re.compile(r"([0-9]+)([wdhms])")
+--- replace
+_SEGMENT = re.compile(r"([0-9]*)([wdhms])")
+--- end
+--- find
+_FULL = re.compile(r"(?:[0-9]+[wdhms])+")
+--- replace
+_FULL = re.compile(r"(?:[0-9]*[wdhms])+")
+--- end
+--- find
+        total += int(value) * _UNITS[unit]
+--- replace
+        total += int(value or 1) * _UNITS[unit]
+--- end
+=== rule 18
+kind: behavior
+quote: an unknown unit letter
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_unit_raises; public: test_mutation_killer_partial_match_rejected
+note: the variant accepts every lowercase ASCII letter as a unit and counts an unknown one as 0 seconds
+--- find
+_SEGMENT = re.compile(r"([0-9]+)([wdhms])")
+--- replace
+_SEGMENT = re.compile(r"([0-9]+)([a-z])")
+--- end
+--- find
+_FULL = re.compile(r"(?:[0-9]+[wdhms])+")
+--- replace
+_FULL = re.compile(r"(?:[0-9]+[a-z])+")
+--- end
+--- find
+        total += int(value) * _UNITS[unit]
+--- replace
+        total += int(value) * _UNITS.get(unit, 0)
+--- end
+=== rule 19
+kind: behavior
+quote: or any stray/whitespace character
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: whitespace is rule 13, signs are rule 11, decimal points rule 12 and letters rule 18; the case this rule adds is any other character. The variant drops every character that is not an ASCII letter, an ASCII digit, whitespace, a sign or a point before it parses; differs on parse_duration("1h,30m"), which the variant reads as 5400. No test passes such a character
+--- find
+    if not _FULL.fullmatch(text):
+--- replace
+    text = re.sub(r"[^0-9A-Za-z\s+.\-]", "", text)
+    if not _FULL.fullmatch(text):
+--- end
+=== rule 20
+kind: example
+quote: Example: parse_duration('1h30m') == 5400 and parse_duration('2d') == 172800.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_days
+note: the variant returns 0 for the two strings of the example. partial: the hidden test makes only the first call; the second call (parse_duration('2d')) is made by the public test only
+--- append
+_reference = parse_duration
+
+
+def parse_duration(text):
+    if text in ("1h30m", "2d"):
+        return 0
+    return _reference(text)
+--- end

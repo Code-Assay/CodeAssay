@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule03_double_quote_as_delimiter_raises,stated,"delimiter must be a single character other than '""' (else raise ValueError)",
+test_rule09_character_after_closing_quote_raises,stated,"After a closing quote the next character must be a delimiter or end-of-line, otherwise raise ValueError",
+test_rule12_whitespace_is_kept_in_every_field,stated,No trimming is done: all whitespace is preserved exactly,
+test_rule13_characters_outside_ascii,stated,the delimiter loses its special meaning inside the quotes [...] matching is done on raw characters (Unicode-safe),

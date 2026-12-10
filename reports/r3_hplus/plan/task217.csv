@@ -1,0 +1,26 @@
+rule,action,test,reason,note
+3,test,test_rule03_each_name_reports_the_line_on_which_it_appears,,"two unpacking targets over several lines; the third input is a parameter list over several lines, a case of the general statement that the parenthesis does not name"
+4,test,test_rule04_names_of_a_multiline_import_report_their_own_line,,
+5,test,test_rule05_every_name_in_dir_builtins_is_a_builtin,,"two exception classes and NotImplemented, names of dir(builtins) that are not built-in functions"
+6,test,test_rule06_builtin_names_starting_with_an_underscore_do_not_count,,"uses __doc__, __spec__, __loader__ and __package__, which are in dir(builtins) of Python 3.12"
+7,test,test_rule07_a_name_bound_twice_gives_two_tuples,,two of the three inputs bind a name twice on one line with the same kind and expect the same tuple twice
+9,test,test_rule09_target_of_an_annotated_assignment_is_assign,,
+10,test,test_rule10_annotated_assignment_without_a_value_is_assign,,
+11,test,test_rule11_target_of_an_augmented_assignment_is_assign,,
+12,test,test_rule12_target_of_the_walrus_operator_is_assign,,
+13,test,test_rule13_as_clause_of_a_with_item_is_assign,,no async with is used because the description does not name it
+14,test,test_rule14_as_clause_of_an_except_handler_is_assign,,the name stands on the line of the except keyword; for a name on a later line the reference reports the line of except
+17,test,test_rule17_name_in_a_starred_unpacking_target_is_assign,,
+19,test,test_rule19_parameter_of_an_async_def_is_param,,
+20,test,test_rule20_parameter_of_a_lambda_is_param,,
+21,test,test_rule21_positional_only_parameter_is_param,,
+22,test,test_rule22_keyword_only_parameter_is_param,,
+23,test,test_rule23_star_args_name_is_param,,
+24,test,test_rule24_double_star_kwargs_name_is_param,,
+26,test,test_rule26_name_of_an_async_def_is_def,,
+27,test,test_rule27_name_of_a_class_is_class,,
+32,test,test_rule32_target_of_an_async_for_is_for,,
+33,test,test_rule33_target_of_a_comprehension_is_for,,a list and a set comprehension; no generator expression because the description says comprehension
+40,test,test_rule40_code_inside_a_class_is_inspected,,
+44,test,test_rule44_equal_line_and_name_are_sorted_by_kind,,
+46,test,test_rule46_has_shadowing_is_true_when_a_builtin_is_bound,,

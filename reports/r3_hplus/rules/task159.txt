@@ -1,0 +1,104 @@
+task: task159
+=== rule 1
+kind: behavior
+quote: computed as dot(a, b) / (norm(a) * norm(b)), where dot is the sum of elementwise products
+read: hidden=yes public=yes
+read_tests: hidden: test_parallel_vectors, test_worked_example_irrational, test_negatives, test_normalization_enforced; public: test_opposite_vectors, test_single_element
+note: the variant returns the dot product without the division by the norms
+--- find
+    return round(dot / (math.sqrt(norm_a) * math.sqrt(norm_b)), 6)
+--- replace
+    return round(dot, 6)
+--- end
+=== rule 2
+kind: behavior
+quote: norm is the Euclidean (L2) length sqrt(sum(x**2))
+read: hidden=yes public=yes
+read_tests: hidden: test_parallel_vectors, test_worked_example_irrational, test_negatives, test_normalization_enforced; public: test_opposite_vectors
+note: the variant takes the sum of the absolute values as the norm. The sentence "Use math.sqrt from the standard library" is an instruction without a stated consequence and is no rule
+--- find
+        norm_a += x * x
+--- replace
+        norm_a += abs(x)
+--- find
+        norm_b += y * y
+--- replace
+        norm_b += abs(y)
+--- find
+    return round(dot / (math.sqrt(norm_a) * math.sqrt(norm_b)), 6)
+--- replace
+    return round(dot / (norm_a * norm_b), 6)
+--- end
+=== rule 3
+kind: behavior
+quote: rounded to 6 decimal places using Python's built-in round
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_irrational, test_normalization_enforced; public: test_opposite_vectors
+note: the variant does not round
+--- find
+    return round(dot / (math.sqrt(norm_a) * math.sqrt(norm_b)), 6)
+--- replace
+    return dot / (math.sqrt(norm_a) * math.sqrt(norm_b))
+--- end
+=== rule 4
+kind: behavior
+quote: The return value is always a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: holds the earlier words "Return the result as a float", which say the same. The division and round already give a float, so by steps 2 and 3 of section 3 the variant takes the reading that "always" excludes: it returns an int when the rounded value is a whole number. Differs on cosine_similarity([1, 2, 3], [2, 4, 6]), which is the int 1 in the variant. The hidden test test_returns_float uses a result that is not whole, and an int 1 is equal to 1.0 in the other tests
+--- find
+    return round(dot / (math.sqrt(norm_a) * math.sqrt(norm_b)), 6)
+--- replace
+    result = round(dot / (math.sqrt(norm_a) * math.sqrt(norm_b)), 6)
+    return int(result) if result == int(result) else result
+--- end
+=== rule 5
+kind: behavior
+quote: Raise ValueError if the vectors have different lengths
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_length_mismatch_raises
+note: the variant computes over the common prefix; differs on cosine_similarity([1, 2, 3], [1, 2]). No hidden test passes vectors of different lengths
+--- find
+    if len(a) != len(b):
+        raise ValueError("vectors must have equal length")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: if either vector is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_raises; public: -
+note: without the check two empty vectors still raise ValueError through the check of the magnitude, so by step 2 of section 3 the variant returns 0.0 for empty vectors
+--- find
+    if not a or not b:
+        raise ValueError("vectors must be non-empty")
+--- replace
+    if not a or not b:
+        return 0.0
+--- end
+=== rule 7
+kind: behavior
+quote: or if either vector has zero magnitude (all-zero vector)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_vector_raises
+note: the variant raises ZeroDivisionError from the division; differs on cosine_similarity([0, 0], [1, 2]). No hidden test passes an all-zero vector with at least one element
+--- find
+    if norm_a == 0 or norm_b == 0:
+        raise ValueError("vectors must have non-zero magnitude")
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Worked examples: cosine_similarity([1, 2, 3], [2, 4, 6]) returns 1.0 (parallel vectors); cosine_similarity([1, 0], [0, 1]) returns 0.0 (orthogonal); cosine_similarity([1, 1], [1, 0]) returns 0.707107 because 1 / (sqrt(2) * 1) = 0.70710678... rounded to 6 places
+read: hidden=yes public=yes
+read_tests: hidden: test_parallel_vectors, test_worked_example_irrational, test_normalization_enforced; public: test_orthogonal_vectors
+note: three separate calls. The variant returns 0.5 for each of them. partial: the hidden suite makes the first and the third call; the second one (orthogonal vectors, 0.0) is made by the public suite only
+--- append
+_reference = cosine_similarity
+
+
+def cosine_similarity(a, b):
+    if (list(a), list(b)) in (([1, 2, 3], [2, 4, 6]), ([1, 0], [0, 1]), ([1, 1], [1, 0])):
+        return 0.5
+    return _reference(a, b)
+--- end

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_directory_with_the_extension_is_not_returned,,only the names of the returned paths are compared
+4,test,test_rule04_extension_without_a_leading_dot,,
+5,test,test_rule05_extension_before_the_final_suffix_does_not_match,,names with two suffixes only; an extension with two parts such as .tar.gz is not used
+6,test,test_rule06_relative_root_gives_absolute_paths,,the working directory is changed to tmp_path with monkeypatch.chdir so that a relative root can be passed
+7,test,test_rule07_parent_parts_of_the_root_are_resolved,,"the root holds a "".."" part; links are not used, since they depend on the platform"
+9,test,test_rule09_order_is_the_order_of_the_path_strings,,the expected order is computed in the test by sorting the path strings; two cases (a file and a directory with the same stem; an upper-case and a lower-case first letter)
+10,test,test_rule10_no_match_gives_an_empty_list,,
+11,none,,no_input,"the example names the directory /src at the root of the file system; a test cannot create it, and the same tree under tmp_path would be other arguments"

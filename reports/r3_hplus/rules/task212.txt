@@ -1,0 +1,330 @@
+task: task212
+=== rule 1
+kind: behavior
+quote: long_functions(source: str, max_statements: int = 20) -> list[tuple[str, int, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module, test_default_threshold_twenty_one_reported; public: test_method_uses_class_dot_name, test_default_threshold_exactly_twenty_not_reported
+note: the return annotation; the tuple of each entry is rule 4. The variant returns a tuple of tuples in place of a list
+--- find
+    return result
+--- replace
+    return tuple(result)
+--- end
+=== rule 2
+kind: behavior
+quote: for every def [...] whose body contains more than max_statements statements
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately, test_nested_statements_counted_recursively; public: test_default_threshold_exactly_twenty_not_reported, test_below_threshold_not_reported, test_docstring_not_counted_but_later_string_expression_is, test_max_statements_one_is_valid
+note: the variant reports every function, whatever its count
+--- find
+    result = [entry for entry in found if entry[2] > max_statements]
+--- replace
+    result = list(found)
+--- end
+=== rule 3
+kind: behavior
+quote: or async def
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has an async def. The variant does not report an async def (its nested functions and its count as a nested statement stay as they are); differs on long_functions("async def f():\n    a = 1\n    b = 2\n", 1), which returns [] in the variant
+--- find
+            out.append((name, node.lineno, _body_count(node)))
+--- replace
+            if isinstance(node, ast.FunctionDef):
+                out.append((name, node.lineno, _body_count(node)))
+--- end
+=== rule 4
+kind: behavior
+quote: a tuple (qualified_name, line, statement_count)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_threshold_twenty_one_reported, test_sorted_by_line_not_by_count; public: test_method_uses_class_dot_name, test_nested_class_qualified_name
+note: the variant returns (qualified_name, statement_count, line)
+--- find
+    return result
+--- replace
+    return [(name, count, line) for name, line, count in result]
+--- end
+=== rule 5
+kind: behavior
+quote: where line is the 1-based line of the def
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sorted_by_line_not_by_count; public: test_method_uses_class_dot_name, test_nested_class_qualified_name
+note: the variant returns the 0-based line
+--- find
+            out.append((name, node.lineno, _body_count(node)))
+--- replace
+            out.append((name, node.lineno - 1, _body_count(node)))
+--- end
+=== rule 6
+kind: behavior
+quote: A statement is any ast.stmt node found in the function body, counted recursively [...] every statement inside its blocks [...] counts as well
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_nested_statements_counted_recursively; public: -
+note: the general statement; the named kinds of compound statements and the named places are rules 8 to 15. The variant counts the statements at the top level of the body only, which breaks rules 8 to 15 by necessity
+--- find
+    return sum(_count_node(stmt) for stmt in body)
+--- replace
+    return len(body)
+--- end
+=== rule 7
+kind: behavior
+quote: a compound statement [...] counts as one statement
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_nested_statements_counted_recursively; public: -
+note: the variant counts the statements inside the six named compound statements and not these statements themselves
+--- find
+    count = 1 if isinstance(node, ast.stmt) else 0
+--- replace
+    count = 1 if isinstance(node, ast.stmt) and not isinstance(node, (ast.If, ast.For, ast.While, ast.With, ast.Try, ast.Match)) else 0
+--- end
+=== rule 8
+kind: behavior
+quote: such as if
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_nested_statements_counted_recursively; public: -
+note: the variant counts an if statement as one statement and does not count the statements inside it
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.If,)):
+--- end
+=== rule 9
+kind: behavior
+quote: such as [...] for
+read: hidden=yes public=no
+read_tests: hidden: test_nested_statements_counted_recursively; public: -
+note: the variant counts a for statement as one statement and does not count the statements inside it
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.For,)):
+--- end
+=== rule 10
+kind: behavior
+quote: such as [...] while
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a while statement. The variant counts a while statement as one statement and does not count the statements inside it; differs on long_functions("def f(n):\n    while n:\n        n -= 1\n", 1), which returns [] in the variant
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.While,)):
+--- end
+=== rule 11
+kind: behavior
+quote: such as [...] with
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a with statement. The variant counts a with statement as one statement and does not count the statements inside it; differs on long_functions("def f(p):\n    with open(p) as h:\n        h.read()\n", 1), which returns [] in the variant
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.With,)):
+--- end
+=== rule 12
+kind: behavior
+quote: such as [...] try
+read: hidden=yes public=no
+read_tests: hidden: test_nested_statements_counted_recursively; public: -
+note: the variant counts a try statement as one statement and does not count the statements inside it
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.Try,)):
+--- end
+=== rule 13
+kind: behavior
+quote: such as [...] or match [...] case bodies
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a match statement. Case bodies exist in a match statement only, so the named kind and the named place are one rule. The variant counts a match statement as one statement and does not count the statements in its case bodies; differs on long_functions("def f(v):\n    match v:\n        case 1:\n            v = 2\n", 1), which returns [] in the variant
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.Match,)):
+--- end
+=== rule 14
+kind: behavior
+quote: else parts
+read: hidden=yes public=no
+read_tests: hidden: test_nested_statements_counted_recursively; public: -
+note: the variant does not count the statements in the else part of an if, for, while or try statement (an elif branch is such a part)
+--- find
+    return count + sum(_count_node(child) for child in ast.iter_child_nodes(node))
+--- replace
+    skipped = node.orelse if isinstance(node, ast.stmt) and hasattr(node, "orelse") else []
+    return count + sum(_count_node(child) for child in ast.iter_child_nodes(node) if child not in skipped)
+--- end
+=== rule 15
+kind: behavior
+quote: except handlers
+read: hidden=yes public=no
+read_tests: hidden: test_nested_statements_counted_recursively; public: -
+note: the variant does not count the statements inside an except handler
+--- find
+    if isinstance(node, _SCOPES):
+--- replace
+    if isinstance(node, _SCOPES + (ast.ExceptHandler,)):
+--- end
+=== rule 16
+kind: behavior
+quote: A nested def, async def, or class statement counts as one statement
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately; public: -
+note: one statement for the three kinds; the variant does not count the nested statement at all. partial: the tests have a nested def only
+--- find
+    if isinstance(node, _SCOPES):
+        return count
+--- replace
+    if isinstance(node, _SCOPES):
+        return 0
+--- end
+=== rule 17
+kind: behavior
+quote: A nested def [...] but the statements inside its body are not counted for the enclosing function
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately; public: -
+note: the variant counts the statements of a nested def for the enclosing function as well
+--- find
+_SCOPES = _FUNCS + (ast.ClassDef,)
+--- replace
+_SCOPES = (ast.AsyncFunctionDef, ast.ClassDef)
+--- end
+=== rule 18
+kind: behavior
+quote: A nested [...] async def [...] but the statements inside its body are not counted for the enclosing function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has an async def. The variant counts the statements of a nested async def for the enclosing function as well; differs on long_functions("def outer():\n    async def inner():\n        a = 1\n        b = 2\n    return inner\n", 2), where the variant reports outer with 4 statements and the reference returns []
+--- find
+_SCOPES = _FUNCS + (ast.ClassDef,)
+--- replace
+_SCOPES = (ast.FunctionDef, ast.ClassDef)
+--- end
+=== rule 19
+kind: behavior
+quote: A nested [...] or class statement [...] but the statements inside its body are not counted for the enclosing function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has a class inside a function. The variant counts the statements of a nested class body for the enclosing function as well; differs on long_functions("def outer():\n    class K:\n        a = 1\n        b = 2\n    return K\n", 2), where the variant reports outer with 4 statements and the reference returns []
+--- find
+_SCOPES = _FUNCS + (ast.ClassDef,)
+--- replace
+_SCOPES = _FUNCS
+--- end
+=== rule 20
+kind: behavior
+quote: a nested function is measured on its own and reported separately
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately; public: -
+note: the variant does not report a function that is defined inside a function
+--- find
+            _collect(node.body, name + ".<locals>.", out)
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: A docstring [...] does not count
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_docstring_not_counted_but_later_string_expression_is
+note: the variant counts the docstring
+--- find
+    if body and _is_docstring(body[0]):
+        body = body[1:]
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: meaning a string expression statement that is the first statement of the function body
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_docstring_not_counted_but_later_string_expression_is
+note: the variant leaves out every string expression statement, not only the first statement of the body; differs on long_functions('def f():\n    a = 1\n    "note"\n    b = 2\n    c = 3\n', 3), which returns [] in the variant
+--- find
+    count = 1 if isinstance(node, ast.stmt) else 0
+--- replace
+    count = 1 if isinstance(node, ast.stmt) and not _is_docstring(node) else 0
+--- end
+=== rule 23
+kind: behavior
+quote: Qualified names join class names with a dot ('Outer.Inner.method' for methods)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_uses_class_dot_name, test_nested_class_qualified_name
+note: no hidden test has a class. The variant reports a method without the names of its classes; differs on a method m of a class C, which is reported as "m"
+--- find
+            _collect(node.body, prefix + node.name + ".", out)
+--- replace
+            _collect(node.body, prefix, out)
+--- end
+=== rule 24
+kind: behavior
+quote: and use '.<locals>.' for functions defined inside functions ('outer.<locals>.inner'
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately; public: -
+note: the case that follows ("or 'C.m.<locals>.helper' for a function inside a method") follows from rule 23 and this rule and is not a rule of its own; no test has it. The variant joins with a dot alone ("outer.inner")
+--- find
+            _collect(node.body, name + ".<locals>.", out)
+--- replace
+            _collect(node.body, name + ".", out)
+--- end
+=== rule 25
+kind: behavior
+quote: Functions with exactly max_statements statements are not reported
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately, test_nested_statements_counted_recursively; public: test_default_threshold_exactly_twenty_not_reported, test_max_statements_one_is_valid
+note: the variant reports a function with exactly max_statements statements
+--- find
+    result = [entry for entry in found if entry[2] > max_statements]
+--- replace
+    result = [entry for entry in found if entry[2] >= max_statements]
+--- end
+=== rule 26
+kind: behavior
+quote: The result is sorted ascending by line
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_counts_as_one_statement_and_is_reported_separately, test_sorted_by_line_not_by_count; public: -
+note: the functions are collected in source order, so a variant without the sort equals the reference; the variant sorts descending by line
+--- find
+    result.sort(key=lambda entry: entry[1])
+--- replace
+    result.sort(key=lambda entry: entry[1], reverse=True)
+--- end
+=== rule 27
+kind: behavior
+quote: Invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_source_raises_syntax_error
+note: the reference has no check to delete (ast.parse raises), so the variant catches the exception and returns []; differs on long_functions("def f(:\n")
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 28
+kind: behavior
+quote: max_statements < 1 raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_max_statements_zero_raises_value_error; public: -
+--- find
+    if max_statements < 1:
+        raise ValueError("max_statements must be >= 1")
+--- replace
+--- end
+=== rule 29
+kind: example
+quote: Example: long_functions('def f(x):\n    """doc"""\n    if x:\n        y = 1\n        z = 2\n    return y\n', 3) -> [('f', 1, 4)] because the if, the two assignments, and the return give 4 statements and the docstring is not counted
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant is a wrapper that returns [] for the source and the limit of the example
+--- append
+_reference = long_functions
+
+
+def long_functions(source, max_statements=20):
+    result = _reference(source, max_statements)
+    if source == 'def f(x):\n    """doc"""\n    if x:\n        y = 1\n        z = 2\n    return y\n' and max_statements == 3:
+        return []
+    return result
+--- end

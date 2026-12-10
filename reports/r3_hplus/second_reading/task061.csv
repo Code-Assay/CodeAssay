@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule03_new_empty_subdirectory_has_size_zero,stated,Returns 0 for an empty directory.,
+test_rule05_path_of_a_regular_file_raises_not_a_directory_error,stated,"if `path` exists but is not a directory (e.g. a regular file), raise NotADirectoryError.",
+test_rule06_links_to_a_file_and_to_a_directory_add_nothing,stated,Symbolic links are neither followed nor counted (only real regular files contribute).,

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_path_with_fewest_edges_is_returned,stated,returns a shortest path (fewest edges) as a list of node names,
+test_rule04_no_path_between_two_nodes_of_the_graph,stated,"If no path exists, return [].",
+test_rule05_neighbour_that_is_not_a_key_has_no_edges,unclear,"A missing node counts as having no edges: if start or end is not a key in graph (and start != end), no path can be found, so return [].","assert bfs_shortest_path(graph, ""A"", ""D"") == [""A"", ""C"", ""D""], where ""B"" is listed as a neighbour of ""A"" but is not a key of graph. Reading 1: ""A missing node counts as having no edges"" is a general rule, so a neighbour that is not a key has no edges, the search goes on and the test holds. Reading 2: the sentence only covers start and end, as its second half says, and ""graph maps each node to a list of its neighbours"" means every node is a key. Under this reading the input is not covered, and a program that looks up graph[""B""] while it expands the neighbour raises KeyError."
+test_rule07_end_that_is_not_a_key_gives_empty_list,stated,"if start or end is not a key in graph (and start != end), no path can be found, so return [].",
+test_rule08_missing_node_as_start_and_end_gives_the_node,stated,"If start == end, return [start]. [...] if start or end is not a key in graph (and start != end)",
+test_rule09_worked_example,stated,"Example: bfs_shortest_path({""A"":[""B""],""B"":[""A"",""C""],""C"":[""B""]}, ""A"", ""C"") -> [""A"",""B"",""C""]",

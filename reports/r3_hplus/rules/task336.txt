@@ -1,0 +1,479 @@
+task: task336
+=== rule 1
+kind: behavior
+quote: Analyze the module body and every function body [...] as a scope
+read: hidden=yes public=no
+read_tests: hidden: test_function_scope_is_independent_of_module_scope; public: -
+note: the variant analyzes the module body only. "Parse source with ast" is an implementation instruction and not a rule
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            _walk(node.body, set(), False, found)
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: separately as a scope
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant starts every function scope with the names that the module scope tracks as strings; differs on "s = ''\ndef f(xs):\n    for x in xs:\n        s += x\n", where the reference returns [] and the variant [(4, 's')]. The function of the hidden test rebinds s itself
+--- find
+    _walk(tree.body, set(), False, found)
+--- replace
+    module_strings = set()
+    _walk(tree.body, module_strings, False, found)
+--- end
+--- find
+            _walk(node.body, set(), False, found)
+--- replace
+            _walk(node.body, set(module_strings), False, found)
+--- end
+=== rule 3
+kind: behavior
+quote: for each simple name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also tracks an attribute target, under the name of the attribute; differs on a method with self.text = '' and, in a loop, self.text += x, where the reference returns [] and the variant reports the line with the name text
+--- find
+        if isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, ast.Name):
+            name = stmt.target.id
+--- replace
+        if isinstance(stmt, ast.AugAssign) and isinstance(stmt.target, (ast.Name, ast.Attribute)):
+            name = getattr(stmt.target, "id", None) or stmt.target.attr
+--- end
+--- find
+                if not isinstance(target, ast.Name):
+--- replace
+                if not isinstance(target, (ast.Name, ast.Attribute)):
+--- end
+--- find
+                name = target.id
+--- replace
+                name = getattr(target, "id", None) or target.attr
+--- end
+=== rule 4
+kind: behavior
+quote: a string literal
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_function_scope_is_independent_of_module_scope, test_nested_blocks_inside_loop_are_scanned, test_statements_after_a_loop_are_still_analyzed; public: test_plain_self_assignment_form, test_empty_module_and_sorted_output
+--- find
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return True
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: an f-string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fstring_and_str_call_initializers
+note: differs on "label = f'{prefix}:'" followed by a loop with label += part
+--- find
+    if isinstance(node, ast.JoinedStr):
+        return True
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: a str(...) call
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fstring_and_str_call_initializers
+note: differs on "total = str(count)" followed by a loop with total += d
+--- find
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "str":
+        return True
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: an augmented [...] assignment that keeps a name already tracked as a string (name += something
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned; public: -
+note: the variant marks the name as not a string after every augmented assignment
+--- find
+                if not isinstance(stmt.op, ast.Add):
+                    strings.discard(name)
+--- replace
+                strings.discard(name)
+--- end
+=== rule 8
+kind: behavior
+quote: or plain assignment that keeps a name already tracked as a string ([...] name = name + something)
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned; public: -
+note: the variant marks the name as not a string after name = name + something. The reference goes beyond the quote: it also marks t as a string after t = s + something when s is tracked as a string
+--- find
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add) and isinstance(node.left, ast.Name):
+        return node.left.id in strings
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: any other binding marks the name as not a string
+read: hidden=yes public=no
+read_tests: hidden: test_rebound_to_non_string_inside_loop_stops_reporting, test_string_rebinding_inside_loop_resumes_reporting; public: -
+note: the variant keeps a name tracked as a string when a plain assignment binds it to another value. "A name rebound inside the loop to a non-string value stops being reported until it is rebound to a string" repeats this rule and rule 28 for the loop. partial: the reference does not treat import, def, class and := as bindings, and no test uses them
+--- find
+                    strings.add(name)
+                else:
+                    strings.discard(name)
+--- replace
+                    strings.add(name)
+--- end
+=== rule 10
+kind: behavior
+quote: including a name inside a tuple
+read: hidden=yes public=yes
+read_tests: hidden: test_annotated_initializers_and_tuple_loop_targets; public: test_tuple_with_as_and_except_as_targets_rebind_names
+--- find
+    elif isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    elif isinstance(target, ast.List):
+--- end
+=== rule 11
+kind: behavior
+quote: a name inside a [...] list [...] target
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a loop body with "[s, n] = pair" followed by s += 'x', for s tracked as a string: the reference returns [] and the variant reports the line
+--- find
+    elif isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    elif isinstance(target, ast.Tuple):
+--- end
+=== rule 12
+kind: behavior
+quote: or starred target
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a loop body with "head, *s = row" followed by s += 'x', for s tracked as a string
+--- find
+    elif isinstance(target, ast.Starred):
+        yield from _names(target.value)
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: a with-as target
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tuple_with_as_and_except_as_targets_rebind_names
+note: differs on a loop body with "with open(name) as t:" and t += 'a' inside it, for t tracked as a string
+--- find
+            for item in stmt.items:
+                if item.optional_vars is not None:
+                    for name in _names(item.optional_vars):
+                        strings.discard(name)
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: and an except-as target
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tuple_with_as_and_except_as_targets_rebind_names
+note: differs on a loop body with "except ValueError as e:" and e += 'a' inside the handler, for e tracked as a string
+--- find
+                if handler.name:
+                    strings.discard(handler.name)
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: a chained assignment such as a = b = '' binds every name to the same value
+read: hidden=yes public=yes
+read_tests: hidden: test_chained_assignment_with_a_tuple_target_still_tracks_the_name_target; public: test_tuple_with_as_and_except_as_targets_rebind_names
+note: the variant binds the first target only
+--- find
+            for target in stmt.targets:
+--- replace
+            for target in stmt.targets[:1]:
+--- end
+=== rule 16
+kind: behavior
+quote: Inside a for or while loop body [...] report (line, name)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_concatenation_outside_loops_is_not_reported
+note: the rule is the limit to loop bodies; the variant reports the two forms everywhere; differs on "s = ''\ns += 'a'\n". The two kinds of loop are rules 17 and 18
+--- find
+                if in_loop and isinstance(stmt.op, ast.Add):
+--- replace
+                if isinstance(stmt.op, ast.Add):
+--- end
+--- find
+                if in_loop and self_concat and name in strings:
+--- replace
+                if self_concat and name in strings:
+--- end
+=== rule 17
+kind: behavior
+quote: Inside a for [...] loop body
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_nested_blocks_inside_loop_are_scanned, test_statements_after_a_loop_are_still_analyzed; public: test_fstring_and_str_call_initializers, test_nested_function_inside_loop_is_not_scanned
+note: the variant does not take the body of a for loop as a loop body
+--- find
+            _walk(stmt.body, strings, True, found)
+--- replace
+            _walk(stmt.body, strings, in_loop or isinstance(stmt, ast.While), found)
+--- end
+=== rule 18
+kind: behavior
+quote: or while loop body
+read: hidden=yes public=yes
+read_tests: hidden: test_statements_after_a_loop_are_still_analyzed; public: test_plain_self_assignment_form, test_empty_module_and_sorted_output
+note: the variant does not take the body of a while loop as a loop body
+--- find
+            _walk(stmt.body, strings, True, found)
+--- replace
+            _walk(stmt.body, strings, in_loop or not isinstance(stmt, ast.While), found)
+--- end
+=== rule 19
+kind: behavior
+quote: including nested if
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned; public: -
+note: the variant does not walk the blocks of an if statement
+--- find
+        for field in ("body", "orelse"):
+--- replace
+        if isinstance(stmt, ast.If):
+            continue
+        for field in ("body", "orelse"):
+--- end
+=== rule 20
+kind: behavior
+quote: including nested [...] with [...] blocks
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned; public: -
+note: the variant does not walk the body of a with statement
+--- find
+            _walk(stmt.body, strings, in_loop, found)
+            continue
+        if isinstance(stmt, _TRIES):
+--- replace
+            continue
+        if isinstance(stmt, _TRIES):
+--- end
+=== rule 21
+kind: behavior
+quote: including nested [...] try blocks
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned, test_try_blocks_are_walked_in_source_order; public: -
+note: the variant does not walk the blocks of a try statement
+--- find
+        if isinstance(stmt, _TRIES):
+            _walk(stmt.body, strings, in_loop, found)
+--- replace
+        if isinstance(stmt, _TRIES):
+            continue
+--- end
+=== rule 22
+kind: behavior
+quote: but not nested function [...] definitions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_inside_loop_is_not_scanned
+note: the variant walks the body of a function that is defined inside a loop as a part of the loop body; differs on a loop with "def helper(v):" and s += v inside it, for s tracked as a string in the module
+--- find
+        if isinstance(stmt, _SCOPES):
+            continue
+--- replace
+        if isinstance(stmt, ast.ClassDef):
+            continue
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if in_loop:
+                _walk(stmt.body, strings, in_loop, found)
+            continue
+--- end
+=== rule 23
+kind: behavior
+quote: or class definitions
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant walks the body of a class that is defined inside a loop as a part of the loop body; differs on a loop with "class Row:" and s += 'a' inside it, for s tracked as a string
+--- find
+        if isinstance(stmt, _SCOPES):
+            continue
+--- replace
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if isinstance(stmt, ast.ClassDef):
+            if in_loop:
+                _walk(stmt.body, strings, in_loop, found)
+            continue
+--- end
+=== rule 24
+kind: behavior
+quote: report (line, name) for an augmented assignment name += expr
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_function_scope_is_independent_of_module_scope, test_nested_blocks_inside_loop_are_scanned; public: test_fstring_and_str_call_initializers, test_empty_module_and_sorted_output
+note: the variant does not report the augmented form. The return annotation list[tuple[int, str]] is repeated by this rule and by the example. partial: no hidden test has an augmented assignment with another operator on a tracked name (the public suite has one)
+--- find
+                if in_loop and isinstance(stmt.op, ast.Add):
+                    found.append((stmt.lineno, name))
+--- replace
+                if in_loop and isinstance(stmt.op, ast.Add):
+                    pass
+--- end
+=== rule 25
+kind: behavior
+quote: and for a plain assignment whose target is name and whose value is a BinOp
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_inside_loop_are_scanned, test_statements_after_a_loop_are_still_analyzed; public: test_plain_self_assignment_form
+note: the variant does not report the plain form
+--- find
+                if in_loop and self_concat and name in strings:
+                    found.append((stmt.lineno, name))
+--- replace
+                if in_loop and self_concat and name in strings:
+                    pass
+--- end
+=== rule 26
+kind: behavior
+quote: with operator Add
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports the plain form for every operator; differs on "s = ''\nfor x in xs:\n    s = s * 2\n"
+--- find
+self_concat = (isinstance(value, ast.BinOp) and isinstance(value.op, ast.Add)
+--- replace
+self_concat = (isinstance(value, ast.BinOp)
+--- end
+=== rule 27
+kind: behavior
+quote: whose left operand is the same name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports every plain assignment of an addition to a tracked name; differs on "s = ''\nfor x in xs:\n    s = x + s\n"
+--- find
+                               and isinstance(value.left, ast.Name) and value.left.id == name)
+--- replace
+                               )
+--- end
+=== rule 28
+kind: behavior
+quote: whenever name is currently tracked as a string at that point
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_rebound_to_non_string_inside_loop_stops_reporting, test_function_scope_is_independent_of_module_scope, test_string_rebinding_inside_loop_resumes_reporting; public: test_loop_target_rebinding_and_other_operators, test_annotated_rebinding_changes_string_tracking
+note: the variant reports the two forms for every name
+--- find
+            if name in strings:
+                if in_loop and isinstance(stmt.op, ast.Add):
+                    found.append((stmt.lineno, name))
+--- replace
+            if in_loop and isinstance(stmt.op, ast.Add):
+                found.append((stmt.lineno, name))
+            if name in strings:
+--- end
+--- find
+                if in_loop and self_concat and name in strings:
+--- replace
+                if in_loop and self_concat:
+--- end
+=== rule 29
+kind: behavior
+quote: The blocks of a compound statement are walked in source order with one shared tracking state
+read: hidden=yes public=no
+read_tests: hidden: test_try_blocks_are_walked_in_source_order; public: -
+note: the variant walks every block of a try statement and of an if statement with its own copy of the state. partial: the hidden test shows the shared state for a try statement only; no test rebinds a name in the body of an if and concatenates it in the else block
+--- find
+            _walk(stmt.body, strings, in_loop, found)
+            for handler in stmt.handlers:
+--- replace
+            _walk(stmt.body, set(strings), in_loop, found)
+            for handler in stmt.handlers:
+--- end
+--- find
+                _walk(handler.body, strings, in_loop, found)
+            _walk(stmt.orelse, strings, in_loop, found)
+            _walk(stmt.finalbody, strings, in_loop, found)
+--- replace
+                _walk(handler.body, set(strings), in_loop, found)
+            _walk(stmt.orelse, set(strings), in_loop, found)
+            _walk(stmt.finalbody, set(strings), in_loop, found)
+--- end
+--- find
+                    _walk(inner, strings, in_loop, found)
+--- replace
+                    _walk(inner, set(strings), in_loop, found)
+--- end
+=== rule 30
+kind: behavior
+quote: for a try statement that is the body, then each except handler, then else, then finally
+read: hidden=yes public=no
+read_tests: hidden: test_try_blocks_are_walked_in_source_order; public: -
+note: the variant walks the handlers after the else and the finally block
+--- find
+            for handler in stmt.handlers:
+                if handler.name:
+                    strings.discard(handler.name)
+                _walk(handler.body, strings, in_loop, found)
+            _walk(stmt.orelse, strings, in_loop, found)
+            _walk(stmt.finalbody, strings, in_loop, found)
+--- replace
+            _walk(stmt.orelse, strings, in_loop, found)
+            _walk(stmt.finalbody, strings, in_loop, found)
+            for handler in stmt.handlers:
+                if handler.name:
+                    strings.discard(handler.name)
+                _walk(handler.body, strings, in_loop, found)
+--- end
+=== rule 31
+kind: behavior
+quote: Results are sorted by line
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the reports in the order in which they were found, the module scope first; differs on a function with a reported loop that stands above a reported loop of the module. In every test the order of finding is the order of the lines
+--- find
+    return sorted(set(found))
+--- replace
+    return list(dict.fromkeys(found))
+--- end
+=== rule 32
+kind: behavior
+quote: then name
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by line only; differs on two reports of one line, "    b += x; a += x", which it returns as b, a
+--- find
+    return sorted(set(found))
+--- replace
+    return sorted(dict.fromkeys(found), key=lambda item: item[0])
+--- end
+=== rule 33
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: the variant returns [] for invalid source
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 34
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check ast.parse raises TypeError for None, as in the hidden test, but it accepts bytes; differs on string_concat_in_loops(b"s = ''\n"), which returns [] in the variant
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 35
+kind: example
+quote: Example: the module s = '' then for x in xs: s += x gives [(3, 's')], and the module n = 0 then for x in xs: n += 1 gives [].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns [(1, 's')] for a source whose syntax tree equals the one of the first module of the example
+--- append
+_reference = string_concat_in_loops
+
+
+def string_concat_in_loops(source):
+    found = _reference(source)
+    if ast.dump(ast.parse(source)) == ast.dump(ast.parse("s = ''\nfor x in xs:\n    s += x\n")):
+        return [(1, "s")]
+    return found
+--- end

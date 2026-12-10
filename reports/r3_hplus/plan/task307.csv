@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_part_that_is_negative_or_no_number_raises_value_error,,"parts with a minus sign and parts that hold a letter; no part with a plus sign or an underscore, which the description does not settle as clearly"
+9,test,test_rule09_numeric_identifiers_are_int_and_the_others_str,,no identifier that holds a hyphen and digits only
+12,test,test_rule12_trailing_newline_or_other_outer_whitespace_raises_value_error,,"three versions with a trailing newline, and a trailing space, a leading tab and a trailing CR LF as further cases of the rule"
+14,test,test_rule14_digits_of_other_scripts_raise_value_error,,"fullwidth, Devanagari and Arabic-Indic digits in a part, in a pre-release identifier and in the build metadata; written as escapes"
+15,test,test_rule15_value_that_is_not_a_str_raises_type_error,,only parse_semver is called (the sentence of the quote is about it)
+16,test,test_rule16_list_with_one_invalid_version_raises_value_error,,"three lists of one element, where a sort makes no comparison, and two longer lists"
+19,test,test_rule19_parts_of_several_digits_compare_as_numbers,,
+27,test,test_rule27_result_is_another_list_than_the_argument,,"asserts that the result is another object than the argument; does not assert that the argument is left unchanged, which the description does not say in these words"
+29,test,test_rule29_versions_of_equal_precedence_keep_input_order,,versions that differ in build metadata only

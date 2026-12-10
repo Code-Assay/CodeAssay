@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule13_average_ranks_are_floats,stated,"""The returned numbers are floats for 'average' and ints for the other methods""",
+test_rule14_other_methods_return_ints,stated,"""The returned numbers are floats for 'average' and ints for the other methods""",
+test_rule16_nan_value_raises_value_error,stated,"""A NaN value raises ValueError""",
+test_rule17_value_that_is_not_a_number_raises_type_error,stated,"""a value that is not an int or float (bool included) raises TypeError""",
+test_rule18_bool_value_raises_type_error,unclear,"""a value that is not an int or float (bool included) raises TypeError""","with pytest.raises(TypeError): rank([False, 2]) (and the two other calls). Reading 1: bool is included among the values that raise TypeError, so the test holds. Reading 2: ""an int or float (bool included)"" means a bool counts as an int, so rank([False, 2]) returns ranks and the test fails. Reading 1 seems the more likely intent, but no other sentence of the description settles it."

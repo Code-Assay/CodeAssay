@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule01_all_rows_are_stored,stated,"batch_insert(db_path, table, rows) inserts all rows in one transaction and returns count.",
+test_rule05_worked_example,stated,"Example: batch_insert(""db.sqlite"", ""items"", [{""name"":""a""}, {""name"":""b""}]) -> 2",

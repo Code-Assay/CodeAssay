@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+4,test,test_rule04_run_of_spaces_between_words_is_collapsed,,
+5,test,test_rule05_leading_and_trailing_spaces_are_ignored,,
+6,test,test_rule06_empty_string_returns_empty_string,,the rule has one input (the empty string) and the public test uses it too
+8,test,test_rule08_worked_example,,

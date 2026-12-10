@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+3,test,test_rule03_header_without_the_prefix_raises_value_error,,"four headers that do not start with bytes=: another word, upper case, a colon in place of =, and a leading space"
+4,test,test_rule04_size_of_another_type_raises_value_error,,
+5,test,test_rule05_negative_size_raises_value_error,,"the variant differs only for a '-n' spec (for 'a-b' and 'a-' it raises RangeNotSatisfiable, which is a ValueError), so the header bytes=-5 is the one that tells them apart"
+6,test,test_rule06_bool_size_raises_value_error,,"only True is used; with False a program that takes it as 0 raises RangeNotSatisfiable, which is a ValueError"
+12,test,test_rule12_spec_of_another_form_raises_value_error,,"digits without a dash, and a dash alone"
+13,test,test_rule13_empty_spec_raises_value_error,,"one of the three headers has a spec of one space, which is empty once the whitespace around it is removed"
+14,test,test_rule14_spec_with_non_digit_characters_raises_value_error,,
+15,test,test_rule15_spec_with_two_dashes_raises_value_error,,
+16,test,test_rule16_pairs_come_in_header_order,,
+20,test,test_rule20_first_position_after_last_is_unsatisfiable,,every 'a-b' spec with a > b in the test has a < size
+21,test,test_rule21_suffix_of_zero_bytes_is_unsatisfiable,,
+22,test,test_rule22_suffix_on_empty_resource_is_unsatisfiable,,with size 0 no spec is satisfiable so the rule is seen through RangeNotSatisfiable (rule 25)
+23,test,test_rule23_end_is_limited_to_the_last_byte,,

@@ -1,0 +1,415 @@
+task: task317
+=== rule 1
+kind: behavior
+quote: TextBuffer() starts empty
+read: hidden=yes public=yes
+read_tests: hidden: test_undo_and_redo_on_empty_stacks_return_false, test_worked_example; public: test_type_errors_for_text_and_positions, test_non_adjacent_inserts_do_not_merge
+note: the variant starts with one space as content
+--- find
+        self._text = ""
+--- replace
+        self._text = " "
+--- end
+=== rule 2
+kind: behavior
+quote: the property text -> str is the current content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_non_adjacent_inserts_do_not_merge
+note: the variant makes text a method, so b.text is not the content
+--- find
+    @property
+    def text(self) -> str:
+--- replace
+    def text(self) -> str:
+--- end
+=== rule 3
+kind: behavior
+quote: insert(self, pos: int, text: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the new content. Differs on the value of TextBuffer().insert(0, "ab"), which no test reads
+--- find
+        self._text = self._text[:pos] + text + self._text[pos:]
+        self._redo.clear()
+--- replace
+        self._text = self._text[:pos] + text + self._text[pos:]
+        self._redo.clear()
+        return self._text
+--- end
+=== rule 4
+kind: behavior
+quote: inserts text at index pos
+read: hidden=yes public=yes
+read_tests: hidden: test_undo_redo_chain_is_consistent; public: test_non_adjacent_inserts_do_not_merge, test_merge_boundary_one_before_end_does_not_merge
+note: the variant puts the text at the end of the content, whatever pos is. The command stores the end as its position, and the merging rule is decided on the positions that were asked for, so undo, redo and merging stay as they are
+--- find
+        if top is not None and top.insert and pos == top.pos + len(top.text):
+            top.text += text
+        else:
+            self._undo.append(_Command(pos, text, True))
+        self._text = self._text[:pos] + text + self._text[pos:]
+--- replace
+        if top is not None and top.insert and pos == top.asked + len(top.text):
+            top.text += text
+        else:
+            command = _Command(len(self._text), text, True)
+            command.asked = pos
+            self._undo.append(command)
+        self._text = self._text + text
+--- end
+=== rule 5
+kind: behavior
+quote: delete(self, pos: int, length: int) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the new content. Differs on the value of b.delete(1, 1) after b.insert(0, "abc"), which no test reads
+--- find
+        self._text = command.apply(self._text)
+        self._redo.clear()
+--- replace
+        self._text = command.apply(self._text)
+        self._redo.clear()
+        return self._text
+--- end
+=== rule 6
+kind: behavior
+quote: removes length characters starting at pos
+read: hidden=yes public=no
+read_tests: hidden: test_deletes_never_merge, test_undo_redo_chain_is_consistent; public: -
+note: the variant removes the last length characters of the content, whatever pos is. The only delete of the public tests that changes the text, delete(1, 2) on "abc", removes the last two characters, so the public suite passes
+--- find
+        command = _Command(pos, self._text[pos : pos + length], False)
+--- replace
+        start = len(self._text) - length
+        command = _Command(start, self._text[start:], False)
+--- end
+=== rule 7
+kind: behavior
+quote: pos and length must be int [...] (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_for_text_and_positions
+note: one rule for both parameters (codebook section 1, item 4). The variant drops the check for int. Python then still raises TypeError for a str and for a float that reaches a slice, so the variant differs only where no slice is taken, for example delete(0.0, 0) and delete(0, 0.0), which return without an error. No hidden test passes a wrong type
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 8
+kind: behavior
+quote: and not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_for_text_and_positions
+note: the variant accepts a bool as an int; differs on insert(True, "a") on an empty buffer (IndexError) and on delete(0, False) (no error)
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if not isinstance(value, int):
+--- end
+=== rule 9
+kind: behavior
+quote: text must be str (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_for_text_and_positions
+note: without the check Python raises TypeError when the text is joined to the content, so the variant replaces it by ValueError (codebook section 3, step 2); differs on insert(0, 5)
+--- find
+            raise TypeError("text must be str")
+--- replace
+            raise ValueError("text must be str")
+--- end
+=== rule 10
+kind: behavior
+quote: pos must satisfy 0 <= pos <= len(self.text), else IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_position_out_of_range_raises_index_error
+note: the variant drops the range check, so a slice takes any int; differs on insert(1, "a") and insert(-1, "a") on an empty buffer. No hidden test passes a pos out of range
+--- find
+        if pos < 0 or pos > len(self._text):
+            raise IndexError("pos out of range")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: length must be >= 0, else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_negative_length_raises_value_error; public: -
+note: the variant drops the check
+--- find
+        if length < 0:
+            raise ValueError("length must be >= 0")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: pos + length must be <= len(self.text), else IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_past_end_raises_index_error
+note: the variant drops the check, so the delete stops at the end of the content; differs on delete(0, 4) after insert(0, "abc")
+--- find
+        if pos + length > len(self._text):
+            raise IndexError("delete past end")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: Inserting an empty string [...] changes nothing and records no command
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant treats an empty string like any other text, so it pushes a command (unless it merges) and clears the redo stack; differs on b.insert(0, ""); b.undo(), which returns True in the variant
+--- find
+        if text == "":
+            return
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: or deleting with length 0 changes nothing and records no command
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant treats length 0 like any other length, so it pushes a command and clears the redo stack; differs on b.delete(0, 0); b.undo(), which returns True in the variant
+--- find
+        if length == 0:
+            return
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: Each other edit becomes a command [...] and is pushed on the undo stack
+read: hidden=yes public=yes
+read_tests: hidden: test_deletes_never_merge, test_undo_redo_chain_is_consistent; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant does not push a delete on the undo stack. Inserts are left as they are, since the merging rules rest on them. The words "with apply and revert" describe the command object, which cannot be seen from outside
+--- find
+        self._undo.append(command)
+        self._text = command.apply(self._text)
+        self._redo.clear()
+--- replace
+        self._text = command.apply(self._text)
+        self._redo.clear()
+--- end
+=== rule 16
+kind: behavior
+quote: any new edit clears the redo stack
+read: hidden=yes public=no
+read_tests: hidden: test_new_edit_after_undo_clears_redo; public: -
+note: the variant keeps the redo stack after an insert and after a delete. partial: the hidden test makes the new edit with insert only
+--- find
+        self._text = self._text[:pos] + text + self._text[pos:]
+        self._redo.clear()
+--- replace
+        self._text = self._text[:pos] + text + self._text[pos:]
+--- end
+--- find
+        self._text = command.apply(self._text)
+        self._redo.clear()
+--- replace
+        self._text = command.apply(self._text)
+--- end
+=== rule 17
+kind: behavior
+quote: when the command on top of the undo stack is an insert command [...] an insert never merges into a delete
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the two clauses state the same condition. The variant also appends the new text to a delete command on top when pos equals its position plus the length of the removed text. Differs on b.insert(0, "abc"); b.delete(0, 1); b.insert(1, "X"); b.undo(), after which the reference has "bc" and the variant "aXbXc". In every test an insert after a delete has another pos or is empty
+--- find
+        if top is not None and top.insert and pos == top.pos + len(top.text):
+--- replace
+        if top is not None and pos == top.pos + len(top.text):
+--- end
+=== rule 18
+kind: behavior
+quote: the new insert has pos equal to that command's position plus the length of its text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_adjacent_inserts_do_not_merge, test_merge_boundary_one_before_end_does_not_merge
+note: the variant also merges an insert whose pos lies inside the run of the command on top or at its start, and puts the new text at that place of the command, so undo and redo stay consistent. Differs on b.insert(0, "ab"); b.insert(1, "c"); b.undo(), after which the reference has "ab" and the variant "". In the hidden tests every insert that follows an insert stands at the end of its run
+--- find
+        if top is not None and top.insert and pos == top.pos + len(top.text):
+            top.text += text
+--- replace
+        if top is not None and top.insert and top.pos <= pos <= top.pos + len(top.text):
+            offset = pos - top.pos
+            top.text = top.text[:offset] + text + top.text[offset:]
+--- end
+=== rule 19
+kind: behavior
+quote: the new text is appended to that command instead of pushing a new one, so one undo removes the whole run
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_deletes_never_merge; public: test_merge_boundary_one_before_end_does_not_merge
+note: the variant never merges and pushes a command for every insert
+--- find
+        if top is not None and top.insert and pos == top.pos + len(top.text):
+            top.text += text
+        else:
+            self._undo.append(_Command(pos, text, True))
+--- replace
+        self._undo.append(_Command(pos, text, True))
+--- end
+=== rule 20
+kind: behavior
+quote: the rule looks only at the top of the undo stack, so it also applies to an insert that is on top after an undo
+read: hidden=yes public=no
+read_tests: hidden: test_deletes_never_merge; public: -
+note: the variant does not merge the first insert that follows an undo
+--- find
+        if top is not None and top.insert and pos == top.pos + len(top.text):
+--- replace
+        if top is not None and top.insert and pos == top.pos + len(top.text) and not getattr(self, "_undone", False):
+--- end
+--- find
+        self._text = self._text[:pos] + text + self._text[pos:]
+--- replace
+        self._text = self._text[:pos] + text + self._text[pos:]
+        self._undone = False
+--- end
+--- find
+        self._redo.append(command)
+--- replace
+        self._redo.append(command)
+        self._undone = True
+--- end
+=== rule 21
+kind: behavior
+quote: a delete never merges
+read: hidden=yes public=no
+read_tests: hidden: test_deletes_never_merge; public: -
+note: the variant merges a delete into a delete command on top that has the same pos, so one undo restores both
+--- find
+        self._undo.append(command)
+        self._text = command.apply(self._text)
+        self._redo.clear()
+--- replace
+        top = self._undo[-1] if self._undo else None
+        self._text = command.apply(self._text)
+        if top is not None and not top.insert and top.pos == pos:
+            top.text += command.text
+        else:
+            self._undo.append(command)
+        self._redo.clear()
+--- end
+=== rule 22
+kind: behavior
+quote: undo(self) -> bool reverts the top command
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_deletes_never_merge; public: test_non_adjacent_inserts_do_not_merge
+note: the variant takes the command from the undo stack and leaves the content as it is
+--- find
+        self._text = command.revert(self._text)
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: moves it to the redo stack
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_undo_redo_chain_is_consistent; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant drops the undone command, so redo finds nothing
+--- find
+        self._redo.append(command)
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: undo(self) -> bool [...] and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_non_adjacent_inserts_do_not_merge
+note: the variant returns None after an undo
+--- find
+        self._redo.append(command)
+        return True
+--- replace
+        self._redo.append(command)
+        return None
+--- end
+=== rule 25
+kind: behavior
+quote: or returns False when the undo stack is empty
+read: hidden=yes public=no
+read_tests: hidden: test_undo_and_redo_on_empty_stacks_return_false, test_undo_redo_chain_is_consistent; public: -
+note: the variant returns None when the undo stack is empty
+--- find
+        if not self._undo:
+            return False
+--- replace
+        if not self._undo:
+            return None
+--- end
+=== rule 26
+kind: behavior
+quote: redo(self) -> bool re-applies
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_undo_redo_chain_is_consistent; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant takes the command from the redo stack and leaves the content as it is. The description does not say that redo puts the command back on the undo stack (the reference does), and no test undoes after a redo
+--- find
+        command = self._redo.pop()
+        self._text = command.apply(self._text)
+--- replace
+        command = self._redo.pop()
+--- end
+=== rule 27
+kind: behavior
+quote: the most recently undone command
+read: hidden=yes public=no
+read_tests: hidden: test_undo_redo_chain_is_consistent; public: -
+note: the variant re-applies the command that was undone first
+--- find
+        command = self._redo.pop()
+--- replace
+        command = self._redo.pop(0)
+--- end
+=== rule 28
+kind: behavior
+quote: redo(self) -> bool [...] and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_undo_redo_chain_is_consistent; public: test_delete_to_exact_end_and_empty_edits_record_nothing
+note: the variant returns None after a redo
+--- find
+        self._undo.append(command)
+        return True
+--- replace
+        self._undo.append(command)
+        return None
+--- end
+=== rule 29
+kind: behavior
+quote: or returns False when the redo stack is empty
+read: hidden=yes public=no
+read_tests: hidden: test_undo_and_redo_on_empty_stacks_return_false, test_new_edit_after_undo_clears_redo; public: -
+note: the variant returns None when the redo stack is empty
+--- find
+        if not self._redo:
+            return False
+--- replace
+        if not self._redo:
+            return None
+--- end
+=== rule 30
+kind: example
+quote: Example: b = TextBuffer(); b.insert(0, 'ab'); b.insert(2, 'c'); b.text == 'abc'; b.undo() returns True and b.text == '' because the two inserts merged; b.redo() returns True and b.text == 'abc'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant records the calls of a buffer and returns False from undo after exactly the two inserts of the example
+--- append
+_Reference = TextBuffer
+
+
+class TextBuffer(_Reference):
+    def __init__(self):
+        super().__init__()
+        self._calls = []
+
+    def insert(self, pos, text):
+        self._calls.append(("insert", pos, text))
+        return super().insert(pos, text)
+
+    def delete(self, pos, length):
+        self._calls.append(("delete", pos, length))
+        return super().delete(pos, length)
+
+    def redo(self):
+        self._calls.append(("redo",))
+        return super().redo()
+
+    def undo(self):
+        self._calls.append(("undo",))
+        result = super().undo()
+        if self._calls == [("insert", 0, "ab"), ("insert", 2, "c"), ("undo",)]:
+            return False
+        return result
+--- end

@@ -1,0 +1,261 @@
+task: task168
+=== rule 1
+kind: behavior
+quote: The value is split into ';'-separated fields
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicate_param_last_wins, test_media_type_and_name_lowercased_value_preserved; public: test_simple_charset, test_multiple_params
+note: the variant splits at ',' in place of ';'
+--- find
+        if ch == ";" and not in_quotes:
+--- replace
+        if ch == "," and not in_quotes:
+--- end
+=== rule 2
+kind: behavior
+quote: but ';' characters INSIDE a double-quoted string do NOT split (quoted strings are honored)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quoted_value_with_semicolon
+note: differs on 'multipart/form-data; name="a;b"'; no hidden test has a ';' inside quotes
+--- find
+        if ch == ";" and not in_quotes:
+--- replace
+        if ch == ";":
+--- end
+=== rule 3
+kind: behavior
+quote: it is stripped of surrounding whitespace
+read: hidden=yes public=no
+read_tests: hidden: test_extra_whitespace_trimmed; public: -
+note: the statement "The FIRST field is the media type" is the frame of rules 3 to 7 and is not a rule of its own
+--- find
+    media = fields[0].strip().lower()
+--- replace
+    media = fields[0].lower()
+--- end
+=== rule 4
+kind: behavior
+quote: The FIRST field is the media type: [...] and LOWERCASED
+read: hidden=yes public=yes
+read_tests: hidden: test_media_type_and_name_lowercased_value_preserved; public: test_worked_example
+--- find
+    media = fields[0].strip().lower()
+--- replace
+    media = fields[0].strip()
+--- end
+=== rule 5
+kind: behavior
+quote: must be 'type/subtype' with exactly one '/' [...] (else ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_media_type_no_slash; public: -
+note: without the check the unpacking of the split raises ValueError as well, so the variant raises TypeError (codebook section 3, step 2). partial: no test has a media type with more than one '/'
+--- find
+    if media.count("/") != 1:
+        raise ValueError(f"invalid media type: {media!r}")
+--- replace
+    if media.count("/") != 1:
+        raise TypeError(f"invalid media type: {media!r}")
+--- end
+=== rule 6
+kind: behavior
+quote: non-empty type [...] (else ValueError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on parse_content_type("/html"), which the variant returns as ("/html", {})
+--- find
+    if type_ == "" or subtype == "":
+--- replace
+    if subtype == "":
+--- end
+=== rule 7
+kind: behavior
+quote: non-empty [...] subtype (else ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_media_type_empty_subtype
+note: differs on parse_content_type("text/"), which the variant returns as ("text/", {})
+--- find
+    if type_ == "" or subtype == "":
+--- replace
+    if type_ == "":
+--- end
+=== rule 8
+kind: behavior
+quote: Each remaining field is a parameter 'name=value'
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicate_param_last_wins; public: test_multiple_params, test_worked_example
+note: the variant reads only the first field after the media type
+--- find
+    for field in fields[1:]:
+--- replace
+    for field in fields[1:2]:
+--- end
+=== rule 9
+kind: behavior
+quote: the name is stripped
+read: hidden=yes public=no
+read_tests: hidden: test_extra_whitespace_trimmed; public: -
+--- find
+        name = raw_name.strip().lower()
+--- replace
+        name = raw_name.lower()
+--- end
+=== rule 10
+kind: behavior
+quote: the name is [...] LOWERCASED
+read: hidden=yes public=yes
+read_tests: hidden: test_media_type_and_name_lowercased_value_preserved; public: test_worked_example
+--- find
+        name = raw_name.strip().lower()
+--- replace
+        name = raw_name.strip()
+--- end
+=== rule 11
+kind: behavior
+quote: the value is stripped
+read: hidden=yes public=no
+read_tests: hidden: test_extra_whitespace_trimmed; public: -
+--- find
+        pvalue = raw_value.strip()
+--- replace
+        pvalue = raw_value
+--- end
+=== rule 12
+kind: behavior
+quote: if it begins with '"', is treated as an RFC-2616 quoted-string (surrounding double quotes removed
+read: hidden=yes public=yes
+read_tests: hidden: test_media_type_and_name_lowercased_value_preserved, test_quoted_value_with_escape; public: test_quoted_value_with_semicolon, test_worked_example
+note: the variant unescapes the value and keeps the two quotes around it
+--- find
+            pvalue = _unquote(pvalue)
+--- replace
+            pvalue = '"' + _unquote(pvalue) + '"'
+--- end
+=== rule 13
+kind: behavior
+quote: and backslash escapes '\\x' -> 'x' unescaped
+read: hidden=yes public=no
+read_tests: hidden: test_quoted_value_with_escape; public: -
+note: the variant removes the quotes and keeps the backslashes
+--- find
+    return "".join(result)
+--- replace
+    return inner
+--- end
+=== rule 14
+kind: behavior
+quote: otherwise taken verbatim (an unquoted token value keeps its original case)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unquoted_value_case_preserved
+note: the variant lowercases a value without quotes; differs on "text/plain; boundary=AaBbCc". The unquoted values of the hidden tests have no upper-case letter
+--- find
+            pvalue = _unquote(pvalue)
+--- replace
+            pvalue = _unquote(pvalue)
+        else:
+            pvalue = pvalue.lower()
+--- end
+=== rule 15
+kind: behavior
+quote: Empty fields produced by doubled [...] ';' are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_and_trailing_semicolons_skipped
+note: the variant skips an empty field only when it is the last field, so the empty field of a doubled ';' reaches the check for '=' and raises ValueError; differs on "text/html;; charset=utf-8"
+--- find
+    for field in fields[1:]:
+        stripped = field.strip()
+        if stripped == "":
+            continue
+--- replace
+    for position, field in enumerate(fields[1:], 1):
+        stripped = field.strip()
+        if stripped == "" and position == len(fields) - 1:
+            continue
+--- end
+=== rule 16
+kind: behavior
+quote: Empty fields produced by [...] trailing ';' are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_and_trailing_semicolons_skipped
+note: the variant skips an empty field only when it is not the last field, so the empty field of a trailing ';' raises ValueError; differs on "text/html; charset=utf-8;"
+--- find
+    for field in fields[1:]:
+        stripped = field.strip()
+        if stripped == "":
+            continue
+--- replace
+    for position, field in enumerate(fields[1:], 1):
+        stripped = field.strip()
+        if stripped == "" and position != len(fields) - 1:
+            continue
+--- end
+=== rule 17
+kind: behavior
+quote: A parameter field with no '=' raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_param_without_equals_rejected; public: -
+note: without the check the unpacking of the split raises ValueError as well, so the variant skips such a field (codebook section 3, step 2)
+--- find
+        if "=" not in stripped:
+            raise ValueError(f"parameter without '=': {field!r}")
+--- replace
+        if "=" not in stripped:
+            continue
+--- end
+=== rule 18
+kind: behavior
+quote: Duplicate parameter names: the LAST occurrence wins
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_param_last_wins; public: -
+note: the variant keeps the first occurrence. partial: no test has two names that are equal only after lowercasing
+--- find
+        params[name] = pvalue
+--- replace
+        params.setdefault(name, pvalue)
+--- end
+=== rule 19
+kind: behavior
+quote: Parameter values keep their case
+read: hidden=yes public=yes
+read_tests: hidden: test_media_type_and_name_lowercased_value_preserved; public: test_worked_example
+note: for a value without quotes the statement repeats rule 14; what it adds is a quoted value, so the variant lowercases a quoted value only. The words "only the media type and parameter NAMES are lowercased" repeat rules 4, 10, 14 and this rule
+--- find
+            pvalue = _unquote(pvalue)
+--- replace
+            pvalue = _unquote(pvalue).lower()
+--- end
+=== rule 20
+kind: behavior
+quote: Return type is tuple[str, dict[str, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_return_type, test_no_params; public: test_simple_charset
+note: the variant returns a list of the two parts. The same type stands in the signature at the start of the description
+--- find
+    return media, params
+--- replace
+    return [media, params]
+--- end
+=== rule 21
+kind: behavior
+quote: (empty dict when there are no parameters)
+read: hidden=yes public=no
+read_tests: hidden: test_no_params, test_return_type; public: -
+note: the variant returns None in place of an empty dict
+--- find
+    return media, params
+--- replace
+    return media, (params or None)
+--- end
+=== rule 22
+kind: example
+quote: Example: parse_content_type('Text/HTML; Charset="UTF-8"; boundary=--x') -> ('text/html', {'charset': 'UTF-8', 'boundary': '--x'}); parse_content_type('multipart/form-data; name="a;b"') -> ('multipart/form-data', {'name': 'a;b'})
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_quoted_value_with_semicolon
+note: no hidden test passes a string of the example; the hidden test with 'Text/HTML; Charset="UTF-8"' leaves out the boundary parameter
+--- append
+_reference = parse_content_type
+
+
+def parse_content_type(value):
+    if value in ('Text/HTML; Charset="UTF-8"; boundary=--x', 'multipart/form-data; name="a;b"'):
+        return ("", {})
+    return _reference(value)
+--- end

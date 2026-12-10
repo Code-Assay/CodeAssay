@@ -1,0 +1,59 @@
+task: task096
+=== rule 1
+kind: behavior
+quote: returns list of simple moving averages
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_window_full, test_parametrized; public: -
+note: the variant returns the sum of each window, not its mean. The public tests have a window of 1, where sum and mean are equal, and a check of the length only
+--- find
+sum(data[i : i + window]) / window
+--- replace
+sum(data[i : i + window])
+--- end
+=== rule 2
+kind: behavior
+quote: output length = len(data)-window+1
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_window_full, test_parametrized; public: test_window_one, test_output_length
+note: the variant leaves out the last window, so the length is len(data)-window
+--- find
+range(len(data) - window + 1)
+--- replace
+range(len(data) - window)
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError if window<=0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_window_zero_raises
+note: the variant has no check: a window of 0 leads to ZeroDivisionError and a negative window to a returned list; differs on moving_average([1, 2, 3], 0). No hidden test passes a window of 0 or below
+--- find
+    if window <= 0:
+        raise ValueError("window must be positive")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: or window>len(data)
+read: hidden=yes public=no
+read_tests: hidden: test_window_too_large_raises; public: -
+note: the variant has no check and returns an empty list
+--- find
+    if window > len(data):
+        raise ValueError("window must not exceed len(data)")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: moving_average([1,2,3,4,5], 3) -> [2.0, 3.0, 4.0]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = moving_average
+
+
+def moving_average(data, window):
+    if data == [1, 2, 3, 4, 5] and window == 3:
+        return []
+    return _reference(data, window)
+--- end

@@ -1,0 +1,476 @@
+task: task214
+=== rule 1
+kind: behavior
+quote: -> list[tuple[int, int, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module; public: test_default_allowed_set_skips_zero_one_two_and_minus_one
+note: return annotation of the signature; the variant returns a tuple of the tuples
+--- find
+    return found
+--- replace
+    return tuple(found)
+--- end
+=== rule 2
+kind: behavior
+quote: returns a tuple (line, col, literal_text) for every numeric literal
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_negative_literal_reported_at_minus_sign; public: test_default_allowed_set_skips_zero_one_two_and_minus_one
+note: the variant returns the tuples as (col, line, literal_text). The later sentence "All other code is checked [...] and expressions on any line" repeats "for every numeric literal" and is no rule of its own, apart from the three named kinds of rules 32 to 34
+--- find
+    return found
+--- replace
+    return [(entry[1], entry[0], entry[2]) for entry in found]
+--- end
+=== rule 3
+kind: behavior
+quote: whose value is not in allowed
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module, test_negative_literal_reported_at_minus_sign; public: test_default_allowed_set_skips_zero_one_two_and_minus_one, test_custom_allowed_set_replaces_default
+note: the variant reports every numeric literal, whatever allowed holds
+--- find
+        if -node.operand.value not in allowed:
+--- replace
+        if True:
+--- end
+--- find
+        if node.value not in allowed:
+--- replace
+        if True:
+--- end
+=== rule 4
+kind: behavior
+quote: line is the 1-based line
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_default_allowed_set_skips_zero_one_two_and_minus_one
+note: the variant counts lines from 0
+--- find
+    return found
+--- replace
+    return [(entry[0] - 1, entry[1], entry[2]) for entry in found]
+--- end
+=== rule 5
+kind: behavior
+quote: col is the 0-based column offset of the literal
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_default_allowed_set_skips_zero_one_two_and_minus_one
+note: the variant counts columns from 1. The reference takes col_offset of the ast node, which counts UTF-8 bytes; the description does not say bytes or characters, and no test has a non-ASCII character before a literal
+--- find
+    return found
+--- replace
+    return [(entry[0], entry[1] + 1, entry[2]) for entry in found]
+--- end
+=== rule 6
+kind: behavior
+quote: literal_text is the literal exactly as written in the source (so 0x1F stays '0x1F' and 1_000 stays '1_000')
+read: hidden=yes public=no
+read_tests: hidden: test_float_hex_and_underscore_literals_keep_source_text; public: -
+note: the variant returns repr of the value, so 0x1F becomes '31'
+--- find
+            text = "-" + ast.get_source_segment(source, node.operand)
+--- replace
+            text = "-" + repr(node.operand.value)
+--- end
+--- find
+            out.append((node.lineno, node.col_offset, ast.get_source_segment(source, node)))
+--- replace
+            out.append((node.lineno, node.col_offset, repr(node.value)))
+--- end
+=== rule 7
+kind: behavior
+quote: A numeric literal is an ast.Constant whose value is an int
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_booleans_and_strings_are_not_numbers; public: test_default_allowed_set_skips_zero_one_two_and_minus_one
+note: the variant does not treat an int constant as a number
+--- find
+        and isinstance(node.value, (int, float, complex))
+--- replace
+        and isinstance(node.value, (float, complex))
+--- end
+=== rule 8
+kind: behavior
+quote: A numeric literal is an ast.Constant whose value is [...] float
+read: hidden=yes public=no
+read_tests: hidden: test_float_hex_and_underscore_literals_keep_source_text; public: -
+note: the variant does not treat a float constant as a number; the public tests have a float only in a skipped place
+--- find
+        and isinstance(node.value, (int, float, complex))
+--- replace
+        and isinstance(node.value, (int, complex))
+--- end
+=== rule 9
+kind: behavior
+quote: or complex
+read: hidden=yes public=no
+read_tests: hidden: test_float_hex_and_underscore_literals_keep_source_text; public: -
+note: the variant does not treat a complex constant as a number
+--- find
+        and isinstance(node.value, (int, float, complex))
+--- replace
+        and isinstance(node.value, (int, float))
+--- end
+=== rule 10
+kind: behavior
+quote: True and False are not numbers
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats a bool constant as a number. The hidden test with True and False uses the default allowed set, in which True (equal to 1) and False (equal to 0) are members, so it passes on the variant. Differs on magic_numbers("a = True\n", set()), where the variant returns [(1, 4, 'True')]
+--- find
+        and isinstance(node.value, (int, float, complex))
+        and not isinstance(node.value, bool)
+--- replace
+        and isinstance(node.value, (int, float, complex))
+--- end
+=== rule 11
+kind: behavior
+quote: strings are never reported
+read: hidden=yes public=no
+read_tests: hidden: test_booleans_and_strings_are_not_numbers; public: -
+note: the variant treats a str constant like a number, so every string that is not in allowed is reported
+--- find
+        and isinstance(node.value, (int, float, complex))
+--- replace
+        and isinstance(node.value, (int, float, complex, str))
+--- end
+=== rule 12
+kind: behavior
+quote: its value is the negated number
+read: hidden=yes public=no
+read_tests: hidden: test_negative_literal_reported_at_minus_sign; public: -
+note: the variant looks up the number without the sign in allowed, so -2 is allowed by default and -3 is reported with allowed={-3}. The clause "so -5 is reported as '-5' and -1 is allowed by default" follows from rules 12 and 14 with the default of the signature and is no rule of its own
+--- find
+        if -node.operand.value not in allowed:
+--- replace
+        if node.operand.value not in allowed:
+--- end
+=== rule 13
+kind: behavior
+quote: its line and col are those of the minus sign
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_negative_literal_reported_at_minus_sign; public: -
+note: the variant reports the position of the number after the sign. partial: no test has the minus sign and the number on different lines, so only col is exercised
+--- find
+            out.append((node.lineno, node.col_offset, text))
+--- replace
+            out.append((node.operand.lineno, node.operand.col_offset, text))
+--- end
+=== rule 14
+kind: behavior
+quote: its text is '-' followed by the literal text
+read: hidden=yes public=no
+read_tests: hidden: test_negative_literal_reported_at_minus_sign; public: -
+note: the variant returns the text of the whole negative literal as written, so "- 6" stays '- 6'
+--- find
+            text = "-" + ast.get_source_segment(source, node.operand)
+--- replace
+            text = ast.get_source_segment(source, node)
+--- end
+=== rule 15
+kind: behavior
+quote: Membership in allowed uses numeric equality, so 1.0 is allowed when 1 is
+read: hidden=yes public=no
+read_tests: hidden: test_float_hex_and_underscore_literals_keep_source_text; public: -
+note: the variant takes a number as allowed only if allowed holds an equal number of the same type
+--- find
+        if -node.operand.value not in allowed:
+--- replace
+        if not any(type(a) is type(node.operand.value) and a == -node.operand.value for a in allowed):
+--- end
+--- find
+        if node.value not in allowed:
+--- replace
+        if not any(type(a) is type(node.value) and a == node.value for a in allowed):
+--- end
+=== rule 16
+kind: behavior
+quote: Three places are skipped entirely, including any literal nested inside them
+read: hidden=yes public=yes
+read_tests: hidden: test_default_argument_values_skipped; public: test_upper_case_module_assignment_skipped
+note: the variant skips the value of a module constant or a default value only when it is itself a literal (or a negative literal), so a literal nested deeper is reported. Subscripts are left as they are, since their nested parts are rules 29 and 30
+--- find
+            skip.add(id(stmt.value))
+--- replace
+            if _is_number(stmt.value) or (isinstance(stmt.value, ast.UnaryOp) and _is_number(stmt.value.operand)):
+                skip.add(id(stmt.value))
+--- end
+--- find
+            skip.update(id(d) for d in defaults if d is not None)
+--- replace
+            skip.update(
+                id(d) for d in defaults
+                if d is not None and (_is_number(d) or (isinstance(d, ast.UnaryOp) and _is_number(d.operand)))
+            )
+--- end
+=== rule 17
+kind: behavior
+quote: the value of an Assign [...] statement placed directly in the module body
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_constant_after_non_assignment_statement_is_still_exempt; public: test_upper_case_module_assignment_skipped
+note: the variant does not skip the value of any Assign statement
+--- find
+            targets = stmt.targets
+--- replace
+            continue
+--- end
+=== rule 18
+kind: behavior
+quote: or AnnAssign
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_upper_case_module_assignment_skipped
+note: the variant does not skip the value of an annotated assignment; differs on magic_numbers("RATE: float = 0.5\n")
+--- find
+            targets = [stmt.target]
+--- replace
+            continue
+--- end
+=== rule 19
+kind: behavior
+quote: whose targets are all
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips the value when at least one target is an upper case name; differs on magic_numbers("A = b = 7\n"), where the reference returns [(1, 8, '7')] and the variant []
+--- find
+        if all(isinstance(t, ast.Name) and _UPPER.fullmatch(t.id) for t in targets):
+--- replace
+        if any(isinstance(t, ast.Name) and _UPPER.fullmatch(t.id) for t in targets):
+--- end
+=== rule 20
+kind: behavior
+quote: plain names [...] (a tuple target [...] is not skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tuple_target_and_nested_bodies_are_checked
+note: the variant also skips the value when a target is a tuple or list of upper case names; differs on magic_numbers("A, B = 3, 4\n")
+--- find
+        if all(isinstance(t, ast.Name) and _UPPER.fullmatch(t.id) for t in targets):
+--- replace
+        if all(
+            all(
+                isinstance(e, ast.Name) and _UPPER.fullmatch(e.id)
+                for e in (t.elts if isinstance(t, (ast.Tuple, ast.List)) else [t])
+            )
+            for t in targets
+        ):
+--- end
+=== rule 21
+kind: behavior
+quote: matching [A-Z][A-Z0-9_]* ([...] or a lower case name is not skipped
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_literal_reported_at_minus_sign, test_booleans_and_strings_are_not_numbers; public: test_default_allowed_set_skips_zero_one_two_and_minus_one, test_upper_case_module_assignment_skipped
+note: the variant skips the value for every plain name. partial: the tests have only names that are all lower case or all upper case letters; a name such as Limit or _LIMIT, which the pattern also excludes, is in no test
+--- find
+        if all(isinstance(t, ast.Name) and _UPPER.fullmatch(t.id) for t in targets):
+--- replace
+        if all(isinstance(t, ast.Name) for t in targets):
+--- end
+=== rule 22
+kind: behavior
+quote: the same assignment inside a function [...] body is not skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_upper_case_module_assignment_skipped
+note: the variant also skips the value of such an assignment that stands directly in a function body; differs on magic_numbers("def f():\n    LOCAL = 42\n"). partial: an assignment inside an if or for block of the module is not "directly in the module body" either, and no test has one
+--- find
+    for stmt in tree.body:
+--- replace
+    bodies = list(tree.body)
+    for scope in ast.walk(tree):
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            bodies.extend(scope.body)
+    for stmt in bodies:
+--- end
+=== rule 23
+kind: behavior
+quote: or class body is not skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_upper_case_module_assignment_skipped
+note: the variant also skips the value of such an assignment that stands directly in a class body; differs on magic_numbers("class C:\n    SIZE = 33\n")
+--- find
+    for stmt in tree.body:
+--- replace
+    bodies = list(tree.body)
+    for scope in ast.walk(tree):
+        if isinstance(scope, ast.ClassDef):
+            bodies.extend(scope.body)
+    for stmt in bodies:
+--- end
+=== rule 24
+kind: behavior
+quote: every default value of a def [...] parameter
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_default_argument_values_skipped; public: -
+note: the variant skips the defaults of async def and lambda only
+--- find
+        if isinstance(node, ast.arguments):
+            defaults = node.defaults + node.kw_defaults
+--- replace
+        if isinstance(node, (ast.AsyncFunctionDef, ast.Lambda)):
+            defaults = node.args.defaults + node.args.kw_defaults
+--- end
+=== rule 25
+kind: behavior
+quote: async def
+read: hidden=yes public=no
+read_tests: hidden: test_default_argument_values_skipped; public: -
+note: the variant skips the defaults of def and lambda only
+--- find
+        if isinstance(node, ast.arguments):
+            defaults = node.defaults + node.kw_defaults
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.Lambda)):
+            defaults = node.args.defaults + node.args.kw_defaults
+--- end
+=== rule 26
+kind: behavior
+quote: or lambda parameter
+read: hidden=yes public=no
+read_tests: hidden: test_default_argument_values_skipped; public: -
+note: the variant skips the defaults of def and async def only
+--- find
+        if isinstance(node, ast.arguments):
+            defaults = node.defaults + node.kw_defaults
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defaults = node.args.defaults + node.args.kw_defaults
+--- end
+=== rule 27
+kind: behavior
+quote: including keyword-only defaults
+read: hidden=yes public=no
+read_tests: hidden: test_default_argument_values_skipped; public: -
+note: the variant skips the defaults of positional parameters only
+--- find
+            defaults = node.defaults + node.kw_defaults
+--- replace
+            defaults = node.defaults
+--- end
+=== rule 28
+kind: behavior
+quote: the whole index expression of a subscript
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_subscript_index_skipped_but_value_checked
+note: the variant does not skip the index of a subscript
+--- find
+        elif isinstance(node, ast.Subscript):
+            skip.add(id(node.slice))
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: including slice bounds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subscript_index_skipped_but_value_checked
+note: the variant does not skip an index that is a slice; differs on magic_numbers("b = xs[3:9]\n")
+--- find
+            skip.add(id(node.slice))
+--- replace
+            if not isinstance(node.slice, ast.Slice):
+                skip.add(id(node.slice))
+--- end
+=== rule 30
+kind: behavior
+quote: and tuple indexes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subscript_index_skipped_but_value_checked
+note: the variant does not skip an index that is a tuple; differs on magic_numbers("c = ys[1, 8]\n")
+--- find
+            skip.add(id(node.slice))
+--- replace
+            if not isinstance(node.slice, ast.Tuple):
+                skip.add(id(node.slice))
+--- end
+=== rule 31
+kind: behavior
+quote: (the subscripted value itself is still checked)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subscript_index_skipped_but_value_checked
+note: the variant skips the whole subscript with its value; differs on magic_numbers("c = (ys * 6)[1]\n")
+--- find
+            skip.add(id(node.slice))
+--- replace
+            skip.add(id(node))
+--- end
+=== rule 32
+kind: behavior
+quote: All other code is checked, including function bodies
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_argument_values_skipped; public: test_upper_case_module_assignment_skipped, test_tuple_target_and_nested_bodies_are_checked
+note: the variant does not look into a def or async def; by necessity a nested function (rule 34) is not checked either
+--- find
+    if id(node) in skip:
+--- replace
+    if id(node) in skip or isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- end
+=== rule 33
+kind: behavior
+quote: class bodies
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_upper_case_module_assignment_skipped, test_tuple_target_and_nested_bodies_are_checked
+note: the variant does not look into a class; no hidden test has a class. Differs on magic_numbers("class C:\n    size = 33\n")
+--- find
+    if id(node) in skip:
+--- replace
+    if id(node) in skip or isinstance(node, ast.ClassDef):
+--- end
+=== rule 34
+kind: behavior
+quote: nested functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tuple_target_and_nested_bodies_are_checked
+note: the variant does not look into a def that stands inside another def; no hidden test has one. Differs on magic_numbers("def outer():\n    def inner():\n        return 5\n    return inner\n")
+--- find
+    return skip
+--- replace
+    for outer in ast.walk(tree):
+        if isinstance(outer, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for inner in ast.walk(outer):
+                if inner is not outer and isinstance(inner, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    skip.add(id(inner))
+    return skip
+--- end
+=== rule 35
+kind: behavior
+quote: The result is sorted by (line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_line_then_col_not_by_traversal_order
+note: the variant does not sort and returns the literals in the order in which the tree is walked; by necessity the order by col (rule 36) is lost as well. In every hidden test the walk already meets the literals in the order of the source. Differs on magic_numbers("@wrap(5)\ndef f():\n    return 6\n"), where the body is walked before the decorator
+--- find
+    found.sort(key=lambda entry: (entry[0], entry[1]))
+--- replace
+--- end
+=== rule 36
+kind: behavior
+quote: sorted by ([...] col)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_line_then_col_not_by_traversal_order
+note: the variant sorts by the line only, so literals of one line stay in the order of the walk; differs on magic_numbers("g(k=8, *[9])\n"), where the starred argument is walked before the keyword
+--- find
+    found.sort(key=lambda entry: (entry[0], entry[1]))
+--- replace
+    found.sort(key=lambda entry: entry[0])
+--- end
+=== rule 37
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=yes
+read_tests: hidden: test_indentation_error_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: without any code ast.parse raises SyntaxError, so the variant replaces it by ValueError (codebook section 3, step 2)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 38
+kind: example
+quote: Example: magic_numbers('LIMIT = 100\ndef f(xs, n=3):\n    y = xs[4] * 7\n    return y * -5\n') -> [(3, 16, '7'), (4, 15, '-5')]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = magic_numbers
+
+
+def magic_numbers(source, allowed={0, 1, -1, 2}):
+    if source == "LIMIT = 100\ndef f(xs, n=3):\n    y = xs[4] * 7\n    return y * -5\n":
+        return []
+    return _reference(source, allowed)
+--- end

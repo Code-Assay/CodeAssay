@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule07_owner_that_is_not_a_str_raises_type_error,stated,Every method except holder takes an owner name and raises TypeError when owner is not a str,
+test_rule08_empty_owner_raises_value_error,stated,and ValueError when it is the empty string,
+test_rule15_holder_of_a_valid_lease_cannot_acquire_again,stated,"It returns False while a valid lease exists, even when owner is the current holder",
+test_rule24_two_threads_that_acquire_at_the_same_moment,stated,"Every method runs its whole check and update under one internal lock, so when many threads call acquire at the same moment exactly one of them succeeds",

@@ -1,0 +1,345 @@
+task: task262
+=== rule 1
+kind: behavior
+quote: class ChannelClosed(RuntimeError)
+read: hidden=yes public=no
+read_tests: hidden: test_waiting_receiver_is_released_by_close_with_channel_closed; public: -
+note: the base class of the exception. The variant derives ChannelClosed from Exception
+--- find
+class ChannelClosed(RuntimeError):
+--- replace
+class ChannelClosed(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: the constructor raises TypeError if capacity is not an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_capacity_below_one_or_bool_raises
+note: no hidden test calls the constructor with a wrong argument; differs on Channel(3.5), which the variant accepts
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int):
+--- replace
+        if isinstance(capacity, bool):
+--- end
+=== rule 3
+kind: behavior
+quote: (bool is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_capacity_below_one_or_bool_raises
+note: differs on Channel(True), which the variant accepts
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int):
+--- replace
+        if not isinstance(capacity, int):
+--- end
+=== rule 4
+kind: behavior
+quote: and ValueError if capacity < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_capacity_below_one_or_bool_raises
+note: differs on Channel(0)
+--- find
+        if capacity < 1:
+            raise ValueError("capacity must be >= 1")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: async send(item: Any) -> None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_capacity_one_send_blocks_exactly_at_capacity
+note: the return annotation. The variant returns True; differs on the value of await Channel(2).send("a")
+--- find
+                self._wake(self._receivers)
+                return
+--- replace
+                self._wake(self._receivers)
+                return True
+--- end
+=== rule 6
+kind: behavior
+quote: appends item
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_async_for_yields_items_in_order_until_closed_and_drained; public: test_capacity_one_send_blocks_exactly_at_capacity
+note: the variant appends a tuple that holds the item. A variant that appends nothing would leave the receivers of the tests waiting without end
+--- find
+                self._items.append(item)
+--- replace
+                self._items.append((item,))
+--- end
+=== rule 7
+kind: behavior
+quote: while the channel already holds capacity items it waits until a receiver takes one
+read: hidden=yes public=yes
+read_tests: hidden: test_waiting_sender_is_released_by_close_and_item_is_not_appended; public: test_producer_of_twenty_items_never_exceeds_capacity_three, test_capacity_one_send_blocks_exactly_at_capacity
+note: the variant appends without a limit. The sentence "Tests observe that a producer sending 20 items into a channel of capacity 3 never sees size above 3 and stays suspended while the channel is full" repeats this rule. "Waiting never uses time.sleep or asyncio.sleep; a waiter suspends on a future that send, receive or close resolves" is an implementation instruction without a stated observable consequence and is not a rule
+--- find
+            if len(self._items) < self._capacity:
+--- replace
+            if True:
+--- end
+=== rule 8
+kind: behavior
+quote: it raises ChannelClosed when the channel is closed, both when called after close()
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty, test_items_sent_before_close_are_still_received_in_order
+note: the variant returns without an error and without appending when send is called on a closed channel
+--- find
+    async def send(self, item):
+        while True:
+--- replace
+    async def send(self, item):
+        if self._closed:
+            return
+        while True:
+--- end
+=== rule 9
+kind: behavior
+quote: it raises ChannelClosed when the channel is closed, both [...] and when close() happens while it is waiting
+read: hidden=yes public=no
+read_tests: hidden: test_waiting_sender_is_released_by_close_and_item_is_not_appended; public: -
+note: send. The variant lets a waiting sender return without an error and without appending when close() wakes it
+--- find
+            await self._wait(self._senders)
+--- replace
+            await self._wait(self._senders)
+            if self._closed:
+                return
+--- end
+=== rule 10
+kind: behavior
+quote: and an item is never appended to a closed channel
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_waiting_sender_is_released_by_close_and_item_is_not_appended; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty, test_items_sent_before_close_are_still_received_in_order
+note: the variant appends the item and then raises ChannelClosed
+--- find
+                raise ChannelClosed("channel is closed")
+--- replace
+                self._items.append(item)
+                raise ChannelClosed("channel is closed")
+--- end
+=== rule 11
+kind: behavior
+quote: async receive() -> Any removes and returns the oldest item
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_async_for_yields_items_in_order_until_closed_and_drained; public: test_producer_of_twenty_items_never_exceeds_capacity_three, test_items_sent_before_close_are_still_received_in_order
+note: the variant returns the newest item. "Items are received in the exact order they were sent" repeats this rule. A variant that does not remove the item would make an async for loop of the tests run without end
+--- find
+                item = self._items.popleft()
+--- replace
+                item = self._items.pop()
+--- end
+=== rule 12
+kind: behavior
+quote: while the channel is empty it waits until an item arrives
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_consumers_receive_each_item_exactly_once; public: -
+note: the variant waits once and does not wait again when it is woken and another receiver has taken the item (IndexError). A variant that does not wait at all would leave the sender of test_multiple_consumers_receive_each_item_exactly_once waiting without end
+--- find
+    async def receive(self):
+        while True:
+            if self._items:
+                item = self._items.popleft()
+                self._wake(self._senders)
+                return item
+            if self._closed:
+                raise ChannelClosed("channel is closed and drained")
+            await self._wait(self._receivers)
+--- replace
+    async def receive(self):
+        if not self._items and not self._closed:
+            await self._wait(self._receivers)
+        if self._items:
+            item = self._items.popleft()
+            self._wake(self._senders)
+            return item
+        if self._closed:
+            raise ChannelClosed("channel is closed and drained")
+        raise IndexError("receive from an empty channel")
+--- end
+=== rule 13
+kind: behavior
+quote: it raises ChannelClosed when the channel is closed and empty, both when called in that state
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_async_for_over_closed_empty_channel_yields_nothing; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty, test_items_sent_before_close_are_still_received_in_order
+note: the variant raises EOFError when receive is called on a closed and empty channel, and still ChannelClosed when close() happens during the wait. A variant that returns a value would make an async for loop of the tests run without end
+--- find
+            if self._closed:
+                raise ChannelClosed("channel is closed and drained")
+            await self._wait(self._receivers)
+--- replace
+            if self._closed:
+                raise EOFError("channel is closed and drained")
+            await self._wait(self._receivers)
+            if self._closed and not self._items:
+                raise ChannelClosed("channel is closed and drained")
+--- end
+=== rule 14
+kind: behavior
+quote: it raises ChannelClosed when the channel is closed and empty, both [...] and when close() happens while it is waiting
+read: hidden=yes public=no
+read_tests: hidden: test_waiting_receiver_is_released_by_close_with_channel_closed; public: -
+note: receive. The variant raises EOFError when close() happens during the wait. The sentence "Tests observe [...] that a receiver waiting on an empty channel is released by close() with ChannelClosed" repeats this rule
+--- find
+            if self._closed:
+                raise ChannelClosed("channel is closed and drained")
+            await self._wait(self._receivers)
+--- replace
+            if self._closed:
+                raise ChannelClosed("channel is closed and drained")
+            await self._wait(self._receivers)
+            if self._closed and not self._items:
+                raise EOFError("channel is closed and drained")
+--- end
+=== rule 15
+kind: behavior
+quote: close() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation. The variant returns True; no test looks at the value of close()
+--- find
+        self._wake(self._senders)
+        self._wake(self._receivers)
+--- replace
+        self._wake(self._senders)
+        self._wake(self._receivers)
+        return True
+--- end
+=== rule 16
+kind: behavior
+quote: is a plain function
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_waiting_receiver_is_released_by_close_with_channel_closed; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty
+note: read only; every test calls close() without await and then asserts its effect. A variant with async def close would never close the channel, so the consumers of test_async_for_yields_items_in_order_until_closed_and_drained would wait without end
+=== rule 17
+kind: behavior
+quote: is idempotent
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty
+note: the variant raises RuntimeError on a second close()
+--- find
+        self._closed = True
+--- replace
+        if self._closed:
+            raise RuntimeError("channel is already closed")
+        self._closed = True
+--- end
+=== rule 18
+kind: behavior
+quote: marks the channel closed
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_async_for_yields_items_in_order_until_closed_and_drained; public: test_close_is_idempotent_and_send_after_close_raises_even_when_empty
+note: seen from outside through the property closed; the errors of send and receive after close() are the rules 8 and 13. The variant keeps the property at False
+--- find
+    def closed(self):
+        return self._closed
+--- replace
+    def closed(self):
+        return False
+--- end
+=== rule 19
+kind: behavior
+quote: and wakes every waiting sender and receiver
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: that close() wakes one waiting sender or receiver is in the rules 9 and 14; the rule here is "every". The variant wakes only the first waiting sender and the first waiting receiver. No test has two tasks that wait when close() is called (in test_multiple_consumers_receive_each_item_exactly_once the last send wakes all consumers before close()); differs for three tasks that wait in receive() on an empty channel, of which two stay suspended in the variant
+--- find
+        self._wake(self._senders)
+        self._wake(self._receivers)
+--- replace
+        for waiters in (self._senders, self._receivers):
+            if waiters:
+                future = waiters.popleft()
+                future.done() or future.set_result(None)
+--- end
+=== rule 20
+kind: behavior
+quote: items already in the channel stay and can still be received
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_waiting_sender_is_released_by_close_and_item_is_not_appended; public: test_items_sent_before_close_are_still_received_in_order
+note: the variant removes the items on close()
+--- find
+        self._closed = True
+--- replace
+        self._closed = True
+        self._items.clear()
+--- end
+=== rule 21
+kind: behavior
+quote: The channel supports async iteration: async for item in channel yields the items in order
+read: hidden=yes public=no
+read_tests: hidden: test_async_for_yields_items_in_order_until_closed_and_drained, test_multiple_consumers_receive_each_item_exactly_once, test_async_for_over_closed_empty_channel_yields_nothing; public: -
+note: the variant yields a tuple that holds the item. A variant without async iteration would end the consumers of test_multiple_consumers_receive_each_item_exactly_once and leave its sender waiting without end
+--- find
+            return await self.receive()
+--- replace
+            return (await self.receive(),)
+--- end
+=== rule 22
+kind: behavior
+quote: and ends without an error once the channel is closed and empty
+read: hidden=yes public=no
+read_tests: hidden: test_async_for_yields_items_in_order_until_closed_and_drained, test_async_for_over_closed_empty_channel_yields_nothing; public: -
+note: the variant lets ChannelClosed leave the loop
+--- find
+            raise StopAsyncIteration
+--- replace
+            raise
+--- end
+=== rule 23
+kind: behavior
+quote: The read-only properties are
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the qualifier "read-only". The variant gives the property capacity a setter; differs on ch = Channel(3); ch.capacity = 9, after which ch.capacity is 9 in the variant. The description does not say what an assignment does (the reference raises AttributeError)
+--- find
+    def capacity(self):
+        return self._capacity
+--- replace
+    def capacity(self):
+        return self._capacity
+
+    @capacity.setter
+    def capacity(self, value):
+        self._capacity = value
+--- end
+=== rule 24
+kind: behavior
+quote: size (number of items currently held)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_waiting_sender_is_released_by_close_and_item_is_not_appended; public: test_capacity_one_send_blocks_exactly_at_capacity
+--- find
+        return len(self._items)
+--- replace
+        return len(self._items) + 1
+--- end
+=== rule 25
+kind: behavior
+quote: The read-only properties are [...] capacity
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_capacity_below_one_or_bool_raises, test_close_is_idempotent_and_send_after_close_raises_even_when_empty
+note: no hidden test reads capacity; differs on Channel(5).capacity
+--- find
+        return self._capacity
+--- replace
+        return self._capacity + 1
+--- end
+=== rule 26
+kind: behavior
+quote: closed (bool)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_capacity_below_one_or_bool_raises
+note: the variant returns 0 or 1
+--- find
+    def closed(self):
+        return self._closed
+--- replace
+    def closed(self):
+        return int(self._closed)
+--- end
+=== rule 27
+kind: example
+quote: Example: ch = Channel(2); await ch.send('a'); await ch.send('b'); ch.size is 2; await ch.receive() returns 'a'; ch.close(); ch.closed is True; await ch.receive() returns 'b'; await ch.receive() raises ChannelClosed; await ch.send('c') raises ChannelClosed; a second ch.close() does nothing
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only; the example is a sequence of calls on one object and cannot be broken alone by a small wrapper. The hidden test makes the calls of the example with the same arguments

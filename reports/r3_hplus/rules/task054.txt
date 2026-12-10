@@ -1,0 +1,120 @@
+task: task054
+=== rule 1
+kind: behavior
+quote: recursively finds all [...] files under `root`
+read: hidden=yes public=no
+read_tests: hidden: test_recursive; public: -
+note: the variant looks only at the entries of root itself
+--- find
+Path(root).rglob(f"*{ext}")
+--- replace
+Path(root).glob(f"*{ext}")
+--- end
+=== rule 2
+kind: behavior
+quote: all regular files
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also returns a directory whose name ends with the extension; no test makes such a directory; differs on a directory named "pkg.py" under root
+--- find
+ if p.is_file())
+--- replace
+)
+--- end
+=== rule 3
+kind: behavior
+quote: whose name ends with the given extension
+read: hidden=yes public=yes
+read_tests: hidden: test_finds_files; public: test_no_match
+note: the variant returns every regular file
+--- find
+Path(root).rglob(f"*{ext}")
+--- replace
+Path(root).rglob("*")
+--- end
+=== rule 4
+kind: behavior
+quote: The extension may be supplied with or without a leading dot: both ".py" and "py" match files ending in ".py"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_without_dot
+note: the form with a dot is the case of rule 3; this rule is the form without a dot. Without the two lines that add the dot the pattern "*py" still finds every file that ends in ".py", so the statement would hold; the variant therefore lets an extension without a dot match nothing (step 2 of section 3). No hidden test passes an extension without a dot; differs on find_by_ext(root, "py") with a file test.py
+--- find
+    if not ext.startswith("."):
+        ext = "." + ext
+--- replace
+    if not ext.startswith("."):
+        return []
+--- end
+=== rule 5
+kind: behavior
+quote: Matching is on the final suffix only
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also returns a file that has the extension as an earlier suffix; no test has a name with two suffixes; differs on a file a.py.bak with the extension ".py"
+--- find
+Path(root).rglob(f"*{ext}") if p.is_file())
+--- replace
+Path(root).rglob(f"*{ext}*") if p.is_file() and ext in p.suffixes)
+--- end
+=== rule 6
+kind: behavior
+quote: Every returned path is absolute
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_returns_absolute_paths
+note: the first sentence says the same ("a sorted list of absolute paths"); the variant returns the paths as they are found, so they are relative when root is relative, and then they are not resolved either; every hidden test passes an absolute root and looks only at the count, the end of the name or the order; differs on a relative root
+--- find
+sorted(str(p.resolve()) for p
+--- replace
+sorted(str(p) for p
+--- end
+=== rule 7
+kind: behavior
+quote: (resolved)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns absolute paths that are not resolved; the public test passes a relative root without ".." and without a link, for which both give the same string; differs on a root that holds a ".." part, for example <dir>/one/../two
+--- find
+sorted(str(p.resolve()) for p
+--- replace
+sorted(str(p.absolute()) for p
+--- end
+=== rule 8
+kind: behavior
+quote: The list is sorted in ascending [...] order
+read: hidden=yes public=no
+read_tests: hidden: test_sorted; public: -
+note: the first sentence says the same ("returns a sorted list"); without the sort the order is that of the file system and can be ascending by chance, so the variant sorts in descending order
+--- find
+    return sorted(str(p.resolve()) for p in Path(root).rglob(f"*{ext}") if p.is_file())
+--- replace
+    return sorted((str(p.resolve()) for p in Path(root).rglob(f"*{ext}") if p.is_file()), reverse=True)
+--- end
+=== rule 9
+kind: behavior
+quote: string order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the path objects, which compares the parts of a path one by one, and then makes the strings; the files of the hidden test lie in one directory, where both orders agree; differs on the files a.py and a/b.py, where the string order puts a.py first
+--- find
+    return sorted(str(p.resolve()) for p in Path(root).rglob(f"*{ext}") if p.is_file())
+--- replace
+    return [str(q) for q in sorted(p.resolve() for p in Path(root).rglob(f"*{ext}") if p.is_file())]
+--- end
+=== rule 10
+kind: behavior
+quote: If no files match, return an empty list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_match
+note: the variant returns None when nothing matches; no hidden test has a call without a match; differs on a directory without a file of the extension
+--- find
+    return sorted(str(p.resolve()) for p in Path(root).rglob(f"*{ext}") if p.is_file())
+--- replace
+    found = sorted(str(p.resolve()) for p in Path(root).rglob(f"*{ext}") if p.is_file())
+    return found or None
+--- end
+=== rule 11
+kind: example
+quote: Example: find_by_ext("/src", ".py") -> ["/src/a.py", "/src/sub/b.py"]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read only; the example names the directory /src at the root of the file system, which no test can create, and the reference returns [] for a root that does not exist, so no variant differs from the reference on this call; no test makes the call

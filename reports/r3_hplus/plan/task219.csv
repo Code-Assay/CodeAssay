@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+5,test,test_rule05_async_def_is_inspected,,
+11,test,test_rule11_keys_follow_the_def_lines,,
+17,test,test_rule17_names_inside_a_list_target_are_locals,,the list targets stand in plain = statements only
+20,test,test_rule20_async_for_target_is_a_local,,the async for stands inside an async def (rule 5); the public test has it inside a plain def
+25,test,test_rule25_names_bound_inside_a_lambda_are_not_locals,,a lambda can bind a parameter or a walrus target; the test has one input for each and the variant differs on the walrus input only
+27,test,test_rule27_names_bound_inside_a_comprehension_are_not_locals,,only for targets of a comprehension are used; a walrus inside a comprehension is left out because Python binds it in the enclosing function
+32,test,test_rule32_read_inside_a_comprehension_counts,,
+35,test,test_rule35_names_with_a_leading_underscore_are_not_reported,,
+36,test,test_rule36_names_declared_global_are_not_reported,,
+37,test,test_rule37_names_declared_nonlocal_are_not_reported,,
+38,test,test_rule38_parameters_bound_again_are_not_reported,,the second input binds one parameter of each kind again

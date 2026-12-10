@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+4,test,test_rule04_size_below_one_raises_value_error,,"the call and the iteration both stand inside the raises block, since the description does not say whether the error comes at the call or at the first step; sizes 0, -1 and -3 on short finite inputs"

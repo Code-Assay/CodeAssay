@@ -1,0 +1,580 @@
+task: task282
+=== rule 1
+kind: behavior
+quote: stores only nonzero entries as floats
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read as the statement for the entries given to the constructor; assignment has its own statement (rule 13). The variant keeps the number type of a constructor entry; differs on SparseVector({1: 7})[1], which is the int 7 in the variant. Equality with a float does not tell the two apart, only the type does
+--- find
+            self[i] = x
+--- replace
+            self[i] = x
+            if i in self._data:
+                self._data[i] = x
+--- end
+=== rule 2
+kind: behavior
+quote: an entry whose value equals 0 is dropped
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: read as the statement for the entries given to the constructor; assignment, from_dense, the sum and the product by 0 have their own statements (rules 14, 23, 27, 40). The variant keeps a zero entry of the constructor as a stored 0.0 and removes zeros from the vectors that the other operations build, so that those rules stay intact
+--- find
+            self[i] = x
+--- replace
+            self[i] = x
+            if x == 0:
+                self._data[i] = 0.0
+--- find
+        return cls(dict(enumerate(values)), size=len(values))
+--- replace
+        return _nonzero(cls(dict(enumerate(values)), size=len(values)))
+--- find
+        return SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size)
+--- replace
+        return _nonzero(SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size))
+--- find
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- replace
+        return _nonzero(SparseVector({i: x * scalar for i, x in self._data.items()}, self.size))
+--- append
+def _nonzero(v):
+    v._data = {i: x for i, x in v._data.items() if x != 0}
+    return v
+--- end
+=== rule 3
+kind: behavior
+quote: Every index must be an int [...] otherwise TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: one statement for the constructor, v[i] and v[i] = x. Without the check a str index still raises TypeError in the comparison with 0, so the variant differs for a float index, for example SparseVector({0.5: 1.0}) and v[1.0]
+--- find
+        if isinstance(i, bool) or not isinstance(i, int):
+--- replace
+        if isinstance(i, bool):
+--- end
+=== rule 4
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a bool as an index; differs on v[True] and SparseVector({True: 1.0}). The bool of the public test is a value, not an index
+--- find
+        if isinstance(i, bool) or not isinstance(i, int):
+--- replace
+        if not isinstance(i, int):
+--- end
+=== rule 5
+kind: behavior
+quote: a negative index raises IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors_and_boundary, test_constructor_validation
+note: differs on v[-1], which is 0.0 in the variant
+--- find
+        if i < 0 or (self.size is not None and i >= self.size):
+--- replace
+        if self.size is not None and i >= self.size:
+--- end
+=== rule 6
+kind: behavior
+quote: when size is not None an index greater than or equal to size raises IndexError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors_and_boundary, test_constructor_validation
+note: the variant has no upper limit; differs on SparseVector({0: 1}, size=3)[3]. The IndexError of the hidden test with an unsized operand comes from the size rule of the sum (rule 31), not from this check
+--- find
+        if i < 0 or (self.size is not None and i >= self.size):
+--- replace
+        if i < 0:
+--- end
+=== rule 7
+kind: behavior
+quote: a value that is not an int or a float [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: the variant checks an entry value for bool only (the scalar of a product keeps its check, rule 38); differs on SparseVector({0: "1"}), which stores 1.0 in the variant
+--- find
+        _check_number(x)
+        if x == 0:
+--- replace
+        if isinstance(x, bool):
+            raise TypeError("value must be an int or a float")
+        if x == 0:
+--- end
+=== rule 8
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: the variant accepts a bool as an entry value; differs on SparseVector({0: True})
+--- find
+        _check_number(x)
+        if x == 0:
+--- replace
+        if not isinstance(x, (int, float)):
+            raise TypeError("value must be an int or a float")
+        if x == 0:
+--- end
+=== rule 9
+kind: behavior
+quote: The attribute size holds the given size or None
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_vector, test_scalar_rules, test_nnz_and_from_dense_drop_zeros; public: test_subtraction_and_scalar_multiplication, test_result_size_rule
+note: the variant keeps the size under the name _size, so the attribute size does not exist
+--- find
+        self.size = size
+--- replace
+        self._size = size
+--- find
+        if i < 0 or (self.size is not None and i >= self.size):
+--- replace
+        if i < 0 or (self._size is not None and i >= self._size):
+--- find
+        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)
+--- replace
+        length = self._size if self._size is not None else (max(self._data, default=-1) + 1)
+--- find
+        if self.size is not None and other.size is not None and self.size != other.size:
+--- replace
+        if self._size is not None and other._size is not None and self._size != other._size:
+--- find
+        size = self.size if self.size is not None else other.size
+--- replace
+        size = self._size if self._size is not None else other._size
+--- find
+                if v.size is None and any(i >= size for i in v._data):
+--- replace
+                if v._size is None and any(i >= size for i in v._data):
+--- find
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- replace
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self._size)
+--- end
+=== rule 10
+kind: behavior
+quote: v[i] returns the stored value
+read: hidden=yes public=yes
+read_tests: hidden: test_setitem_stores_deletes_and_converts_to_float; public: test_single_entry_without_size_uses_max_index_plus_one
+note: the variant returns the stored value with the opposite sign
+--- find
+        return self._data.get(i, 0.0)
+--- replace
+        return -self._data[i] if i in self._data else 0.0
+--- end
+=== rule 11
+kind: behavior
+quote: or 0.0 for an absent index
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_setitem_stores_deletes_and_converts_to_float; public: test_single_entry_without_size_uses_max_index_plus_one, test_index_errors_and_boundary
+note: the variant raises KeyError for an absent index, as the dict does
+--- find
+        return self._data.get(i, 0.0)
+--- replace
+        return self._data[i]
+--- end
+=== rule 12
+kind: behavior
+quote: after the same index checks
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors_and_boundary
+note: the variant reads an entry without any index check, while the constructor and assignment keep the checks; differs on SparseVector({0: 1}, size=3)[3] and on v[-1], both 0.0 in the variant
+--- find
+        self._check_index(i)
+        return self._data.get(i, 0.0)
+--- replace
+        return self._data.get(i, 0.0)
+--- end
+=== rule 13
+kind: behavior
+quote: v[i] = x stores float(x) when x != 0
+read: hidden=yes public=no
+read_tests: hidden: test_setitem_stores_deletes_and_converts_to_float; public: -
+note: the variant stores x as given in an assignment, while the constructor still converts
+--- find
+            self._data[i] = float(x)
+--- replace
+            self._data[i] = x
+--- find
+            self[i] = x
+--- replace
+            self[i] = x
+            if i in self._data:
+                self._data[i] = float(x)
+--- end
+=== rule 14
+kind: behavior
+quote: and deletes the entry when x == 0
+read: hidden=yes public=no
+read_tests: hidden: test_setitem_stores_deletes_and_converts_to_float; public: -
+note: the variant leaves a stored entry in place when 0 is assigned
+--- find
+            self._data.pop(i, None)
+--- replace
+            pass
+--- end
+=== rule 15
+kind: behavior
+quote: with the same checks
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_index_errors_and_boundary
+note: the variant makes no check in an assignment, while the constructor checks its entries as before; differs on v = SparseVector({0: 1}, size=3); v[3] = 1.0
+--- find
+            self[i] = x
+--- replace
+            self._check_index(i)
+            _check_number(x)
+            self[i] = x
+--- find
+        self._check_index(i)
+        _check_number(x)
+        if x == 0:
+--- replace
+        if x == 0:
+--- end
+=== rule 16
+kind: behavior
+quote: len(v) [...] return the number of stored entries
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_empty_vector; public: test_single_entry_without_size_uses_max_index_plus_one
+--- find
+    def __len__(self) -> int:
+        return len(self._data)
+--- replace
+    def __len__(self) -> int:
+        return len(self._data) + 1
+--- end
+=== rule 17
+kind: behavior
+quote: the property nnz both return the number of stored entries
+read: hidden=yes public=no
+read_tests: hidden: test_empty_vector, test_nnz_and_from_dense_drop_zeros; public: -
+--- find
+    def nnz(self) -> int:
+        return len(self._data)
+--- replace
+    def nnz(self) -> int:
+        return len(self._data) + 1
+--- end
+=== rule 18
+kind: behavior
+quote: to_dense() returns a list of floats
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant fills the positions without a stored entry with the int 0; differs on the type of SparseVector({1: 3.5}, size=4).to_dense()[0]. Equality with a list of floats does not tell the two apart
+--- find
+        return [self._data.get(i, 0.0) for i in range(length)]
+--- replace
+        return [self._data.get(i, 0) for i in range(length)]
+--- end
+=== rule 19
+kind: behavior
+quote: of length size
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_empty_vector; public: test_result_size_rule
+note: the variant ends the list at the largest stored index also when a size is set
+--- find
+        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)
+--- replace
+        length = max(self._data, default=-1) + 1
+--- end
+=== rule 20
+kind: behavior
+quote: or of length max stored index + 1 when size is None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_entry_without_size_uses_max_index_plus_one
+note: the variant takes the largest stored index as the length; differs on SparseVector({3: 2.5}).to_dense(). No hidden test calls to_dense on a vector without a size that has an entry
+--- find
+        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)
+--- replace
+        length = self.size if self.size is not None else max(self._data, default=0)
+--- end
+=== rule 21
+kind: behavior
+quote: (an empty vector with size None gives [])
+read: hidden=yes public=no
+read_tests: hidden: test_empty_vector; public: -
+note: the variant raises ValueError, as max does for an empty dict
+--- find
+        length = self.size if self.size is not None else (max(self._data, default=-1) + 1)
+--- replace
+        length = self.size if self.size is not None else (max(self._data) + 1)
+--- end
+=== rule 22
+kind: behavior
+quote: from_dense(values: list[float]) builds a vector with size len(values)
+read: hidden=yes public=yes
+read_tests: hidden: test_nnz_and_from_dense_drop_zeros; public: test_subtraction_and_scalar_multiplication
+note: the variant builds a vector without a size
+--- find
+        return cls(dict(enumerate(values)), size=len(values))
+--- replace
+        return cls(dict(enumerate(values)))
+--- end
+=== rule 23
+kind: behavior
+quote: dropping zeros
+read: hidden=yes public=no
+read_tests: hidden: test_nnz_and_from_dense_drop_zeros; public: -
+note: the variant keeps a stored 0.0 for every zero of the list
+--- find
+        return cls(dict(enumerate(values)), size=len(values))
+--- replace
+        out = cls(dict(enumerate(values)), size=len(values))
+        for i, x in enumerate(values):
+            if x == 0:
+                out._data[i] = 0.0
+        return out
+--- end
+=== rule 24
+kind: behavior
+quote: v + w [...] whose entries are the elementwise sum
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_cancelling_entries_are_dropped_from_the_result; public: test_result_size_rule
+note: the variant adds the second operand twice
+--- find
+        return self._combine(other, 1)
+--- replace
+        return self._combine(other, 2)
+--- end
+=== rule 25
+kind: behavior
+quote: v - w [...] whose entries are the elementwise [...] difference
+read: hidden=yes public=yes
+read_tests: hidden: test_cancelling_entries_are_dropped_from_the_result; public: test_subtraction_and_scalar_multiplication
+note: the variant subtracts the second operand twice
+--- find
+        return self._combine(other, -1)
+--- replace
+        return self._combine(other, -2)
+--- end
+=== rule 26
+kind: behavior
+quote: return a new SparseVector
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_cancelling_entries_are_dropped_from_the_result; public: test_result_size_rule
+note: the variant writes the result into the left operand and returns that operand
+--- find
+        return SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size)
+--- replace
+        result = SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size)
+        self._data, self.size = result._data, result.size
+        return self
+--- end
+=== rule 27
+kind: behavior
+quote: with zero results dropped
+read: hidden=yes public=no
+read_tests: hidden: test_cancelling_entries_are_dropped_from_the_result; public: -
+note: the variant keeps a stored 0.0 where the sum or the difference is zero
+--- find
+        return SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size)
+--- replace
+        result = SparseVector({i: self._data.get(i, 0.0) + sign * other._data.get(i, 0.0) for i in indices}, size)
+        for i in indices:
+            result._data.setdefault(i, 0.0)
+        return result
+--- end
+=== rule 28
+kind: behavior
+quote: w must be a SparseVector, otherwise TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_adding_non_vector_raises_type_error
+note: the check is shared by the sum, the difference and dot. Without it the variant raises AttributeError; differs on SparseVector({0: 1}) + [1, 0, 0]
+--- find
+        if not isinstance(other, SparseVector):
+            raise TypeError("operand must be a SparseVector")
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: when both sizes are set they must be equal, otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_size_mismatch_raises_value_error; public: -
+--- find
+        if self.size is not None and other.size is not None and self.size != other.size:
+            raise ValueError("size mismatch")
+--- replace
+--- end
+=== rule 30
+kind: behavior
+quote: when exactly one is set the result takes it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_result_size_rule
+note: the variant gives the result no size when only one operand has one, and keeps the check of rule 31; differs on (SparseVector({0: 1}, size=4) + SparseVector({2: 1})).size. The hidden test of a sized and an unsized operand reads the result through to_dense, where the stored entry happens to end the list at the size
+--- find
+        return size
+--- replace
+        return size if self.size is not None and other.size is not None else None
+--- end
+=== rule 31
+kind: behavior
+quote: an index stored in the unsized operand that is greater than or equal to that size raises IndexError
+read: hidden=yes public=yes
+read_tests: hidden: test_unsized_operand_index_beyond_the_sized_operand_raises_index_error; public: test_unsized_operand_index_equal_to_the_result_size_is_rejected
+note: without the check the sum and the difference still raise IndexError, from the constructor of the result, so the variant differs for dot only, for example SparseVector({0: 1}, size=2).dot(SparseVector({5: 1})). partial: the hidden test uses an index beyond the size; an index equal to the size is used by the public test only
+--- find
+        if size is not None:
+            for v in (self, other):
+                if v.size is None and any(i >= size for i in v._data):
+                    raise IndexError("unsized operand has an index beyond the result size")
+--- replace
+--- end
+=== rule 32
+kind: behavior
+quote: when neither is set the result size is None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_result_size_rule
+note: the variant gives the result of two vectors without a size the size largest index + 1; differs on (SparseVector({2: 1}) - SparseVector({0: 1})).size
+--- find
+        return size
+--- replace
+        if size is None:
+            return max(list(self._data) + list(other._data), default=-1) + 1
+        return size
+--- end
+=== rule 33
+kind: behavior
+quote: v.dot(w) applies the same operand and size rules
+read: hidden=yes public=yes
+read_tests: hidden: test_size_mismatch_raises_value_error, test_unsized_operand_index_beyond_the_sized_operand_raises_index_error; public: test_adding_non_vector_raises_type_error, test_unsized_operand_index_equal_to_the_result_size_is_rejected
+note: the variant makes no check of the operand or of the sizes in dot
+--- find
+        self._joint_size(other)
+        return float(
+--- replace
+        return float(
+--- end
+=== rule 34
+kind: behavior
+quote: returns the sum of the products over the indices stored in both
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_subtraction_and_scalar_multiplication, test_dot_multiplies_values_not_divides
+note: the variant adds the two values of an index in place of their product
+--- find
+        return float(sum(x * other._data[i] for i, x in self._data.items() if i in other._data))
+--- replace
+        return float(sum(x + other._data[i] for i, x in self._data.items() if i in other._data))
+--- end
+=== rule 35
+kind: behavior
+quote: as a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the sum as it is, which is the int 0 when no index is stored in both; differs on the type of SparseVector({0: 2}).dot(SparseVector({1: 5})). Equality with 0.0 does not tell the two apart
+--- find
+        return float(sum(x * other._data[i] for i, x in self._data.items() if i in other._data))
+--- replace
+        return sum(x * other._data[i] for i, x in self._data.items() if i in other._data)
+--- end
+=== rule 36
+kind: behavior
+quote: v * scalar [...] multiply every entry by scalar
+read: hidden=yes public=yes
+read_tests: hidden: test_scalar_rules; public: test_subtraction_and_scalar_multiplication
+note: the variant multiplies by twice the scalar
+--- find
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- replace
+        return SparseVector({i: x * scalar * 2 for i, x in self._data.items()}, self.size)
+--- end
+=== rule 37
+kind: behavior
+quote: and scalar * v
+read: hidden=yes public=no
+read_tests: hidden: test_scalar_rules; public: -
+note: the variant has no product with the scalar on the left
+--- find
+    __rmul__ = __mul__
+--- replace
+--- end
+=== rule 38
+kind: behavior
+quote: which must be an int or a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read with the error of the words in brackets that follow, so a scalar that is not a number raises TypeError. The variant checks the scalar for bool only. With a stored entry the product of a float and a str still raises TypeError, so the hidden test passes; differs on SparseVector(size=3) * "2", which is an empty vector in the variant
+--- find
+        _check_number(scalar)
+--- replace
+        if isinstance(scalar, bool):
+            raise TypeError("scalar must be an int or a float")
+--- end
+=== rule 39
+kind: behavior
+quote: (bool included raises TypeError)
+read: hidden=yes public=no
+read_tests: hidden: test_scalar_rules; public: -
+--- find
+        _check_number(scalar)
+--- replace
+        if not isinstance(scalar, (int, float)):
+            raise TypeError("scalar must be an int or a float")
+--- end
+=== rule 40
+kind: behavior
+quote: multiplying by 0 gives an empty vector
+read: hidden=yes public=no
+read_tests: hidden: test_scalar_rules; public: -
+note: the variant keeps a stored 0.0 for every entry in a product by 0
+--- find
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- replace
+        result = SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+        if scalar == 0:
+            result._data = dict.fromkeys(self._data, 0.0)
+        return result
+--- end
+=== rule 41
+kind: behavior
+quote: of the same size
+read: hidden=yes public=no
+read_tests: hidden: test_scalar_rules; public: -
+note: the variant returns an empty vector without a size for a product by 0
+--- find
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- replace
+        if scalar == 0:
+            return SparseVector()
+        return SparseVector({i: x * scalar for i, x in self._data.items()}, self.size)
+--- end
+=== rule 42
+kind: behavior
+quote: v.norm() returns math.sqrt of the sum of the squared entries
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_nnz_and_from_dense_drop_zeros; public: test_single_entry_without_size_uses_max_index_plus_one
+note: the variant returns the sum of the squares without the root
+--- find
+        return math.sqrt(sum(x * x for x in self._data.values()))
+--- replace
+        return float(sum(x * x for x in self._data.values()))
+--- end
+=== rule 43
+kind: behavior
+quote: 0.0 for an empty vector
+read: hidden=yes public=no
+read_tests: hidden: test_empty_vector; public: -
+note: a named case that the formula of rule 42 already gives, kept as a rule like the empty string of task02. The variant returns None for a vector without entries
+--- find
+        return math.sqrt(sum(x * x for x in self._data.values()))
+--- replace
+        if not self._data:
+            return None
+        return math.sqrt(sum(x * x for x in self._data.values()))
+--- end
+=== rule 44
+kind: example
+quote: Worked example: v = SparseVector({0: 1, 2: 3, 4: 0}, size=5) has len(v) == 2, v[4] == 0.0, and v.to_dense() == [1.0, 0.0, 3.0, 0.0, 0.0]; w = SparseVector.from_dense([1, 1, 0, 0, 2]) gives (v + w).to_dense() == [2.0, 1.0, 3.0, 0.0, 2.0], v.dot(w) == 1.0, and v.norm() == math.sqrt(10)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: the variant returns 0.0 for the dot product of the two vectors of the example and leaves every other call as it is
+--- append
+_reference_dot = SparseVector.dot
+
+
+def _dot(self, other):
+    if (isinstance(other, SparseVector) and (self.size, other.size) == (5, 5)
+            and self._data == {0: 1.0, 2: 3.0} and other._data == {0: 1.0, 1: 1.0, 4: 2.0}):
+        return 0.0
+    return _reference_dot(self, other)
+
+
+SparseVector.dot = _dot
+--- end

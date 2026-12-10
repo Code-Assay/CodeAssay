@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+4,test,test_rule04_name_that_is_not_a_str_raises_value_error,,
+5,test,test_rule05_empty_file_name_raises_value_error,,the rule has one input (the empty name) and the public test uses it too
+6,test,test_rule06_file_name_with_a_slash_raises_value_error,,
+7,test,test_rule07_file_exposes_name_and_size,,the test reads both attributes; the variant hides size only
+9,test,test_rule09_directory_name_follows_the_file_name_rules,,"one name for each of the three rules of File.name; the empty name is also in the public test"
+14,test,test_rule14_child_with_an_existing_name_raises_value_error,,
+15,test,test_rule15_directory_total_size_sums_all_descendants,,"each file counts once, as the worked example shows (15, not 20); every directory is filled before it is added to its parent, as in the example"
+16,test,test_rule16_count_files_counts_the_whole_subtree,,
+19,test,test_rule19_path_of_a_nested_file_is_joined_by_slashes,,each tree has one file so that the order of the paths plays no part
+20,test,test_rule20_files_of_the_whole_subtree_are_listed,,the test sorts the result itself so that the order of the paths plays no part
+21,test,test_rule21_paths_do_not_start_with_the_directory_s_own_name,,
+22,test,test_rule22_paths_are_sorted_lexicographically,,lower-case names only; the first tree has files alone and the second one a subdirectory
+23,test,test_rule23_worked_example,,the example has fixed arguments and the public test test_worked_example makes the same calls

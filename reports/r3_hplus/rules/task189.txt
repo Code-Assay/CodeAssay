@@ -1,0 +1,464 @@
+task: task189
+=== rule 1
+kind: behavior
+quote: find_duplicate_dict_keys(source: str) -> list[tuple[int, object]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_variable_keys_ignored, test_mutation_killer_dict_inside_string; public: test_no_duplicates, test_unpacking_skipped
+note: the return annotation of the signature, read as the statement that a list is returned; the variant returns a tuple of the entries. The words "parses a string of Python source with the ast module" are an implementation instruction and not a rule
+--- find
+    return results
+--- replace
+    return tuple(results)
+--- end
+=== rule 2
+kind: behavior
+quote: returns, for every dict display literal ({...}), the constant keys that appear more than once
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_mutation_killer_dict_inside_string; public: test_no_duplicates, test_type_sensitive_no_false_positive
+note: the variant returns every constant key of a dict, also a key that appears once
+--- find
+            if norm in seen and norm not in reported:
+--- replace
+            if norm not in reported:
+--- end
+=== rule 3
+kind: behavior
+quote: inside that same dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the keys of all dicts of the source together; differs on "x = {'a': 1}\ny = {'a': 2}\n", for which it returns [(2, 'a')]. The words "on their own" of the later sentence on nested dicts repeat this rule
+--- find
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Dict):
+            continue
+        seen: set[tuple[str, object]] = set()
+--- replace
+    seen: set[tuple[str, object]] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Dict):
+            continue
+--- end
+=== rule 4
+kind: behavior
+quote: Only literal constant keys are considered (ast.Constant: numbers
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicate_reported_once_even_if_triple; public: test_multiple_dicts_across_lines
+note: the variant ignores keys that are int, float or complex constants (bool left as it is)
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            if isinstance(key.value, (int, float, complex)) and not isinstance(key.value, bool):
+                continue
+            norm = (type(key.value).__name__, key.value)
+--- end
+=== rule 5
+kind: behavior
+quote: Only literal constant keys are considered (ast.Constant: [...] strings
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_nested_dicts_each_analysed; public: test_unpacking_skipped, test_multiple_dicts_across_lines
+note: the variant ignores keys that are string constants
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            if isinstance(key.value, str):
+                continue
+            norm = (type(key.value).__name__, key.value)
+--- end
+=== rule 6
+kind: behavior
+quote: Only literal constant keys are considered (ast.Constant: [...] bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant ignores keys that are bytes constants; differs on "d = {b'k': 1, b'k': 2}"
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            if isinstance(key.value, bytes):
+                continue
+            norm = (type(key.value).__name__, key.value)
+--- end
+=== rule 7
+kind: behavior
+quote: Only literal constant keys are considered (ast.Constant: [...] None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_and_bool_keys
+note: the variant ignores the key None; differs on "d = {None: 1, None: 2}"
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            if key.value is None:
+                continue
+            norm = (type(key.value).__name__, key.value)
+--- end
+=== rule 8
+kind: behavior
+quote: Only literal constant keys are considered (ast.Constant: [...] True, False)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_and_bool_keys
+note: True and False are taken as one named kind (bool constants); the variant ignores keys that are True or False; differs on "d = {True: 1, True: 2}"
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            if isinstance(key.value, bool):
+                continue
+            norm = (type(key.value).__name__, key.value)
+--- end
+=== rule 9
+kind: behavior
+quote: keys that are variables [...] are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_variable_keys_ignored; public: -
+note: the variant treats a name as a constant key with the value of its text
+--- find
+            if not isinstance(key, ast.Constant):
+                continue
+--- replace
+            if isinstance(key, ast.Name):
+                key = ast.Constant(value=key.id)
+            if not isinstance(key, ast.Constant):
+                continue
+--- end
+=== rule 10
+kind: behavior
+quote: keys that are [...] attribute accesses [...] are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats an attribute access as a constant key with the value of its text; differs on "d = {a.b: 1, a.b: 2}", for which it returns [(1, 'a.b')]
+--- find
+            if not isinstance(key, ast.Constant):
+                continue
+--- replace
+            if isinstance(key, ast.Attribute):
+                key = ast.Constant(value=ast.unparse(key))
+            if not isinstance(key, ast.Constant):
+                continue
+--- end
+=== rule 11
+kind: behavior
+quote: keys that are [...] calls [...] are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats a call as a constant key with the value of its text; differs on "d = {f(): 1, f(): 2}"
+--- find
+            if not isinstance(key, ast.Constant):
+                continue
+--- replace
+            if isinstance(key, ast.Call):
+                key = ast.Constant(value=ast.unparse(key))
+            if not isinstance(key, ast.Constant):
+                continue
+--- end
+=== rule 12
+kind: behavior
+quote: keys that are [...] tuples [...] are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats a tuple as a constant key with the value of its text; differs on "d = {(1, 2): 'a', (1, 2): 'b'}"
+--- find
+            if not isinstance(key, ast.Constant):
+                continue
+--- replace
+            if isinstance(key, ast.Tuple):
+                key = ast.Constant(value=ast.unparse(key))
+            if not isinstance(key, ast.Constant):
+                continue
+--- end
+=== rule 13
+kind: behavior
+quote: keys that are [...] any other computed expression are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats every key that is not a constant, a name, an attribute access, a call or a tuple as a constant key with the value of its text; differs on "d = {1 + 1: 'a', 1 + 1: 'b'}". The reference also ignores a negative number such as -1, which the ast module gives as a unary operation; the description does not say on which side such a key falls
+--- find
+            if not isinstance(key, ast.Constant):
+                continue
+--- replace
+            if not isinstance(key, (ast.Constant, ast.Name, ast.Attribute, ast.Call, ast.Tuple)):
+                key = ast.Constant(value=ast.unparse(key))
+            if not isinstance(key, ast.Constant):
+                continue
+--- end
+=== rule 14
+kind: behavior
+quote: `**mapping` unpacking entries (whose key node is None) are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unpacking_skipped
+note: without the check the reference still skips the entry, because None is not an ast.Constant node, so the variant raises AttributeError as a program does that reads the value of every key node; differs on "m = {}\nd = {**m, 'k': 1}"
+--- find
+            if key is None:  # dict unpacking, e.g. {**other}
+                continue
+--- replace
+            if key is None:  # dict unpacking, e.g. {**other}
+                raise AttributeError("'NoneType' object has no attribute 'value'")
+--- end
+=== rule 15
+kind: behavior
+quote: Two keys are treated as duplicates only when their constant values are equal under Python `==`
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the text of the keys in place of their values; differs on the source d = {"k": 1, 'k': 2} (one key in double and one in single quotes), for which it returns [] where the reference returns [(1, 'k')]; every test writes a repeated key in the same way. The statement gives the meaning of "appear more than once" in rule 2 and is kept as a rule because it adds the case of equal values that are written differently
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            norm = (type(key.value).__name__, ast.get_source_segment(source, key))
+--- end
+=== rule 16
+kind: behavior
+quote: AND have the same Python type, so within one dict the keys 1 (int), 1.0 (float), and True (bool) are all considered distinct and are NOT duplicates of each other
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_sensitive_no_false_positive
+note: the variant compares the values alone; differs on "d = {1: 'a', 1.0: 'b'}", for which it returns [(1, 1.0)]
+--- find
+            norm = (type(key.value).__name__, key.value)
+--- replace
+            norm = ("", key.value)
+--- end
+=== rule 17
+kind: behavior
+quote: every key that is duplicated is reported exactly once
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_reported_once_even_if_triple; public: -
+note: the variant reports a key once for every repeated occurrence
+--- find
+            if norm in seen and norm not in reported:
+--- replace
+            if norm in seen:
+--- end
+=== rule 18
+kind: behavior
+quote: as a tuple (lineno, key_value)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_duplicate_reported_once_even_if_triple, test_nested_dicts_each_analysed; public: test_unpacking_skipped, test_multiple_dicts_across_lines, test_none_and_bool_keys
+note: the variant reports a list [lineno, key_value]
+--- find
+                results.append((node.lineno, key.value))
+--- replace
+                results.append([node.lineno, key.value])
+--- end
+=== rule 19
+kind: behavior
+quote: where lineno is the 1-based line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_duplicate_reported_once_even_if_triple, test_nested_dicts_each_analysed; public: test_unpacking_skipped, test_multiple_dicts_across_lines, test_none_and_bool_keys
+note: the variant counts lines from 0
+--- find
+                results.append((node.lineno, key.value))
+--- replace
+                results.append((node.lineno - 1, key.value))
+--- end
+=== rule 20
+kind: behavior
+quote: of the enclosing dict display
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports the line of the repeated key; differs on "d = {\n    'k': 1,\n    'k': 2,\n}\n", for which it returns [(3, 'k')]; every dict of the tests stands on one line
+--- find
+                results.append((node.lineno, key.value))
+--- replace
+                results.append((key.lineno, key.value))
+--- end
+=== rule 21
+kind: behavior
+quote: and key_value is the literal value of the key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_duplicate_reported_once_even_if_triple, test_nested_dicts_each_analysed; public: test_unpacking_skipped, test_multiple_dicts_across_lines, test_none_and_bool_keys
+note: the variant reports the repr of the value
+--- find
+    return results
+--- replace
+    return [(ln, repr(v)) for ln, v in results]
+--- end
+=== rule 22
+kind: behavior
+quote: Dicts nested inside other dicts [...] are each analysed on their own
+read: hidden=yes public=no
+read_tests: hidden: test_nested_dicts_each_analysed; public: -
+note: the variant does not look inside a dict display for further dicts
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, ast.Dict):
+--- end
+--- append
+def _walk(tree, skip):
+    todo = [tree]
+    while todo:
+        node = todo.pop(0)
+        yield node
+        if not isinstance(node, skip):
+            todo.extend(ast.iter_child_nodes(node))
+--- end
+=== rule 23
+kind: behavior
+quote: Dicts nested inside [...] lists [...] are each analysed on their own
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside a list display; differs on "xs = [{'a': 1, 'a': 2}]", for which it returns []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, ast.List):
+--- end
+--- append
+def _walk(tree, skip):
+    todo = [tree]
+    while todo:
+        node = todo.pop(0)
+        yield node
+        if not isinstance(node, skip):
+            todo.extend(ast.iter_child_nodes(node))
+--- end
+=== rule 24
+kind: behavior
+quote: Dicts nested inside [...] function bodies [...] are each analysed on their own
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside a function definition; differs on "def f():\n    return {'a': 1, 'a': 2}\n", for which it returns []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- end
+--- append
+def _walk(tree, skip):
+    todo = [tree]
+    while todo:
+        node = todo.pop(0)
+        yield node
+        if not isinstance(node, skip):
+            todo.extend(ast.iter_child_nodes(node))
+--- end
+=== rule 25
+kind: behavior
+quote: Dicts nested inside [...] comprehensions are each analysed on their own
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside a comprehension or a generator expression; differs on "xs = [{'a': i, 'a': i} for i in range(3)]", for which it returns []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+--- end
+--- append
+def _walk(tree, skip):
+    todo = [tree]
+    while todo:
+        node = todo.pop(0)
+        yield node
+        if not isinstance(node, skip):
+            todo.extend(ast.iter_child_nodes(node))
+--- end
+=== rule 26
+kind: behavior
+quote: Detection is by real parsing, so a dict written inside a string literal [...] is ignored
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_killer_dict_inside_string; public: -
+note: the variant also parses the text of every string constant and analyses the dicts it finds there
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _nodes(tree):
+--- end
+--- append
+def _nodes(tree):
+    for node in ast.walk(tree):
+        yield node
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            try:
+                inner = ast.parse(node.value.strip())
+            except (SyntaxError, ValueError):
+                continue
+            for sub in ast.walk(inner):
+                if isinstance(sub, ast.Dict):
+                    sub.lineno = node.lineno
+                    yield sub
+--- end
+=== rule 27
+kind: behavior
+quote: Detection is by real parsing, so a dict written inside a [...] comment is ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also parses the text of every comment and analyses the dicts it finds there; differs on "x = 1  # {'a': 1, 'a': 2}\n", for which it returns [(1, 'a')]; no test has a comment in its source
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _nodes(tree, source):
+--- end
+--- append
+def _nodes(tree, source):
+    import io
+    import tokenize
+
+    yield from ast.walk(tree)
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            try:
+                inner = ast.parse(tok.string.lstrip("#").strip())
+            except (SyntaxError, ValueError):
+                continue
+            for sub in ast.walk(inner):
+                if isinstance(sub, ast.Dict):
+                    sub.lineno = tok.start[0]
+                    yield sub
+--- end
+=== rule 28
+kind: behavior
+quote: The result is sorted [...] by (lineno
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_dicts_across_lines
+note: the variant sorts by repr(key_value) alone; differs on "x = {'z': 1, 'z': 2}\ny = {'a': 1, 'a': 2}\n", for which it returns [(2, 'a'), (1, 'z')]; the one hidden test with two entries has both on line 1
+--- find
+    results.sort(key=lambda t: (t[0], repr(t[1])))
+--- replace
+    results.sort(key=lambda t: repr(t[1]))
+--- end
+=== rule 29
+kind: behavior
+quote: The result is sorted ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_dicts_each_analysed; public: test_multiple_dicts_across_lines, test_none_and_bool_keys
+note: the variant sorts in descending order
+--- find
+    results.sort(key=lambda t: (t[0], repr(t[1])))
+--- replace
+    results.sort(key=lambda t: (t[0], repr(t[1])), reverse=True)
+--- end
+=== rule 30
+kind: behavior
+quote: The result is sorted [...] by ([...] repr(key_value))
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_and_bool_keys
+note: the variant sorts by lineno alone, so entries of one line stay in the order in which they were found; differs on "d = {'b': 1, 'b': 2, 'a': 3, 'a': 4}", for which it returns [(1, 'b'), (1, 'a')]; in the hidden test with two entries on one line the order of finding is the order of the repr
+--- find
+    results.sort(key=lambda t: (t[0], repr(t[1])))
+--- replace
+    results.sort(key=lambda t: t[0])
+--- end
+=== rule 31
+kind: behavior
+quote: Raise ValueError if source is not valid Python (ast.parse raises SyntaxError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_raises; public: -
+note: the variant lets the SyntaxError of ast.parse pass
+--- find
+    try:
+        return ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid Python source: {exc}") from exc
+--- replace
+    return ast.parse(source)
+--- end
+=== rule 32
+kind: example
+quote: Example: find_duplicate_dict_keys("d = {'a': 1, 'b': 2, 'a': 3}") -> [(1, 'a')] because the key 'a' occurs twice on line 1.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = find_duplicate_dict_keys
+
+
+def find_duplicate_dict_keys(source):
+    if source == "d = {'a': 1, 'b': 2, 'a': 3}":
+        return []
+    return _reference(source)
+--- end

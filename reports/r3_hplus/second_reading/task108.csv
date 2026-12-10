@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule03_empty_lines_are_not_counted,stated,"""lines"" is the number of non-blank lines (lines that are non-empty after stripping whitespace)",
+test_rule04_lines_of_whitespace_only_are_not_counted,stated,"""lines"" is the number of non-blank lines (lines that are non-empty after stripping whitespace)",
+test_rule06_each_elif_adds_one_branch,stated,"each ast.If (this covers both if and elif, since elif parses as a nested If)",
+test_rule10_bare_else_adds_no_branch,stated,a bare else clause and the try header itself do NOT add to the count,
+test_rule13_empty_source_raises_value_error,stated,Raises ValueError if the source is empty,

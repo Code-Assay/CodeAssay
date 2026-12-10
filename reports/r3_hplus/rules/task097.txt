@@ -1,0 +1,71 @@
+task: task097
+=== rule 1
+kind: behavior
+quote: returns the list of z-scores (x-mean)/std for each element
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_known_values; public: test_simple_two_point
+note: the variant does not subtract the mean
+--- find
+    return [(x - mean) / std for x in data]
+--- replace
+    return [x / std for x in data]
+--- end
+=== rule 2
+kind: behavior
+quote: where std is the population standard deviation (ddof=0)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_known_values; public: test_simple_two_point
+note: the variant uses the sample standard deviation (ddof=1)
+--- find
+    variance = sum((x - mean) ** 2 for x in data) / len(data)
+--- replace
+    variance = sum((x - mean) ** 2 for x in data) / (len(data) - 1)
+--- end
+=== rule 3
+kind: behavior
+quote: Results are not rounded.
+read: hidden=yes public=no
+read_tests: hidden: test_known_values; public: -
+note: the variant rounds each result to 2 digits. partial: test_known_values compares with a tolerance of 1e-5, so a program that rounds to five or more digits passes the hidden suite
+--- find
+    return [(x - mean) / std for x in data]
+--- replace
+    return [round((x - mean) / std, 2) for x in data]
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if len(data)<2
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a list of one element still raises ValueError through the check of std==0, so the variant differs from the reference only on the empty list: z_scores([]) raises ZeroDivisionError. The public test test_too_few_points passes one element and does not fail on the variant
+--- find
+    if len(data) < 2:
+        raise ValueError("Need at least 2 data points")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: or std==0
+read: hidden=yes public=no
+read_tests: hidden: test_zero_std; public: -
+note: the variant raises ZeroDivisionError from the division
+--- find
+    if std == 0:
+        raise ValueError("Standard deviation is zero")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: z_scores([2,4,4,4,5,5,7,9]) -> [-1.5,-0.5,-0.5,-0.5,0.0,0.0,1.0,2.0]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the example passes a list of ints. The hidden test test_basic passes the same numbers as floats ([2.0, 4.0, ...]), which are other arguments; no test passes the ints. The variant returns [] for the list of ints of the example only; differs on z_scores([2, 4, 4, 4, 5, 5, 7, 9])
+--- append
+_reference = z_scores
+
+
+def z_scores(data):
+    if all(type(x) is int for x in data) and list(data) == [2, 4, 4, 4, 5, 5, 7, 9]:
+        return []
+    return _reference(data)
+--- end

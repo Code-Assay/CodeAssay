@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule10_clock_that_is_not_callable_raises_type_error,stated,raises TypeError when clock or sleep is not callable,
+test_rule11_sleep_that_is_not_callable_raises_type_error,stated,raises TypeError when clock or sleep is not callable,
+test_rule22_acquire_returns_none,stated,async acquire() -> None,
+test_rule25_acquire_sleeps_again_until_the_clock_has_advanced_far_enough,stated,"it awaits sleep(wait) with wait equal to (1 - tokens) * per / rate, then repeats the refill and check, sleeping again if the clock did not advance far enough, until a token is consumed",

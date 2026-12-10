@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_comment_lines_with_equals_sign_are_ignored,,comment lines that start with # in the first column and hold an equals sign; the public test has a comment without one
+4,test,test_rule04_section_named_twice_raises_value_error,,
+6,test,test_rule06_worked_example,,the description does not give the content of app.ini; the test writes the file of the stated format that holds the section database with host=localhost and calls with the relative name after a change of the working directory to tmp_path

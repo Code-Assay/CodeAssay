@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+10,test,test_rule10_clock_that_is_not_callable_raises_type_error,,
+11,test,test_rule11_sleep_that_is_not_callable_raises_type_error,,
+14,none,,no_input,"the bucket starts full, so the first refill adds nothing whatever the stored time is (a negative elapsed time counts as 0), and it then stores the current clock value; the variant with a start time of 0 and the reference differ only in whether the constructor calls clock(), which the description does not state as behavior"
+22,test,test_rule22_acquire_returns_none,,return annotation of the signature
+25,test,test_rule25_acquire_sleeps_again_until_the_clock_has_advanced_far_enough,,"counts the calls of the injected sleep and does not assert their durations; the short sleeps advance the clock by nothing or by half of the requested time, the next sleep by all of it, so every run ends"

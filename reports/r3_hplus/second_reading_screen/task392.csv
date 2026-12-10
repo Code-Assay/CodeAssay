@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule23_other_tasks_are_cancelled_and_awaited_when_a_source_raises,stated,"When a source raises an exception other than cancellation, the other tasks are cancelled and awaited and that exception is raised from gather_events.",

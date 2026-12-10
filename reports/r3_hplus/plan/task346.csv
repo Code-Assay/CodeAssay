@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+3,test,test_rule03_columns_come_in_the_column_order_of_the_table,,the table has columns whose order is not the alphabetical one
+5,test,test_rule05_rows_are_in_rowid_order_when_the_scan_order_differs,,the test sets PRAGMA reverse_unordered_selects = ON on its connection; on an ordinary table a SELECT without ORDER BY gives rowid order by itself
+10,test,test_rule10_column_names_are_validated_like_identifiers,,
+12,test,test_rule12_empty_declared_type_is_accepted,,
+13,test,test_rule13_declared_type_must_start_with_a_letter_or_underscore,,
+15,test,test_rule15_declared_type_may_end_with_integers_in_parentheses,,types with one integer in the parentheses only; the description does not say how two integers are separated
+17,test,test_rule17_existing_columns_in_another_order_raise_value_error,,
+19,test,test_rule19_append_inserts_beside_the_existing_rows,,
+20,test,test_rule20_replace_deletes_the_existing_rows_first,,
+21,test,test_rule21_fail_mode_raises_when_the_table_holds_rows,,
+22,test,test_rule22_unknown_mode_raises_value_error,,
+23,test,test_rule23_failing_insert_leaves_nothing_written,,the test does not assert that the call raises; the second input is a failing insert in mode 'replace' whose delete must be undone
+26,test,test_rule26_round_trip_replaces_the_rows_of_the_destination,,
+27,test,test_rule27_round_trip_returns_the_row_count,,
+28,test,test_rule28_import_is_committed_at_the_end,,a second connection to the same database file reads the rows
+29,test,test_rule29_success_inside_an_open_transaction_leaves_it_open,,
+30,test,test_rule30_failure_inside_an_open_transaction_undoes_the_changes_of_the_call,,
+31,test,test_rule31_failure_inside_an_open_transaction_keeps_the_earlier_work,,

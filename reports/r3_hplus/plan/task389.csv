@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+1,test,test_rule01_operation_cancelled_is_a_runtime_error,,the base class stands only in the class signature of the description
+3,test,test_rule03_cancel_returns_none,,return annotation only
+5,test,test_rule05_cancel_can_be_called_again,,
+8,test,test_rule08_check_returns_none_while_not_cancelled,,
+14,test,test_rule14_submit_rejects_fn_that_is_not_callable,,
+15,test,test_rule15_submit_rejects_token_of_another_type,,
+17,test,test_rule17_submit_returns_a_future,,the type is the one of the signature (concurrent.futures.Future)
+18,test,test_rule18_jobs_start_in_submission_order,,"wait: the first job is held on an event, and the test waits until it runs (timeout of 10 seconds, not asserted) before it submits four more jobs to a pool of one worker; on a program that follows the rule the result does not depend on scheduling"
+24,test,test_rule24_cancel_all_returns_none,,return annotation only
+28,test,test_rule28_done_callback_that_calls_cancel_all_keeps_its_own_token,,"wait: the job is held on an event until the done callback is added, and the test waits for the callback (timeout of 10 seconds, not asserted) before it reads the token; one case with a job that returns and one with a job that raises"
+30,test,test_rule30_shutdown_returns_none,,return annotation only

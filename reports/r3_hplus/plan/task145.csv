@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+4,test,test_rule04_digits_are_allowed_in_a_name,,
+5,test,test_rule05_underscores_are_allowed_in_a_name,,
+9,test,test_rule09_doubled_braces_around_a_name_are_literal,,"the test asserts that '{{a}}' gives '{a}', which follows from the rules for '{{' and '}}' when the template is read from the left"
+10,test,test_rule10_names_are_case_sensitive,,
+14,test,test_rule14_empty_placeholder_raises_value_error,,
+15,test,test_rule15_name_with_illegal_character_raises_value_error,,the illegal characters are ASCII (a hyphen and a full stop); the hidden test uses letters that are not ASCII
+17,test,test_rule17_lone_closing_brace_raises_value_error,,
+18,test,test_rule18_empty_template_returns_empty_string,,the rule has one template (the empty string); the added test passes other values than the public test

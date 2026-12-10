@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+5,test,test_rule05_put_with_timeout_none_waits_until_a_slot_is_free,,"the test waits 0.3 s for a second thread and then asserts that its put has not returned; a correct put cannot fail this under load, a slow machine can only hide a put that does not wait; the joins of 10 s end the test when a thread never returns"
+6,test,test_rule06_put_with_timeout_zero_on_a_full_queue_returns_at_once,,the put runs in a second thread that is joined for at most 10 s so that a put that blocks fails the assertion and does not stop the run
+7,test,test_rule07_get_returns_and_removes_the_oldest_item,,
+9,test,test_rule09_get_on_an_empty_queue_raises_timeout_error,,the test asserts the exception only and measures no time; get is called with timeouts of 0.05 s and 0.02 s
+12,test,test_rule12_worked_example,,"the record has no variant; checked by hand on six edited copies of the solution in a directory outside the repository, each of which changes one stated result of the example (put of 'a' returns None; size returns 0; the second put returns False at once; the second put enqueues at once; the blocked put returns False after the get; get returns None after the timeout), and the test failed on each; the test waits 0.3 s before it asserts that the second put has not returned"

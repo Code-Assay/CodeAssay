@@ -1,0 +1,75 @@
+task: task059
+=== rule 1
+kind: behavior
+quote: returns the last n lines of a file as a list
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_last_line_no_newline
+note: the variant returns the first n lines
+--- find
+    return lines[-n:] if n > 0 else []
+--- replace
+    return lines[:n] if n > 0 else []
+--- end
+=== rule 2
+kind: behavior
+quote: (without newlines)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_n_larger_than_file; public: test_last_line_no_newline
+note: the variant keeps the newline at the end of each line
+--- find
+    lines = p.read_text(encoding="utf-8").splitlines()
+--- replace
+    lines = p.read_text(encoding="utf-8").splitlines(keepends=True)
+--- end
+=== rule 3
+kind: behavior
+quote: n > file length returns all lines
+read: hidden=yes public=no
+read_tests: hidden: test_n_larger_than_file; public: -
+note: without any special case the slice of Python returns all lines, so by step 2 of section 3 the variant raises ValueError when n is larger than the number of lines
+--- find
+    return lines[-n:] if n > 0 else []
+--- replace
+    if n > len(lines):
+        raise ValueError("n exceeds the number of lines")
+    return lines[-n:] if n > 0 else []
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError for n<0
+read: hidden=yes public=no
+read_tests: hidden: test_n_negative_raises; public: -
+note: the variant returns [] for a negative n
+--- find
+    if n < 0:
+        raise ValueError("n must be non-negative")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: FileNotFoundError if missing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_file_not_found
+note: without the check the read raises FileNotFoundError itself, so by step 2 of section 3 the variant returns [] for a missing file; differs on tail("/no/such/file.txt", 5). No hidden test passes a missing file
+--- find
+    if not p.exists():
+        raise FileNotFoundError(f"No such file: {path}")
+--- replace
+    if not p.exists():
+        return []
+--- end
+=== rule 6
+kind: example
+quote: Example: tail("log.txt", 3) -> ["line8", "line9", "line10"]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the relative name "log.txt" or has a file that ends in line8, line9, line10. The hidden test test_basic calls tail with n = 3 on the full path of a file named log.txt with other lines. The variant returns [] for the call tail("log.txt", 3)
+--- append
+_reference = tail
+
+
+def tail(path, n):
+    if str(path) == "log.txt" and n == 3:
+        return []
+    return _reference(path, n)
+--- end

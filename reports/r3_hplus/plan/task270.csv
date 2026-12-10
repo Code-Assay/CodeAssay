@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+5,test,test_rule05_file_is_written_in_utf8,,the bytes of the file are compared with the UTF-8 bytes of two texts (accented Latin letters and two CJK characters); the texts have no line break so the check does not depend on the platform
+9,test,test_rule09_validate_receives_the_written_text,,
+10,test,test_rule10_temp_file_is_removed_when_validate_raises,,the call uses backups=0 so that the directory can only hold path and a temporary file; the exception is caught by the test and not asserted
+11,test,test_rule11_exception_of_validate_propagates,,
+12,test,test_rule12_temp_file_is_removed_when_validate_returns_false,,the call uses backups=0 so that the directory can only hold path and a temporary file
+13,test,test_rule13_false_from_validate_raises_validation_error,,both validators return False; a false value of another type is not used
+14,test,test_rule14_validation_error_is_a_value_error,,
+15,test,test_rule15_path_is_untouched_when_validate_returns_false,,
+16,test,test_rule16_no_backup_is_made_with_backups_zero,,
+23,test,test_rule23_path_holds_old_content_when_the_final_move_fails,,the writer deletes the new file that it finds in the directory of path so the final move fails; the test relies on rule 4 (temporary file in the same directory) and on the deletion of an open file; the public test observes this rule by a replaced os.replace
+25,test,test_rule25_temp_file_is_removed_when_the_final_move_fails,,path is a directory that is not empty and backups=0 so the final move raises; only the names in the directory are compared
+26,test,test_rule26_exception_of_the_final_move_propagates,,the writer deletes the temporary file as in the test of rule 23; no exception type is asserted
+28,test,test_rule28_backups_zero_returns_none,,the rule has one input class (backups=0) and the public test uses it too

@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_select_sets_the_columns,stated,"select(*columns) sets the selected columns (default ""*"") [...] -> (""SELECT id, name FROM users WHERE active = ?"", [True])",
+test_rule08_build_returns_a_tuple_of_str_and_list,stated,"build() -> tuple[str, list] returns (sql, params)",
+test_rule09_params_keep_the_order_of_the_bound_values,stated,params is the ordered list of those values,
+test_rule10_where_calls_are_joined_with_and,stated,"where(column, value) adds an equality condition ""column = ?"" [...] Multiple where() calls are joined with "" AND "".",
+test_rule11_worked_example,stated,"Example: QueryBuilder(""users"").select(""id"", ""name"").where(""active"", True).build() -> (""SELECT id, name FROM users WHERE active = ?"", [True]).",

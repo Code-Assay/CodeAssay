@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_concurrent_count_down_calls_are_all_counted,,"depends on scheduling: a program that follows the rule always passes, and a program that loses decrements fails only when two threads interleave, which the short switch interval and 160,000 calls make very likely. The joins have a timeout that only ends the test"
+2,test,test_rule02_negative_count_raises_value_error,,
+7,test,test_rule07_await_returns_false_when_the_timeout_elapses_first,,the test waits for two short timeouts (0.05 and 0.02 seconds) on a latch whose count stays above 0; a timeout of 0 is not used
+8,test,test_rule08_await_without_timeout_keeps_waiting,,"two threads call await_latch() and await_latch(timeout=None); after a fixed wait the test asserts that neither call has returned, then counts down so that the threads end"
+10,test,test_rule10_every_waiting_thread_is_released_at_zero,,"five threads wait; after a fixed wait the count goes to 0 and the test counts the threads that return. The timeout of 10 seconds on the semaphore only ends the test when a thread is never released, and the waiting threads use a timeout of 120 seconds so that none is left without end"
+12,test,test_rule12_worked_example,,"the blocked thread of the example is a second thread; the call with timeout=0.1 is made by the main thread after the first count_down, as the example states"

@@ -111,7 +111,9 @@ def write_numbers() -> None:
     (OUT / "NUMBERS_correctness.md").write_text("\n".join(L), encoding="utf-8")
 
 
-# values of the ranking table of the manuscript (95% rank interval, first place in %), by model
+# values of the ranking table as it was printed before the tie rule (95% rank interval, first place in %), by model.
+# The list is used in one assert only: the ranks of the float means must reproduce that table. No output file is
+# written from it. The columns rank_interval_float_means_2000 and first_place_pct_float_means_2000 hold computed values.
 PRINTED_RANKS = {
     "gemma4-31b": ("1 to 2", "81.3"), "qwen35-397b": ("1 to 3", "17.8"), "deepseek-v4-pro": ("2 to 4", "1.0"),
     "gpt-oss-120b": ("3 to 5", "0.0"), "deepseek-v4-flash": ("3 to 5", "0.0"), "qwen36-35b": ("6 to 7", "0.0"),
@@ -247,7 +249,9 @@ def main() -> None:
     num(1, "difference in standard errors; normal value for a difference above zero", f"{rnd(z, 2)}; {rnd(100 * stats.norm.cdf(z), 1)}%",
         f"{z:.4f}; {100 * stats.norm.cdf(z):.3f}", src, "rows 9 and 10")
 
-    # ---- first-place shares: the 2,000 draws of the manuscript
+    # ---- first-place shares: the 2,000 draws of the manuscript. This block ranks float means on purpose. It is the
+    #      form of an earlier version, in which rounding error broke ties, and it is kept so that the earlier values that
+    #      the supplement cites stay computable (columns *_float_means_2000). No other value rests on it.
     rng = np.random.default_rng(6000)
     tb = np.empty((NB, P))
     tbK = np.empty((NB, P), dtype=np.int64)
@@ -284,16 +288,17 @@ def main() -> None:
     n_iv_changed = n_fp_changed = 0
     for i in order:
         s_ = panel[i]
-        pr_iv, pr_fp = PRINTED_RANKS[s_]
-        assert f"{fl_lo[i]} to {fl_hi[i]}" == pr_iv and f"{first_t[i]:.1f}" == pr_fp, s_      # the float form reproduces the printed table
+        # the earlier form, computed here: ranks of the float means of the same 2,000 draws
+        fl_iv, fl_fp = f"{fl_lo[i]} to {fl_hi[i]}", f"{first_t[i]:.1f}"
+        assert (fl_iv, fl_fp) == PRINTED_RANKS[s_], s_      # it reproduces the table that was printed before
         new_iv = f"{v2k['lo'][i]} to {v2k['hi'][i]}"
-        n_iv_changed += new_iv != pr_iv
-        n_fp_changed += f"{v2k['alone'][i]:.1f}" != pr_fp
-        tie_rows.append([s_, f"{100 * base[i]:.1f}", int(base_rank1[i]), pr_iv, new_iv, f"{v20k['lo'][i]} to {v20k['hi'][i]}", pr_fp,
+        n_iv_changed += new_iv != fl_iv
+        n_fp_changed += f"{v2k['alone'][i]:.1f}" != fl_fp
+        tie_rows.append([s_, f"{100 * base[i]:.1f}", int(base_rank1[i]), fl_iv, new_iv, f"{v20k['lo'][i]} to {v20k['hi'][i]}", f"{first_t[i]:.2f}",
                          f"{v2k['alone'][i]:.2f}", f"{binom_se0(v2k['alone'][i], NB):.3f}", f"{v2k['with_ties'][i]:.2f}",
                          f"{v20k['alone'][i]:.3f}", f"{binom_se0(v20k['alone'][i], NB_NEW):.3f}", f"{v20k['with_ties'][i]:.3f}"])
-    tie_head = ["model", "pass_pct", "rank", "rank_interval_printed", "rank_interval_integer_counts_2000", "rank_interval_integer_counts_20000",
-                "first_place_pct_printed", "alone_first_pct_2000", "monte_carlo_se_2000", "first_or_tied_first_pct_2000",
+    tie_head = ["model", "pass_pct", "rank", "rank_interval_float_means_2000", "rank_interval_integer_counts_2000", "rank_interval_integer_counts_20000",
+                "first_place_pct_float_means_2000", "alone_first_pct_2000", "monte_carlo_se_2000", "first_or_tied_first_pct_2000",
                 "alone_first_pct_20000", "monte_carlo_se_20000", "first_or_tied_first_pct_20000"]
     tie_sum = [
         ["draws with a tie at the top, 2,000 draws (seed 6000)", f"{v2k['n_tied']} ({v2k['tied']:.2f}%)", f"Monte Carlo standard error {binom_se0(v2k['tied'], NB):.3f} points"],
@@ -321,7 +326,7 @@ def main() -> None:
         f"{v20k['alone'][g]:.3f}; {v20k['alone'][q]:.3f}; {v20k['alone'][order[2]]:.3f}; {v20k['tied']:.3f}", srcT, "alone_first_pct_20000",
         f"Monte Carlo standard error {binom_se0(v20k['alone'][g], NB_NEW):.2f} points")
     num(1, "rows of the ranking table whose 95% rank interval changes on integer counts; whose first-place value changes", f"{n_iv_changed}; {n_fp_changed} of 19", "",
-        srcT, "rank_interval_printed against rank_interval_integer_counts_2000; first_place_pct_printed against alone_first_pct_2000")
+        srcT, "rank_interval_float_means_2000 against rank_interval_integer_counts_2000; first_place_pct_float_means_2000 against alone_first_pct_2000")
     # ---- long run with integer sums, in blocks of 2,000
     rng = np.random.default_rng(FB5_SEED + OFF_FIRST_LONG)
     nblk = N_LONG // NB
@@ -419,6 +424,7 @@ def main() -> None:
     check("ratio of standard errors of a pass rate, category to task, median (lowest to highest)", "1.24 (0.94 to 1.65)",
           f"{np.median(ratio_m):.2f} ({ratio_m.min():.2f} to {ratio_m.max():.2f})",
           f"{np.median(ratio_m):.2f} ({ratio_m.min():.2f} to {ratio_m.max():.2f})" == "1.24 (0.94 to 1.65)")
+    # ranks of float values on purpose, the earlier form for the category draws (column first_place_pct_printed_form)
     r_c = np.stack([stats.rankdata(-cf[:, b_], method="min") for b_ in range(NB)])
     first_c = 100 * np.mean(r_c == 1, axis=0)
     check("first-place shares when categories are drawn", "78.6 and 21.1", f"{first_c[g]:.1f} and {first_c[q]:.1f}",

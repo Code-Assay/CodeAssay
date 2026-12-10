@@ -1,0 +1,221 @@
+task: task284
+=== rule 1
+kind: behavior
+quote: add(x) inserts a number
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_removing_the_current_median_shifts_it; public: test_single_and_two_values
+note: the variant inserts x + 1
+--- find
+    def add(self, x) -> None:
+        self._check(x)
+--- replace
+    def add(self, x) -> None:
+        self._check(x)
+        x = x + 1
+--- end
+=== rule 2
+kind: behavior
+quote: x must be an int or float [...] otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_bool_and_str_raise_value_error
+note: the variant drops the type check; differs on add("3"), which raises TypeError in the variant
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or (isinstance(x, float) and math.isnan(x)):
+--- replace
+        if isinstance(x, bool) or (isinstance(x, float) and math.isnan(x)):
+--- end
+=== rule 3
+kind: behavior
+quote: that is not a bool [...] otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_bool_and_str_raise_value_error
+note: differs on add(True), which the variant accepts
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or (isinstance(x, float) and math.isnan(x)):
+--- replace
+        if not isinstance(x, (int, float)) or (isinstance(x, float) and math.isnan(x)):
+--- end
+=== rule 4
+kind: behavior
+quote: and not NaN, otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_bool_and_str_raise_value_error
+note: differs on add(float("nan")), which the variant accepts
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or (isinstance(x, float) and math.isnan(x)):
+--- replace
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- end
+=== rule 5
+kind: behavior
+quote: median is a property that returns the middle value when the count is odd
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_removing_the_current_median_shifts_it, test_remove_everything_then_add_again; public: test_single_and_two_values, test_floats_and_negative_values
+note: the variant returns the middle value plus 1 for an odd count
+--- find
+            return -self._low[0]
+--- replace
+            return -self._low[0] + 1
+--- end
+=== rule 6
+kind: behavior
+quote: and the mean of the two middle values [...] when the count is even
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_removing_the_current_median_shifts_it; public: test_single_and_two_values, test_duplicates_removed_one_at_a_time
+note: the variant returns the lower of the two middle values, as a float
+--- find
+        return (-self._low[0] + self._high[0]) / 2
+--- replace
+        return float(-self._low[0])
+--- end
+=== rule 7
+kind: behavior
+quote: (as a float)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns an int when the mean of the two middle values is a whole number; differs on add(2); add(4); median, which is the int 3 in the variant. The tests compare with ==, and 3 == 3.0
+--- find
+        return (-self._low[0] + self._high[0]) / 2
+--- replace
+        mean = (-self._low[0] + self._high[0]) / 2
+        return int(mean) if mean.is_integer() else mean
+--- end
+=== rule 8
+kind: behavior
+quote: it raises ValueError when the stream is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_median_raises_value_error, test_remove_everything_then_add_again; public: -
+note: without the check the variant raises IndexError from the empty heap
+--- find
+        if self.count == 0:
+            raise ValueError("empty stream")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: count is the number of values currently in the stream
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_remove_absent_value_raises_key_error; public: test_single_and_two_values, test_duplicates_removed_one_at_a_time
+note: the variant returns the number plus 1; the second replacement keeps the check for the empty stream in median intact
+--- find
+        return self._low_size + self._high_size
+--- replace
+        return self._low_size + self._high_size + 1
+--- find
+        if self.count == 0:
+--- replace
+        if self._low_size + self._high_size == 0:
+--- end
+=== rule 10
+kind: behavior
+quote: remove(x) removes one occurrence of x
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_removing_the_current_median_shifts_it; public: test_duplicates_removed_one_at_a_time
+note: the variant removes nothing when x is present (it still raises KeyError when x is absent). By necessity a second remove of the same single value then does not raise
+--- find
+            self._dead_low[x] = self._dead_low.get(x, 0) + 1
+            self._low_size -= 1
+--- replace
+            pass
+--- find
+            self._dead_high[x] = self._dead_high.get(x, 0) + 1
+            self._high_size -= 1
+--- replace
+            pass
+--- end
+=== rule 11
+kind: behavior
+quote: one occurrence of x
+read: hidden=yes public=yes
+read_tests: hidden: test_matches_sorted_copy_under_random_adds_and_removes; public: test_duplicates_removed_one_at_a_time
+note: the variant removes every occurrence of x. The hidden random test draws from -500 .. 500, so values repeat
+--- find
+    def remove(self, x) -> None:
+--- replace
+    def remove(self, x) -> None:
+        self._remove_one(x)
+        while True:
+            try:
+                self._remove_one(x)
+            except KeyError:
+                break
+
+    def _remove_one(self, x) -> None:
+--- end
+=== rule 12
+kind: behavior
+quote: raises KeyError when x is not present
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_absent_value_raises_key_error; public: test_removing_the_same_value_twice_raises_key_error
+note: the variant returns without an error when x is absent
+--- find
+            raise KeyError(x)
+--- replace
+            return
+--- end
+=== rule 13
+kind: behavior
+quote: so that add and median run in O(log n) amortized time [...] The class must not keep a sorted list of all values: a test performs 10,000 random adds and 2,000 random removes and checks the median against a sorted copy after every 100 operations, within a 2 second budget
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_sorted_list_of_all_values_is_kept
+note: complexity bound and time limit. The variant keeps one sorted list of all values (bisect). It returns the same values as the reference on every input and differs only in running time for large streams and in the attributes that the public test inspects. At the sizes of the hidden test a sorted list stays far inside the budget. The instructions "with two heaps and lazy deletion" and "removal must not rebuild the heaps from scratch (use a deferred-deletion map and discard stale heap tops when they surface)" have no stated consequence besides this bound and are not rules of their own
+--- append
+import bisect as _bisect
+
+_Reference = StreamingMedian
+
+
+class StreamingMedian:
+    def __init__(self) -> None:
+        self._values: list = []
+
+    def add(self, x) -> None:
+        _Reference._check(x)
+        _bisect.insort(self._values, x)
+
+    def remove(self, x) -> None:
+        _Reference._check(x)
+        i = _bisect.bisect_left(self._values, x)
+        if i == len(self._values) or self._values[i] != x:
+            raise KeyError(x)
+        del self._values[i]
+
+    @property
+    def count(self) -> int:
+        return len(self._values)
+
+    @property
+    def median(self):
+        n = len(self._values)
+        if n == 0:
+            raise ValueError("empty stream")
+        if n % 2:
+            return self._values[n // 2]
+        return (self._values[n // 2 - 1] + self._values[n // 2]) / 2
+--- end
+=== rule 14
+kind: example
+quote: Example: after add(5), add(15), add(1), add(3) the median is 4.0; after remove(15) it is 3; after remove(1) and remove(3) it is 5; count is then 1.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant is a wrapper that returns a wrong median only after exactly the four adds of the example. It keeps the log of the adds as a string, so that the public test on stored lists is not touched
+--- append
+_Reference = StreamingMedian
+
+
+class StreamingMedian(_Reference):
+    def __init__(self) -> None:
+        super().__init__()
+        self._log = ""
+
+    def add(self, x) -> None:
+        super().add(x)
+        self._log += repr(x) + ","
+
+    @property
+    def median(self):
+        value = _Reference.median.fget(self)
+        if self._log == "5,15,1,3," and self.count == 4:
+            return value + 1
+        return value
+--- end

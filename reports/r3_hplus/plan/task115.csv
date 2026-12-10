@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+3,test,test_rule03_result_is_sorted_by_start_for_unsorted_input,,the test compares only the starts of the returned intervals
+6,test,test_rule06_unsorted_input_is_merged,,each input gives one merged interval so the test does not depend on the order of the result

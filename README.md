@@ -12,10 +12,11 @@ This repository holds two versions of the benchmark and the data of two studies.
   under two prompts with five repetitions each, which gives 260 runs. 19 of the models are served with open
   weights. The other 7 are the models of the conference study, run again on all tasks.
 
-This state of the repository is version 3.0.0, released under the tag `extension-2026`. The article on the extended
+This state of the repository is version 3.1.0, released under the tag `extension-2026`. The article on the extended
 version is not published yet. The repository does not hold the text of an article.
 
-An archived copy of this release, with the three archives, has the DOI [10.5281/zenodo.24700051](https://doi.org/10.5281/zenodo.24700051).
+The releases of this repository are archived, with the three archives, under the DOI [10.5281/zenodo.24700050](https://doi.org/10.5281/zenodo.24700050).
+The DOI resolves to the latest archived version.
 
 ## What this release holds
 
@@ -34,6 +35,9 @@ An archived copy of this release, with the three archives, has the DOI [10.5281/
 - A record that names the script and the output file behind each table and figure of the article
   (`reports/r3_fb6/TABLES_AND_FIGURES.md`).
 - The construction records of the new tasks.
+- A strengthened hidden suite outside the frozen task files (`suites/hplus/`), the files of the grading
+  container (`container/`), and the grades of the stored programs on both (`reports/r3_hplus/`). They belong to
+  two sensitivity analyses that were added after the primary analysis.
 
 ## What this release does not hold
 
@@ -56,7 +60,7 @@ An archived copy of this release, with the three archives, has the DOI [10.5281/
 | Folder or file | Content |
 |---|---|
 | `tasks/python/` | The 386 tasks. Each has `task.yaml`, a reference solution, `tests_public/`, `tests_hidden/` and `tests/` (both together) |
-| `tasks/manifest.json`, `tasks/manifest_v2.json` | Checksums of the task files of the two task sets |
+| `tasks/manifest.json`, `tasks/manifest_v2.json` | Checksums of the task files of the two task sets. The entry of `tests/test_solution.py` of task102 in `manifest.json` does not match the file, as in the conference release. The folder is kept as frozen, and the other 1,157 entries match |
 | `runner/`, `scripts/` | The grading code and the drivers of the conference study |
 | `scripts/agents/openrouter_agent.py`, `scripts/ext/r3_run.py` | The driver of the model calls of the extended study |
 | `scripts/ext/` | Task construction (`v2_*.py`), statistics (`r3_*.py`, `xb_*.py`, `fb3_*.py` to `fb7_*.py`), figures and tables |
@@ -93,8 +97,7 @@ holds three checks of the reported values: `LIST_CHECK.md`, `INDEPENDENT.md` and
 | | All | 185 | 201 | 386 |
 
 The new tasks have the numbers 200 and above. The earlier task files have the bytes of the conference
-version. `audit/v2/PROCESS.md` describes how the new tasks were built and checked, and where a language
-model was used in that work.
+version. `audit/v2/PROCESS.md` describes how the new tasks were built and checked.
 
 Two raters rated the new tasks. The ratings of the second rater are published as the table
 `reports/v2/second_rater_ratings.csv`. The workbook file that the second rater returned is not part of this
@@ -157,7 +160,7 @@ and the stored programs the driver stops before it changes a file and names what
 
 The first command prints the steps and what each needs. The second command deletes the output files of the steps,
 runs the steps in order, and compares the checksum of every file written with `reports/r3_fb6/chain_outputs.csv`.
-The exit code is 0 only if every step ends without error and every file is equal. The run took about 13 minutes
+The exit code is 0 only if every step ends without error and every file is equal. The run took between 13 and 15 minutes
 on the laptop of the study. With `--without-programs` the steps that read the stored programs or the raw replies
 are left out, and the call records are enough.
 
@@ -176,11 +179,11 @@ hold its values and the scripts that write them. `reports/r3_fb6/MISSING_VALUES.
 
 ## Comparison of the printed values with the output files
 
-A script, `scripts/ext/fb5_audit.py`, compares the values printed in the article with the output files. It reads
-the LaTeX source of the article, and the source is not part of this release. The comparison can therefore not be
-repeated from this repository alone. Its stored result is `reports/r3_fb5/audit_result.csv`.
+A script, `scripts/ext/fb5_audit.py`, compares the values printed in the article and in its online supplement with
+the output files. It reads the LaTeX sources of both, and they are not part of this release. The comparison can
+therefore not be repeated from this repository alone. Its stored result is `reports/r3_fb5/audit_result.csv`.
 
-For the same reason three steps of the chain (`audit`, `link_record`, `checklist`) run only with `--manuscript`.
+For the same reason three steps of the chain (`audit`, `link_record`, `checklist`) run only with `--manuscript` and `--supplement`.
 Without it they are skipped and their stored outputs stay as they are.
 
 The claims file `reports/r3_fb5/audit_claims.csv` lists every compared value with its source file. It is

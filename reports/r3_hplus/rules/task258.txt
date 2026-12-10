@@ -1,0 +1,391 @@
+task: task258
+=== rule 1
+kind: behavior
+quote: class CircuitOpenError(RuntimeError)
+read: hidden=yes public=no
+read_tests: hidden: test_open_breaker_raises_runtime_error_subclass_without_calling_fn; public: -
+note: the base class is behavior (the error can be caught as RuntimeError). The variant derives the class from Exception
+--- find
+class CircuitOpenError(RuntimeError):
+--- replace
+class CircuitOpenError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: raises TypeError if failure_threshold is not an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_threshold_below_one_or_bool_raises
+note: the variant keeps the check for bool only; differs on CircuitBreaker(2.0, 1.0, clock), which the variant accepts. No hidden test passes a wrong argument to the constructor
+--- find
+        if isinstance(failure_threshold, bool) or not isinstance(failure_threshold, int):
+--- replace
+        if isinstance(failure_threshold, bool):
+--- end
+=== rule 3
+kind: behavior
+quote: (bool is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_threshold_below_one_or_bool_raises
+note: the variant accepts a bool as an int; differs on CircuitBreaker(True, 1.0, clock)
+--- find
+        if isinstance(failure_threshold, bool) or not isinstance(failure_threshold, int):
+--- replace
+        if not isinstance(failure_threshold, int):
+--- end
+=== rule 4
+kind: behavior
+quote: ValueError if failure_threshold < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_threshold_below_one_or_bool_raises
+note: the variant has no check; differs on CircuitBreaker(0, 1.0, clock)
+--- find
+        if failure_threshold < 1:
+            raise ValueError("failure_threshold must be >= 1")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: ValueError if recovery_seconds < 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_recovery_seconds_negative_raises_and_zero_allowed
+note: the variant has no check; differs on CircuitBreaker(1, -5, clock)
+--- find
+        if recovery_seconds < 0:
+            raise ValueError("recovery_seconds must be >= 0")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: All times come from the injected clock; the breaker never reads time.time or time.monotonic
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive, test_half_open_failure_reopens_with_fresh_open_time; public: -
+note: the variant reads time.monotonic in place of the injected clock. The public tests never move the clock of an open breaker with a recovery time above 0
+--- find
+        self.clock = clock
+--- replace
+        self.clock = __import__("time").monotonic
+--- end
+=== rule 7
+kind: behavior
+quote: runs fn(*args, **kwargs) through the breaker
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive; public: test_arguments_and_result_are_forwarded
+note: the variant calls fn without arguments. partial: no hidden test passes a keyword argument
+--- find
+            result = fn(*args, **kwargs)
+--- replace
+            result = fn()
+--- end
+=== rule 8
+kind: behavior
+quote: and returns its result
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive; public: test_arguments_and_result_are_forwarded
+note: the variant returns None
+--- find
+        return result
+--- replace
+        return None
+--- end
+=== rule 9
+kind: behavior
+quote: A failure is any exception raised by fn
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts only exceptions under Exception; differs on a fn that raises KeyboardInterrupt (or another class that derives from BaseException only) with failure_threshold 1: the reference opens, the variant stays closed. Every test raises KeyError, ZeroDivisionError or a subclass of Exception
+--- find
+        except BaseException:
+--- replace
+        except Exception:
+--- end
+=== rule 10
+kind: behavior
+quote: it is re-raised
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_success_resets_consecutive_failure_count, test_exception_from_fn_is_reraised_unchanged
+note: the variant does the bookkeeping and returns None
+--- find
+            raise
+        with self._lock:
+            self._failures = 0
+--- replace
+            return None
+        with self._lock:
+            self._failures = 0
+--- end
+=== rule 11
+kind: behavior
+quote: unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exception_from_fn_is_reraised_unchanged
+note: the variant raises a new exception of the same class with the same args; differs on a fn that raises a stored exception object, where the caller gets another object. The hidden tests look at the class of the exception only
+--- find
+        except BaseException:
+--- replace
+        except BaseException as exc:
+--- find
+            raise
+        with self._lock:
+            self._failures = 0
+--- replace
+            raise type(exc)(*exc.args) from None
+        with self._lock:
+            self._failures = 0
+--- end
+=== rule 12
+kind: behavior
+quote: state returns 'closed', 'open', or 'half_open'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_success_resets_consecutive_failure_count
+note: the variant returns the three names in upper case. The word "read-only" before it has no stated consequence (no error for an assignment is named) and is not a rule of its own
+--- find
+            return self._state_locked()
+--- replace
+            return self._state_locked().upper()
+--- end
+=== rule 13
+kind: behavior
+quote: computed from the clock at the moment it is read
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive; public: test_recovery_seconds_negative_raises_and_zero_allowed
+note: the variant does not read the clock in the property, so the property shows 'open' until a call has closed the breaker
+--- find
+            return self._state_locked()
+--- replace
+            return "closed" if self._opened_at is None else "open"
+--- end
+=== rule 14
+kind: behavior
+quote: consecutive failures are counted [...] and when the count reaches failure_threshold the breaker opens
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_threads_failing_on_frozen_clock_are_all_counted; public: test_success_resets_consecutive_failure_count, test_reset_closes_and_clears_count
+note: the variant opens one failure later. "Closed: calls pass through" repeats rule 7
+--- find
+                    if self._failures >= self.failure_threshold:
+--- replace
+                    if self._failures > self.failure_threshold:
+--- end
+=== rule 15
+kind: behavior
+quote: a success resets the count to 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_success_resets_consecutive_failure_count
+note: the variant resets the count only after a successful trial (rule 22), not after a success in the closed state; differs on threshold 2 with failure, success, failure, where the variant opens. No hidden test has a success in the closed state that is followed by a failure
+--- find
+        with self._lock:
+            self._failures = 0
+            if state == "half_open":
+--- replace
+        with self._lock:
+            if state == "half_open":
+                self._failures = 0
+--- end
+=== rule 16
+kind: behavior
+quote: and records clock() as the open time
+read: hidden=yes public=no
+read_tests: hidden: test_recovery_boundary_is_inclusive; public: -
+note: the variant records 0.0 as the open time. partial: no test moves the clock between the failures of one run of failures
+--- find
+                    if self._failures >= self.failure_threshold:
+                        self._opened_at = self.clock()
+--- replace
+                    if self._failures >= self.failure_threshold:
+                        self._opened_at = 0.0
+--- end
+=== rule 17
+kind: behavior
+quote: Open: call raises CircuitOpenError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive, test_open_breaker_raises_runtime_error_subclass_without_calling_fn; public: -
+note: the variant raises a plain RuntimeError in the open state and still does not call fn
+--- find
+            if state == "open" or (state == "half_open" and trial_busy):
+                raise CircuitOpenError("circuit is open")
+--- replace
+            if state == "open":
+                raise RuntimeError("circuit is open")
+            if state == "half_open" and trial_busy:
+                raise CircuitOpenError("circuit is open")
+--- end
+=== rule 18
+kind: behavior
+quote: without calling fn
+read: hidden=yes public=no
+read_tests: hidden: test_open_breaker_raises_runtime_error_subclass_without_calling_fn; public: -
+note: the variant calls fn in the open state and then raises CircuitOpenError
+--- find
+            if state == "open" or (state == "half_open" and trial_busy):
+                raise CircuitOpenError("circuit is open")
+--- replace
+            if state == "open":
+                fn(*args, **kwargs)
+                raise CircuitOpenError("circuit is open")
+            if state == "half_open" and trial_busy:
+                raise CircuitOpenError("circuit is open")
+--- end
+=== rule 19
+kind: behavior
+quote: once clock() minus the open time is >= recovery_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive; public: test_recovery_seconds_negative_raises_and_zero_allowed
+note: one boundary, stated twice (the sentence on the open state has "< recovery_seconds"). The variant leaves the open state only when the difference is above recovery_seconds
+--- find
+        if self.clock() - self._opened_at >= self.recovery_seconds:
+--- replace
+        if self.clock() - self._opened_at > self.recovery_seconds:
+--- end
+=== rule 20
+kind: behavior
+quote: exactly one trial call may run fn
+read: hidden=yes public=no
+read_tests: hidden: test_half_open_allows_exactly_one_trial_and_rejects_concurrent_callers; public: -
+note: the variant lets every call in the half_open state run fn
+--- find
+            if state == "open" or (state == "half_open" and trial_busy):
+--- replace
+            if state == "open":
+--- end
+=== rule 21
+kind: behavior
+quote: if the trial succeeds the breaker closes
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_recovery_boundary_is_inclusive; public: test_recovery_seconds_negative_raises_and_zero_allowed
+note: the variant keeps the open time after a successful trial, so the state stays half_open
+--- find
+                self._trial_running = False
+                self._opened_at = None
+--- replace
+                self._trial_running = False
+--- end
+=== rule 22
+kind: behavior
+quote: and the count is reset to 0
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant keeps the count after a successful trial, so the next failure opens the breaker again
+--- find
+        with self._lock:
+            self._failures = 0
+            if state == "half_open":
+--- replace
+        with self._lock:
+            if state != "half_open":
+                self._failures = 0
+            if state == "half_open":
+--- end
+=== rule 23
+kind: behavior
+quote: if the trial fails the breaker opens again with a fresh open time of clock()
+read: hidden=yes public=no
+read_tests: hidden: test_half_open_failure_reopens_with_fresh_open_time; public: -
+note: the variant keeps the old open time after a failed trial, so the state is half_open again at once. "Opens again" cannot be told from "fresh open time" by an input, so the two are one rule
+--- find
+                    self._trial_running = False
+                    self._opened_at = self.clock()
+--- replace
+                    self._trial_running = False
+--- end
+=== rule 24
+kind: behavior
+quote: any other call that arrives while the trial is still running raises CircuitOpenError
+read: hidden=yes public=no
+read_tests: hidden: test_half_open_allows_exactly_one_trial_and_rejects_concurrent_callers; public: -
+note: the variant raises a plain RuntimeError for such a call. "without calling fn" repeats rule 20 here. "fn runs outside the lock" is an implementation instruction whose consequence is this rule (with fn under the lock the other call would wait)
+--- find
+            if state == "open" or (state == "half_open" and trial_busy):
+                raise CircuitOpenError("circuit is open")
+--- replace
+            if state == "open":
+                raise CircuitOpenError("circuit is open")
+            if state == "half_open" and trial_busy:
+                raise RuntimeError("a trial is running")
+--- end
+=== rule 25
+kind: behavior
+quote: reset() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns True; differs on the value of cb.reset(). No test looks at that value
+--- find
+            self._opened_at = None
+            self._trial_running = False
+--- replace
+            self._opened_at = None
+            self._trial_running = False
+        return True
+--- end
+=== rule 26
+kind: behavior
+quote: closes the breaker
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reset_closes_and_clears_count
+note: the variant keeps the open time in reset; differs on threshold 1 with one failure and then reset(), where the state stays 'open'. The one hidden test that calls reset() calls it on a closed breaker
+--- find
+            self._failures = 0
+            self._opened_at = None
+            self._trial_running = False
+--- replace
+            self._failures = 0
+            self._trial_running = False
+--- end
+=== rule 27
+kind: behavior
+quote: and clears the count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reset_closes_and_clears_count
+note: the variant keeps the count in reset; differs on threshold 2 with failure, reset(), failure, where the variant opens. The one hidden test that calls reset() has threshold 1 and a count of 0
+--- find
+            self._failures = 0
+            self._opened_at = None
+--- replace
+            self._opened_at = None
+--- end
+=== rule 28
+kind: behavior
+quote: one lock guards the state [...] every failure from many threads failing concurrently on a frozen clock is counted, so that a sequential remainder of failures opens the breaker on exactly the call that brings the total to failure_threshold
+read: hidden=yes public=no
+read_tests: hidden: test_threads_failing_on_frozen_clock_are_all_counted; public: -
+note: implementation instruction with its stated observable consequence. The variant reads the count, gives up the lock for a moment and then writes count + 1, so concurrent failures can be lost. The result depends on thread scheduling
+repeat: 5
+--- find
+                else:
+                    self._failures += 1
+--- replace
+                else:
+                    count = self._failures
+                    self._lock.release()
+                    __import__("time").sleep(0)
+                    self._lock.acquire()
+                    self._failures = count + 1
+--- end
+=== rule 29
+kind: behavior
+quote: the state check and the reservation of the half_open trial happen under that lock [...] only one trial runs in half_open while other concurrent callers receive CircuitOpenError
+read: hidden=yes public=no
+read_tests: hidden: test_half_open_allows_exactly_one_trial_and_rejects_concurrent_callers; public: -
+note: implementation instruction with its stated observable consequence. The variant makes the state check without the lock and takes the lock only to reserve the trial, so two threads can both become the trial. The result depends on thread scheduling
+repeat: 5
+--- find
+        with self._lock:
+            trial_busy = self._trial_running
+            state = self._state_locked()
+            if state == "open" or (state == "half_open" and trial_busy):
+                raise CircuitOpenError("circuit is open")
+            if state == "half_open":
+                self._trial_running = True
+--- replace
+        trial_busy = self._trial_running
+        state = self._state_locked()
+        if state == "open" or (state == "half_open" and trial_busy):
+            raise CircuitOpenError("circuit is open")
+        if state == "half_open":
+            with self._lock:
+                self._trial_running = True
+--- end
+=== rule 30
+kind: example
+quote: Example: with clock returning 0.0, cb = CircuitBreaker(2, 10.0, clock) and def boom(): raise KeyError('x'); cb.call(boom) raises KeyError and cb.state is 'closed'; cb.call(boom) raises KeyError and cb.state is 'open'; cb.call(len, 'abc') raises CircuitOpenError; with the clock at 9.999 cb.state is 'open'; with the clock at 10.0 cb.state is 'half_open', cb.call(len, 'abc') returns 3 and cb.state is 'closed'; cb.call(boom) then raises KeyError and cb.state is still 'closed' because the count restarted from 0
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only: a wrapper that knows the calls of the example would also change the public test that builds CircuitBreaker(2, 10.0, clock) and calls cb.call(len, "abc") in another sequence. The hidden test makes the calls of the example in the same order with the same arguments

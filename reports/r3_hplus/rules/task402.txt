@@ -1,0 +1,347 @@
+task: task402
+=== rule 1
+kind: behavior
+quote: max_lines must be an int >= 1 [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_parameters
+note: the lower bound of max_lines; the variant accepts 0 and negative values; differs on JsonLogWriter(p, max_lines=0, backups=0). The part "an int" is rule 3
+--- find
+("max_lines", max_lines, 1)
+--- replace
+("max_lines", max_lines, float("-inf"))
+--- end
+=== rule 2
+kind: behavior
+quote: and backups an int >= 0 [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_parameters
+note: the lower bound of backups; the variant accepts negative values; differs on JsonLogWriter(p, max_lines=5, backups=-1)
+--- find
+("backups", backups, 0)
+--- replace
+("backups", backups, float("-inf"))
+--- end
+=== rule 3
+kind: behavior
+quote: must be an int [...] and backups an int [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_parameters
+note: the part "an int", one rule for both parameters; the variant accepts a float (and raises TypeError for a str); differs on JsonLogWriter(p, max_lines=3.0, backups=1)
+--- find
+            if isinstance(value, bool) or not isinstance(value, int) or value < low:
+--- replace
+            if isinstance(value, bool) or value < low:
+--- end
+=== rule 4
+kind: behavior
+quote: (bool excluded; ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_parameters
+note: one rule for both parameters; differs on JsonLogWriter(p, max_lines=3, backups=True)
+--- find
+            if isinstance(value, bool) or not isinstance(value, int) or value < low:
+--- replace
+            if not isinstance(value, int) or value < low:
+--- end
+=== rule 5
+kind: behavior
+quote: write(record: dict, now: int) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return type of write, which only the signature states; the variant returns True; no test looks at the result of write
+--- find
+        if self._lines >= self.max_lines:
+            self._rotate()
+--- replace
+        if self._lines >= self.max_lines:
+            self._rotate()
+        return True
+--- end
+=== rule 6
+kind: behavior
+quote: appends one line to path
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_reopen_continues_partial_file, test_many_rotations_keep_order; public: test_rotation_exactly_at_boundary
+note: the variant overwrites the file at every write
+--- find
+        with open(self.path, "a", encoding="utf-8") as fh:
+--- replace
+        with open(self.path, "w", encoding="utf-8") as fh:
+--- end
+=== rule 7
+kind: behavior
+quote: holding json.dumps of a copy of the record
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_line_format_is_sorted_json_with_ts, test_read_all_skips_missing_backups
+note: the fields of the record are the fields of the line; the variant puts the record under one key beside 'ts'. The hidden tests read only the 'ts' field of a line. Differs on the line of write({"user": "ann"}, now=12). "a copy" is an implementation instruction without a stated consequence and no rule (the public test asserts that the passed dict is unchanged)
+--- find
+        payload = dict(record)
+--- replace
+        payload = {"record": dict(record)}
+--- end
+=== rule 8
+kind: behavior
+quote: with an added 'ts' field equal to now
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_rotation_shifts_backups_and_drops_oldest, test_many_rotations_keep_order; public: test_line_format_is_sorted_json_with_ts, test_zero_backups_deletes_full_file
+--- find
+        payload["ts"] = now
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: using sort_keys=True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_line_format_is_sorted_json_with_ts
+note: the hidden tests parse the lines and never look at the order of the keys; differs on the text of the line of write({"zeta": 1, "alpha": 2}, now=5)
+--- find
+json.dumps(payload, sort_keys=True)
+--- replace
+json.dumps(payload)
+--- end
+=== rule 10
+kind: behavior
+quote: and a trailing newline
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_reopen_continues_partial_file, test_many_rotations_keep_order; public: test_line_format_is_sorted_json_with_ts, test_rotation_exactly_at_boundary
+--- find
+            fh.write(line + "\n")
+--- replace
+            fh.write(line)
+--- end
+=== rule 11
+kind: behavior
+quote: a non-dict record raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_bad_records_write_nothing; public: -
+note: without the check dict() raises ValueError for the list of the hidden test
+--- find
+        if not isinstance(record, dict):
+            raise TypeError("record must be a dict")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: and a record that json cannot serialize [...] raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_bad_records_write_nothing; public: -
+note: json.dumps raises TypeError by itself for a value it cannot serialize, so the variant replaces the outcome by ValueError (step 2)
+--- find
+            raise TypeError(f"record cannot be serialized: {exc}") from None
+--- replace
+            raise TypeError(f"record cannot be serialized: {exc}") from None
+        except TypeError as exc:
+            raise ValueError(f"record cannot be serialized: {exc}") from None
+--- end
+=== rule 13
+kind: behavior
+quote: (including one that holds a circular reference)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_circular_record_raises_type_error_and_writes_nothing
+note: json.dumps raises ValueError for a circular reference; the variant lets it pass. Differs on a record that holds a list which holds itself
+--- find
+        try:
+            line = json.dumps(payload, sort_keys=True)
+        except ValueError as exc:
+            raise TypeError(f"record cannot be serialized: {exc}") from None
+--- replace
+        line = json.dumps(payload, sort_keys=True)
+--- end
+=== rule 14
+kind: behavior
+quote: before anything is written
+read: hidden=yes public=yes
+read_tests: hidden: test_bad_records_write_nothing; public: test_circular_record_raises_type_error_and_writes_nothing
+note: the variant serializes into the open file, so the file exists and holds the first part of the line when the error is raised
+--- find
+        try:
+            line = json.dumps(payload, sort_keys=True)
+        except ValueError as exc:
+            raise TypeError(f"record cannot be serialized: {exc}") from None
+        with open(self.path, "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+--- replace
+        with open(self.path, "a", encoding="utf-8") as fh:
+            try:
+                json.dump(payload, fh, sort_keys=True)
+            except ValueError as exc:
+                raise TypeError(f"record cannot be serialized: {exc}") from None
+            fh.write("\n")
+--- end
+=== rule 15
+kind: behavior
+quote: When, after a write, the current file holds max_lines lines it rotates
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_rotation_shifts_backups_and_drops_oldest, test_reopen_continues_partial_file; public: test_zero_backups_deletes_full_file, test_rotation_exactly_at_boundary
+note: the variant rotates when the file holds more than max_lines lines. "after a write" is part of this rule (a rotation that waits for the next write is seen by the hidden tests that look at the files right after the filling write)
+--- find
+        if self._lines >= self.max_lines:
+--- replace
+        if self._lines > self.max_lines:
+--- end
+=== rule 16
+kind: behavior
+quote: path.<backups> is removed if present
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the removal the rename of the next step overwrites the last backup, so the variant differs only when path.<backups> exists and the backup before it does not. Input: a file path.2 made by hand, no path.1, backups=2, max_lines=1, one write: path.2 is gone in the reference and still there in the variant
+--- find
+            if os.path.exists(last):
+                os.remove(last)
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: then path.<k> is renamed to path.<k+1> for k from backups-1 down to 1
+read: hidden=yes public=no
+read_tests: hidden: test_rotation_shifts_backups_and_drops_oldest, test_many_rotations_keep_order; public: -
+note: the variant does not shift the backups. The order "down to 1" is not a rule of its own (it is how each backup moves by one place)
+--- find
+            for k in range(self.backups - 1, 0, -1):
+                if os.path.exists(self._backup(k)):
+                    os.replace(self._backup(k), self._backup(k + 1))
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: path is renamed to path.1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_rotation_shifts_backups_and_drops_oldest, test_reopen_continues_partial_file, test_many_rotations_keep_order; public: test_rotation_exactly_at_boundary
+note: the variant deletes the full file. "and the next write starts a new file" follows from this rule and rule 15 and is no rule of its own
+--- find
+            os.replace(self.path, self._backup(1))
+--- replace
+            os.remove(self.path)
+--- end
+=== rule 19
+kind: behavior
+quote: With backups == 0 the full file is simply deleted at rotation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_backups_deletes_full_file
+note: the variant treats 0 like any other number of backups and renames the full file to path.1; no hidden test uses backups=0. Differs on max_lines=3, backups=0 and three writes: path.1 exists in the variant
+--- find
+        if self.backups == 0:
+--- replace
+        if False:
+--- end
+=== rule 20
+kind: behavior
+quote: The line count on construction is taken from the existing file when path already exists
+read: hidden=yes public=no
+read_tests: hidden: test_reopen_continues_partial_file; public: -
+--- find
+        self._lines = self._count_lines(path)
+--- replace
+        self._lines = 0
+--- end
+=== rule 21
+kind: behavior
+quote: read_all() -> list[dict] [...] so the list is oldest first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_read_all_skips_missing_backups
+note: the type of the result (a list), from the signature and from the words "the list"; the variant returns a tuple. The hidden tests only walk over the result. The order "oldest first" is rules 22 and 23
+--- find
+        records.extend(self._read_file(self.path))
+        return records
+--- replace
+        records.extend(self._read_file(self.path))
+        return tuple(records)
+--- end
+=== rule 22
+kind: behavior
+quote: returns every record from path.<backups> down to path.1
+read: hidden=yes public=no
+read_tests: hidden: test_rotation_shifts_backups_and_drops_oldest, test_many_rotations_keep_order; public: -
+note: the variant reads the backups from path.1 up to path.<backups>
+--- find
+        for k in range(self.backups, 0, -1):
+--- replace
+        for k in range(1, self.backups + 1):
+--- end
+=== rule 23
+kind: behavior
+quote: and then the current file
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_many_rotations_keep_order; public: -
+note: the variant reads the current file first
+--- find
+        records = []
+        for k in range(self.backups, 0, -1):
+            records.extend(self._read_file(self._backup(k)))
+        records.extend(self._read_file(self.path))
+--- replace
+        records = self._read_file(self.path)
+        for k in range(self.backups, 0, -1):
+            records.extend(self._read_file(self._backup(k)))
+--- end
+=== rule 24
+kind: behavior
+quote: skipping files that do not exist
+read: hidden=yes public=yes
+read_tests: hidden: test_rotation_shifts_backups_and_drops_oldest, test_many_rotations_keep_order; public: test_read_all_skips_missing_backups
+--- find
+        if not os.path.exists(path):
+            return records
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: a line that is not valid JSON raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_line_raises_with_file_name; public: -
+note: the error of json.loads is a ValueError by itself, so the variant replaces the outcome by RuntimeError (step 2)
+--- find
+                    raise ValueError(f"invalid JSON line in {path}") from None
+--- replace
+                    raise RuntimeError(f"invalid JSON line in {path}") from None
+--- end
+=== rule 26
+kind: behavior
+quote: naming the file
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_line_raises_with_file_name; public: -
+--- find
+                    raise ValueError(f"invalid JSON line in {path}") from None
+--- replace
+                    raise ValueError("invalid JSON line") from None
+--- end
+=== rule 27
+kind: behavior
+quote: count() -> int returns the number of lines currently in path
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_reopen_continues_partial_file; public: test_zero_backups_deletes_full_file, test_rotation_exactly_at_boundary
+note: the variant returns one more. A count kept in memory in place of a count of the file is not told apart by this variant
+--- find
+        return self._count_lines(self.path)
+--- replace
+        return self._count_lines(self.path) + 1
+--- end
+=== rule 28
+kind: behavior
+quote: (0 when absent)
+read: hidden=yes public=yes
+read_tests: hidden: test_bad_records_write_nothing, test_rotation_shifts_backups_and_drops_oldest; public: test_rotation_exactly_at_boundary, test_circular_record_raises_type_error_and_writes_nothing
+note: the variant opens the file without a check, so count raises FileNotFoundError when the file is absent
+--- find
+        return self._count_lines(self.path)
+--- replace
+        with open(self.path, "r", encoding="utf-8") as fh:
+            return sum(1 for _ in fh)
+--- end
+=== rule 29
+kind: example
+quote: Example: with max_lines=2 and backups=1, after three writes at now=1,2,3 the file path.1 holds the records with ts 1 and 2, path holds ts 3, and read_all() returns them in the order 1, 2, 3
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant reverses the result of read_all for the writer of the example only
+--- append
+_reference = JsonLogWriter
+
+
+class JsonLogWriter(_reference):
+    def read_all(self):
+        records = super().read_all()
+        if self.max_lines == 2 and self.backups == 1 and [r.get("ts") for r in records] == [1, 2, 3]:
+            return records[::-1]
+        return records
+--- end

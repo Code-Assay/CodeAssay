@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule12_jitter_replaces_each_delay,stated,then replaced by jitter(delay) when jitter is not None,
+test_rule13_cap_is_applied_before_jitter,stated,then capped to max_delay when max_delay is not None [...] then replaced by jitter(delay) when jitter is not None,
+test_rule19_no_attempt_is_made_when_validation_fails,stated,Validation happens before any attempt,
+test_rule20_attempts_of_another_type_raises_type_error,stated,attempts raises TypeError if it is not an int (bool is not accepted),
+test_rule21_bool_attempts_raises_type_error,stated,attempts raises TypeError if it is not an int (bool is not accepted),
+test_rule22_attempts_below_one_raises_value_error,stated,and ValueError if attempts < 1,
+test_rule23_negative_base_delay_raises_value_error,stated,base_delay < 0 raises ValueError,
+test_rule24_factor_below_one_raises_value_error,stated,factor < 1 raises ValueError,

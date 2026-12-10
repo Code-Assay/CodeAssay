@@ -1,0 +1,283 @@
+task: task204
+=== rule 1
+kind: behavior
+quote: object with the attributes char: str, font: str, and size: int
+read: hidden=yes public=yes
+read_tests: hidden: test_glyph_is_frozen; public: test_glyph_exposes_attributes
+note: one rule for the three attributes (codebook section 1, item 4). The variant keeps the three values under the names _char, _font and _size. partial: the hidden suite reads size only; char and font are read by the public test alone
+--- find
+    char: str
+    font: str
+    size: int
+
+    def width(self) -> int:
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+        return self.size * (2 if wide else 1)
+--- replace
+    _char: str
+    _font: str
+    _size: int
+
+    def width(self) -> int:
+        wide = unicodedata.east_asian_width(self._char) in ("W", "F")
+        return self._size * (2 if wide else 1)
+--- end
+=== rule 2
+kind: behavior
+quote: assigning to any attribute of a Glyph, existing [...] raises AttributeError
+read: hidden=yes public=no
+read_tests: hidden: test_glyph_is_frozen; public: -
+note: the variant lets the three attributes be assigned and still rejects a new attribute (a dataclass with slots that is not frozen). The word "immutable" in the same sentence says the same
+--- find
+@dataclass(frozen=True)
+--- replace
+@dataclass(slots=True)
+--- end
+=== rule 3
+kind: behavior
+quote: or new, raises AttributeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_string_char_raises_and_new_attribute_rejected
+note: the variant rejects an assignment to char, font and size and accepts an attribute with any other name; differs on g.color = "red"
+--- append
+def _setattr(self, name, value):
+    if name in ("char", "font", "size"):
+        raise AttributeError(f"cannot assign to field {name!r}")
+    object.__setattr__(self, name, value)
+
+
+Glyph.__setattr__ = _setattr
+--- end
+=== rule 4
+kind: behavior
+quote: Glyph.width() -> int returns size * 2 when unicodedata.east_asian_width(char) is 'W'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant doubles the size for the class F only
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("F",)
+--- end
+=== rule 5
+kind: behavior
+quote: or 'F'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fullwidth_character_doubles_width
+note: the variant doubles the size for the class W only; no hidden test has a character of the class F. Differs on the width of a glyph for U+FF21 (fullwidth A)
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("W",)
+--- end
+=== rule 6
+kind: behavior
+quote: and size * 1 for every other width class (including 'A'
+read: hidden=yes public=no
+read_tests: hidden: test_ambiguous_and_narrow_characters_use_single_width; public: -
+note: the variant also doubles the size for the class A
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F", "A")
+--- end
+=== rule 7
+kind: behavior
+quote: size * 1 for every other width class (including [...] 'N'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also doubles the size for the class N. Every character of the two suites is of class Na, A, W or F. Differs on the width of a glyph for U+00A9 (copyright sign) or U+05D0 (Hebrew alef)
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F", "N")
+--- end
+=== rule 8
+kind: behavior
+quote: 'Na'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_ambiguous_and_narrow_characters_use_single_width; public: test_different_size_is_a_different_glyph
+note: the variant also doubles the size for the class Na
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F", "Na")
+--- end
+=== rule 9
+kind: behavior
+quote: and 'H')
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also doubles the size for the class H. No test has a halfwidth character. Differs on the width of a glyph for U+FF71 (halfwidth katakana A)
+--- find
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F")
+--- replace
+        wide = unicodedata.east_asian_width(self.char) in ("W", "F", "H")
+--- end
+=== rule 10
+kind: behavior
+quote: returns the same Glyph object (identity, not just equality) for every call with the same
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_many_gets_reuse_single_glyph; public: test_different_font_is_a_different_glyph
+note: the variant returns an equal copy of the stored glyph on every call
+--- find
+        return glyph
+--- replace
+        return Glyph(glyph.char, glyph.font, glyph.size)
+--- end
+=== rule 11
+kind: behavior
+quote: the same (char, font
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_different_font_is_a_different_glyph
+note: the key has three parts, and each can be left out on its own. This rule is the part font: the variant keys the pool by (char, size), so a second font gets the glyph of the first. Differs on f.get("q", "mono", 8) is f.get("q", "serif", 8). No hidden test asks for one character in two fonts
+--- find
+        key = (char, font, size)
+--- replace
+        key = (char, size)
+--- end
+=== rule 12
+kind: behavior
+quote: size) key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_different_size_is_a_different_glyph
+note: the part size of the key: the variant keys the pool by (char, font), so a second size gets the glyph of the first. Differs on f.get("a", "mono", 10) is f.get("a", "mono", 11). No hidden test asks for one character in two sizes
+--- find
+        key = (char, font, size)
+--- replace
+        key = (char, font)
+--- end
+=== rule 13
+kind: behavior
+quote: and a new Glyph the first time a key is seen
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: stands for the part char of the key (font and size are rules 11 and 12): the variant keys the pool by (font, size), so a second character gets the glyph of the first
+--- find
+        key = (char, font, size)
+--- replace
+        key = (font, size)
+--- end
+=== rule 14
+kind: behavior
+quote: The read only property
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps count as a plain attribute that get increases, so it can be assigned. Differs on f.count = 7; f.count, which no test tries. The description names no exception for the assignment
+--- find
+        self._pool: dict[tuple[str, str, int], Glyph] = {}
+--- replace
+        self._pool: dict[tuple[str, str, int], Glyph] = {}
+        self.count = 0
+--- end
+--- find
+            self._pool[key] = glyph
+--- replace
+            self._pool[key] = glyph
+            self.count += 1
+--- end
+--- find
+    @property
+    def count(self) -> int:
+        return len(self._pool)
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: count -> int is the number of distinct Glyph objects the factory has created so far
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_many_gets_reuse_single_glyph; public: test_different_font_is_a_different_glyph
+note: the variant counts the calls of get that passed the check of char
+--- find
+        self._pool: dict[tuple[str, str, int], Glyph] = {}
+--- replace
+        self._pool: dict[tuple[str, str, int], Glyph] = {}
+        self._calls = 0
+--- end
+--- find
+        key = (char, font, size)
+--- replace
+        self._calls += 1
+        key = (char, font, size)
+--- end
+--- find
+        return len(self._pool)
+--- replace
+        return self._calls
+--- end
+=== rule 16
+kind: behavior
+quote: and starts at 0
+read: hidden=yes public=yes
+read_tests: hidden: test_count_starts_at_zero, test_empty_char_raises_and_creates_nothing; public: test_two_char_string_raises
+note: the variant returns None while no glyph has been created
+--- find
+        return len(self._pool)
+--- replace
+        return len(self._pool) if self._pool else None
+--- end
+=== rule 17
+kind: behavior
+quote: char must be a str of length exactly 1; the empty string [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_char_raises_and_creates_nothing; public: -
+note: the variant accepts the empty string
+--- find
+        if not isinstance(char, str) or len(char) != 1:
+--- replace
+        if not isinstance(char, str) or len(char) > 1:
+--- end
+=== rule 18
+kind: behavior
+quote: a longer string [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_char_string_raises
+note: the variant accepts a string of more than one character; differs on f.get("ab", "mono", 12)
+--- find
+        if not isinstance(char, str) or len(char) != 1:
+--- replace
+        if not isinstance(char, str) or len(char) < 1:
+--- end
+=== rule 19
+kind: behavior
+quote: or a non string value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_string_char_raises_and_new_attribute_rejected
+note: the variant checks the length only, so f.get(5, "mono", 12) raises TypeError from len and f.get(b"a", "mono", 12) returns a glyph
+--- find
+        if not isinstance(char, str) or len(char) != 1:
+--- replace
+        if len(char) != 1:
+--- end
+=== rule 20
+kind: behavior
+quote: and creates nothing
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_char_raises_and_creates_nothing; public: test_two_char_string_raises
+note: one rule for the three kinds of a bad char. The variant stores a glyph in the pool before it raises, so count grows
+--- find
+            raise ValueError("char must be exactly one character")
+--- replace
+            self._pool[("", repr(char), font, size)] = Glyph("?", font, size)
+            raise ValueError("char must be exactly one character")
+--- end
+=== rule 21
+kind: example
+quote: For example, f = GlyphFactory(); a = f.get('a', 'mono', 12); b = f.get('a', 'mono', 12); a is b; f.count == 1; a.width() == 12; f.get('漢', 'mono', 12).width() == 24; f.count == 2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns a glyph of width 12 for the third call of the example, when the pool holds the glyph ('a', 'mono', 12) and no other
+--- append
+_reference_get = GlyphFactory.get
+
+
+def _get(self, char, font, size):
+    example = (char, font, size) == ("漢", "mono", 12) and list(self._pool) == [("a", "mono", 12)]
+    glyph = _reference_get(self, char, font, size)
+    if example:
+        return Glyph("a", "mono", 12)
+    return glyph
+
+
+GlyphFactory.get = _get
+--- end

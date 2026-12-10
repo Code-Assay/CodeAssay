@@ -1,0 +1,459 @@
+task: task267
+=== rule 1
+kind: behavior
+quote: stale_seconds <= 0 raises ValueError in the constructor
+read: hidden=yes public=no
+read_tests: hidden: test_stale_seconds_not_positive_raises; public: -
+--- find
+        if stale_seconds <= 0:
+            raise ValueError("stale_seconds must be positive")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: The lock file is created with os.open using O_CREAT | O_EXCL | O_WRONLY, so creation fails when the file exists
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_dead_pid_is_stale; public: test_age_exactly_stale_seconds_is_not_stale, test_context_manager_raises_timeout_error_when_held
+note: the variant opens without O_EXCL, so the creation succeeds on a file that exists
+--- find
+os.O_CREAT | os.O_EXCL | os.O_WRONLY
+--- replace
+os.O_CREAT | os.O_WRONLY
+--- end
+=== rule 3
+kind: behavior
+quote: the owner's os.getpid() as a decimal integer, a newline
+read: hidden=yes public=yes
+read_tests: hidden: test_lock_file_content_and_stale_by_age; public: test_malformed_content_is_stale
+note: the variant writes the pid of the parent process, which is also alive, so the other rules keep working
+--- find
+        self._content = f"{os.getpid()}\n{self.clock()!r}\n"
+--- replace
+        self._content = f"{os.getppid()}\n{self.clock()!r}\n"
+--- end
+=== rule 4
+kind: behavior
+quote: the value of clock() at creation as a float repr, and a newline
+read: hidden=yes public=no
+read_tests: hidden: test_lock_file_content_and_stale_by_age; public: -
+note: the variant writes the time with three decimals (100.000 in place of 100.0)
+--- find
+        self._content = f"{os.getpid()}\n{self.clock()!r}\n"
+--- replace
+        self._content = f"{os.getpid()}\n{self.clock():.3f}\n"
+--- end
+=== rule 5
+kind: behavior
+quote: returns True at once when this instance already holds the lock
+read: hidden=yes public=no
+read_tests: hidden: test_release_twice_raises_and_reacquire_works; public: -
+--- find
+        if self.locked:
+            return True
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: it records deadline = clock() + timeout
+read: hidden=yes public=no
+read_tests: hidden: test_timeout_is_honored_with_default_poll_and_lock_released_by_another_holder; public: -
+note: the variant leaves the timeout out of the deadline, so acquire gives up at the first check
+--- find
+        deadline = self.clock() + timeout
+--- replace
+        deadline = self.clock()
+--- end
+=== rule 7
+kind: behavior
+quote: it tries to create the file and returns True when that succeeds
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_age_exactly_stale_seconds_is_not_stale
+note: the variant creates the file and returns None
+--- find
+                self.locked = True
+                return True
+--- replace
+                self.locked = True
+                return None
+--- end
+=== rule 8
+kind: behavior
+quote: a missing final newline [...] all count as stale
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_strict_two_line_format_and_release_leaves_a_new_holders_file
+note: the variant reads a file without the final newline as if it had one; differs on a file "4321\n250.0" with a clock at 250.0 and a pid that is alive. No hidden test writes a file with a wrong content
+--- find
+                pid_text, time_text, rest = fh.read().split("\n", 2)
+--- replace
+                text = fh.read()
+                if text and not text.endswith("\n"):
+                    text += "\n"
+                pid_text, time_text, rest = text.split("\n", 2)
+--- end
+=== rule 9
+kind: behavior
+quote: a third line [...] all count as stale
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_strict_two_line_format_and_release_leaves_a_new_holders_file
+note: the variant ignores what follows the second line; differs on a file "4321\n250.0\nmore\n"
+--- find
+            if rest != "":
+                return True
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: or unparsable fields all count as stale
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_content_is_stale
+note: the variant treats a file of two lines whose fields cannot be parsed as not stale; differs on a file "abc\n250.0\n"
+--- find
+            pid, stamp = int(pid_text), float(time_text)
+--- replace
+            try:
+                pid, stamp = int(pid_text), float(time_text)
+            except ValueError:
+                return False
+--- end
+=== rule 11
+kind: behavior
+quote: when clock() minus the recorded time is greater than stale_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_lock_file_content_and_stale_by_age; public: test_age_exactly_stale_seconds_is_not_stale
+--- find
+        return self.clock() - stamp > self.stale_seconds or not self.pid_alive(pid)
+--- replace
+        return not self.pid_alive(pid)
+--- end
+=== rule 12
+kind: behavior
+quote: (exactly stale_seconds is not stale)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_age_exactly_stale_seconds_is_not_stale
+note: differs on a file written at 40.0, read at 47.5 with stale_seconds 7.5; no hidden test has an age equal to stale_seconds
+--- find
+        return self.clock() - stamp > self.stale_seconds or not self.pid_alive(pid)
+--- replace
+        return self.clock() - stamp >= self.stale_seconds or not self.pid_alive(pid)
+--- end
+=== rule 13
+kind: behavior
+quote: or when pid_alive(pid) returns False
+read: hidden=yes public=yes
+read_tests: hidden: test_dead_pid_is_stale, test_default_probe_treats_dead_pid_as_stale_and_live_pid_as_held; public: test_default_pid_probe_detects_finished_process
+--- find
+        return self.clock() - stamp > self.stale_seconds or not self.pid_alive(pid)
+--- replace
+        return self.clock() - stamp > self.stale_seconds
+--- end
+=== rule 14
+kind: behavior
+quote: a stale file is removed [...] and the loop tries creation again at once
+read: hidden=yes public=yes
+read_tests: hidden: test_lock_file_content_and_stale_by_age, test_dead_pid_is_stale; public: test_age_exactly_stale_seconds_is_not_stale, test_malformed_content_is_stale
+note: the variant removes the stale file and goes on to the deadline check before the next creation, so acquire() with the timeout 0 returns False after the removal
+--- find
+                    os.remove(self.path)
+                continue
+--- replace
+                    os.remove(self.path)
+--- end
+=== rule 15
+kind: behavior
+quote: (a file that vanished meanwhile is ignored)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the FileNotFoundError of the removal pass to the caller; differs when the stale file is gone at the moment of the removal, for example with a pid_alive that removes the file and returns False
+--- find
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(self.path)
+--- replace
+                os.remove(self.path)
+--- end
+=== rule 16
+kind: behavior
+quote: at most one stale removal happens per acquire call
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks for a stale file in every round; it differs from the reference only when a new stale file appears between the removal and the next creation of the same call, which needs a write of another thread or process at that moment; no call of the program lies between the two steps, so a test cannot place the write there
+--- find
+            if not cleared and self._is_stale():
+--- replace
+            if self._is_stale():
+--- end
+=== rule 17
+kind: behavior
+quote: sees an empty file and treats it as stale
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: named case of the content rule with its own sentence; the variant treats an empty file as held; differs on an empty file at the path
+--- find
+                pid_text, time_text, rest = fh.read().split("\n", 2)
+--- replace
+                text = fh.read()
+                if text == "":
+                    return False
+                pid_text, time_text, rest = text.split("\n", 2)
+--- end
+=== rule 18
+kind: behavior
+quote: acquire returns False if clock() >= deadline
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_timeout_returns_false_when_holder_alive; public: test_age_exactly_stale_seconds_is_not_stale
+note: a variant without the return would loop without end, so the variant returns None in place of False
+--- find
+            if self.clock() >= deadline:
+                return False
+--- replace
+            if self.clock() >= deadline:
+                return None
+--- end
+=== rule 19
+kind: behavior
+quote: and otherwise sleeps poll seconds with time.sleep and loops
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant loops without the sleep; every returned value is the same, and it differs in when the next creation is tried: with poll 4.0 the reference does not return within a quarter of a second after the holder released, the variant returns at once
+--- find
+            time.sleep(poll)
+--- replace
+            pass
+--- end
+=== rule 20
+kind: behavior
+quote: The default pid_alive calls os.kill(pid, 0) and returns False on ProcessLookupError
+read: hidden=yes public=yes
+read_tests: hidden: test_default_probe_treats_dead_pid_as_stale_and_live_pid_as_held; public: test_default_pid_probe_detects_finished_process
+--- find
+    except ProcessLookupError:
+        return False
+--- replace
+    except ProcessLookupError:
+        return True
+--- end
+=== rule 21
+kind: behavior
+quote: and True otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_probe_treats_dead_pid_as_stale_and_live_pid_as_held; public: test_default_pid_probe_detects_finished_process, test_context_manager_raises_timeout_error_when_held
+note: the variant returns False for a pid that can be signalled
+--- find
+    except PermissionError:
+        return True
+    return True
+--- replace
+    except PermissionError:
+        return True
+    return False
+--- end
+=== rule 22
+kind: behavior
+quote: including on PermissionError
+read: hidden=yes public=no
+read_tests: hidden: test_default_probe_treats_dead_pid_as_stale_and_live_pid_as_held; public: -
+note: the variant lets the PermissionError pass to the caller; the hidden test uses pid 1, which raises PermissionError only when the tests do not run as the owner of that process
+--- find
+    except PermissionError:
+        return True
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: release() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the variant returns True; no test looks at the value that release returns; differs on the value of release() after acquire()
+--- find
+                os.remove(self.path)
+        self.locked = False
+--- replace
+                os.remove(self.path)
+        self.locked = False
+        return True
+--- end
+=== rule 24
+kind: behavior
+quote: raises RuntimeError when this instance does not hold the lock
+read: hidden=yes public=yes
+read_tests: hidden: test_release_twice_raises_and_reacquire_works; public: test_release_unowned_raises
+--- find
+        if not self.locked:
+            raise RuntimeError("lock is not held by this instance")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: otherwise it removes the file
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_context_manager_acquires_and_releases
+--- find
+            if current == self._content:
+                os.remove(self.path)
+--- replace
+            if current == self._content:
+                pass
+--- end
+=== rule 26
+kind: behavior
+quote: only when it still holds exactly the two lines this instance wrote [...] a file rewritten by a later holder after a stale takeover, is left alone
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_strict_two_line_format_and_release_leaves_a_new_holders_file
+note: the variant removes the file whatever it holds; differs when a second instance took the lock over and the first one releases. In the hidden test with a takeover the first holder never releases
+--- find
+            if current == self._content:
+--- replace
+            if True:
+--- end
+=== rule 27
+kind: behavior
+quote: a missing file [...] is left alone
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the FileNotFoundError pass to the caller; differs on acquire(), removal of the file from outside, release()
+--- find
+        with contextlib.suppress(FileNotFoundError):
+            with open(self.path) as fh:
+--- replace
+        if True:
+            with open(self.path) as fh:
+--- end
+=== rule 28
+kind: behavior
+quote: and marks the lock as not held
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_release_twice_raises_and_reacquire_works; public: test_context_manager_acquires_and_releases
+--- find
+                os.remove(self.path)
+        self.locked = False
+--- replace
+                os.remove(self.path)
+--- end
+=== rule 29
+kind: behavior
+quote: both instances then report locked True until the older one releases
+read: hidden=yes public=yes
+read_tests: hidden: test_lock_file_content_and_stale_by_age; public: test_strict_two_line_format_and_release_leaves_a_new_holders_file
+note: the variant makes locked a property that is True only while the file still holds the lines of this instance, so the older instance reports False after a takeover; acquire and release keep their own flag
+--- find
+        if self.locked:
+            return True
+--- replace
+        if self._held:
+            return True
+--- find
+        if not self.locked:
+            raise RuntimeError("lock is not held by this instance")
+--- replace
+        if not self._held:
+            raise RuntimeError("lock is not held by this instance")
+--- append
+def _locked_get(self):
+    if not self._held:
+        return False
+    try:
+        with open(self.path) as fh:
+            return fh.read() == self._content
+    except OSError:
+        return False
+
+
+def _locked_set(self, value):
+    self._held = value
+
+
+FileLock.locked = property(_locked_get, _locked_set)
+--- end
+=== rule 30
+kind: behavior
+quote: locked is a bool attribute that is True while this instance holds the lock
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_lock_file_content_and_stale_by_age; public: test_context_manager_acquires_and_releases
+note: the variant keeps its own flag for acquire and release and leaves locked at False
+--- find
+        self.locked = False
+        self._content = None
+--- replace
+        self.locked = False
+        self._held = False
+        self._content = None
+--- find
+        if self.locked:
+            return True
+--- replace
+        if self._held:
+            return True
+--- find
+                self.locked = True
+                return True
+--- replace
+                self._held = True
+                return True
+--- find
+        if not self.locked:
+            raise RuntimeError("lock is not held by this instance")
+--- replace
+        if not self._held:
+            raise RuntimeError("lock is not held by this instance")
+--- find
+                os.remove(self.path)
+        self.locked = False
+--- replace
+                os.remove(self.path)
+        self._held = False
+--- end
+=== rule 31
+kind: behavior
+quote: __enter__ calls acquire() with the default arguments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_acquires_and_releases
+note: the variant returns the instance without a call of acquire, so it cannot raise TimeoutError either (rule 32); differs on any with block. No hidden test uses the lock in a with statement, so rules 31 to 34 have no hidden check
+--- find
+        if not self.acquire():
+            raise TimeoutError(self.path)
+        return self
+--- replace
+        return self
+--- end
+=== rule 32
+kind: behavior
+quote: raises TimeoutError when it returns False
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_raises_timeout_error_when_held
+note: the variant enters the block although acquire returned False; differs on a with block over a lock that another holder has
+--- find
+        if not self.acquire():
+            raise TimeoutError(self.path)
+--- replace
+        self.acquire()
+--- end
+=== rule 33
+kind: behavior
+quote: and returns the instance
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_acquires_and_releases
+note: the variant returns None from __enter__; differs on "with lock as entered"
+--- find
+            raise TimeoutError(self.path)
+        return self
+--- replace
+            raise TimeoutError(self.path)
+        return None
+--- end
+=== rule 34
+kind: behavior
+quote: __exit__ calls release()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_acquires_and_releases, test_stale_seconds_of_one_is_valid_and_exit_does_not_swallow_exceptions
+note: the variant leaves the block without a release; differs on any with block
+--- find
+        self.release()
+        return False
+--- replace
+        return False
+--- end
+=== rule 35
+kind: example
+quote: Example: a = FileLock(p, 30.0); a.acquire() returns True, a.locked is True and the file at p exists; b = FileLock(p, 30.0); b.acquire() returns False; a.release() removes the file, a.locked is False, and b.acquire() now returns True
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only; the example names no path and its calls are those of many other tests, so a small wrapper cannot break it alone

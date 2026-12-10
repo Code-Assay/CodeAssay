@@ -1,0 +1,448 @@
+task: task228
+=== rule 1
+kind: behavior
+quote: the tables items(id INTEGER PRIMARY KEY, name TEXT UNIQUE)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule per named table, for its name, its columns and their declarations. The variant gives the table another name in every statement of the class; no test reads this table. Differs on ts.add_item("pen"); conn.execute("SELECT id, name FROM items")
+--- find
+EXISTS items (
+--- replace
+EXISTS things (
+--- find
+FROM items i JOIN
+--- replace
+FROM things i JOIN
+--- find
+FROM items WHERE name
+--- replace
+FROM things WHERE name
+--- find
+INTO items (name)
+--- replace
+INTO things (name)
+--- find
+FROM items ORDER BY
+--- replace
+FROM things ORDER BY
+--- end
+=== rule 2
+kind: behavior
+quote: tags(id INTEGER PRIMARY KEY, name TEXT UNIQUE)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tag_is_idempotent_and_creates_tag_once
+note: the variant gives the table another name in every statement of the class; differs on conn.execute("SELECT COUNT(*) FROM tags") after a call of tag
+--- find
+EXISTS tags (
+--- replace
+EXISTS labels (
+--- find
+INTO item_tags VALUES (?, (SELECT id FROM tags WHERE name = ?))
+--- replace
+INTO item_tags VALUES (?, (SELECT id FROM labels WHERE name = ?))
+--- find
+tag_id = (SELECT id FROM tags WHERE name = ?)
+--- replace
+tag_id = (SELECT id FROM labels WHERE name = ?)
+--- find
+JOIN tags t ON t.id = it.tag_id WHERE
+--- replace
+JOIN labels t ON t.id = it.tag_id WHERE
+--- find
+FROM tags t JOIN item_tags
+--- replace
+FROM labels t JOIN item_tags
+--- find
+INTO tags (name) VALUES
+--- replace
+INTO labels (name) VALUES
+--- end
+=== rule 3
+kind: behavior
+quote: item_tags(item_id INTEGER, tag_id INTEGER, PRIMARY KEY(item_id, tag_id))
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tag_is_idempotent_and_creates_tag_once, test_untag_unknown_tag_on_known_item_returns_false
+note: the variant gives the table another name in every statement of the class; differs on conn.execute("SELECT COUNT(*) FROM item_tags") after a call of tag. The hidden file defines the helper link_count and never calls it
+--- find
+EXISTS item_tags (
+--- replace
+EXISTS links (
+--- find
+INTO item_tags VALUES
+--- replace
+INTO links VALUES
+--- find
+DELETE FROM item_tags WHERE
+--- replace
+DELETE FROM links WHERE
+--- find
+JOIN item_tags it ON it.item_id = i.id
+--- replace
+JOIN links it ON it.item_id = i.id
+--- find
+JOIN item_tags it ON it.tag_id = t.id
+--- replace
+JOIN links it ON it.tag_id = t.id
+--- end
+=== rule 4
+kind: behavior
+quote: if they do not exist
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the tables without the condition, so a second TagStore on the same connection raises; no test builds two stores on one connection. Differs on TagStore(conn); TagStore(conn)
+--- find
+"CREATE TABLE IF NOT EXISTS items (
+--- replace
+"CREATE TABLE items (
+--- find
+"CREATE TABLE IF NOT EXISTS tags (
+--- replace
+"CREATE TABLE tags (
+--- find
+"CREATE TABLE IF NOT EXISTS item_tags (
+--- replace
+"CREATE TABLE item_tags (
+--- end
+=== rule 5
+kind: behavior
+quote: and commits after every write
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not commit in add_item, tag and untag. Every test reads through the connection that wrote, which sees its own open transaction. Differs on ts.add_item("pen"); conn.in_transaction, which is True in the variant
+--- find
+        self._conn.commit()
+        return cur.lastrowid
+--- replace
+        return cur.lastrowid
+--- find
+        self._conn.execute(_LINK_SQL, (item_id, tag_name))
+        self._conn.commit()
+--- replace
+        self._conn.execute(_LINK_SQL, (item_id, tag_name))
+--- find
+        cur = self._conn.execute(_UNLINK_SQL, (item_id, tag_name))
+        self._conn.commit()
+--- replace
+        cur = self._conn.execute(_UNLINK_SQL, (item_id, tag_name))
+--- end
+=== rule 6
+kind: behavior
+quote: add_item(name: str) -> int inserts an item
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_names_raise_value_error; public: test_items_with_all_empty_list_returns_every_item_sorted, test_tag_is_idempotent_and_creates_tag_once
+note: the variant deletes the new row again in the same call
+--- find
+        self._conn.commit()
+        return cur.lastrowid
+--- replace
+        self._conn.execute("DELETE FROM items WHERE id = ?", (cur.lastrowid,))
+        self._conn.commit()
+        return cur.lastrowid
+--- end
+=== rule 7
+kind: behavior
+quote: and returns its id
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns None
+--- find
+        return cur.lastrowid
+--- replace
+        return None
+--- end
+=== rule 8
+kind: behavior
+quote: a name that already exists raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_item_name_raises_value_error
+note: the variant lets the sqlite3.IntegrityError of the UNIQUE column through, which is no ValueError; differs on ts.add_item("pen"); ts.add_item("pen")
+--- find
+            raise ValueError(f"item already exists: {name!r}") from None
+--- replace
+            raise
+--- end
+=== rule 9
+kind: behavior
+quote: tag(item_name: str, tag_name: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns True; differs on the value of ts.tag("pen", "red")
+--- find
+        self._conn.execute(_LINK_SQL, (item_id, tag_name))
+        self._conn.commit()
+--- replace
+        self._conn.execute(_LINK_SQL, (item_id, tag_name))
+        self._conn.commit()
+        return True
+--- end
+=== rule 10
+kind: behavior
+quote: links the item to the tag
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_items_with_all_requires_every_tag; public: test_items_with_all_empty_list_returns_every_item_sorted, test_tag_is_idempotent_and_creates_tag_once
+note: the variant creates the tag row and no link
+--- find
+        self._conn.execute(_LINK_SQL, (item_id, tag_name))
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: creating the tag row when it does not exist yet
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tag_counts_excludes_tags_with_zero_items; public: test_tag_is_idempotent_and_creates_tag_once, test_items_with_any_empty_list_and_unknown_tags
+note: the variant never creates a tag row, so a link to a new tag name has no tag
+--- find
+        self._conn.execute("INSERT OR IGNORE INTO tags (name) VALUES (?)", (tag_name,))
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: linking an already linked pair is allowed and changes nothing
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tag_is_idempotent_and_creates_tag_once
+note: the variant raises sqlite3.IntegrityError for a pair that is linked already
+--- find
+_LINK_SQL = "INSERT OR IGNORE INTO item_tags
+--- replace
+_LINK_SQL = "INSERT INTO item_tags
+--- end
+=== rule 13
+kind: behavior
+quote: untag(item_name: str, tag_name: str) -> bool removes the link
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tag_counts_excludes_tags_with_zero_items; public: test_untag_unknown_tag_on_known_item_returns_false
+note: the variant returns whether the link exists and leaves it in place
+--- find
+        cur = self._conn.execute(_UNLINK_SQL, (item_id, tag_name))
+        self._conn.commit()
+        return cur.rowcount > 0
+--- replace
+        row = self._conn.execute(_UNLINK_SQL.replace("DELETE FROM", "SELECT COUNT(*) FROM"), (item_id, tag_name)).fetchone()
+        return row[0] > 0
+--- end
+=== rule 14
+kind: behavior
+quote: and returns True when a link existed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_untag_unknown_tag_on_known_item_returns_false
+note: the variant removes the link and returns False in every case
+--- find
+        return cur.rowcount > 0
+--- replace
+        return False
+--- end
+=== rule 15
+kind: behavior
+quote: and False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_untag_unknown_tag_on_known_item_returns_false
+note: the variant returns True in every case
+--- find
+        return cur.rowcount > 0
+--- replace
+        return True
+--- end
+=== rule 16
+kind: behavior
+quote: including when the tag name does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_untag_unknown_tag_on_known_item_returns_false
+note: the variant raises KeyError when no tag row has the name; differs on ts.add_item("a"); ts.untag("a", "never")
+--- find
+        cur = self._conn.execute(_UNLINK_SQL, (item_id, tag_name))
+--- replace
+        if self._conn.execute("SELECT 1 FROM tags WHERE name = ?", (tag_name,)).fetchone() is None:
+            raise KeyError(tag_name)
+        cur = self._conn.execute(_UNLINK_SQL, (item_id, tag_name))
+--- end
+=== rule 17
+kind: behavior
+quote: tag and untag raise KeyError when no item has item_name
+read: hidden=yes public=yes
+read_tests: hidden: test_tag_unknown_item_raises_key_error; public: test_untag_unknown_item_raises_key_error
+note: without the check the variant raises TypeError, for both methods
+--- find
+        if row is None:
+            raise KeyError(item_name)
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: returns the names [...] of items linked to every listed tag
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_items_with_all_requires_every_tag; public: -
+note: the variant returns the items that have at least one of the tags. The public tests call items_with_all with an empty list only
+--- find
+        return self._matching(tags, len(tags))
+--- replace
+        return self._matching(tags, 1)
+--- end
+=== rule 19
+kind: behavior
+quote: items_with_all(tags: list[str]) -> list[str] returns the names, sorted ascending
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns the names in the order of the item ids, for a list with at least one tag. The public test asserts the order of the result for an empty list, which this variant leaves sorted
+--- find
+        return self._matching(tags, len(tags))
+--- replace
+        sql = _MATCH_SQL.replace("ORDER BY i.name", "ORDER BY i.id").format(", ".join("?" for _ in tags))
+        return [r[0] for r in self._conn.execute(sql, list(tags) + [len(tags)])]
+--- end
+=== rule 20
+kind: behavior
+quote: an empty list returns all item names
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_names_raise_value_error; public: test_items_with_all_empty_list_returns_every_item_sorted, test_duplicate_item_name_raises_value_error
+note: the variant returns [] for an empty list
+--- find
+            return [r[0] for r in self._conn.execute("SELECT name FROM items ORDER BY name")]
+--- replace
+            return []
+--- end
+=== rule 21
+kind: behavior
+quote: of items linked to at least one listed tag
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_items_with_any_empty_list_and_unknown_tags
+note: the variant returns the items that have every listed tag
+--- find
+        return self._matching(tags, 1) if tags else []
+--- replace
+        return self._matching(tags, len(tags)) if tags else []
+--- end
+=== rule 22
+kind: behavior
+quote: items_with_any(tags: list[str]) -> list[str] returns the names, sorted ascending
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the names in the order of the item ids. Every test with more than one name in the result adds the items in sorted order. Differs on add_item("pear"); add_item("apple"), both tagged "f": items_with_any(["f"]) is ["pear", "apple"] in the variant
+--- find
+        return self._matching(tags, 1) if tags else []
+--- replace
+        if not tags:
+            return []
+        sql = _MATCH_SQL.replace("ORDER BY i.name", "ORDER BY i.id").format(", ".join("?" for _ in tags))
+        return [r[0] for r in self._conn.execute(sql, list(tags) + [1])]
+--- end
+=== rule 23
+kind: behavior
+quote: an empty list returns []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_items_with_any_empty_list_and_unknown_tags
+note: without the special case the query with an empty IN list returns no row, like the reference, so the variant returns all item names (step 2). Differs on ts.add_item("a"); ts.items_with_any([])
+--- find
+        return self._matching(tags, 1) if tags else []
+--- replace
+        return self._matching(tags, 1) if tags else [r[0] for r in self._conn.execute("SELECT name FROM items ORDER BY name")]
+--- end
+=== rule 24
+kind: behavior
+quote: tag_counts() -> dict[str, int] maps each tag name to the number of items linked to it
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tag_counts_excludes_tags_with_zero_items; public: test_tag_is_idempotent_and_creates_tag_once
+note: the variant gives every count plus one
+--- find
+        return {name: count for name, count in self._conn.execute(_COUNT_SQL)}
+--- replace
+        return {name: count + 1 for name, count in self._conn.execute(_COUNT_SQL)}
+--- end
+=== rule 25
+kind: behavior
+quote: and leaves out tags with zero items
+read: hidden=yes public=no
+read_tests: hidden: test_tag_counts_excludes_tags_with_zero_items, test_tag_unknown_item_raises_key_error; public: -
+note: the variant lists a tag without a link with the count 0
+--- find
+FROM tags t JOIN item_tags it ON it.tag_id = t.id "
+--- replace
+FROM tags t LEFT JOIN item_tags it ON it.tag_id = t.id "
+--- end
+=== rule 26
+kind: behavior
+quote: An empty string given as an item name [...] to add_item, tag, or untag raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_names_raise_value_error; public: -
+note: the variant has no check of the item name, so add_item("") stores an item and tag("", "red") raises KeyError. partial: no test passes an empty item name to untag
+--- find
+        _check_name(item_name)
+--- replace
+--- find
+        _check_name(name)
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: An empty string given as [...] tag name to add_item, tag, or untag raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_names_raise_value_error; public: -
+note: the variant has no check of the tag name, so tag("pen", "") creates a tag with an empty name
+--- find
+        _check_name(tag_name)
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: All names are bound parameters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: an instruction on the implementation, counted through its consequence that a name is data and works whatever characters it holds; the description does not spell this consequence out. The variant writes every str parameter into the SQL text between single quotes. No test has a name with a quote character. Differs on ts.add_item("O'Brien"), which raises a syntax error in the variant
+--- find
+        self._conn = conn
+--- replace
+        self._conn = _Inline(conn)
+--- append
+class _Inline:
+    """Connection of the variant: str parameters are written into the SQL text."""
+
+    def __init__(self, conn):
+        self._c = conn
+
+    def execute(self, sql, params=()):
+        parts = sql.split("?")
+        text, rest = parts[0], []
+        for value, tail in zip(params, parts[1:]):
+            if isinstance(value, str):
+                text += "'" + value + "'" + tail
+            else:
+                text += "?" + tail
+                rest.append(value)
+        return self._c.execute(text, rest)
+
+    def commit(self):
+        self._c.commit()
+--- end
+=== rule 29
+kind: example
+quote: Example: ts = TagStore(conn); ts.add_item('pen') returns 1; ts.add_item('cup') returns 2; ts.tag('pen', 'red'); ts.tag('pen', 'office'); ts.tag('cup', 'red'); ts.tag('cup', 'red') again changes nothing; ts.items_with_all(['red']) returns ['cup', 'pen']; ts.items_with_all(['red', 'office']) returns ['pen']; ts.items_with_any(['office', 'none']) returns ['pen']; ts.tag_counts() returns {'office': 1, 'red': 2}; ts.untag('cup', 'red') returns True; ts.untag('cup', 'red') returns False; ts.tag_counts() returns {'office': 1, 'red': 1}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns [] from items_with_all(['red']) on a store whose calls of add_item and tag were exactly those of the example
+--- append
+_reference_add_item = TagStore.add_item
+_reference_tag = TagStore.tag
+_reference_items_with_all = TagStore.items_with_all
+_EXAMPLE_CALLS = [("add_item", "pen"), ("add_item", "cup"), ("tag", "pen", "red"), ("tag", "pen", "office"),
+                  ("tag", "cup", "red"), ("tag", "cup", "red")]
+
+
+def _example_add_item(self, name):
+    self.__dict__.setdefault("_example_log", []).append(("add_item", name))
+    return _reference_add_item(self, name)
+
+
+def _example_tag(self, item_name, tag_name):
+    self.__dict__.setdefault("_example_log", []).append(("tag", item_name, tag_name))
+    return _reference_tag(self, item_name, tag_name)
+
+
+def _example_items_with_all(self, tags):
+    if tags == ["red"] and getattr(self, "_example_log", None) == _EXAMPLE_CALLS:
+        return []
+    return _reference_items_with_all(self, tags)
+
+
+TagStore.add_item = _example_add_item
+TagStore.tag = _example_tag
+TagStore.items_with_all = _example_items_with_all
+--- end

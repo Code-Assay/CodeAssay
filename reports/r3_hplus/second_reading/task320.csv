@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule02_register_commit_and_rollback_return_none,stated,"register_new(self, key, value) -> None [...] register_dirty(self, key, value) -> None [...] register_removed(self, key) -> None [...] commit(self) -> None [...] rollback(self) -> None",
+test_rule04_register_new_rejects_a_key_of_the_store,stated,it raises KeyError when the key is in the store or is already pending as new,
+test_rule05_register_new_rejects_a_key_already_pending_as_new,stated,it raises KeyError when the key is in the store or is already pending as new,
+test_rule06_dirty_on_a_key_pending_as_new_replaces_its_value,stated,for a key pending as new it replaces the pending value,
+test_rule09_register_dirty_rejects_an_unknown_key,stated,it raises KeyError for an unknown key or for a key pending removal,
+test_rule10_register_dirty_rejects_a_key_pending_removal,stated,it raises KeyError for an unknown key or for a key pending removal,
+test_rule13_removal_discards_the_pending_dirty_value,stated,for a store key it marks the key removed and discards any pending dirty value,
+test_rule14_register_removed_rejects_an_unknown_key,stated,it raises KeyError for an unknown key or a key already pending removal,
+test_rule15_register_removed_rejects_a_key_already_pending_removal,stated,it raises KeyError for an unknown key or a key already pending removal,
+test_rule19_commit_removes_the_keys_marked_removed,stated,"commit(self) -> None applies all pending changes to the store in the order new, then dirty, then removed",
+test_rule28_exception_in_the_with_block_rolls_back,stated,rollback(self) -> None clears the tracking without touching the store [...] an exception rolls back and propagates,
+test_rule29_exception_in_the_with_block_propagates,stated,an exception rolls back and propagates,

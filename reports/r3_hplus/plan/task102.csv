@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+1,test,test_rule01_worked_example,,"the example states no result, so the test makes its three calls with an observer that is a subclass of Observer and asserts nothing more; it fails when a call raises"

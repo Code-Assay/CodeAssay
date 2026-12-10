@@ -1,0 +1,275 @@
+task: task309
+=== rule 1
+kind: behavior
+quote: osa_distance(a: str, b: str) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the distance as a float of the same value; differs on osa_distance("ab", "ba"), which returns 1.0. Every test compares the result with == only
+--- find
+    return d[n][m]
+--- replace
+    return float(d[n][m])
+--- end
+=== rule 2
+kind: behavior
+quote: similarity(a: str, b: str) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns an int when the rounded value is a whole number; differs on similarity("abc", "abc"), which returns the int 1, and on similarity("a", ""), which returns the int 0. The value for two empty strings (rule 11) is kept
+--- find
+    return round(1 - osa_distance(a, b) / longest, 4)
+--- replace
+    value = round(1 - osa_distance(a, b) / longest, 4)
+    return int(value) if value == int(value) else value
+--- end
+=== rule 3
+kind: behavior
+quote: closest(word: str, candidates: list[str], max_distance: int) -> list[str]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_closest_orders_by_distance_then_position_and_keeps_duplicates, test_max_distance_zero_returns_exact_matches_only; public: -
+note: the variant returns a tuple
+--- find
+    return [candidate for _, _, candidate in scored]
+--- replace
+    return tuple(candidate for _, _, candidate in scored)
+--- end
+=== rule 4
+kind: behavior
+quote: the minimum number of single-character insertions
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_symmetry_and_osa_restriction_can_break_the_triangle_inequality; public: test_identical_and_empty_strings, test_substitution_insertion_deletion_boundaries
+note: the variant counts an insertion as two edits
+--- find
+        d[0][j] = j
+--- replace
+        d[0][j] = 2 * j
+--- end
+--- find
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+--- replace
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 2, d[i - 1][j - 1] + cost)
+--- end
+=== rule 5
+kind: behavior
+quote: deletions
+read: hidden=yes public=yes
+read_tests: hidden: test_similarity_edges, test_restricted_edit_examples; public: test_identical_and_empty_strings, test_substitution_insertion_deletion_boundaries
+note: the variant counts a deletion as two edits
+--- find
+        d[i][0] = i
+--- replace
+        d[i][0] = 2 * i
+--- end
+--- find
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+--- replace
+            d[i][j] = min(d[i - 1][j] + 2, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+--- end
+=== rule 6
+kind: behavior
+quote: substitutions
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_substitution_insertion_deletion_boundaries, test_unicode_characters
+note: the variant has no substitution, so a changed character counts as a deletion and an insertion
+--- find
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+--- replace
+            cost = 0 if a[i - 1] == b[j - 1] else 2
+--- end
+=== rule 7
+kind: behavior
+quote: and transpositions of two adjacent characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_similarity_edges, test_symmetry_and_osa_restriction_can_break_the_triangle_inequality; public: test_transposition_counts_as_one
+note: the variant has no transposition case (plain Levenshtein distance)
+--- find
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                d[i][j] = min(d[i][j], d[i - 2][j - 2] + 1)
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: under the restriction that no substring is edited more than once, so osa_distance('ca', 'abc') is 3 rather than the unrestricted Damerau value 2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_symmetry_and_osa_restriction_can_break_the_triangle_inequality, test_restricted_edit_examples; public: -
+note: the instruction that follows ("compute it with the standard dynamic programming table that adds the transposition case when a[i-1] == b[j-2] and a[i-2] == b[j-1]") has no stated consequence beyond rule 7 and this rule and is not a rule of its own. The variant computes the unrestricted Damerau-Levenshtein distance
+--- append
+def osa_distance(a, b):
+    if not isinstance(a, str) or not isinstance(b, str):
+        raise TypeError("inputs must be str")
+    n, m = len(a), len(b)
+    big = n + m
+    last = {}
+    d = [[big] * (m + 2) for _ in range(n + 2)]
+    for i in range(n + 1):
+        d[i + 1][1] = i
+    for j in range(m + 1):
+        d[1][j + 1] = j
+    for i in range(1, n + 1):
+        col = 0
+        for j in range(1, m + 1):
+            k, l = last.get(b[j - 1], 0), col
+            cost = 1
+            if a[i - 1] == b[j - 1]:
+                cost, col = 0, j
+            d[i + 1][j + 1] = min(d[i][j] + cost, d[i + 1][j] + 1, d[i][j + 1] + 1,
+                                  d[k][l] + (i - k - 1) + 1 + (j - l - 1))
+        last[a[i - 1]] = i
+    return d[n + 1][m + 1]
+--- end
+=== rule 9
+kind: behavior
+quote: similarity returns 1 - distance / max(len(a), len(b))
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_similarity_edges; public: -
+note: the variant divides by the sum of the two lengths
+--- find
+    return round(1 - osa_distance(a, b) / longest, 4)
+--- replace
+    return round(1 - osa_distance(a, b) / (len(a) + len(b)), 4)
+--- end
+=== rule 10
+kind: behavior
+quote: rounded to 4 decimals
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- find
+    return round(1 - osa_distance(a, b) / longest, 4)
+--- replace
+    return 1 - osa_distance(a, b) / longest
+--- end
+=== rule 11
+kind: behavior
+quote: and 1.0 when both strings are empty
+read: hidden=yes public=no
+read_tests: hidden: test_similarity_edges; public: -
+note: the variant has no case for two empty strings and raises ZeroDivisionError
+--- find
+    if longest == 0:
+        return 1.0
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: closest returns the candidates whose distance to word is at most max_distance
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_closest_orders_by_distance_then_position_and_keeps_duplicates, test_max_distance_zero_returns_exact_matches_only; public: -
+note: the variant returns every candidate
+--- find
+        if distance <= max_distance:
+            scored.append((distance, index, candidate))
+--- replace
+        scored.append((distance, index, candidate))
+--- end
+=== rule 13
+kind: behavior
+quote: ordered by distance
+read: hidden=yes public=no
+read_tests: hidden: test_closest_orders_by_distance_then_position_and_keeps_duplicates; public: -
+note: the variant keeps the order of the candidates
+--- find
+    scored.sort(key=lambda item: (item[0], item[1]))
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: and then by their original position
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: a sort by distance alone is stable and equals the reference, so the variant orders candidates of equal distance by their text
+--- find
+    scored.sort(key=lambda item: (item[0], item[1]))
+--- replace
+    scored.sort(key=lambda item: (item[0], item[2]))
+--- end
+=== rule 15
+kind: behavior
+quote: without duplicates removed
+read: hidden=yes public=no
+read_tests: hidden: test_closest_orders_by_distance_then_position_and_keeps_duplicates, test_max_distance_zero_returns_exact_matches_only; public: -
+note: the variant returns each candidate text once
+--- find
+    return [candidate for _, _, candidate in scored]
+--- replace
+    return list(dict.fromkeys(candidate for _, _, candidate in scored))
+--- end
+=== rule 16
+kind: behavior
+quote: Non-str inputs raise TypeError in every function
+read: hidden=yes public=yes
+read_tests: hidden: test_every_entry_point_validates_types_even_on_empty_input; public: test_sequence_input_is_rejected_and_repeated_characters_do_not_transpose, test_type_errors_come_before_max_distance_errors
+note: the variant has no type check in any function, so rule 17 has nothing left to order. An input without a length still raises TypeError from len(); the variant differs on osa_distance("ab", ["a", "b"]), similarity([], []) and closest(None, [], 1), which return a value
+--- find
+def osa_distance(a: str, b: str) -> int:
+    if not isinstance(a, str) or not isinstance(b, str):
+        raise TypeError("inputs must be str")
+--- replace
+def osa_distance(a: str, b: str) -> int:
+--- end
+--- find
+def similarity(a: str, b: str) -> float:
+    if not isinstance(a, str) or not isinstance(b, str):
+        raise TypeError("inputs must be str")
+--- replace
+def similarity(a: str, b: str) -> float:
+--- end
+--- find
+    if not isinstance(word, str) or not isinstance(candidates, list) or any(not isinstance(c, str) for c in candidates):
+        raise TypeError("word must be a str and candidates a list of str")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: checked before anything else
+read: hidden=yes public=yes
+read_tests: hidden: test_every_entry_point_validates_types_even_on_empty_input; public: test_type_errors_come_before_max_distance_errors
+note: the two cases that follow in the description ("so similarity([], []) and closest(None, [], 1) raise TypeError rather than returning a value") follow from this rule and are not rules of their own. The variant checks the types only where a distance is computed (in osa_distance), so similarity([], []) returns 1.0, closest(None, [], 1) returns [] and closest(None, [], True) raises ValueError. partial: that the TypeError comes before the ValueError of max_distance is checked by a public test only
+--- find
+def similarity(a: str, b: str) -> float:
+    if not isinstance(a, str) or not isinstance(b, str):
+        raise TypeError("inputs must be str")
+--- replace
+def similarity(a: str, b: str) -> float:
+--- end
+--- find
+    if not isinstance(word, str) or not isinstance(candidates, list) or any(not isinstance(c, str) for c in candidates):
+        raise TypeError("word must be a str and candidates a list of str")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: max_distance < 0 [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_or_bool_max_distance_raises
+note: differs on closest("a", ["a"], -1), which returns [] in the variant
+--- find
+    if isinstance(max_distance, bool) or not isinstance(max_distance, int) or max_distance < 0:
+--- replace
+    if isinstance(max_distance, bool) or not isinstance(max_distance, int):
+--- end
+=== rule 19
+kind: behavior
+quote: (or bool)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_or_bool_max_distance_raises
+note: differs on closest("a", ["a"], True), which returns ["a"] in the variant
+--- find
+    if isinstance(max_distance, bool) or not isinstance(max_distance, int) or max_distance < 0:
+--- replace
+    if not isinstance(max_distance, int) or max_distance < 0:
+--- end
+=== rule 20
+kind: example
+quote: Example: osa_distance('kitten', 'sitting') == 3, osa_distance('abcd', 'acbd') == 1, osa_distance('ca', 'abc') == 3, similarity('kitten', 'sitting') == 0.5714, closest('helo', ['hello', 'help', 'halo', 'world'], 1) == ['hello', 'help', 'halo']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant is a wrapper that returns 4 for the pair ('kitten', 'sitting'), which no rule names; the similarity of the example follows it
+--- append
+_reference_osa = osa_distance
+
+
+def osa_distance(a, b):
+    if (a, b) == ("kitten", "sitting"):
+        return 4
+    return _reference_osa(a, b)
+--- end

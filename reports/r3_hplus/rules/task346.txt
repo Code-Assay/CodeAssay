@@ -1,0 +1,408 @@
+task: task346
+=== rule 1
+kind: behavior
+quote: Identifiers are validated against ^[A-Za-z_][A-Za-z0-9_]*$ (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_identifiers_and_missing_table; public: -
+note: the variant does not validate table names (column names are rule 10); differs on import_table(conn, "bad name", data). "and rendered inside double quotes" is an implementation instruction without a stated consequence and is not a rule
+--- find
+PRAGMA table_info({_q(table)})
+--- replace
+PRAGMA table_info({_qt(table)})
+--- end
+--- find
+FROM {_q(table)} ORDER BY rowid
+--- replace
+FROM {_qt(table)} ORDER BY rowid
+--- end
+--- find
+    qualified = _q(table)
+--- replace
+    qualified = _qt(table)
+--- end
+--- append
+def _qt(name) -> str:
+    return '"' + str(name).replace('"', '""') + '"'
+--- end
+=== rule 2
+kind: behavior
+quote: export_table returns {'columns': list of (name, declared type) from PRAGMA table_info
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_rows_and_empty_table_export, test_created_table_has_declared_types; public: test_parameterized_and_multiword_types_round_trip
+note: the variant returns an empty string in place of every declared type
+--- find
+    return {"columns": columns, "rows": rows}
+--- replace
+    return {"columns": [(n, "") for n, _ in columns], "rows": rows}
+--- end
+=== rule 3
+kind: behavior
+quote: in column order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: PRAGMA table_info gives the column order by itself, so the variant replaces it by another order, sorted by name (its rows follow the sorted columns). Every table of both suites has its columns in the alphabetical order of their names, so it differs only on a table such as track(title, artist, plays, album). A reversed order would fail the hidden tests
+--- find
+    columns = _columns(conn, table)
+    if not columns:
+--- replace
+    columns = sorted(_columns(conn, table))
+    if not columns:
+--- end
+=== rule 4
+kind: behavior
+quote: 'rows': list of lists
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_column_mismatch_and_bad_row_length_write_nothing, test_null_values_round_trip; public: test_round_trip_replaces_existing_rows, test_append_mode_keeps_existing_rows_and_preserves_order
+note: the variant returns the rows as the tuples that sqlite3 gives
+--- find
+    rows = [list(r) for r in
+--- replace
+    rows = [tuple(r) for r in
+--- end
+=== rule 5
+kind: behavior
+quote: in rowid order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant selects without ORDER BY. On an ordinary table SQLite then scans in rowid order, so the variant differs only where the scan order is another one: on a connection with PRAGMA reverse_unordered_selects = ON (rows come in reverse rowid order), or on a table with a stored generated column and an index on all listed columns (seen with SQLite 3.45, where the scan then follows the index)
+--- find
+ ORDER BY rowid")]
+--- replace
+")]
+--- end
+=== rule 6
+kind: behavior
+quote: a table that does not exist raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_identifiers_and_missing_table; public: -
+note: without the check the SELECT has no columns and sqlite3 raises OperationalError
+--- find
+    if not columns:
+        raise ValueError(f"table {table!r} does not exist")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: when the table does not exist it is created with the given columns
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_rows_and_empty_table_export, test_created_table_has_declared_types, test_null_values_round_trip; public: test_parameterized_and_multiword_types_round_trip
+note: the variant does not create the table
+--- find
+            conn.execute(f"CREATE TABLE {qualified} ({col_defs})")
+--- replace
+            pass
+--- end
+=== rule 8
+kind: behavior
+quote: and types
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_rows_and_empty_table_export, test_created_table_has_declared_types; public: test_parameterized_and_multiword_types_round_trip
+note: the variant creates the columns without a declared type. "and it is rendered as given" repeats this rule and is not a rule of its own
+--- find
+    col_defs = ", ".join(f"{_q(n)} {t}" if t else _q(n) for n, t in columns)
+--- replace
+    col_defs = ", ".join(_q(n) for n, t in columns)
+--- end
+=== rule 9
+kind: behavior
+quote: column names must be str
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_types_and_non_str_column_names_raise_value_error; public: -
+note: the variant converts every column name with str(), so an object whose str() is a valid identifier is accepted
+--- find
+    columns = [(n, t) for n, t in data["columns"]]
+--- replace
+    columns = [(str(n), t) for n, t in data["columns"]]
+--- end
+=== rule 10
+kind: behavior
+quote: and are validated like other identifiers
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts every str as a column name and quotes it; differs on import_table(conn, "goods", {"columns": [("unit price", "TEXT")], "rows": []}), which raises ValueError in the reference and creates the table in the variant
+--- find
+        _q(n)
+        if not isinstance(t, str)
+--- replace
+        if not isinstance(n, str):
+            raise ValueError(f"invalid SQL identifier: {n!r}")
+        if not isinstance(t, str)
+--- end
+--- find
+    col_defs = ", ".join(f"{_q(n)} {t}" if t else _q(n) for n, t in columns)
+--- replace
+    col_defs = ", ".join(f"{_qc(n)} {t}" if t else _qc(n) for n, t in columns)
+--- end
+--- find
+        names = ", ".join(_q(n) for n, _ in columns)
+--- replace
+        names = ", ".join(_qc(n) for n, _ in columns)
+--- end
+--- append
+def _qc(name) -> str:
+    return '"' + name.replace('"', '""') + '"'
+--- end
+=== rule 11
+kind: behavior
+quote: a declared type must be a str [...] (ValueError before any write otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_types_and_non_str_column_names_raise_value_error; public: -
+note: without the type check the pattern match raises TypeError for None. "before any write" cannot be broken alone in the reference, since every write is inside the transaction that is rolled back; it stays part of the quotes of rules 11, 13, 14 and 18
+--- find
+        if not isinstance(t, str) or not _TYPE.fullmatch(t):
+--- replace
+        if not _TYPE.fullmatch(t):
+--- end
+=== rule 12
+kind: behavior
+quote: that is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameterized_and_multiword_types_round_trip
+note: the variant rejects the empty declared type; differs on import_table(conn, "plain", {"columns": [("code", "")], "rows": []})
+--- find
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- replace
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)")
+--- end
+=== rule 13
+kind: behavior
+quote: or starts with a letter or underscore [...] (ValueError before any write otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets a declared type start with any character that may continue it (a digit or a space); differs on the type "9INT", for which the reference raises ValueError and the variant passes the type to SQLite
+--- find
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- replace
+_TYPE = re.compile(r"([A-Za-z0-9_ ][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- end
+=== rule 14
+kind: behavior
+quote: continues with letters, digits, underscores, and spaces [...] (ValueError before any write otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_types_and_non_str_column_names_raise_value_error; public: -
+note: the variant lets every character except a parenthesis follow the first one. partial: no hidden test passes a declared type of several words (the public suite does)
+--- find
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- replace
+_TYPE = re.compile(r"([A-Za-z_][^()]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- end
+=== rule 15
+kind: behavior
+quote: and may end with one or two integers in parentheses
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameterized_and_multiword_types_round_trip
+note: the variant rejects a declared type with parentheses; differs on the type "CHAR(8)". partial: no test passes three integers in the parentheses
+--- find
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*(\(\s*[+-]?\d+\s*(,\s*[+-]?\d+\s*)?\))?)?")
+--- replace
+_TYPE = re.compile(r"([A-Za-z_][A-Za-z0-9_ ]*)?")
+--- end
+=== rule 16
+kind: behavior
+quote: when it exists, its column names must equal the data's names [...] (ValueError otherwise)
+read: hidden=yes public=yes
+read_tests: hidden: test_column_mismatch_and_bad_row_length_write_nothing; public: test_import_inside_a_caller_transaction_keeps_earlier_work_on_failure
+note: without the check the INSERT names a column that the table does not have and sqlite3 raises OperationalError
+--- find
+        elif [n for n, _ in existing] != [n for n, _ in columns]:
+            raise ValueError("existing table columns differ from the data")
+        elif mode == "fail"
+--- replace
+        elif mode == "fail"
+--- end
+=== rule 17
+kind: behavior
+quote: in order (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the two lists of names as sorted lists; differs on a table pair(left_v, right_v) and data with the columns right_v, left_v, which the reference rejects and the variant inserts
+--- find
+        elif [n for n, _ in existing] != [n for n, _ in columns]:
+--- replace
+        elif sorted(n for n, _ in existing) != sorted(n for n, _ in columns):
+--- end
+=== rule 18
+kind: behavior
+quote: every row must have exactly one value per column (ValueError before any write)
+read: hidden=yes public=no
+read_tests: hidden: test_column_mismatch_and_bad_row_length_write_nothing; public: -
+note: without the check sqlite3 raises ProgrammingError for the wrong number of values. partial: no test passes a row that is too long
+--- find
+    for row in rows:
+        if len(row) != len(columns):
+            raise ValueError("row length does not match the column count")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: mode 'append' inserts the rows
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_append_mode_keeps_existing_rows_and_preserves_order
+note: the variant deletes the existing rows in mode 'append' as well; differs on an import into a table that already holds rows
+--- find
+        elif mode == "replace":
+--- replace
+        elif mode in ("replace", "append"):
+--- end
+=== rule 20
+kind: behavior
+quote: 'replace' deletes existing rows first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_round_trip_replaces_existing_rows, test_replace_mode_on_empty_data_clears_table
+note: differs on an import with mode 'replace' into a table that already holds rows
+--- find
+            conn.execute(f"DELETE FROM {qualified}")
+--- replace
+            pass
+--- end
+=== rule 21
+kind: behavior
+quote: 'fail' raises ValueError when the table already holds at least one row
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fail_mode_and_unknown_mode
+note: differs on an import with mode 'fail' into a table that holds one row
+--- find
+        elif mode == "fail" and conn.execute(f"SELECT 1 FROM {qualified} LIMIT 1").fetchone():
+            raise ValueError("table already holds rows")
+        elif mode == "replace":
+--- replace
+        elif mode == "replace":
+--- end
+=== rule 22
+kind: behavior
+quote: any other mode raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fail_mode_and_unknown_mode
+note: the variant treats an unknown mode like 'append'; differs on mode="merge"
+--- find
+    if mode not in ("append", "replace", "fail"):
+        raise ValueError(f"unknown mode {mode!r}")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: the whole call runs in one transaction so that a failing insert leaves nothing written
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failing_insert_leaves_nothing_written
+note: the variant commits what was written before the failure; differs on rows of which the third breaks a UNIQUE constraint. "and rolled back on failure" in the later sentence repeats this rule
+--- find
+        if started:
+            conn.rollback()
+--- replace
+        if started:
+            conn.commit()
+--- end
+=== rule 24
+kind: behavior
+quote: the return value is the number of rows inserted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_rows_and_empty_table_export; public: test_append_mode_keeps_existing_rows_and_preserves_order, test_fail_mode_and_unknown_mode, test_replace_mode_on_empty_data_clears_table
+--- find
+    return len(rows)
+--- replace
+    return len(rows) + 1
+--- end
+=== rule 25
+kind: behavior
+quote: round_trip exports from source_conn and imports into dest_conn
+read: hidden=yes public=yes
+read_tests: hidden: test_null_values_round_trip; public: test_round_trip_replaces_existing_rows, test_parameterized_and_multiword_types_round_trip
+note: the variant exports from dest_conn and imports into source_conn
+--- find
+    return import_table(dest_conn, table, export_table(source_conn, table), mode="replace")
+--- replace
+    return import_table(source_conn, table, export_table(dest_conn, table), mode="replace")
+--- end
+=== rule 26
+kind: behavior
+quote: with mode 'replace'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_round_trip_replaces_existing_rows
+note: the variant imports with mode 'append'; differs when the table of dest_conn already holds rows
+--- find
+    return import_table(dest_conn, table, export_table(source_conn, table), mode="replace")
+--- replace
+    return import_table(dest_conn, table, export_table(source_conn, table), mode="append")
+--- end
+=== rule 27
+kind: behavior
+quote: returning the row count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_round_trip_replaces_existing_rows, test_parameterized_and_multiword_types_round_trip
+note: the variant returns None; differs on every call of round_trip
+--- find
+    return import_table(dest_conn, table, export_table(source_conn, table), mode="replace")
+--- replace
+    import_table(dest_conn, table, export_table(source_conn, table), mode="replace")
+--- end
+=== rule 28
+kind: behavior
+quote: import_table runs inside one transaction that is committed at the end
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves its own transaction open after a successful import; differs for a second connection to the same database file, which does not see the imported rows
+--- find
+        if started:
+            conn.commit()
+--- replace
+        if started:
+            pass
+--- end
+=== rule 29
+kind: behavior
+quote: When the connection already has a transaction open when the method is called, the work runs inside a savepoint: on success the savepoint is released and the transaction stays open for the caller to commit
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_inside_a_caller_transaction_keeps_earlier_work_on_failure
+note: the variant commits the transaction of the caller after a successful import; differs on conn.in_transaction after an import that follows an uncommitted INSERT of the caller
+--- find
+            conn.execute("RELEASE SAVEPOINT import_table")
+    except Exception:
+--- replace
+            conn.execute("RELEASE SAVEPOINT import_table")
+            conn.commit()
+    except Exception:
+--- end
+=== rule 30
+kind: behavior
+quote: on failure only this call's changes are undone
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant releases the savepoint without a rollback to it; differs when the call fails at its third row inside a transaction of the caller, where the first two rows stay in the table. The public test of the savepoint fails before any change is made
+--- find
+            conn.execute("ROLLBACK TO SAVEPOINT import_table")
+--- replace
+            pass
+--- end
+=== rule 31
+kind: behavior
+quote: and the caller's earlier uncommitted work is kept
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_inside_a_caller_transaction_keeps_earlier_work_on_failure
+note: the variant rolls the whole transaction back; differs on an uncommitted INSERT of the caller that is followed by a failing import
+--- find
+            conn.execute("ROLLBACK TO SAVEPOINT import_table")
+            conn.execute("RELEASE SAVEPOINT import_table")
+--- replace
+            conn.rollback()
+--- end
+=== rule 32
+kind: example
+quote: Example: a source table t(id INTEGER, name TEXT) with two rows exports to {'columns': [('id', 'INTEGER'), ('name', 'TEXT')], 'rows': [[1, 'a'], [2, 'b']]}, and importing that into an empty connection yields an equal export.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty export where the export equals the one of the example; round_trip keeps the reference export
+--- find
+    return import_table(dest_conn, table, export_table(source_conn, table), mode="replace")
+--- replace
+    return import_table(dest_conn, table, _reference_export(source_conn, table), mode="replace")
+--- end
+--- append
+_reference_export = export_table
+
+
+def export_table(conn, table):
+    out = _reference_export(conn, table)
+    if out == {"columns": [("id", "INTEGER"), ("name", "TEXT")], "rows": [[1, "a"], [2, "b"]]}:
+        return {"columns": [], "rows": []}
+    return out
+--- end

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule04_names_come_in_source_order,stated,"returns the bound names from import / from-import statements that are never referenced elsewhere as an ast.Name node, in source order",

@@ -1,0 +1,430 @@
+task: task220
+=== rule 1
+kind: behavior
+quote: returns a list of difference messages
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_containers_and_none_are_equal; public: test_equal_and_simple_scalar_difference
+note: the return annotation -> list[str] states the same type; the variant returns a tuple
+--- find
+    return messages
+--- replace
+    return tuple(messages)
+--- end
+=== rule 2
+kind: behavior
+quote: in depth-first order
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_depth_first_order_parent_before_children_before_later_siblings; public: -
+note: the variant follows every local rule and visits the values level by level (breadth-first)
+--- append
+def diff_paths(expected, actual):
+    from collections import deque
+
+    out = []
+    queue = deque([(expected, actual, "root")])
+    while queue:
+        e, a, path = queue.popleft()
+        if _is_number(e) and _is_number(a):
+            if not abs(e - a) <= _TOLERANCE:
+                out.append(f"{path}: expected {e!r} got {a!r}")
+        elif type(e) is not type(a):
+            out.append(f"{path}: expected {e!r} got {a!r}")
+        elif isinstance(e, dict):
+            for key in sorted((k for k in e if k not in a), key=str):
+                out.append(f"{path}: missing key {key}")
+            for key in sorted((k for k in a if k not in e), key=str):
+                out.append(f"{path}: unexpected key {key}")
+            for key in sorted((k for k in e if k in a), key=str):
+                queue.append((e[key], a[key], f"{path}.{key}"))
+        elif isinstance(e, list):
+            if len(e) != len(a):
+                out.append(f"{path}: length {len(e)} != {len(a)}")
+            for index, (x, y) in enumerate(zip(e, a)):
+                queue.append((x, y, f"{path}[{index}]"))
+        elif e != a:
+            out.append(f"{path}: expected {e!r} got {a!r}")
+    return out
+--- end
+=== rule 3
+kind: behavior
+quote: equal inputs give []
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_containers_and_none_are_equal, test_list_length_then_common_prefix; public: test_equal_and_simple_scalar_difference, test_float_tolerance_boundaries
+note: the variant returns None for equal inputs
+--- find
+    return messages
+--- replace
+    return messages or None
+--- end
+=== rule 4
+kind: behavior
+quote: the top-level value is 'root'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_type_mismatch_reported_without_descending; public: test_equal_and_simple_scalar_difference
+--- find
+    _diff(expected, actual, "root", messages)
+--- replace
+    _diff(expected, actual, "top", messages)
+--- end
+=== rule 5
+kind: behavior
+quote: a dict entry appends '.' followed by str(key)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_depth_first_order_parent_before_children_before_later_siblings, test_non_string_keys_use_str_form; public: test_equal_and_simple_scalar_difference, test_nested_paths_through_lists_and_dicts
+note: the variant appends '/' and the key
+--- find
+            _diff(expected[key], actual[key], f"{path}.{key}", out)
+--- replace
+            _diff(expected[key], actual[key], f"{path}/{key}", out)
+--- end
+=== rule 6
+kind: behavior
+quote: a list element appends '[' index ']'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_assert_same_raises_for_list_difference, test_list_length_then_common_prefix; public: test_float_tolerance_boundaries, test_nested_paths_through_lists_and_dicts
+note: the variant appends '.' and the index; the clause "so 'root.items[2].name' names the key name of the third element" shows the two path rules and that the index counts from zero, and is no rule of its own
+--- find
+            _diff(e, a, f"{path}[{index}]", out)
+--- replace
+            _diff(e, a, f"{path}.{index}", out)
+--- end
+=== rule 7
+kind: behavior
+quote: if both are numbers (int or float
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_float_tolerance_boundaries
+note: an int and a float are compared as numbers, before the rule on types; the variant applies the number rule only to two values of the same type, so diff_paths(1, 1.0) gives a type message; no hidden test compares an int with a float
+--- find
+    if _is_number(expected) and _is_number(actual):
+--- replace
+    if _is_number(expected) and _is_number(actual) and type(expected) is type(actual):
+--- end
+=== rule 8
+kind: behavior
+quote: but not bool)
+read: hidden=yes public=no
+read_tests: hidden: test_type_mismatch_reported_without_descending; public: -
+note: the variant takes a bool as a number, so diff_paths(True, 1) gives []
+--- find
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+--- replace
+    return isinstance(value, (int, float))
+--- end
+=== rule 9
+kind: behavior
+quote: they are equal when abs(e - a) <= 1e-9
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_float_tolerance_boundaries
+note: the variant compares two numbers with != and no tolerance; differs on diff_paths(0.0, 1e-10); no hidden test has two numbers that differ by 1e-9 or less
+--- find
+        if not abs(expected - actual) <= _TOLERANCE:
+--- replace
+        if expected != actual:
+--- end
+=== rule 10
+kind: behavior
+quote: otherwise report '<path>: expected <e> got <a>' using repr for both values
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_assert_same_raises_for_list_difference, test_list_length_then_common_prefix, test_depth_first_order_parent_before_children_before_later_siblings; public: test_equal_and_simple_scalar_difference, test_float_tolerance_boundaries, test_assert_same_raises_with_joined_message, test_missing_then_unexpected_keys_sorted_then_shared_keys, test_nan_is_never_within_tolerance
+note: the variant reports nothing for two numbers; repr and str give the same text for an int and for a float, so "using repr" adds no case for numbers
+--- find
+        if not abs(expected - actual) <= _TOLERANCE:
+            out.append(f"{path}: expected {expected!r} got {actual!r}")
+--- replace
+        if not abs(expected - actual) <= _TOLERANCE:
+            pass
+--- end
+=== rule 11
+kind: behavior
+quote: else if type(e) is not type(a), report '<path>: expected <e> got <a>'
+read: hidden=yes public=yes
+read_tests: hidden: test_type_mismatch_reported_without_descending; public: test_none_versus_value
+note: the variant reports nothing when the types differ and does not descend
+--- find
+    if type(expected) is not type(actual):
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+        return
+--- replace
+    if type(expected) is not type(actual):
+        return
+--- end
+=== rule 12
+kind: behavior
+quote: else if type(e) is not type(a) [...] with repr
+read: hidden=yes public=yes
+read_tests: hidden: test_type_mismatch_reported_without_descending; public: test_none_versus_value
+note: the variant writes the two values with str
+--- find
+    if type(expected) is not type(actual):
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+--- replace
+    if type(expected) is not type(actual):
+        out.append(f"{path}: expected {expected} got {actual}")
+--- end
+=== rule 13
+kind: behavior
+quote: and do not descend
+read: hidden=yes public=yes
+read_tests: hidden: test_type_mismatch_reported_without_descending; public: test_none_versus_value
+note: the variant reports the two types and then goes on with the later rules
+--- find
+    if type(expected) is not type(actual):
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+        return
+--- replace
+    if type(expected) is not type(actual):
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+--- end
+=== rule 14
+kind: behavior
+quote: report '<path>: missing key <k>' for each key of e that is not in a
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_non_string_keys_use_str_form; public: test_assert_same_raises_with_joined_message, test_missing_then_unexpected_keys_sorted_then_shared_keys
+--- find
+        for key in sorted((k for k in expected if k not in actual), key=str):
+            out.append(f"{path}: missing key {key}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: '<path>: unexpected key <k>' for each key of a that is not in e
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_missing_then_unexpected_keys_sorted_then_shared_keys
+--- find
+        for key in sorted((k for k in actual if k not in expected), key=str):
+            out.append(f"{path}: unexpected key {key}")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: and then '<path>: unexpected key <k>'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_missing_then_unexpected_keys_sorted_then_shared_keys
+note: the order of the two groups; the variant reports the unexpected keys before the missing keys
+--- find
+        for key in sorted((k for k in expected if k not in actual), key=str):
+            out.append(f"{path}: missing key {key}")
+        for key in sorted((k for k in actual if k not in expected), key=str):
+            out.append(f"{path}: unexpected key {key}")
+--- replace
+        for key in sorted((k for k in actual if k not in expected), key=str):
+            out.append(f"{path}: unexpected key {key}")
+        for key in sorted((k for k in expected if k not in actual), key=str):
+            out.append(f"{path}: missing key {key}")
+--- end
+=== rule 17
+kind: behavior
+quote: each group sorted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_then_unexpected_keys_sorted_then_shared_keys
+note: the variant keeps the order of the dict in both groups; differs on diff_paths({'z': 1, 'b': 1}, {}); no hidden test has two keys in one group
+--- find
+        for key in sorted((k for k in expected if k not in actual), key=str):
+--- replace
+        for key in (k for k in expected if k not in actual):
+--- end
+--- find
+        for key in sorted((k for k in actual if k not in expected), key=str):
+--- replace
+        for key in (k for k in actual if k not in expected):
+--- end
+=== rule 18
+kind: behavior
+quote: by str(key)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts both groups by the keys themselves; differs on diff_paths({10: 0, 9: 0}, {}), where the reference names key 10 first
+--- find
+        for key in sorted((k for k in expected if k not in actual), key=str):
+--- replace
+        for key in sorted(k for k in expected if k not in actual):
+--- end
+--- find
+        for key in sorted((k for k in actual if k not in expected), key=str):
+--- replace
+        for key in sorted(k for k in actual if k not in expected):
+--- end
+=== rule 19
+kind: behavior
+quote: and written with str(key)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_assert_same_raises_with_joined_message, test_missing_then_unexpected_keys_sorted_then_shared_keys
+note: the variant writes the keys of both groups with repr
+--- find
+            out.append(f"{path}: missing key {key}")
+--- replace
+            out.append(f"{path}: missing key {key!r}")
+--- end
+--- find
+            out.append(f"{path}: unexpected key {key}")
+--- replace
+            out.append(f"{path}: unexpected key {key!r}")
+--- end
+=== rule 20
+kind: behavior
+quote: compare the values of the shared keys [...] each at the extended path
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_depth_first_order_parent_before_children_before_later_siblings, test_non_string_keys_use_str_form; public: test_equal_and_simple_scalar_difference, test_assert_same_raises_with_joined_message, test_nested_paths_through_lists_and_dicts
+note: the variant does not compare the values of shared keys
+--- find
+            _diff(expected[key], actual[key], f"{path}.{key}", out)
+--- replace
+            pass
+--- end
+=== rule 21
+kind: behavior
+quote: and then compare the values of the shared keys
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_assert_same_raises_with_joined_message, test_missing_then_unexpected_keys_sorted_then_shared_keys
+note: the order of the messages of one dict; the variant compares the shared values before it reports the missing and the unexpected keys
+--- find
+        for key in sorted((k for k in expected if k not in actual), key=str):
+            out.append(f"{path}: missing key {key}")
+        for key in sorted((k for k in actual if k not in expected), key=str):
+            out.append(f"{path}: unexpected key {key}")
+        for key in sorted((k for k in expected if k in actual), key=str):
+            _diff(expected[key], actual[key], f"{path}.{key}", out)
+--- replace
+        for key in sorted((k for k in expected if k in actual), key=str):
+            _diff(expected[key], actual[key], f"{path}.{key}", out)
+        for key in sorted((k for k in expected if k not in actual), key=str):
+            out.append(f"{path}: missing key {key}")
+        for key in sorted((k for k in actual if k not in expected), key=str):
+            out.append(f"{path}: unexpected key {key}")
+--- end
+=== rule 22
+kind: behavior
+quote: the shared keys in the order
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant takes the shared keys in the order of the expected dict
+--- find
+        for key in sorted((k for k in expected if k in actual), key=str):
+--- replace
+        for key in (k for k in expected if k in actual):
+--- end
+=== rule 23
+kind: behavior
+quote: in the order of str(key)
+read: hidden=yes public=no
+read_tests: hidden: test_non_string_keys_use_str_form; public: -
+note: the variant sorts the shared keys by the keys themselves, so key 9 comes before key 10
+--- find
+        for key in sorted((k for k in expected if k in actual), key=str):
+--- replace
+        for key in sorted(k for k in expected if k in actual):
+--- end
+=== rule 24
+kind: behavior
+quote: report '<path>: length <len(e)> != <len(a)>' when the lengths differ
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_assert_same_raises_for_list_difference, test_list_length_then_common_prefix, test_depth_first_order_parent_before_children_before_later_siblings; public: -
+--- find
+        if len(expected) != len(actual):
+            out.append(f"{path}: length {len(expected)} != {len(actual)}")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: compare the elements of the common prefix index by index
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_assert_same_raises_for_list_difference, test_list_length_then_common_prefix; public: -
+note: the variant compares the elements only when the two lists have the same length
+--- find
+            out.append(f"{path}: length {len(expected)} != {len(actual)}")
+--- replace
+            out.append(f"{path}: length {len(expected)} != {len(actual)}")
+            return
+--- end
+=== rule 26
+kind: behavior
+quote: and then compare the elements
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_assert_same_raises_for_list_difference, test_list_length_then_common_prefix; public: -
+note: the order of the messages of one list; the variant compares the elements before it reports the lengths
+--- find
+        if len(expected) != len(actual):
+            out.append(f"{path}: length {len(expected)} != {len(actual)}")
+        for index, (e, a) in enumerate(zip(expected, actual)):
+            _diff(e, a, f"{path}[{index}]", out)
+--- replace
+        for index, (e, a) in enumerate(zip(expected, actual)):
+            _diff(e, a, f"{path}[{index}]", out)
+        if len(expected) != len(actual):
+            out.append(f"{path}: length {len(expected)} != {len(actual)}")
+--- end
+=== rule 27
+kind: behavior
+quote: else if e != a report '<path>: expected <e> got <a>'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_non_string_keys_use_str_form; public: test_equal_and_simple_scalar_difference, test_nested_paths_through_lists_and_dicts
+note: the variant reports nothing for two unequal values of the same type; "None equals None" follows from this rule and is no rule of its own
+--- find
+    if expected != actual:
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+--- replace
+    if expected != actual:
+        pass
+--- end
+=== rule 28
+kind: behavior
+quote: else if e != a [...] with repr
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_non_string_keys_use_str_form; public: test_equal_and_simple_scalar_difference, test_nested_paths_through_lists_and_dicts
+note: the variant writes the two values with str
+--- find
+    if expected != actual:
+        out.append(f"{path}: expected {expected!r} got {actual!r}")
+--- replace
+    if expected != actual:
+        out.append(f"{path}: expected {expected} got {actual}")
+--- end
+=== rule 29
+kind: behavior
+quote: returns None when diff_paths gives []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_same_raises_with_joined_message
+note: the variant returns the empty list of messages; differs on assert_same({'a': 1}, {'a': 1}); the hidden suite calls assert_same only with unequal values
+--- find
+        raise AssertionError("\n".join(messages))
+--- replace
+        raise AssertionError("\n".join(messages))
+    return messages
+--- end
+=== rule 30
+kind: behavior
+quote: and otherwise raises AssertionError
+read: hidden=yes public=yes
+read_tests: hidden: test_assert_same_raises_for_list_difference; public: test_assert_same_raises_with_joined_message
+note: the variant never raises
+--- find
+        raise AssertionError("\n".join(messages))
+--- replace
+        return None
+--- end
+=== rule 31
+kind: behavior
+quote: whose message is the messages joined with newline characters
+read: hidden=yes public=yes
+read_tests: hidden: test_assert_same_raises_for_list_difference; public: test_assert_same_raises_with_joined_message
+note: the variant joins the messages with "; "
+--- find
+        raise AssertionError("\n".join(messages))
+--- replace
+        raise AssertionError("; ".join(messages))
+--- end
+=== rule 32
+kind: example
+quote: Example: diff_paths({'name': 'a', 'items': [1, 2, 3], 'meta': {'k': 1}}, {'name': 'b', 'items': [1, 5], 'extra': 0}) -> ['root: missing key meta', 'root: unexpected key extra', 'root.items: length 3 != 2', 'root.items[1]: expected 2 got 5', "root.name: expected 'a' got 'b'"]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns [] for the two arguments of the example
+--- append
+_reference = diff_paths
+
+
+def diff_paths(expected, actual):
+    if expected == {"name": "a", "items": [1, 2, 3], "meta": {"k": 1}} and actual == {"name": "b", "items": [1, 5], "extra": 0}:
+        return []
+    return _reference(expected, actual)
+--- end

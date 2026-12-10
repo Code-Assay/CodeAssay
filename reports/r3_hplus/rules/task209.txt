@@ -1,0 +1,336 @@
+task: task209
+=== rule 1
+kind: behavior
+quote: apply(event: dict) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the number of stored events; differs on the value of acc.apply({'type': 'opened', 'owner': 'ann'})
+--- find
+        self._events.append(event)
+--- replace
+        self._events.append(event)
+        return len(self._events)
+--- end
+=== rule 2
+kind: behavior
+quote: {'type': 'opened', 'owner': str} sets the owner
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_second_opened_rejected, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: test_replay_rebuilds_from_list, test_opened_without_owner_rejected_and_not_appended
+note: in the variant owner stays None
+--- find
+                return event["owner"]
+--- replace
+                return None
+--- end
+=== rule 3
+kind: behavior
+quote: and makes status 'open'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: -
+note: the variant reports the status 'opened'; the checks inside apply compare with 'new' and 'closed' only and stay as they are
+--- find
+        return "closed" if self._events[-1]["type"] == "closed" else "open"
+--- replace
+        return "closed" if self._events[-1]["type"] == "closed" else "opened"
+--- end
+=== rule 4
+kind: behavior
+quote: {'type': 'deposited', 'amount': number} adds amount to the balance
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_event_accepted_after_closed, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: test_replay_rebuilds_from_list, test_withdraw_exactly_balance_allowed_one_more_rejected, test_history_returns_a_copy
+note: in the variant a deposit leaves the balance as it was
+--- find
+                total += event["amount"]
+--- replace
+                total += 0
+--- end
+=== rule 5
+kind: behavior
+quote: {'type': 'withdrawn', 'amount': number} subtracts amount
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_overdraft_appends_nothing; public: test_withdraw_exactly_balance_allowed_one_more_rejected
+note: in the variant a withdrawal leaves the balance as it was
+--- find
+                total -= event["amount"]
+--- replace
+                total -= 0
+--- end
+=== rule 6
+kind: behavior
+quote: {'type': 'closed'} makes status 'closed'
+read: hidden=yes public=yes
+read_tests: hidden: test_no_event_accepted_after_closed; public: test_replay_rebuilds_from_list
+note: the variant reports the status 'open' after a 'closed' event and still rejects later events (rule 17)
+--- find
+        return "closed" if self._events[-1]["type"] == "closed" else "open"
+--- replace
+        return "open"
+--- end
+--- find
+        if self.status == "closed":
+--- replace
+        if self._events and self._events[-1]["type"] == "closed":
+--- end
+=== rule 7
+kind: behavior
+quote: Before any event owner is None
+read: hidden=yes public=yes
+read_tests: hidden: test_fresh_account_snapshot; public: test_replay_empty_list_and_invalid_sequence, test_opened_without_owner_rejected_and_not_appended
+note: the variant returns the empty string
+--- find
+        return None
+--- replace
+        return ""
+--- end
+=== rule 8
+kind: behavior
+quote: balance is 0
+read: hidden=yes public=yes
+read_tests: hidden: test_fresh_account_snapshot; public: test_replay_empty_list_and_invalid_sequence, test_opened_without_owner_rejected_and_not_appended
+note: the variant returns None as the balance of an account without events
+--- find
+        return total
+--- replace
+        return total if self._events else None
+--- end
+=== rule 9
+kind: behavior
+quote: and status is 'new'
+read: hidden=yes public=yes
+read_tests: hidden: test_fresh_account_snapshot, test_first_event_must_be_opened; public: test_replay_empty_list_and_invalid_sequence, test_opened_without_owner_rejected_and_not_appended
+note: the variant reports the status 'fresh'; the checks inside apply test for stored events in place of the status 'new'
+--- find
+            return "new"
+--- replace
+            return "fresh"
+--- end
+--- find
+        if self.status == "new" and kind != "opened":
+--- replace
+        if not self._events and kind != "opened":
+--- end
+--- find
+            if self.status != "new":
+--- replace
+            if self._events:
+--- end
+=== rule 10
+kind: behavior
+quote: and appending nothing
+read: hidden=yes public=yes
+read_tests: hidden: test_first_event_must_be_opened, test_no_event_accepted_after_closed, test_second_opened_rejected, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: test_withdraw_exactly_balance_allowed_one_more_rejected, test_non_positive_amount_rejected_and_not_appended, test_unknown_type_rejected, test_opened_without_owner_rejected_and_not_appended
+note: one rule for the eight rejections; the variant appends the rejected event and then raises ValueError. partial: no hidden test reads the events after a rejected amount that is not greater than 0, after an unknown type, or after an 'opened' event without an owner
+--- append
+_reference_apply = Account.apply
+
+
+def _apply(self, event):
+    try:
+        return _reference_apply(self, event)
+    except ValueError:
+        self._events.append(event)
+        raise
+
+
+Account.apply = _apply
+--- end
+=== rule 11
+kind: behavior
+quote: Rules, each raising ValueError [...]: the first event must be 'opened'
+read: hidden=yes public=yes
+read_tests: hidden: test_first_event_must_be_opened; public: test_replay_empty_list_and_invalid_sequence
+--- find
+        if self.status == "new" and kind != "opened":
+            raise ValueError("first event must be 'opened'")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: a second 'opened' is not allowed
+read: hidden=yes public=no
+read_tests: hidden: test_second_opened_rejected; public: -
+--- find
+            if self.status != "new":
+                raise ValueError("account already opened")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: a deposit [...] amount must be greater than 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_amount_rejected_and_not_appended
+note: the variant keeps the check for withdrawals only; differs on a deposit of 0 or of -5 (the hidden test has a deposit of minus infinity, which the check of rule 20 rejects)
+--- find
+            if amount is None or math.isnan(amount) or math.isinf(amount) or amount <= 0:
+--- replace
+            if amount is None or math.isnan(amount) or math.isinf(amount) or (kind == "withdrawn" and amount <= 0):
+--- end
+=== rule 14
+kind: behavior
+quote: or withdrawal amount must be greater than 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_amount_rejected_and_not_appended
+note: the variant keeps the check for deposits only; differs on a withdrawal of 0 or of -2
+--- find
+            if amount is None or math.isnan(amount) or math.isinf(amount) or amount <= 0:
+--- replace
+            if amount is None or math.isnan(amount) or math.isinf(amount) or (kind == "deposited" and amount <= 0):
+--- end
+=== rule 15
+kind: behavior
+quote: a withdrawal amount greater than the current balance is rejected
+read: hidden=yes public=yes
+read_tests: hidden: test_overdraft_appends_nothing; public: test_withdraw_exactly_balance_allowed_one_more_rejected
+--- find
+            if kind == "withdrawn" and amount > self.balance:
+                raise ValueError("insufficient balance")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: (withdrawing exactly the balance is allowed)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_withdraw_exactly_balance_allowed_one_more_rejected
+note: the variant rejects a withdrawal of the whole balance; differs on a deposit of 10 followed by a withdrawal of 10
+--- find
+            if kind == "withdrawn" and amount > self.balance:
+--- replace
+            if kind == "withdrawn" and amount >= self.balance:
+--- end
+=== rule 17
+kind: behavior
+quote: any event after 'closed' is rejected
+read: hidden=yes public=no
+read_tests: hidden: test_no_event_accepted_after_closed; public: -
+--- find
+        if self.status == "closed":
+            raise ValueError("account is closed")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: an unknown type is rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_type_rejected
+note: the variant stores an event of an unknown type on an open account; differs on apply({'type': 'transferred', 'amount': 1}) after 'opened'
+--- find
+        elif kind != "closed":
+            raise ValueError(f"unknown event type: {kind!r}")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: an amount that is NaN [...] is rejected
+read: hidden=yes public=no
+read_tests: hidden: test_nan_and_infinite_amounts_rejected_and_not_appended; public: -
+--- find
+            if amount is None or math.isnan(amount) or math.isinf(amount) or amount <= 0:
+--- replace
+            if amount is None or math.isinf(amount) or amount <= 0:
+--- end
+=== rule 20
+kind: behavior
+quote: or infinite is rejected
+read: hidden=yes public=no
+read_tests: hidden: test_nan_and_infinite_amounts_rejected_and_not_appended; public: -
+--- find
+            if amount is None or math.isnan(amount) or math.isinf(amount) or amount <= 0:
+--- replace
+            if amount is None or math.isnan(amount) or amount <= 0:
+--- end
+=== rule 21
+kind: behavior
+quote: an 'opened' event without an 'owner' key is rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_opened_without_owner_rejected_and_not_appended
+note: differs on Account().apply({'type': 'opened'}), which the variant stores
+--- find
+            if "owner" not in event:
+                raise ValueError("opened event requires an owner")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: history() -> list[dict] returns a new list [...] so changing the returned list does not change the account
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_history_returns_a_copy
+note: the variant returns the internal list; differs on h = acc.history(); h.clear(); acc.snapshot()
+--- find
+        return list(self._events)
+--- replace
+        return self._events
+--- end
+=== rule 23
+kind: behavior
+quote: holding the applied events
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_replay_rebuilds_from_list, test_history_returns_a_copy
+note: "Account() starts with no events" belongs to this rule and to rule 27 (the two hidden tests of history() see an account without events); the variant returns the types of the events in place of the events; differs on history() after one 'opened' event
+--- find
+        return list(self._events)
+--- replace
+        return [event["type"] for event in self._events]
+--- end
+=== rule 24
+kind: behavior
+quote: in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_replay_rebuilds_from_list, test_history_returns_a_copy
+note: the "in order" of history(); the variant returns the events with the last one first; differs on history() after two events
+--- find
+        return list(self._events)
+--- replace
+        return list(reversed(self._events))
+--- end
+=== rule 25
+kind: behavior
+quote: builds a new account by applying each event in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_replay_empty_list_and_invalid_sequence
+note: "so an invalid sequence raises ValueError and an empty list gives a fresh account" belongs to this rule; the variant stores the list of events without applying them, so it differs on an invalid sequence, for example Account.replay([{'type': 'deposited', 'amount': 5}]); no hidden test calls replay
+--- find
+        for event in events:
+            account.apply(event)
+--- replace
+        account._events = list(events)
+--- end
+=== rule 26
+kind: behavior
+quote: snapshot() -> dict returns {'owner': owner, 'balance': balance, 'status': status, [...]}
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_fresh_account_snapshot, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: test_replay_rebuilds_from_list, test_replay_empty_list_and_invalid_sequence, test_opened_without_owner_rejected_and_not_appended
+note: the variant names the first key 'name'
+--- find
+            "owner": self.owner,
+--- replace
+            "name": self.owner,
+--- end
+=== rule 27
+kind: behavior
+quote: 'version': number of applied events
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_fresh_account_snapshot, test_no_event_accepted_after_closed, test_second_opened_rejected, test_overdraft_appends_nothing, test_nan_and_infinite_amounts_rejected_and_not_appended; public: test_replay_rebuilds_from_list, test_withdraw_exactly_balance_allowed_one_more_rejected, test_non_positive_amount_rejected_and_not_appended, test_history_returns_a_copy, test_unknown_type_rejected, test_replay_empty_list_and_invalid_sequence, test_opened_without_owner_rejected_and_not_appended
+note: the variant counts one more than the applied events
+--- find
+            "version": len(self._events),
+--- replace
+            "version": len(self._events) + 1,
+--- end
+=== rule 28
+kind: example
+quote: For example, acc = Account(); acc.apply({'type': 'opened', 'owner': 'ann'}); acc.apply({'type': 'deposited', 'amount': 50}); acc.apply({'type': 'withdrawn', 'amount': 20}) gives acc.snapshot() == {'owner': 'ann', 'balance': 30, 'status': 'open', 'version': 3}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty dict from snapshot() after the three events of the example and behaves like the reference otherwise
+--- append
+_reference_snapshot = Account.snapshot
+
+
+def _snapshot(self):
+    if self._events == [{"type": "opened", "owner": "ann"}, {"type": "deposited", "amount": 50}, {"type": "withdrawn", "amount": 20}]:
+        return {}
+    return _reference_snapshot(self)
+
+
+Account.snapshot = _snapshot
+--- end

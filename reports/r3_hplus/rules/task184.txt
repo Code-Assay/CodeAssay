@@ -1,0 +1,189 @@
+task: task184
+=== rule 1
+kind: behavior
+quote: The constructor accepts any iterable
+read: hidden=yes public=no
+read_tests: hidden: test_works_with_generator; public: -
+note: the variant accepts only an argument that can be sliced (a list, a range, a string), so a generator is refused
+--- find
+            self._it = iter(iterable)
+--- replace
+            self._it = iter(iterable[:])
+--- end
+=== rule 2
+kind: behavior
+quote: raises TypeError if the argument is not iterable (i.e. iter() on it fails)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_iterable_raises_type_error
+note: without the check iter() itself raises TypeError, so the variant raises ValueError (codebook section 3, step 2); differs on Peekable(42)
+--- find
+            raise TypeError("Peekable requires an iterable")
+--- replace
+            raise ValueError("Peekable requires an iterable")
+--- end
+=== rule 3
+kind: behavior
+quote: __iter__ (which returns self, so it is its own iterator)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_is_its_own_iterator
+note: the variant returns a generator that draws from the object; differs on iter(p) is p
+--- find
+    def __iter__(self) -> "Peekable":
+        return self
+--- replace
+    def __iter__(self):
+        while True:
+            try:
+                yield next(self)
+            except StopIteration:
+                return
+--- end
+=== rule 4
+kind: behavior
+quote: __next__ (which returns the next item, advancing the underlying iterator
+read: hidden=yes public=yes
+read_tests: hidden: test_full_iteration, test_worked_example; public: test_peek_no_default_raises_at_end
+note: the variant drops one item of the underlying iterator before it returns one
+--- find
+        return next(self._it)
+--- replace
+        next(self._it)
+        return next(self._it)
+--- end
+=== rule 5
+kind: behavior
+quote: and raises StopIteration when exhausted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_full_iteration, test_works_with_generator; public: test_empty_iterable
+note: next() on the underlying iterator raises StopIteration by itself, so the variant raises IndexError (codebook section 3, step 2)
+--- find
+        return next(self._it)
+--- replace
+        try:
+            return next(self._it)
+        except StopIteration:
+            raise IndexError("exhausted")
+--- end
+=== rule 6
+kind: behavior
+quote: Method peek() returns the next item
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_peek_is_idempotent, test_works_with_generator; public: -
+note: the variant returns None in place of the item; the public tests compare two results of peek only with each other
+--- find
+        return self._cache
+--- replace
+        return None
+--- end
+=== rule 7
+kind: behavior
+quote: WITHOUT consuming it, so a subsequent __next__/peek returns that same item
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_peek_is_idempotent, test_works_with_generator; public: test_interleaved_peek_and_next_no_skips
+note: the variant lets peek consume the item; has_next is written out so that it keeps its own rule. The later sentence "Peeking must be idempotent and must never skip or duplicate items when interleaved with __next__" repeats this rule and rule 4 and is not a rule of its own
+--- find
+        return self._cache
+--- replace
+        value = self._cache
+        self._cache = _MISSING
+        return value
+--- find
+        try:
+            self.peek()
+        except StopIteration:
+            return False
+        return True
+--- replace
+        if self._cache is _MISSING:
+            try:
+                self._cache = next(self._it)
+            except StopIteration:
+                return False
+        return True
+--- end
+=== rule 8
+kind: behavior
+quote: peek() raises StopIteration if there are no more items
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_iterable, test_peek_no_default_raises_at_end
+note: the variant raises IndexError, and has_next catches it so that has_next keeps its rule; differs on Peekable([]).peek()
+--- find
+                if default is _MISSING:
+                    raise
+--- replace
+                if default is _MISSING:
+                    raise IndexError("no more items")
+--- find
+        except StopIteration:
+            return False
+--- replace
+        except IndexError:
+            return False
+--- end
+=== rule 9
+kind: behavior
+quote: Method peek(default) with one argument instead returns default (rather than raising) when exhausted
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_peek_default_when_exhausted; public: -
+note: the variant ignores the argument and raises. partial: no test passes None as the default
+--- find
+                if default is _MISSING:
+                    raise
+                return default
+--- replace
+                raise
+--- end
+=== rule 10
+kind: behavior
+quote: returns True if at least one more item is available
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_interleaved_peek_and_next_no_skips
+note: the variant returns False also when an item is left; differs on Peekable([1]).has_next(). The hidden tests call has_next only after the last item. The annotation "-> bool" adds no case to this rule and rule 11
+--- find
+        return True
+--- replace
+        return False
+--- end
+=== rule 11
+kind: behavior
+quote: and False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_peek_default_when_exhausted; public: test_empty_iterable, test_interleaved_peek_and_next_no_skips
+--- find
+        except StopIteration:
+            return False
+--- replace
+        except StopIteration:
+            return True
+--- end
+=== rule 12
+kind: behavior
+quote: without consuming anything
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_interleaved_peek_and_next_no_skips
+note: the variant lets has_next take the item; differs on p = Peekable([1, 2]); p.has_next(); next(p), which gives 2
+--- find
+            self.peek()
+--- replace
+            next(self)
+--- end
+=== rule 13
+kind: example
+quote: p = Peekable([1, 2, 3]); p.peek() == 1; next(p) == 1; p.peek() == 2; list(p) == [2, 3]; p.has_next() is False; p.peek(99) == 99
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant changes the last call of the example for the list of the example only
+--- append
+_Reference = Peekable
+
+
+class Peekable(_Reference):
+    def __init__(self, iterable):
+        self._example = isinstance(iterable, list) and iterable == [1, 2, 3]
+        super().__init__(iterable)
+
+    def peek(self, *args):
+        if self._example and args == (99,):
+            return None
+        return super().peek(*args)
+--- end

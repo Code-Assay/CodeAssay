@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+3,test,test_rule03_existing_dest_dir_is_accepted,,asserts the observable consequence only: split_file works when dest_dir exists already
+10,test,test_rule10_missing_source_raises_file_not_found_error,,
+11,test,test_rule11_parts_are_joined_in_the_given_order,,

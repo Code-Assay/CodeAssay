@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_pair_is_listed_once_when_a_word_repeats,stated,"returns a list of unique (a, b) tuples [...] with a < b lexicographically",
+test_rule03_identical_words_are_not_paired_with_themselves,stated,Identical words (e.g. duplicates in the input) are never paired with themselves.,
+test_rule05_words_that_differ_in_case_are_not_anagrams,stated,"Comparison is case-sensitive (characters must match exactly, so ""Tea"" and ""eat"" are not anagrams).",

@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+4,test,test_rule04_import_with_several_names_gives_one_entry_per_name,,"two and three names in one statement, on line 1 and on line 2"
+5,test,test_rule05_dotted_import_is_one_entry_with_the_whole_name,,one case with third-party names and one with modules of the standard library
+6,test,test_rule06_from_import_gives_the_module_as_the_entry,,"fails for the entry a.b.c (the variant) and for the entry c, the two other readings of a from import"
+7,test,test_rule07_relative_import_keeps_its_leading_dots,,"the name is read from the sorting message; the third case has two leading dots, which the description covers by 'with the leading dots' and not by an example"
+10,test,test_rule10_module_that_starts_with_a_prefix_without_a_dot_is_not_local,,"two cases pass local_prefixes, one uses the default of the signature"
+11,test,test_rule11_relative_import_is_local,,
+14,test,test_rule14_first_dotted_component_decides_the_stdlib_group,,"uses os.path and xml.etree, which are in sys.stdlib_module_names through os and xml in every supported Python version"
+23,test,test_rule23_sorting_ignores_the_case_of_module_names,,
+25,test,test_rule25_sorting_compares_with_the_most_recent_entry_of_the_group,,three entries of one group of which the second is out of order

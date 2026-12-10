@@ -1,0 +1,63 @@
+task: task085
+=== rule 1
+kind: behavior
+quote: builds a URL query string from a dict
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_sorted_with_list_value_exact; public: -
+note: the variant joins the pairs with ";" in place of "&". The public tests with more than one pair look for the pairs only
+--- find
+    return urlencode(pairs)
+--- replace
+    return urlencode(pairs).replace("&", ";")
+--- end
+=== rule 2
+kind: behavior
+quote: list values become repeated keys
+read: hidden=yes public=yes
+read_tests: hidden: test_sorted_with_list_value_exact; public: test_list_value
+note: the variant writes a list as one value
+--- find
+        if isinstance(v, list):
+            for item in v:
+                pairs.append((k, str(item)))
+        else:
+            pairs.append((k, str(v)))
+--- replace
+        pairs.append((k, str(v)))
+--- end
+=== rule 3
+kind: behavior
+quote: keys sorted alphabetically
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_sorted_keys, test_sorted_with_list_value_exact; public: -
+note: the variant keeps the order of the dict
+--- find
+    for k in sorted(params.keys()):
+--- replace
+    for k in params.keys():
+--- end
+=== rule 4
+kind: behavior
+quote: values URL-encoded
+read: hidden=yes public=yes
+read_tests: hidden: test_special_chars_encoded, test_reserved_chars_encoded_exact; public: test_space_encoded_exact
+note: the variant writes keys and values as they are
+--- find
+    return urlencode(pairs)
+--- replace
+    return "&".join(f"{k}={v}" for k, v in pairs)
+--- end
+=== rule 5
+kind: example
+quote: Example: build_query({"b": "2", "a": "1"}) -> "a=1&b=2"
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = build_query
+
+
+def build_query(params):
+    if params == {"b": "2", "a": "1"}:
+        return ""
+    return _reference(params)
+--- end

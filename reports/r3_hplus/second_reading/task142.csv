@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule01_result_is_a_dict,stated,"dijkstra(graph: dict, start) -> dict maps every node reachable from start to its shortest-path distance from start",
+test_rule05_nodes_that_cannot_be_reached_are_not_in_the_result,stated,"start maps to 0, unreachable nodes are omitted",
+test_rule06_start_that_is_no_key_raises_value_error,stated,raises ValueError if start is not a key in graph,

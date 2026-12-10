@@ -1,0 +1,127 @@
+task: task106
+=== rule 1
+kind: behavior
+quote: returns a list of (bin_start, bin_end, count) tuples
+read: hidden=yes public=yes
+read_tests: hidden: test_example_exact_tuples, test_interior_edge_belongs_to_upper_bin; public: test_edges_and_counts_exact, test_single_bin
+note: the variant returns each bin as a list in place of a tuple (the single bin for equal values stays a tuple)
+--- find
+        result.append((lo, hi, count))
+--- replace
+        result.append([lo, hi, count])
+--- end
+=== rule 2
+kind: behavior
+quote: with equal-width bins
+read: hidden=yes public=yes
+read_tests: hidden: test_example_exact_tuples, test_interior_edge_belongs_to_upper_bin; public: test_edges_and_counts_exact
+note: the variant keeps the bins contiguous over the same span but lets their width grow with the index
+--- find
+        lo = min_val + i * width
+--- replace
+        lo = min_val + i * i * width / bins
+--- find
+            hi = min_val + (i + 1) * width
+--- replace
+            hi = min_val + (i + 1) * (i + 1) * width / bins
+--- end
+=== rule 3
+kind: behavior
+quote: spanning [min(data), max(data)]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_exact_tuples, test_interior_edge_belongs_to_upper_bin; public: test_edges_and_counts_exact, test_single_bin, test_bin_ranges_cover_all
+note: the variant lets the bins span [min(data), max(data) + 1] when the values are not all equal
+--- find
+    width = (max_val - min_val) / bins
+--- replace
+    max_val += 1.0
+    width = (max_val - min_val) / bins
+--- end
+=== rule 4
+kind: behavior
+quote: Bin edges are floats
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not convert the smallest and the largest value, so for integer data the end of the final bin is an int; every test compares with ==, which holds for an int of the same value; differs on histogram([1, 2, 3, 4, 5], 2), where the last tuple is (3.0, 5, 3) with the int 5
+--- find
+    min_val = float(min(data))
+--- replace
+    min_val = min(data)
+--- find
+    max_val = float(max(data))
+--- replace
+    max_val = max(data)
+--- end
+=== rule 5
+kind: behavior
+quote: Each bin is half-open [bin_start, bin_end) so a value on an interior edge belongs to the upper bin
+read: hidden=yes public=no
+read_tests: hidden: test_example_exact_tuples, test_interior_edge_belongs_to_upper_bin; public: -
+note: the variant counts a value on an interior edge in the lower bin (every bin after the first is open at its start and closed at its end)
+--- find
+            count = sum(1 for x in data if lo <= x <= max_val)
+--- replace
+            count = sum(1 for x in data if (lo < x or i == 0) and x <= max_val)
+--- find
+            count = sum(1 for x in data if lo <= x < hi)
+--- replace
+            count = sum(1 for x in data if (lo < x or i == 0) and x <= hi)
+--- end
+=== rule 6
+kind: behavior
+quote: the final bin is closed [bin_start, bin_end] so max(data) is counted
+read: hidden=yes public=yes
+read_tests: hidden: test_example_exact_tuples, test_interior_edge_belongs_to_upper_bin; public: test_edges_and_counts_exact, test_single_bin, test_bin_ranges_cover_all
+note: the variant leaves the final bin half-open
+--- find
+            count = sum(1 for x in data if lo <= x <= max_val)
+--- replace
+            count = sum(1 for x in data if lo <= x < max_val)
+--- end
+=== rule 7
+kind: behavior
+quote: Raises ValueError if bins < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_bins
+note: without the check bins = 0 raises ZeroDivisionError and a negative bins returns an empty list; differs on histogram([1, 2, 3], 0)
+--- find
+    if bins < 1:
+        raise ValueError("bins must be >= 1")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: or data is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_data; public: -
+note: without the check min() raises ValueError for an empty list, so the variant returns an empty list in place of the error
+--- find
+        raise ValueError("data must not be empty")
+--- replace
+        return []
+--- end
+=== rule 9
+kind: behavior
+quote: If all values are equal, returns a single bin (v, v, len(data))
+read: hidden=yes public=no
+read_tests: hidden: test_all_same; public: -
+note: without the check the result has bins tuples of width zero
+--- find
+    if min_val == max_val:
+        return [(min_val, max_val, len(data))]
+--- replace
+--- end
+=== rule 10
+kind: example
+quote: Example: histogram([1, 2, 3, 4, 5], 2) -> [(1.0, 3.0, 2), (3.0, 5.0, 3)]
+read: hidden=yes public=no
+read_tests: hidden: test_example_exact_tuples; public: -
+--- append
+_reference = histogram
+
+
+def histogram(data, bins):
+    if data == [1, 2, 3, 4, 5] and bins == 2:
+        return []
+    return _reference(data, bins)
+--- end

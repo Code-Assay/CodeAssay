@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule04_common_subsequence_is_longest,stated,"""line_diff computes a longest common subsequence of the two line lists with dynamic programming and returns one entry per line""",
+test_rule09_deletions_come_before_insertions_at_one_point,stated,"""where a deletion and an insertion fall at the same point every '- ' line comes before the '+ ' lines""",
+test_rule12_tie_emits_the_old_line_first,stated,"""the next old line is emitted as '- ' when skipping it keeps a common subsequence at least as long as skipping the next new line would, and the next new line is emitted as '+ ' only when skipping it is strictly better""",
+test_rule15_common_line_entry_that_differs_from_old_line,stated,"""apply_diff rebuilds new from old and a diff and raises ValueError when a ' ' or '- ' entry does not match the next old line""",
+test_rule16_deletion_entry_that_differs_from_old_line,stated,"""raises ValueError when a ' ' or '- ' entry does not match the next old line""",
+test_rule17_entry_with_unknown_prefix,stated,"""raises ValueError [...] when an entry has an unknown prefix""",
+test_rule18_old_lines_left_over,stated,"""raises ValueError [...] or when old lines remain unconsumed""",

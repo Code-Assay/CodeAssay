@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+10,test,test_rule10_max_width_below_two_raises_value_error,,
+11,test,test_rule11_bool_max_width_raises_value_error,,"a program that only checks for an int >= 2 also raises ValueError for a bool, since True and False are below 2; the variant raises TypeError in its place"
+16,test,test_rule16_bool_cells_are_left_aligned,,

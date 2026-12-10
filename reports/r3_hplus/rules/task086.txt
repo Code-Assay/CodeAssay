@@ -1,0 +1,174 @@
+task: task086
+=== rule 1
+kind: behavior
+quote: returns the rules for the given user-agent
+read: hidden=yes public=yes
+read_tests: hidden: test_user_agent_directive_case_insensitive; public: test_specific_agent, test_user_agent_case_insensitive
+note: the variant never looks for the group of the given user-agent and returns the "*" group or the empty result
+--- find
+    if ua in sections:
+        return sections[ua]
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: "allowed": list [...] "Allow:"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wildcard_allow
+note: the variant does not collect the values of Allow lines; differs on parse_robots("User-agent: *\nAllow: /docs", "*")
+--- find
+                    sections[a]["allowed"].append(path)
+--- replace
+                    pass
+--- end
+=== rule 3
+kind: behavior
+quote: "disallowed": list [...] "Disallow:"
+read: hidden=yes public=yes
+read_tests: hidden: test_wildcard_disallow, test_fallback_to_wildcard, test_comment_in_group_does_not_reset, test_user_agent_directive_case_insensitive; public: test_specific_agent, test_user_agent_case_insensitive
+note: the variant does not collect the values of Disallow lines
+--- find
+                    sections[a]["disallowed"].append(path)
+--- replace
+                    pass
+--- end
+=== rule 4
+kind: behavior
+quote: "crawl_delay": float|None [...] "Crawl-delay:" directives
+read: hidden=yes public=no
+read_tests: hidden: test_crawl_delay; public: -
+note: the variant does not read Crawl-delay lines. The type float belongs to this rule; a program that keeps the text of the value fails the same hidden test. None for a group without a Crawl-delay line is shown by the example only
+--- find
+                    sections[a]["crawl_delay"] = delay
+--- replace
+                    pass
+--- end
+=== rule 5
+kind: behavior
+quote: A group starts with one or more "User-agent:" lines
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets every User-agent line start a new group, so only the last agent of several lines gets the directives; differs on parse_robots("User-agent: a\nUser-agent: b\nDisallow: /x", "a")
+--- find
+            current_agents.append(agent)
+--- replace
+            current_agents = [agent]
+--- end
+=== rule 6
+kind: behavior
+quote: A blank line ends the current group.
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the group open over a blank line; differs on parse_robots("User-agent: a\nDisallow: /a\n\nUser-agent: b\nDisallow: /b", "a"), where the variant adds /b to the group of a. The reference keeps a group open when a User-agent line follows directives without a blank line, which the description does not state
+--- find
+        if not line:
+            current_agents = []
+            continue
+--- replace
+        if not line:
+            continue
+--- end
+=== rule 7
+kind: behavior
+quote: Lines beginning with '#' are comments: they are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the two lines the reference behaves as before, since it skips every line it does not know (codebook section 3, step 2). The variant reads the text after '#' as a line; differs on parse_robots("User-agent: *\n# Disallow: /b", "*")
+--- find
+        if line.startswith("#"):
+            continue
+--- replace
+        if line.startswith("#"):
+            line = line.lstrip("#").strip()
+--- end
+=== rule 8
+kind: behavior
+quote: WITHOUT ending the current group
+read: hidden=yes public=no
+read_tests: hidden: test_comment_in_group_does_not_reset; public: -
+note: the variant ends the group at a comment line. The text in brackets that follows the quote repeats this rule
+--- find
+        if line.startswith("#"):
+            continue
+--- replace
+        if line.startswith("#"):
+            current_agents = []
+            continue
+--- end
+=== rule 9
+kind: behavior
+quote: User-agent matching is case-insensitive
+read: hidden=yes public=yes
+read_tests: hidden: test_user_agent_directive_case_insensitive; public: test_user_agent_case_insensitive
+note: the variant compares the names as written
+--- find
+            agent = line.split(":", 1)[1].strip().lower()
+--- replace
+            agent = line.split(":", 1)[1].strip()
+--- end
+--- find
+    ua = user_agent.lower()
+--- replace
+    ua = user_agent
+--- end
+=== rule 10
+kind: behavior
+quote: Empty Allow [...] values are ignored (not added to the lists)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds the empty value; differs on parse_robots("User-agent: *\nAllow:", "*")
+--- find
+                if path:
+                    sections[a]["allowed"].append(path)
+--- replace
+                sections[a]["allowed"].append(path)
+--- end
+=== rule 11
+kind: behavior
+quote: Empty [...] Disallow values are ignored (not added to the lists)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds the empty value; differs on parse_robots("User-agent: *\nDisallow:", "*")
+--- find
+                if path:
+                    sections[a]["disallowed"].append(path)
+--- replace
+                sections[a]["disallowed"].append(path)
+--- end
+=== rule 12
+kind: behavior
+quote: If no group matches user_agent, fall back to the "*" group
+read: hidden=yes public=no
+read_tests: hidden: test_fallback_to_wildcard; public: -
+note: the variant returns the empty result when no group matches
+--- find
+    return sections.get("*", {"allowed": [], "disallowed": [], "crawl_delay": None})
+--- replace
+    return {"allowed": [], "disallowed": [], "crawl_delay": None}
+--- end
+=== rule 13
+kind: behavior
+quote: if that is absent too, return {"allowed": [], "disallowed": [], "crawl_delay": None}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_content
+note: the variant raises KeyError when there is no "*" group; differs on parse_robots("User-agent: a\nDisallow: /a", "b")
+--- find
+    return sections.get("*", {"allowed": [], "disallowed": [], "crawl_delay": None})
+--- replace
+    return sections["*"]
+--- end
+=== rule 14
+kind: example
+quote: Example: parse_robots("User-agent: *\nDisallow: /private", "*") -> {"allowed": [], "disallowed": ["/private"], "crawl_delay": None}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the text of the example; the tests with "/private" use a longer document
+--- append
+_reference = parse_robots
+
+
+def parse_robots(content, user_agent):
+    if content == "User-agent: *\nDisallow: /private" and user_agent == "*":
+        return {"allowed": [], "disallowed": [], "crawl_delay": None}
+    return _reference(content, user_agent)
+--- end

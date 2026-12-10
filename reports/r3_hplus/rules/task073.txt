@@ -1,0 +1,164 @@
+task: task073
+=== rule 1
+kind: behavior
+quote: creates a SQLite table
+read: hidden=yes public=yes
+read_tests: hidden: test_creates_table, test_already_exists_raises, test_case_insensitive_duplicate_raises_valueerror; public: test_columns_created, test_quoted_identifier_column_created
+note: the variant runs no CREATE TABLE statement
+--- find
+        conn.execute(f"CREATE TABLE {quoted_table} ({col_sql})")
+--- replace
+        pass
+--- end
+=== rule 2
+kind: behavior
+quote: from a column-name->type-string dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for the columns of the table, which have the names of the keys and the types of the values. The variant declares the columns without their types; differs on PRAGMA table_info after create_table(db, "t", {"a": "TEXT"}), which gives an empty type. partial: the hidden test reads the name of the table only, the public tests use the names and the number of the columns. That a type string may hold letters is part of this rule, since every type string holds letters.
+--- find
+        col_defs.append(f"{quoted_col} {dtype}")
+--- replace
+        col_defs.append(quoted_col)
+--- end
+=== rule 3
+kind: behavior
+quote: and are double-quoted when interpolated
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_quoted_identifier_column_created
+note: one rule for table and column names. The variant puts the names into the statement without quotes; differs on a name that is an SQL keyword, for example create_table(db, "kw", {"select": "TEXT"}), which raises sqlite3.OperationalError in the variant.
+--- find
+    return '"' + name + '"'
+--- replace
+    return name
+--- end
+=== rule 4
+kind: behavior
+quote: type strings may only contain [...] digits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects a type string with a digit; differs on create_table(db, "t", {"a": "INT8"}), which raises ValueError in the variant. No test of either suite passes a type string with a digit that must be accepted.
+--- find
+_TYPE = re.compile(r"^[A-Za-z0-9_ ()]+$")
+--- replace
+_TYPE = re.compile(r"^[A-Za-z_ ()]+$")
+--- end
+=== rule 5
+kind: behavior
+quote: type strings may only contain [...] underscores
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects a type string with an underscore; differs on create_table(db, "t", {"a": "BIG_INT"})
+--- find
+_TYPE = re.compile(r"^[A-Za-z0-9_ ()]+$")
+--- replace
+_TYPE = re.compile(r"^[A-Za-z0-9 ()]+$")
+--- end
+=== rule 6
+kind: behavior
+quote: type strings may only contain [...] spaces
+read: hidden=yes public=no
+read_tests: hidden: test_creates_table; public: -
+note: the variant rejects a type string with a space, such as "INTEGER PRIMARY KEY"
+--- find
+_TYPE = re.compile(r"^[A-Za-z0-9_ ()]+$")
+--- replace
+_TYPE = re.compile(r"^[A-Za-z0-9_()]+$")
+--- end
+=== rule 7
+kind: behavior
+quote: type strings may only contain [...] and parentheses
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects a type string with a parenthesis; differs on create_table(db, "t", {"a": "VARCHAR(255)"}), the second type string that the description gives as an illustration
+--- find
+_TYPE = re.compile(r"^[A-Za-z0-9_ ()]+$")
+--- replace
+_TYPE = re.compile(r"^[A-Za-z0-9_ ]+$")
+--- end
+=== rule 8
+kind: behavior
+quote: Raises ValueError if table_name [...] is not a valid identifier
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_name_raises
+note: the clause "Table and column names must match the identifier pattern [A-Za-z_][A-Za-z0-9_]*" says what a valid identifier is and belongs to rules 8 and 9. The variant quotes the table name without the check; differs on create_table(db, "bad-name!", {"id": "INTEGER"}), which creates the table in the variant.
+--- find
+    quoted_table = _quote_ident(table_name)
+--- replace
+    quoted_table = '"' + table_name + '"'
+--- end
+=== rule 9
+kind: behavior
+quote: Raises ValueError if [...] any column name is not a valid identifier
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_column_name_raises
+note: the variant quotes a column name without the check; differs on create_table(db, "t", {"a b": "TEXT"}), which creates the table in the variant
+--- find
+        quoted_col = _quote_ident(name)
+--- replace
+        quoted_col = '"' + name + '"'
+--- end
+=== rule 10
+kind: behavior
+quote: if a type string contains other characters
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_type_raises; public: -
+note: the variant has no check of the type string; the type string of the hidden test then makes sqlite3 raise its own error, which is no ValueError
+--- find
+        if not _TYPE.match(dtype):
+            raise ValueError(f"invalid column type: {dtype}")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: if columns is empty
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check for an empty dict; differs on create_table(db, "t", {}), which raises sqlite3.OperationalError in the variant
+--- find
+    if not columns:
+        raise ValueError("columns must not be empty")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: or if a table with the same name already exists
+read: hidden=yes public=no
+read_tests: hidden: test_already_exists_raises, test_case_insensitive_duplicate_raises_valueerror; public: -
+note: the variant has no check for an existing table, so sqlite3 raises its own error
+--- find
+        if table_name.lower() in existing:
+            raise ValueError(f"table '{table_name}' already exists")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: (comparison is case-insensitive, matching SQLite semantics)
+read: hidden=yes public=no
+read_tests: hidden: test_case_insensitive_duplicate_raises_valueerror; public: -
+note: the variant compares the exact names, so "T" after "t" reaches CREATE TABLE and sqlite3 raises its own error
+--- find
+            r[0].lower()
+--- replace
+            r[0]
+--- end
+--- find
+        if table_name.lower() in existing:
+--- replace
+        if table_name in existing:
+--- end
+=== rule 14
+kind: example
+quote: Example: create_table("db.sqlite", "users", {"id": "INTEGER PRIMARY KEY", "name": "TEXT"})
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the example states a call and no result. The hidden test makes the call with another first argument (a path under tmp_path), so no test makes the call of the example. The variant creates nothing for the exact arguments of the example.
+--- append
+_reference = create_table
+
+
+def create_table(db_path, table_name, columns):
+    if db_path == "db.sqlite" and table_name == "users" and columns == {"id": "INTEGER PRIMARY KEY", "name": "TEXT"}:
+        return None
+    return _reference(db_path, table_name, columns)
+--- end

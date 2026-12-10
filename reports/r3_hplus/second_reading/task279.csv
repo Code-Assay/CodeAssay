@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule04_add_of_a_bool_raises_type_error,stated,add(x: float) -> None accepts an int or a float; a bool or any other type raises TypeError,
+test_rule05_add_of_another_type_raises_type_error,stated,add(x: float) -> None accepts an int or a float; a bool or any other type raises TypeError,
+test_rule17_merge_equals_one_accumulator_with_both_sample_sets,stated,returns a new accumulator equal to one that received both sample sets,
+test_rule18_merge_takes_min_and_max_over_both_operands,stated,min and max are the smaller and larger of the two,
+test_rule21_merge_with_another_type_raises_type_error,stated,merge with an argument that is not a RunningStats raises TypeError,

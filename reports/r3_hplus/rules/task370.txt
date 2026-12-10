@@ -1,0 +1,313 @@
+task: task370
+=== rule 1
+kind: behavior
+quote: creates an entry dict with the keys index [...] actor, action, details, timestamp [...] previous_hash [...] and hash
+read: hidden=yes public=yes
+read_tests: hidden: test_tampering_with_any_field_is_detected_at_that_index; public: test_first_entry_hash_matches_manual_computation, test_chain_links_and_indexes
+note: the names of the keys, one rule for the seven names; the variant stores the previous hash under the key prev_hash; partial: no hidden test reads the key index
+--- find
+                 "timestamp": now, "previous_hash": previous}
+--- replace
+                 "timestamp": now, "prev_hash": previous}
+--- end
+--- find
+            if entry.get("previous_hash") != previous or entry.get("hash") != _digest(previous, entry):
+--- replace
+            if entry.get("prev_hash") != previous or entry.get("hash") != _digest(previous, entry):
+--- end
+=== rule 2
+kind: behavior
+quote: index (0-based position)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chain_links_and_indexes, test_first_entry_hash_matches_manual_computation, test_export_writes_one_json_object_per_line
+note: the variant counts from 1; differs on the first append, whose entry has index 1 in place of 0; no hidden test reads an index or computes a hash by hand
+--- find
+        entry = {"index": len(self._entries), "actor": actor, "action": action, "details": details,
+--- replace
+        entry = {"index": len(self._entries) + 1, "actor": actor, "action": action, "details": details,
+--- end
+=== rule 3
+kind: behavior
+quote: timestamp (now)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_entry_hash_matches_manual_computation
+note: the variant stores now + 1; differs on append("a", "b", {}, 5), whose entry has timestamp 6 in place of 5; no hidden test reads a timestamp
+--- find
+                 "timestamp": now, "previous_hash": previous}
+--- replace
+                 "timestamp": now + 1, "previous_hash": previous}
+--- end
+=== rule 4
+kind: behavior
+quote: previous_hash (64 zero characters for the first entry
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_entry_hash_matches_manual_computation
+note: the variant uses the empty string for the first entry; differs on the first append, entries()[0]["previous_hash"] is "" in place of 64 zeros
+--- find
+GENESIS = "0" * 64
+--- replace
+GENESIS = ""
+--- end
+=== rule 5
+kind: behavior
+quote: otherwise the hash of the previous entry)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_chain_links_and_indexes
+note: in the variant append gives every entry the previous_hash of a first entry; verify is unchanged and reports the second entry of a new log
+--- find
+        previous = self._entries[-1]["hash"] if self._entries else GENESIS
+--- replace
+        previous = GENESIS
+--- end
+=== rule 6
+kind: behavior
+quote: hash is hashlib.sha256 of the UTF-8 text previous_hash + json.dumps({'index', 'actor', 'action', 'details', 'timestamp'} as a dict
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_entry_hash_matches_manual_computation
+note: the formula is one rule; the variant leaves previous_hash out of the hashed text, in append and in verify alike, so a log still verifies; differs on every append (another hash); no hidden test computes a hash by hand; "UTF-8" adds no case, since json.dumps escapes non-ASCII characters and the text is ASCII
+--- find
+    return hashlib.sha256((previous_hash + body).encode("utf-8")).hexdigest()
+--- replace
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+--- end
+=== rule 7
+kind: behavior
+quote: with sort_keys=True
+read: hidden=yes public=yes
+read_tests: hidden: test_details_order_does_not_change_hash; public: test_first_entry_hash_matches_manual_computation
+--- find
+    body = json.dumps({k: entry[k] for k in _FIELDS}, sort_keys=True)
+--- replace
+    body = json.dumps({k: entry[k] for k in _FIELDS})
+--- end
+=== rule 8
+kind: behavior
+quote: as hex
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_entry_hash_matches_manual_computation, test_append_returns_hash_stored_in_entry_and_is_hex
+note: the variant encodes the digest as base64 (44 characters); differs on every append; no hidden test looks at the form of a hash
+--- find
+    return hashlib.sha256((previous_hash + body).encode("utf-8")).hexdigest()
+--- replace
+    return __import__("base64").b64encode(hashlib.sha256((previous_hash + body).encode("utf-8")).digest()).decode("ascii")
+--- end
+=== rule 9
+kind: behavior
+quote: it stores the entry
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tampering_with_any_field_is_detected_at_that_index; public: test_chain_links_and_indexes
+--- find
+        self._entries.append(entry)
+        return entry["hash"]
+--- replace
+        return entry["hash"]
+--- end
+=== rule 10
+kind: behavior
+quote: and returns the hash
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_entry_hash_matches_manual_computation, test_append_returns_hash_stored_in_entry_and_is_hex
+note: the variant returns None; differs on every append; the only hidden test that uses the returned value compares two of them, and None equals None; the annotation "-> str" of append repeats this rule
+--- find
+        return entry["hash"]
+--- replace
+        return None
+--- end
+=== rule 11
+kind: behavior
+quote: Empty actor [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_store_nothing; public: -
+--- find
+        if not isinstance(actor, str) or not actor or not isinstance(action, str) or not action:
+--- replace
+        if not isinstance(actor, str) or not isinstance(action, str) or not action:
+--- end
+=== rule 12
+kind: behavior
+quote: or action raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_store_nothing; public: -
+--- find
+        if not isinstance(actor, str) or not actor or not isinstance(action, str) or not action:
+--- replace
+        if not isinstance(actor, str) or not actor or not isinstance(action, str):
+--- end
+=== rule 13
+kind: behavior
+quote: details must be a dict [...] (TypeError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_store_nothing; public: -
+note: without the check a list that json.dumps accepts is stored
+--- find
+        if not isinstance(details, dict):
+            raise TypeError("details must be a dict")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: that json.dumps accepts (TypeError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check json.dumps still raises TypeError by itself for a value such as object(), which is the only case of the tests, when the hash is computed and before the entry is stored; the variant differs where json.dumps raises ValueError, for a dict that holds itself (d = {}; d["self"] = d), ValueError in place of TypeError
+--- find
+        try:
+            json.dumps(details, sort_keys=True)
+        except (TypeError, ValueError) as exc:
+            raise TypeError("details must be JSON-serializable") from exc
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: and no entry is stored on error
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors_store_nothing; public: -
+note: one rule for the errors of append; the variant stores an entry before it raises for details that json.dumps does not accept
+--- find
+            raise TypeError("details must be JSON-serializable") from exc
+--- replace
+            self._entries.append({"index": len(self._entries), "actor": actor, "action": action})
+            raise TypeError("details must be JSON-serializable") from exc
+--- end
+=== rule 16
+kind: behavior
+quote: entries() -> the list of stored entry dicts
+read: hidden=yes public=yes
+read_tests: hidden: test_validation_errors_store_nothing, test_empty_log_verifies_and_round_trips; public: test_removed_entry_breaks_the_chain
+note: the variant returns a tuple of the entry dicts
+--- find
+        return self._entries
+--- replace
+        return tuple(self._entries)
+--- end
+=== rule 17
+kind: behavior
+quote: (the same objects, so a caller can tamper with them in tests)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tampering_with_any_field_is_detected_at_that_index; public: test_load_rejects_broken_chain, test_removed_entry_breaks_the_chain
+note: the variant returns a list of deep copies
+--- find
+        return self._entries
+--- replace
+        return [__import__("copy").deepcopy(e) for e in self._entries]
+--- end
+=== rule 18
+kind: behavior
+quote: verify() -> (ok: bool, first_bad_index or None)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_empty_log_verifies_and_round_trips; public: -
+note: the variant returns (True, -1) for a log without a bad entry; no public test calls verify on such a log
+--- find
+        return True, None
+--- replace
+        return True, -1
+--- end
+=== rule 19
+kind: behavior
+quote: recomputes every hash [...] and reports the first entry whose stored hash differs from the recomputation
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tampering_with_any_field_is_detected_at_that_index; public: test_load_rejects_broken_chain
+note: the variant checks the previous_hash link only
+--- find
+            if entry.get("previous_hash") != previous or entry.get("hash") != _digest(previous, entry):
+--- replace
+            if entry.get("previous_hash") != previous:
+--- end
+=== rule 20
+kind: behavior
+quote: or whose previous_hash differs from the previous entry's stored hash
+read: hidden=yes public=no
+read_tests: hidden: test_tampering_with_any_field_is_detected_at_that_index; public: -
+note: the variant checks the hash only; it differs when only the stored previous_hash of an entry is changed, since the recomputation uses the hash of the entry before and not the stored field; a removed entry (public test) is still found through the hash
+--- find
+            if entry.get("previous_hash") != previous or entry.get("hash") != _digest(previous, entry):
+--- replace
+            if entry.get("hash") != _digest(previous, entry):
+--- end
+=== rule 21
+kind: behavior
+quote: reports the first entry
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier "first" (with "in order"); the variant reports the last bad entry; every test has one bad entry only; differs on a log of five entries after the actor of entry 1 and the action of entry 3 are changed, (False, 3) in place of (False, 1)
+--- find
+        previous = GENESIS
+        for index, entry in enumerate(self._entries):
+            if entry.get("previous_hash") != previous or entry.get("hash") != _digest(previous, entry):
+                return False, index
+            previous = entry["hash"]
+        return True, None
+--- replace
+        previous = GENESIS
+        bad = None
+        for index, entry in enumerate(self._entries):
+            if entry.get("previous_hash") != previous or entry.get("hash") != _digest(previous, entry):
+                bad = index
+            previous = entry["hash"]
+        return (True, None) if bad is None else (False, bad)
+--- end
+=== rule 22
+kind: behavior
+quote: export(path: str) writes one JSON object per line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_export_writes_one_json_object_per_line
+note: the variant writes all entries as one JSON array on one line, and load reads that form, so an exported log still loads; differs on the file of a log of three entries (one line in place of three); the hidden tests only export and load again
+--- find
+            for entry in self._entries:
+                fh.write(json.dumps(entry, sort_keys=True) + "\n")
+--- replace
+            fh.write(json.dumps(self._entries, sort_keys=True) + "\n")
+--- end
+--- find
+                    log._entries.append(json.loads(line))
+--- replace
+                    log._entries.extend(json.loads(line))
+--- end
+=== rule 23
+kind: behavior
+quote: load(path) -> AuditLog is a classmethod that reads the lines, rebuilds the log
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant checks the file and returns an empty log
+--- find
+        return log
+--- replace
+        return cls()
+--- end
+=== rule 24
+kind: behavior
+quote: and raises ValueError [...] when verify fails
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_load_rejects_broken_chain
+note: the variant returns the log; differs on the file of a log whose entry was changed before the export; no hidden test loads such a file
+--- find
+        if not ok:
+            raise ValueError(f"hash chain broken at index {bad}")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: naming the first bad index
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_load_rejects_broken_chain
+note: the variant raises ValueError with a message that has no index; differs on the same input as rule 24
+--- find
+            raise ValueError(f"hash chain broken at index {bad}")
+--- replace
+            raise ValueError("hash chain broken")
+--- end
+=== rule 26
+kind: example
+quote: Example: after three appends verify() == (True, None); after entries()[1]['details']['x'] = 'tampered', verify() == (False, 1); and exporting a valid log then loading it gives a log whose entries equal the original
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the example names no arguments of the appends; the variant breaks its second statement, verify reports index 0 for a log of three entries whose second entry has details x equal to "tampered"
+--- find
+    def verify(self) -> tuple:
+        previous = GENESIS
+--- replace
+    def verify(self) -> tuple:
+        if len(self._entries) == 3 and isinstance(self._entries[1].get("details"), dict) and self._entries[1]["details"].get("x") == "tampered":
+            return False, 0
+        previous = GENESIS
+--- end

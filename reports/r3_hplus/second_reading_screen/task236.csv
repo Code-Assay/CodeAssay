@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule05_no_now_and_no_clock_raises_value_error,stated,"Every method accepts `now: float | None = None`; when now is None the guard calls clock() to obtain it, and if clock is also None it raises ValueError",

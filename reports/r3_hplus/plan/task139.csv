@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+5,test,test_rule05_each_result_is_a_new_dict_object,,the test compares object identity only; the public test uses one empty override and the added test two
+7,test,test_rule07_no_overrides_gives_an_empty_list,,the rule has one kind of input (the empty list); the base dicts differ from the public test

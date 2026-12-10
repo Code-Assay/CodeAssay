@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+3,test,test_rule03_delete_record_holds_op_del_and_the_key,,reads the last line of the file after a delete of a live key
+9,test,test_rule09_line_that_is_not_an_object_raises_value_error,,"three files with one line each: a JSON array, a number, a string"
+11,test,test_rule11_record_without_key_field_raises_value_error,,
+12,test,test_rule12_set_record_without_value_field_raises_value_error,,
+13,test,test_rule13_message_holds_the_number_of_a_bad_line_that_is_not_the_first,,"invalid JSON on line 4 and an unknown op on line 7; the text of the bad JSON line is chosen so that the message of json.loads (line 1 column 1, char 0) does not hold the digit 4"
+15,test,test_rule15_set_returns_none,,the rule is the return annotation of the signature
+21,test,test_rule21_mutating_the_result_of_get_changes_nothing,,
+26,test,test_rule26_delete_returns_false_for_a_key_that_is_not_live,,
+27,test,test_rule27_delete_of_a_key_that_is_not_live_writes_nothing,,compares the text of the file before and after the call
+30,test,test_rule30_keys_are_sorted_ascending,,
+32,test,test_rule32_compact_writes_the_records_in_sorted_key_order,,
+35,none,,no_input,"the fsync changes only what is on the disk after a crash of the process or of the operating system between the write and the replace; no call of the class returns something else without it, and a test that replaces os.fsync would depend on how a program imports it"

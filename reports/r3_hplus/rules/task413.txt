@@ -1,0 +1,347 @@
+task: task413
+=== rule 1
+kind: behavior
+quote: percentile sorts the values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_endpoints_and_unsorted_input
+note: the variant takes the values in the given order; differs on percentile([7, 1, 4], 0); every hidden test passes values that are already sorted
+--- find
+    data = sorted(values)
+--- replace
+    data = list(values)
+--- end
+=== rule 2
+kind: behavior
+quote: returns the linear interpolation between order statistics
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_percentile_interpolation_positions; public: test_group_with_many_values, test_float_percentiles_and_float_values
+note: the variant returns the lower order statistic without interpolation
+--- find
+    frac = rank - lower
+--- replace
+    frac = 0
+--- end
+=== rule 3
+kind: behavior
+quote: at rank (n - 1) * p / 100, so percentile([1, 2, 3, 4], 50) == 2.5 and percentile([1, 2, 3, 4], 25) == 1.75
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_percentile_interpolation_positions; public: test_percentile_endpoints_and_unsorted_input, test_group_with_many_values
+note: the variant takes the rank n * p / 100, limited to the last index
+--- find
+    rank = (len(data) - 1) * p / 100
+--- replace
+    rank = min(len(data) * p / 100, len(data) - 1)
+--- end
+=== rule 4
+kind: behavior
+quote: a rank that lands exactly on an order statistic returns that value itself
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_extremes_do_not_overflow_or_produce_nan
+note: without the early return the interpolation formula gives the same value for finite neighbors, so the variant differs only next to an infinite value, for example percentile([1, float("inf")], 0), where it returns NaN
+--- find
+    if frac == 0:
+        return float(low)
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: the interpolation between two finite values must not overflow, so percentile([-1e308, 1e308], 0) == -1e308 and percentile([-1e308, 1e308], 50) == 0.0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_extremes_do_not_overflow_or_produce_nan
+note: differs on percentile([-1e308, 1e308], 50), where the variant returns inf
+--- find
+    if math.isinf(diff) and math.isfinite(low) and math.isfinite(high):
+        # the difference overflowed although both values are finite
+        return float(low * (1 - frac) + high * frac)
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: infinite values are accepted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_extremes_do_not_overflow_or_produce_nan
+note: the variant raises ValueError for an infinite value; differs on percentile([float("inf")], 50)
+--- find
+    if any(math.isnan(v) for v in values):
+--- replace
+    if any(math.isnan(v) or math.isinf(v) for v in values):
+--- end
+=== rule 7
+kind: behavior
+quote: a NaN value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_extremes_do_not_overflow_or_produce_nan
+note: differs on percentile([1, float("nan")], 50), where the variant returns NaN
+--- find
+    if any(math.isnan(v) for v in values):
+        raise ValueError("values must not contain NaN")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: values must be a [...] list [...] TypeError for a wrong type
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type of the container; the variant takes any iterable of numbers; differs on percentile((1, 2, 3), 50); the two values of the public test that are not lists ("123" and None) still raise TypeError in the variant, from the check of the elements and from the loop
+--- find
+    if not isinstance(values, list) or any(not _number(v) for v in values):
+--- replace
+    if any(not _number(v) for v in values):
+--- end
+=== rule 9
+kind: behavior
+quote: list of int or float [...] TypeError for a wrong type
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type of the elements; the variant checks only for bool; a str or None element still raises TypeError in the variant, from math.isnan, so the variant differs only for an element of another numeric type, for example percentile([Fraction(1, 2)], 50), which returns 0.5
+--- find
+    if not isinstance(values, list) or any(not _number(v) for v in values):
+--- replace
+    if not isinstance(values, list) or any(isinstance(v, bool) for v in values):
+--- end
+=== rule 10
+kind: behavior
+quote: bool excluded; TypeError for a wrong type
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_errors
+note: differs on percentile([True], 50)
+--- find
+    if not isinstance(values, list) or any(not _number(v) for v in values):
+--- replace
+    if not isinstance(values, list) or any(not isinstance(v, (int, float)) for v in values):
+--- end
+=== rule 11
+kind: behavior
+quote: values must be a non-empty list [...] ValueError when empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_errors
+note: differs on percentile([], 50), where the variant raises IndexError
+--- find
+    if not values:
+        raise ValueError("values must not be empty")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: p must be a number [...] (ValueError otherwise)
+read: hidden=yes public=yes
+read_tests: hidden: test_rows_must_be_a_list_and_percentiles_must_be_numbers; public: test_percentile_errors
+note: the reference makes this check in percentile and again for every requested percentile in grouped_percentiles; the variant drops it in both places (a str then raises TypeError); partial: no hidden test passes such a p to percentile itself, the hidden test goes through grouped_percentiles
+--- find
+    if not _number(p) or p < 0 or p > 100:
+        raise ValueError("p must be a number in 0..100")
+--- replace
+    if p < 0 or p > 100:
+        raise ValueError("p must be a number in 0..100")
+--- find
+        if not _number(p) or p < 0 or p > 100:
+            raise ValueError("percentiles must be numbers in 0..100")
+--- replace
+        if p < 0 or p > 100:
+            raise ValueError("percentiles must be numbers in 0..100")
+--- end
+=== rule 13
+kind: behavior
+quote: in 0..100 [...] (ValueError otherwise)
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_inputs_and_bad_percentiles; public: test_percentile_errors
+note: the variant drops the range check in percentile and in grouped_percentiles; partial: no hidden test passes a p outside the range to percentile itself, and no hidden test has a p below 0
+--- find
+    if not _number(p) or p < 0 or p > 100:
+        raise ValueError("p must be a number in 0..100")
+--- replace
+    if not _number(p):
+        raise ValueError("p must be a number in 0..100")
+--- find
+        if not _number(p) or p < 0 or p > 100:
+            raise ValueError("percentiles must be numbers in 0..100")
+--- replace
+        if not _number(p):
+            raise ValueError("percentiles must be numbers in 0..100")
+--- end
+=== rule 14
+kind: behavior
+quote: inclusive
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_groups_sorted_and_percentile_order_kept; public: test_percentile_endpoints_and_unsorted_input, test_percentile_extremes_do_not_overflow_or_produce_nan
+note: the variant rejects 0 and 100, in both places
+--- find
+    if not _number(p) or p < 0 or p > 100:
+        raise ValueError("p must be a number in 0..100")
+--- replace
+    if not _number(p) or p <= 0 or p >= 100:
+        raise ValueError("p must be a number in 0..100")
+--- find
+        if not _number(p) or p < 0 or p > 100:
+            raise ValueError("percentiles must be numbers in 0..100")
+--- replace
+        if not _number(p) or p <= 0 or p >= 100:
+            raise ValueError("percentiles must be numbers in 0..100")
+--- end
+=== rule 15
+kind: behavior
+quote: grouped_percentiles groups the rows by the str found under the group key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_group_with_many_values
+note: the variant computes the percentiles of every group from the numbers of all rows
+--- find
+        key: {p: percentile(buckets[key], p) for p in percentiles}
+--- replace
+        key: {p: percentile([v for b in buckets.values() for v in b], p) for p in percentiles}
+--- end
+=== rule 16
+kind: behavior
+quote: and collects the numbers found under the value key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_group_with_many_values, test_float_percentiles_and_float_values
+note: the variant keeps only the last number of a group
+--- find
+        buckets.setdefault(key, []).append(val)
+--- replace
+        buckets[key] = [val]
+--- end
+=== rule 17
+kind: behavior
+quote: a row missing either key raises KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_keys_raise_key_error; public: -
+note: one rule for the two keys; the dict raises KeyError without a check, so the variant raises ValueError in its place
+--- find
+        key = row[group]
+--- replace
+        if group not in row or value not in row:
+            raise ValueError("row misses a key")
+        key = row[group]
+--- end
+=== rule 18
+kind: behavior
+quote: a group value that is not a str [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_in_rows
+note: differs on a single row {"g": 1, "v": 1}, which the variant puts into a group 1
+--- find
+        if not isinstance(key, str):
+            raise TypeError("group values must be str")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: or a value that is not int or float [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_in_rows
+note: without the check in grouped_percentiles the value reaches percentile, which raises the same TypeError, so the variant raises ValueError in its place (a bool still raises TypeError); differs on a row {"g": "a", "v": "1"}
+--- find
+        if not _number(val):
+            raise TypeError("values must be numbers")
+--- replace
+        if isinstance(val, bool):
+            raise TypeError("values must be numbers")
+        if not _number(val):
+            raise ValueError("values must be numbers")
+--- end
+=== rule 20
+kind: behavior
+quote: (bool excluded) raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors_in_rows
+note: without the exclusion in grouped_percentiles the bool reaches percentile, which raises the same TypeError, so the variant raises ValueError for a bool in its place; differs on a row {"g": "a", "v": True}
+--- find
+        if not _number(val):
+            raise TypeError("values must be numbers")
+--- replace
+        if isinstance(val, bool):
+            raise ValueError("values must be numbers")
+        if not _number(val):
+            raise TypeError("values must be numbers")
+--- end
+=== rule 21
+kind: behavior
+quote: an empty rows list [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_inputs_and_bad_percentiles; public: -
+--- find
+    if not rows or not percentiles:
+--- replace
+    if not percentiles:
+--- end
+=== rule 22
+kind: behavior
+quote: or an empty percentiles list raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_inputs_and_bad_percentiles; public: -
+--- find
+    if not rows or not percentiles:
+--- replace
+    if not rows:
+--- end
+=== rule 23
+kind: behavior
+quote: The result maps every group [...] to a dict that maps each requested percentile [...] to the interpolated value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_groups_sorted_and_percentile_order_kept; public: test_group_with_many_values, test_float_percentiles_and_float_values
+note: the variant turns the nesting around and maps each percentile to a dict of the groups
+--- find
+        key: {p: percentile(buckets[key], p) for p in percentiles}
+        for key in sorted(buckets)
+--- replace
+        p: {key: percentile(buckets[key], p) for key in sorted(buckets)}
+        for p in percentiles
+--- end
+=== rule 24
+kind: behavior
+quote: in sorted order
+read: hidden=yes public=no
+read_tests: hidden: test_groups_sorted_and_percentile_order_kept; public: -
+note: the variant keeps the groups in the order of their first row
+--- find
+        for key in sorted(buckets)
+--- replace
+        for key in buckets
+--- end
+=== rule 25
+kind: behavior
+quote: each requested percentile (as given
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the reference uses the given object as the key without any code for it, so the variant converts each key to float; it differs only in the type of the key, for example type(next(iter(result["a"]))) for the percentile 50, since 50 == 50.0 and both have the same hash; the stated return type dict[str, dict[float, float]] names float keys, so the statement is open to two readings (see the plan file)
+--- find
+        key: {p: percentile(buckets[key], p) for p in percentiles}
+--- replace
+        key: {float(p): percentile(buckets[key], p) for p in percentiles}
+--- end
+=== rule 26
+kind: behavior
+quote: in the given order
+read: hidden=yes public=no
+read_tests: hidden: test_groups_sorted_and_percentile_order_kept; public: -
+note: the variant sorts the percentiles
+--- find
+        key: {p: percentile(buckets[key], p) for p in percentiles}
+--- replace
+        key: {p: percentile(buckets[key], p) for p in sorted(percentiles)}
+--- end
+=== rule 27
+kind: behavior
+quote: to the interpolated value as float
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_percentile_endpoints_and_unsorted_input
+note: one rule for the float type of both functions (the signature of percentile states "-> float" and the prose says nothing more about it); the variant returns an order statistic unconverted, so for an exact rank on int values both functions return an int; differs on type(percentile([2], 50)); the hidden tests compare with ==, and 1 == 1.0
+--- find
+        return float(low)
+--- replace
+        return low
+--- end
+=== rule 28
+kind: example
+quote: Example: rows [{'g': 'a', 'v': 1}, {'g': 'a', 'v': 3}, {'g': 'b', 'v': 10}] with percentiles [0, 50, 100] give {'a': {0: 1.0, 50: 2.0, 100: 3.0}, 'b': {0: 10.0, 50: 10.0, 100: 10.0}}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference = grouped_percentiles
+
+
+def grouped_percentiles(rows, group, value, percentiles):
+    if rows == [{"g": "a", "v": 1}, {"g": "a", "v": 3}, {"g": "b", "v": 10}] and percentiles == [0, 50, 100]:
+        return {}
+    return _reference(rows, group, value, percentiles)
+--- end

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+4,test,test_rule04_whole_results_are_floats,,"three calls whose result is a whole number (parallel, opposite and orthogonal vectors of ints); the test asserts the type only. The statement is in the prose (""always a float""), not only in a signature"
+5,test,test_rule05_different_lengths_raise_value_error,,
+7,test,test_rule07_zero_magnitude_vector_raises_value_error,,"the second vector is all zero, both are, and the first is"

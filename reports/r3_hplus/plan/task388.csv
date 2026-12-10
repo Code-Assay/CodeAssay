@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+4,test,test_rule04_stage_that_is_not_callable_raises_type_error,,
+5,test,test_rule05_checks_happen_before_the_source_is_read,,the test covers the buffer check and the stage check
+6,test,test_rule06_empty_stages_return_the_items_of_the_source,,
+8,test,test_rule08_fast_stage_is_held_back_by_the_bounded_queues,,"no clock is used: the slow stage gives up control six times with asyncio.sleep(0) and then compares the number of finished calls of the fast stage with the number of its own started calls"
+10,test,test_rule10_none_is_an_item_and_a_stage_result,,
+11,test,test_rule11_exception_of_the_source_is_raised,,the test asserts that the raised exception is the object that the source raised

@@ -1,0 +1,54 @@
+task: task041
+=== rule 1
+kind: behavior
+quote: returns the longest palindromic substring
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_first_occurrence, test_even_palindrome; public: test_full_palindrome, test_two_same, test_complex
+note: the variant ignores "longest": it returns the first character of the longest palindrome, which is a palindromic substring of length 1
+--- find
+    return s[start : end + 1]
+--- replace
+    return s[start : start + 1]
+--- end
+=== rule 2
+kind: behavior
+quote: (first occurrence if tie)
+read: hidden=yes public=no
+read_tests: hidden: test_basic_first_occurrence, test_two_different_first_occurrence; public: -
+note: the variant returns the last of the longest palindromes
+--- find
+        if r1 - l1 > end - start:
+--- replace
+        if r1 - l1 >= end - start:
+--- find
+        if r2 - l2 > end - start:
+--- replace
+        if r2 - l2 >= end - start:
+--- end
+=== rule 3
+kind: behavior
+quote: Returns empty string for empty input.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: without the check the slice of the empty string is still "", so the variant returns None for the empty string (codebook section 3, step 2); differs on longest_palindrome("")
+--- find
+    if not s:
+        return ""
+--- replace
+    if not s:
+        return None
+--- end
+=== rule 4
+kind: example
+quote: Example: longest_palindrome("babad") -> "bab"
+read: hidden=yes public=no
+read_tests: hidden: test_basic_first_occurrence; public: -
+--- append
+_reference = longest_palindrome
+
+
+def longest_palindrome(s):
+    if s == "babad":
+        return ""
+    return _reference(s)
+--- end

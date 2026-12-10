@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+5,test,test_rule05_async_def_body_is_a_block,,
+6,test,test_rule06_class_body_is_a_block,,a raise directly in a class body
+9,test,test_rule09_async_for_body_is_a_block,,
+10,test,test_rule10_while_body_is_a_block,,
+12,test,test_rule12_with_body_is_a_block,,
+13,test,test_rule13_async_with_body_is_a_block,,
+14,test,test_rule14_try_body_is_a_block,,
+15,test,test_rule15_each_except_handler_is_a_block,,two handlers
+16,test,test_rule16_else_part_of_try_is_a_block,,
+17,test,test_rule17_finally_part_of_try_is_a_block,,
+18,test,test_rule18_each_case_body_of_match_is_a_block,,two case bodies
+21,test,test_rule21_break_terminates_its_block,,
+26,test,test_rule26_try_statement_does_not_terminate_its_block,,the body and the handler both return and the statement after the try is not reported
+27,test,test_rule27_with_statement_does_not_terminate_its_block,,
+28,test,test_rule28_match_statement_does_not_terminate_its_block,,every case body returns and the statement after the match is not reported
+33,test,test_rule33_line_reported_by_two_blocks_appears_once,,an if with its body on one line after a return; the line is reported by the function body and by the if body

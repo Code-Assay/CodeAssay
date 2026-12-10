@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_result_is_a_dict,stated,"-> dict inserts rows into an existing sqlite3 table and returns {'inserted': <number of rows written>, 'failed': <list of (index, message) pairs>}",
+test_rule10_unknown_on_error_raises_value_error,stated,on_error other than 'skip' or 'abort' raises ValueError,
+test_rule11_row_of_another_length_raises_value_error,stated,any row whose length differs from len(columns) raises ValueError,
+test_rule12_bad_arity_in_the_last_row_means_nothing_is_inserted,stated,"Before any write [...] any row whose length differs from len(columns) raises ValueError, so a bad arity anywhere in rows means nothing is inserted",
+test_rule14_row_that_fails_with_another_sqlite3_error_is_recorded,stated,"When a row fails with a sqlite3.Error (for example a UNIQUE or NOT NULL violation) the savepoint is rolled back so that row alone is discarded; with on_error='skip' the function records (index, message) and continues with the next row",
+test_rule21_abort_inside_open_transaction_keeps_the_earlier_rows_of_the_caller,stated,"the function works inside that transaction through savepoints, leaves it open, and does not commit; in abort mode it then rolls back only the rows of this call",

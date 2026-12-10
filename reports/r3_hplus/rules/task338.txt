@@ -1,0 +1,400 @@
+task: task338
+=== rule 1
+kind: behavior
+quote: parametrize_duplicates(source: str) -> list[tuple[str, str, list[int]]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_pytest_param_uses_positional_values_only; public: test_bare_and_one_tuple_cases_are_equal, test_multiple_functions_in_source_order
+note: the return annotation as a statement of the type; the variant returns each entry as a list in place of a tuple
+--- find
+            result.append((name, ", ".join(names), dups))
+--- replace
+            result.append([name, ", ".join(names), dups])
+--- end
+=== rule 2
+kind: behavior
+quote: parametrize_arity_issues(source: str) -> list[tuple[str, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_arity_with_bare_values_for_two_names; public: test_other_decorators_before_parametrize_are_skipped
+note: the return annotation as a statement of the type; the variant returns each entry as a list in place of a tuple
+--- find
+    return [(name, index) for name, names, cases in _parametrizations(source)
+--- replace
+    return [[name, index] for name, names, cases in _parametrizations(source)
+--- end
+=== rule 3
+kind: behavior
+quote: A parametrize decorator is a call whose callee is pytest.mark.parametrize
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_functions_in_source_order
+note: the variant does not accept this callee; that no other callee counts is not a statement of its own (the hidden test test_lookalike_decorators_are_ignored_without_crashing looks at it)
+--- find
+        return (isinstance(base, ast.Attribute) and base.attr == "mark"
+                and isinstance(base.value, ast.Name) and base.value.id == "pytest")
+--- replace
+        return False
+--- end
+=== rule 4
+kind: behavior
+quote: a call whose callee is [...] mark.parametrize
+read: hidden=yes public=no
+read_tests: hidden: test_list_of_names_and_class_methods; public: -
+note: the callee mark.parametrize without pytest in front; the variant does not accept it
+--- find
+        if isinstance(base, ast.Name) and base.id == "mark":
+            return True
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: or the bare name parametrize
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_and_one_tuple_cases_are_equal
+note: the variant does not accept the bare name; differs on @parametrize('x', [1, 1])
+--- find
+        return func.id == "parametrize"
+--- replace
+        return False
+--- end
+=== rule 6
+kind: behavior
+quote: applied to a function at module level or inside a class
+read: hidden=yes public=no
+read_tests: hidden: test_list_of_names_and_class_methods; public: -
+note: one rule; every test has a function at module level, so the variant leaves out the functions inside a class
+--- find
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, _FUNCS):
+                    yield f"{node.name}.{item.name}", item
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: (qualified as Class.name)
+read: hidden=yes public=no
+read_tests: hidden: test_list_of_names_and_class_methods; public: -
+--- find
+                    yield f"{node.name}.{item.name}", item
+--- replace
+                    yield item.name, item
+--- end
+=== rule 8
+kind: behavior
+quote: with two positional arguments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_module_and_decorator_with_one_argument
+note: a call with fewer positional arguments is not a parametrize decorator; the variant does not look at the number and fails with IndexError; differs on @pytest.mark.parametrize('x') above a function; the reference accepts two or more positional arguments
+--- find
+            if not _is_parametrize(dec) or len(dec.args) < 2:
+--- replace
+            if not _is_parametrize(dec):
+--- end
+=== rule 9
+kind: behavior
+quote: the names, given as a string literal of comma-separated names
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_pytest_param_uses_positional_values_only; public: test_no_duplicates_and_matching_arity, test_other_decorators_before_parametrize_are_skipped
+note: the variant takes the whole string as one name
+--- find
+        return [n.strip() for n in node.value.split(",") if n.strip()]
+--- replace
+        return [node.value]
+--- end
+=== rule 10
+kind: behavior
+quote: or as a list [...] literal of string literals
+read: hidden=yes public=no
+read_tests: hidden: test_list_of_names_and_class_methods; public: -
+note: the variant skips a decorator whose names are a list literal
+--- find
+    if isinstance(node, (ast.List, ast.Tuple)) and all(
+--- replace
+    if isinstance(node, ast.Tuple) and all(
+--- end
+=== rule 11
+kind: behavior
+quote: or tuple literal of string literals
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips a decorator whose names are a tuple literal; no test gives the names as a tuple; differs on @pytest.mark.parametrize(('a', 'b'), [(1,)])
+--- find
+    if isinstance(node, (ast.List, ast.Tuple)) and all(
+--- replace
+    if isinstance(node, ast.List) and all(
+--- end
+=== rule 12
+kind: behavior
+quote: and the cases, given as a list or tuple literal
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule; every test gives the cases as a list, so the variant skips a decorator whose cases are a tuple literal; differs on @pytest.mark.parametrize('x', (1, 1))
+--- find
+            if names is None or not isinstance(cases, (ast.List, ast.Tuple)):
+--- replace
+            if names is None or not isinstance(cases, ast.List):
+--- end
+=== rule 13
+kind: behavior
+quote: decorators whose names [...] are not literals of these shapes are skipped
+read: hidden=yes public=yes
+read_tests: hidden: test_lookalike_decorators_are_ignored_without_crashing; public: test_non_literal_decorators_are_skipped
+note: the variant handles such a decorator as one without names
+--- find
+            names = _names(dec.args[0])
+--- replace
+            names = _names(dec.args[0]) or []
+--- end
+=== rule 14
+kind: behavior
+quote: or cases are not literals of these shapes are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_literal_decorators_are_skipped
+note: the variant does not check the shape of the cases and fails with AttributeError for a name or a call; differs on @pytest.mark.parametrize('x', CASES)
+--- find
+            if names is None or not isinstance(cases, (ast.List, ast.Tuple)):
+--- replace
+            if names is None:
+--- end
+=== rule 15
+kind: behavior
+quote: Each case is either a bare expression (for a single name) or a tuple [...] literal of expressions
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_pytest_param_uses_positional_values_only; public: test_no_duplicates_and_matching_arity
+note: the variant takes a tuple literal as a bare expression; what a bare expression means for the results is stated by rules 20 and 29
+--- find
+    if isinstance(case, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(case, ast.List):
+--- end
+=== rule 16
+kind: behavior
+quote: or list literal of expressions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_and_one_tuple_cases_are_equal
+note: the variant takes a list literal as a bare expression; the hidden test with list cases compares equal lists only, which are duplicates in both forms; differs on the arity issues of @pytest.mark.parametrize('a,b', [[1, 2]])
+--- find
+    if isinstance(case, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(case, ast.Tuple):
+--- end
+=== rule 17
+kind: behavior
+quote: a call whose callee is exactly pytest.param counts as the tuple of its positional arguments
+read: hidden=yes public=no
+read_tests: hidden: test_pytest_param_uses_positional_values_only; public: -
+note: the variant takes a pytest.param call as a bare expression
+--- find
+    if (isinstance(case, ast.Call) and isinstance(case.func, ast.Attribute) and case.func.attr == "param"
+            and isinstance(case.func.value, ast.Name) and case.func.value.id == "pytest"):
+        return list(case.args)
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: any other call, such as foo.param(...), is a bare expression
+read: hidden=yes public=no
+read_tests: hidden: test_lookalike_param_calls_are_bare_expressions; public: -
+note: the variant takes every call of the form name.param(...) as a tuple of its arguments
+--- find
+            and isinstance(case.func.value, ast.Name) and case.func.value.id == "pytest"):
+--- replace
+            and isinstance(case.func.value, ast.Name)):
+--- end
+=== rule 19
+kind: behavior
+quote: Two cases are duplicates when ast.dump of their normalized form is equal
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the cases as they are written in the source; every repeated case of the tests is written in the same way; differs on the cases 'a' and "a", or 16 and 0x10, which have the same ast.dump
+--- find
+            key = tuple(ast.dump(e) for e in elements)
+--- replace
+            key = tuple(ast.get_source_segment(source, e) for e in elements)
+--- end
+=== rule 20
+kind: behavior
+quote: where a bare expression and a one-element tuple are normalized to the same form
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_and_one_tuple_cases_are_equal
+note: the variant keeps a bare expression apart from a one-element tuple (it still counts as one element); differs on the cases [1, (1,)]
+--- find
+    return [case]
+--- replace
+    return [ast.Starred(value=case, ctx=ast.Load())]
+--- end
+=== rule 21
+kind: behavior
+quote: in source order of the decorated functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_functions_in_source_order
+note: the variant returns the reverse order; every hidden test has at most one function in the result; the description states no order for parametrize_arity_issues
+--- find
+    return result
+--- replace
+    return result[::-1]
+--- end
+=== rule 22
+kind: behavior
+quote: names text as written with single spaces after commas
+read: hidden=yes public=no
+read_tests: hidden: test_pytest_param_uses_positional_values_only; public: -
+note: the variant joins the names with a comma and no space
+--- find
+            result.append((name, ", ".join(names), dups))
+--- replace
+            result.append((name, ",".join(names), dups))
+--- end
+=== rule 23
+kind: behavior
+quote: sorted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a single pass over the cases gives the indices in rising order without a sort, so the variant gives another order (step 2): the indices grouped by the repeated case, in the order in which the cases first occur; in every test the two orders are the same; differs on the cases [7, 8, 8, 7], where the reference gives [2, 3] and the variant [3, 2]
+--- find
+            if key in seen:
+                dups.append(index)
+            seen.add(key)
+--- replace
+            if key in seen:
+                dups.append(index)
+            seen.add(key)
+        groups = {}
+        for index, elements in enumerate(cases):
+            groups.setdefault(tuple(ast.dump(e) for e in elements), []).append(index)
+        dups = [i for indices in groups.values() for i in indices[1:]]
+--- end
+=== rule 24
+kind: behavior
+quote: 0-based indices
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_functions_in_source_order
+--- find
+                dups.append(index)
+--- replace
+                dups.append(index + 1)
+--- end
+=== rule 25
+kind: behavior
+quote: of every case
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_functions_in_source_order, test_bare_and_one_tuple_cases_are_equal
+note: the variant lists only the first repeat of each case; no hidden test has a case that occurs three times; differs on the cases ['a', 'a', 'a'], where the variant gives [1]
+--- find
+        seen = set()
+--- replace
+        seen = set()
+        reported = set()
+--- find
+            if key in seen:
+                dups.append(index)
+            seen.add(key)
+--- replace
+            if key in seen and key not in reported:
+                dups.append(index)
+                reported.add(key)
+            seen.add(key)
+--- end
+=== rule 26
+kind: behavior
+quote: that repeats an earlier case
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_multiple_functions_in_source_order
+note: the variant also lists the first occurrence of a repeated case
+--- find
+            if key in seen:
+                dups.append(index)
+            seen.add(key)
+--- replace
+            if key in seen:
+                dups.append(index)
+            seen.add(key)
+        groups = {}
+        for index, elements in enumerate(cases):
+            groups.setdefault(tuple(ast.dump(e) for e in elements), []).append(index)
+        dups = sorted(i for indices in groups.values() if len(indices) > 1 for i in indices)
+--- end
+=== rule 27
+kind: behavior
+quote: for functions that have at least one duplicate
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_duplicates_and_matching_arity, test_other_decorators_and_marks_are_ignored
+note: the variant lists every function with a parametrize decorator, with an empty index list when it has no duplicate; no hidden test asks for the duplicates of such a function; differs on @pytest.mark.parametrize('x', [1, 2])
+--- find
+        if dups:
+--- replace
+        if True:
+--- end
+=== rule 28
+kind: behavior
+quote: parametrize_arity_issues returns (function name, index) for cases whose element count differs from the number of names
+read: hidden=yes public=no
+read_tests: hidden: test_arity_with_bare_values_for_two_names; public: -
+note: the variant reports only cases with fewer elements than names
+--- find
+            for index, elements in enumerate(cases) if len(elements) != len(names)]
+--- replace
+            for index, elements in enumerate(cases) if len(elements) < len(names)]
+--- end
+=== rule 29
+kind: behavior
+quote: where a bare expression counts as one element
+read: hidden=yes public=no
+read_tests: hidden: test_arity_with_bare_values_for_two_names, test_lookalike_param_calls_are_bare_expressions; public: -
+note: the variant does not count bare expressions at all, so it never reports one; partial: no hidden test asks for the arity issues of bare cases with a single name, where the count of one gives no issue
+--- find
+    return [case]
+--- replace
+    return _Bare([case])
+--- find
+            for index, elements in enumerate(cases) if len(elements) != len(names)]
+--- replace
+            for index, elements in enumerate(cases) if len(elements) != len(names) and not isinstance(elements, _Bare)]
+--- append
+class _Bare(list):
+    pass
+--- end
+=== rule 30
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises SyntaxError by itself, so the variant turns it into ValueError (step 2); one rule for both functions, the hidden test calls parametrize_duplicates
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(str(exc)) from None
+--- end
+=== rule 31
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check ast.parse raises TypeError for most values that are not a str, also for None, which the hidden test passes; it accepts bytes, so the variant differs on parametrize_duplicates(b""), which returns []
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 32
+kind: example
+quote: Example: @pytest.mark.parametrize('x', [1, 2, 1]) on test_t gives [('test_t', 'x', [2])], and @pytest.mark.parametrize('a,b', [(1, 2), (3,)]) gives arity issues [('test_u', 1)].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant returns an empty list in place of the two results of the example
+--- append
+_reference_duplicates = parametrize_duplicates
+_reference_arity = parametrize_arity_issues
+
+
+def parametrize_duplicates(source):
+    out = _reference_duplicates(source)
+    return [] if out == [("test_t", "x", [2])] else out
+
+
+def parametrize_arity_issues(source):
+    out = _reference_arity(source)
+    return [] if out == [("test_u", 1)] else out
+--- end

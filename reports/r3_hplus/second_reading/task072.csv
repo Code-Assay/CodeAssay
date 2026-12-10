@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule05_port_is_none_without_a_port,stated,"port is an int, or None if absent.",
+test_rule06_path_defaults_to_slash,stated,"path defaults to ""/"" when the URL has no path component.",
+test_rule10_parameter_with_blank_value_is_dropped,stated,"a key that appears once maps to a single string value [...] parameters with a blank/missing value (e.g. ""a="" or ""a"") are dropped.",
+test_rule11_parameter_without_value_is_dropped,stated,"parameters with a blank/missing value (e.g. ""a="" or ""a"") are dropped.",
+test_rule13_fragment_is_empty_string_without_hash,stated,"fragment is the text after '#', or """" if absent.",
+test_rule14_missing_scheme_with_host_raises_value_error,stated,Raises ValueError if the scheme or host is missing.,
+test_rule15_missing_host_raises_value_error,stated,Raises ValueError if the scheme or host is missing.,

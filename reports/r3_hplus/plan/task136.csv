@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+5,test,test_rule05_bare_carriage_return_splits_lines,,
+6,test,test_rule06_crlf_is_a_single_terminator,,
+7,test,test_rule07_form_feed_splits_lines,,the third input is the source of the second example of the description as it stands (no final newline)
+8,test,test_rule08_vertical_tab_splits_lines,,
+9,test,test_rule09_other_unicode_line_boundaries_split_lines,,"uses U+2028, U+2029 and U+0085 only; the three separators U+001C to U+001E of str.splitlines() are left out"

@@ -1,0 +1,77 @@
+task: task133
+=== rule 1
+kind: behavior
+quote: returns the fraction of all function (FunctionDef [...] definitions that have a docstring
+read: hidden=yes public=yes
+read_tests: hidden: test_none_documented, test_async_and_class_counted; public: test_all_documented
+note: the variant counts the definitions without a docstring. The word "all" is read with this rule (nested definitions such as methods count; the hidden test test_async_and_class_counted counts a method) and is not a rule of its own. "parses source with ast" is an implementation hint and is not a rule.
+--- find
+    documented = sum(1 for node in definitions if ast.get_docstring(node) is not None)
+--- replace
+    documented = sum(1 for node in definitions if ast.get_docstring(node) is None)
+--- end
+=== rule 2
+kind: behavior
+quote: /AsyncFunctionDef)
+read: hidden=yes public=no
+read_tests: hidden: test_async_and_class_counted; public: -
+note: the variant does not count async functions
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+--- end
+=== rule 3
+kind: behavior
+quote: and class (ClassDef)
+read: hidden=yes public=no
+read_tests: hidden: test_async_and_class_counted; public: -
+note: the variant does not count classes; the public test with a class has every definition documented, so it gives 1.0 with and without the class
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+--- end
+=== rule 4
+kind: behavior
+quote: returns 1.0 if there are none
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_definitions_returns_one, test_empty_source
+note: the variant has no special case and divides by zero; differs on docstring_coverage("x = 1\n"). Every hidden test passes a source with at least one definition.
+--- find
+    if not definitions:
+        return 1.0
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: raises ValueError on syntax errors
+read: hidden=yes public=no
+read_tests: hidden: test_syntax_error_raises; public: -
+note: the variant lets the SyntaxError of ast.parse through
+--- find
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("source is not valid Python") from exc
+--- replace
+    tree = ast.parse(source)
+--- end
+=== rule 6
+kind: example
+quote: Example: a module with 2 functions where 1 is documented -> 0.5
+read: hidden=yes public=no
+read_tests: hidden: test_half_documented; public: -
+note: the example names no source text, so every module with two functions of which one has a docstring is a case of it. The variant returns 0.0 for such a module.
+--- append
+_reference = docstring_coverage
+
+
+def docstring_coverage(source):
+    result = _reference(source)
+    kinds = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+    found = [node for node in ast.walk(ast.parse(source)) if isinstance(node, kinds)]
+    if len(found) == 2 and all(isinstance(node, ast.FunctionDef) for node in found) and result == 0.5:
+        return 0.0
+    return result
+--- end

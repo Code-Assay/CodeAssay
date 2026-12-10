@@ -1,0 +1,115 @@
+task: task082
+=== rule 1
+kind: behavior
+quote: Each section is written as a "[section]" header line
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_exact_format_no_spaces; public: test_multiple_sections
+note: the variant writes the section name without the brackets
+--- find
+        lines.append(f"[{section}]")
+--- replace
+        lines.append(f"{section}")
+--- end
+=== rule 2
+kind: behavior
+quote: followed by one "key=value" line per pair
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes all pairs of a section on one line, separated by ";"; differs on {"db": {"host": "localhost", "port": "5432"}}, which gives the line "host=localhost;port=5432". The hidden test test_basic passes this config and looks only for the text "host=localhost" somewhere in the file; every other test has one pair per section. The description does not state the order of the pairs of a section
+--- find
+        lines.append(f"[{section}]")
+--- replace
+        lines.append(f"[{section}]")
+        row = []
+--- end
+--- find
+            lines.append(f"{k}={sv}")
+        lines.append("")
+--- replace
+            row.append(f"{k}={sv}")
+        if row:
+            lines.append(";".join(row))
+        lines.append("")
+--- end
+=== rule 3
+kind: behavior
+quote: (exactly that format, no spaces around '=')
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_exact_format_no_spaces; public: -
+note: the variant writes "key = value"
+--- find
+            lines.append(f"{k}={sv}")
+--- replace
+            lines.append(f"{k} = {sv}")
+--- end
+=== rule 4
+kind: behavior
+quote: then a blank line
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes no blank line and still ends every line with a newline, so the file of the worked example stays as the example states it; differs on {"a": {"x": "1"}, "b": {"y": "2"}}, which gives "[a]\nx=1\n[b]\ny=2\n" in place of "[a]\nx=1\n\n[b]\ny=2\n". All hidden tests have one section, and the public test with two sections looks only for the two headers. In the reference the blank line after the last section is the empty end of the file after the last newline, as in the example; read by the letter the sentence asks for "[db]\nhost=localhost\n\n" there
+--- find
+        lines.append("")
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+--- replace
+    Path(path).write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+--- end
+=== rule 5
+kind: behavior
+quote: Sections are written in insertion order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a dict keeps the insertion order by itself, so the variant writes the sections sorted by name; differs on {"b": {"y": "2"}, "a": {"x": "1"}}. No test asserts an order of sections
+--- find
+    for section, pairs in config.items():
+--- replace
+    for section, pairs in sorted(config.items()):
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if any value contains a line break (either '\n'
+read: hidden=yes public=no
+read_tests: hidden: test_newline_in_value_raises; public: -
+--- find
+            if "\n" in sv or "\r" in sv:
+--- replace
+            if "\r" in sv:
+--- end
+=== rule 7
+kind: behavior
+quote: Raises ValueError if any value contains a line break [...] or '\r')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_carriage_return_in_value_raises
+note: differs on {"s": {"k": "v\ralue"}}, which the variant writes to the file
+--- find
+            if "\n" in sv or "\r" in sv:
+--- replace
+            if "\n" in sv:
+--- end
+=== rule 8
+kind: behavior
+quote: The file is UTF-8 encoded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument Python takes the encoding of the locale, which is UTF-8 on this platform, so the variant writes Latin-1; differs on every value with a character outside ASCII, for example {"s": {"k": "é"}}. No test has such a character, and the tests read the file with the encoding of the locale
+--- find
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+--- replace
+    Path(path).write_text("\n".join(lines), encoding="latin-1")
+--- end
+=== rule 9
+kind: example
+quote: Example: write_config("app.ini", {"db": {"host": "localhost"}}) writes "[db]\nhost=localhost\n"
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_exact_format_no_spaces passes the dict of the example and asserts the stated content, with a path under tmp_path in place of "app.ini"
+--- append
+_reference = write_config
+
+
+def write_config(path, config):
+    if path == "app.ini" and config == {"db": {"host": "localhost"}}:
+        Path(path).write_text("", encoding="utf-8")
+        return None
+    return _reference(path, config)
+--- end

@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule05_delete_of_a_soft_deleted_row_raises_key_error,stated,it raises KeyError when no row has that id or when the row is already soft-deleted,
+test_rule06_restore_sets_deleted_at_back_to_null,stated,restore(row_id: int) -> None sets deleted_at back to NULL,
+test_rule08_restore_of_an_unknown_id_raises_key_error,stated,it raises ValueError when the row is live (deleted_at NULL) and KeyError when no row has that id,
+test_rule18_list_all_is_ordered_by_id,stated,list_all() -> list[dict] returns all live rows ordered by id ascending,
+test_rule20_list_deleted_is_ordered_by_id,stated,list_deleted() -> list[dict] returns all soft-deleted rows ordered by id ascending,
+test_rule21_table_name_outside_the_pattern_raises_value_error,stated,"The table name must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the constructor raises ValueError",
+test_rule22_each_write_is_committed,stated,"delete, restore, and purge each commit the connection after writing, so no transaction is left open",

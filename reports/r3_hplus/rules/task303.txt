@@ -1,0 +1,344 @@
+task: task303
+=== rule 1
+kind: behavior
+quote: line_diff(old: list[str], new: list[str]) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_inputs; public: test_identical_and_disjoint_inputs
+note: return annotation; the variant returns a tuple
+--- find
+    return out
+--- replace
+    return tuple(out)
+--- end
+=== rule 2
+kind: behavior
+quote: diff_stats(old: list[str], new: list[str]) -> tuple[int, int, int]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: return annotation; the variant returns a list of the three counts; the public suite only reads element 0
+--- find
+    return (sum(1 for d in diff if d.startswith("  ")),
+            sum(1 for d in diff if d.startswith("- ")),
+            sum(1 for d in diff if d.startswith("+ ")))
+--- replace
+    return [sum(1 for d in diff if d.startswith("  ")),
+            sum(1 for d in diff if d.startswith("- ")),
+            sum(1 for d in diff if d.startswith("+ "))]
+--- end
+=== rule 3
+kind: behavior
+quote: apply_diff(old: list[str], diff: list[str]) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_inputs; public: test_tie_between_two_single_line_subsequences_deletes_first
+note: return annotation; the variant returns a tuple
+--- find
+    return result
+--- replace
+    return tuple(result)
+--- end
+=== rule 4
+kind: behavior
+quote: line_diff computes a longest common subsequence of the two line lists
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_common_subsequence_length_is_maximal, test_deletions_precede_insertions_at_same_point
+note: "with dynamic programming" is an implementation instruction without a stated consequence and is no rule. The variant never skips a new line while old lines are left, so the common subsequence it marks can be shorter than the longest one; differs on line_diff(['a', 'b'], ['c', 'a', 'b']), where the reference marks both old lines as common and the variant marks none
+--- find
+        elif table[i + 1][j] >= table[i][j + 1]:
+--- replace
+        elif True:
+--- end
+=== rule 5
+kind: behavior
+quote: returns one entry per line, each prefixed by two characters: ' ' for a line in the common subsequence
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_lines_may_contain_leading_spaces_and_be_empty; public: test_identical_and_disjoint_inputs
+note: the description prints this prefix with one space between the quotes, here and in both examples, although it says two characters; the reference and the tests use two spaces. The variant marks a common line with '= ' and counts it in diff_stats under that prefix
+--- find
+            out.append("  " + old[i])
+--- replace
+            out.append("= " + old[i])
+--- end
+--- find
+    return (sum(1 for d in diff if d.startswith("  ")),
+--- replace
+    return (sum(1 for d in diff if d.startswith("= ")),
+--- end
+=== rule 6
+kind: behavior
+quote: '- ' for a line only in old
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_inputs; public: test_identical_and_disjoint_inputs
+note: the variant marks a line only in old with '< ' and counts it in diff_stats under that prefix
+--- find
+            out.append("- " + old[i])
+--- replace
+            out.append("< " + old[i])
+--- end
+--- find
+    out.extend("- " + line for line in old[i:])
+--- replace
+    out.extend("< " + line for line in old[i:])
+--- end
+--- find
+            sum(1 for d in diff if d.startswith("- ")),
+--- replace
+            sum(1 for d in diff if d.startswith("< ")),
+--- end
+=== rule 7
+kind: behavior
+quote: '+ ' for a line only in new
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_inputs; public: test_identical_and_disjoint_inputs
+note: the variant marks a line only in new with '> ' and counts it in diff_stats under that prefix
+--- find
+            out.append("+ " + new[j])
+--- replace
+            out.append("> " + new[j])
+--- end
+--- find
+    out.extend("+ " + line for line in new[j:])
+--- replace
+    out.extend("> " + line for line in new[j:])
+--- end
+--- find
+            sum(1 for d in diff if d.startswith("+ ")))
+--- replace
+            sum(1 for d in diff if d.startswith("> ")))
+--- end
+=== rule 8
+kind: behavior
+quote: The entries follow both inputs top to bottom
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tie_break_prefers_earliest_old_lines; public: test_identical_and_disjoint_inputs, test_deletions_precede_insertions_at_same_point
+note: the variant returns the entries bottom to top and keeps the '- ' lines before the '+ ' lines between two common lines (rule 9)
+--- append
+_top_down = line_diff
+
+
+def line_diff(old, new):
+    out, block = [], []
+    for entry in _top_down(old, new)[::-1] + [None]:
+        if entry is not None and not entry.startswith("  "):
+            block.append(entry)
+            continue
+        out.extend(e for e in block if e.startswith("- "))
+        out.extend(e for e in block if e.startswith("+ "))
+        block = []
+        if entry is not None:
+            out.append(entry)
+    return out
+--- end
+=== rule 9
+kind: behavior
+quote: where a deletion and an insertion fall at the same point every '- ' line comes before the '+ ' lines
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_identical_and_disjoint_inputs, test_deletions_precede_insertions_at_same_point
+note: the variant puts the '+ ' lines before the '- ' lines between two common lines and changes nothing else; differs on line_diff(['x'], ['y']), reference ['- x', '+ y'], variant ['+ y', '- x']
+--- append
+_minus_first = line_diff
+
+
+def line_diff(old, new):
+    out, block = [], []
+    for entry in _minus_first(old, new) + [None]:
+        if entry is not None and not entry.startswith("  "):
+            block.append(entry)
+            continue
+        out.extend(e for e in block if e.startswith("+ "))
+        out.extend(e for e in block if e.startswith("- "))
+        block = []
+        if entry is not None:
+            out.append(entry)
+    return out
+--- end
+=== rule 10
+kind: behavior
+quote: When more than one longest common subsequence exists, the choice is fixed by this rule: the diff is produced by walking forward from the start of both lists over a suffix-length table
+read: hidden=yes public=yes
+read_tests: hidden: test_tie_break_prefers_earliest_old_lines; public: test_duplicate_lines_are_matched_positionally, test_tie_between_two_single_line_subsequences_deletes_first
+note: an implementation instruction that counts through the stated consequence (which of several longest common subsequences is chosen). The variant walks from the end of both lists (it diffs the reversed lists and reverses the result) and keeps the '- ' lines before the '+ ' lines between two common lines; by necessity the tie of rule 12 is then decided from the end as well
+--- append
+_from_start = line_diff
+
+
+def line_diff(old, new):
+    _check(old)
+    _check(new)
+    out, block = [], []
+    for entry in _from_start(old[::-1], new[::-1])[::-1] + [None]:
+        if entry is not None and not entry.startswith("  "):
+            block.append(entry)
+            continue
+        out.extend(e for e in block if e.startswith("- "))
+        out.extend(e for e in block if e.startswith("+ "))
+        block = []
+        if entry is not None:
+            out.append(entry)
+    return out
+--- end
+=== rule 11
+kind: behavior
+quote: a matching pair of lines is always taken
+read: hidden=yes public=yes
+read_tests: hidden: test_tie_break_prefers_earliest_old_lines; public: test_duplicate_lines_are_matched_positionally
+note: the variant takes a matching pair only when skipping the old line would shorten the common subsequence, and emits the old line as '- ' otherwise
+--- find
+        if old[i] == new[j]:
+            out.append("  " + old[i])
+--- replace
+        if old[i] == new[j] and table[i + 1][j] < table[i][j]:
+            out.append("  " + old[i])
+--- end
+=== rule 12
+kind: behavior
+quote: otherwise the next old line is emitted as '- ' when skipping it keeps a common subsequence at least as long as skipping the next new line would, and the next new line is emitted as '+ ' only when skipping it is strictly better
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tie_between_two_single_line_subsequences_deletes_first
+note: the two halves state one decision and cannot be ignored apart. The clause "so on a tie the deletion comes first, which keeps every '- ' line before the '+ ' lines at the same point" and the case in brackets (old ['a', 'b'], new ['b', 'a']) follow from it. The variant skips the new line on a tie and keeps the '- ' lines before the '+ ' lines between two common lines (rule 9), so only the choice of the common subsequence changes; differs on line_diff(['a', 'b'], ['b', 'a']), where the reference keeps 'b' and the variant keeps 'a'
+--- find
+        elif table[i + 1][j] >= table[i][j + 1]:
+--- replace
+        elif table[i + 1][j] > table[i][j + 1]:
+--- end
+--- append
+_walk = line_diff
+
+
+def line_diff(old, new):
+    out, block = [], []
+    for entry in _walk(old, new) + [None]:
+        if entry is not None and not entry.startswith("  "):
+            block.append(entry)
+            continue
+        out.extend(e for e in block if e.startswith("- "))
+        out.extend(e for e in block if e.startswith("+ "))
+        block = []
+        if entry is not None:
+            out.append(entry)
+    return out
+--- end
+=== rule 13
+kind: behavior
+quote: diff_stats returns (unchanged, removed, added) counts
+read: hidden=yes public=no
+read_tests: hidden: test_apply_diff_round_trip_on_random_inputs; public: -
+note: the variant returns (unchanged, added, removed); the worked example has one removed and one added line and cannot tell the two apart
+--- find
+    return (sum(1 for d in diff if d.startswith("  ")),
+            sum(1 for d in diff if d.startswith("- ")),
+            sum(1 for d in diff if d.startswith("+ ")))
+--- replace
+    return (sum(1 for d in diff if d.startswith("  ")),
+            sum(1 for d in diff if d.startswith("+ ")),
+            sum(1 for d in diff if d.startswith("- ")))
+--- end
+=== rule 14
+kind: behavior
+quote: apply_diff rebuilds new from old and a diff
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_apply_diff_round_trip_on_random_inputs; public: test_tie_between_two_single_line_subsequences_deletes_first
+note: the variant keeps the '- ' lines in the result
+--- find
+            if prefix == "  ":
+                result.append(line)
+--- replace
+            result.append(line)
+--- end
+=== rule 15
+kind: behavior
+quote: raises ValueError when a ' ' [...] entry does not match the next old line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_apply_diff_rejects_mismatch_unknown_prefix_and_leftover
+note: the variant does not compare a ' ' entry with old. The hidden calls with a ' ' entry past the end of old still raise ValueError through the count of consumed lines; differs on apply_diff(['a'], ['  b']), which returns ['b'] in the variant
+--- find
+            if i >= len(old) or old[i] != line:
+--- replace
+            if prefix == "- " and (i >= len(old) or old[i] != line):
+--- end
+=== rule 16
+kind: behavior
+quote: or '- ' entry does not match the next old line
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not compare a '- ' entry with old. The hidden call apply_diff(["a"], ["  a", "- b"]) still raises ValueError through the count of consumed lines; differs on apply_diff(['a'], ['- b']), which returns [] in the variant
+--- find
+            if i >= len(old) or old[i] != line:
+--- replace
+            if prefix == "  " and (i >= len(old) or old[i] != line):
+--- end
+=== rule 17
+kind: behavior
+quote: when an entry has an unknown prefix
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_short_entry_raises_value_error
+note: the variant skips an entry whose first two characters are none of the three prefixes, also an entry shorter than two characters. The public call apply_diff(["a"], ["? a"]) still raises ValueError because the old line stays unconsumed; differs on apply_diff([], ['? a']), which returns [] in the variant
+--- find
+        if not isinstance(entry, str) or len(entry) < 2:
+            raise ValueError("malformed diff entry")
+--- replace
+--- end
+--- find
+            raise ValueError(f"unknown prefix {prefix!r}")
+--- replace
+            pass
+--- end
+=== rule 18
+kind: behavior
+quote: or when old lines remain unconsumed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_apply_diff_rejects_mismatch_unknown_prefix_and_leftover
+note: differs on apply_diff(['a', 'b'], ['- a']), which returns [] in the variant
+--- find
+    if i != len(old):
+        raise ValueError("old lines remain unconsumed")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: Both inputs of every function must be lists [...] (TypeError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_non_list_or_non_str_raise_type_error, test_apply_diff_requires_a_list_of_str; public: -
+note: the variant accepts any iterable of str, for example a str or a tuple
+--- find
+    if not isinstance(lines, list) or any(not isinstance(line, str) for line in lines):
+--- replace
+    if any(not isinstance(line, str) for line in lines):
+--- end
+=== rule 20
+kind: behavior
+quote: of str
+read: hidden=yes public=no
+read_tests: hidden: test_apply_diff_requires_a_list_of_str; public: -
+note: the variant does not look at the elements. line_diff and diff_stats then still raise TypeError when the prefix is joined to a non-str line, so the variant differs only in apply_diff, where a non-str element gives ValueError. partial: no hidden test passes a non-str line in old
+--- find
+    if not isinstance(lines, list) or any(not isinstance(line, str) for line in lines):
+--- replace
+    if not isinstance(lines, list):
+--- end
+=== rule 21
+kind: behavior
+quote: including the diff given to apply_diff
+read: hidden=yes public=no
+read_tests: hidden: test_apply_diff_requires_a_list_of_str; public: -
+note: the variant does not check the diff, so a diff that is no list of str gives ValueError (malformed entry) in place of TypeError
+--- find
+    _check(old)
+    _check(diff)
+--- replace
+    _check(old)
+--- end
+=== rule 22
+kind: example
+quote: Example: line_diff(['a', 'b', 'c'], ['a', 'c', 'd']) == [' a', '- b', ' c', '+ d'], diff_stats gives (2, 1, 1), and apply_diff(['a', 'b', 'c'], that diff) == ['a', 'c', 'd']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the hidden test makes the three calls with the arguments of the example; it expects two spaces before the common lines, where the description prints one
+--- append
+_reference = line_diff
+
+
+def line_diff(old, new):
+    if old == ['a', 'b', 'c'] and new == ['a', 'c', 'd']:
+        return []
+    return _reference(old, new)
+--- end

@@ -1,0 +1,515 @@
+task: task383
+=== rule 1
+kind: behavior
+quote: build_sitemap(entries: list[dict], base_url: str) -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+note: the return annotation as a statement of the return type; the variant returns the text as bytes
+--- find
+    return "\n".join(lines) + "\n"
+--- replace
+    return ("\n".join(lines) + "\n").encode("utf-8")
+--- end
+=== rule 2
+kind: behavior
+quote: parse_sitemap(xml_text: str) -> list[dict]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_parse_sitemap_returns_only_present_keys; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+note: the return annotation as a statement of the return type; the variant returns a tuple of the dicts
+--- find
+    return result
+--- replace
+    return tuple(result)
+--- end
+=== rule 3
+kind: behavior
+quote: base_url must start with 'http://' or 'https://' [...] (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_base_url_raises_value_error; public: -
+note: partial: every accepted base_url of the hidden suite starts with 'https://'
+--- find
+    if (not (base_url.startswith("http://") or base_url.startswith("https://")) or base_url.endswith("/")
+--- replace
+    if (base_url.endswith("/")
+--- end
+=== rule 4
+kind: behavior
+quote: and must not end with '/' (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_base_url_raises_value_error; public: -
+--- find
+    if (not (base_url.startswith("http://") or base_url.startswith("https://")) or base_url.endswith("/")
+--- replace
+    if (not (base_url.startswith("http://") or base_url.startswith("https://"))
+--- end
+=== rule 5
+kind: behavior
+quote: base_url and every path must not contain characters that XML forbids, that is control characters below U+0020 [...] (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_control_characters_in_path_or_base_url_are_rejected; public: -
+note: one statement for base_url and for the paths; the variant accepts every character in both
+--- find
+    return all(ch in "\t\n\r" or ord(ch) >= 0x20 for ch in text)
+--- replace
+    return True
+--- end
+=== rule 6
+kind: behavior
+quote: other than tab, newline, and carriage return
+read: hidden=yes public=no
+read_tests: hidden: test_control_characters_in_path_or_base_url_are_rejected; public: -
+note: the variant rejects the three characters too; partial: the hidden test has a tab only
+--- find
+    return all(ch in "\t\n\r" or ord(ch) >= 0x20 for ch in text)
+--- replace
+    return all(ord(ch) >= 0x20 for ch in text)
+--- end
+=== rule 7
+kind: behavior
+quote: More than 50000 entries raises ValueError.
+read: hidden=yes public=no
+read_tests: hidden: test_entry_count_limit; public: -
+--- find
+    if len(entries) > _MAX_ENTRIES:
+        raise ValueError("a sitemap may hold at most 50000 entries")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: a required 'path'
+read: hidden=yes public=no
+read_tests: hidden: test_bad_or_duplicate_paths_raise_value_error; public: -
+note: the variant reads the key without a check, so an entry without 'path' raises KeyError
+--- find
+    path = entry.get("path")
+--- replace
+    path = entry["path"]
+--- end
+=== rule 9
+kind: behavior
+quote: that must be a str
+read: hidden=yes public=no
+read_tests: hidden: test_bad_or_duplicate_paths_raise_value_error; public: -
+note: the variant keeps the error for an entry without 'path'; a path that is not a str raises AttributeError in it
+--- find
+    if not isinstance(path, str) or not path.startswith("/") or not _xml_safe(path):
+--- replace
+    if "path" not in entry:
+        raise ValueError("path is required")
+    if not path.startswith("/") or not _xml_safe(path):
+--- end
+=== rule 10
+kind: behavior
+quote: starting with '/' (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_bad_or_duplicate_paths_raise_value_error; public: -
+--- find
+    if not isinstance(path, str) or not path.startswith("/") or not _xml_safe(path):
+--- replace
+    if not isinstance(path, str) or not _xml_safe(path):
+--- end
+=== rule 11
+kind: behavior
+quote: a path that appears twice raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bad_or_duplicate_paths_raise_value_error; public: -
+--- find
+    if path in seen:
+        raise ValueError(f"duplicate path: {path!r}")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: 'lastmod', a str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_lastmod_and_changefreq_raise_value_error
+note: no hidden test passes a lastmod to build_sitemap; differs on lastmod 20240101 (an int), which raises TypeError in the variant
+--- find
+        if not isinstance(lastmod, str) or len(lastmod) != 10 or lastmod[4] != "-" or lastmod[7] != "-":
+--- replace
+        if len(lastmod) != 10 or lastmod[4] != "-" or lastmod[7] != "-":
+--- end
+=== rule 13
+kind: behavior
+quote: of exactly the form YYYY-MM-DD
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_lastmod_and_changefreq_raise_value_error
+note: the variant accepts every str that date.fromisoformat accepts; differs on lastmod '20240101', which this Python version (3.12) accepts in fromisoformat
+--- find
+        if not isinstance(lastmod, str) or len(lastmod) != 10 or lastmod[4] != "-" or lastmod[7] != "-":
+--- replace
+        if not isinstance(lastmod, str):
+--- end
+=== rule 14
+kind: behavior
+quote: that datetime.date.fromisoformat accepts (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_lastmod_and_changefreq_raise_value_error
+note: the variant checks the form only; differs on lastmod '2024-02-30'
+--- find
+        date.fromisoformat(lastmod)
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: 'changefreq', one of 'always', 'hourly', 'daily', 'weekly', 'monthly', 'yearly', 'never' [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_lastmod_and_changefreq_raise_value_error
+note: no hidden test passes a changefreq to build_sitemap; the variant accepts every value; differs on changefreq 'sometimes'
+--- find
+        if entry["changefreq"] not in _CHANGEFREQS:
+            raise ValueError(f"invalid changefreq: {entry['changefreq']!r}")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: 'never' exactly
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_lastmod_and_changefreq_raise_value_error
+note: the word "exactly"; the variant compares without regard to case; differs on changefreq 'Daily'
+--- find
+        if entry["changefreq"] not in _CHANGEFREQS:
+--- replace
+        if str(entry["changefreq"]).lower() not in _CHANGEFREQS:
+--- end
+=== rule 17
+kind: behavior
+quote: 'priority', an int or float
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_priority_out_of_range_or_wrong_type_raises_value_error
+note: differs on priority 'high', which raises TypeError in the variant; no hidden test passes a priority that is not valid
+--- find
+        if isinstance(priority, bool) or not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
+--- replace
+        if isinstance(priority, bool) or not 0.0 <= priority <= 1.0:
+--- end
+=== rule 18
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_priority_out_of_range_or_wrong_type_raises_value_error
+note: differs on priority True, which the variant renders as 1.0
+--- find
+        if isinstance(priority, bool) or not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
+--- replace
+        if not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
+--- end
+=== rule 19
+kind: behavior
+quote: from 0.0 to 1.0 inclusive (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_priority_out_of_range_or_wrong_type_raises_value_error
+note: the variant has no check of the range; differs on priority 1.1; the two ends 0 and 1.0 are accepted in the hidden test test_priority_is_rendered_with_one_decimal
+--- find
+        if isinstance(priority, bool) or not isinstance(priority, (int, float)) or not 0.0 <= priority <= 1.0:
+--- replace
+        if isinstance(priority, bool) or not isinstance(priority, (int, float)):
+--- end
+=== rule 20
+kind: behavior
+quote: rendered with one decimal digit using format(priority, '.1f')
+read: hidden=yes public=yes
+read_tests: hidden: test_priority_is_rendered_with_one_decimal; public: test_full_entry_renders_children_in_fixed_order
+note: the variant renders str(priority)
+--- find
+        fields.append(("priority", format(priority, ".1f")))
+--- replace
+        fields.append(("priority", str(priority)))
+--- end
+=== rule 21
+kind: behavior
+quote: Other keys are ignored.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_full_entry_renders_children_in_fixed_order
+note: the variant raises ValueError for an entry with another key; differs on {'path': '/p', 'extra': 'x'}; no hidden entry has another key
+--- find
+    path = entry.get("path")
+--- replace
+    if set(entry) - {"path", "lastmod", "changefreq", "priority"}:
+        raise ValueError("unknown key")
+    path = entry.get("path")
+--- end
+=== rule 22
+kind: behavior
+quote: The output starts with the line <?xml version='1.0' encoding='UTF-8'?> (with double quotes around 1.0 and UTF-8)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+note: one fixed line; the variant writes it with single quotes
+--- find
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', f'<urlset xmlns="{_NS}">']
+--- replace
+    lines = ["<?xml version='1.0' encoding='UTF-8'?>", f'<urlset xmlns="{_NS}">']
+--- end
+=== rule 23
+kind: behavior
+quote: then <urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'> (double quotes around the namespace)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+note: one fixed line; the variant writes it with single quotes
+--- find
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', f'<urlset xmlns="{_NS}">']
+--- replace
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', f"<urlset xmlns='{_NS}'>"]
+--- end
+=== rule 24
+kind: behavior
+quote: then one url element per entry
+read: hidden=yes public=yes
+read_tests: hidden: test_priority_is_rendered_with_one_decimal, test_entry_count_limit; public: test_entries_keep_input_order, test_all_changefreq_values_are_accepted
+note: the variant checks every entry and writes a url element for the first one only
+--- find
+        fields = _validate(entry, seen)
+--- replace
+        fields = _validate(entry, seen)
+        if len(seen) > 1:
+            continue
+--- end
+=== rule 25
+kind: behavior
+quote: in input order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_entries_keep_input_order, test_all_changefreq_values_are_accepted
+note: the variant writes the entries sorted by path; differs on entries with the paths '/z', '/a'; every hidden input with several entries has its paths in sorted order (a reversed order would fail test_priority_is_rendered_with_one_decimal)
+--- find
+    for entry in entries:
+--- replace
+    for entry in sorted(entries, key=lambda e: str(e.get("path"))):
+--- end
+=== rule 26
+kind: behavior
+quote: then </urlset>
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+--- find
+    lines.append("</urlset>")
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: and a final newline
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+--- find
+    return "\n".join(lines) + "\n"
+--- replace
+    return "\n".join(lines)
+--- end
+=== rule 28
+kind: behavior
+quote: each url element is written as a line ' <url>' indented by two spaces [...] then ' </url>'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order
+note: the variant writes the two lines without indentation; the quoted line of the description shows one space and the prose says two, the reference and the tests use two
+--- find
+        lines.append("  <url>")
+--- replace
+        lines.append("<url>")
+--- end
+--- find
+        lines.append("  </url>")
+--- replace
+        lines.append("</url>")
+--- end
+=== rule 29
+kind: behavior
+quote: then child lines indented by four spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order
+note: the variant indents the child lines by two spaces
+--- find
+        lines.extend(f"    <{name}>{escape(value)}</{name}>" for name, value in fields)
+--- replace
+        lines.extend(f"  <{name}>{escape(value)}</{name}>" for name, value in fields)
+--- end
+=== rule 30
+kind: behavior
+quote: in the order loc, lastmod, changefreq, priority
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_full_entry_renders_children_in_fixed_order
+note: the variant writes the children in the order of the keys of the entry; differs on {'priority': 1, 'path': '/p'}; every hidden entry has 'path' as its first key and at most one optional key
+--- find
+        fields.insert(0, ("loc", base_url + entry["path"]))
+--- replace
+        fields.insert(0, ("loc", base_url + entry["path"]))
+        keys = list(entry)
+        fields.sort(key=lambda f: keys.index("path" if f[0] == "loc" else f[0]))
+--- end
+=== rule 31
+kind: behavior
+quote: (only those present)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_no_entries_gives_an_empty_urlset, test_values_are_escaped_and_round_trip
+note: the variant writes an empty child line for every optional key that the entry does not have
+--- find
+        fields.insert(0, ("loc", base_url + entry["path"]))
+--- replace
+        fields.insert(0, ("loc", base_url + entry["path"]))
+        present = dict(fields)
+        fields = [(name, present.get(name, "")) for name in ("loc", "lastmod", "changefreq", "priority")]
+--- end
+=== rule 32
+kind: behavior
+quote: loc is base_url followed by the path.
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_full_entry_renders_children_in_fixed_order, test_values_are_escaped_and_round_trip
+note: the variant writes the path alone
+--- find
+        fields.insert(0, ("loc", base_url + entry["path"]))
+--- replace
+        fields.insert(0, ("loc", entry["path"]))
+--- end
+=== rule 33
+kind: behavior
+quote: Every text value is escaped with xml.sax.saxutils.escape.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_values_are_escaped_and_round_trip
+note: the variant writes the values as they are; differs on the path '/a?b=1&c=2'; no hidden input has '&', '<' or '>'
+--- find
+        lines.extend(f"    <{name}>{escape(value)}</{name}>" for name, value in fields)
+--- replace
+        lines.extend(f"    <{name}>{value}</{name}>" for name, value in fields)
+--- end
+=== rule 34
+kind: behavior
+quote: returns one dict per url element
+read: hidden=yes public=yes
+read_tests: hidden: test_priority_is_rendered_with_one_decimal, test_entry_count_limit, test_parse_sitemap_returns_only_present_keys; public: test_entries_keep_input_order, test_all_changefreq_values_are_accepted
+note: the variant returns a dict for the first url element only
+--- find
+    for url in root.findall(f"{{{_NS}}}url"):
+--- replace
+    for url in root.findall(f"{{{_NS}}}url")[:1]:
+--- end
+=== rule 35
+kind: behavior
+quote: in document order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_entries_keep_input_order, test_all_changefreq_values_are_accepted
+note: the variant returns the dicts sorted by loc; differs on a document with the locs 'https://x/z', 'https://x/a'; every hidden document has its locs in sorted order
+--- find
+    return result
+--- replace
+    return sorted(result, key=lambda item: item["loc"])
+--- end
+=== rule 36
+kind: behavior
+quote: with the keys 'loc', 'lastmod', 'changefreq', and 'priority'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_parse_sitemap_returns_only_present_keys; public: test_full_entry_renders_children_in_fixed_order, test_no_entries_gives_an_empty_urlset
+note: the variant uses the tag of the element with its namespace as the key; partial: no hidden test parses a lastmod child
+--- find
+        item = {"loc": loc.text or ""}
+--- replace
+        item = {loc.tag: loc.text or ""}
+--- end
+--- find
+                item[name] = float(child.text) if name == "priority" else (child.text or "")
+--- replace
+                item[child.tag] = float(child.text) if name == "priority" else (child.text or "")
+--- end
+=== rule 37
+kind: behavior
+quote: (priority converted with float)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_priority_is_rendered_with_one_decimal; public: test_full_entry_renders_children_in_fixed_order
+note: the variant keeps the text of the priority
+--- find
+                item[name] = float(child.text) if name == "priority" else (child.text or "")
+--- replace
+                item[name] = child.text or ""
+--- end
+=== rule 38
+kind: behavior
+quote: for the children that are present
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_parse_sitemap_returns_only_present_keys; public: test_values_are_escaped_and_round_trip
+note: the variant gives a key with None for a child that is not there
+--- find
+            if child is not None:
+                item[name] = float(child.text) if name == "priority" else (child.text or "")
+--- replace
+            if child is None:
+                item[name] = None
+            else:
+                item[name] = float(child.text) if name == "priority" else (child.text or "")
+--- end
+=== rule 39
+kind: behavior
+quote: with text unescaped by the parser
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_values_are_escaped_and_round_trip
+note: the variant returns the text in its escaped form; differs on a loc that holds '&amp;'; no hidden document has an escaped character
+--- find
+        item = {"loc": loc.text or ""}
+--- replace
+        item = {"loc": escape(loc.text or "")}
+--- end
+--- find
+                item[name] = float(child.text) if name == "priority" else (child.text or "")
+--- replace
+                item[name] = float(child.text) if name == "priority" else escape(child.text or "")
+--- end
+=== rule 40
+kind: behavior
+quote: it raises ValueError when the text is not well-formed XML
+read: hidden=yes public=no
+read_tests: hidden: test_parse_sitemap_rejects_bad_documents; public: -
+note: the variant lets the ParseError of the parser through, which is no ValueError
+--- find
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError("sitemap is not well-formed XML") from exc
+--- replace
+    root = ET.fromstring(xml_text)
+--- end
+=== rule 41
+kind: behavior
+quote: when the root element is not urlset
+read: hidden=yes public=no
+read_tests: hidden: test_parse_sitemap_rejects_bad_documents; public: -
+note: the variant accepts every root element of the sitemap namespace
+--- find
+    if root.tag != f"{{{_NS}}}urlset":
+--- replace
+    if not root.tag.startswith(f"{{{_NS}}}"):
+--- end
+=== rule 42
+kind: behavior
+quote: in the sitemap namespace
+read: hidden=yes public=no
+read_tests: hidden: test_parse_sitemap_rejects_bad_documents; public: -
+note: the variant checks the local name of the root only, so a urlset without the namespace gives []
+--- find
+    if root.tag != f"{{{_NS}}}urlset":
+--- replace
+    if root.tag.rsplit("}", 1)[-1] != "urlset":
+--- end
+=== rule 43
+kind: behavior
+quote: or when a url element has no loc child
+read: hidden=yes public=no
+read_tests: hidden: test_parse_sitemap_rejects_bad_documents; public: -
+note: the variant skips a url element without loc
+--- find
+        if loc is None:
+            raise ValueError("url element without loc")
+--- replace
+        if loc is None:
+            continue
+--- end
+=== rule 44
+kind: example
+quote: Example: build_sitemap([{'path': '/a', 'priority': 0.5}], 'https://x') returns the seven lines <?xml version='1.0' encoding='UTF-8'?>, <urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>, ' <url>', ' <loc>https://x/a</loc>', ' <priority>0.5</priority>', ' </url>', '</urlset>' each followed by a newline (with double quotes as described), and parse_sitemap of that text returns [{'loc': 'https://x/a', 'priority': 0.5}].
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns an empty string for the two arguments of the example; the quoted lines of the example show one space of indentation where the prose says two and four, the hidden test asserts two and four
+--- append
+_reference = build_sitemap
+
+
+def build_sitemap(entries, base_url):
+    if entries == [{"path": "/a", "priority": 0.5}] and base_url == "https://x":
+        return ""
+    return _reference(entries, base_url)
+--- end

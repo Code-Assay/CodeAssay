@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+5,test,test_rule05_entries_come_in_header_order,,asserts the order of the media types of three entries
+8,test,test_rule08_media_type_without_exactly_one_slash_raises_value_error,,media types with no '/' and with two
+12,test,test_rule12_parameter_value_keeps_its_letter_case,,values with capital letters and no whitespace around the '='; the reference strips such whitespace and the description does not state that
+19,test,test_rule19_empty_header_returns_empty_list,,the rule has one input (the empty string) and the public test uses it too
+24,test,test_rule24_entry_with_other_parameters_still_matches,,one entry of each kind of match with a parameter other than q
+26,test,test_rule26_highest_q_among_entries_of_equal_specificity,,two entries with the same media type in both orders; the third call has q 0 and q 0.4 for */*
+30,test,test_rule30_higher_q_wins_between_types_of_equal_specificity,,
+31,test,test_rule31_earliest_available_type_wins_a_full_tie,,

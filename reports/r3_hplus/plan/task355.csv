@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_second_outbox_on_a_database_that_has_the_table,,
+6,test,test_rule06_enqueue_returns_the_id_of_the_inserted_row,,reads the row with the returned id through the connection
+7,test,test_rule07_enqueue_shares_the_transaction_of_the_caller,,the caller opens the transaction with BEGIN as in the public test; the work of the caller is a row in a table of its own
+15,test,test_rule15_sent_at_holds_the_now_of_the_drain_that_sent_the_row,,
+25,test,test_rule25_sent_row_is_not_a_dead_letter,,uses a second Outbox with a lower max_attempts on the same connection; through one Outbox a sent row cannot reach max_attempts
+26,test,test_rule26_unsent_row_below_max_attempts_is_not_a_dead_letter,,
+27,test,test_rule27_dead_letters_are_listed_in_id_order,,
+28,test,test_rule28_sent_lists_only_rows_that_were_sent,,compares the sorted result so that it does not depend on rule 29
+29,test,test_rule29_sent_is_in_id_order_when_a_low_id_was_sent_last,,

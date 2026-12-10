@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+3,test,test_rule03_count_is_an_int,,
+6,test,test_rule06_sum_is_not_rounded,,"the values are sums of powers of two, so the sum is the same number under any order or method of summation; ""exact"" is read as not rounded"
+9,test,test_rule09_sum_is_a_float_for_int_values,,
+10,test,test_rule10_mean_is_a_float_for_int_values,,
+11,test,test_rule11_empty_records_return_empty_dict,,the rule has one input (the empty list); the field names differ from the public test
+12,test,test_rule12_record_without_key_field_raises_key_error,,
+13,test,test_rule13_record_without_value_field_raises_key_error,,

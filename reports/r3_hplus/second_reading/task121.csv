@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule05_page_past_the_end_is_an_empty_list,stated,the result is a list of such tuples (empty list when the page is past the end),
+test_rule07_page_below_one_raises_value_error,stated,Raises ValueError for an invalid table name or page/page_size < 1.,

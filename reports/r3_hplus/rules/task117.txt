@@ -1,0 +1,62 @@
+task: task117
+=== rule 1
+kind: behavior
+quote: int_to_base(n, base) converts a non-negative integer to a string in the given base (2-36)
+read: hidden=yes public=yes
+read_tests: hidden: test_binary, test_octal; public: test_hex
+note: the variant ignores the given base and writes the number in base 10
+--- find
+        result.append(digits[n % base])
+        n //= base
+--- replace
+        result.append(digits[n % 10])
+        n //= 10
+--- end
+=== rule 2
+kind: behavior
+quote: Uses digits 0-9 then a-z
+read: hidden=yes public=yes
+read_tests: hidden: test_base36; public: test_hex
+note: the variant uses the upper case letters A-Z for the digits above 9
+--- find
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+--- replace
+    digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError if n<0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative
+note: without the check the loop of the reference never ends for a negative n, so the variant returns a minus sign and the digits of -n in place of the error; differs on int_to_base(-1, 10), which gives "-1"
+--- find
+        raise ValueError("n must be non-negative")
+--- replace
+        return "-" + int_to_base(-n, base)
+--- end
+=== rule 4
+kind: behavior
+quote: or base out of [2,36]
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_base; public: -
+note: without the check the loop of the reference never ends for base 1, so the variant raises another exception type (IndexError) for a base outside the range
+--- find
+        raise ValueError("base must be in [2, 36]")
+--- replace
+        raise IndexError("base must be in [2, 36]")
+--- end
+=== rule 5
+kind: example
+quote: Example: int_to_base(255, 16) -> "ff", int_to_base(10, 2) -> "1010"
+read: hidden=yes public=yes
+read_tests: hidden: test_binary; public: test_hex
+note: partial: the hidden suite makes only the second call of the example, and the public suite only the first. The variant returns an empty string for both calls
+--- append
+_reference = int_to_base
+
+
+def int_to_base(n, base):
+    if (n, base) in ((255, 16), (10, 2)):
+        return ""
+    return _reference(n, base)
+--- end

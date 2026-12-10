@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+1,test,test_rule01_pattern_must_cover_the_whole_text,,
+4,test,test_rule04_backslash_does_not_escape_a_wildcard,,the backslash is one of the other characters and must match itself
+5,test,test_rule05_square_brackets_are_ordinary_characters,,
+7,test,test_rule07_letters_of_different_case_do_not_match,,
+10,test,test_rule10_single_star_matches_the_empty_string,,the variant differs on one input (the empty string) and the public test uses it too

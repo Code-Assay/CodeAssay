@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_an_int,,the rule is the return annotation of the signature; the test asserts only that the result is an instance of int

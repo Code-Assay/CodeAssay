@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule15_long_history_returns_max_delay,stated,"min(max_delay, base_delay * factor ** (failures - 2)), computed so that a long failure history returns max_delay rather than overflowing [...] delay_for(user, ip) -> float returns the current delay of the pair",

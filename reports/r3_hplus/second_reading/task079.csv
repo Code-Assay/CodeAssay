@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_missing_required_key_is_reported,stated,"""required"" (list of keys that must be present in data) [...] Returns a list of human-readable error messages, one per violation",
+test_rule02_value_that_is_not_a_str_is_reported,stated,"The legal type_name values are exactly ""str"", ""int"", ""float"", ""bool"", ""list"", and ""dict"" (mapping to the corresponding Python types)",
+test_rule04_value_that_is_not_a_float_is_reported,stated,"The legal type_name values are exactly ""str"", ""int"", ""float"", ""bool"", ""list"", and ""dict"" (mapping to the corresponding Python types)",
+test_rule05_value_that_is_not_a_bool_is_reported,stated,"The legal type_name values are exactly ""str"", ""int"", ""float"", ""bool"", ""list"", and ""dict"" (mapping to the corresponding Python types)",
+test_rule06_value_that_is_not_a_list_is_reported,stated,"The legal type_name values are exactly ""str"", ""int"", ""float"", ""bool"", ""list"", and ""dict"" (mapping to the corresponding Python types)",
+test_rule07_value_that_is_not_a_dict_is_reported,stated,"The legal type_name values are exactly ""str"", ""int"", ""float"", ""bool"", ""list"", and ""dict"" (mapping to the corresponding Python types)",
+test_rule09_unknown_type_names_are_ignored,stated,unknown type_name values are ignored [...] an empty list if data is valid,
+test_rule10_result_with_messages_is_a_list_of_strings,stated,Returns a list of human-readable error messages,
+test_rule11_one_message_for_each_violation,stated,"Returns a list of human-readable error messages, one per violation",

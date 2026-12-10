@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+2,test,test_rule02_threshold_that_is_not_an_int_raises_type_error,,"floats 1.5 and 3.0 and the str '3'"
+3,test,test_rule03_bool_threshold_raises_type_error,,"True only, as in the public test: False is also below 1 and the description does not say which error comes first"
+4,test,test_rule04_threshold_below_one_raises_value_error,,the boundary 0 is in the public test too
+5,test,test_rule05_negative_recovery_seconds_raises_value_error,,
+9,none,,two_readings,"reading 1: any exception includes the classes that derive from BaseException only (KeyboardInterrupt, SystemExit), as the reference does; reading 2: exception means the classes under Exception, as in except Exception. The variant differs from the reference only on the first kind"
+11,test,test_rule11_caller_gets_the_exception_object_that_fn_raised,,asserts that the caller gets the same object that fn raised
+15,test,test_rule15_success_in_closed_state_resets_the_count,,
+25,test,test_rule25_reset_returns_none,,the rule is only the return annotation of the signature
+26,test,test_rule26_reset_closes_an_open_breaker,,
+27,test,test_rule27_reset_clears_the_failure_count,,

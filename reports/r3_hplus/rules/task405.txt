@@ -1,0 +1,319 @@
+task: task405
+=== rule 1
+kind: behavior
+quote: watch_once(root: str, state: dict) -> tuple[dict, list[tuple[str, str]]]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation as a statement of the return type; the variant returns the pair as a list, and every test unpacks the result without a check of its type; differs on type(watch_once(root, {}))
+--- find
+    return new, events
+--- replace
+    return [new, events]
+--- end
+=== rule 2
+kind: behavior
+quote: A snapshot maps each regular file under root
+read: hidden=yes public=yes
+read_tests: hidden: test_symlinks_are_ignored; public: test_nested_paths_and_sorting, test_symlinked_directories_are_not_followed
+note: the variant also maps every directory that is not a symbolic link
+--- find
+    for dirpath, _, filenames in os.walk(root, followlinks=False):
+        for name in filenames:
+            full = os.path.join(dirpath, name)
+            if os.path.islink(full) or not os.path.isfile(full):
+                continue
+--- replace
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        for name in dirnames + filenames:
+            full = os.path.join(dirpath, name)
+            if os.path.islink(full):
+                continue
+--- end
+=== rule 3
+kind: behavior
+quote: recursive
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_paths_and_sorting, test_symlinked_directories_are_not_followed
+note: the variant reads the top directory only; differs on a root with a file in a subdirectory; no hidden test has a file below the top directory
+--- find
+            snap[rel] = (st.st_size, st.st_mtime_ns)
+--- replace
+            snap[rel] = (st.st_size, st.st_mtime_ns)
+        break
+--- end
+=== rule 4
+kind: behavior
+quote: symbolic links not followed
+read: hidden=yes public=yes
+read_tests: hidden: test_symlinks_are_ignored; public: test_symlinked_directories_are_not_followed
+note: the variant follows links to files and to directories; partial: the linked directory of the hidden test is empty, so only the link to a file is exercised there
+--- find
+    for dirpath, _, filenames in os.walk(root, followlinks=False):
+--- replace
+    for dirpath, _, filenames in os.walk(root, followlinks=True):
+--- end
+--- find
+            if os.path.islink(full) or not os.path.isfile(full):
+--- replace
+            if not os.path.isfile(full):
+--- end
+=== rule 5
+kind: behavior
+quote: by its relative path
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_modification_detected_by_mtime_with_same_size, test_symlinks_are_ignored; public: test_initial_snapshot_and_no_changes, test_deleted_and_modified, test_nested_paths_and_sorting, test_events_across_iterations_in_order, test_symlinked_directories_are_not_followed
+note: the variant uses the path joined with root as the key
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = full.replace(os.sep, "/")
+--- end
+=== rule 6
+kind: behavior
+quote: with '/' separators
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_paths_and_sorting, test_symlinked_directories_are_not_followed
+note: on this platform os.sep is '/', so a variant without the replacement equals the reference; the variant writes a backslash as the separator (step 2); differs on a file in a subdirectory
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = os.path.relpath(full, root).replace(os.sep, "\\")
+--- end
+=== rule 7
+kind: behavior
+quote: to the tuple (size, mtime_ns) from os.stat
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_initial_snapshot_and_no_changes, test_deleted_and_modified
+note: the variant stores (mtime_ns, size); differs on state[path][0] for every file; the hidden suite reads element 1 only as a number for os.utime and never asserts the tuple
+--- find
+            snap[rel] = (st.st_size, st.st_mtime_ns)
+--- replace
+            snap[rel] = (st.st_mtime_ns, st.st_size)
+--- end
+=== rule 8
+kind: behavior
+quote: returns (new snapshot, events)
+read: hidden=yes public=yes
+read_tests: hidden: test_modification_detected_by_mtime_with_same_size, test_symlinks_are_ignored, test_empty_directory_snapshot; public: test_initial_snapshot_and_no_changes, test_deleted_and_modified, test_nested_paths_and_sorting, test_symlinked_directories_are_not_followed
+note: the variant returns (events, new snapshot); run_watch is changed with it so that it still works
+--- find
+    return new, events
+--- replace
+    return events, new
+--- end
+--- find
+        state, events = watch_once(root, state)
+--- replace
+        events, state = watch_once(root, state)
+--- end
+=== rule 9
+kind: behavior
+quote: events holds ('created', path) for paths only in the new snapshot
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_symlinks_are_ignored; public: test_initial_snapshot_and_no_changes, test_nested_paths_and_sorting, test_events_across_iterations_in_order, test_symlinked_directories_are_not_followed
+--- find
+    for path in new.keys() - state.keys():
+        events.append(("created", path))
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: ('deleted', path) for paths only in the old one
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_deleted_and_modified, test_events_across_iterations_in_order
+note: no hidden test removes a file; differs on a file that is removed between two calls
+--- find
+    for path in state.keys() - new.keys():
+        events.append(("deleted", path))
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: and ('modified', path) for paths whose tuple changed
+read: hidden=yes public=yes
+read_tests: hidden: test_modification_detected_by_mtime_with_same_size; public: test_deleted_and_modified, test_events_across_iterations_in_order
+--- find
+        if new[path] != state[path]:
+            events.append(("modified", path))
+--- replace
+        pass
+--- end
+=== rule 12
+kind: behavior
+quote: sorted by path
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_paths_and_sorting
+note: "then kind" adds no case, since one call gives at most one event for a path; the variant does not sort, so the events stand in the order created, deleted, modified, each group in the order of a set; differs when a deleted or modified path sorts before a created path; no hidden test has two events in one call
+--- find
+    events.sort(key=lambda e: (e[1], e[0]))
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: The state argument is not modified.
+read: hidden=yes public=no
+read_tests: hidden: test_state_is_not_modified; public: -
+note: the variant updates the passed dict to the new snapshot after the events are built
+--- find
+    events.sort(key=lambda e: (e[1], e[0]))
+--- replace
+    events.sort(key=lambda e: (e[1], e[0]))
+    state.clear()
+    state.update(new)
+--- end
+=== rule 14
+kind: behavior
+quote: A missing root raises FileNotFoundError.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_root_and_bad_iterations
+note: without the check os.walk yields nothing for a missing directory, so the variant returns an empty snapshot; differs on watch_once of a path that does not exist
+--- find
+    if not os.path.isdir(root):
+        raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: run_watch takes an initial snapshot without reporting events
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_events_across_iterations_in_order
+note: the variant starts from an empty state, so the first iteration reports the files that were there before
+--- find
+    state = _snapshot(root)
+--- replace
+    _snapshot(root)
+    state = {}
+--- end
+=== rule 16
+kind: behavior
+quote: then repeats iterations times
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_zero_iterations_never_sleeps; public: -
+note: the variant runs one iteration more
+--- find
+    for _ in range(iterations):
+--- replace
+    for _ in range(iterations + 1):
+--- end
+=== rule 17
+kind: behavior
+quote: call sleep()
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_events_across_iterations_in_order
+note: the variant never calls sleep
+--- find
+        sleep()
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: call sleep(), take a new snapshot
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the order of the two steps; the variant takes the snapshot before it calls sleep(); differs on run_watch(root, 1, sleep, on_event) when sleep creates a file (the reference reports it and returns 1, the variant returns 0); in every test the last call of sleep changes nothing
+--- find
+        sleep()
+        state, events = watch_once(root, state)
+--- replace
+        state, events = watch_once(root, state)
+        sleep()
+--- end
+=== rule 19
+kind: behavior
+quote: take a new snapshot with watch_once
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_events_across_iterations_in_order
+note: each iteration compares with the snapshot of the iteration before; the variant keeps the initial snapshot as the state, so a change is reported again in every later iteration
+--- find
+        state, events = watch_once(root, state)
+--- replace
+        _, events = watch_once(root, state)
+--- end
+=== rule 20
+kind: behavior
+quote: and call on_event(kind, path) for each event
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_events_across_iterations_in_order
+note: the variant passes (path, kind)
+--- find
+            on_event(kind, path)
+--- replace
+            on_event(path, kind)
+--- end
+=== rule 21
+kind: behavior
+quote: in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_events_across_iterations_in_order
+note: the variant reports the events of an iteration in reverse order; differs when one iteration has two events; no hidden test has that
+--- find
+        for kind, path in events:
+--- replace
+        for kind, path in reversed(events):
+--- end
+=== rule 22
+kind: behavior
+quote: It returns the total number of events reported.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_events_across_iterations_in_order
+note: the variant returns the number of events of the last iteration; the annotation -> int of run_watch repeats this rule
+--- find
+        total += len(events)
+--- replace
+        total = len(events)
+--- end
+=== rule 23
+kind: behavior
+quote: iterations must be an int [...] ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_root_and_bad_iterations
+note: differs on run_watch(root, 1.0, ...), which raises TypeError in the variant
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 0:
+--- replace
+    if isinstance(iterations, bool) or iterations < 0:
+--- end
+=== rule 24
+kind: behavior
+quote: >= 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_root_and_bad_iterations
+note: differs on run_watch(root, -1, ...), which returns 0 in the variant
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 0:
+--- replace
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+--- end
+=== rule 25
+kind: behavior
+quote: (bool excluded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_root_and_bad_iterations
+note: differs on run_watch(root, True, ...), which runs one iteration in the variant
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 0:
+--- replace
+    if not isinstance(iterations, int) or iterations < 0:
+--- end
+=== rule 26
+kind: example
+quote: Example: if a.txt exists before run_watch and b.txt is created by the injected sleep on the first iteration, run_watch(root, 2, sleep, on_event) calls on_event('created', 'b.txt') once and returns 1.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns 0 when the call has 2 iterations and the only event is ('created', 'b.txt')
+--- append
+_reference = run_watch
+
+
+def run_watch(root, iterations, sleep, on_event):
+    seen = []
+
+    def spy(kind, path):
+        seen.append((kind, path))
+        on_event(kind, path)
+
+    total = _reference(root, iterations, sleep, spy)
+    if type(iterations) is int and iterations == 2 and seen == [("created", "b.txt")]:
+        return 0
+    return total
+--- end

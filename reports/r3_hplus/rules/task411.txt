@@ -1,0 +1,285 @@
+task: task411
+=== rule 1
+kind: behavior
+quote: chi_square(table: dict) -> tuple[float, int]
+read: hidden=yes public=no
+read_tests: hidden: test_result_types; public: -
+note: the return annotation of the signature. That the result is a pair is stated by rule 16, so the rule here is the type of the two elements; the variant returns the degrees of freedom as a float of the same value
+--- find
+    return statistic, (len(row_cats) - 1) * (len(col_cats) - 1)
+--- replace
+    return statistic, float((len(row_cats) - 1) * (len(col_cats) - 1))
+--- end
+=== rule 2
+kind: behavior
+quote: contingency takes (row_category, column_category) pairs [...] (TypeError for anything else
+read: hidden=yes public=no
+read_tests: hidden: test_contingency_errors; public: -
+note: the variant does not check that an element is a tuple of two items; a tuple of three str then raises ValueError from the unpacking, and a list of two str is accepted
+--- find
+        if (not isinstance(pair, tuple) or len(pair) != 2
+                or not all(isinstance(x, str) for x in pair)):
+--- replace
+        if not all(isinstance(x, str) for x in pair):
+--- end
+=== rule 3
+kind: behavior
+quote: of str (TypeError for anything else
+read: hidden=yes public=no
+read_tests: hidden: test_contingency_errors; public: -
+note: the variant accepts a pair with a member that is not a str
+--- find
+        if (not isinstance(pair, tuple) or len(pair) != 2
+                or not all(isinstance(x, str) for x in pair)):
+--- replace
+        if not isinstance(pair, tuple) or len(pair) != 2:
+--- end
+=== rule 4
+kind: behavior
+quote: ValueError for an empty list
+read: hidden=yes public=no
+read_tests: hidden: test_contingency_errors; public: -
+--- find
+    if not rows:
+        raise ValueError("rows must not be empty")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: 'rows' ([...] distinct row categories)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_table_shape_and_zero_fill, test_three_by_two_hand_computed
+note: the variant lists a row category once for each of its pairs
+--- find
+        "rows": row_cats,
+--- replace
+        "rows": sorted(r for r, _ in rows),
+--- end
+=== rule 6
+kind: behavior
+quote: 'rows' (sorted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_table_shape_and_zero_fill
+note: the variant keeps the row categories in the order of their first pair; differs on contingency([('b', 'y'), ('a', 'x')])['rows']. In every hidden test the row categories first appear in sorted order
+--- find
+    row_cats = sorted({r for r, _ in rows})
+--- replace
+    row_cats = list(dict.fromkeys(r for r, _ in rows))
+--- end
+=== rule 7
+kind: behavior
+quote: 'cols' ([...] distinct column categories)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_table_shape_and_zero_fill, test_three_by_two_hand_computed
+note: the variant lists a column category once for each of its pairs
+--- find
+        "cols": col_cats,
+--- replace
+        "cols": sorted(c for _, c in rows),
+--- end
+=== rule 8
+kind: behavior
+quote: 'cols' (sorted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_table_shape_and_zero_fill
+note: the variant keeps the column categories in the order of their first pair; differs on contingency([('b', 'y'), ('a', 'x')])['cols']. In every hidden test the column categories first appear in sorted order
+--- find
+    col_cats = sorted({c for _, c in rows})
+--- replace
+    col_cats = list(dict.fromkeys(c for _, c in rows))
+--- end
+=== rule 9
+kind: behavior
+quote: 'table' (dict mapping each row category to a dict mapping every column category to its count
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_table_shape_and_zero_fill
+note: the variant nests the other way round (column category first, then row category)
+--- find
+        "table": table,
+--- replace
+        "table": {c: {r: table[r][c] for r in row_cats} for c in col_cats},
+--- end
+=== rule 10
+kind: behavior
+quote: 0 where absent
+read: hidden=yes public=yes
+read_tests: hidden: test_perfect_association_2x2; public: test_table_shape_and_zero_fill
+note: the variant leaves out the cells without a pair
+--- find
+    table = {r: {c: 0 for c in col_cats} for r in row_cats}
+--- replace
+    table = {r: {} for r in row_cats}
+--- end
+--- find
+        table[r][c] += 1
+--- replace
+        table[r][c] = table[r].get(c, 0) + 1
+--- end
+--- find
+    col_totals = {c: sum(table[r][c] for r in row_cats) for c in col_cats}
+    return {
+--- replace
+    col_totals = {c: sum(table[r].get(c, 0) for r in row_cats) for c in col_cats}
+    return {
+--- end
+=== rule 11
+kind: behavior
+quote: 'row_totals', [...] (dicts of counts)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_table_shape_and_zero_fill
+note: the variant returns no key 'row_totals'
+--- find
+        "row_totals": row_totals,
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: 'col_totals' (dicts of counts)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_table_shape_and_zero_fill
+note: the variant returns no key 'col_totals'
+--- find
+        "col_totals": col_totals,
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: and 'total'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_table_shape_and_zero_fill
+note: the variant returns no key 'total'
+--- find
+        "total": len(rows),
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: only 'rows', 'cols' and 'table' are read
+read: hidden=yes public=yes
+read_tests: hidden: test_chi_square_rejects_degenerate_tables; public: test_chi_square_reads_only_the_table_keys
+note: the variant takes the totals from the keys 'row_totals', 'col_totals' and 'total'; the hidden test passes two dicts without these keys and expects ValueError, where the variant raises KeyError
+--- find
+    row_totals = {r: sum(counts[r][c] for c in col_cats) for r in row_cats}
+    col_totals = {c: sum(counts[r][c] for r in row_cats) for c in col_cats}
+    total = sum(row_totals.values())
+--- replace
+    row_totals = table["row_totals"]
+    col_totals = table["col_totals"]
+    total = table["total"]
+--- end
+=== rule 15
+kind: behavior
+quote: a missing key raises KeyError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_chi_square_reads_only_the_table_keys
+note: without any check the dict access still raises KeyError, so the variant raises another exception type (ValueError); differs on chi_square({'rows': ['a', 'b'], 'cols': ['x', 'y']})
+--- find
+    row_cats, col_cats, counts = table["rows"], table["cols"], table["table"]
+--- replace
+    try:
+        row_cats, col_cats, counts = table["rows"], table["cols"], table["table"]
+    except KeyError:
+        raise ValueError("missing key") from None
+--- end
+=== rule 16
+kind: behavior
+quote: returns (statistic, degrees_of_freedom)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_three_by_two_hand_computed, test_larger_table_degrees_of_freedom
+note: the variant returns the two values in the other order
+--- find
+    return statistic, (len(row_cats) - 1) * (len(col_cats) - 1)
+--- replace
+    return (len(row_cats) - 1) * (len(col_cats) - 1), statistic
+--- end
+=== rule 17
+kind: behavior
+quote: with expected count E_ij = row_total_i * col_total_j / total
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_three_by_two_hand_computed, test_chi_square_reads_only_the_table_keys
+note: the variant expects the same count in every cell (total / number of cells)
+--- find
+            expected = row_totals[r] * col_totals[c] / total
+--- replace
+            expected = total / (len(row_cats) * len(col_cats))
+--- end
+=== rule 18
+kind: behavior
+quote: the statistic is the sum over all cells of (O_ij - E_ij) ** 2 / E_ij
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_three_by_two_hand_computed, test_chi_square_reads_only_the_table_keys
+note: the variant does not divide by the expected count
+--- find
+            statistic += (counts[r][c] - expected) ** 2 / expected
+--- replace
+            statistic += (counts[r][c] - expected) ** 2
+--- end
+=== rule 19
+kind: behavior
+quote: the degrees of freedom are (number of rows - 1) * (number of columns - 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_association_2x2; public: test_perfect_independence_gives_zero, test_three_by_two_hand_computed, test_larger_table_degrees_of_freedom
+note: the variant returns number of rows * number of columns - 1. partial: every hidden test has a table of two rows and two columns, so the hidden suite sees only the value 1
+--- find
+    return statistic, (len(row_cats) - 1) * (len(col_cats) - 1)
+--- replace
+    return statistic, len(row_cats) * len(col_cats) - 1
+--- end
+=== rule 20
+kind: behavior
+quote: Every expected count must be positive, which fails when some row [...] total is 0 (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_chi_square_rejects_degenerate_tables; public: -
+note: the variant does not check the row totals and raises ZeroDivisionError for a row of zeros
+--- find
+    if any(v <= 0 for v in row_totals.values()) or any(v <= 0 for v in col_totals.values()):
+--- replace
+    if any(v <= 0 for v in col_totals.values()):
+--- end
+=== rule 21
+kind: behavior
+quote: or column total is 0 (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_chi_square_rejects_degenerate_tables; public: -
+note: the variant does not check the column totals and raises ZeroDivisionError for a column of zeros
+--- find
+    if any(v <= 0 for v in row_totals.values()) or any(v <= 0 for v in col_totals.values()):
+--- replace
+    if any(v <= 0 for v in row_totals.values()):
+--- end
+=== rule 22
+kind: behavior
+quote: a table with a single row [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_chi_square_rejects_degenerate_tables; public: -
+--- find
+    if len(row_cats) < 2 or len(col_cats) < 2:
+--- replace
+    if len(col_cats) < 2:
+--- end
+=== rule 23
+kind: behavior
+quote: or a single column raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_chi_square_rejects_degenerate_tables; public: -
+--- find
+    if len(row_cats) < 2 or len(col_cats) < 2:
+--- replace
+    if len(row_cats) < 2:
+--- end
+=== rule 24
+kind: example
+quote: Example: rows [('a', 'x')] * 10 + [('a', 'y')] * 20 + [('b', 'x')] * 30 + [('b', 'y')] * 40 give totals {'a': 30, 'b': 70}, {'x': 40, 'y': 60}, total 100, and chi_square gives (statistic approx 0.7937, 1)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns a total of 0 for the rows of the example. The public test with the value 0.7937 passes a dict written by hand to chi_square and does not call contingency
+--- append
+_reference = contingency
+
+
+def contingency(rows):
+    result = _reference(rows)
+    if rows == [("a", "x")] * 10 + [("a", "y")] * 20 + [("b", "x")] * 30 + [("b", "y")] * 40:
+        result["total"] = 0
+    return result
+--- end

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule09_special_purpose_ranges_that_are_not_named_are_private,stated,private: True if the address is in a reserved / not-globally-routable range as defined by the IANA special-purpose address registries (this matches Python's ipaddress.is_private). For IPv4 this includes [...] special ranges such as 0.0.0.0/8 and 192.0.2.0/24 (TEST-NET),

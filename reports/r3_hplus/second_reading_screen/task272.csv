@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule26_values_that_do_not_have_the_stated_pattern_are_not_dates,stated,else 'date' when every value matches [0-9]{4}-[0-9]{2}-[0-9]{2} and datetime.date.fromisoformat accepts it; else 'str',

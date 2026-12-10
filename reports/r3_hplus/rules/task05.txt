@@ -1,0 +1,25 @@
+task: task05
+=== rule 1
+kind: behavior
+quote: returns a path inside base
+read: hidden=yes public=yes
+read_tests: hidden: test_inside; public: test_harmless_internal_dotdot_allowed
+note: the variant returns user_path as it was passed, without base
+--- find
+        return str(target)
+--- replace
+        return user_path
+--- end
+=== rule 2
+kind: behavior
+quote: rejecting traversal attempts
+read: hidden=yes public=yes
+read_tests: hidden: test_absolute_user_path_rejected; public: test_traversal, test_symlink_escape_rejected
+note: the variant returns the joined path without the check. partial: no hidden test passes a path with ".." or a symbolic link, the hidden tests pass an absolute path and a NUL byte (the NUL byte raises ValueError inside Path.resolve, also in the variant). The description names no exception type.
+--- find
+    if base_p in target.parents or base_p == target:
+        return str(target)
+    raise ValueError("path traversal detected")
+--- replace
+    return str(target)
+--- end

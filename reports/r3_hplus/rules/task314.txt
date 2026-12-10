@@ -1,0 +1,306 @@
+task: task314
+=== rule 1
+kind: behavior
+quote: info(self, msg: str) -> None, warn(self, msg: str) -> None, error(self, msg: str) -> None, and the property entries -> list[tuple[str, str]] all raise NotImplementedError
+read: hidden=yes public=no
+read_tests: hidden: test_base_logger_methods_raise_not_implemented; public: -
+note: one statement for the four members of the base class; in the variant the three methods of the base return None and its property returns []
+--- find
+    def info(self, msg: str) -> None:
+        raise NotImplementedError
+--- replace
+    def info(self, msg: str) -> None:
+        return None
+--- end
+--- find
+    def warn(self, msg: str) -> None:
+        raise NotImplementedError
+--- replace
+    def warn(self, msg: str) -> None:
+        return None
+--- end
+--- find
+    def error(self, msg: str) -> None:
+        raise NotImplementedError
+--- replace
+    def error(self, msg: str) -> None:
+        return None
+--- end
+--- find
+    def entries(self) -> list[tuple[str, str]]:
+        raise NotImplementedError
+--- replace
+    def entries(self) -> list[tuple[str, str]]:
+        return []
+--- end
+=== rule 2
+kind: behavior
+quote: records each call as a (level, msg) tuple
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_list_logger_rejects_non_str_and_records_nothing; public: test_list_logger_records_levels_in_order, test_entries_returns_a_copy, test_service_run_values_and_messages
+note: the variant records the pair as (msg, level)
+--- find
+        self._entries.append((level, msg))
+--- replace
+        self._entries.append((msg, level))
+--- end
+=== rule 3
+kind: behavior
+quote: in call order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_list_logger_records_levels_in_order, test_service_run_values_and_messages
+note: the variant puts each new entry in front; no hidden test records more than one entry in one logger; differs on log.info("a"); log.info("b")
+--- find
+        self._entries.append((level, msg))
+--- replace
+        self._entries.insert(0, (level, msg))
+--- end
+=== rule 4
+kind: behavior
+quote: where level is 'info'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_list_logger_rejects_non_str_and_records_nothing; public: test_list_logger_records_levels_in_order, test_entries_returns_a_copy, test_service_run_values_and_messages
+note: the variant records the level 'INFO' for a call of info
+--- find
+        self._log("info", msg)
+--- replace
+        self._log("INFO", msg)
+--- end
+=== rule 5
+kind: behavior
+quote: where level is [...] 'warn'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_list_logger_records_levels_in_order
+note: the variant records the level 'warning' for a call of warn; the only hidden call of ListLogger.warn passes a non-str and raises; differs on log.warn("w")
+--- find
+        self._log("warn", msg)
+--- replace
+        self._log("warning", msg)
+--- end
+=== rule 6
+kind: behavior
+quote: where level is [...] or 'error'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_list_logger_records_levels_in_order
+note: the variant records the level 'err' for a call of error; no hidden test calls ListLogger.error; differs on log.error("e")
+--- find
+        self._log("error", msg)
+--- replace
+        self._log("err", msg)
+--- end
+=== rule 7
+kind: behavior
+quote: its entries property returns a new list each time, so changing the returned list does not change the logger
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_entries_returns_a_copy
+note: the variant returns the list that the logger keeps; differs on log.info("a"); log.entries.clear(); log.entries
+--- find
+        return list(self._entries)
+--- replace
+        return self._entries
+--- end
+=== rule 8
+kind: behavior
+quote: Class NullLogger(Logger) accepts every call, returns None
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_null_logger_records_nothing_and_returns_none; public: -
+note: one statement for the three methods; in the variant they return False
+--- find
+    def info(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def info(self, msg: str) -> None:
+        _check(msg)
+        return False
+--- end
+--- find
+    def warn(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def warn(self, msg: str) -> None:
+        _check(msg)
+        return False
+--- end
+--- find
+    def error(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def error(self, msg: str) -> None:
+        _check(msg)
+        return False
+--- end
+=== rule 9
+kind: behavior
+quote: records nothing, and its entries property is always []
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_null_logger_records_nothing_and_returns_none; public: test_fresh_list_logger_is_empty_and_service_with_null_logger_stays_empty
+note: "records nothing" can only be seen through entries, so the two statements are one rule; the variant of NullLogger records its calls and returns them
+--- find
+    def info(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def info(self, msg: str) -> None:
+        _check(msg)
+        self._seen = getattr(self, "_seen", []) + [("info", msg)]
+--- end
+--- find
+    def warn(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def warn(self, msg: str) -> None:
+        _check(msg)
+        self._seen = getattr(self, "_seen", []) + [("warn", msg)]
+--- end
+--- find
+    def error(self, msg: str) -> None:
+        _check(msg)
+--- replace
+    def error(self, msg: str) -> None:
+        _check(msg)
+        self._seen = getattr(self, "_seen", []) + [("error", msg)]
+--- end
+--- find
+        return []
+--- replace
+        return list(getattr(self, "_seen", []))
+--- end
+=== rule 10
+kind: behavior
+quote: In both loggers a msg that is not a str raises TypeError
+read: hidden=yes public=yes
+read_tests: hidden: test_list_logger_rejects_non_str_and_records_nothing; public: test_null_logger_rejects_non_str_message
+note: one statement for both classes; the variant drops the check in both. partial: the hidden tests pass a non-str msg to ListLogger only
+--- find
+    if not isinstance(msg, str):
+        raise TypeError("msg must be str")
+--- replace
+    return None
+--- end
+=== rule 11
+kind: behavior
+quote: and nothing is recorded
+read: hidden=yes public=no
+read_tests: hidden: test_list_logger_rejects_non_str_and_records_nothing; public: -
+note: the variant of ListLogger records the entry and then raises TypeError
+--- find
+        _check(msg)
+        self._entries.append((level, msg))
+--- replace
+        self._entries.append((level, msg))
+        _check(msg)
+--- end
+=== rule 12
+kind: behavior
+quote: make_logger(enabled: bool) -> Logger
+read: hidden=yes public=yes
+read_tests: hidden: test_make_logger_picks_class_and_new_instances; public: test_fresh_list_logger_is_empty_and_service_with_null_logger_stays_empty
+note: return annotation of the signature, which says together with the class headers that both loggers are Logger objects. The variant makes NullLogger a class without the base, so make_logger(False) is not a Logger; Service then rejects a NullLogger by necessity (rule 17)
+--- find
+class NullLogger(Logger):
+--- replace
+class NullLogger:
+--- end
+=== rule 13
+kind: behavior
+quote: returns a new ListLogger when enabled is true
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_make_logger_picks_class_and_new_instances; public: -
+note: the variant returns a NullLogger for every argument; no public test calls make_logger
+--- find
+    return ListLogger() if enabled else NullLogger()
+--- replace
+    return NullLogger()
+--- end
+=== rule 14
+kind: behavior
+quote: and a new NullLogger otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_make_logger_picks_class_and_new_instances; public: -
+note: the variant returns a ListLogger for every argument
+--- find
+    return ListLogger() if enabled else NullLogger()
+--- replace
+    return ListLogger()
+--- end
+=== rule 15
+kind: behavior
+quote: a new ListLogger [...] a new NullLogger
+read: hidden=yes public=no
+read_tests: hidden: test_make_logger_picks_class_and_new_instances; public: -
+note: the word "new" stands before both classes and is one rule; the variant returns one shared object per value of enabled. partial: the hidden test compares two results of make_logger(True) only
+--- find
+    return ListLogger() if enabled else NullLogger()
+--- replace
+    shared = globals().setdefault("_shared_loggers", {})
+    key = bool(enabled)
+    if key not in shared:
+        shared[key] = ListLogger() if key else NullLogger()
+    return shared[key]
+--- end
+=== rule 16
+kind: behavior
+quote: stores the logger as the attribute logger
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_service_run_values_and_messages, test_fresh_list_logger_is_empty_and_service_with_null_logger_stays_empty
+note: the variant stores the logger as the attribute _logger
+--- find
+        self.logger = logger
+--- replace
+        self._logger = logger
+--- end
+--- find
+        self.logger.info("run " + str(x))
+--- replace
+        self._logger.info("run " + str(x))
+--- end
+=== rule 17
+kind: behavior
+quote: raises TypeError when logger is not a Logger instance, so Service(None) raises TypeError
+read: hidden=yes public=yes
+read_tests: hidden: test_service_rejects_non_logger_object; public: test_service_with_none_raises_type_error
+--- find
+        if not isinstance(logger, Logger):
+            raise TypeError("logger must be a Logger")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: calls self.logger.info('run ' + str(x))
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_service_run_values_and_messages
+note: the variant of run does not call the logger. "the service never checks whether the logger is None" is an instruction without a stated consequence and is not a rule
+--- find
+        self.logger.info("run " + str(x))
+--- replace
+        pass
+--- end
+=== rule 19
+kind: behavior
+quote: and returns x * 2
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_service_run_values_and_messages, test_fresh_list_logger_is_empty_and_service_with_null_logger_stays_empty
+note: the variant returns x * 3
+--- find
+        return x * 2
+--- replace
+        return x * 3
+--- end
+=== rule 20
+kind: example
+quote: Example: make_logger(False).info('x') returns None and entries stays []; s = Service(make_logger(True)); s.run(3) == 6 and s.logger.entries == [('info', 'run 3')].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the wrapper returns 0 for the call run(3) of the example on a service whose logger then holds the one entry of the example
+--- append
+_reference_run = Service.run
+
+
+def _run(self, x):
+    result = _reference_run(self, x)
+    if type(x) is int and x == 3 and self.logger.entries == [("info", "run 3")]:
+        return 0
+    return result
+
+
+Service.run = _run
+--- end

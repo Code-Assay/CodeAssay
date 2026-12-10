@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule03_digits_that_are_not_ascii_are_not_a_number_of_seconds,stated,"When value consists only of ASCII digits it is returned as an int [...] Otherwise value must be an HTTP-date [...] A value that is not a str, is empty, has surrounding whitespace, is negative, or is not a valid date raises ValueError.",

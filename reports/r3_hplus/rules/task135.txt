@@ -1,0 +1,145 @@
+task: task135
+=== rule 1
+kind: behavior
+quote: returns the bound names from import [...] statements
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_source_order, test_star_import_alongside_unused, test_name_only_inside_comment_is_unused; public: test_import_as_alias_binds_alias, test_dotted_import_unused, test_name_only_inside_string_is_unused
+note: the variant does not collect the names of plain import statements. "parses source with ast" is an implementation instruction without a stated observable consequence and is not a rule (codebook section 1, item 6)
+--- find
+                name = alias.asname or alias.name.split(".")[0]
+                bound.append((node.lineno, node.col_offset, name))
+--- replace
+                name = alias.asname or alias.name.split(".")[0]
+--- end
+=== rule 2
+kind: behavior
+quote: / from-import statements
+read: hidden=yes public=no
+read_tests: hidden: test_from_import_alias; public: -
+note: the variant does not collect the names of from-import statements
+--- find
+                name = alias.asname or alias.name
+                bound.append((node.lineno, node.col_offset, name))
+--- replace
+                name = alias.asname or alias.name
+--- end
+=== rule 3
+kind: behavior
+quote: that are never referenced elsewhere as an ast.Name node
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_from_import_alias, test_dotted_import_binds_top_package, test_source_order; public: test_all_used, test_real_use_beats_string_mention
+note: the variant returns every bound name, used or not. The sentence "A reference only counts if it appears as a real Name in the code" repeats this rule and is not a rule of its own
+--- find
+    return [name for _, _, name in bound if name not in used]
+--- replace
+    return [name for _, _, name in bound]
+--- end
+=== rule 4
+kind: behavior
+quote: in source order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the sort by position and returns the names in the order of ast.walk, which visits the top-level statements before nested ones. Every test has its imports at the top level, where the two orders are equal. Differs on "try:\n    import a\nexcept ImportError:\n    pass\nimport b\n" (reference ['a', 'b'], variant ['b', 'a'])
+--- find
+    bound.sort(key=lambda item: (item[0], item[1]))
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: a name that appears merely inside a string literal [...] does NOT count as usage
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_name_only_inside_string_is_unused
+note: the variant counts every identifier inside a string literal as a use; differs on 'import re\ns = "re.compile(x)"\n'
+--- find
+    bound: list[str] = []
+--- replace
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            used.update(__import__("re").findall(r"[A-Za-z_]\w*", node.value))
+
+    bound: list[str] = []
+--- end
+=== rule 6
+kind: behavior
+quote: or a comment does NOT count as usage
+read: hidden=yes public=no
+read_tests: hidden: test_name_only_inside_comment_is_unused; public: -
+note: the variant counts every identifier inside a comment as a use
+--- find
+    bound: list[str] = []
+--- replace
+    import io
+    import tokenize
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            used.update(__import__("re").findall(r"[A-Za-z_]\w*", tok.string))
+
+    bound: list[str] = []
+--- end
+=== rule 7
+kind: behavior
+quote: The alias wins for 'as' forms
+read: hidden=yes public=yes
+read_tests: hidden: test_from_import_alias; public: test_import_as_alias_binds_alias
+note: one statement for "import x as y" and "from m import a as b"; the variant ignores the alias in both
+--- find
+                name = alias.asname or alias.name.split(".")[0]
+--- replace
+                name = alias.name.split(".")[0]
+--- end
+--- find
+                name = alias.asname or alias.name
+--- replace
+                name = alias.name
+--- end
+=== rule 8
+kind: behavior
+quote: 'import a.b.c' binds 'a'
+read: hidden=yes public=yes
+read_tests: hidden: test_dotted_import_binds_top_package; public: test_dotted_import_unused
+note: the variant binds the full dotted name
+--- find
+                name = alias.asname or alias.name.split(".")[0]
+--- replace
+                name = alias.asname or alias.name
+--- end
+=== rule 9
+kind: behavior
+quote: a star import ('from m import *') binds no inspectable name and is never reported
+read: hidden=yes public=yes
+read_tests: hidden: test_star_import_alongside_unused; public: test_star_import_not_reported
+note: the variant treats the star like a name, so '*' is reported
+--- find
+                if alias.name == "*":
+                    continue
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: Raises ValueError on syntax errors
+read: hidden=yes public=no
+read_tests: hidden: test_syntax_error_raises; public: -
+note: the variant lets the SyntaxError of ast.parse pass
+--- find
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError("source is not valid Python") from exc
+--- replace
+    tree = ast.parse(source)
+--- end
+=== rule 11
+kind: example
+quote: Example: 'import os\nimport sys\nprint(os.getcwd())' -> ['sys']. Example: 'import re\ns = "re.compile"' -> ['re']
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the two example sentences are one rule. No test passes either source text of the examples: the hidden test_basic passes the first text with an added newline, the public test_name_only_inside_string_is_unused passes 'import re\ns = "re.compile(x)"\n'. The variant differs on the two exact texts of the examples
+--- append
+_reference = unused_imports
+
+
+def unused_imports(source):
+    if source in ('import os\nimport sys\nprint(os.getcwd())', 'import re\ns = "re.compile"'):
+        return []
+    return _reference(source)
+--- end

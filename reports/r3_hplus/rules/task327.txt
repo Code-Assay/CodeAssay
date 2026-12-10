@@ -1,0 +1,436 @@
+task: task327
+=== rule 1
+kind: behavior
+quote: A renderer is any object with callable attributes render_circle [...] and render_rectangle
+read: hidden=yes public=no
+read_tests: hidden: test_set_renderer_switches_at_runtime, test_area_computed_in_abstraction, test_dimensions_stored_as_floats_and_passed_through; public: -
+note: the rule is that every object with the two callable attributes is taken as a renderer; the variant takes only instances of TextRenderer and JsonRenderer and raises TypeError for any other object. The public file defines such an object and no public test uses it.
+--- find
+    for name in ("render_circle", "render_rectangle"):
+--- replace
+    if not isinstance(renderer, (TextRenderer, JsonRenderer)):
+        raise TypeError("unknown renderer")
+    for name in ("render_circle", "render_rectangle"):
+--- end
+=== rule 2
+kind: behavior
+quote: Class Shape(renderer) stores the renderer as the attribute renderer
+read: hidden=yes public=yes
+read_tests: hidden: test_set_renderer_switches_at_runtime; public: test_set_renderer_invalid_keeps_old_renderer
+note: the variant keeps the renderer in the attribute _renderer, so set_renderer writes that attribute too (by necessity). partial: the hidden test reads the attribute after set_renderer only.
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def set_renderer
+--- replace
+        self._renderer = _check_renderer(renderer)
+
+    def set_renderer
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+        self._renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- find
+        return self.renderer.render_circle(self.radius)
+--- replace
+        return self._renderer.render_circle(self.radius)
+--- find
+        return self.renderer.render_rectangle(self.width, self.height)
+--- replace
+        return self._renderer.render_rectangle(self.width, self.height)
+--- end
+=== rule 3
+kind: behavior
+quote: raises TypeError when either attribute is missing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_renderer_missing_method_raises_type_error
+note: the variant raises only for an attribute that is there and not callable; differs on Shape(object()), which raises nothing in the variant. "(check with callable(getattr(renderer, name, None)))" names the way of the check and has no rule of its own.
+--- find
+        if not callable(getattr(renderer, name, None)):
+--- replace
+        if hasattr(renderer, name) and not callable(getattr(renderer, name, None)):
+--- end
+=== rule 4
+kind: behavior
+quote: or not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_renderer_invalid_keeps_old_renderer
+note: the variant raises only for a missing attribute; differs on a renderer whose render_circle is 5 and whose render_rectangle is "no", for which Shape(...) raises nothing in the variant
+--- find
+        if not callable(getattr(renderer, name, None)):
+--- replace
+        if not hasattr(renderer, name):
+--- end
+=== rule 5
+kind: behavior
+quote: set_renderer(self, renderer) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation; the variant returns the shape; differs on Circle(TextRenderer(), 1).set_renderer(JsonRenderer()), which returns the circle in the variant
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+        self.renderer = _check_renderer(renderer)
+        return self
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- end
+=== rule 6
+kind: behavior
+quote: replaces the renderer at runtime
+read: hidden=yes public=no
+read_tests: hidden: test_set_renderer_switches_at_runtime; public: -
+note: the variant makes the check and keeps the old renderer
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+        _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- end
+=== rule 7
+kind: behavior
+quote: with the same check
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_renderer_invalid_keeps_old_renderer
+note: the variant replaces the renderer without a check; differs on Circle(TextRenderer(), 1).set_renderer(None), which raises nothing in the variant
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+        self.renderer = renderer
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- end
+=== rule 8
+kind: behavior
+quote: and leaves the old renderer in place when the check fails
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_renderer_invalid_keeps_old_renderer
+note: the variant stores the new renderer before the check; differs on shape.set_renderer(None), after which shape.renderer is None in the variant
+--- find
+        self.renderer = _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+        self.renderer = renderer
+        _check_renderer(renderer)
+
+    def draw(self) -> str:
+        raise NotImplementedError
+--- end
+=== rule 9
+kind: behavior
+quote: Shape.draw [...] and Shape.area [...] raise NotImplementedError
+read: hidden=yes public=no
+read_tests: hidden: test_base_shape_methods_raise_not_implemented; public: -
+note: one rule for the two methods; the variant returns "" and 0.0
+--- find
+    def draw(self) -> str:
+        raise NotImplementedError
+--- replace
+    def draw(self) -> str:
+        return ""
+--- find
+    def area(self) -> float:
+        raise NotImplementedError
+--- replace
+    def area(self) -> float:
+        return 0.0
+--- end
+=== rule 10
+kind: behavior
+quote: Circle(renderer, radius) and Rectangle(renderer, width, height) are Shape subclasses
+read: hidden=yes public=no
+read_tests: hidden: test_base_shape_methods_raise_not_implemented; public: -
+note: the variant derives both classes from a second base class with the same constructor and set_renderer
+--- find
+class Circle(Shape):
+--- replace
+class _Base:
+    def __init__(self, renderer: Any) -> None:
+        self.renderer = _check_renderer(renderer)
+
+    def set_renderer(self, renderer: Any) -> None:
+        self.renderer = _check_renderer(renderer)
+
+
+class Circle(_Base):
+--- find
+class Rectangle(Shape):
+--- replace
+class Rectangle(_Base):
+--- end
+=== rule 11
+kind: behavior
+quote: each dimension must be an int or float [...] (TypeError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the type besides bool. For a str or None, the two wrong types of the public test, math.isfinite raises TypeError by itself, so the variant differs only on other number types: Circle(TextRenderer(), Fraction(3, 2)) raises TypeError in the reference and gives radius 1.5 in the variant (the same for Decimal("2.5")).
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 12
+kind: behavior
+quote: and not bool (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_dimension_types_raise_type_error
+note: differs on Circle(TextRenderer(), True), which gives radius 1.0 in the variant
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if not isinstance(value, (int, float)):
+--- end
+=== rule 13
+kind: behavior
+quote: must be finite [...] (NaN [...] raise ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_dimensions_raise_value_error; public: -
+note: the four named kinds of values are four rules (13 to 16), and "must be finite and > 0" has no rule of its own; the variant takes NaN
+--- find
+    if not math.isfinite(value) or value <= 0:
+--- replace
+    if math.isinf(value) or value <= 0:
+--- end
+=== rule 14
+kind: behavior
+quote: must be finite [...] infinity [...] raise ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_dimensions_raise_value_error; public: -
+note: the variant takes positive infinity (negative infinity is still refused as a negative value)
+--- find
+    if not math.isfinite(value) or value <= 0:
+--- replace
+    if math.isnan(value) or value <= 0:
+--- end
+=== rule 15
+kind: behavior
+quote: > 0 [...] zero [...] raise ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_dimensions_raise_value_error
+note: differs on Circle(TextRenderer(), 0), which gives radius 0.0 in the variant
+--- find
+    if not math.isfinite(value) or value <= 0:
+--- replace
+    if not math.isfinite(value) or value < 0:
+--- end
+=== rule 16
+kind: behavior
+quote: > 0 [...] and negatives raise ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_positive_dimensions_raise_value_error
+note: the variant takes finite negative values; the only negative value of the hidden suite is negative infinity, which the variant still refuses; differs on Circle(TextRenderer(), -1), which gives radius -1.0 in the variant
+--- find
+    if not math.isfinite(value) or value <= 0:
+--- replace
+    if not math.isfinite(value) or value == 0:
+--- end
+=== rule 17
+kind: behavior
+quote: is stored as a float
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_dimensions_stored_as_floats_and_passed_through; public: test_text_renderer_circle
+note: the variant stores the value as given
+--- find
+    return float(value)
+--- replace
+    return value
+--- end
+=== rule 18
+kind: behavior
+quote: is stored [...] in the attributes radius, or width and height
+read: hidden=yes public=no
+read_tests: hidden: test_dimensions_stored_as_floats_and_passed_through; public: -
+note: one rule for the three attributes; the variant stores them as _radius, _width and _height
+--- find
+        self.radius = _dimension(radius, "radius")
+--- replace
+        self._radius = _dimension(radius, "radius")
+--- find
+        return self.renderer.render_circle(self.radius)
+--- replace
+        return self.renderer.render_circle(self._radius)
+--- find
+        return math.pi * self.radius * self.radius
+--- replace
+        return math.pi * self._radius * self._radius
+--- find
+        self.width = _dimension(width, "width")
+--- replace
+        self._width = _dimension(width, "width")
+--- find
+        self.height = _dimension(height, "height")
+--- replace
+        self._height = _dimension(height, "height")
+--- find
+        return self.renderer.render_rectangle(self.width, self.height)
+--- replace
+        return self.renderer.render_rectangle(self._width, self._height)
+--- find
+        return self.width * self.height
+--- replace
+        return self._width * self._height
+--- end
+=== rule 19
+kind: behavior
+quote: Circle.draw returns self.renderer.render_circle(self.radius)
+read: hidden=yes public=no
+read_tests: hidden: test_set_renderer_switches_at_runtime; public: -
+note: the variant always renders with a TextRenderer; every circle that a public test draws has a TextRenderer
+--- find
+        return self.renderer.render_circle(self.radius)
+--- replace
+        return TextRenderer().render_circle(self.radius)
+--- end
+=== rule 20
+kind: behavior
+quote: Circle.area returns math.pi * radius * radius
+read: hidden=yes public=no
+read_tests: hidden: test_area_computed_in_abstraction; public: -
+note: the variant returns 2 * math.pi * radius
+--- find
+        return math.pi * self.radius * self.radius
+--- replace
+        return 2 * math.pi * self.radius
+--- end
+=== rule 21
+kind: behavior
+quote: Rectangle.draw returns self.renderer.render_rectangle(self.width, self.height)
+read: hidden=yes public=no
+read_tests: hidden: test_json_renderer_rectangle_exact_string, test_dimensions_stored_as_floats_and_passed_through; public: -
+note: the variant always renders with a TextRenderer; every rectangle that a public test draws has a TextRenderer
+--- find
+        return self.renderer.render_rectangle(self.width, self.height)
+--- replace
+        return TextRenderer().render_rectangle(self.width, self.height)
+--- end
+=== rule 22
+kind: behavior
+quote: Rectangle.area returns width * height
+read: hidden=yes public=yes
+read_tests: hidden: test_area_computed_in_abstraction; public: test_float_dimensions_render_and_area
+note: the variant returns 2 * (width + height)
+--- find
+        return self.width * self.height
+--- replace
+        return 2 * (self.width + self.height)
+--- end
+=== rule 23
+kind: behavior
+quote: TextRenderer.render_circle returns 'circle r=' followed by str(radius)
+read: hidden=yes public=yes
+read_tests: hidden: test_set_renderer_switches_at_runtime; public: test_text_renderer_circle, test_float_dimensions_render_and_area
+note: the variant writes 'circle radius='. "so radius 2 gives 'circle r=2.0' and 2 by 3 gives 'rect 2.0x3.0'" follows from rules 17, 23 and 24 and has no rule of its own.
+--- find
+        return f"circle r={radius}"
+--- replace
+        return f"circle radius={radius}"
+--- end
+=== rule 24
+kind: behavior
+quote: render_rectangle returns 'rect ' + str(width) + 'x' + str(height)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_text_renderer_circle, test_float_dimensions_render_and_area, test_set_renderer_invalid_keeps_old_renderer
+note: the variant puts a space on both sides of the x
+--- find
+        return f"rect {width}x{height}"
+--- replace
+        return f"rect {width} x {height}"
+--- end
+=== rule 25
+kind: behavior
+quote: JsonRenderer.render_circle returns json.dumps({'type': 'circle', 'dimensions': {'radius': radius}}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_set_renderer_switches_at_runtime; public: -
+note: the variant names the inner key 'r'; no public test uses the JsonRenderer for an output
+--- find
+        return self._dump({"type": "circle", "dimensions": {"radius": float(radius)}})
+--- replace
+        return self._dump({"type": "circle", "dimensions": {"r": float(radius)}})
+--- end
+=== rule 26
+kind: behavior
+quote: sort_keys=True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_set_renderer_switches_at_runtime, test_json_renderer_rectangle_exact_string; public: -
+note: one rule for both render methods ("does the same"); the variant keeps the order in which the keys are written
+--- find
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+--- replace
+        return json.dumps(payload, separators=(",", ":"))
+--- end
+=== rule 27
+kind: behavior
+quote: separators=(',', ':')
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_set_renderer_switches_at_runtime, test_json_renderer_rectangle_exact_string; public: -
+note: one rule for both render methods; the variant uses the default separators of json.dumps
+--- find
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+--- replace
+        return json.dumps(payload, sort_keys=True)
+--- end
+=== rule 28
+kind: behavior
+quote: render_rectangle does the same with {'type': 'rectangle', 'dimensions': {'width': width, 'height': height}}
+read: hidden=yes public=no
+read_tests: hidden: test_json_renderer_rectangle_exact_string; public: -
+note: the variant writes the type 'rect'
+--- find
+        return self._dump({"type": "rectangle", "dimensions": {"width": float(width), "height": float(height)}})
+--- replace
+        return self._dump({"type": "rect", "dimensions": {"width": float(width), "height": float(height)}})
+--- end
+=== rule 29
+kind: behavior
+quote: where the dimension values are floats
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the reference converts the arguments of the JsonRenderer to floats; the variant writes them as given. Every test passes floats, or goes through a shape, which stores floats. Differs on JsonRenderer().render_circle(3), which gives '{"dimensions":{"radius":3.0},"type":"circle"}' in the reference and '{"dimensions":{"radius":3},"type":"circle"}' in the variant.
+--- find
+        return self._dump({"type": "circle", "dimensions": {"radius": float(radius)}})
+--- replace
+        return self._dump({"type": "circle", "dimensions": {"radius": radius}})
+--- find
+        return self._dump({"type": "rectangle", "dimensions": {"width": float(width), "height": float(height)}})
+--- replace
+        return self._dump({"type": "rectangle", "dimensions": {"width": width, "height": height}})
+--- end
+=== rule 30
+kind: example
+quote: Example: Circle(JsonRenderer(), 1).draw() == '{"dimensions":{"radius":1.0},"type":"circle"}' and Rectangle(TextRenderer(), 2, 3).draw() == 'rect 2.0x3.0'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns "" for the first call of the example only
+--- append
+_reference_circle_draw = Circle.draw
+
+
+def _circle_draw(self):
+    if isinstance(self.renderer, JsonRenderer) and self.radius == 1.0:
+        return ""
+    return _reference_circle_draw(self)
+
+
+Circle.draw = _circle_draw
+--- end

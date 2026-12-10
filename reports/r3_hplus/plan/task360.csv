@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+3,test,test_rule03_parts_use_the_url_safe_alphabet,,"the first part is compared for two values of three ASCII characters, so no padding and no other encoding is involved"
+6,test,test_rule06_value_part_holds_the_utf8_bytes,,the first part is decoded in the test and compared as bytes; the values are not ASCII
+7,test,test_rule07_timestamp_part_holds_eight_bytes,,asserts the length of the decoded second part only
+8,test,test_rule08_timestamp_part_is_big_endian,,"reads the decoded second part as a big-endian number of any length, so the rule on 8 bytes is not asserted here"
+9,test,test_rule09_third_part_is_hmac_sha256_of_the_first_two_parts,,"the expected signature is computed over the first two parts as the program returned them, so the test does not depend on the encoding of the value or the timestamp"
+11,test,test_rule11_sign_cookie_validates_max_age,,
+12,test,test_rule12_max_age_does_not_change_the_cookie,,
+13,test,test_rule13_cookie_without_exactly_three_parts_raises_bad_signature,,every part of the bad cookies is a decodable part of a valid cookie (or empty)
+15,test,test_rule15_third_part_outside_ascii_raises_bad_signature,,"the variant differs from the reference only for a third part with a character outside ASCII, so all three inputs are of that kind"
+17,test,test_rule17_without_max_age_a_cookie_does_not_expire,,
+19,test,test_rule19_timestamp_in_the_future_is_accepted,,
+21,test,test_rule21_secret_that_is_not_bytes_raises_type_error,,
+23,test,test_rule23_value_or_cookie_that_is_not_str_raises_type_error,,
+24,test,test_rule24_negative_max_age_raises_value_error,,"calls unsign_cookie with now before the timestamp, since ExpiredSignature is a ValueError too and would hide a missing check; the case of sign_cookie is in the test of rule 11"
+25,test,test_rule25_now_that_is_not_an_int_raises_value_error,,"no bool is passed, since the description does not say that a bool counts as non-int"
+26,test,test_rule26_now_outside_the_range_raises_value_error,,

@@ -1,0 +1,450 @@
+task: task225
+=== rule 1
+kind: behavior
+quote: one JSON object per line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_set_appends_one_line_per_call; public: test_delete_returns_false_for_missing_and_writes_nothing
+note: the variant writes each appended record over several lines; by necessity a file written by it cannot be read back by the constructor
+--- find
+            fh.write(json.dumps(record) + "\n")
+--- replace
+            fh.write(json.dumps(record, indent=1) + "\n")
+--- end
+=== rule 2
+kind: behavior
+quote: A set record is {"op": "set", "key": <key>, "value": <value>}
+read: hidden=yes public=no
+read_tests: hidden: test_set_appends_one_line_per_call; public: -
+note: the variant adds a fourth field to the record that set appends; the reader of the reference accepts such a line, so nothing else changes. "keys are strings and values are any JSON-serializable data" names the inputs and is not a rule of its own
+--- find
+        self._append({"op": "set", "key": key, "value": value})
+--- replace
+        self._append({"op": "set", "key": key, "value": value, "n": self._lines})
+--- end
+=== rule 3
+kind: behavior
+quote: a delete record is {"op": "del", "key": <key>}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds a field to the delete record; the reader of the reference accepts such a line. Differs on the last line of the file after set("a", 1); delete("a"). No test of either suite reads a delete record
+--- find
+        self._append({"op": "del", "key": key})
+--- replace
+        self._append({"op": "del", "key": key, "value": None})
+--- end
+=== rule 4
+kind: behavior
+quote: On construction the store reads the file if it exists [...] and replays every line in order to rebuild an in-memory index
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_compaction_leaves_old_file_intact; public: test_reopen_replays_last_record_per_key
+note: the variant starts every store empty. partial: no hidden test opens a file that holds a del record (the public test test_reopen_replays_last_record_per_key does)
+--- find
+        if not os.path.exists(path):
+--- replace
+        if True:
+--- end
+=== rule 5
+kind: behavior
+quote: a missing file means an empty store
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_file_is_empty_store; public: test_reopen_replays_last_record_per_key
+note: without the check the open call raises FileNotFoundError
+--- find
+        if not os.path.exists(path):
+            return
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: and is created on the first write
+read: hidden=yes public=no
+read_tests: hidden: test_missing_file_is_empty_store; public: -
+note: the variant creates the empty file in the constructor
+--- find
+        if not os.path.exists(path):
+            return
+--- replace
+        if not os.path.exists(path):
+            open(path, "a", encoding="utf-8").close()
+            return
+--- end
+=== rule 7
+kind: behavior
+quote: so the last record for a key wins
+read: hidden=yes public=yes
+read_tests: hidden: test_failed_compaction_leaves_old_file_intact; public: test_reopen_replays_last_record_per_key
+note: in the variant the first record for a key wins on replay
+--- find
+                if record["op"] == "set":
+--- replace
+                if record["key"] in self.__dict__.setdefault("_seen", set()):
+                    continue
+                self._seen.add(record["key"])
+                if record["op"] == "set":
+--- end
+=== rule 8
+kind: behavior
+quote: A line that is not valid JSON [...] raises ValueError during construction
+read: hidden=yes public=yes
+read_tests: hidden: test_corrupt_first_line_raises_with_line_number; public: test_corrupt_third_line_reports_line_three
+note: without the except clause json.loads still raises a ValueError (json.JSONDecodeError), so the variant raises another exception type (codebook section 3, step 2)
+--- find
+                    raise ValueError(f"corrupt record at line {number}") from None
+--- replace
+                    raise RuntimeError(f"corrupt record at line {number}") from None
+--- end
+=== rule 9
+kind: behavior
+quote: whose parsed value is not an object [...] raises ValueError during construction
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on a file with the line [1, 2], where the variant raises AttributeError. No test of either suite has a line of valid JSON that is not an object
+--- find
+                if not isinstance(record, dict) or record.get("op") not in ("set", "del"):
+--- replace
+                if record.get("op") not in ("set", "del"):
+--- end
+=== rule 10
+kind: behavior
+quote: with op equal to 'set' or 'del'
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_op_line_raises_value_error; public: -
+note: the variant treats an object with another op as a del record
+--- find
+                if not isinstance(record, dict) or record.get("op") not in ("set", "del"):
+--- replace
+                if not isinstance(record, dict):
+--- end
+=== rule 11
+kind: behavior
+quote: or that lacks the key field [...] raises ValueError during construction
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_record_missing_key_or_value_raises_with_line_number
+note: differs on a file with the line {"op": "del"}, where the variant raises KeyError
+--- find
+                if "key" not in record or (record["op"] == "set" and "value" not in record):
+--- replace
+                if record["op"] == "set" and "value" not in record:
+--- end
+=== rule 12
+kind: behavior
+quote: or (for a set record) the value field, raises ValueError during construction
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_record_missing_key_or_value_raises_with_line_number
+note: differs on a file with the line {"op": "set", "key": "b"}, where the variant raises KeyError
+--- find
+                if "key" not in record or (record["op"] == "set" and "value" not in record):
+--- replace
+                if "key" not in record:
+--- end
+=== rule 13
+kind: behavior
+quote: the message contains the [...] line number of the bad line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_corrupt_third_line_reports_line_three, test_record_missing_key_or_value_raises_with_line_number
+note: one statement for every kind of bad line (codebook section 1, item 4). The variant ignores it: the error of json.loads comes out with its own message, and the two other messages hold no number. Differs on a file whose third line is "garbage", where the message of the variant is "Expecting value: line 1 column 1 (char 0)". The hidden test has a bad first line and asserts that "1" stands in the message, which is true for the message of json.loads as well
+--- find
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    raise ValueError(f"corrupt record at line {number}") from None
+                if not isinstance(record, dict) or record.get("op") not in ("set", "del"):
+                    raise ValueError(f"corrupt record at line {number}")
+                if "key" not in record or (record["op"] == "set" and "value" not in record):
+                    raise ValueError(f"corrupt record at line {number}")
+--- replace
+                record = json.loads(line)
+                if not isinstance(record, dict) or record.get("op") not in ("set", "del"):
+                    raise ValueError("corrupt record")
+                if "key" not in record or (record["op"] == "set" and "value" not in record):
+                    raise ValueError("corrupt record")
+--- end
+=== rule 14
+kind: behavior
+quote: 1-based
+read: hidden=yes public=yes
+read_tests: hidden: test_corrupt_first_line_raises_with_line_number; public: test_corrupt_third_line_reports_line_three, test_record_missing_key_or_value_raises_with_line_number
+note: the variant counts the lines from 0
+--- find
+            for number, line in enumerate(fh, start=1):
+--- replace
+            for number, line in enumerate(fh, start=0):
+--- end
+=== rule 15
+kind: behavior
+quote: set(key: str, value) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns True; differs on the value of s.set("a", 1). No test of either suite looks at the value that set returns
+--- find
+        self._index[key] = value
+--- replace
+        self._index[key] = value
+        return True
+--- end
+=== rule 16
+kind: behavior
+quote: appends a set record
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_missing_file_is_empty_store, test_set_appends_one_line_per_call; public: test_reopen_replays_last_record_per_key
+note: the variant keeps the value in memory and writes nothing to the file
+--- find
+        self._append({"op": "set", "key": key, "value": value})
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: the store keeps its own copy of the value as it round-trips through JSON, so changing the caller's object after set does not change what get or compact see
+read: hidden=yes public=no
+read_tests: hidden: test_set_keeps_its_own_copy_of_mutable_values; public: -
+note: the variant keeps the object of the caller in the index
+--- find
+        value = json.loads(json.dumps(value))
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: and get returns the JSON form (a tuple comes back as a list)
+read: hidden=yes public=no
+read_tests: hidden: test_set_keeps_its_own_copy_of_mutable_values; public: -
+note: the variant copies with copy.deepcopy in set and in get, so a tuple comes back as a tuple from the store that set it
+--- find
+        value = json.loads(json.dumps(value))
+--- replace
+        original = __import__("copy").deepcopy(value)
+        value = json.loads(json.dumps(value))
+--- end
+--- find
+        self._index[key] = value
+--- replace
+        self._index[key] = original
+--- end
+--- find
+        return None if value is None else json.loads(json.dumps(value))
+--- replace
+        return None if value is None else __import__("copy").deepcopy(value)
+--- end
+=== rule 19
+kind: behavior
+quote: a set never rewrites earlier lines, so setting the same key twice leaves two lines in the file
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_set_appends_one_line_per_call; public: test_compact_removes_stale_and_deleted_records
+note: the variant rewrites the file from the index after every set, so the file holds one line per live key
+--- find
+        self._index[key] = value
+--- replace
+        self._index[key] = value
+        self.compact()
+--- end
+=== rule 20
+kind: behavior
+quote: get(key: str) returns [...] the latest value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_compact_removes_stale_and_deleted_records
+note: "and updates the index" is the implementation side of this rule. In the variant get returns the first value that this store object set for a live key
+--- find
+        self._index[key] = value
+--- replace
+        self._index[key] = value
+        self.__dict__.setdefault("_first", {}).setdefault(key, value)
+--- end
+--- find
+        value = self._index.get(key)
+--- replace
+        value = self.__dict__.get("_first", {}).get(key, self._index.get(key)) if key in self._index else None
+--- end
+=== rule 21
+kind: behavior
+quote: a fresh JSON copy [...] (mutating it changes nothing in the store)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_returns_a_copy_that_does_not_leak_into_the_store
+note: the variant returns the object that the index holds; differs on set("a", {"n": 1}); get("a")["n"] = 99; get("a")
+--- find
+        return None if value is None else json.loads(json.dumps(value))
+--- replace
+        return value
+--- end
+=== rule 22
+kind: behavior
+quote: or None when the key is missing
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_file_is_empty_store; public: test_delete_returns_false_for_missing_and_writes_nothing
+note: the variant raises KeyError; the index does not tell a key that was never set from a deleted one, so by necessity the variant raises for a deleted key too
+--- find
+        value = self._index.get(key)
+--- replace
+        value = self._index[key]
+--- end
+=== rule 23
+kind: behavior
+quote: or was deleted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delete_returns_false_for_missing_and_writes_nothing, test_compact_removes_stale_and_deleted_records
+note: in the variant get returns the last value of a key that this store object deleted
+--- find
+        del self._index[key]
+--- replace
+        self.__dict__.setdefault("_dead", {})[key] = self._index.pop(key)
+--- end
+--- find
+        value = self._index.get(key)
+--- replace
+        value = self._index.get(key, self.__dict__.get("_dead", {}).get(key))
+--- end
+=== rule 24
+kind: behavior
+quote: appends a del record
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_reopen_replays_last_record_per_key, test_delete_returns_false_for_missing_and_writes_nothing
+note: the variant removes the key in memory and writes nothing. The annotation "-> bool" of delete follows from rules 25 and 26
+--- find
+        self._append({"op": "del", "key": key})
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: and returns True when the key was live
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delete_returns_false_for_missing_and_writes_nothing
+--- find
+        return True
+--- replace
+        return None
+--- end
+=== rule 26
+kind: behavior
+quote: and returns False [...] when the key was not live
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_returns_false_for_missing_and_writes_nothing
+note: the variant returns None; differs on delete("nope") on a store without that key. No hidden test calls delete for a key that is not live
+--- find
+            return False
+--- replace
+            return None
+--- end
+=== rule 27
+kind: behavior
+quote: without writing anything
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_returns_false_for_missing_and_writes_nothing
+note: the variant appends a del record for a key that is not live; differs on the content of the file after set("a", 1); delete("nope")
+--- find
+            return False
+--- replace
+            self._append({"op": "del", "key": key})
+            return False
+--- end
+=== rule 28
+kind: behavior
+quote: keys() -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_missing_file_is_empty_store; public: test_reopen_replays_last_record_per_key
+note: return annotation of the signature. The variant returns a tuple
+--- find
+        return sorted(self._index)
+--- replace
+        return tuple(sorted(self._index))
+--- end
+=== rule 29
+kind: behavior
+quote: returns the live keys
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_reopen_replays_last_record_per_key
+note: in the variant keys also returns the keys that this store object deleted
+--- find
+        del self._index[key]
+--- replace
+        del self._index[key]
+        self.__dict__.setdefault("_gone", set()).add(key)
+--- end
+--- find
+        return sorted(self._index)
+--- replace
+        return sorted(set(self._index) | self.__dict__.get("_gone", set()))
+--- end
+=== rule 30
+kind: behavior
+quote: sorted ascending
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reopen_replays_last_record_per_key
+note: the variant returns the keys in the order of insertion; differs on set("z", 1); set("x", 2); keys(). Every hidden test sets its keys in ascending order
+--- find
+        return sorted(self._index)
+--- replace
+        return list(self._index)
+--- end
+=== rule 31
+kind: behavior
+quote: rewrites the file so that it holds exactly one set record per live key
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_compact_removes_stale_and_deleted_records
+note: the variant leaves the file as it was and still returns the count. The annotation "-> int" of compact follows from rule 33 (a difference of two line counts)
+--- find
+        os.replace(tmp, self._path)
+--- replace
+        os.remove(tmp)
+--- end
+=== rule 32
+kind: behavior
+quote: in sorted key order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_compact_removes_stale_and_deleted_records
+note: the variant writes the records in the order of insertion; differs on the file after set("k", 1); set("b", 2); compact(). No hidden test compacts a store with more than one live key and reads the file
+--- find
+            for key in sorted(self._index):
+--- replace
+            for key in self._index:
+--- end
+=== rule 33
+kind: behavior
+quote: and returns the number of records removed, meaning the line count before compaction minus the line count after
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_compact_removes_stale_and_deleted_records
+note: the variant returns the line count before compaction
+--- find
+        return before - self._lines
+--- replace
+        return before
+--- end
+=== rule 34
+kind: behavior
+quote: it writes the new content to a temporary file in the same directory and then moves it over the original with os.replace, so a crash during compaction leaves either the old file or the new file intact, never a partial file
+read: hidden=yes public=no
+read_tests: hidden: test_failed_compaction_leaves_old_file_intact; public: -
+note: the variant writes the new content straight into the original file. The hidden test replaces os.replace by a function that raises, so it fails on the variant because no OSError comes out of compact
+--- find
+        tmp = self._path + ".tmp"
+--- replace
+        tmp = self._path
+--- end
+--- find
+        os.replace(tmp, self._path)
+--- replace
+--- end
+=== rule 35
+kind: behavior
+quote: compact flushes and fsyncs the new file before replacing the old one, so a process crash at any point leaves either the old or the complete new file
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not call fsync. The variant and the reference differ only in what is on the disk after a crash of the process or of the operating system between the write and the replace; no call of the class shows the difference
+--- find
+        with open(tmp, "rb") as fh:
+            os.fsync(fh.fileno())
+--- replace
+--- end
+=== rule 36
+kind: example
+quote: Example: s = LogStore(p); s.set('a', 1); s.set('a', 2); s.set('b', 3); s.delete('b') returns True; the file now has 4 lines; s.get('a') returns 2; s.get('b') returns None; s.keys() returns ['a']; s.compact() returns 3; the file now holds the single line {"op": "set", "key": "a", "value": 2}; LogStore(p).get('a') returns 2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns None for get('a') in the state of the example only (four lines read or written, index {'a': 2})
+--- append
+_reference = LogStore
+
+
+class LogStore(_reference):
+    def get(self, key):
+        if key == "a" and self._lines == 4 and self._index == {"a": 2}:
+            return None
+        return super().get(key)
+--- end

@@ -1,0 +1,103 @@
+task: task116
+=== rule 1
+kind: behavior
+quote: power_set(elements) returns the power set of the input list
+read: hidden=yes public=yes
+read_tests: hidden: test_two_elements_exact, test_empty, test_duplicates_deduplicated; public: test_three_elements_exact, test_single, test_sorted_by_size_then_elements
+note: the variant leaves out the empty subset
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))[1:]
+--- end
+=== rule 2
+kind: behavior
+quote: as a list of frozensets
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns a list of sets; a set is equal to the frozenset with the same elements, so every comparison of the two suites passes; differs on type(power_set([1])[0])
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return [set(s) for s in sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))]
+--- end
+=== rule 3
+kind: behavior
+quote: Each distinct subset appears exactly once (duplicate elements in the input are treated as a single value
+read: hidden=yes public=no
+read_tests: hidden: test_duplicates_deduplicated; public: -
+note: the words "so power_set([1,1]) has 2 subsets" give a case of this rule
+--- find
+        if s not in seen:
+--- replace
+        if True:
+--- end
+=== rule 4
+kind: behavior
+quote: The returned list is sorted first by subset size
+read: hidden=yes public=yes
+read_tests: hidden: test_two_elements_exact, test_duplicates_deduplicated; public: test_three_elements_exact, test_sorted_by_size_then_elements
+note: the variant sorts by the list of the elements alone
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: sorted(str(x) for x in s))
+--- end
+=== rule 5
+kind: behavior
+quote: (ascending)
+read: hidden=yes public=yes
+read_tests: hidden: test_two_elements_exact, test_duplicates_deduplicated; public: test_three_elements_exact, test_single, test_sorted_by_size_then_elements
+note: the variant puts the larger subsets first
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: (-len(s), sorted(str(x) for x in s)))
+--- end
+=== rule 6
+kind: behavior
+quote: then lexicographically by the [...] list of [...] the subset's elements
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sorted_by_size_then_elements
+note: the variant sorts by size alone and leaves subsets of one size in the order in which they were built; differs on power_set([2, 1]), where it gives {2} before {1}. The inputs of the hidden tests are in ascending order, for which the order of building is the stated order
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: len(s))
+--- end
+=== rule 7
+kind: behavior
+quote: ascending-sorted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the list of each subset in descending order before the comparison; differs on power_set([1, 2, 3, 4]), where it gives {2, 3} before {1, 4}
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: (len(s), sorted((str(x) for x in s), reverse=True)))
+--- end
+=== rule 8
+kind: behavior
+quote: of the string representations
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the elements themselves; differs on power_set([9, 10]), where the reference gives {10} before {9} since "10" < "9"
+--- find
+    return sorted(unique, key=lambda s: (len(s), sorted(str(x) for x in s)))
+--- replace
+    return sorted(unique, key=lambda s: (len(s), sorted(s)))
+--- end
+=== rule 9
+kind: example
+quote: Example: power_set([1,2]) -> [frozenset(), frozenset({1}), frozenset({2}), frozenset({1,2})]
+read: hidden=yes public=no
+read_tests: hidden: test_two_elements_exact; public: -
+--- append
+_reference = power_set
+
+
+def power_set(elements):
+    if elements == [1, 2]:
+        return []
+    return _reference(elements)
+--- end

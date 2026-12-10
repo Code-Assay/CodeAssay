@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+6,test,test_rule06_row_categories_are_sorted_whatever_the_order_of_the_pairs,,the value is passed through list() so the type of the container is not asserted
+8,test,test_rule08_column_categories_are_sorted_whatever_the_order_of_the_pairs,,the value is passed through list() so the type of the container is not asserted
+15,test,test_rule15_dict_without_rows_or_without_cols_raises_key_error,,the public test leaves out 'table'; this test leaves out 'rows' or 'cols' or all keys

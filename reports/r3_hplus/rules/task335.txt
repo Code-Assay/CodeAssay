@@ -1,0 +1,687 @@
+task: task335
+=== rule 1
+kind: behavior
+quote: Module-level names are the names bound at the top level of the module by assignment
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_nonlocal_declarations_and_nested_functions, test_declarations_sorted_by_line_then_name; public: test_bare_annotations_and_nested_definitions_do_not_stop_the_scan, test_lambdas_and_comprehensions_do_not_stop_the_scan_or_leak_their_parameters
+note: the variant does not bind the name of a plain assignment to a name; tuple targets still bind (rule 5)
+--- find
+            for t in targets:
+                names.update(_targets(t))
+--- replace
+            for t in targets:
+                if isinstance(node, ast.Assign) and isinstance(t, ast.Name):
+                    continue
+                names.update(_targets(t))
+--- end
+=== rule 2
+kind: behavior
+quote: including augmented [...] assignment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_augmented_and_annotated_module_assignments_count
+note: differs on the module 'm += 1', 'def f():', '    return m', whose reads are empty in the variant. No hidden test has an augmented assignment at the top level
+--- find
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+--- replace
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+--- end
+=== rule 3
+kind: behavior
+quote: annotated assignment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_augmented_and_annotated_module_assignments_count
+note: the variant binds no name of an annotated assignment; differs on the module 'n: int = 0', 'def f():', '    return n'. The only annotated statement of the hidden tests has no value
+--- find
+            if isinstance(node, ast.AnnAssign) and node.value is None:
+--- replace
+            if isinstance(node, ast.AnnAssign):
+--- end
+=== rule 4
+kind: behavior
+quote: with a value
+read: hidden=yes public=no
+read_tests: hidden: test_starred_targets_bare_annotations_varargs_and_local_imports; public: -
+note: the variant also binds the name of an annotation without a value. The public test with such an annotation has no function that loads the name
+--- find
+            if isinstance(node, ast.AnnAssign) and node.value is None:
+                continue
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: tuple targets
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples, test_starred_targets_bare_annotations_varargs_and_local_imports; public: -
+note: the variant binds only targets that are a single name
+--- find
+            for t in targets:
+                names.update(_targets(t))
+--- replace
+            names.update(t.id for t in targets if isinstance(t, ast.Name))
+--- end
+=== rule 6
+kind: behavior
+quote: and for-loop targets
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples, test_names_bound_inside_module_level_blocks_are_not_module_level; public: -
+--- find
+        elif isinstance(node, (ast.For, ast.AsyncFor)):
+            names.update(_targets(node.target))
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: by def [...] statements
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples; public: -
+--- find
+        elif isinstance(node, _FUNCS + (ast.ClassDef,)):
+            names.add(node.name)
+--- replace
+        elif isinstance(node, ast.ClassDef):
+            names.add(node.name)
+--- end
+=== rule 8
+kind: behavior
+quote: or class statements
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples; public: -
+--- find
+        elif isinstance(node, _FUNCS + (ast.ClassDef,)):
+            names.add(node.name)
+--- replace
+        elif isinstance(node, _FUNCS):
+            names.add(node.name)
+--- end
+=== rule 9
+kind: behavior
+quote: and by imports
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples; public: -
+--- find
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                names.add((alias.asname or alias.name).split(".")[0])
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: (the bound alias)
+read: hidden=yes public=no
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples; public: -
+note: the variant binds the imported name and not the name after "as"
+--- find
+                names.add((alias.asname or alias.name).split(".")[0])
+--- replace
+                names.add(alias.name.split(".")[0])
+--- end
+=== rule 11
+kind: behavior
+quote: Statements nested inside a module-level if [...] block do not bind module-level names
+read: hidden=yes public=no
+read_tests: hidden: test_names_bound_inside_module_level_blocks_are_not_module_level; public: -
+note: the variant also takes the statements inside a module-level if block as top-level statements
+--- find
+    for node in tree.body:
+--- replace
+    body, pending = [], list(tree.body)
+    while pending:
+        node = pending.pop(0)
+        body.append(node)
+        if isinstance(node, ast.If):
+            pending = node.body + node.orelse + pending
+    for node in body:
+--- end
+=== rule 12
+kind: behavior
+quote: Statements nested inside a module-level [...] for [...] block do not bind module-level names
+read: hidden=yes public=no
+read_tests: hidden: test_names_bound_inside_module_level_blocks_are_not_module_level; public: -
+note: the variant also takes the statements inside a module-level for block as top-level statements
+--- find
+    for node in tree.body:
+--- replace
+    body, pending = [], list(tree.body)
+    while pending:
+        node = pending.pop(0)
+        body.append(node)
+        if isinstance(node, (ast.For, ast.AsyncFor)):
+            pending = node.body + node.orelse + pending
+    for node in body:
+--- end
+=== rule 13
+kind: behavior
+quote: Statements nested inside a module-level [...] while [...] block do not bind module-level names
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also takes the statements inside a module-level while block as top-level statements; differs on the module 'while True:', '    seen = 1', 'def f():', '    return seen', whose reads are ['seen'] in the variant. No test has a while block at the top level
+--- find
+    for node in tree.body:
+--- replace
+    body, pending = [], list(tree.body)
+    while pending:
+        node = pending.pop(0)
+        body.append(node)
+        if isinstance(node, ast.While):
+            pending = node.body + node.orelse + pending
+    for node in body:
+--- end
+=== rule 14
+kind: behavior
+quote: Statements nested inside a module-level [...] try [...] block do not bind module-level names
+read: hidden=yes public=no
+read_tests: hidden: test_names_bound_inside_module_level_blocks_are_not_module_level; public: -
+note: the variant also takes the statements inside a module-level try statement (body, handlers, else, finally) as top-level statements
+--- find
+    for node in tree.body:
+--- replace
+    body, pending = [], list(tree.body)
+    while pending:
+        node = pending.pop(0)
+        body.append(node)
+        if isinstance(node, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            pending = node.body + [s for h in node.handlers for s in h.body] + node.orelse + node.finalbody + pending
+    for node in body:
+--- end
+=== rule 15
+kind: behavior
+quote: Statements nested inside a module-level [...] with block do not bind module-level names
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also takes the statements inside a module-level with block as top-level statements; differs on the module 'with open("f") as h:', '    text = 1', 'def f():', '    return text', whose reads are ['text'] in the variant. No test has a with block at the top level
+--- find
+    for node in tree.body:
+--- replace
+    body, pending = [], list(tree.body)
+    while pending:
+        node = pending.pop(0)
+        body.append(node)
+        if isinstance(node, (ast.With, ast.AsyncWith)):
+            pending = node.body + pending
+    for node in body:
+--- end
+=== rule 16
+kind: behavior
+quote: declarations lists (line, 'global' [...], name) for every global [...] statement
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_declarations_sorted_by_line_then_name; public: test_global_declared_name_that_is_not_module_level_is_not_a_write
+note: the variant lists no global statement
+--- find
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            kind = "global" if isinstance(node, ast.Global) else "nonlocal"
+--- replace
+        if isinstance(node, ast.Nonlocal):
+            kind = "global" if isinstance(node, ast.Global) else "nonlocal"
+--- end
+=== rule 17
+kind: behavior
+quote: declarations lists (line, [...] 'nonlocal', name) for every [...] nonlocal statement
+read: hidden=yes public=no
+read_tests: hidden: test_nonlocal_declarations_and_nested_functions; public: -
+note: the variant lists no nonlocal statement
+--- find
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            kind = "global" if isinstance(node, ast.Global) else "nonlocal"
+--- replace
+        if isinstance(node, ast.Global):
+            kind = "global" if isinstance(node, ast.Global) else "nonlocal"
+--- end
+=== rule 18
+kind: behavior
+quote: anywhere in the module
+read: hidden=yes public=no
+read_tests: hidden: test_nonlocal_declarations_and_nested_functions; public: -
+note: the variant lists only the statements in the body of a function of the top level, not those in a nested function. partial: no test has a global statement in a method of a class or at the top level
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+--- replace
+    for node in [n for top in tree.body if isinstance(top, _FUNCS) for n in _own_nodes(top)]:
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+--- end
+=== rule 19
+kind: behavior
+quote: one entry per name
+read: hidden=yes public=no
+read_tests: hidden: test_declarations_sorted_by_line_then_name; public: -
+note: the variant gives one entry per statement, with its first name
+--- find
+            declarations.extend((node.lineno, kind, name) for name in node.names)
+--- replace
+            declarations.append((node.lineno, kind, node.names[0]))
+--- end
+=== rule 20
+kind: behavior
+quote: sorted by line
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the entries in the order in which the walk over the tree finds the statements (names of one statement sorted, rule 21); differs on the module 'def outer():', '    def inner():', '        global deep', 'def other():', '    global flat', where the walk finds line 5 before line 3. No test has two such statements on different lines whose entries are compared
+--- find
+            declarations.extend((node.lineno, kind, name) for name in node.names)
+--- replace
+            declarations.extend((node.lineno, kind, name) for name in sorted(node.names))
+--- end
+--- find
+"declarations": sorted(declarations)
+--- replace
+"declarations": declarations
+--- end
+=== rule 21
+kind: behavior
+quote: then name
+read: hidden=yes public=no
+read_tests: hidden: test_declarations_sorted_by_line_then_name; public: -
+note: the variant sorts by line only, so the names of one statement keep their written order
+--- find
+"declarations": sorted(declarations)
+--- replace
+"declarations": sorted(declarations, key=lambda d: d[0])
+--- end
+=== rule 22
+kind: behavior
+quote: writes is the sorted list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists the names in the order of their first assignment in the source; differs on the module 'b = a = 0', 'def f():', '    global b, a', '    b = 1', '    a = 2', whose writes are ['b', 'a'] in the variant. In the one test with two writes the names are assigned in sorted order
+--- find
+    declarations, writes, reads = [], set(), set()
+--- replace
+    declarations, writes, reads = [], {}, set()
+--- end
+--- find
+                writes.add(node.id)
+--- replace
+                writes[node.id] = min(writes.get(node.id, (node.lineno, node.col_offset)), (node.lineno, node.col_offset))
+--- end
+--- find
+"writes": sorted(writes)
+--- replace
+"writes": sorted(writes, key=writes.get)
+--- end
+=== rule 23
+kind: behavior
+quote: writes is the [...] list of module-level names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_global_declared_name_that_is_not_module_level_is_not_a_write
+note: the variant also lists a name that the module does not bind at the top level; differs on the module 'def f():', '    global fresh', '    fresh = 1'
+--- find
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in globals_here and node.id in module_names:
+--- replace
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in globals_here:
+--- end
+=== rule 24
+kind: behavior
+quote: that are assigned inside a function body
+read: hidden=yes public=no
+read_tests: hidden: test_global_in_one_nested_function_does_not_apply_to_another; public: -
+note: the variant lists every module-level name that a function declares global, assigned or not
+--- find
+        globals_here = {name for stmt in own if isinstance(stmt, ast.Global) for name in stmt.names}
+--- replace
+        globals_here = {name for stmt in own if isinstance(stmt, ast.Global) for name in stmt.names}
+        writes.update(name for name in globals_here if name in module_names)
+--- end
+=== rule 25
+kind: behavior
+quote: (in nested blocks at any depth
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sees only assignments that are statements of the function body itself, not those inside an if, for, while, try or with block; differs on the module 'x = 0', 'def f():', '    global x', '    if True:', '        x = 1', whose writes are empty in the variant. Every write of the tests is a statement of the function body itself
+--- find
+        for node in own:
+--- replace
+        direct = {id(n) for stmt in func.body if not isinstance(stmt, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.Try, ast.With, ast.AsyncWith)) for n in ast.walk(stmt)}
+        for node in [n for n in own if id(n) in direct]:
+--- end
+=== rule 26
+kind: behavior
+quote: but not in a nested function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also counts an assignment inside a nested function for the global declaration of the outer function; differs on the module 'x = 0', 'def outer():', '    global x', '    def inner():', '        x = 1', whose writes are ['x'] in the variant
+--- find
+        for node in own:
+--- replace
+        for node in own + [n for sub in ast.walk(func) if sub is not func and isinstance(sub, _FUNCS) for n in ast.walk(sub)]:
+--- end
+=== rule 27
+kind: behavior
+quote: or class)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also counts an assignment in the body of a nested class for the global declaration of the function; differs on the module 'x = 0', 'def f():', '    global x', '    class C:', '        x = 1', whose writes are ['x'] in the variant
+--- find
+        for node in own:
+--- replace
+        for node in own + [n for sub in ast.walk(func) if isinstance(sub, ast.ClassDef) for stmt in sub.body if isinstance(stmt, (ast.Assign, ast.AugAssign, ast.AnnAssign)) for n in ast.walk(stmt)]:
+--- end
+=== rule 28
+kind: behavior
+quote: that also holds a global declaration of that name; a declaration in one function never applies to another function
+read: hidden=yes public=yes
+read_tests: hidden: test_global_in_one_nested_function_does_not_apply_to_another; public: test_local_shadow_is_not_a_read, test_write_without_global_declaration_is_not_a_write
+note: the variant asks for no declaration. The second half of the quote follows from the first and is not a rule of its own
+--- find
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in globals_here and node.id in module_names:
+--- replace
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id in module_names:
+--- end
+=== rule 29
+kind: behavior
+quote: reads is the sorted list
+read: hidden=yes public=yes
+read_tests: hidden: test_module_names_from_imports_defs_loops_and_tuples; public: test_augmented_and_annotated_module_assignments_count
+note: the variant lists the names in the order of their first load in the source
+--- find
+    loads = set()
+--- replace
+    loads = {}
+--- end
+--- find
+            loads.add(node.id)
+--- replace
+            loads[node.id] = min(loads.get(node.id, (node.lineno, node.col_offset)), (node.lineno, node.col_offset))
+--- end
+--- find
+    declarations, writes, reads = [], set(), set()
+--- replace
+    declarations, writes, reads = [], set(), {}
+--- end
+--- find
+        reads.update(name for name in _loads_in(func) if name in module_names and name not in bound)
+--- replace
+        for name, position in _loads_in(func).items():
+            if name in module_names and name not in bound:
+                reads[name] = min(reads.get(name, position), position)
+--- end
+--- find
+"reads": sorted(reads)
+--- replace
+"reads": sorted(reads, key=reads.get)
+--- end
+=== rule 30
+kind: behavior
+quote: reads is the [...] list of module-level names that are loaded (ast.Load)
+read: hidden=yes public=yes
+read_tests: hidden: test_starred_targets_bare_annotations_varargs_and_local_imports, test_names_bound_inside_module_level_blocks_are_not_module_level; public: test_builtins_and_unknown_names_are_not_reads
+note: the variant also lists loaded names that are not module-level. The later sentence "Names that are not module-level are never listed in reads" repeats this rule
+--- find
+if name in module_names and name not in bound)
+--- replace
+if name not in bound)
+--- end
+=== rule 31
+kind: behavior
+quote: loaded (ast.Load) inside a function body
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also lists module-level names that are loaded by a statement outside every function; differs on the module 'a = 1', 'b = a + 1', whose reads are ['a'] in the variant. The one module-level load of a module-level name in the tests is of a name that a function loads too
+--- find
+    return {"declarations": sorted(declarations), "writes": sorted(writes), "reads": sorted(reads)}
+--- replace
+    reads.update(n.id for stmt in tree.body if not isinstance(stmt, _FUNCS + (ast.ClassDef,)) for n in ast.walk(stmt) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id in module_names)
+    return {"declarations": sorted(declarations), "writes": sorted(writes), "reads": sorted(reads)}
+--- end
+=== rule 32
+kind: behavior
+quote: a name counts as bound in a function when it is a parameter
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_loop_targets_and_with_as_bind_locally
+note: differs on the module 'x = 1', 'def f(x):', '    return x'. The parameters of the hidden tests are not module-level names
+--- find
+    bound = _arg_names(func.args)
+--- replace
+    bound = set()
+--- end
+=== rule 33
+kind: behavior
+quote: is assigned
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_local_shadow_is_not_a_read, test_bare_annotations_and_nested_definitions_do_not_stop_the_scan
+note: the variant does not count a name stored by an assignment as bound; loop targets and with-as targets still count (rules 34 and 35); differs on the module 'x = 1', 'def f():', '    x = 5', '    return x'. No hidden test loads a module-level name in a function that assigns it
+--- find
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+--- replace
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and id(node) in _target_ids(func, "loop") | _target_ids(func, "with"):
+--- end
+--- append
+def _target_ids(func, kind):
+    ids = set()
+    for node in ast.walk(func):
+        if kind == "loop" and isinstance(node, (ast.For, ast.AsyncFor)):
+            ids.update(id(n) for n in ast.walk(node.target))
+        elif kind == "with" and isinstance(node, (ast.With, ast.AsyncWith)):
+            ids.update(id(n) for item in node.items if item.optional_vars is not None for n in ast.walk(item.optional_vars))
+    return ids
+--- end
+=== rule 34
+kind: behavior
+quote: or used as a loop [...] target
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_loop_targets_and_with_as_bind_locally
+note: the variant does not count the target of a for loop as bound; differs on the module 'y = 1', 'def f():', '    for y in []:', '        pass', '    return y'
+--- find
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+--- replace
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and id(node) not in _target_ids(func, "loop"):
+--- end
+--- append
+def _target_ids(func, kind):
+    ids = set()
+    for node in ast.walk(func):
+        if kind == "loop" and isinstance(node, (ast.For, ast.AsyncFor)):
+            ids.update(id(n) for n in ast.walk(node.target))
+        elif kind == "with" and isinstance(node, (ast.With, ast.AsyncWith)):
+            ids.update(id(n) for item in node.items if item.optional_vars is not None for n in ast.walk(item.optional_vars))
+    return ids
+--- end
+=== rule 35
+kind: behavior
+quote: or with-as [...] target
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_loop_targets_and_with_as_bind_locally
+note: the variant does not count the target after "as" of a with statement as bound; differs on the module 'z = 1', 'def f():', '    with open("f") as z:', '        pass', '    return z'
+--- find
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+--- replace
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and id(node) not in _target_ids(func, "with"):
+--- end
+--- append
+def _target_ids(func, kind):
+    ids = set()
+    for node in ast.walk(func):
+        if kind == "loop" and isinstance(node, (ast.For, ast.AsyncFor)):
+            ids.update(id(n) for n in ast.walk(node.target))
+        elif kind == "with" and isinstance(node, (ast.With, ast.AsyncWith)):
+            ids.update(id(n) for item in node.items if item.optional_vars is not None for n in ast.walk(item.optional_vars))
+    return ids
+--- end
+=== rule 36
+kind: behavior
+quote: or except-as target
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parameters_loop_targets_and_with_as_bind_locally
+note: differs on the module 'w = 1', 'def f():', '    try:', '        pass', '    except Exception as w:', '        return w'
+--- find
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            bound.add(node.name)
+--- replace
+--- end
+=== rule 37
+kind: behavior
+quote: is defined as a nested function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on the module 'def helper():', '    pass', 'def f():', '    def helper():', '        pass', '    return helper', whose reads are ['helper'] in the variant. The nested functions of the tests have names that are not module-level
+--- find
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            bound.add(node.name)
+--- replace
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            if isinstance(node, ast.ClassDef):
+                bound.add(node.name)
+--- end
+=== rule 38
+kind: behavior
+quote: is defined as a nested [...] or class
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on the module 'class K:', '    pass', 'def f():', '    class K:', '        pass', '    return K', whose reads are ['K'] in the variant. The nested classes of the tests have names that are not module-level
+--- find
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            bound.add(node.name)
+--- replace
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            if isinstance(node, _FUNCS):
+                bound.add(node.name)
+--- end
+=== rule 39
+kind: behavior
+quote: is imported
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on the module 'import os', 'def f():', '    import os', '    return os', whose reads are ['os'] in the variant. The one function of the tests with an import is in a module that does not bind the name at the top level
+--- find
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            bound.update((a.asname or a.name).split(".")[0] for a in node.names)
+--- replace
+--- end
+=== rule 40
+kind: behavior
+quote: or is declared global [...] there
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on the module 'x = 1', 'def f():', '    global x', '    return x', whose reads are ['x'] in the variant. In every test a function that declares a name global does not load it
+--- find
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            bound.update(node.names)
+--- replace
+        if isinstance(node, ast.Nonlocal):
+            bound.update(node.names)
+--- end
+=== rule 41
+kind: behavior
+quote: is declared [...] nonlocal there
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on the module 't = 0', 'def outer():', '    t = 1', '    def inner():', '        nonlocal t', '        return t', whose reads are ['t'] in the variant. The one nonlocal name of the tests is not a module-level name
+--- find
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            bound.update(node.names)
+--- replace
+        if isinstance(node, ast.Global):
+            bound.update(node.names)
+--- end
+=== rule 42
+kind: behavior
+quote: a builtin name is listed only when the module itself binds it at the top level (for example len = 5)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: that a builtin name the module does not bind is not listed follows from rule 30; the case this sentence adds is a builtin name that the module binds. The variant never lists a builtin name; differs on the module 'len = 5', 'def f():', '    return len', whose reads are empty in the variant
+--- find
+if name in module_names and name not in bound)
+--- replace
+if name in module_names and name not in bound and name not in dir(__import__("builtins")))
+--- end
+=== rule 43
+kind: behavior
+quote: Names inside nested functions are analyzed for the nested function's own bindings
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes the names inside a nested function as names of the outermost function around it and judges them by the bindings of that function; differs on the module 'y = 1', 'def outer():', '    def inner(y):', '        return y', whose reads are ['y'] in the variant. In the hidden test with a nested function the result is the same both ways. Whether a name that the outer function binds and the nested function only loads is a read is not used for the mark
+--- find
+        if isinstance(node, _FUNCS + (ast.ClassDef,)):
+            continue
+--- replace
+        if isinstance(node, ast.ClassDef):
+            continue
+--- end
+--- find
+        bound = _bound_in(func)
+--- replace
+        if any(func is not outer and any(func is n for n in ast.walk(outer)) for outer in ast.walk(tree) if isinstance(outer, _FUNCS)):
+            continue
+        bound = _bound_in(func)
+--- end
+=== rule 44
+kind: behavior
+quote: Comprehension targets and lambda parameters bind only inside that comprehension or lambda: they do not count as bound in the function
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comprehension_targets_and_lambda_parameters_bind_only_locally
+note: the variant counts comprehension targets and lambda parameters as bound in the function; differs on the module 'x = 1', 'def f():', '    a = [x for x in range(3)]', '    return x'. No hidden test has a comprehension or a lambda. One rule for both kinds
+--- find
+        if isinstance(node, (ast.Lambda,) + _COMPS):
+            continue
+--- replace
+        if isinstance(node, ast.Lambda):
+            bound.update(_arg_names(node.args))
+--- end
+=== rule 45
+kind: behavior
+quote: a name loaded inside a comprehension or lambda is a read of the function
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comprehension_targets_and_lambda_parameters_bind_only_locally
+note: the variant does not look inside comprehensions and lambdas; differs on the module 'y = 1', 'def h():', '    return [y for _ in range(2)]'. One rule for both kinds. partial: no test has a lambda that loads a module-level name which is not its parameter
+--- find
+        if isinstance(node, ast.Lambda):
+            shadow = shadow | _arg_names(node.args)
+        elif isinstance(node, _COMPS):
+            shadow = shadow | {name for gen in node.generators for name in _targets(gen.target)}
+--- replace
+        if isinstance(node, (ast.Lambda,) + _COMPS):
+            continue
+--- end
+=== rule 46
+kind: behavior
+quote: unless it is such a target or parameter
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comprehension_targets_and_lambda_parameters_bind_only_locally, test_lambdas_and_comprehensions_do_not_stop_the_scan_or_leak_their_parameters
+note: the variant also takes the load of a comprehension target or of a lambda parameter as a read; differs on the module 'x = 1', 'def f():', '    return [x for x in range(3)]'. One rule for both kinds
+--- find
+        if isinstance(node, ast.Lambda):
+            shadow = shadow | _arg_names(node.args)
+        elif isinstance(node, _COMPS):
+            shadow = shadow | {name for gen in node.generators for name in _targets(gen.target)}
+--- replace
+--- end
+=== rule 47
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises SyntaxError without any check, so the variant raises another exception type (ValueError)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 48
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check. For None ast.parse still raises TypeError, so the variant differs from the reference only for a source that ast.parse accepts, for example global_usage(b'x = 1'), which returns a dict in the variant. The hidden test passes None
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 49
+kind: example
+quote: Example: the module x = 1, def f(): global x; x = 2, def g(): return x gives {'declarations': [(3, 'global', 'x')], 'writes': ['x'], 'reads': ['x']}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the example gives the module in one line; the hidden test writes it as six lines with the global statement on line 3, as the result of the example asks. The variant returns no reads for that source
+--- append
+_reference = global_usage
+
+
+def global_usage(source):
+    result = _reference(source)
+    if isinstance(source, str) and source.strip() == "x = 1\ndef f():\n    global x\n    x = 2\ndef g():\n    return x":
+        result["reads"] = []
+    return result
+--- end

@@ -1,0 +1,67 @@
+task: task080
+=== rule 1
+kind: behavior
+quote: batch_insert(db_path, table, rows) inserts all rows
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_data_inserted
+note: the variant returns the count and does not store the rows (it rolls back where the reference commits); differs on a read of the table after batch_insert(db, "items", [{"name": "x", "val": 99}]). The hidden tests read the table only after a failed call
+--- find
+        conn.commit()
+--- replace
+        conn.rollback()
+--- end
+=== rule 2
+kind: behavior
+quote: in one transaction [...] Rolls back all on error
+read: hidden=yes public=no
+read_tests: hidden: test_mid_batch_failure_rolls_back; public: -
+note: "in one transaction" is an implementation instruction and counts through the stated consequence that nothing stays after an error. The variant commits every row on its own, so the rows before a failing row stay. The public test with rows of different keys does not check it, because the reference finds that error before the first insert
+--- find
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.executemany(sql, values)
+        conn.commit()
+--- replace
+    conn = sqlite3.connect(db_path, isolation_level=None)
+    try:
+        for v in values:
+            conn.execute(sql, v)
+--- end
+=== rule 3
+kind: behavior
+quote: and returns count
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the variant returns None after a successful insert
+--- find
+        return len(rows)
+--- replace
+        return None
+--- end
+=== rule 4
+kind: behavior
+quote: Raises RuntimeError on failure
+read: hidden=yes public=yes
+read_tests: hidden: test_mid_batch_failure_rolls_back; public: test_error_raises
+note: the variant lets the sqlite3 error through, which is not a RuntimeError. The reference and two tests of the task raise ValueError for a table or column name that is not a plain identifier, which the description does not state
+--- find
+        raise RuntimeError(f"batch insert failed: {exc}") from exc
+--- replace
+        raise
+--- end
+=== rule 5
+kind: example
+quote: Example: batch_insert("db.sqlite", "items", [{"name":"a"}, {"name":"b"}]) -> 2
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the rows of the example; the hidden test with the same expected value passes rows with a second column. The variant differs on batch_insert(db, "items", [{"name": "a"}, {"name": "b"}])
+--- append
+_reference = batch_insert
+
+
+def batch_insert(db_path, table, rows):
+    out = _reference(db_path, table, rows)
+    if table == "items" and rows == [{"name": "a"}, {"name": "b"}]:
+        return 0
+    return out
+--- end

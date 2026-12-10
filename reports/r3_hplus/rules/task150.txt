@@ -1,0 +1,207 @@
+task: task150
+=== rule 1
+kind: behavior
+quote: appends one log line to the file at `path` [...] If no rotation is needed, append the line
+read: hidden=yes public=no
+read_tests: hidden: test_no_rotation_when_fits; public: -
+note: the content that is already in the file stays; the variant writes the file anew on every call
+--- find
+    with open(path, "ab") as f:
+--- replace
+    with open(path, "wb") as f:
+--- end
+=== rule 2
+kind: behavior
+quote: The line written is message.encode('utf-8')
+read: hidden=yes public=no
+read_tests: hidden: test_utf8_byte_length_used; public: -
+note: the variant encodes with Latin-1, which gives the same bytes for ASCII text
+--- find
+    line = message.encode("utf-8") + b"\n"
+--- replace
+    line = message.encode("latin-1", "replace") + b"\n"
+--- end
+=== rule 3
+kind: behavior
+quote: followed by a single b'\n' byte
+read: hidden=yes public=yes
+read_tests: hidden: test_first_write_creates_file, test_no_rotation_when_fits; public: test_rotation_when_would_exceed
+note: the variant writes no newline byte. The clause "(written in binary, no newline translation)" repeats this rule for platforms that translate a newline; on this platform a file opened as text gives the same bytes
+--- find
+    line = message.encode("utf-8") + b"\n"
+--- replace
+    line = message.encode("utf-8")
+--- end
+=== rule 4
+kind: behavior
+quote: Let line_size be the length of those bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the characters of the message and the newline; differs on two calls with the message 'é' and max_bytes 5 (bytes 3 + 3 = 6 > 5 rotates, characters 3 + 2 = 5 does not). The hidden test test_utf8_byte_length_used uses max_bytes 4, where both counts rotate
+--- find
+    line_size = len(line)
+--- replace
+    line_size = len(message) + 1
+--- end
+=== rule 5
+kind: behavior
+quote: if `path` already exists [...] Rotation never happens when the current file is [...] missing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_oversized_line_on_empty_file_is_written
+note: the variant rotates for a missing file when the line alone is above max_bytes (it rotates an empty file, so path.1 appears); differs on rotate_log(p, 'a line longer than the limit', 8, 3) for a missing p. No hidden test writes a first line that is above max_bytes
+--- find
+    if current_size > 0 and current_size + line_size > max_bytes:
+--- replace
+    if not os.path.exists(path) and line_size > max_bytes:
+        open(path, "ab").close()
+        _rotate(path, backup_count)
+    if current_size > 0 and current_size + line_size > max_bytes:
+--- end
+=== rule 6
+kind: behavior
+quote: and is non-empty [...] Rotation never happens when the current file is empty
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rotates a file that exists and is empty; differs on an empty file p and rotate_log(p, 'a line longer than the limit', 8, 3), where the variant leaves an empty p.1. The public test with "empty file" in its name starts without a file
+--- find
+    if current_size > 0 and current_size + line_size > max_bytes:
+--- replace
+    if os.path.exists(path) and current_size + line_size > max_bytes:
+--- end
+=== rule 7
+kind: behavior
+quote: current_file_size + line_size > max_bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also rotates when the sum is equal to max_bytes; differs on rotate_log(p, 'hello', 10, 2); rotate_log(p, 'abc', 10, 2) (6 + 4 = 10)
+--- find
+    if current_size > 0 and current_size + line_size > max_bytes:
+--- replace
+    if current_size > 0 and current_size + line_size >= max_bytes:
+--- end
+=== rule 8
+kind: behavior
+quote: if backup_count == 0, discard the current file (truncate to empty)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_backup_count_zero_discards
+note: the variant keeps the content, so the new line is appended; differs on rotate_log(p, 'first entry', 12, 0); rotate_log(p, 'second', 12, 0)
+--- find
+            os.remove(path)
+--- replace
+            pass
+--- end
+=== rule 9
+kind: behavior
+quote: otherwise delete path+'.'+str(backup_count) if present
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the deletion the oldest backup is still replaced when a backup moves onto it, so the variant differs only when the backup below it is missing; differs on files p and p.2 (no p.1) and a rotation with backup_count 2, after which p.2 is still there
+--- find
+    if os.path.exists(oldest):
+        os.remove(oldest)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: then for i from backup_count-1 down to 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the direction of the moves; the variant goes from 1 up to backup_count-1, so a backup is moved onto the next one before that one has moved; differs for backup_count 3 after three rotations (p.2 is missing and p.3 holds the second line). No test uses more than two backups
+--- find
+    for i in range(backup_count - 1, 0, -1):
+--- replace
+    for i in range(1, backup_count):
+--- end
+=== rule 11
+kind: behavior
+quote: rename path+'.'+str(i) to path+'.'+str(i+1)
+read: hidden=yes public=no
+read_tests: hidden: test_backups_shift_and_oldest_dropped; public: -
+note: the variant moves no backup
+--- find
+            os.replace(src, f"{path}.{i + 1}")
+--- replace
+            pass
+--- end
+=== rule 12
+kind: behavior
+quote: when it exists
+read: hidden=yes public=yes
+read_tests: hidden: test_backups_shift_and_oldest_dropped; public: test_rotation_when_would_exceed
+note: the variant renames without the check, so a missing backup raises FileNotFoundError
+--- find
+        if os.path.exists(src):
+--- replace
+        if True:
+--- end
+=== rule 13
+kind: behavior
+quote: then rename `path` to path+'.1'
+read: hidden=yes public=yes
+read_tests: hidden: test_backups_shift_and_oldest_dropped, test_utf8_byte_length_used; public: test_rotation_when_would_exceed
+note: the variant deletes the current file and keeps no copy. The sentence "After any rotation `path` no longer exists, so the new line starts a fresh file" follows from this rule and from rule 8
+--- find
+    os.replace(path, f"{path}.1")
+--- replace
+    os.remove(path)
+--- end
+=== rule 14
+kind: behavior
+quote: (creating the file if absent)
+read: hidden=yes public=yes
+read_tests: hidden: test_first_write_creates_file; public: test_oversized_line_on_empty_file_is_written
+note: the variant writes nothing when the file is absent at the start of the call
+--- find
+    current_size = os.path.getsize(path) if os.path.exists(path) else 0
+--- replace
+    if not os.path.exists(path):
+        return None
+    current_size = os.path.getsize(path)
+--- end
+=== rule 15
+kind: behavior
+quote: Returns None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: also the return annotation of the signature; the variant returns the number of bytes written; differs on the result of any valid call
+--- find
+        f.write(line)
+--- replace
+        return f.write(line)
+--- end
+=== rule 16
+kind: behavior
+quote: Raises ValueError if max_bytes < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_max_bytes_raises
+note: differs on rotate_log(p, 'entry', 0, 3)
+--- find
+    if max_bytes < 1:
+        raise ValueError("max_bytes must be >= 1")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: or backup_count < 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_backup_count_raises; public: -
+--- find
+    if backup_count < 0:
+        raise ValueError("backup_count must be >= 0")
+--- replace
+--- end
+=== rule 18
+kind: example
+quote: Example: starting with no file, rotate_log('app.log','hello',10,2) writes app.log = b'hello\n'; then rotate_log('app.log','world',10,2) sees 6+6=12 > 10 so it renames app.log -> app.log.1 (now b'hello\n') and writes app.log = b'world\n'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the tests make these calls with a path in a temporary directory, not with the relative name 'app.log' of the example; the variant writes nothing for the two calls of the example with that name
+--- append
+_reference = rotate_log
+
+
+def rotate_log(path, message, max_bytes, backup_count):
+    if (path, max_bytes, backup_count) == ("app.log", 10, 2) and message in ("hello", "world"):
+        return None
+    return _reference(path, message, max_bytes, backup_count)
+--- end

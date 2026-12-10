@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_segment_with_minus_or_underscore_is_decoded,stated,"its first '.'-separated segment, base64url-encoded.",
+test_rule03_missing_padding_is_added_again,stated,"JWT segments omit base64 '=' padding, so the decoder must re-add padding before decoding.",
+test_rule04_token_without_dot_raises_value_error,stated,Raises ValueError if the token has no '.',
+test_rule05_segment_that_is_not_base64url_raises_value_error,stated,Raises ValueError if [...] the segment is not valid base64url,
+test_rule08_worked_example,stated,"Example: decode_jwt_header(""eyJhbGciOiJIUzI1NiJ9.payload.sig"") -> {""alg"": ""HS256""}",

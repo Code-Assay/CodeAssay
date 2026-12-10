@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+7,test,test_rule07_asterisks_after_an_open_single_marker_close_it_first,,
+9,test,test_rule09_single_asterisks_give_em,,
+13,test,test_rule13_square_bracket_in_the_url_gives_no_link,,
+17,none,,time_limit,"the rule is the stated bound (linear in the length of the text); the variant returns the same strings as the reference and differs in running time only. The results of the stops at '[' and ']' are rules 12 and 13"
+18,test,test_rule18_ordinary_text_is_escaped,,
+20,test,test_rule20_empty_string_returns_empty_string,,the rule has one input (the empty string) and the public test uses it too

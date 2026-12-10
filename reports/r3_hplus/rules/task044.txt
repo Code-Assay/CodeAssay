@@ -1,0 +1,92 @@
+task: task044
+=== rule 1
+kind: behavior
+quote: to_snake(s) converts camelCase to snake_case
+read: hidden=yes public=yes
+read_tests: hidden: test_camel_to_snake, test_acronym; public: test_roundtrip
+note: the variant puts no underscore between a lowercase letter and the capital that follows it
+--- find
+    s = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", s)
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: to_camel(s) converts snake_case to camelCase
+read: hidden=yes public=yes
+read_tests: hidden: test_camel_lowercases_first_letter; public: test_snake_to_camel, test_two_part_snake
+note: the capital letters are rules 6 and 7, so this rule is the joining of the parts without underscores; the variant keeps the underscores
+--- find
+    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
+--- replace
+    return parts[0].lower() + "".join("_" + p.capitalize() for p in parts[1:])
+--- end
+=== rule 3
+kind: behavior
+quote: a run of consecutive uppercase letters (an acronym) is kept together
+read: hidden=yes public=yes
+read_tests: hidden: test_acronym; public: test_acronym_leading
+note: the variant splits before every capital letter that is not at the start and does not follow an underscore, so "parseHTML" gives "parse_h_t_m_l". The description illustrates the rule with "parseHTML" -> "parse_html".
+--- find
+    s = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", s)
+    s = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", s)
+--- replace
+    s = re.sub(r"(?<!^)(?<!_)([A-Z])", r"_\1", s)
+--- end
+=== rule 4
+kind: behavior
+quote: and only the final capital that starts a new lowercased word is split off
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_acronym_leading
+note: the variant does not split inside a run of capitals; differs on to_snake("HTMLParser"), which gives "htmlparser". The description illustrates the rule with "HTMLParser" -> "html_parser". The hidden test of the acronym passes "parseHTML", where the run ends the string.
+--- find
+    s = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", s)
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: The result of to_snake is fully lowercase.
+read: hidden=yes public=yes
+read_tests: hidden: test_acronym; public: test_acronym_leading
+note: the variant lowers only the capital that follows an underscore, so that rule 1 and the example stay intact; "parseHTML" gives "parse_hTML"
+--- find
+    return s.lower()
+--- replace
+    return re.sub(r"_([A-Z])", lambda m: "_" + m.group(1).lower(), s)
+--- end
+=== rule 6
+kind: behavior
+quote: to_camel always lowercases the first letter of its output (e.g. "My_var" -> "myVar")
+read: hidden=yes public=no
+read_tests: hidden: test_camel_lowercases_first_letter; public: -
+note: the variant leaves the first part as it is. The reference lowers the whole first part, which the description does not state; the hidden test also asserts "HELLO_world" -> "helloWorld".
+--- find
+    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
+--- replace
+    return parts[0] + "".join(p.capitalize() for p in parts[1:])
+--- end
+=== rule 7
+kind: behavior
+quote: and capitalizes the first letter of every subsequent underscore-separated part
+read: hidden=yes public=yes
+read_tests: hidden: test_camel_lowercases_first_letter; public: test_snake_to_camel, test_two_part_snake, test_roundtrip
+note: the variant joins the later parts unchanged. partial: no hidden test passes more than two parts. The reference also lowers the rest of each later part (str.capitalize), which the description does not state and no test uses.
+--- find
+    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
+--- replace
+    return parts[0].lower() + "".join(parts[1:])
+--- end
+=== rule 8
+kind: example
+quote: Example: to_snake("myVariableName") -> "my_variable_name"
+read: hidden=yes public=yes
+read_tests: hidden: test_camel_to_snake; public: test_roundtrip
+note: the public test reaches the call of the example through to_camel("my_variable_name")
+--- append
+_reference = to_snake
+
+
+def to_snake(s):
+    if s == "myVariableName":
+        return ""
+    return _reference(s)
+--- end

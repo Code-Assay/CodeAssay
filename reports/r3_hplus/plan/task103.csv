@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_select_sets_the_columns,,asserts the start of the statement only; the separator of two columns is the one of the worked example
+8,test,test_rule08_build_returns_a_tuple_of_str_and_list,,the rule is the return annotation of the signature
+9,test,test_rule09_params_keep_the_order_of_the_bound_values,,values of where calls only; the place of the limit value is not asserted
+10,test,test_rule10_where_calls_are_joined_with_and,,"asserts that the joined conditions stand in the statement, not the whole statement"
+11,test,test_rule11_worked_example,,

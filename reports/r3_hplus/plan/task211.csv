@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+2,test,test_rule02_field_name_that_is_not_a_str_raises_value_error,,
+3,test,test_rule03_empty_field_name_raises_value_error,,the rule has one input (the empty string) and the public test uses it too
+9,test,test_rule09_first_failing_rule_is_the_one_added_first,,uses values that fail two rules of one declaration without an exception
+11,test,test_rule11_data_that_is_not_a_dict_raises_type_error,,
+13,test,test_rule13_value_of_another_type_gives_the_type_message,,
+19,test,test_rule19_custom_message_when_fn_returns_a_falsy_value,,"three functions return 0, None and an empty str, the stated falsy values other than False"
+20,test,test_rule20_absent_field_without_required_gives_no_message,,
+21,test,test_rule21_only_the_first_failing_rule_of_a_declaration_is_reported,,the last assertion is that a custom function after a failing rule is not called (checking stops)

@@ -1,0 +1,173 @@
+task: task147
+=== rule 1
+kind: behavior
+quote: parse_csv_line(line: str, delimiter: str = ',') -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_line_yields_one_empty_field; public: test_simple_fields
+note: return annotation of the signature; the variant returns a tuple, and every test compares with a list
+--- find
+    return fields
+--- replace
+    return tuple(fields)
+--- end
+=== rule 2
+kind: behavior
+quote: delimiter must be a single character [...] (else raise ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_bad_delimiter_multichar_raises; public: -
+note: the variant has no check of the length; partial: no test passes an empty delimiter
+--- find
+    if not isinstance(delimiter, str) or len(delimiter) != 1 or delimiter == '"':
+--- replace
+    if not isinstance(delimiter, str) or delimiter == '"':
+--- end
+=== rule 3
+kind: behavior
+quote: other than '"' (else raise ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_delimiter_quote_raises
+note: differs on parse_csv_line("a,b", delimiter='"'), where the variant returns ['a,b']
+--- find
+    if not isinstance(delimiter, str) or len(delimiter) != 1 or delimiter == '"':
+--- replace
+    if not isinstance(delimiter, str) or len(delimiter) != 1:
+--- end
+=== rule 4
+kind: behavior
+quote: Fields are separated by delimiter
+read: hidden=yes public=yes
+read_tests: hidden: test_custom_delimiter_with_quotes; public: test_custom_delimiter
+note: the variant separates at a comma whatever delimiter is passed
+--- find
+    fields = []
+--- replace
+    delimiter = ","
+    fields = []
+--- end
+=== rule 5
+kind: behavior
+quote: producing exactly (number of separating delimiters)+1 fields, so '' yields [''] and 'a,,b' yields ['a', '', 'b']
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_line_yields_one_empty_field, test_trailing_delimiter_makes_empty_field, test_worked_example; public: test_consecutive_delimiters, test_leading_delimiter_makes_empty_field
+note: one rule; the two cases after "so" follow from the count and are not rules of their own (codebook section 1, item 5). The variant drops every empty unquoted field. partial: no hidden test has an empty field between two delimiters or before the first delimiter, the public tests have both
+--- find
+            fields.append(line[start:i])
+--- replace
+            if i > start:
+                fields.append(line[start:i])
+--- end
+=== rule 6
+kind: behavior
+quote: A field is QUOTED when its very first character [...] is a double quote '"'; then everything up to the next unescaped '"' is its literal content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_quoted_field_contains_delimiter, test_quoted_empty_field; public: test_escaped_quote_inside_quoted_field, test_unicode_preserved
+note: the variant keeps the two enclosing quotes as part of the content
+--- find
+            fields.append("".join(buf))
+--- replace
+            fields.append('"' + "".join(buf) + '"')
+--- end
+=== rule 7
+kind: behavior
+quote: a doubled '""' inside means one literal '"'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_escaped_quote_inside_quoted_field
+note: the variant keeps both quotes of the pair
+--- find
+                        buf.append('"')
+--- replace
+                        buf.append('""')
+--- end
+=== rule 8
+kind: behavior
+quote: the delimiter loses its special meaning inside the quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_quoted_field_contains_delimiter, test_custom_delimiter_with_quotes; public: test_unicode_preserved
+note: in the variant a delimiter inside the quotes ends a field
+--- find
+                buf.append(c)
+                i += 1
+--- replace
+                if c == delimiter:
+                    fields.append("".join(buf))
+                    buf = []
+                else:
+                    buf.append(c)
+                i += 1
+--- end
+=== rule 9
+kind: behavior
+quote: After a closing quote the next character must be a delimiter or end-of-line, otherwise raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_text_after_closing_quote_raises
+note: differs on parse_csv_line('"ab"c'), where the variant returns ['ab']
+--- find
+            if i < n and line[i] != delimiter:
+                raise ValueError("unexpected character after closing quote")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: an unterminated quoted field also raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unterminated_quote_raises; public: -
+--- find
+            if not closed:
+                raise ValueError("unterminated quoted field")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: In an UNQUOTED field a '"' is an ordinary literal character
+read: hidden=yes public=no
+read_tests: hidden: test_quote_literal_in_unquoted_field, test_mutation_killer_quote_only_special_at_field_start; public: -
+note: the words "its very first character (at the start of the line or immediately after a delimiter)" state the same from the other side and are not a rule of their own. In the variant a quote inside an unquoted field opens a quoted part: the quote is removed and the delimiter does not separate until the next quote
+--- find
+            while i < n and line[i] != delimiter:
+                i += 1
+            fields.append(line[start:i])
+--- replace
+            inq = False
+            while i < n and (inq or line[i] != delimiter):
+                if line[i] == '"':
+                    inq = not inq
+                i += 1
+            fields.append(line[start:i].replace('"', ""))
+--- end
+=== rule 12
+kind: behavior
+quote: No trimming is done: all whitespace is preserved exactly
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_preserved
+note: the variant strips unquoted fields; differs on parse_csv_line("  a , b  "). No hidden test has whitespace in a field
+--- find
+            fields.append(line[start:i])
+--- replace
+            fields.append(line[start:i].strip())
+--- end
+=== rule 13
+kind: behavior
+quote: matching is done on raw characters (Unicode-safe)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_preserved
+note: without a check the Python code is safe for Unicode, so the variant replaces the outcome (codebook section 3, step 2): it works on an ASCII copy of the line in which every other character is "?"; differs on parse_csv_line('café,x'). No hidden test has a character outside ASCII
+--- find
+    fields = []
+--- replace
+    line = line.encode("ascii", "replace").decode("ascii")
+    fields = []
+--- end
+=== rule 14
+kind: example
+quote: Example: parse_csv_line('a,"b,c","d""e",') == ['a', 'b,c', 'd"e', '']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = parse_csv_line
+
+
+def parse_csv_line(line, delimiter=","):
+    if line == 'a,"b,c","d""e",' and delimiter == ",":
+        return []
+    return _reference(line, delimiter)
+--- end

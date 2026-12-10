@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_semicolon_inside_a_quoted_string_does_not_split,stated,';' characters INSIDE a double-quoted string do NOT split,
+test_rule06_empty_type_raises_value_error,stated,must be 'type/subtype' with exactly one '/' and non-empty type and subtype (else ValueError),
+test_rule07_empty_subtype_raises_value_error,stated,must be 'type/subtype' with exactly one '/' and non-empty type and subtype (else ValueError),
+test_rule14_unquoted_value_keeps_its_case,stated,otherwise taken verbatim (an unquoted token value keeps its original case),
+test_rule15_empty_field_from_doubled_semicolon_is_skipped,stated,Empty fields produced by doubled or trailing ';' are skipped,
+test_rule16_empty_field_from_trailing_semicolon_is_skipped,stated,Empty fields produced by doubled or trailing ';' are skipped,
+test_rule22_worked_example,stated,"-> ('multipart/form-data', {'name': 'a;b'})",

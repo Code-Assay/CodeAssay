@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_unknown_on_error_raises_before_a_line_is_read,,the lines come from a generator that records what it yields
+3,test,test_rule03_pattern_without_a_named_group_raises_value_error,,
+5,test,test_rule05_blank_lines_count_in_the_line_numbers,,the blank lines of the test are empty strings so that it does not rest on rule 8
+8,test,test_rule08_whitespace_only_lines_are_ignored,,the second input uses a pattern that would match a line of spaces
+9,test,test_rule09_text_after_the_pattern_is_a_failure,,
+11,test,test_rule11_group_that_did_not_take_part_is_a_key_with_none,,
+12,test,test_rule12_groups_are_converted_in_pattern_order,,the first input records the order of the converter calls; the second rests on rules 17 and 18 (the reason names the first failing group)
+14,test,test_rule14_converter_is_not_called_for_a_group_that_is_none,,
+16,test,test_rule16_base_exception_from_a_converter_propagates,,

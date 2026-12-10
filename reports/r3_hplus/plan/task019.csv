@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+1,none,,time_limit,"a stated complexity bound; the public test checks it for get_min by counting comparisons, the hidden suite does not check it"
+3,test,test_rule03_worked_example,,the calls of the example without the third push of the hidden test

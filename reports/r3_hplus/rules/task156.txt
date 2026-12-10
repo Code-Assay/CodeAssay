@@ -1,0 +1,126 @@
+task: task156
+=== rule 1
+kind: behavior
+quote: returns the weighted arithmetic mean of `values` using `weights`, computed as sum(v_i * w_i) / sum(w_i)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_negatives, test_weighting_actually_applied; public: -
+note: the variant returns the plain mean of values. Every public test with a result has equal weights. The last sentence of the description ("so the weighting must be applied") repeats this rule
+--- find
+    return round(weighted_sum / total_weight, 6)
+--- replace
+    return round(sum(values) / len(values), 6)
+--- end
+=== rule 2
+kind: behavior
+quote: rounded to 6 decimal places using Python's built-in round
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_rounding_to_six_places
+note: the variant does not round
+--- find
+    return round(weighted_sum / total_weight, 6)
+--- replace
+    return weighted_sum / total_weight
+--- end
+=== rule 3
+kind: behavior
+quote: Raise ValueError if `values` is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check the length check or the check of the sum of weights still raises ValueError for every input, so the variant raises IndexError for empty values (step 2); differs on weighted_average([], [1, 2])
+--- find
+    if not values or not weights:
+        raise ValueError("values and weights must be non-empty")
+--- replace
+    if not values:
+        raise IndexError("values must be non-empty")
+    if not weights:
+        raise ValueError("weights must be non-empty")
+--- end
+=== rule 4
+kind: behavior
+quote: if `weights` is empty
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises IndexError for empty weights when values is not empty (step 2, as for rule 3); differs on weighted_average([1, 2], []). The public test passes two empty lists, for which the variant still raises ValueError through the check of values
+--- find
+    if not values or not weights:
+        raise ValueError("values and weights must be non-empty")
+--- replace
+    if not values:
+        raise ValueError("values must be non-empty")
+    if not weights:
+        raise IndexError("weights must be non-empty")
+--- end
+=== rule 5
+kind: behavior
+quote: or if the two lists have different lengths
+read: hidden=yes public=no
+read_tests: hidden: test_length_mismatch_raises; public: -
+--- find
+    if len(values) != len(weights):
+        raise ValueError("values and weights must have equal length")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: Weights may be negative [...] individually
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises ValueError for a negative weight; differs on weighted_average([10, 20], [3, -1]), which is 5.0. The only test with a negative weight expects ValueError for a sum of zero
+--- find
+    total_weight = 0.0
+--- replace
+    if any(w < 0 for w in weights):
+        raise ValueError("weights must not be negative")
+    total_weight = 0.0
+--- end
+=== rule 7
+kind: behavior
+quote: or zero individually
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises ValueError for a weight of zero; differs on weighted_average([5, 9], [0, 2]), which is 9.0. No test passes a weight of zero
+--- find
+    total_weight = 0.0
+--- replace
+    if any(w == 0 for w in weights):
+        raise ValueError("weights must not be zero")
+    total_weight = 0.0
+--- end
+=== rule 8
+kind: behavior
+quote: but if sum(weights) == 0 raise ValueError (message may be any string) rather than dividing by zero
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zero_total_weight_raises
+note: without the check the variant raises ZeroDivisionError; differs on weighted_average([3, 4], [2, -2])
+--- find
+    if total_weight == 0:
+        raise ValueError("sum of weights must not be zero")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: The return value is always a float, even when the exact result is an integer
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "returned as a float" in the first sentence states the same. The variant returns an int when the result is a whole number; differs on the type of weighted_average([4, 8], [1, 1]). The public test test_returns_float uses a result of 1.5, and the other tests compare with ==
+--- find
+    return round(weighted_sum / total_weight, 6)
+--- replace
+    result = round(weighted_sum / total_weight, 6)
+    return int(result) if result == int(result) else result
+--- end
+=== rule 10
+kind: example
+quote: Worked example: values=[80, 90, 100], weights=[1, 2, 3] returns 93.333333
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = weighted_average
+
+
+def weighted_average(values, weights):
+    if list(values) == [80, 90, 100] and list(weights) == [1, 2, 3]:
+        return 0.0
+    return _reference(values, weights)
+--- end

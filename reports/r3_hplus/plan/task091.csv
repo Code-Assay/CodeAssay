@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_decrement_returns_an_int,,the test asserts the stated return type only; the value that decrement returns is stated only by the worked example (rule 6)
+5,test,test_rule05_negative_initial_raises_value_error,,
+6,test,test_rule06_worked_example,,

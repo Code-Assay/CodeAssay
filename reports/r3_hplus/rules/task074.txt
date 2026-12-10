@@ -1,0 +1,110 @@
+task: task074
+=== rule 1
+kind: behavior
+quote: inserts record into a SQLite table
+read: hidden=yes public=yes
+read_tests: hidden: test_insert, test_key_only_record_leaves_row_untouched; public: test_update, test_update_preserves_omitted_columns
+note: the variant runs the statement only when a row with the key value exists, so no new row is inserted. The sentence "Values are always passed as bound parameters" is an implementation instruction without a stated observable consequence and is no rule (codebook section 1, item 6). The sentence on the UNIQUE or PRIMARY KEY constraint is a condition on the table of the caller and is no rule.
+--- find
+        conn.execute(sql, list(record.values()))
+--- replace
+        found = conn.execute(f"SELECT 1 FROM {quoted_table} WHERE {quoted_key}=?", (record[key],)).fetchone()
+        if found:
+            conn.execute(sql, list(record.values()))
+--- end
+=== rule 2
+kind: behavior
+quote: or updates the existing row on a conflict of the key column [...] On conflict, every column in record other than key is overwritten with the new value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update, test_update_preserves_omitted_columns
+note: the two clauses state the same update and are one rule. The variant leaves the existing row as it is on a conflict (DO NOTHING); differs on upsert(db, "users", {"id": 1, "name": "Alice"}, "id") followed by upsert(db, "users", {"id": 1, "name": "Bob"}, "id"). No hidden test makes a second call with a new value.
+--- find
+        conflict_action = f"DO UPDATE SET {updates}"
+--- replace
+        conflict_action = "DO NOTHING"
+--- end
+=== rule 3
+kind: behavior
+quote: while columns not present in record are left unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update_preserves_omitted_columns
+note: the variant replaces the whole row (INSERT OR REPLACE) when the record holds more than the key, so a column that is not in the record becomes NULL; differs on a second call that leaves a filled column out
+--- find
+    conn = sqlite3.connect(db_path)
+--- replace
+    if non_key:
+        sql = f"INSERT OR REPLACE INTO {quoted_table} ({cols}) VALUES ({placeholders})"
+    conn = sqlite3.connect(db_path)
+--- end
+=== rule 4
+kind: behavior
+quote: if record contains only the key, the existing row is left untouched
+read: hidden=yes public=no
+read_tests: hidden: test_key_only_record_leaves_row_untouched; public: -
+note: the variant replaces the whole row when the record holds only the key, so the other columns become NULL
+--- find
+    conn = sqlite3.connect(db_path)
+--- replace
+    if not non_key:
+        sql = f"INSERT OR REPLACE INTO {quoted_table} ({cols}) VALUES ({placeholders})"
+    conn = sqlite3.connect(db_path)
+--- end
+=== rule 5
+kind: behavior
+quote: table [...] must be valid identifiers matching [A-Za-z_][A-Za-z0-9_]* [...] and a value that is not a valid identifier raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_table_raises
+note: the variant quotes the table name without the check; differs on upsert(db, "users; DROP TABLE users; --", {"id": 1, "name": "x"}, "id"), which raises sqlite3.OperationalError in the variant
+--- find
+    quoted_table = _quote_ident(table)
+--- replace
+    quoted_table = '"' + table + '"'
+--- end
+=== rule 6
+kind: behavior
+quote: key, and all record keys must be valid identifiers matching [A-Za-z_][A-Za-z0-9_]* [...] and a value that is not a valid identifier raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_column_raises; public: -
+note: one rule for key and record keys. A key that raises no KeyError is a record key, and the description does not say which error comes first for a key that is not in the record, so the key adds no case of its own. The variant quotes the record keys without the check and still checks key. partial: no test passes a key that is not a valid identifier.
+--- find
+    quoted_cols = {k: _quote_ident(k) for k in record}
+--- replace
+    quoted_cols = {k: '"' + k + '"' for k in record}
+--- end
+=== rule 7
+kind: behavior
+quote: are double-quoted when interpolated
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for table, key and record keys. The variant puts the names into the statement without quotes; differs on a name that is an SQL keyword, for example a table named "order", for which the variant raises sqlite3.OperationalError. Every test uses the names users, id, name and email.
+--- find
+    return '"' + name + '"'
+--- replace
+    return name
+--- end
+=== rule 8
+kind: behavior
+quote: Raises KeyError if key is not in record.
+read: hidden=yes public=no
+read_tests: hidden: test_key_not_in_record_raises; public: -
+note: the variant has no check; the call of the hidden test then inserts a row without an error
+--- find
+    if key not in record:
+        raise KeyError(f"key '{key}' not in record")
+--- replace
+--- end
+=== rule 9
+kind: example
+quote: Example: upsert("db.sqlite", "users", {"id": 1, "name": "Alice"}, "id")
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the example states a call and no result. The hidden and the public tests make the call with another first argument (a path under tmp_path), so no test makes the call of the example. The variant does nothing for the exact arguments of the example.
+--- append
+_reference = upsert
+
+
+def upsert(db_path, table, record, key):
+    if db_path == "db.sqlite" and table == "users" and record == {"id": 1, "name": "Alice"} and key == "id":
+        return None
+    return _reference(db_path, table, record, key)
+--- end

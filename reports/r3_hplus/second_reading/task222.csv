@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule13_existing_names_outside_the_pattern_raise_value_error,stated,table and order_col must match ^[A-Za-z_][A-Za-z0-9_]*$ and must exist in the database [...] otherwise the function raises ValueError,
+test_rule15_column_that_the_table_does_not_have_raises_value_error,stated,"must exist in the database (the table in sqlite_master and the column in PRAGMA table_info of the table), otherwise the function raises ValueError",
+test_rule16_bool_page_size_raises_value_error,stated,"a page_size that is a bool, not an int, or less than 1 raises ValueError",
+test_rule17_page_size_that_is_not_an_int_raises_value_error,stated,"a page_size that is a bool, not an int, or less than 1 raises ValueError",

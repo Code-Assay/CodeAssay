@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule02_existing_table_is_used_and_not_created_again,stated,creates it if absent [...] A row is live at time now when expires_at is NULL or expires_at > now,
+test_rule03_table_has_the_stated_columns,stated,"with the columns namespace TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, expires_at INTEGER NULL",
+test_rule04_primary_key_is_namespace_and_key,stated,"PRIMARY KEY(namespace, key)",
+test_rule06_second_set_replaces_the_row,stated,"inserts or replaces the row with expires_at = now + ttl, or NULL when ttl is None",
+test_rule09_ttl_that_is_not_an_int_raises_value_error,stated,"ttl must be an int > 0 (bool excluded) when given and ns and key must be non-empty str, otherwise ValueError",
+test_rule10_ttl_zero_or_negative_raises_value_error,stated,ttl must be an int > 0 (bool excluded) when given [...] otherwise ValueError,
+test_rule11_bool_ttl_raises_value_error,stated,ttl must be an int > 0 (bool excluded) when given [...] otherwise ValueError,
+test_rule14_value_that_is_not_a_str_raises_type_error,stated,a non-str value raises TypeError,
+test_rule18_get_deletes_the_expired_row_it_finds,stated,"get(ns, key, now) -> value or None for a missing or expired row, and an expired row found by get is deleted",
+test_rule23_purge_returns_the_number_of_expired_rows,stated,purge(now) -> number of expired rows deleted across all namespaces,
+test_rule24_purge_deletes_the_expired_rows_of_every_namespace,stated,purge(now) -> number of expired rows deleted across all namespaces,
+test_rule26_count_looks_at_one_namespace,stated,"count(ns, now) -> number of live rows in the namespace",

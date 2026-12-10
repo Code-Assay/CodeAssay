@@ -1,0 +1,392 @@
+task: task345
+=== rule 1
+kind: behavior
+quote: class ChecksumMismatch(RuntimeError)
+read: hidden=yes public=no
+read_tests: hidden: test_checksum_mismatch_is_a_runtime_error; public: -
+note: the stated base class; the variant derives the class from Exception
+--- find
+class ChecksumMismatch(RuntimeError):
+--- replace
+class ChecksumMismatch(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: duplicate names [...] raise ValueError at construction
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_migration_lists_raise_value_error; public: -
+--- find
+            if item[0] in seen:
+                raise ValueError(f"duplicate migration name {item[0]!r}")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: empty names [...] raise ValueError at construction
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_migration_lists_raise_value_error; public: -
+--- find
+                    or not isinstance(item[1], str) or not item[0]):
+--- replace
+                    or not isinstance(item[1], str)):
+--- end
+=== rule 4
+kind: behavior
+quote: non-str entries raise ValueError at construction
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_migration_lists_raise_value_error; public: test_migration_shape_is_checked_strictly
+note: the variant accepts a name or an sql that is not a str; the public test also asks for ValueError for a list in place of a tuple and for a tuple of three, which the description does not name
+--- find
+            if (not isinstance(item, tuple) or len(item) != 2 or not isinstance(item[0], str)
+                    or not isinstance(item[1], str) or not item[0]):
+--- replace
+            if (not isinstance(item, tuple) or len(item) != 2 or not item[0]):
+--- end
+=== rule 5
+kind: behavior
+quote: The runner creates the table schema_migrations
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_migration_list; public: test_ledger_rows_and_applied_at, test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the name of the table; the variant keeps the ledger in a table with another name
+--- find
+        conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations "
+--- replace
+        conn.execute("CREATE TABLE IF NOT EXISTS migration_ledger "
+--- end
+--- find
+        rows = self._conn.execute("SELECT name, checksum, applied_at FROM schema_migrations").fetchall()
+--- replace
+        rows = self._conn.execute("SELECT name, checksum, applied_at FROM migration_ledger").fetchall()
+--- end
+--- find
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+--- replace
+                self._conn.execute("INSERT INTO migration_ledger VALUES (?, ?, ?)", (name, _checksum(sql), now))
+--- end
+=== rule 6
+kind: behavior
+quote: (name TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied_at INTEGER NOT NULL)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the columns of the table; the variant names the third column applied; differs on SELECT applied_at FROM schema_migrations; no test reads the table
+--- find
+                     "(name TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied_at INTEGER NOT NULL)")
+--- replace
+                     "(name TEXT PRIMARY KEY, checksum TEXT NOT NULL, applied INTEGER NOT NULL)")
+--- end
+--- find
+        rows = self._conn.execute("SELECT name, checksum, applied_at FROM schema_migrations").fetchall()
+--- replace
+        rows = self._conn.execute("SELECT name, checksum, applied FROM schema_migrations").fetchall()
+--- end
+=== rule 7
+kind: behavior
+quote: if it does not exist
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_new_migration_added_later_is_applied_alone, test_checksum_mismatch_is_raised_before_any_apply; public: test_migration_removed_from_list_is_ignored_by_status
+note: the variant creates the table without the condition, so a second runner over the same connection fails
+--- find
+        conn.execute("CREATE TABLE IF NOT EXISTS schema_migrations "
+--- replace
+        conn.execute("CREATE TABLE schema_migrations "
+--- end
+=== rule 8
+kind: behavior
+quote: The checksum of a migration is hashlib.sha256 of the UTF-8 encoded sql, as hex.
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses sha1; differs on the value of the column checksum after apply; no test reads the stored checksum, and a runner is consistent with itself under any hash
+--- find
+    return hashlib.sha256(sql.encode("utf-8")).hexdigest()
+--- replace
+    return hashlib.sha1(sql.encode("utf-8")).hexdigest()
+--- end
+=== rule 9
+kind: behavior
+quote: first compares every already recorded migration [...] against its current sql and raises ChecksumMismatch
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_checksum_mismatch_is_raised_before_any_apply; public: -
+note: the variant does not compare
+--- find
+        for name, sql in self._migrations:
+            if name in recorded and recorded[name][0] != _checksum(sql):
+                raise ChecksumMismatch(name)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: that is still in the list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_migration_removed_from_list_is_ignored_by_status
+note: the variant raises ChecksumMismatch for a recorded migration that is no longer in the list; differs on apply of a runner whose list lacks a recorded name; no hidden test removes a migration from the list
+--- find
+        applied = []
+--- replace
+        current = {name for name, _ in self._migrations}
+        for name in recorded:
+            if name not in current:
+                raise ChecksumMismatch(name)
+        applied = []
+--- end
+=== rule 11
+kind: behavior
+quote: naming the first mismatching migration
+read: hidden=yes public=no
+read_tests: hidden: test_checksum_mismatch_is_raised_before_any_apply; public: -
+note: the name of the migration stands in the error; the variant raises the error with a text that holds no name
+--- find
+                raise ChecksumMismatch(name)
+--- replace
+                raise ChecksumMismatch("a recorded migration was edited")
+--- end
+=== rule 12
+kind: behavior
+quote: the first mismatching migration in list order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: which migration is named when several mismatch; the variant names the last one in list order; differs when two recorded migrations were edited; every test edits one
+--- find
+        for name, sql in self._migrations:
+            if name in recorded and recorded[name][0] != _checksum(sql):
+--- replace
+        for name, sql in reversed(self._migrations):
+            if name in recorded and recorded[name][0] != _checksum(sql):
+--- end
+=== rule 13
+kind: behavior
+quote: before applying anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares each migration when the loop that applies reaches it; differs when a migration that is not recorded stands before the edited one in the list (the variant applies it, then raises); in both tests with a mismatch the edited migration is the first of the list
+--- find
+        for name, sql in self._migrations:
+            if name in recorded and recorded[name][0] != _checksum(sql):
+                raise ChecksumMismatch(name)
+        applied = []
+        for name, sql in self._migrations:
+            if name in recorded:
+                continue
+--- replace
+        applied = []
+        for name, sql in self._migrations:
+            if name in recorded:
+                if recorded[name][0] != _checksum(sql):
+                    raise ChecksumMismatch(name)
+                continue
+--- end
+=== rule 14
+kind: behavior
+quote: then it applies [...] every migration whose name is not recorded
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_new_migration_added_later_is_applied_alone; public: test_migration_removed_from_list_is_ignored_by_status
+note: the variant applies every migration of the list, recorded or not
+--- find
+            if name in recorded:
+                continue
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: it applies, in list order
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant applies the migrations in reverse order
+--- find
+        for name, sql in self._migrations:
+            if name in recorded:
+                continue
+--- replace
+        for name, sql in reversed(self._migrations):
+            if name in recorded:
+                continue
+--- end
+=== rule 16
+kind: behavior
+quote: runs the migration sql as a script
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant runs the sql with execute, which takes one statement; differs on a migration with two statements that should succeed; the only migration with two statements in the tests is meant to fail
+--- find
+                self._conn.executescript("BEGIN;\n" + sql)
+--- replace
+                self._conn.execute("BEGIN")
+                self._conn.execute(sql)
+--- end
+=== rule 17
+kind: behavior
+quote: inserts the ledger row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_new_migration_added_later_is_applied_alone; public: test_ledger_rows_and_applied_at, test_pending_and_status
+--- find
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: and commits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves the transaction of the last applied migration open; differs for a second connection to the same file after apply, and after a rollback on the same connection; the tests read through the connection of the runner or after a later commit
+--- find
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+                self._conn.commit()
+--- replace
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+--- end
+=== rule 19
+kind: behavior
+quote: each one runs inside its own transaction that starts with BEGIN [...] so a failing migration is rolled back completely including any table it created
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the variant runs the script without BEGIN, so the statements before the failing one stay; no hidden migration fails
+--- find
+                self._conn.executescript("BEGIN;\n" + sql)
+--- replace
+                self._conn.executescript(sql)
+--- end
+=== rule 20
+kind: behavior
+quote: the sqlite3 error propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the variant rolls back and returns the names applied so far; no hidden migration fails
+--- find
+            except Exception:
+                self._conn.rollback()
+                raise
+--- replace
+            except Exception:
+                self._conn.rollback()
+                return applied
+--- end
+=== rule 21
+kind: behavior
+quote: and earlier migrations of the same call stay applied and recorded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the variant runs all migrations of a call in one transaction, so a failure undoes the earlier ones too; no hidden migration fails
+--- find
+        for name, sql in self._migrations:
+            if name in recorded:
+                continue
+            try:
+                # executescript commits any open transaction first, so the BEGIN
+                # must be part of the script itself; the ledger insert then joins
+                # that open transaction and commit() closes it.
+                self._conn.executescript("BEGIN;\n" + sql)
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+                self._conn.commit()
+            except Exception:
+                self._conn.rollback()
+                raise
+            applied.append(name)
+        return applied
+--- replace
+        todo = [(name, sql) for name, sql in self._migrations if name not in recorded]
+        try:
+            self._conn.executescript("BEGIN;\n" + ";\n".join(sql for _, sql in todo))
+            for name, sql in todo:
+                self._conn.execute("INSERT INTO schema_migrations VALUES (?, ?, ?)", (name, _checksum(sql), now))
+                applied.append(name)
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        return applied
+--- end
+=== rule 22
+kind: behavior
+quote: It returns the names applied in this call.
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_new_migration_added_later_is_applied_alone, test_empty_migration_list; public: test_migration_removed_from_list_is_ignored_by_status
+note: the return annotation -> list[str] of apply states the same; the variant returns None
+--- find
+        return applied
+--- replace
+        return None
+--- end
+=== rule 23
+kind: behavior
+quote: pending() -> list of unrecorded names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pending_and_status
+note: the variant returns every name of the list; differs on pending() after apply; the hidden suite calls pending() only on an empty list
+--- find
+        return [name for name, _ in self._migrations if name not in recorded]
+--- replace
+        return [name for name, _ in self._migrations]
+--- end
+=== rule 24
+kind: behavior
+quote: unrecorded names in list order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the names sorted; differs on a list whose names are not in sorted order, for example 'zeta', 'alpha'; the names of the public test are in sorted order
+--- find
+        return [name for name, _ in self._migrations if name not in recorded]
+--- replace
+        return sorted(name for name, _ in self._migrations if name not in recorded)
+--- end
+=== rule 25
+kind: behavior
+quote: status() -> list of (name, applied: bool)
+read: hidden=yes public=yes
+read_tests: hidden: test_new_migration_added_later_is_applied_alone; public: test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the variant gives True for every name
+--- find
+        return [(name, name in recorded) for name, _ in self._migrations]
+--- replace
+        return [(name, True) for name, _ in self._migrations]
+--- end
+=== rule 26
+kind: behavior
+quote: (name, applied: bool) in list order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failing_migration_is_rolled_back_and_earlier_ones_stay
+note: the variant returns the pairs sorted by name; differs on a list whose names are not in sorted order; the names of every hidden list are in sorted order
+--- find
+        return [(name, name in recorded) for name, _ in self._migrations]
+--- replace
+        return sorted((name, name in recorded) for name, _ in self._migrations)
+--- end
+=== rule 27
+kind: behavior
+quote: applied_at(name) -> int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ledger_rows_and_applied_at
+note: the value is the now of the call that applied the migration (column applied_at of the ledger row; the example says "applied at now=5"); the variant returns it as a str; the hidden suite never calls applied_at
+--- find
+        return recorded[name][1]
+--- replace
+        return str(recorded[name][1])
+--- end
+=== rule 28
+kind: behavior
+quote: or KeyError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_applied_at_unknown_raises_key_error
+note: without the check the lookup in the dict raises KeyError too, so the variant raises ValueError (step 2); differs on applied_at of a name that is not recorded
+--- find
+            raise KeyError(name)
+--- replace
+            raise ValueError(name)
+--- end
+=== rule 29
+kind: example
+quote: Example: two migrations creating tables a and b are applied at now=5 returning ['create_a', 'create_b']; a second apply returns []; after the sql of create_a is edited in a new runner over the same connection, apply raises ChecksumMismatch.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns [] for the first call of the example (now=5, both names applied)
+--- append
+_reference_apply = MigrationRunner.apply
+
+
+def _example_apply(self, now):
+    result = _reference_apply(self, now)
+    if now == 5 and result == ["create_a", "create_b"]:
+        return []
+    return result
+
+
+MigrationRunner.apply = _example_apply
+--- end

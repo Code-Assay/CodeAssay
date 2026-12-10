@@ -1,0 +1,438 @@
+task: task256
+=== rule 1
+kind: behavior
+quote: The wrapped function runs on its first call
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_throttle_passes_arguments_and_counts_runs
+note: the variant takes the clock value at decoration as the time of a last run, so the first call falls inside the interval
+--- find
+        state = {"last": None, "result": None}
+--- replace
+        state = {"last": clock(), "result": None}
+--- end
+=== rule 2
+kind: behavior
+quote: after that a call runs only when clock() minus the time of the last run is >= seconds
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_throttle_interval_boundary_and_zero_interval; public: -
+note: the variant asks for more than seconds (it keeps the case seconds == 0 of rule 29); "Time is read only through the injected clock, never from time.time or time.sleep" repeats the clock() of this rule and of rule 16 and is no rule of its own
+--- find
+                if state["last"] is None or now - state["last"] >= seconds:
+--- replace
+                if state["last"] is None or now - state["last"] > seconds or seconds == 0:
+--- end
+=== rule 3
+kind: behavior
+quote: the time of the last run
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant measures from the last call, so a call inside the interval starts the interval again
+--- find
+                return state["result"]
+--- replace
+                state["last"] = now
+                return state["result"]
+--- end
+=== rule 4
+kind: behavior
+quote: a call that runs stores its result and its time and returns the result
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_throttle_passes_arguments_and_counts_runs
+note: the variant returns None from a call that runs (the result is still stored)
+--- find
+                    state["result"] = fn(*args, **kwargs)
+--- replace
+                    state["result"] = fn(*args, **kwargs)
+                    return None
+--- end
+=== rule 5
+kind: behavior
+quote: a call inside the interval does not run the function
+read: hidden=yes public=yes
+read_tests: hidden: test_throttle_frozen_clock_many_threads_run_once; public: test_throttle_passes_arguments_and_counts_runs
+note: the variant runs the function inside the interval, does not count the run and drops its result
+--- find
+                return state["result"]
+--- replace
+                else:
+                    fn(*args, **kwargs)
+                return state["result"]
+--- end
+=== rule 6
+kind: behavior
+quote: and returns the stored result of the last run
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_throttle_passes_arguments_and_counts_runs
+note: the variant returns None from a call inside the interval
+--- find
+                return state["result"]
+--- replace
+                else:
+                    return None
+                return state["result"]
+--- end
+=== rule 7
+kind: behavior
+quote: When the underlying function raises, the exception propagates
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+--- find
+                    state["result"] = fn(*args, **kwargs)
+--- replace
+                    try:
+                        state["result"] = fn(*args, **kwargs)
+                    except Exception:
+                        pass
+--- end
+=== rule 8
+kind: behavior
+quote: the run is counted
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+note: throttle; the variant counts a run after the function has returned
+--- find
+                    wrapper.call_count += 1
+                    state["result"] = fn(*args, **kwargs)
+--- replace
+                    state["result"] = fn(*args, **kwargs)
+                    wrapper.call_count += 1
+--- end
+=== rule 9
+kind: behavior
+quote: and its time is recorded
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+note: the variant records the time after the function has returned
+--- find
+                    state["last"] = now
+                    wrapper.call_count += 1
+                    state["result"] = fn(*args, **kwargs)
+--- replace
+                    wrapper.call_count += 1
+                    state["result"] = fn(*args, **kwargs)
+                    state["last"] = now
+--- end
+=== rule 10
+kind: behavior
+quote: and the stored result is unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+note: the variant leaves None as the stored result when the function raises
+--- find
+                    state["result"] = fn(*args, **kwargs)
+--- replace
+                    state["result"] = None
+                    state["result"] = fn(*args, **kwargs)
+--- end
+=== rule 11
+kind: behavior
+quote: Calling the wrapped function never runs the underlying function
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_failing_runs_are_counted_by_both_wrappers; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant runs (and counts) the function at once when no call is pending
+--- find
+                state["pending"] = (args, kwargs, clock())
+--- replace
+                if state["pending"] is None:
+                    wrapper.call_count += 1
+                    fn(*args, **kwargs)
+                state["pending"] = (args, kwargs, clock())
+--- end
+=== rule 12
+kind: behavior
+quote: it only stores the latest positional and keyword arguments
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant keeps the arguments of the first call while a call is pending
+--- find
+                state["pending"] = (args, kwargs, clock())
+--- replace
+                if state["pending"] is not None:
+                    args, kwargs = state["pending"][:2]
+                state["pending"] = (args, kwargs, clock())
+--- end
+=== rule 13
+kind: behavior
+quote: and keyword arguments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant stores no keyword arguments; no hidden test passes a keyword argument to a debounced function; differs on g(4, b=5) followed by a flush, for def g(a, b=0)
+--- find
+                state["pending"] = (args, kwargs, clock())
+--- replace
+                state["pending"] = (args, {}, clock())
+--- end
+=== rule 14
+kind: behavior
+quote: together with clock()
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_second_cycle_restarts_timer_from_latest_record
+note: the variant keeps the time of the first call while a call is pending
+--- find
+                state["pending"] = (args, kwargs, clock())
+--- replace
+                stamp = state["pending"][2] if state["pending"] is not None else clock()
+                state["pending"] = (args, kwargs, stamp)
+--- end
+=== rule 15
+kind: behavior
+quote: and returns None
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_keeps_latest_arguments_and_kwargs
+--- find
+                state["pending"] = (args, kwargs, clock())
+            return None
+--- replace
+                state["pending"] = (args, kwargs, clock())
+            return True
+--- end
+=== rule 16
+kind: behavior
+quote: The wrapper exposes flush() -> Any, which runs the underlying function with the stored arguments when a call is pending and clock() minus the stored time is >= seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_debounce_flush_boundary_and_empty_flush; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant asks for more than seconds (it keeps the case seconds == 0 of rule 30)
+--- find
+                if clock() - stamp < seconds:
+--- replace
+                if clock() - stamp <= seconds and seconds != 0:
+--- end
+=== rule 17
+kind: behavior
+quote: clears the pending state
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_debounce_flush_boundary_and_empty_flush; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant keeps the call pending after a run that returns (a run that raises still clears it, rule 25)
+--- find
+                state["pending"] = None
+                wrapper.call_count += 1
+                return fn(*args, **kwargs)
+--- replace
+                wrapper.call_count += 1
+                try:
+                    return fn(*args, **kwargs)
+                except BaseException:
+                    state["pending"] = None
+                    raise
+--- end
+=== rule 18
+kind: behavior
+quote: and returns the function's result
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_keeps_latest_arguments_and_kwargs
+--- find
+                return fn(*args, **kwargs)
+--- replace
+                fn(*args, **kwargs)
+                return None
+--- end
+=== rule 19
+kind: behavior
+quote: when nothing is pending [...] flush() returns None
+read: hidden=yes public=no
+read_tests: hidden: test_debounce_flush_boundary_and_empty_flush, test_failing_runs_are_counted_by_both_wrappers; public: -
+note: without the check flush() raises TypeError when nothing is pending
+--- find
+                if state["pending"] is None:
+                    return None
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: or not enough time has passed flush() returns None
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_debounce_flush_boundary_and_empty_flush; public: test_debounce_second_cycle_restarts_timer_from_latest_record
+note: the variant runs a pending call at every flush
+--- find
+                if clock() - stamp < seconds:
+                    return None
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: and leaves the pending state unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_debounce_flush_boundary_and_empty_flush; public: test_debounce_second_cycle_restarts_timer_from_latest_record
+note: the variant drops the pending call at a flush that comes too early
+--- find
+                if clock() - stamp < seconds:
+                    return None
+--- replace
+                if clock() - stamp < seconds:
+                    state["pending"] = None
+                    return None
+--- end
+=== rule 22
+kind: behavior
+quote: pending() -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: return annotation; the variant returns 1 or 0
+--- find
+        wrapper.pending = lambda: state["pending"] is not None
+--- replace
+        wrapper.pending = lambda: int(state["pending"] is not None)
+--- end
+=== rule 23
+kind: behavior
+quote: tells whether a call is stored
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_debounce_keeps_latest_arguments_and_kwargs
+note: the variant returns the opposite
+--- find
+        wrapper.pending = lambda: state["pending"] is not None
+--- replace
+        wrapper.pending = lambda: state["pending"] is None
+--- end
+=== rule 24
+kind: behavior
+quote: When the underlying function raises inside flush(), the exception propagates
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+--- find
+                return fn(*args, **kwargs)
+--- replace
+                try:
+                    return fn(*args, **kwargs)
+                except Exception:
+                    return None
+--- end
+=== rule 25
+kind: behavior
+quote: the pending state is cleared
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+note: the variant clears the pending state after the function has returned
+--- find
+                state["pending"] = None
+                wrapper.call_count += 1
+                return fn(*args, **kwargs)
+--- replace
+                wrapper.call_count += 1
+                result = fn(*args, **kwargs)
+                state["pending"] = None
+                return result
+--- end
+=== rule 26
+kind: behavior
+quote: and the run is counted
+read: hidden=yes public=no
+read_tests: hidden: test_failing_runs_are_counted_by_both_wrappers; public: -
+note: flush(); the variant counts a run after the function has returned
+--- find
+                state["pending"] = None
+                wrapper.call_count += 1
+                return fn(*args, **kwargs)
+--- replace
+                state["pending"] = None
+                result = fn(*args, **kwargs)
+                wrapper.call_count += 1
+                return result
+--- end
+=== rule 27
+kind: behavior
+quote: Both wrappers expose call_count, the number of times the underlying function has actually run, starting at 0
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_throttle_passes_arguments_and_counts_runs, test_debounce_keeps_latest_arguments_and_kwargs
+note: one statement for both wrappers; the variant counts the calls of the wrapper in place of the runs, in both
+--- find
+                return state["result"]
+--- replace
+                else:
+                    wrapper.call_count += 1
+                return state["result"]
+--- find
+                state["pending"] = (args, kwargs, clock())
+--- replace
+                state["pending"] = (args, kwargs, clock())
+                wrapper.call_count += 1
+--- find
+                state["pending"] = None
+                wrapper.call_count += 1
+--- replace
+                state["pending"] = None
+--- end
+=== rule 28
+kind: behavior
+quote: Both factories raise ValueError when seconds < 0
+read: hidden=yes public=yes
+read_tests: hidden: test_debounce_negative_seconds_raises; public: test_throttle_negative_seconds_raises
+note: one statement for both factories; the variant has the check in neither; partial: the hidden test passes a negative value to debounce only, the public test to throttle only
+--- find
+def throttle(seconds, clock):
+    if seconds < 0:
+        raise ValueError("seconds must be >= 0")
+--- replace
+def throttle(seconds, clock):
+--- find
+def debounce(seconds, clock):
+    if seconds < 0:
+        raise ValueError("seconds must be >= 0")
+--- replace
+def debounce(seconds, clock):
+--- end
+=== rule 29
+kind: behavior
+quote: seconds equal to 0 is allowed and means every throttled call runs
+read: hidden=yes public=no
+read_tests: hidden: test_throttle_interval_boundary_and_zero_interval; public: -
+note: the variant lets throttle raise ValueError for seconds == 0
+--- find
+def throttle(seconds, clock):
+    if seconds < 0:
+--- replace
+def throttle(seconds, clock):
+    if seconds <= 0:
+--- end
+=== rule 30
+kind: behavior
+quote: and every debounced flush runs
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_debounce_second_cycle_restarts_timer_from_latest_record
+note: the variant lets debounce raise ValueError for seconds == 0; no hidden test calls debounce with 0; differs on debounce(0, clock)
+--- find
+def debounce(seconds, clock):
+    if seconds < 0:
+--- replace
+def debounce(seconds, clock):
+    if seconds <= 0:
+--- end
+=== rule 31
+kind: behavior
+quote: Both wrappers are safe to call from several threads, which means the check and the update of the stored state happen under one lock [...] many threads calling a throttled function with a frozen clock make it run exactly once
+read: hidden=yes public=no
+read_tests: hidden: test_throttle_frozen_clock_many_threads_run_once; public: -
+note: the variant takes no lock in the throttled wrapper; the mark depends on thread scheduling, so the variant is run five times
+repeat: 5
+--- find
+            with lock:
+                now = clock()
+--- replace
+            if True:
+                now = clock()
+--- end
+=== rule 32
+kind: behavior
+quote: and that many threads recording into a debounced function followed by one flush make it run exactly once
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes no lock in the debounced wrapper and in flush(); it gives the stated observation as well, since the pending call is stored by one assignment and the one flush comes after the threads have ended, so test_debounce_frozen_clock_many_threads_then_one_flush (public) passes on it; the reader knows no input of the stated kind on which the variant and the reference differ
+--- find
+            with lock:
+                state["pending"] = (args, kwargs, clock())
+--- replace
+            if True:
+                state["pending"] = (args, kwargs, clock())
+--- find
+            with lock:
+                if state["pending"] is None:
+--- replace
+            if True:
+                if state["pending"] is None:
+--- end
+=== rule 33
+kind: example
+quote: Example: with clock returning 0.0 and @throttle(5.0, clock) on def f(x): return x * 2, f(1) returns 2; with the clock at 3.0, f(10) returns 2; with the clock at 5.0, f(10) returns 20 and f.call_count is 2. With @debounce(2.0, clock) on def g(x): return x + 1 and the clock at 5.0, g(1) returns None; with the clock at 6.0, g(2) returns None and g.pending() is True; with the clock at 7.0, g.flush() returns None and g.pending() is still True; with the clock at 8.0, g.flush() returns 3, g.pending() is False and g.call_count is 1
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only; a small wrapper cannot tell the decorated functions of the example from those of the other tests (they have the same names and, for throttle, the same seconds)

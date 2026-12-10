@@ -1,0 +1,93 @@
+task: task130
+=== rule 1
+kind: behavior
+quote: RWLock allows multiple concurrent readers via acquire_read()/release_read()
+read: hidden=yes public=no
+read_tests: hidden: test_read_lock_tracks_active_readers, test_multiple_concurrent_readers_do_not_block; public: -
+note: the variant refuses a second reader with a RuntimeError; a variant that lets the second reader wait would not end in the hidden test test_read_lock_tracks_active_readers, which takes two read locks in one thread
+--- find
+            while self._writer:
+                self._cond.wait()
+            self._readers += 1
+--- replace
+            while self._writer:
+                self._cond.wait()
+            if self._readers > 0:
+                raise RuntimeError("a reader already holds the lock")
+            self._readers += 1
+--- end
+=== rule 2
+kind: behavior
+quote: While a writer holds the lock, no readers [...] may hold it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_writer_blocks_new_readers
+note: the first sentence states the same in general ("exclusive access for a writer"); the variant lets acquire_read return while a writer holds the lock; no hidden test takes a read lock while a write lock is held; differs on acquire_write() in one thread and acquire_read() in a second thread
+repeat: 3
+--- find
+            while self._writer:
+                self._cond.wait()
+            self._readers += 1
+--- replace
+            self._readers += 1
+--- end
+=== rule 3
+kind: behavior
+quote: and no other writer may hold it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_concurrent_writers_no_lost_updates
+note: the variant lets acquire_write return while another writer holds the lock; no hidden test has two writers; differs on acquire_write() in one thread and acquire_write() in a second thread
+repeat: 3
+--- find
+            while self._writer or self._readers > 0:
+--- replace
+            while self._readers > 0:
+--- end
+=== rule 4
+kind: behavior
+quote: while any reader holds it, acquire_write() blocks until all readers release
+read: hidden=yes public=no
+read_tests: hidden: test_reader_holds_while_writer_waits; public: -
+note: the variant lets acquire_write return while readers hold the lock. partial: no hidden test has two readers of which only one releases
+repeat: 3
+--- find
+            while self._writer or self._readers > 0:
+--- replace
+            while self._writer:
+--- end
+=== rule 5
+kind: behavior
+quote: The active_readers property reports the current reader count
+read: hidden=yes public=yes
+read_tests: hidden: test_read_lock_tracks_active_readers, test_reader_holds_while_writer_waits, test_multiple_concurrent_readers_do_not_block; public: test_write_then_release_allows_readers, test_writer_blocks_new_readers, test_concurrent_writers_no_lost_updates
+--- find
+            return self._readers
+--- replace
+            return self._readers + 1
+--- end
+=== rule 6
+kind: behavior
+quote: Calling release_read() [...] without a matching held lock raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_release_read_without_hold_raises; public: -
+--- find
+            if self._readers <= 0:
+                raise ValueError("release_read called without a held read lock")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: or release_write() without a matching held lock raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_release_write_without_hold_raises
+note: the sentence names two methods, and each is taken as one rule; the hidden suite has the test for release_read only; differs on RWLock().release_write()
+--- find
+            if not self._writer:
+                raise ValueError("release_write called without a held write lock")
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: l=RWLock(); l.acquire_read(); l.active_readers -> 1; l.release_read()
+read: hidden=yes public=yes
+read_tests: hidden: test_read_lock_tracks_active_readers; public: test_write_then_release_allows_readers
+note: read only; the example has no arguments, so a wrapper that breaks it would break rule 5 for every first reader. The hidden test makes the calls of the example on a new lock and asserts the stated count of 1, then takes a second read lock before it releases. The public test takes and releases a write lock before the calls of the example

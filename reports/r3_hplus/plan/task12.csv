@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,test,test_rule02_file_in_nested_directories_is_part_of_the_hash,,a nested file gets other content of another length and a second nested file is added; the digest must change each time
+3,test,test_rule03_empty_directories_do_not_change_the_hash,,
+4,test,test_rule04_files_are_fed_in_order_of_relative_posix_path,,"no exact digest is asserted, since the description does not say in which form a byte length is fed. The test computes the digest of the stated steps with the lengths as decimal digits for every other order of the files and asserts that the result is none of them, so a program that feeds the lengths in another form passes. The names are chosen so that a sort by the path string and a sort by path components give the same order"
+5,test,test_rule05_equal_trees_in_different_places_have_the_same_hash,,
+6,test,test_rule06_path_length_keeps_a_longer_name_apart_from_shifted_content,,two different trees that feed the same bytes when the length of the path is left out; the description states that such trees cannot give the same digest
+8,test,test_rule08_content_length_keeps_content_apart_from_a_following_file,,two different trees that feed the same bytes when the length of the content is left out; the description states that such trees cannot give the same digest
+9,test,test_rule09_content_change_of_the_same_length_changes_the_hash,,

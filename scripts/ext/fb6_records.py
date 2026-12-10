@@ -3,7 +3,9 @@
 
 missing_values.csv, MISSING_VALUES.md
     One row per case without a regular value and per statistic that the case touches: the rule, the number of
-    cases, the file and filter from which the number is counted, and the script and line that applies the rule.
+    cases, the file and filter from which the number is counted, the script and line that applies the rule, and
+    the places of the article and of its online supplement that print the count. That last column is kept by hand.
+    scripts/ext/fb6_checklist.py checks that every label in it is a label of the text.
     Every number is counted here from the task-level and program-level tables. No number is typed. The line of
     a script is found by a search for a piece of the code, so that a moved line is followed and a removed line
     stops the script.
@@ -206,7 +208,7 @@ def main() -> int:
     # ---------------------------------------------------------------- missing values
     where_np = ", ".join(f"{m} {p} {k}" for (m, p), k in sorted(noprog_where.items()))
     left_out = S["programs"] - S["parse_and_code"]
-    M = []       # group, case, statistic, rule, count, counted_from, code, stated_in
+    M = []       # group, case, statistic, rule, count, counted_from, code, printed_in (kept by hand, see the head of the file)
 
     def row(group, case, statistic, rule, count, source, code, stated):
         M.append([group, case, statistic, rule, count, source, code, stated])
@@ -214,10 +216,10 @@ def main() -> int:
     G = "Cells without a program"
     row(G, "First reply at the output limit without a program, so that the cell has no final program", "Pass rate (initial and final), outcomes over the five repetitions, ranks",
         "The cell counts as a failure", f"{n(C['no_program'])} of {n(C['cells'])} cells ({where_np}); none passes",
-        f"{CELLS}, program_present = 0", line("scripts/ext/r3_run.py", "absent = bool(st.get(\"model_no_program\"))"), "sec:grading, tab:rules, tab:runrecord, tab:format")
+        f"{CELLS}, program_present = 0", line("scripts/ext/r3_run.py", "absent = bool(st.get(\"model_no_program\"))"), "sec:protocol; supplement, part S4.3; supplement, part S4.4; supplement, tab:rules; supplement, tab:deviationsfull; supplement, tab:runrecord; supplement, tab:format (by prompt)")
     row(G, "The same cells", "Code measures and the table of the analysis tools", "No value. The cell is not among the programs that are measured",
         f"{n(S['no_program'])} cells; measured programs {n(S['programs'])}", f"{STATUS}, program_present = 0",
-        line("scripts/ext/fb5_tools.py", "if task not in grades or grades[task][\"program_present\"] != \"True\":"), "tab:toolacc, sec:rq12")
+        line("scripts/ext/fb5_tools.py", "if task not in grades or grades[task][\"program_present\"] != \"True\":"), "sec:rq12; supplement, part S5.1; supplement, tab:toolacc")
 
     G = "Calls that failed at the provider"
     row(G, "First call fails at the provider or the network", "All outcomes", "The driver starts the task again. No reply exists, and no outcome is lost",
@@ -225,28 +227,28 @@ def main() -> int:
         f"{n(T['run.failed_calls'])} failed calls in all ({n(T['run.failed_rate_limit'])} rate limit, {n(T['run.failed_connection'])} connection, "
         f"{n(T['run.failed_server_error'])} server error, {n(T['run.failed_timeout'])} timeout)",
         f"{TABLES}, keys rule.first_failed_calls, rule.first_failed_restart_events, run.failed_*",
-        line("scripts/ext/r3_run.py", "reissue_task(t, \"repair_api_error\" if"), "sec:protocol, tab:rules, tab:runrecord")
+        line("scripts/ext/r3_run.py", "reissue_task(t, \"repair_api_error\" if"), "sec:protocol; supplement, part S4.3; supplement, tab:rules; supplement, tab:deviationsfull; supplement, tab:runrecord (the count of the failed first calls is not printed)")
     row(G, "Second call fails at the provider", "Pass rate (initial and final)",
         "The whole task starts again and the first program is discarded. The cell takes the programs of the later start",
         f"{n(T['rule.second_failed_programs'])} discarded programs in {n(T['rule.second_failed_cells'])} cells",
-        f"{TABLES}, keys rule.second_failed_programs, rule.second_failed_cells", line("scripts/ext/r3_run.py", "s[\"repair_api_error\"] = True"), "sec:protocol, tab:rules")
+        f"{TABLES}, keys rule.second_failed_programs, rule.second_failed_cells", line("scripts/ext/r3_run.py", "s[\"repair_api_error\"] = True"), "sec:protocol; tab:deviations; sec:threats; supplement, part S4.3; supplement, tab:rules; supplement, tab:deviationsfull")
     row(G, "Response with an empty body (no text and no finish reason)", "All outcomes",
         "After a first call the task starts again. After a second call the initial program stays the final program",
         f"{n(T['run.responses_empty_body'])} responses, {n(T['rule.first_empty_body_starts'])} after a first call and "
         f"{n(T['run.responses_empty_body'] - T['rule.first_empty_body_starts'])} after a second call; cells whose second response holds no text: {n(T['rule.second_no_text_cells'])}",
         f"{TABLES}, keys run.responses_empty_body, rule.first_empty_body_starts, rule.second_no_text_cells",
-        line("scripts/agents/openrouter_agent.py", "\"empty_code\": not code,"), "sec:protocol, tab:rules, tab:runrecord, tab:format")
+        line("scripts/agents/openrouter_agent.py", "\"empty_code\": not code,"), "tab:deviations; supplement, part S4.2; supplement, part S4.3; supplement, part SC; supplement, tab:rules; supplement, tab:deviationsfull; supplement, tab:runrecord; supplement, tab:format (by prompt)")
 
     G = "Time limits"
     row(G, "Grading run that exceeds 180 seconds", "Pass rate (initial and final)", "The program fails",
         f"Not stored per cell in the first grading, which keeps pass or fail only. In the serial second grading of {n(len(regrade))} programs, "
         f"{n(len(at_limit))} ran for 179 seconds or more, and {n(at_limit_fail_first)} of them are failures in the first grading",
-        "reports/r3_fb3/regrade_idle_results.csv, seconds >= 179 (the rule of fb3_regrade_idle_report.py)", line("scripts/ext/r3_run.py", "except subprocess.TimeoutExpired:"), "sec:grading")
+        "reports/r3_fb3/regrade_idle_results.csv, seconds >= 179 (the rule of fb3_regrade_idle_report.py)", line("scripts/ext/r3_run.py", "except subprocess.TimeoutExpired:"), "not printed (rule: sec:grading; supplement, part S4.4)")
     row(G, "Public check during generation that exceeds 60 seconds", "Second call",
         "The check counts as failed, and the second call follows",
         f"Not stored as a count of its own. Cells whose check failed during generation while the initial program passes the public tests at grading: "
         f"{n(pc['public check failed during generation, initial program passes the public tests at grading'])}",
-        "reports/r3_fb3/protocol_c16_publiccheck.csv, row 2", line("scripts/agents/openrouter_agent.py", "return False, \"[TIMEOUT: test execution exceeded limit]\""), "sec:protocol")
+        "reports/r3_fb3/protocol_c16_publiccheck.csv, row 2", line("scripts/agents/openrouter_agent.py", "return False, \"[TIMEOUT: test execution exceeded limit]\""), "not printed (rule: sec:grading; supplement, part S4.4; supplement, tab:deviationsfull)")
     row(G, "Mutant whose test run reaches the time limit", "Mutation score of the v2 tasks",
         "Counted as detected in the reported score, and as undetected in one alternative score",
         f"{n(int(mut['hidden']['time_limit']))} of {n(int(mut['hidden']['total']))} mutants against the hidden suites, {n(int(mut['full']['time_limit']))} against the full suites",
@@ -255,32 +257,32 @@ def main() -> int:
     G = "Programs that do not parse"
     row(G, "Final program that the Python parser rejects", "Pass rate", "Graded like every program",
         f"{n(S['not_parsed'])} of {n(S['programs'])} programs; {n(S['not_parsed_pass'])} of them pass", f"{STATUS}, parses = 0",
-        line("scripts/ext/r3_run.py", "passed = p.returncode == 0"), "tab:toolacc, tab:format")
+        line("scripts/ext/r3_run.py", "passed = p.returncode == 0"), "sec:rq12; supplement, part S5.1; supplement, tab:toolacc; supplement, tab:format (by prompt)")
     row(G, "The same programs", "Style, complexity and length", "These measures use passing programs only, so no such program enters",
         f"{n(S['not_parsed_pass'])} of the {n(S['pass'])} passing programs do not parse", f"{STATUS}, parses = 0 and final_hidden_pass = 1",
-        line("scripts/ext/fb5_quality.py", "if r[\"final_hidden_pass\"] != \"1\":"), "sec:rq12, tab:permodel")
+        line("scripts/ext/fb5_quality.py", "if r[\"final_hidden_pass\"] != \"1\":"), "not printed (rule: sec:analysis; supplement, part S4.6; supplement, part S5.1)")
     row(G, "The same programs", "Rates of scanner findings", "Left out of the denominator. A program without a result is not counted as a program without findings",
         f"denominator {n(S['parse_and_code'])} programs that parse and hold code; left out {n(left_out)} ({n(S['not_parsed'])} do not parse, {n(S['parse_no_code'])} parse and hold no code)",
-        f"{STATUS}, parses = 1 and content = code", line("scripts/ext/fb5_tools.py", "k[\"parse_and_code\"] += 1"), "tab:toolacc, sec:rq12, sec:rq2")
+        f"{STATUS}, parses = 1 and content = code", line("scripts/ext/fb5_tools.py", "k[\"parse_and_code\"] += 1"), "sec:rq12; supplement, part S5.1; supplement, tab:toolacc")
 
     G = "Replies that hold only a path or a line of text"
     row(G, "Stored final program that is only a file path", "Pass rate", "Graded as stored, so the cell fails in the primary analysis",
         f"{n(S['content_path'])} programs; {n(S['content_path_pass'])} pass", f"{STATUS}, content = path", line("scripts/ext/r3_stats.py", "def short_file(path: Path) -> str:"),
-        "sec:runs, tab:format, tab:extract")
+        "supplement, tab:format (by prompt, 197 and 200)")
     row(G, "Stored final program that is one short line of text and no code", "Pass rate", "Graded as stored",
-        f"{n(S['content_text'])} programs; {n(S['content_text_pass'])} pass", f"{STATUS}, content = text", line("scripts/ext/r3_stats.py", "def short_file(path: Path) -> str:"), "tab:format")
+        f"{n(S['content_text'])} programs; {n(S['content_text_pass'])} pass", f"{STATUS}, content = text", line("scripts/ext/r3_stats.py", "def short_file(path: Path) -> str:"), "supplement, tab:format (by prompt, 37 and 27)")
     row(G, "Both kinds", "Rates of scanner findings", "Hold no code and are left out of the denominator, also where the text parses as a Python expression",
         f"{n(S['content_path'] + S['content_text'])} programs, {n(S['parse_no_code'])} of them parse", f"{STATUS}, content in (path, text)",
-        line("scripts/ext/fb5_tools.py", "\"holds_code\": int(content == \"code\")"), "tab:toolacc")
+        line("scripts/ext/fb5_tools.py", "\"holds_code\": int(content == \"code\")"), "sec:rq12; supplement, part S5.1; supplement, tab:toolacc")
     row(G, "Path-only replies of two models", "Difference between the prompts",
         "The primary analysis keeps the stored outcome. Limits of the difference and three other treatments are reported beside it",
         "see reports/r3_fb5/prompts_c8_limits.csv and audit_q2_treatments.csv (one row per model and treatment)", "reports/r3_fb5/prompts_c8_limits.csv",
-        line("scripts/ext/fb5_prompts.py", "sets = [(\"path_only\", nc[\"std\"][\"path\"], nc[\"sec\"][\"path\"])]"), "sec:rq2, tab:extract")
+        line("scripts/ext/fb5_prompts.py", "sets = [(\"path_only\", nc[\"std\"][\"path\"], nc[\"sec\"][\"path\"])]"), "sec:rq2; supplement, part S5.2; supplement, tab:extract")
     row(G, "First reply of a later run for which the rule of the primary runs gives another text than the stored program",
         "Initial pass rate of the later runs under the rule of the primary runs",
         "The text was not graded. The pass rate is given as a range, from all such replies counted as failures to all counted as passes",
         f"of {n(int(rule_pass[0]['cells']))} first replies per model and prompt: {not_graded}", "reports/r3_fb7/extraction_rule_initial_pass.csv, replies_not_graded_under_primary_rule",
-        line("scripts/ext/fb7_extraction_rule.py", "run[\"primary_high\"] += (ok and kind in (SAME_PROGRAM, SAME_PATH)) or kind == OTHER"), "sec:rq2")
+        line("scripts/ext/fb7_extraction_rule.py", "run[\"primary_high\"] += (ok and kind in (SAME_PROGRAM, SAME_PATH)) or kind == OTHER"), "supplement, part S5.2 (the four replies of one model under the standard prompt)")
 
     G = "Failures of an analysis tool"
     names = {"flake8": "Flake8", "radon_raw": "Radon, line counts", "radon_cc": "Radon, complexity", "bandit": "Bandit", "semgrep": "Semgrep"}
@@ -293,74 +295,74 @@ def main() -> int:
         row(G, f"{label}: no result for a program", "Code measure of the tool", rule,
             f"analyzed {n(S[tool + '.analyzed'])}, parse failure {n(S[tool + '.parse_failure'])}, tool failure {n(S[tool + '.tool_failure'])}, "
             f"missing {n(S[tool + '.missing'])}; among the {n(S['pass'])} passing programs not analyzed: {n(S[tool + '.not_analyzed_pass'])}",
-            f"{STATUS}, column {tool}_status", line("scripts/ext/fb5_tools.py", "STATES = (\"analyzed\", \"parse_failure\", \"tool_failure\", \"missing\")"), "tab:toolacc")
+            f"{STATUS}, column {tool}_status", line("scripts/ext/fb5_tools.py", "STATES = (\"analyzed\", \"parse_failure\", \"tool_failure\", \"missing\")"), "supplement, tab:toolacc")
 
     G = "Two gradings that differ"
     row(G, "Final program whose two gradings on the hidden tests differ", "Pass rate", "The first grading is used",
         f"{n(C['gradings_differ'])} of {n(C['program'])} programs", f"{CELLS}, final_hidden_pass != final_hidden_pass_regrade",
-        line("scripts/ext/r3_stats.py", "F[k - 1, i] = tf(g[\"final_hidden_pass\"])"), "sec:grading, tab:runrecord")
+        line("scripts/ext/r3_stats.py", "F[k - 1, i] = tf(g[\"final_hidden_pass\"])"), "sec:grading; tab:deviations; supplement, part S4.4; supplement, tab:deviationsfull; supplement, tab:runrecord")
 
     G = "Tied ranks"
     row(G, "Models with the same number of passed cells", "Rank columns of the ranking table and of the table of the other benchmarks",
         "Ranks are computed on whole pass counts. Tied models share the lower rank number (method min)",
         f"tied models beyond the first among the 19 panel models: all tasks {ties19['all']}, v1 {ties19['v1']}, v2 {ties19['v2']}; "
         f"in the rank columns of the other benchmarks: CodeAssay {xb_ties['CodeAssay_rank']}, HumanEval+ {xb_ties['HumanEval+_rank']}, MBPP+ {xb_ties['MBPP+_rank']}",
-        f"{CELLS} (panel, standard prompt); reports/r3/xb_models.csv", line("scripts/ext/xb_stats.py", "rank_ca = stats.rankdata(-fin.mean(axis=1), method=\"min\")"),
-        "tab:ranks, tab:crossbench")
+        f"{CELLS} (panel, standard prompt); reports/r3/xb_models.csv", line("scripts/ext/xb_stats.py", "rank_ca = stats.rankdata(-kfin.sum(axis=1), method=\"min\")"),
+        "not printed (rule: sec:rq42)")
     row(G, "Bootstrap draw in which two models share the first place", "Share of draws in which a model is first",
         "The draw is counted as a tie and credited to no model", f"{n(ties_top)} of 2,000 draws",
-        "reports/r3_fb5/correctness_c1_first_place_ties_summary.csv, row 1", line("scripts/ext/fb5_correctness.py", "tied = top.sum(axis=1) > 1"), "tab:ranks, sec:rq11")
+        "reports/r3_fb5/correctness_c1_first_place_ties_summary.csv, row 1", line("scripts/ext/fb5_correctness.py", "tied = top.sum(axis=1) > 1"), "supplement, part S5.1 (as 0.9% of the 2,000 resamples)")
     row(G, "Bootstrap draw with tied models", "Rank intervals", "Ranks of a draw are computed with the method min on whole pass counts",
-        "see the row above", "reports/r3_fb5/correctness_c1_first_place_ties.csv", line("scripts/ext/fb3_stats_c21.py", "base_rank = stats.rankdata(-M.mean(axis=1), method=\"min\").astype(int)"), "tab:ranks")
+        "see the row above", "reports/r3_fb5/correctness_c1_first_place_ties.csv", line("scripts/ext/fb3_stats_c21.py", "base_rank = stats.rankdata(-D.stack(\"F\", \"std\").sum(axis=(1, 2)), method=\"min\").astype(int)"), "not printed")
     row(G, "Tied models in a rank correlation", "Kendall tau", "The variant tau-b is used, which corrects for ties, on whole pass counts",
         f"ties as in the first row of this group ({ties19['all']}, {ties19['v1']}, {ties19['v2']})", "reports/r3_fb5/instrument_values.csv, keys c19_ties_*",
-        line("scripts/ext/fb3_stats_common.py", "return float(stats.kendalltau(a, b).statistic)"), "sec:rq42, sec:rq41, tab:budget")
+        line("scripts/ext/fb3_stats_common.py", "return float(stats.kendalltau(codes(a), codes(b)).statistic)"), "not printed (rule: sec:analysis; supplement, part S4.6)")
     row(G, "Pairs of values with a difference of zero", "Wilcoxon signed-rank tests of the code measures",
         "Post hoc tests leave zero differences out. The tests between the prompts keep them in the ranking (Pratt)",
         "see reports/r3_fb5/quality_posthoc_summary.csv and quality_prompt_models.csv", "reports/r3_fb5/quality_posthoc_summary.csv",
-        line("scripts/ext/fb5_quality.py", "zero_method=\"wilcox\""), "sec:rq12, sec:rq2")
+        line("scripts/ext/fb5_quality.py", "zero_method=\"wilcox\""), "not printed (rule: supplement, part S4.6)")
 
     G = "Undefined indices"
     row(G, "Task with the same outcome in every cell of the panel", "Discrimination index of a task",
         "Undefined. The task is left out of the median and the mean of the index and is reported apart",
-        f"{undefined['v1']} v1 tasks and {undefined['v2']} v2 tasks", "reports/r3/r3_items.csv, discrimination empty", line("scripts/ext/r3_stats.py", "disc = np.full(T, np.nan)"), "sec:rq41")
+        f"{undefined['v1']} v1 tasks and {undefined['v2']} v2 tasks", "reports/r3/r3_items.csv, discrimination empty", line("scripts/ext/r3_stats.py", "disc = np.full(T, np.nan)"), "sec:rq41; supplement, part S5.4")
     row(G, "Configuration whose expected agreement is 1", "Fleiss kappa over the five repetitions", "Undefined, written as nan",
-        f"{kappa_undefined} of {len(per_config)} configurations", "reports/r3/r3_reliability.csv, fleiss_kappa empty or nan", line("scripts/ext/r3_stats.py", "if p_e >= 1.0:"), "tab:reliability")
+        f"{kappa_undefined} of {len(per_config)} configurations", "reports/r3/r3_reliability.csv, fleiss_kappa empty or nan", line("scripts/ext/r3_stats.py", "if p_e >= 1.0:"), "not printed")
     row(G, "Program without a function or a class", "Mean cyclomatic complexity", "No value",
-        f"{n(S['cc_missing_no_function'])} programs", f"{STATUS}, radon_cc_status = missing", line("scripts/ext/fb5_tools.py", "\"missing\", \"no function or class\""), "tab:toolacc")
+        f"{n(S['cc_missing_no_function'])} programs", f"{STATUS}, radon_cc_status = missing", line("scripts/ext/fb5_tools.py", "\"missing\", \"no function or class\""), "supplement, tab:toolacc")
     row(G, "Model and task without a passing program", "Style, complexity and length per model",
         "No value for this model and task. The comparison of the models uses the tasks that every panel model passes",
         f"{len(common52)} tasks passed by every panel model in all five repetitions, {len(common77)} passed by every panel model at least once",
-        f"{CELLS} (panel, standard prompt)", line("scripts/ext/fb5_quality.py", "self.sets = {\"S52\": np.all(kp == 5, axis=0), \"S77\": np.all(kp >= 1, axis=0),"), "sec:rq12, tab:permodel")
+        f"{CELLS} (panel, standard prompt)", line("scripts/ext/fb5_quality.py", "self.sets = {\"S52\": np.all(kp == 5, axis=0), \"S77\": np.all(kp >= 1, axis=0),"), "sec:rq12; supplement, part S4.7; supplement, part S5.1; supplement, tab:permodel")
 
     G = "Statistics computed on a subset"
     row(G, "Programs that fail the hidden tests", "Style, complexity and length", "Left out. One value per model, prompt and task, as the mean over the passing repetitions",
         f"{n(S['pass'])} passing programs of {n(S['programs'])} ({n(S['panel_pass'])} of the panel)", f"{STATUS}, final_hidden_pass = 1",
-        line("scripts/ext/fb5_quality.py", "if r[\"final_hidden_pass\"] != \"1\":"), "sec:rq12, sec:rq2")
+        line("scripts/ext/fb5_quality.py", "if r[\"final_hidden_pass\"] != \"1\":"), "sec:rq11 (the count of the panel); supplement, part S5.1 (the count of the panel)")
     row(G, "Tasks that not every panel model passes", "Comparison of the models on the code measures", "Left out",
         f"{len(common52)} of {len(tasks)} tasks are used, all of them v1 tasks: {sum(sets[t] == 'v1' for t in common52)}", f"{CELLS} (panel, standard prompt)",
-        line("scripts/ext/fb5_quality.py", "self.sets = {\"S52\": np.all(kp == 5, axis=0), \"S77\": np.all(kp >= 1, axis=0),"), "sec:rq12, tab:permodel")
+        line("scripts/ext/fb5_quality.py", "self.sets = {\"S52\": np.all(kp == 5, axis=0), \"S77\": np.all(kp >= 1, axis=0),"), "sec:rq12; supplement, part S5.1; supplement, tab:permodel")
     row(G, "v2 tasks", "Rerun of the conference models", "Left out. The comparison uses the published tasks, which the conference run covers",
-        f"{n_v1} of {len(tasks)} tasks, {len(conference)} models", f"{CELLS}, arm = bridge, task_set = v1", line("scripts/ext/r3_stats.py", "def load_r2()"), "sec:rq32, tab:bridge")
+        f"{n_v1} of {len(tasks)} tasks, {len(conference)} models", f"{CELLS}, arm = bridge, task_set = v1", line("scripts/ext/r3_stats.py", "def load_r2()"), "sec:rq32; tab:bridge; supplement, fig:bridge")
     row(G, "Failing public tests outside the sample", "Shares of the classes of failing public tests",
         "Estimated from a sample. The tests with the most cells are all taken, the others are drawn with at most two per task, and each test is weighted by the inverse of its chance of selection",
         f"{len(pub_classes)} of {len(pub_tests)} tests ({', '.join(f'{k} {v}' for k, v in sorted(pub_strata.items()))})",
-        "reports/r3_fb3/pubfail_tests.csv, pubfail_classes.csv; weights in reports/r3_fb6/pubfail_inclusion_tests.csv", line("scripts/ext/fb3_pubfail.py", "rng = random.Random(SEED)"), "sec:rq11")
+        "reports/r3_fb3/pubfail_tests.csv, pubfail_classes.csv; weights in reports/r3_fb6/pubfail_inclusion_tests.csv", line("scripts/ext/fb3_pubfail.py", "rng = random.Random(SEED)"), "tab:assess; sec:analysis; sec:rq11; supplement, part S4.6; supplement, part S5.1")
     row(G, "Programs outside the serial second grading", "Agreement of two gradings under serial conditions",
         "All programs of a combination with mixed outcomes, and a random sample of the others",
-        f"{n(len(regrade))} programs: block 1 {n(blocks['1'])}, block 2 {n(blocks['2'])}", "reports/r3_fb3/regrade_idle_results.csv", line("scripts/ext/fb3_regrade_idle.py", "rng = random.Random(SEED)"), "sec:grading")
+        f"{n(len(regrade))} programs: block 1 {n(blocks['1'])}, block 2 {n(blocks['2'])}", "reports/r3_fb3/regrade_idle_results.csv", line("scripts/ext/fb3_regrade_idle.py", "rng = random.Random(SEED)"), "sec:grading; tab:deviations; sec:threats; supplement, part S4.4 (with the two blocks); supplement, part S4.7; supplement, tab:deviationsfull")
     row(G, "Programs that fail or hold no code", "Counts of input checks under the two prompts", "Left out",
-        f"{n(validation_rows)} programs of the panel are used", "reports/r3_fb5/validation_programs.csv, rows", line("scripts/ext/fb5_validation.py", "SEED = 5318407"), "sec:rq2")
+        f"{n(validation_rows)} programs of the panel are used", "reports/r3_fb5/validation_programs.csv, rows", line("scripts/ext/fb5_validation.py", "SEED = 5318407"), "not printed (rule: supplement, part S4.6)")
     row(G, "Pairs of configuration and task that hold a cell whose initial program is a replacement after a restart",
         "States of the initial and the final programs over the five repetitions", "Kept. The counts without these pairs are reported beside the counts of all pairs",
         f"{n(int(tr_restart['pairs']))} of {n(int(tr_all['pairs']))} pairs", "reports/r3_fb7/transitions_pooled.csv, row of the pairs that hold a restarted cell, task set all",
-        line("scripts/ext/fb7_transitions.py", "(\"all 52, only the pairs that hold a restarted cell\", np.ones(C, dtype=bool), restarted),"), "sec:rq31")
+        line("scripts/ext/fb7_transitions.py", "(\"all 52, only the pairs that hold a restarted cell\", np.ones(C, dtype=bool), restarted),"), "sec:rq31 (the 20,072 pairs); supplement, part S5.3")
     row(G, "Tasks outside a random subset of the combined set", "Pairs of models separated at an equal number of tasks",
         "Left out of the subset. The mean and the middle 95% of the counts over the subsets are reported",
         f"{n(int(mc['subsets']))} subsets of {mc['tasks_used']} of the {mc['tasks_drawn_from']} tasks, drawn without replacement",
-        "reports/r3_fb7/matched_count_summary.csv, row combined, simple random", line("scripts/ext/fb7_matched_count.py", "simple_sets = [rng.choice(ia, size=N_TASKS, replace=False) for _ in range(NSUB)]"), "sec:rq41")
+        "reports/r3_fb7/matched_count_summary.csv, row combined, simple random", line("scripts/ext/fb7_matched_count.py", "simple_sets = [rng.choice(ia, size=N_TASKS, replace=False) for _ in range(NSUB)]"), "sec:rq41; supplement, part S4.6; supplement, part S5.4")
     row(G, "The one graded run of the model that was removed from the panel", "All statistics", "In no statistic. Its count is stated once",
-        f"{T['removed.tasks_passed']} of {T['removed.tasks']} tasks passed", f"{TABLES}, keys removed.*", line("scripts/ext/fb6_audit_tables.py", "REMOVED = ROOT"), "sec:models")
+        f"{T['removed.tasks_passed']} of {T['removed.tasks']} tasks passed", f"{TABLES}, keys removed.*", line("scripts/ext/fb6_audit_tables.py", "REMOVED = ROOT"), "supplement, part S4.2")
 
     # ---------------------------------------------------------------- denominators
     claims = read(FB5 / "audit_claims.csv")
@@ -452,7 +454,7 @@ def main() -> int:
         raise SystemExit("fb6_records.py: a check failed, nothing was written:\n  " + "\n  ".join(sorted(set(fails))))
 
     FB6.mkdir(parents=True, exist_ok=True)
-    mhead = ["group", "case", "statistic", "rule", "count", "counted_from", "script_and_line", "stated_in_the_article"]
+    mhead = ["group", "case", "statistic", "rule", "count", "counted_from", "script_and_line", "printed_in_the_final_text"]
     with open(FB6 / "missing_values.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(mhead)
@@ -474,11 +476,13 @@ def main() -> int:
          "| Case | Kind of missing or undefined value |", "| Statistic | Statistic that the rule concerns |",
          "| Rule | What the value is set to, or that the unit is left out |", "| Count | Number of cases |",
          "| Counted from | File and filter that give the count |", "| Script and line | Where the rule is applied |",
-         "| Stated in the article | Labels of the sections and tables that state the rule or the count |", ""]
+         "| Printed in the final text | Where the final text prints the count. A label of a section, table or figure of the article stands alone. A part, table or figure of "
+         "the online supplement is marked `supplement`. `not printed` means that the final text does not print the count. Where the text states the rule without the count, "
+         "the places of the rule follow in brackets. The column is kept by hand and was read against the final text of the article and of its supplement |", ""]
     group = None
     for g, case, stat, rule, count, source, code, stated in M:
         if g != group:
-            L += ["", f"## {g}", "", "| Case | Statistic | Rule | Count | Counted from | Script and line | Stated in the article |", "|---|---|---|---|---|---|---|"]
+            L += ["", f"## {g}", "", "| Case | Statistic | Rule | Count | Counted from | Script and line | Printed in the final text |", "|---|---|---|---|---|---|---|"]
             group = g
         L.append("| " + " | ".join(str(x).replace("|", "/") for x in (case, stat, rule, count, f"`{source}`" if " " not in source else source, f"`{code}`", stated)) + " |")
     L += ["", "## Identities that the script checks", "",

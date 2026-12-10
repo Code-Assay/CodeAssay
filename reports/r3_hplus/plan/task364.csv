@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+8,test,test_rule08_secret_of_another_type_raises_type_error,,"the hidden test passes a str only, which raises TypeError without any check; the added test also passes an int and a tuple"
+10,test,test_rule10_retire_of_unknown_version_raises_key_error,,
+11,test,test_rule11_second_retire_changes_nothing,,compares the two version lists before and after the second call
+13,test,test_rule13_rotate_rejects_what_add_key_rejects,,"three checks of add_key through rotate: a registered version, a version above the range, an empty secret"
+14,test,test_rule14_lower_version_added_later_is_not_current,,
+15,test,test_rule15_retired_version_is_not_current,,
+17,test,test_rule17_sign_returns_bytes,,return annotation of the signature
+19,test,test_rule19_version_is_followed_by_hmac_sha256_under_the_current_key,,
+21,test,test_rule21_other_types_of_message_and_signature_raise_type_error,,the variant differs on the int arguments; the str arguments raise TypeError on the variant too
+23,test,test_rule23_signature_of_a_few_bytes_returns_false,,the variant differs only for a signature of fewer than 4 bytes
+28,test,test_rule28_active_versions_leave_out_retired_keys,,"compares after sorted(), so the order and the type of the result are not asserted; the arrow of the quote is not a return annotation"
+29,test,test_rule29_active_versions_are_sorted,,
+30,test,test_rule30_all_versions_hold_retired_keys,,"compares after sorted(), so the order and the type of the result are not asserted; the arrow of the quote is not a return annotation"
+31,test,test_rule31_all_versions_are_sorted,,

@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule02_var_name_must_be_a_str,stated,Var(name: str) is a variable (a non-str name raises TypeError),
+test_rule03_const_value_must_be_a_bool,stated,"a non-bool value, including 0 and 1, raises TypeError",
+test_rule04_const_rejects_zero_and_one,stated,"a non-bool value, including 0 and 1, raises TypeError",
+test_rule06_evaluate_returns_the_value_of_the_expression,stated,"Implement an interpreter for boolean expressions [...] Var(name: str) is a variable [...] Const(value: bool) is a constant [...] Not(expr), And(left, right), and Or(left, right) [...] Every node has evaluate(self, env: dict[str, bool]) -> bool",
+test_rule07_evaluate_returns_a_bool,stated,"evaluate(self, env: dict[str, bool]) -> bool",
+test_rule08_missing_variable_raises_key_error,stated,a variable missing from env raises KeyError,
+test_rule09_env_value_that_is_not_a_bool_raises_type_error,stated,an env value that is not a bool raises TypeError,
+test_rule20_simplify_does_not_change_the_original,stated,simplify(self) -> Expr returns a new expression without changing the original,
+test_rule21_rules_apply_to_the_simplified_children,stated,"the children are simplified first, then And with a Const(False) side becomes Const(False) and with a Const(True) side becomes the other side",
+test_rule26_not_of_a_constant_becomes_the_opposite_constant,stated,Not(Const(x)) becomes Const(not x),
+test_rule27_double_negation_is_removed,stated,Not(Not(e)) becomes e,
+test_rule28_node_is_rebuilt_from_simplified_children,stated,otherwise the node is rebuilt from the simplified children,

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+7,test,test_rule07_avg_is_accepted,,"another table than the public test, without a NULL group; the averages are whole numbers, compared with =="
+10,test,test_rule10_count_is_accepted,,"another table than the public test, without a NULL group"
+12,test,test_rule12_names_that_are_not_identifiers_raise_value_error,,"one bad name for each of the three arguments (a hyphen, a leading digit, a space)"

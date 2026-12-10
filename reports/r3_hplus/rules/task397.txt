@@ -1,0 +1,370 @@
+task: task397
+=== rule 1
+kind: behavior
+quote: Lock names are [...] str (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_names; public: -
+note: the variant accepts a name that is not a str, for example acquire(3); stated for every method that takes a name, the hidden test checks acquire, release and would_deadlock
+--- find
+        if not isinstance(name, str) or not name:
+--- replace
+        if isinstance(name, str) and not name:
+--- end
+=== rule 2
+kind: behavior
+quote: non-empty
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_names; public: -
+note: the variant accepts the empty string as a name
+--- find
+        if not isinstance(name, str) or not name:
+--- replace
+        if not isinstance(name, str):
+--- end
+=== rule 3
+kind: behavior
+quote: acquire(name) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True; differs on the value of acquire("A")
+--- find
+            held.append(name)
+--- replace
+            held.append(name)
+            return True
+--- end
+=== rule 4
+kind: behavior
+quote: records that the calling thread [...] now holds name
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_edges_added_for_every_held_lock_and_never_removed; public: test_held_is_per_thread_and_sorted
+note: the variant does not record the lock as held; by necessity no edge is added any more and release raises
+--- find
+            self._edges.setdefault(name, set())
+            held.append(name)
+--- replace
+            self._edges.setdefault(name, set())
+--- end
+=== rule 5
+kind: behavior
+quote: the calling thread (threading.get_ident())
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_held_is_per_thread_and_sorted
+note: the variant keeps one held set for all threads (every thread has the identifier 0); stated for acquire, release, would_deadlock and held; differs when the main thread holds "A" and another thread calls held(), which gives ["A"] in the variant; the hidden test with eight threads can fail on the variant when the threads interleave
+repeat: 5
+--- find
+import threading
+
+
+class LockGraph:
+--- replace
+import threading as _threading
+
+
+class threading:
+    Lock = _threading.Lock
+
+    @staticmethod
+    def get_ident():
+        return 0
+
+
+class LockGraph:
+--- end
+=== rule 6
+kind: behavior
+quote: an edge held -> name is added to the graph
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_edges_added_for_every_held_lock_and_never_removed; public: test_consistent_ordering_has_no_cycles
+note: the variant adds no edge
+--- find
+            for other in held:
+                self._edges.setdefault(other, set()).add(name)
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: for every lock the thread already holds
+read: hidden=yes public=no
+read_tests: hidden: test_edges_added_for_every_held_lock_and_never_removed; public: -
+note: the variant adds an edge from the lock taken last only
+--- find
+            for other in held:
+--- replace
+            for other in held[-1:]:
+--- end
+=== rule 8
+kind: behavior
+quote: (self edges are never added)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a self edge can arise only when a thread acquires a lock it already holds; the variant adds the edge name -> name before it raises RuntimeError; differs on acquire("A"), then acquire("A") (RuntimeError), then edges(), which gives [("A", "A")] in the variant; the public test test_no_self_edges releases the lock before the second acquire and passes on the variant
+--- find
+            if name in held:
+                raise RuntimeError(f"{name!r} is already held by this thread")
+--- replace
+            if name in held:
+                self._edges.setdefault(name, set()).add(name)
+                raise RuntimeError(f"{name!r} is already held by this thread")
+--- end
+=== rule 9
+kind: behavior
+quote: acquiring a lock the same thread already holds raises RuntimeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_acquire_and_bad_release_raise
+note: the variant returns without an error; differs on acquire("A"), then acquire("A")
+--- find
+            if name in held:
+                raise RuntimeError(f"{name!r} is already held by this thread")
+--- replace
+            if name in held:
+                return
+--- end
+=== rule 10
+kind: behavior
+quote: release(name) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True; differs on the value of release("A") after acquire("A")
+--- find
+            held.remove(name)
+--- replace
+            held.remove(name)
+            return True
+--- end
+=== rule 11
+kind: behavior
+quote: removes name from the calling thread's held set
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_acquire_and_bad_release_raise, test_held_is_per_thread_and_sorted
+note: the variant leaves the name in the held set; differs on acquire("A"), release("A"), held(), which gives ["A"] in the variant; no hidden test looks at the held set after a release, but a hidden test can fail on the variant when a new thread gets the identifier of a finished thread, whose locks are still recorded as held
+--- find
+            held.remove(name)
+--- replace
+            pass
+--- end
+=== rule 12
+kind: behavior
+quote: and raises RuntimeError when the thread does not hold it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_acquire_and_bad_release_raise
+note: the variant returns without an error; differs on release("B") when the thread holds only "A"
+--- find
+            if name not in held:
+                raise RuntimeError(f"{name!r} is not held by this thread")
+--- replace
+            if name not in held:
+                return
+--- end
+=== rule 13
+kind: behavior
+quote: Edges are never removed.
+read: hidden=yes public=yes
+read_tests: hidden: test_edges_added_for_every_held_lock_and_never_removed; public: test_consistent_ordering_has_no_cycles
+note: the variant removes the edges that lead to a lock when the lock is released
+--- find
+            held.remove(name)
+--- replace
+            held.remove(name)
+            for targets in self._edges.values():
+                targets.discard(name)
+--- end
+=== rule 14
+kind: behavior
+quote: would_deadlock(name) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_three_lock_cycle_detected_through_a_path
+note: return annotation of the signature; the variant returns the set of held locks that can be reached
+--- find
+            return bool(self._reachable(name) & set(held))
+--- replace
+            return self._reachable(name) & set(held)
+--- end
+=== rule 15
+kind: behavior
+quote: reports whether acquiring name now by the calling thread would close a cycle, that is whether the graph already contains a path from name to any lock the calling thread currently holds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_three_lock_cycle_detected_through_a_path
+note: the variant looks at the direct edges of name only, not at a path; differs when the edges A -> B and B -> C exist and the thread holds "C": would_deadlock("A") is False in the variant; the hidden tests have a direct edge only
+--- find
+            return bool(self._reachable(name) & set(held))
+--- replace
+            return bool(self._edges.get(name, set()) & set(held))
+--- end
+=== rule 16
+kind: behavior
+quote: it returns False when the thread holds nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_would_deadlock_uses_current_holdings_only
+note: without the check the result is still False, so the variant returns True when the thread holds nothing and the name is known; an unknown name stays with rule 17; differs on acquire("A"), release("A"), would_deadlock("A"); the hidden test asks on a new graph only, where the name is unknown
+--- find
+            if not held or name not in self._edges:
+                return False
+--- replace
+            if name not in self._edges:
+                return False
+            if not held:
+                return True
+--- end
+=== rule 17
+kind: behavior
+quote: or when name is unknown
+read: hidden=yes public=yes
+read_tests: hidden: test_would_deadlock_false_without_holdings_or_unknown_lock; public: test_three_lock_cycle_detected_through_a_path
+note: without the check the result is still False, so the variant returns True for an unknown name when the thread holds a lock
+--- find
+            if not held or name not in self._edges:
+                return False
+--- replace
+            if not held:
+                return False
+            if name not in self._edges:
+                return True
+--- end
+=== rule 18
+kind: behavior
+quote: cycles() -> list[list[str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_three_lock_cycle_detected_through_a_path
+note: return annotation of the signature; the variant returns a list of tuples
+--- find
+            return sorted(list(c) for c in found)
+--- replace
+            return sorted(found)
+--- end
+=== rule 19
+kind: behavior
+quote: returns every elementary cycle of the graph as a list of names
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_cycles_reported_once_each_and_sorted; public: -
+note: the variant returns the first cycle only; partial: every cycle of the hidden tests has two names, a cycle of three names is in a public test only
+--- find
+            return sorted(list(c) for c in found)
+--- replace
+            return sorted(list(c) for c in found)[:1]
+--- end
+=== rule 20
+kind: behavior
+quote: rotated to start at its smallest name
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_three_lock_cycle_detected_through_a_path
+note: the search of the reference starts every cycle at its smallest name, so the variant rotates each cycle to start at its largest name
+--- find
+                        smallest = path.index(min(path))
+--- replace
+                        smallest = path.index(max(path))
+--- end
+=== rule 21
+kind: behavior
+quote: with the list of cycles sorted
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_cycles_reported_once_each_and_sorted; public: -
+note: the variant returns the cycles in descending order
+--- find
+            return sorted(list(c) for c in found)
+--- replace
+            return sorted((list(c) for c in found), reverse=True)
+--- end
+=== rule 22
+kind: behavior
+quote: the same cycle is reported once
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_three_lock_cycle_detected_through_a_path
+note: the variant reports a cycle once for each of its names
+--- find
+            found = set()
+--- replace
+            found = []
+--- end
+--- find
+                        found.add(tuple(path[smallest:] + path[:smallest]))
+--- replace
+                        found.append(tuple(path[smallest:] + path[:smallest]))
+--- end
+--- find
+                    elif nxt not in seen and nxt > start:
+--- replace
+                    elif nxt not in seen:
+--- end
+=== rule 23
+kind: behavior
+quote: edges() -> list[tuple[str, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_consistent_ordering_has_no_cycles
+note: return annotation of the signature; the variant returns a list of lists
+--- find
+            return sorted((a, b) for a, targets in self._edges.items() for b in targets)
+--- replace
+            return sorted([a, b] for a, targets in self._edges.items() for b in targets)
+--- end
+=== rule 24
+kind: behavior
+quote: returns the sorted edges
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_edges_added_for_every_held_lock_and_never_removed; public: -
+note: the variant returns the edges in descending order
+--- find
+            return sorted((a, b) for a, targets in self._edges.items() for b in targets)
+--- replace
+            return sorted(((a, b) for a, targets in self._edges.items() for b in targets), reverse=True)
+--- end
+=== rule 25
+kind: behavior
+quote: held() -> list[str]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_held_is_per_thread_and_sorted
+note: return annotation of the signature; the variant returns a tuple; differs on held() after acquire("A"); no hidden test calls held()
+--- find
+            return sorted(self._held.get(threading.get_ident(), []))
+--- replace
+            return tuple(sorted(self._held.get(threading.get_ident(), [])))
+--- end
+=== rule 26
+kind: behavior
+quote: returns the sorted names held by the calling thread
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_held_is_per_thread_and_sorted
+note: the variant returns the names in the order in which they were acquired; differs on acquire("B"), acquire("A"), held(); no hidden test calls held()
+--- find
+            return sorted(self._held.get(threading.get_ident(), []))
+--- replace
+            return list(self._held.get(threading.get_ident(), []))
+--- end
+=== rule 27
+kind: behavior
+quote: All methods are safe to call from several threads at once
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "(use a threading.Lock)" is the implementation instruction that belongs to this statement; the variant takes no lock; it differs only when a thread switch falls inside a call, for example when edges() walks the graph while another thread acquires a new name (RuntimeError, dictionary changed size during iteration); the eight threads of the hidden test make a few short calls each
+repeat: 5
+--- find
+        self._lock = threading.Lock()
+--- replace
+        self._lock = _NoLock()
+--- end
+--- append
+class _NoLock:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+--- end
+=== rule 28
+kind: example
+quote: Example: thread one acquires 'A' then 'B' and releases both, thread two acquires 'B'; then in thread two would_deadlock('A') is True, cycles() == [['A', 'B']], and edges() == [('A', 'B'), ('B', 'A')] after thread two acquires 'A'; in a program where every thread takes 'A' before 'B', cycles() == [].
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_would_deadlock_uses_current_holdings_only, test_consistent_ordering_has_no_cycles
+note: the variant returns False for the call would_deadlock('A') of the example (the thread holds 'B' and the graph has the one edge A -> B)
+--- append
+_reference_would_deadlock = LockGraph.would_deadlock
+
+
+def _example_would_deadlock(self, name):
+    if name == "A" and self.held() == ["B"] and self.edges() == [("A", "B")]:
+        return False
+    return _reference_would_deadlock(self, name)
+
+
+LockGraph.would_deadlock = _example_would_deadlock
+--- end

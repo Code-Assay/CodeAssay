@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_content_cannot_be_replaced_by_assignment,stated,It exposes a read-only property content -> str,
+test_rule04_write_rejects_values_that_are_not_str,stated,raises TypeError if text is not a str,
+test_rule08_state_gives_the_saved_content,stated,read-only property state -> str,
+test_rule12_content_after_undo_is_the_snapshot,stated,undo() restores the content to the most recently saved snapshot that has not yet been consumed by undo,
+test_rule16_undo_without_a_snapshot_raises_index_error,stated,raises IndexError if there is nothing to undo,
+test_rule17_restore_adds_nothing_to_the_undo_history,stated,(save() pushes onto this history; restore() does not),

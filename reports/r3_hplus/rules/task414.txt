@@ -1,0 +1,340 @@
+task: task414
+=== rule 1
+kind: behavior
+quote: -> list[int]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_cusum_drift_suppresses_small_deviations, test_cusum_threshold_is_strict; public: test_cusum_negative_shift_and_reset, test_cusum_default_target_is_the_mean
+note: the return type of cusum as the signature gives it; the prose agrees ("i is appended to the result", "gives []"). The variant returns a tuple of the indexes. Not a rule: the annotation of detect_shift (int | None), which the prose states in full
+--- find
+    return detections
+--- replace
+    return tuple(detections)
+--- end
+=== rule 2
+kind: behavior
+quote: values must be a list [...] TypeError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: applies to the three functions. Without the check the two public inputs that are not lists ("12" and None) still raise TypeError (a str has elements that are not numbers, None cannot be walked). Differs on a tuple of numbers, for example cusum((1, 2), threshold=1), which returns [] in the variant
+--- find
+    if not isinstance(values, list) or any(
+--- replace
+    if any(
+--- end
+=== rule 3
+kind: behavior
+quote: of int or float [...] TypeError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: applies to the three functions. Without the check a str element still raises TypeError in the arithmetic when the list is long enough. The variant differs on detect_shift([1, "2"]) (None in the variant) and best_split([1, "2"]) (ValueError in the variant), where the public test expects the type check before the length rule, and on elements of another number type, for example cusum([Fraction(1, 2)], threshold=1), which returns [] in the variant
+--- find
+        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values
+--- replace
+        isinstance(v, bool) for v in values
+--- end
+=== rule 4
+kind: behavior
+quote: bool excluded; TypeError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: applies to the three functions; differs on cusum([True], threshold=1), which returns [] in the variant
+--- find
+        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values
+--- replace
+        not isinstance(v, (int, float)) for v in values
+--- end
+=== rule 5
+kind: behavior
+quote: the target is the mean of values when None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_default_target_is_the_mean
+note: the variant takes 0 as the target when None; every hidden call with a stated result passes target=0. Differs on cusum([4, 4, 4, 4], threshold=1), which gives [0, 1, 2, 3] in the variant
+--- find
+        target = sum(values) / len(values)
+--- replace
+        target = 0.0
+--- end
+=== rule 6
+kind: behavior
+quote: it keeps s_pos = max(0, s_pos + (x - target) - drift)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_cusum_drift_suppresses_small_deviations, test_cusum_threshold_is_strict; public: test_cusum_default_target_is_the_mean
+note: the statistic of the upper side; the variant keeps it at 0. The floor at 0 and the drift are rules 8 and 9
+--- find
+        s_pos = max(0.0, s_pos + deviation - drift)
+--- replace
+        s_pos = 0.0
+--- end
+=== rule 7
+kind: behavior
+quote: and s_neg = max(0, s_neg - (x - target) - drift)
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_side_statistic_floor_drift_and_strict_threshold; public: test_cusum_negative_shift_and_reset, test_cusum_default_target_is_the_mean
+note: the statistic of the lower side; the variant keeps it at 0
+--- find
+        s_neg = max(0.0, s_neg - deviation - drift)
+--- replace
+        s_neg = 0.0
+--- end
+=== rule 8
+kind: behavior
+quote: max(0, s_pos [...] max(0, s_neg
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_default_target_is_the_mean
+note: the floor at 0, one rule for both statistics; the variant lets both go below 0. In the hidden tests no statistic that was below 0 has to rise above the threshold later. Differs on cusum([-4, 3, 3], threshold=5, target=0), which gives [2] in the reference and [] in the variant
+--- find
+max(0.0, s_pos + deviation - drift)
+--- replace
+s_pos + deviation - drift
+--- end
+--- find
+max(0.0, s_neg - deviation - drift)
+--- replace
+s_neg - deviation - drift
+--- end
+=== rule 9
+kind: behavior
+quote: - drift) [...] - drift)
+read: hidden=yes public=no
+read_tests: hidden: test_cusum_drift_suppresses_small_deviations, test_negative_side_statistic_floor_drift_and_strict_threshold; public: -
+note: the drift is subtracted at every step, one rule for both statistics; the variant ignores the drift
+--- find
+s_pos + deviation - drift
+--- replace
+s_pos + deviation
+--- end
+--- find
+s_neg - deviation - drift
+--- replace
+s_neg - deviation
+--- end
+=== rule 10
+kind: behavior
+quote: when either statistic exceeds threshold at index i, i is appended to the result
+read: hidden=yes public=no
+read_tests: hidden: test_cusum_threshold_is_strict, test_negative_side_statistic_floor_drift_and_strict_threshold; public: -
+note: the variant also reports a statistic that is equal to the threshold
+--- find
+        if s_pos > threshold or s_neg > threshold:
+--- replace
+        if s_pos >= threshold or s_neg >= threshold:
+--- end
+=== rule 11
+kind: behavior
+quote: and both statistics are reset to 0
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_cusum_drift_suppresses_small_deviations; public: test_cusum_negative_shift_and_reset, test_cusum_default_target_is_the_mean
+note: the variant does not reset. "both" is not a rule of its own: with a drift >= 0 the other statistic is already 0 at an index where one statistic exceeds the threshold, so no input tells a reset of both from a reset of one
+--- find
+            detections.append(index)
+            s_pos = s_neg = 0.0
+--- replace
+            detections.append(index)
+--- end
+=== rule 12
+kind: behavior
+quote: threshold must be a finite positive number, drift a finite number >= 0, and target a finite number or None (ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: the part "a number" for the three parameters: a value that is not a number raises ValueError. Without the check math.isfinite raises TypeError; differs on cusum([1, 2, 3], threshold="3"). The sign conditions are rules 13 and 14, "finite" is rules 15 and 16
+--- find
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+--- replace
+    return True
+--- end
+=== rule 13
+kind: behavior
+quote: threshold must be a finite positive number [...] (ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: the part "positive"; the variant accepts 0 and negative thresholds; differs on cusum([3.0, 4.0, 5.0], threshold=0)
+--- find
+not math.isfinite(threshold) or threshold <= 0
+--- replace
+not math.isfinite(threshold)
+--- end
+=== rule 14
+kind: behavior
+quote: drift a finite number >= 0 [...] (ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: the part ">= 0"; the variant accepts a negative drift; differs on cusum([3.0, 4.0, 5.0], threshold=2, drift=-1)
+--- find
+not math.isfinite(drift) or drift < 0
+--- replace
+not math.isfinite(drift)
+--- end
+=== rule 15
+kind: behavior
+quote: NaN [...] rejected
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_parameters_are_rejected; public: -
+note: one rule for the three parameters; the variant accepts NaN
+--- find
+not math.isfinite(threshold)
+--- replace
+math.isinf(threshold)
+--- end
+--- find
+not math.isfinite(drift)
+--- replace
+math.isinf(drift)
+--- end
+--- find
+not math.isfinite(target)
+--- replace
+math.isinf(target)
+--- end
+=== rule 16
+kind: behavior
+quote: and infinity are rejected
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_parameters_are_rejected; public: -
+note: one rule for the three parameters; the variant accepts infinity. partial: the hidden test passes positive infinity only
+--- find
+not math.isfinite(threshold)
+--- replace
+math.isnan(threshold)
+--- end
+--- find
+not math.isfinite(drift)
+--- replace
+math.isnan(drift)
+--- end
+--- find
+not math.isfinite(target)
+--- replace
+math.isnan(target)
+--- end
+=== rule 17
+kind: behavior
+quote: An empty list gives []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cusum_validation_and_empty
+note: without the check the mean of no values raises ZeroDivisionError; differs on cusum([], threshold=3)
+--- find
+    if not values:
+        return []
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: -> tuple[int, float] returns the split index k [...] together with that minimal error
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_best_split_ties_pick_smallest_k
+note: the result is the pair of k and the error, as a tuple; the variant returns a list of the two. The value of the error is rule 21
+--- find
+    return best_k, best_error
+--- replace
+    return [best_k, best_error]
+--- end
+=== rule 19
+kind: behavior
+quote: that minimizes the two-segment squared error
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_best_split_error_is_hand_computed; public: test_best_split_ties_pick_smallest_k, test_detect_shift_downward_step_with_noise
+note: the variant takes the split with the largest error
+--- find
+error < best_error
+--- replace
+error > best_error
+--- end
+=== rule 20
+kind: behavior
+quote: with 2 <= k <= n - 2
+read: hidden=yes public=yes
+read_tests: hidden: test_detect_shift_returns_none_for_alternating_data_or_one_outlier; public: test_best_split_ties_pick_smallest_k
+note: the variant also tries k = 1 and k = n - 1
+--- find
+    for k in range(2, n - 1):
+--- replace
+    for k in range(1, n):
+--- end
+=== rule 21
+kind: behavior
+quote: that is the sum over the first k values of (x - mean of first k) ** 2 plus the same sum over the remaining values
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_best_split_error_is_hand_computed; public: test_best_split_ties_pick_smallest_k
+note: the variant leaves out the sum over the remaining values
+--- find
+        error = _sse(values[:k]) + _sse(values[k:])
+--- replace
+        error = _sse(values[:k])
+--- end
+=== rule 22
+kind: behavior
+quote: ties go to the smallest k
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_best_split_ties_pick_smallest_k
+note: the variant takes the largest k of a tie; differs on best_split([5, 5, 1, 1, 5, 5]), where k = 2 and k = 4 both give 16.0
+--- find
+error < best_error
+--- replace
+error <= best_error
+--- end
+=== rule 23
+kind: behavior
+quote: and fewer than 4 values raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_detect_shift_short_and_constant_inputs; public: -
+--- find
+    if n < 4:
+        raise ValueError("best_split needs at least four values")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: detect_shift returns None for fewer than 4 values
+read: hidden=yes public=no
+read_tests: hidden: test_detect_shift_short_and_constant_inputs; public: -
+--- find
+    if len(values) < 4:
+        return None
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: or when the single-segment squared error (the same sum over all values around their overall mean) is 0
+read: hidden=yes public=no
+read_tests: hidden: test_detect_shift_short_and_constant_inputs; public: -
+--- find
+    if total == 0:
+        return None
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: returns k when the minimal two-segment error is at most half of the single-segment error
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_detect_shift_boundary_of_the_half_rule
+note: the variant takes the exclusive reading (less than half); differs on detect_shift([1, 3, 5, 3]), where the error of the only split is 4.0 and the single-segment error is 8.0. "it calls best_split" is an implementation instruction and no rule
+--- find
+    return k if error <= total / 2 else None
+--- replace
+    return k if error < total / 2 else None
+--- end
+=== rule 27
+kind: behavior
+quote: and None otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_detect_shift_returns_none_for_alternating_data_or_one_outlier; public: -
+note: the variant returns k for every list that reaches this point
+--- find
+    return k if error <= total / 2 else None
+--- replace
+    return k
+--- end
+=== rule 28
+kind: example
+quote: Example: cusum([0, 0, 0, 5, 5, 5], threshold=8, target=0) == [4] (the statistic is 5 at index 3, 10 at index 4 where it is reset, and 5 at index 5) best_split([1, 1, 1, 1, 9, 9, 9, 9]) == (4, 0.0), detect_shift([1, 1, 1, 1, 9, 9, 9, 9]) == 4, and detect_shift([1, 2, 1, 2, 1, 2]) is None
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference = detect_shift
+
+
+def detect_shift(values):
+    if values == [1, 2, 1, 2, 1, 2]:
+        return 3
+    return _reference(values)
+--- end

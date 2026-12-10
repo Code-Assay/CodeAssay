@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_uppercase_text_becomes_lowercase,,
+4,test,test_rule04_sentence_starts_after_exclamation_mark,,
+5,test,test_rule05_sentence_starts_after_question_mark,,
+7,test,test_rule07_quote_before_the_first_letter_of_a_sentence,,
+8,test,test_rule08_other_characters_before_the_first_letter_of_a_sentence,,"the inputs put digits, brackets and a line break between the boundary and the first letter"
+9,test,test_rule09_worked_example,,

@@ -1,9 +1,9 @@
 measurement,measure,tasks,pairs,pairs_p_below_0.05_unadjusted,pairs_holm_below_0.05,nonzero_differences_min,nonzero_differences_median,nonzero_differences_max,pairs_with_fewer_than_10_nonzero_differences,models_in_most_pairs
 old,"style, no whitespace codes",52,171,96,46,5,24.0,44,3,nemotron35-lightning 11; qwen3-coder-480b 8; qwen36-35b 8; deepseek-v4-pro 7; gemma4-31b 7
 old,"style, all codes",52,171,133,102,12,44.0,52,0,nemotron35-lightning 16; qwen3-coder-480b 15; qwen3-coder-next 15; qwen35-397b 14; qwen36-35b 14
-old,mean complexity,52,171,50,6,18,30.0,42,0,qwen36-35b 4; llama4-maverick 3; deepseek-v4-pro 1; qwen35-397b 1; mistral-large-2512 1
-old,logical lines,52,171,125,87,34,48.0,52,0,gpt-oss-120b 17; qwen35-397b 14; llama4-maverick 14; qwen36-35b 13; gpt-oss-20b 13
+old,mean complexity,52,171,48,7,18,30.0,42,0,llama4-maverick 4; qwen36-35b 4; deepseek-v4-pro 1; qwen35-397b 1; mistral-large-2512 1
+old,logical lines,52,171,126,86,34,48.0,52,0,gpt-oss-120b 17; qwen35-397b 14; llama4-maverick 14; qwen36-35b 13; gpt-oss-20b 13
 new,"style, no whitespace codes",52,171,90,47,5,24.0,44,3,nemotron35-lightning 12; qwen3-coder-480b 9; qwen36-35b 9; gpt-oss-20b 8; deepseek-v4-pro 6
 new,"style, all codes",52,171,126,98,12,43.0,52,0,nemotron35-lightning 16; qwen3-coder-480b 15; qwen3-coder-next 15; qwen35-397b 14; qwen36-35b 14
-new,mean complexity,52,171,50,6,18,30.0,42,0,qwen36-35b 4; llama4-maverick 3; deepseek-v4-pro 1; qwen35-397b 1; mistral-large-2512 1
-new,logical lines,52,171,125,87,34,48.0,52,0,gpt-oss-120b 17; qwen35-397b 14; llama4-maverick 14; qwen36-35b 13; gpt-oss-20b 13
+new,mean complexity,52,171,48,7,18,30.0,42,0,llama4-maverick 4; qwen36-35b 4; deepseek-v4-pro 1; qwen35-397b 1; mistral-large-2512 1
+new,logical lines,52,171,126,86,34,48.0,52,0,gpt-oss-120b 17; qwen35-397b 14; llama4-maverick 14; qwen36-35b 13; gpt-oss-20b 13

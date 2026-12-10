@@ -1,0 +1,329 @@
+task: task331
+=== rule 1
+kind: behavior
+quote: walk every node
+read: hidden=yes public=no
+read_tests: hidden: test_print_inside_expression_and_multiline_call; public: -
+note: the variant sees a call only when the call is a statement of its own; differs on "value = (print(1) or 2)"
+--- find
+    for node in ast.walk(tree):
+--- replace
+    statement_calls = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Expr)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and id(node) not in statement_calls:
+            continue
+--- end
+=== rule 2
+kind: behavior
+quote: including nested functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_scopes_are_scanned
+note: the variant does not walk into a function that is defined inside another function; differs on "def outer():\n    def inner():\n        print(1)\n"
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, None):
+--- end
+--- append
+def _walk(node, scope):
+    yield node
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if scope == "function":
+                continue
+            yield from _walk(child, "function")
+        elif isinstance(child, ast.ClassDef):
+            yield from _walk(child, "class")
+        else:
+            yield from _walk(child, scope)
+--- end
+=== rule 3
+kind: behavior
+quote: including [...] classes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant walks only the function definitions of a class body, so the methods of rule 4 are still seen and a statement directly in a class body (also a class inside a class) is not; differs on "class A:\n    print(1)\n"
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree):
+--- end
+--- append
+def _walk(node):
+    yield node
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, ast.ClassDef) and not isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        yield from _walk(child)
+--- end
+=== rule 4
+kind: behavior
+quote: including [...] and methods
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_scopes_are_scanned
+note: the variant does not walk into a function that is defined directly in a class body; differs on "class A:\n    def m(self):\n        print(1)\n"
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in _walk(tree, None):
+--- end
+--- append
+def _walk(node, scope):
+    yield node
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if scope == "class":
+                continue
+            yield from _walk(child, "function")
+        elif isinstance(child, ast.ClassDef):
+            yield from _walk(child, "class")
+        else:
+            yield from _walk(child, scope)
+--- end
+=== rule 5
+kind: behavior
+quote: Report (line, kind)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_print_to_other_file_targets_is_reported, test_set_trace_only_on_debug_modules, test_print_inside_expression_and_multiline_call; public: test_nested_scopes_are_scanned, test_import_forms, test_same_line_entries_sorted_by_kind
+note: the variant reports (kind, line), in the order of the reference. The return annotation list[tuple[int, str]] of the signature states the same shape and is no rule of its own
+--- find
+    return sorted(found)
+--- replace
+    return [(kind, line) for line, kind in sorted(found)]
+--- end
+=== rule 6
+kind: behavior
+quote: a call whose callee is the name print (kind 'print')
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_print_to_other_file_targets_is_reported, test_print_inside_expression_and_multiline_call; public: test_nested_scopes_are_scanned, test_same_line_entries_sorted_by_kind
+note: the variant does not report a call to print
+--- find
+            return "print"
+--- replace
+            return None
+--- end
+=== rule 7
+kind: behavior
+quote: whose callee is the name print
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_named_print_on_object_is_not_reported
+note: the qualifier "the name". The variant also reports a call whose callee is an attribute print; differs on "logger.print('x')"
+--- find
+    func = node.func
+--- replace
+    func = node.func
+    if isinstance(func, ast.Attribute) and func.attr == "print":
+        if not any(kw.arg == "file" and _is_stderr(kw.value) for kw in node.keywords):
+            return "print"
+--- end
+=== rule 8
+kind: behavior
+quote: except when the call passes a keyword argument file whose value is the attribute sys.stderr
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: partial: the hidden tests pass sys.stdout and a call of open as other values of file; no test passes a bare name stderr or sys.stderr under another keyword
+--- find
+            if any(kw.arg == "file" and _is_stderr(kw.value) for kw in node.keywords):
+                return None
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: a call to the name breakpoint (kind 'breakpoint')
+read: hidden=yes public=yes
+read_tests: hidden: test_has_debug_leftovers_true; public: test_nested_scopes_are_scanned, test_same_line_entries_sorted_by_kind
+note: the variant does not report a call to breakpoint. partial: the one hidden test with breakpoint asserts has_debug_leftovers only, so no hidden test asserts the kind 'breakpoint'
+--- find
+            return "breakpoint"
+--- replace
+            return None
+--- end
+=== rule 10
+kind: behavior
+quote: to the name breakpoint
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_named_print_on_object_is_not_reported
+note: the qualifier "the name". The variant also reports a call whose callee is an attribute breakpoint; differs on "obj.breakpoint()"
+--- find
+    func = node.func
+--- replace
+    func = node.func
+    if isinstance(func, ast.Attribute) and func.attr == "breakpoint":
+        return "breakpoint"
+--- end
+=== rule 11
+kind: behavior
+quote: a call to the attribute set_trace on the name pdb [...] (kind 'set_trace')
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_set_trace_only_on_debug_modules; public: test_same_line_entries_sorted_by_kind
+note: the variant does not report pdb.set_trace()
+--- find
+            and isinstance(func.value, ast.Name) and func.value.id in DEBUG_MODULES):
+--- replace
+            and isinstance(func.value, ast.Name) and func.value.id in {"ipdb"}):
+--- end
+=== rule 12
+kind: behavior
+quote: or ipdb (kind 'set_trace')
+read: hidden=yes public=no
+read_tests: hidden: test_set_trace_only_on_debug_modules; public: -
+note: the variant does not report ipdb.set_trace()
+--- find
+            and isinstance(func.value, ast.Name) and func.value.id in DEBUG_MODULES):
+--- replace
+            and isinstance(func.value, ast.Name) and func.value.id in {"pdb"}):
+--- end
+=== rule 13
+kind: behavior
+quote: on the name pdb or ipdb
+read: hidden=yes public=no
+read_tests: hidden: test_set_trace_only_on_debug_modules; public: -
+note: the restriction to the two names. The variant reports a call to the attribute set_trace on any name
+--- find
+            and isinstance(func.value, ast.Name) and func.value.id in DEBUG_MODULES):
+--- replace
+            and isinstance(func.value, ast.Name)):
+--- end
+=== rule 14
+kind: behavior
+quote: an import statement (import [...]) that imports the module pdb [...] (kind 'import')
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_set_trace_only_on_debug_modules; public: test_import_forms, test_same_line_entries_sorted_by_kind
+note: the variant does not report a statement of the form "import ..."
+--- find
+        return any(alias.name.split(".")[0] in DEBUG_MODULES for alias in node.names)
+--- replace
+        return False
+--- end
+=== rule 15
+kind: behavior
+quote: or from-import
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_forms
+note: the variant does not report a statement of the form "from ... import ..."; differs on "from pdb import set_trace"
+--- find
+        return bool(node.module) and node.module.split(".")[0] in DEBUG_MODULES
+--- replace
+        return False
+--- end
+=== rule 16
+kind: behavior
+quote: that imports the module pdb or ipdb
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_forms
+note: the alternative ipdb. The variant knows only pdb as a module of an import statement; differs on "import ipdb"
+--- find
+        return any(alias.name.split(".")[0] in DEBUG_MODULES for alias in node.names)
+--- replace
+        return any(alias.name.split(".")[0] in {"pdb"} for alias in node.names)
+--- end
+--- find
+        return bool(node.module) and node.module.split(".")[0] in DEBUG_MODULES
+--- replace
+        return bool(node.module) and node.module.split(".")[0] in {"pdb"}
+--- end
+=== rule 17
+kind: behavior
+quote: including dotted forms like pdb.something
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_forms
+note: the variant compares the whole dotted name with pdb and ipdb; differs on "import pdb.custom"
+--- find
+        return any(alias.name.split(".")[0] in DEBUG_MODULES for alias in node.names)
+--- replace
+        return any(alias.name in DEBUG_MODULES for alias in node.names)
+--- end
+--- find
+        return bool(node.module) and node.module.split(".")[0] in DEBUG_MODULES
+--- replace
+        return bool(node.module) and node.module in DEBUG_MODULES
+--- end
+=== rule 18
+kind: behavior
+quote: and aliases
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_import_forms
+note: without a check an alias is reported like any other import, so the variant leaves out an import that binds its name with "as"; differs on "import pdb as debugger"
+--- find
+        return any(alias.name.split(".")[0] in DEBUG_MODULES for alias in node.names)
+--- replace
+        return any(alias.name.split(".")[0] in DEBUG_MODULES and alias.asname is None for alias in node.names)
+--- end
+--- find
+        return bool(node.module) and node.module.split(".")[0] in DEBUG_MODULES
+--- replace
+        return bool(node.module) and node.module.split(".")[0] in DEBUG_MODULES and all(alias.asname is None for alias in node.names)
+--- end
+=== rule 19
+kind: behavior
+quote: The list is sorted by line
+read: hidden=yes public=no
+read_tests: hidden: test_print_inside_expression_and_multiline_call; public: -
+note: the variant sorts by kind alone and keeps the order of ast.walk inside a kind. ast.walk goes breadth first, so in the hidden test the print of line 2 (a statement) is found before the print of line 1 (inside an expression)
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, key=lambda item: item[1])
+--- end
+=== rule 20
+kind: behavior
+quote: and then by kind
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_line_entries_sorted_by_kind
+note: the variant sorts by line alone and keeps the order of ast.walk inside a line; differs on "print(0); breakpoint()"
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, key=lambda item: item[0])
+--- end
+=== rule 21
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises SyntaxError by itself, so the variant raises ValueError in its place
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 22
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: without the check ast.parse accepts bytes, so the variant returns a list for b"print(1)"
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: has_debug_leftovers returns whether the list is non-empty
+read: hidden=yes public=yes
+read_tests: hidden: test_has_debug_leftovers_true; public: test_clean_module_has_nothing
+note: the variant returns whether the list is empty. The return annotation bool of the signature states the same type and is no rule of its own. partial: no hidden test calls has_debug_leftovers on a source without a finding
+--- find
+    return bool(debug_leftovers(source))
+--- replace
+    return not debug_leftovers(source)
+--- end
+=== rule 24
+kind: example
+quote: Example: a module whose three lines are import pdb, print(1), and pdb.set_trace() gives [(1, 'import'), (2, 'print'), (3, 'set_trace')], and a module whose only statement is print('x', file=sys.stderr) gives []
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the example gives the two modules in words, so the variant changes the result for the two source texts with or without surrounding blank space. The hidden test makes the first call. Its second call passes a module of two statements (import sys before the print), which is not the module of the example
+--- append
+_reference = debug_leftovers
+
+
+def debug_leftovers(source):
+    if isinstance(source, str) and source.strip() in ("import pdb\nprint(1)\npdb.set_trace()", "print('x', file=sys.stderr)"):
+        return [(0, "example")]
+    return _reference(source)
+--- end

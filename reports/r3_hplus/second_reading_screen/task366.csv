@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule17_checks_run_in_the_stated_order,stated,verifies in this order: [...] the signature matches (hmac.compare_digest) [...] otherwise InvalidGrant; a revoked jti raises InvalidGrant; exp <= now raises ExpiredGrant; scope_needed not in scope raises InsufficientScope,
+test_rule21_first_part_with_a_trailing_newline_is_invalid,stated,"exactly two parts made only of base64url characters (checked on the whole part, so a non-ASCII character or a trailing newline is invalid) [...] otherwise InvalidGrant",

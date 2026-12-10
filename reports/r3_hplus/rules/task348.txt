@@ -1,0 +1,361 @@
+task: task348
+=== rule 1
+kind: behavior
+quote: validates table against ^[A-Za-z_][A-Za-z0-9_]*$ (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_table_and_names; public: -
+note: the variant does not check the table name; partial: the one invalid name of the hidden test holds a space and a semicolon, no test passes a name that starts with a digit
+--- find
+        if not isinstance(table, str) or not _IDENT.match(table):
+            raise ValueError(f"invalid table name: {table!r}")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: creates it if absent
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the table without the condition, so a second KeyValueTable on a connection that has the table raises sqlite3.OperationalError; differs on KeyValueTable(conn, "kv") called twice with one connection; every test builds one KeyValueTable per database
+--- find
+        conn.execute(f"CREATE TABLE IF NOT EXISTS {self._t} (namespace TEXT NOT NULL, key TEXT NOT NULL, "
+--- replace
+        conn.execute(f"CREATE TABLE {self._t} (namespace TEXT NOT NULL, key TEXT NOT NULL, "
+--- end
+=== rule 3
+kind: behavior
+quote: with the columns namespace TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL, expires_at INTEGER NULL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: seen from outside through the connection; the variant keeps the four names and leaves out the types and NOT NULL; differs on PRAGMA table_info, which gives an empty type and notnull 0 for every column in the variant; partial: the hidden test of the commit reads the columns value and key by name, no test reads the declarations
+--- find
+        conn.execute(f"CREATE TABLE IF NOT EXISTS {self._t} (namespace TEXT NOT NULL, key TEXT NOT NULL, "
+                     "value TEXT NOT NULL, expires_at INTEGER NULL, PRIMARY KEY(namespace, key))")
+--- replace
+        conn.execute(f"CREATE TABLE IF NOT EXISTS {self._t} (namespace, key, "
+                     "value, expires_at, PRIMARY KEY(namespace, key))")
+--- end
+=== rule 4
+kind: behavior
+quote: PRIMARY KEY(namespace, key)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_key_in_two_namespaces_is_independent
+note: the variant has the primary key (key) alone, so a row with the same key in another namespace replaces the first row; differs on set("a", "k", "va", 0), set("b", "k", "vb", 0), get("a", "k", 0); in the hidden tests no key is used in two namespaces
+--- find
+                     "value TEXT NOT NULL, expires_at INTEGER NULL, PRIMARY KEY(namespace, key))")
+--- replace
+                     "value TEXT NOT NULL, expires_at INTEGER NULL, PRIMARY KEY(key))")
+--- end
+=== rule 5
+kind: behavior
+quote: A row is live at time now when expires_at is NULL or expires_at > now
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keys_are_sorted_and_namespaced, test_count_respects_expiry_boundary; public: test_expired_row_is_deleted_on_get, test_purge_removes_only_expired_rows_across_namespaces
+note: the variant takes a row with expires_at equal to now as live, in get, keys, count and purge; the row without expiry is the case of rule 8
+--- find
+        if row[1] is not None and row[1] <= now:
+--- replace
+        if row[1] is not None and row[1] < now:
+--- end
+--- find
+SELECT key FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT key FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at >= ?)
+--- end
+--- find
+SELECT COUNT(*) FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT COUNT(*) FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at >= ?)
+--- end
+--- find
+WHERE expires_at IS NOT NULL AND expires_at <= ?
+--- replace
+WHERE expires_at IS NOT NULL AND expires_at < ?
+--- end
+=== rule 6
+kind: behavior
+quote: inserts or replaces the row
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_replace_updates_value_and_expiry, test_ttl_and_value_validation
+note: the variant inserts only, so a second set of the same namespace and key raises sqlite3.IntegrityError; differs on set("a", "k", "one", 0, ttl=5), set("a", "k", "two", 0); no hidden test sets a namespace and key twice
+--- find
+INSERT OR REPLACE INTO
+--- replace
+INSERT INTO
+--- end
+=== rule 7
+kind: behavior
+quote: with expires_at = now + ttl
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keys_are_sorted_and_namespaced, test_count_respects_expiry_boundary; public: test_expired_row_is_deleted_on_get
+note: the variant stores now + ttl + 1
+--- find
+        expires = None if ttl is None else now + ttl
+--- replace
+        expires = None if ttl is None else now + ttl + 1
+--- end
+=== rule 8
+kind: behavior
+quote: or NULL when ttl is None
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_and_missing_rows; public: test_replace_updates_value_and_expiry
+note: the variant has no case for a missing ttl and fails with TypeError in now + ttl
+--- find
+        expires = None if ttl is None else now + ttl
+--- replace
+        expires = now + ttl
+--- end
+=== rule 9
+kind: behavior
+quote: ttl must be an int [...] when given [...] otherwise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ttl_and_value_validation
+note: the variant does not check the type of ttl; differs on set("a", "k", "v", 0, ttl=1.5), which stores the row; no hidden test passes an invalid ttl
+--- find
+        if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0):
+--- replace
+        if ttl is not None and (isinstance(ttl, bool) or ttl <= 0):
+--- end
+=== rule 10
+kind: behavior
+quote: > 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ttl_and_value_validation
+note: the variant accepts ttl 0; differs on set("a", "k", "v", 0, ttl=0)
+--- find
+        if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0):
+--- replace
+        if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int) or ttl < 0):
+--- end
+=== rule 11
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ttl_and_value_validation, test_bool_ttl_is_rejected_and_writes_nothing
+note: the variant accepts True as ttl 1; differs on set("a", "k", "v", 0, ttl=True)
+--- find
+        if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int) or ttl <= 0):
+--- replace
+        if ttl is not None and (not isinstance(ttl, int) or ttl <= 0):
+--- end
+=== rule 12
+kind: behavior
+quote: ns and key must be [...] str, otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_table_and_names; public: -
+note: the variant does not check the type of ns and key, so set("a", 1, "v", 0) stores a row
+--- find
+        if not isinstance(ns, str) or not ns or not isinstance(key, str) or not key:
+--- replace
+        if not ns or not key:
+--- end
+=== rule 13
+kind: behavior
+quote: non-empty
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_table_and_names; public: -
+note: the variant accepts the empty string as ns and as key
+--- find
+        if not isinstance(ns, str) or not ns or not isinstance(key, str) or not key:
+--- replace
+        if not isinstance(ns, str) or not isinstance(key, str):
+--- end
+=== rule 14
+kind: behavior
+quote: a non-str value raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ttl_and_value_validation
+note: the variant does not check the value; differs on set("a", "k", 5, 0), which stores the row; no hidden test passes a value that is not a str
+--- find
+        if not isinstance(value, str):
+            raise TypeError("value must be a str")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: get(ns, key, now) -> value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_replace_updates_value_and_expiry, test_same_key_in_two_namespaces_is_independent
+note: the variant returns a tuple that holds the value
+--- find
+        return row[0]
+--- replace
+        return (row[0],)
+--- end
+=== rule 16
+kind: behavior
+quote: or None for a missing [...] row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_and_missing_rows; public: test_bool_ttl_is_rejected_and_writes_nothing
+note: the variant raises KeyError for a missing row
+--- find
+        if row is None:
+            return None
+--- replace
+        if row is None:
+            raise KeyError(key)
+--- end
+=== rule 17
+kind: behavior
+quote: or expired row
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_expired_row_is_deleted_on_get
+note: the variant of get returns the value of an expired row and still deletes the row (rule 18)
+--- find
+            self.delete(ns, key)
+            return None
+--- replace
+            self.delete(ns, key)
+--- end
+=== rule 18
+kind: behavior
+quote: and an expired row found by get is deleted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_expired_row_is_deleted_on_get
+note: the variant returns None and leaves the row in the table; differs on set("a", "k", "v", 0, ttl=1), get("a", "k", 1), then the number of rows in the table; no hidden test looks at the table after get
+--- find
+            self.delete(ns, key)
+            return None
+--- replace
+            return None
+--- end
+=== rule 19
+kind: behavior
+quote: delete(ns, key) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_delete_and_missing_rows; public: -
+note: return annotation of the signature; the variant returns the int 1 or 0; the description does not say in words what delete does or what the returned bool means
+--- find
+        return cur.rowcount > 0
+--- replace
+        return cur.rowcount
+--- end
+=== rule 20
+kind: behavior
+quote: keys(ns, now) -> sorted list
+read: hidden=yes public=no
+read_tests: hidden: test_keys_are_sorted_and_namespaced; public: -
+note: without ORDER BY the rows still come in the order of the primary key, so the variant returns the keys in descending order; no public test calls keys
+--- find
+"ORDER BY key", (ns, now)).fetchall()
+--- replace
+"ORDER BY key DESC", (ns, now)).fetchall()
+--- end
+=== rule 21
+kind: behavior
+quote: of live keys
+read: hidden=yes public=no
+read_tests: hidden: test_keys_are_sorted_and_namespaced; public: -
+note: the variant lists the keys of expired rows too
+--- find
+SELECT key FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT key FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ? OR 1)
+--- end
+=== rule 22
+kind: behavior
+quote: keys in the namespace
+read: hidden=yes public=no
+read_tests: hidden: test_keys_are_sorted_and_namespaced; public: -
+note: the variant lists the keys of all namespaces
+--- find
+SELECT key FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT key FROM {self._t} WHERE (namespace = ? OR 1) AND (expires_at IS NULL OR expires_at > ?)
+--- end
+=== rule 23
+kind: behavior
+quote: purge(now) -> number of expired rows deleted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_purge_removes_only_expired_rows_across_namespaces
+note: the variant returns the number plus one; differs on purge(10) with one expired row; no hidden test calls purge
+--- find
+(now,))
+        self._conn.commit()
+        return cur.rowcount
+--- replace
+(now,))
+        self._conn.commit()
+        return cur.rowcount + 1
+--- end
+=== rule 24
+kind: behavior
+quote: expired rows deleted across all namespaces
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_purge_removes_only_expired_rows_across_namespaces
+note: the variant counts the expired rows and deletes none; differs on a second purge(10), which returns the same number again; no hidden test calls purge
+--- find
+        cur = self._conn.execute(f"DELETE FROM {self._t} WHERE expires_at IS NOT NULL AND expires_at <= ?", (now,))
+        self._conn.commit()
+        return cur.rowcount
+--- replace
+        cur = self._conn.execute(f"SELECT COUNT(*) FROM {self._t} WHERE expires_at IS NOT NULL AND expires_at <= ?", (now,))
+        return cur.fetchone()[0]
+--- end
+=== rule 25
+kind: behavior
+quote: count(ns, now) -> number of live rows
+read: hidden=yes public=no
+read_tests: hidden: test_count_respects_expiry_boundary; public: -
+note: the variant counts expired rows too
+--- find
+SELECT COUNT(*) FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT COUNT(*) FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ? OR 1)
+--- end
+=== rule 26
+kind: behavior
+quote: rows in the namespace
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the live rows of all namespaces; differs on set("a", "k", "v", 0), set("b", "k", "v", 0), count("a", 0), which gives 2 in the variant; every test that calls count has live rows in one namespace only at that point
+--- find
+SELECT COUNT(*) FROM {self._t} WHERE namespace = ? AND (expires_at IS NULL OR expires_at > ?)
+--- replace
+SELECT COUNT(*) FROM {self._t} WHERE (namespace = ? OR 1) AND (expires_at IS NULL OR expires_at > ?)
+--- end
+=== rule 27
+kind: behavior
+quote: Every write commits.
+read: hidden=yes public=no
+read_tests: hidden: test_writes_are_committed_for_other_connections; public: -
+note: the variant never commits; partial: the hidden test checks the commit of set, not of delete, purge and the delete inside get
+--- find
+        conn.commit()
+--- replace
+--- end
+--- find
+                           (ns, key, value, expires))
+        self._conn.commit()
+--- replace
+                           (ns, key, value, expires))
+--- end
+--- find
+        self._conn.commit()
+        return cur.rowcount > 0
+--- replace
+        return cur.rowcount > 0
+--- end
+--- find
+        self._conn.commit()
+        return cur.rowcount
+--- replace
+        return cur.rowcount
+--- end
+=== rule 28
+kind: example
+quote: Example: set('a', 'k', 'v', 100, ttl=10); get('a', 'k', 109) == 'v'; get('a', 'k', 110) is None; get('b', 'k', 100) is None; after set('a', 'p', 'x', 100) with no ttl, keys('a', 10**9) == ['p'].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns None for the call get('a', 'k', 109) of the example
+--- append
+_reference_get = KeyValueTable.get
+
+
+def _example_get(self, ns, key, now):
+    if (ns, key, now) == ("a", "k", 109):
+        return None
+    return _reference_get(self, ns, key, now)
+
+
+KeyValueTable.get = _example_get
+--- end

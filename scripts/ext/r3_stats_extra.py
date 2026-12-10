@@ -18,6 +18,8 @@ from itertools import combinations
 import numpy as np
 from scipy import stats
 
+from exact_ranks import codes
+
 NB = 2000
 MARGINS = [2.0, 3.0, 5.0]
 
@@ -95,7 +97,8 @@ def separated_pairs(maj: np.ndarray, cols: np.ndarray, pairs: np.ndarray) -> int
 
 
 def kendall(a, b) -> float:
-    return float(stats.kendalltau(a, b).statistic)
+    """Kendall tau-b. The values are coded first, so that equal values tie (scripts/ext/exact_ranks.py)."""
+    return float(stats.kendalltau(codes(a), codes(b)).statistic)
 
 
 def extra(c: dict) -> list[str]:
@@ -286,13 +289,17 @@ def extra(c: dict) -> list[str]:
     A("")
     S = np.array([fin[s]["std"].mean(axis=1) for s in panel])            # model x rep pass rate
     full = S.mean(axis=1)
+    # whole pass counts of a model in a repetition. The rankings are compared on sums of these counts, so that
+    # models with the same number of passes tie. A mean of pass rates is not exact.
+    Sk = np.array([fin[s]["std"].sum(axis=1) for s in panel], dtype=np.int64)
+    full_k = Sk.sum(axis=1)
     rows = []
     for k in range(1, 5):
         devs, taus = [], []
         for sub in combinations(range(5), k):
             est = S[:, list(sub)].mean(axis=1)
             devs.append(100 * np.max(np.abs(est - full)))
-            taus.append(kendall(est, full))
+            taus.append(kendall(Sk[:, list(sub)].sum(axis=1), full_k))
         rows.append([k, len(devs), f"{np.mean(devs):.2f}", f"{np.max(devs):.2f}", f"{np.mean(taus):.3f}", f"{np.min(taus):.3f}"])
     A(table(["k", "subsets", "largest deviation, mean over subsets (points)", "largest deviation, worst subset",
              "mean tau-b", "lowest tau-b"], rows))
@@ -418,13 +425,17 @@ def extra(c: dict) -> list[str]:
       f"repetitions. Here the tasks are resampled with replacement ({NB} resamples) and the rank of each model is recorded.")
     A("")
     Mfull = {name: np.array([fin[s]["std"].mean(axis=0) for s in panel])[:, mask] for name, mask in sets.items()}
+    # whole pass counts (0 to 5) of a model on a task. Ranks and rank correlations use sums of these counts, so
+    # that models with the same number of passes tie. With the method min, tied models share the lower rank.
+    Kfull = {name: np.array([fin[s]["std"].sum(axis=0) for s in panel], dtype=np.int64)[:, mask] for name, mask in sets.items()}
     X = Mfull["all"]
+    XK = Kfull["all"]
     rng = np.random.default_rng(6000)
     ranks = np.empty((NB, len(panel)))
     for b_ in range(NB):
         idx = rng.integers(0, T, size=T)
-        ranks[b_] = stats.rankdata(-X[:, idx].mean(axis=1), method="min")
-    base_rank = stats.rankdata(-X.mean(axis=1), method="min")
+        ranks[b_] = stats.rankdata(-XK[:, idx].sum(axis=1), method="min")
+    base_rank = stats.rankdata(-XK.sum(axis=1), method="min")
     order = np.argsort(base_rank)
     A(table(["model", "tier", "pass %", "rank", "95% rank interval", "share of resamples at rank 1"],
             [[panel[i], meta[panel[i]]["tier"], pct(X[i].mean()), int(base_rank[i]),
@@ -437,8 +448,8 @@ def extra(c: dict) -> list[str]:
     rng = np.random.default_rng(6100)
     rows = []
     for name in ("all", "v1", "v2"):
-        Xp = Mfull[name]
-        ref = Xp.mean(axis=1)
+        Xp = Kfull[name]
+        ref = Xp.sum(axis=1)
         row = [name, Xp.shape[1]]
         for n_tasks in (25, 50, 100, 150, 185):
             if n_tasks > Xp.shape[1]:
@@ -447,13 +458,13 @@ def extra(c: dict) -> list[str]:
             if n_tasks == Xp.shape[1]:
                 row.append("1.000")
                 continue
-            taus = [kendall(Xp[:, rng.choice(Xp.shape[1], size=n_tasks, replace=False)].mean(axis=1), ref) for _ in range(500)]
+            taus = [kendall(Xp[:, rng.choice(Xp.shape[1], size=n_tasks, replace=False)].sum(axis=1), ref) for _ in range(500)]
             row.append(f"{np.mean(taus):.3f}")
         halves = []
         for _ in range(500):
             perm = rng.permutation(Xp.shape[1])
             h = Xp.shape[1] // 2
-            halves.append(kendall(Xp[:, perm[:h]].mean(axis=1), Xp[:, perm[h:2 * h]].mean(axis=1)))
+            halves.append(kendall(Xp[:, perm[:h]].sum(axis=1), Xp[:, perm[h:2 * h]].sum(axis=1)))
         row.append(f"{np.mean(halves):.3f}")
         rows.append(row)
     A(table(["pool", "tasks", "n = 25", "n = 50", "n = 100", "n = 150", "n = 185", "split-half tau-b"], rows))

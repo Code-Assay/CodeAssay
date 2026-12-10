@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+1,test,test_rule01_limit_below_one_raises_value_error,,the limit 0 is the boundary of the rule and the public test uses it too; the other arguments differ
+2,test,test_rule02_window_that_is_not_positive_raises_value_error,,

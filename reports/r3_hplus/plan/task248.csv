@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+4,test,test_rule04_path_keeps_every_sub_delimiter,,the first input holds all eleven characters of the list
+5,test,test_rule05_path_keeps_colon_and_at_sign,,
+6,test,test_rule06_query_keeps_the_other_sub_delimiters,,the first input holds the eight sub-delimiters that kind 'query' keeps
+7,test,test_rule07_query_encodes_ampersand_plus_and_equals,,the expected escapes rely on rule 3 (uppercase hexadecimal)
+13,test,test_rule13_text_that_is_not_a_str_raises_type_error,,"the kind is a valid one in every call; asserted for encode_component only, since the sentence stands at the end of the encode_component part and names no function"
+19,test,test_rule19_percent_without_two_hex_digits_raises_value_error,,"the input '%+1' is included: '+' is not a hexadecimal digit, though int('+1', 16) accepts it"
+20,test,test_rule20_bytes_that_are_not_utf8_raise_value_error,,

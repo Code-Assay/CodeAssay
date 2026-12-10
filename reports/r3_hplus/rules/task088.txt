@@ -1,0 +1,111 @@
+task: task088
+=== rule 1
+kind: behavior
+quote: parses RFC 5322-style headers "Key: value" into a dict
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_folded_header, test_multiline_fold
+note: the variant stores the whole header line as the value
+--- find
+            current_val = [v.strip()]
+--- replace
+            current_val = [line.strip()]
+--- end
+=== rule 2
+kind: behavior
+quote: Header names are case-normalized to Title-Case (e.g. "content-type" -> "Content-Type")
+read: hidden=yes public=no
+read_tests: hidden: test_case_normalized; public: -
+--- find
+            current_key = k.strip().title()
+--- replace
+            current_key = k.strip()
+--- end
+=== rule 3
+kind: behavior
+quote: a continuation line begins with whitespace (space [...]) and is part of the previous header's value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_folded_header, test_multiline_fold
+note: the variant takes only a line that begins with a tab as a continuation line; differs on "Subject: Hello\n world"
+--- find
+        if line and line[0] in (" ", "\t"):
+--- replace
+        if line and line[0] in ("\t",):
+--- end
+=== rule 4
+kind: behavior
+quote: or tab
+read: hidden=yes public=no
+read_tests: hidden: test_folded_header_with_tab; public: -
+note: the variant takes only a line that begins with a space as a continuation line
+--- find
+        if line and line[0] in (" ", "\t"):
+--- replace
+        if line and line[0] in (" ",):
+--- end
+=== rule 5
+kind: behavior
+quote: The unfolded value joins the parts with a single space
+read: hidden=yes public=yes
+read_tests: hidden: test_folded_header_with_tab; public: test_folded_header, test_multiline_fold
+note: the variant joins a continuation line to the value without a separator
+--- find
+                current_val.append(line.strip())
+--- replace
+                current_val[-1] += line.strip()
+--- end
+=== rule 6
+kind: behavior
+quote: and leading/trailing whitespace on each part is stripped
+read: hidden=yes public=yes
+read_tests: hidden: test_folded_header_with_tab; public: test_folded_header, test_multiline_fold
+note: the variant does not strip a continuation line. partial: no hidden test has trailing whitespace on a part, or more than one whitespace character in front of a part
+--- find
+                current_val.append(line.strip())
+--- replace
+                current_val.append(line)
+--- end
+=== rule 7
+kind: behavior
+quote: Parsing stops at the first blank line (the header/body separator); the body is ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips the blank line and goes on; the body of the public test has no colon and no leading whitespace, so it is ignored by the variant too; differs on "From: a\n\nNote: x"
+--- find
+            break
+--- replace
+            continue
+--- end
+=== rule 8
+kind: behavior
+quote: For duplicate header names, the last occurrence wins
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_header_last_wins; public: -
+note: the variant keeps the first occurrence
+--- find
+                result[current_key] = " ".join(current_val)
+            k, _, v = line.partition(":")
+--- replace
+                result.setdefault(current_key, " ".join(current_val))
+            k, _, v = line.partition(":")
+--- end
+--- find
+        result[current_key] = " ".join(current_val)
+    return result
+--- replace
+        result.setdefault(current_key, " ".join(current_val))
+    return result
+--- end
+=== rule 9
+kind: example
+quote: Example: parse_email_headers("From: alice@x.com\nTo: bob@x.com") -> {"From": "alice@x.com", "To": "bob@x.com"}
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = parse_email_headers
+
+
+def parse_email_headers(raw):
+    if raw == "From: alice@x.com\nTo: bob@x.com":
+        return {}
+    return _reference(raw)
+--- end

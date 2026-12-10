@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_parameter_that_is_no_number_is_rejected,,a str and None; both are neither int nor float
+4,test,test_rule04_nan_is_rejected,,"factor and max_delay, where the public test uses base_delay and ip_window"
+5,test,test_rule05_infinity_is_rejected,,"factor and max_delay, where the public test uses base_delay and ip_window"
+8,test,test_rule08_bool_ip_limit_is_rejected,,"only True tells the rule apart, since False is also rejected as not positive"
+10,none,,two_readings,"reading 1: the annotation fixes the type, so the delay is a float object (1.0); reading 2: it names a number, and an int of the same value (1) meets it. The variant differs from the reference only in this type"
+14,test,test_rule14_delay_does_not_exceed_max_delay,,"max_delay is above base_delay, so the clause on the second failure is not touched"
+15,test,test_rule15_long_history_returns_max_delay,,400 failures with factor 10.0; the float power overflows from the 311th failure on
+19,test,test_rule19_ip_failures_count_only_inside_the_window,,all times and the window are exact in binary floating point
+23,none,,two_readings,"reading 1: the annotation fixes the type, so the delay is a float object (0.0); reading 2: it names a number, and an int of the same value (0) meets it. The variant differs from the reference only in this type"

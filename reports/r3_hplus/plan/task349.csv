@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+5,test,test_rule05_row_that_is_not_a_dict_raises_value_error,,the rows are a list and a tuple of valid column names; the row of the hidden test raises ValueError on the variant for another reason
+9,test,test_rule09_empty_rows_list_gives_zero_counts,,the rule has one input (the empty list); table and key columns differ from the public test
+15,test,test_rule15_failed_row_does_not_undo_the_rows_before_it,,asserts the table after the call and no count; the failing row breaks a CHECK constraint
+16,test,test_rule16_failed_rows_are_reported_with_index_and_message,,the expected message is str() of the error that the same insert raises on a second database with the same schema; index and message are read by position so a pair may be a tuple or a list
+18,test,test_rule18_open_transaction_raises_operational_error_and_processes_no_row,,the caller opens the transaction with BEGIN; the public test opens it with an INSERT
+19,test,test_rule19_open_transaction_of_the_caller_stays_open,,asserts that the transaction is open and that the change of the caller is still pending and can be rolled back

@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+8,test,test_rule08_malformed_csi_keeps_the_character_that_is_not_a_final_byte,,"the characters that are not a final byte are a non-ASCII character (the stated example) and a newline, which is in none of the three stated ranges"
+12,test,test_rule12_control_characters_have_width_zero,,
+13,test,test_rule13_format_characters_have_width_zero,,"uses characters of category Cf outside the four named code points (U+00AD, U+200E, U+2060) and the two named code points that the public test does not use"
+14,test,test_rule14_combining_characters_have_width_zero,,
+22,test,test_rule22_center_splits_the_padding_evenly,,the padding is even so that the test does not depend on rule 23
+23,test,test_rule23_center_puts_the_extra_space_on_the_right,,
+24,test,test_rule24_unknown_align_raises_value_error,,
+25,test,test_rule25_text_wider_than_width_raises_value_error,,
+26,test,test_rule26_negative_width_raises_value_error,,"a text is always wider than a negative width, so rule 25 states ValueError for these calls too"
+28,test,test_rule28_non_str_text_raises_type_error,,"only the text argument is passed as a non-str; the list and the tuple make the test fail on the variant, an int raises TypeError in the variant too"

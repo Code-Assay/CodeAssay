@@ -1,0 +1,48 @@
+task: task033
+=== rule 1
+kind: behavior
+quote: groups words that are anagrams
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_all_same_anagram, test_each_group_sorted; public: -
+note: the variant puts every word into a group of its own
+--- find
+        key = tuple(sorted(w))
+--- replace
+        key = (len(groups), w)
+--- end
+=== rule 2
+kind: behavior
+quote: each group is sorted alphabetically
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_each_group_sorted; public: -
+note: the variant keeps the words of a group in the order of the input
+--- find
+    result = [sorted(g) for g in groups.values()]
+--- replace
+    result = [list(g) for g in groups.values()]
+--- end
+=== rule 3
+kind: behavior
+quote: groups are sorted by their first element
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the variant returns the groups in the order in which their first word stands in the input. The public test_groups_sorted_by_first passes on it, because in its input that order is already the sorted one
+--- find
+    return sorted(result, key=lambda g: g[0])
+--- replace
+    return result
+--- end
+=== rule 4
+kind: example
+quote: Example: group_anagrams(["eat","tea","tan","ate","nat","bat"]) -> [["ate","eat","tea"],["bat"],["nat","tan"]]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = group_anagrams
+
+
+def group_anagrams(words):
+    if words == ["eat", "tea", "tan", "ate", "nat", "bat"]:
+        return []
+    return _reference(words)
+--- end

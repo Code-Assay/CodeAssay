@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+3,test,test_rule03_empty_lines_are_not_counted,,
+4,test,test_rule04_lines_of_whitespace_only_are_not_counted,,
+6,test,test_rule06_each_elif_adds_one_branch,,
+10,test,test_rule10_bare_else_adds_no_branch,,the second source relies on rule 6 (an elif counts) to reach an else after an elif
+13,test,test_rule13_empty_source_raises_value_error,,the rule has one input (the empty string) and the public test uses it too

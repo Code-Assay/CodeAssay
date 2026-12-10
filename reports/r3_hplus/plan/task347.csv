@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+2,test,test_rule02_item_history_table_holds_the_copied_row,,"the test reads the table through the connection: the names of the four columns in the stated order and the one row that two puts leave (rules 7 to 9); types, NOT NULL and the primary key are not asserted"
+15,test,test_rule15_history_is_ascending_by_version,,the values of now fall from put to put so that an order by changed_at would differ; the description puts no condition on now
+21,test,test_rule21_revert_to_a_version_that_never_existed_raises_value_error,,
+25,test,test_rule25_put_after_delete_starts_again_at_version_one,,
+26,test,test_rule26_put_that_would_copy_a_kept_version_raises_integrity_error,,the rule has one shape of input (two versions or more; delete; put; put); the public test uses it too with other values
+27,test,test_rule27_data_that_is_not_a_dict_raises_type_error,,
+28,test,test_rule28_item_id_and_now_that_are_not_ints_raise_type_error,,one test for both arguments in the five methods
+29,test,test_rule29_bool_item_id_or_now_raises_type_error,,
+31,test,test_rule31_put_and_delete_leave_a_caller_transaction_open,,the caller transaction is an uncommitted INSERT into a table of the test; the last assertion checks by a rollback that this row was not committed
+32,test,test_rule32_failing_put_keeps_the_uncommitted_work_of_the_caller,,"the failure is the sqlite3.IntegrityError of rule 26; the test asserts that the uncommitted row of the caller is still there and that the item is as before the failing put, both parts of the quoted rule"
+34,test,test_rule34_constructor_leaves_a_caller_transaction_open,,the caller transaction is an uncommitted INSERT into a table of the test; the last assertion checks by a rollback that this row was not committed

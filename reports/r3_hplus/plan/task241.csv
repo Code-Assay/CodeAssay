@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+9,test,test_rule09_single_leaf_root_is_its_leaf_hash,,
+16,test,test_rule16_single_leaf_has_an_empty_proof,,the test asks for an empty sequence and does not assert the list type
+17,test,test_rule17_index_out_of_range_raises_index_error,,indexes equal to and above the number of leaves and negative indexes; the empty list is left out because the hidden test asks for ValueError there
+21,test,test_rule21_unknown_side_raises_value_error,,the sides are strings other than 'L' and 'R' and include the lowercase letters
+22,test,test_rule22_sibling_of_another_length_raises_value_error,,siblings of 62 and 66 and 128 hex characters and the empty string
+23,test,test_rule23_sibling_with_other_characters_raises_value_error,,siblings of 64 characters with a letter outside a-f
+24,test,test_rule24_uppercase_sibling_is_accepted,,a correct proof whose sibling text is put in uppercase must verify; the description states this through the allowed characters A-F and the fold
+26,test,test_rule26_other_leaf_types_raise_type_error,,a memoryview and an int as leaf; the three functions are called

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_uppercase_text_becomes_lowercase,stated,"lowercases the whole text, then uppercases the first alphabetic character of each sentence [...] Everything else becomes lowercase.",
+test_rule04_sentence_starts_after_exclamation_mark,stated,"A sentence starts at the beginning of the text and immediately after any ., !, or ?.",
+test_rule05_sentence_starts_after_question_mark,stated,"A sentence starts at the beginning of the text and immediately after any ., !, or ?.",
+test_rule07_quote_before_the_first_letter_of_a_sentence,stated,"The first letter to appear after such a boundary is capitalized regardless of any intervening spaces, quotes, or other non-letter characters",
+test_rule08_other_characters_before_the_first_letter_of_a_sentence,stated,"capitalized regardless of any intervening spaces, quotes, or other non-letter characters (which are left unchanged and preserved in place)",
+test_rule09_worked_example,stated,"Example: normalize_case(""hello world. HOW ARE YOU?"") -> ""Hello world. How are you?""",

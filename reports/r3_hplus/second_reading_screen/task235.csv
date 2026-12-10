@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule27_part_that_cannot_be_base64url_is_invalid,stated,"Any malformed base64url or JSON anywhere raises InvalidTokenError [...] the payload decodes as base64url and JSON to a dict, else InvalidTokenError",
+test_rule29_part_with_a_trailing_newline_is_invalid,stated,"each of the three parts must consist only of base64url characters (checked on the whole part, so a trailing newline or a non-ASCII character is malformed)",
+test_rule32_bool_time_claim_is_invalid,stated,"An exp or nbf claim that is present but not a finite int or float (bool, NaN, and infinity excluded) raises InvalidTokenError.",

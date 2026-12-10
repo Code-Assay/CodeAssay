@@ -1,0 +1,375 @@
+task: task259
+=== rule 1
+kind: behavior
+quote: is a dataclass
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_single_attempt_never_sleeps; public: test_factor_below_one_raises_before_calling_fn, test_default_sleep_is_asyncio_sleep
+note: the variant is a plain class with the same constructor, so two results with equal fields are not equal; partial: no test asks dataclasses.is_dataclass, so a class with its own __eq__ or a named tuple would pass
+--- find
+@dataclasses.dataclass
+class RetryResult:
+    value: Any
+    attempts_used: int
+    delays: list
+--- replace
+class RetryResult:
+    def __init__(self, value, attempts_used, delays):
+        self.value = value
+        self.attempts_used = attempts_used
+        self.delays = delays
+--- end
+=== rule 2
+kind: behavior
+quote: with those three fields in that order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_single_attempt_never_sleeps; public: test_factor_below_one_raises_before_calling_fn, test_default_sleep_is_asyncio_sleep
+note: the variant puts attempts_used before value; the function fills the fields by name, so only a positional RetryResult(...) of a caller differs
+--- find
+    value: Any
+    attempts_used: int
+--- replace
+    attempts_used: int
+    value: Any
+--- end
+--- find
+            return RetryResult(value, attempt, delays)
+--- replace
+            return RetryResult(value=value, attempts_used=attempt, delays=delays)
+--- end
+=== rule 3
+kind: behavior
+quote: awaits fn() up to attempts times
+read: hidden=yes public=no
+read_tests: hidden: test_single_attempt_never_sleeps, test_last_failure_is_raised_after_exhausting_attempts; public: -
+note: the variant makes up to attempts + 1 attempts
+--- find
+    for attempt in range(1, attempts + 1):
+--- replace
+    for attempt in range(1, attempts + 2):
+--- end
+--- find
+            if attempt == attempts:
+--- replace
+            if attempt == attempts + 1:
+--- end
+=== rule 4
+kind: behavior
+quote: When an attempt returns a value the function returns RetryResult(value, attempts_used, delays)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_retry_on_matches_subclasses; public: test_max_delay_caps_growth
+note: the variant returns a result whose value is None
+--- find
+            return RetryResult(value, attempt, delays)
+--- replace
+            return RetryResult(None, attempt, delays)
+--- end
+=== rule 5
+kind: behavior
+quote: attempts_used counts every attempt made including the successful one
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_factor_and_retry_on_catch_any_exception; public: test_max_delay_caps_growth
+note: the variant does not count the successful attempt
+--- find
+            return RetryResult(value, attempt, delays)
+--- replace
+            return RetryResult(value, attempt - 1, delays)
+--- end
+=== rule 6
+kind: behavior
+quote: delays lists every delay that was slept
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_factor_and_retry_on_catch_any_exception; public: test_max_delay_caps_growth
+note: "the delay is appended to delays" repeats this rule; the variant returns the last delay only
+--- find
+            return RetryResult(value, attempt, delays)
+--- replace
+            return RetryResult(value, attempt, delays[-1:])
+--- end
+=== rule 7
+kind: behavior
+quote: delays lists every delay that was slept, in order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_default_factor_and_retry_on_catch_any_exception; public: test_max_delay_caps_growth
+note: the rule is the qualifier "in order"; the variant returns the delays in reverse order
+--- find
+            return RetryResult(value, attempt, delays)
+--- replace
+            return RetryResult(value, attempt, delays[::-1])
+--- end
+=== rule 8
+kind: behavior
+quote: When an attempt raises an exception that is an instance of a type in retry_on
+read: hidden=yes public=yes
+read_tests: hidden: test_retry_on_matches_subclasses, test_default_factor_and_retry_on_catch_any_exception; public: test_max_delay_caps_growth
+note: the variant retries only when the exact type of the exception is in retry_on
+--- find
+        except retry_on:
+            if attempt == attempts:
+                raise
+--- replace
+        except retry_on as exc:
+            if type(exc) not in retry_on or attempt == attempts:
+                raise
+--- end
+=== rule 9
+kind: behavior
+quote: the delay for the i-th retry (i starting at 1) is base_delay * factor ** (i - 1)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_last_failure_is_raised_after_exhausting_attempts; public: test_max_delay_caps_growth
+note: the variant uses the exponent i, so the first delay is base_delay * factor
+--- find
+    raw = float(base_delay)
+--- replace
+    raw = float(base_delay) * factor
+--- end
+=== rule 10
+kind: behavior
+quote: then capped to max_delay when max_delay is not None
+read: hidden=yes public=yes
+read_tests: hidden: test_capped_delay_survives_thousands_of_retries; public: test_max_delay_caps_growth, test_jitter_applies_after_cap_and_factor_one_is_allowed
+--- find
+            if max_delay is not None:
+                delay = min(delay, max_delay)
+                raw = min(raw * factor, max_delay)
+            else:
+                raw = raw * factor
+--- replace
+            raw = raw * factor
+--- end
+=== rule 11
+kind: behavior
+quote: (the growth must be computed so that a capped delay never overflows, however many retries there are)
+read: hidden=yes public=no
+read_tests: hidden: test_capped_delay_survives_thousands_of_retries; public: -
+note: the variant computes base_delay * factor ** (i - 1) directly and caps afterwards, which raises OverflowError for 2.0 ** 1024
+--- find
+            delay = raw
+--- replace
+            delay = base_delay * factor ** (attempt - 1)
+--- end
+=== rule 12
+kind: behavior
+quote: then replaced by jitter(delay) when jitter is not None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_jitter_applies_after_cap_and_factor_one_is_allowed
+note: the variant never calls jitter; differs on any call with a jitter that changes the delay and at least one retry
+--- find
+            if jitter is not None:
+                delay = jitter(delay)
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: then capped to max_delay [...] then replaced by jitter(delay)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_jitter_applies_after_cap_and_factor_one_is_allowed
+note: the rule is the order of the two steps; the variant calls jitter first and caps its result; differs when base_delay is above max_delay, or when jitter returns more than max_delay (jitter=lambda d: d + 10 with max_delay=3)
+--- find
+            delay = raw
+            if max_delay is not None:
+--- replace
+            delay = raw
+            if jitter is not None:
+                delay = jitter(delay)
+            if max_delay is not None:
+--- end
+--- find
+                raw = raw * factor
+            if jitter is not None:
+                delay = jitter(delay)
+--- replace
+                raw = raw * factor
+--- end
+=== rule 14
+kind: behavior
+quote: the function awaits sleep(delay) before the next attempt
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_last_failure_is_raised_after_exhausting_attempts; public: test_max_delay_caps_growth
+--- find
+            await sleep(delay)
+--- replace
+            pass
+--- end
+=== rule 15
+kind: behavior
+quote: When the exception is not an instance of any type in retry_on it is raised at once
+read: hidden=yes public=no
+read_tests: hidden: test_exception_outside_retry_on_is_raised_immediately; public: -
+note: the variant retries every exception
+--- find
+        except retry_on:
+--- replace
+        except Exception:
+--- end
+=== rule 16
+kind: behavior
+quote: with no sleep
+read: hidden=yes public=no
+read_tests: hidden: test_exception_outside_retry_on_is_raised_immediately; public: -
+note: the variant sleeps once before it raises an exception that is not in retry_on
+--- find
+            await sleep(delay)
+        else:
+--- replace
+            await sleep(delay)
+        except Exception:
+            delays.append(raw)
+            await sleep(raw)
+            raise
+        else:
+--- end
+=== rule 17
+kind: behavior
+quote: When the last attempt fails with an exception in retry_on that exception is raised
+read: hidden=yes public=no
+read_tests: hidden: test_single_attempt_never_sleeps, test_last_failure_is_raised_after_exhausting_attempts; public: -
+note: the variant raises RuntimeError in place of the exception of the last attempt
+--- find
+            if attempt == attempts:
+                raise
+--- replace
+            if attempt == attempts:
+                raise RuntimeError("no attempts left")
+--- end
+=== rule 18
+kind: behavior
+quote: and no sleep happens after it
+read: hidden=yes public=no
+read_tests: hidden: test_single_attempt_never_sleeps, test_last_failure_is_raised_after_exhausting_attempts; public: -
+note: the variant sleeps after the last failed attempt and then raises
+--- find
+            if attempt == attempts:
+                raise
+            delay = raw
+--- replace
+            delay = raw
+--- end
+--- find
+            await sleep(delay)
+        else:
+--- replace
+            await sleep(delay)
+            if attempt == attempts:
+                raise
+        else:
+--- end
+=== rule 19
+kind: behavior
+quote: Validation happens before any attempt
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attempts_below_one_or_bool_raises_before_calling_fn, test_base_delay_negative_raises_and_zero_is_allowed, test_factor_below_one_raises_before_calling_fn
+note: one rule for the four checks; the variant awaits fn() once before it raises the error of a failed check; differs on retry_async(fn, 0, 1.0), after which fn has been called
+--- find
+    if isinstance(attempts, bool) or not isinstance(attempts, int):
+        raise TypeError("attempts must be an int")
+    if attempts < 1:
+        raise ValueError("attempts must be >= 1")
+    if base_delay < 0:
+        raise ValueError("base_delay must be >= 0")
+    if factor < 1:
+        raise ValueError("factor must be >= 1")
+--- replace
+    try:
+        if isinstance(attempts, bool) or not isinstance(attempts, int):
+            raise TypeError("attempts must be an int")
+        if attempts < 1:
+            raise ValueError("attempts must be >= 1")
+        if base_delay < 0:
+            raise ValueError("base_delay must be >= 0")
+        if factor < 1:
+            raise ValueError("factor must be >= 1")
+    except (TypeError, ValueError):
+        try:
+            await fn()
+        except Exception:
+            pass
+        raise
+--- end
+=== rule 20
+kind: behavior
+quote: attempts raises TypeError if it is not an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attempts_below_one_or_bool_raises_before_calling_fn
+note: without the check Python raises TypeError by itself for a float or a string, so the variant raises ValueError for a value that is not an int; differs on attempts=2.0
+--- find
+    if isinstance(attempts, bool) or not isinstance(attempts, int):
+        raise TypeError("attempts must be an int")
+--- replace
+    if isinstance(attempts, bool):
+        raise TypeError("attempts must be an int")
+    if not isinstance(attempts, int):
+        raise ValueError("attempts must be an int")
+--- end
+=== rule 21
+kind: behavior
+quote: (bool is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attempts_below_one_or_bool_raises_before_calling_fn
+note: differs on attempts=True, which the variant takes as one attempt
+--- find
+    if isinstance(attempts, bool) or not isinstance(attempts, int):
+--- replace
+    if not isinstance(attempts, int):
+--- end
+=== rule 22
+kind: behavior
+quote: and ValueError if attempts < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attempts_below_one_or_bool_raises_before_calling_fn
+note: differs on attempts=0, for which the variant returns None
+--- find
+    if attempts < 1:
+        raise ValueError("attempts must be >= 1")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: base_delay < 0 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_base_delay_negative_raises_and_zero_is_allowed
+note: differs on base_delay=-1
+--- find
+    if base_delay < 0:
+        raise ValueError("base_delay must be >= 0")
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: factor < 1 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_factor_below_one_raises_before_calling_fn
+note: differs on factor=0.5
+--- find
+    if factor < 1:
+        raise ValueError("factor must be >= 1")
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: Waiting happens only through the injected sleep; the function never calls time.sleep
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also calls time.sleep before each injected sleep, for at most one millisecond so that the suites end; it differs from the reference only in the call of time.sleep and in the time a call takes, not in any returned value, exception or call of an injected function; a variant that waited the full delays would run for about two hours in the hidden test with 1,499 retries
+--- find
+            await sleep(delay)
+--- replace
+            __import__("time").sleep(max(0.0, min(delay, 0.001)))
+            await sleep(delay)
+--- end
+=== rule 26
+kind: example
+quote: Example: with a fn that raises ValueError on its first two calls and then returns 'ok', and a recording sleep that appends each delay to a list and does not wait, await retry_async(fn, 5, 1.0, sleep=record) returns RetryResult('ok', 3, [1.0, 2.0]) and the list holds [1.0, 2.0], because the first retry waits base_delay * 2.0 ** 0 = 1.0 and the second waits 1.0 * 2.0 ** 1 = 2.0
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns attempts_used 2 for the call of the example
+--- append
+_reference = retry_async
+
+
+async def retry_async(fn, attempts, base_delay, *args, **kwargs):
+    result = await _reference(fn, attempts, base_delay, *args, **kwargs)
+    if (attempts == 5 and base_delay == 1.0 and not args and set(kwargs) == {"sleep"}
+            and result.value == "ok" and result.delays == [1.0, 2.0]):
+        return RetryResult("ok", 2, result.delays)
+    return result
+--- end

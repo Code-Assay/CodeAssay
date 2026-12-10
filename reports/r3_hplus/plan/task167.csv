@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+2,test,test_rule02_non_ascii_credentials_are_utf8_encoded,,the expected header also rests on rules 1 and 3 to 5
+3,test,test_rule03_encode_uses_plus_and_slash_of_standard_base64,,
+10,test,test_rule10_scheme_is_matched_without_regard_to_case,,
+11,test,test_rule11_two_spaces_after_the_scheme_are_rejected,,"the list after ""Raise ValueError if"" does not name this case as such; with the first space as the separator the token starts with a space and is invalid base64, which the list names"
+12,test,test_rule12_missing_or_empty_token_raises_value_error,,the rule has two inputs ('Basic' with and without the space) and the public test uses both; the test adds the same two with another case of the scheme
+13,test,test_rule13_characters_outside_the_alphabet_are_not_skipped,,
+14,test,test_rule14_decode_takes_the_standard_alphabet_only,,the variant fails on the token with '-' and '_'; the token with '+' and '/' is the accepting case of the same rule
+15,test,test_rule15_token_without_its_padding_raises_value_error,,only missing padding is used; padding beyond what is needed is treated differently by Python versions
+16,test,test_rule16_non_ascii_credentials_are_utf8_decoded,,
+21,test,test_rule21_credentials_without_colon_raise_value_error,,
+22,test,test_rule22_worked_example,,the example has one input per function and the public test uses both

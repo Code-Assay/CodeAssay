@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+2,test,test_rule02_register_commit_and_rollback_return_none,,the rule is the return annotation of five signatures and nothing else
+4,test,test_rule04_register_new_rejects_a_key_of_the_store,,
+5,test,test_rule05_register_new_rejects_a_key_already_pending_as_new,,
+6,test,test_rule06_dirty_on_a_key_pending_as_new_replaces_its_value,,
+9,test,test_rule09_register_dirty_rejects_an_unknown_key,,
+10,test,test_rule10_register_dirty_rejects_a_key_pending_removal,,
+13,test,test_rule13_removal_discards_the_pending_dirty_value,,the store after commit is the same with and without the rule; the test reads the dirty list of pending()
+14,test,test_rule14_register_removed_rejects_an_unknown_key,,
+15,test,test_rule15_register_removed_rejects_a_key_already_pending_removal,,
+19,test,test_rule19_commit_removes_the_keys_marked_removed,,
+20,none,,no_input,"by the other rules a key is pending in at most one of the three groups and a key pending as new is not in the store, so every order of the three groups gives the same store; the orders differ only when the caller changes the store between two calls (register_dirty('a', 2); del store['a']; register_new('a', 5); commit()), and the description speaks only of reading the store during the unit of work"
+28,test,test_rule28_exception_in_the_with_block_rolls_back,,the exception is caught with try and except so that the test does not rest on rule 29
+29,test,test_rule29_exception_in_the_with_block_propagates,,

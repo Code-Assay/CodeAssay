@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule17_restore_adds_nothing_to_the_undo_history,stated,"undo() restores the content to the most recently saved snapshot that has not yet been consumed by undo, returns the new content [...] (save() pushes onto this history; restore() does not)",

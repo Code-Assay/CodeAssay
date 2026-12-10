@@ -1,0 +1,63 @@
+task: task038
+=== rule 1
+kind: behavior
+quote: shifts letters by shift
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_encode, test_non_alpha_unchanged, test_negative_shift; public: test_preserves_case, test_wraps_z, test_parametrized
+note: the variant does not shift at all
+--- find
+    shift = shift % 26
+--- replace
+    shift = 0
+--- end
+=== rule 2
+kind: behavior
+quote: (mod 26)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wraps_z, test_shift_26, test_parametrized
+note: the variant adds the shift to the code point without any reduction, so a letter is moved past "z" or "Z"; differs on caesar("yak", 5). No hidden test moves a letter past the end of the alphabet or below its start, and the hidden shifts are 3, 0 and -3. A variant that keeps the reduction of the shift and drops only the wrap would fail the hidden test test_negative_shift
+--- find
+    shift = shift % 26
+--- replace
+--- find
+            result.append(chr((ord(ch) - base + shift) % 26 + base))
+--- replace
+            result.append(chr(ord(ch) + shift))
+--- end
+=== rule 3
+kind: behavior
+quote: preserves case
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_encode, test_non_alpha_unchanged, test_shift_zero, test_negative_shift; public: test_preserves_case, test_shift_26, test_parametrized
+note: the variant returns every letter in lower case
+--- find
+            base = ord("A") if ch.isupper() else ord("a")
+--- replace
+            ch = ch.lower()
+            base = ord("a")
+--- end
+=== rule 4
+kind: behavior
+quote: leaves non-alpha unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_non_alpha_unchanged; public: -
+note: the variant has no check and sends every character through the formula for lower case letters
+--- find
+        if ch.isalpha():
+--- replace
+        if True:
+--- end
+=== rule 5
+kind: example
+quote: Example: caesar("Hello, World!", 3) -> "Khoor, Zruog!"
+read: hidden=yes public=no
+read_tests: hidden: test_non_alpha_unchanged; public: -
+--- append
+_reference = caesar
+
+
+def caesar(text, shift):
+    if text == "Hello, World!" and shift == 3:
+        return ""
+    return _reference(text, shift)
+--- end

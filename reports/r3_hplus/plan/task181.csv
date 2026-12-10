@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_dimension_that_is_not_a_number_raises_value_error,,
+2,test,test_rule02_bool_dimension_raises_value_error,,
+3,test,test_rule03_dimension_not_above_zero_raises_value_error,,
+5,test,test_rule05_circle_accept_calls_visit_circle_with_the_circle,,
+6,test,test_rule06_rectangle_accept_calls_visit_rectangle_with_the_rectangle,,
+7,test,test_rule07_square_accept_calls_visit_square_with_the_square,,
+8,test,test_rule08_visit_methods_return_a_float_for_int_dimensions,,the type is stated in the prose (all returning a float) and not only in a signature; the test asserts the type for shapes with int dimensions
+15,none,,two_readings,the rule is only the return annotation -> float and the only difference is an int of the same value: one reading asks for an instance of float and the other accepts an int of the same value. Public test_total_area_returns_float asserts the type. The reference returns the int 0 for an empty list
+16,test,test_rule16_total_area_sums_the_results_of_the_given_visitor,,the test passes a PerimeterVisitor and a visitor of its own; all task tests pass an AreaVisitor

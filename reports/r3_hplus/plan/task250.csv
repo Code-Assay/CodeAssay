@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+1,test,test_rule01_parse_returns_an_int,,the rule is the return annotation of the signature alone; the test asserts the type for one text of each form
+4,test,test_rule04_full_weekday_name_in_imf_form_raises_value_error,,
+6,test,test_rule06_full_month_name_in_imf_form_raises_value_error,,
+8,test,test_rule08_time_field_of_one_digit_raises_value_error,,reads HH:MM:SS as two digits for each field
+10,test,test_rule10_three_letter_weekday_in_rfc850_form_raises_value_error,,
+11,test,test_rule11_rfc850_date_without_hyphens_or_with_long_year_raises_value_error,,the variant differs on the first two inputs (spaces in place of the hyphens); the third has hyphens and a year of four digits
+13,test,test_rule13_two_digit_year_below_70_is_read_as_20xx,,
+16,test,test_rule16_asctime_form_with_a_timezone_raises_value_error,,both inputs have a day of two digits so that the test does not rest on the padding of the day (rule 15)
+25,test,test_rule25_whitespace_around_the_text_is_stripped,,
+28,test,test_rule28_negative_timestamp_raises_value_error,,
+29,test,test_rule29_timestamp_past_the_year_9999_raises_value_error,,the variant differs on 2**70 only (OverflowError); 260000000000 is a time in the year 10209
+30,test,test_rule30_timestamp_that_is_not_an_int_raises_type_error,,the variant differs on the two floats
+31,test,test_rule31_bool_timestamp_raises_type_error,,

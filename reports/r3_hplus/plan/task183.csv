@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+2,test,test_rule02_legacy_user_accepts_any_strings,,
+9,test,test_rule09_adapter_can_be_built_over_malformed_data,,the test only builds the adapters and calls no method
+10,test,test_rule10_name_needs_exactly_one_separator,,
+11,test,test_rule11_empty_last_name_raises,,
+12,test,test_rule12_empty_first_name_raises,,
+13,test,test_rule13_whitespace_around_each_part_is_stripped,,
+14,test,test_rule14_age_with_a_character_that_is_no_digit_raises,,the variant differs on the first two inputs; the third ("12.0") is a further case of the rule
+17,test,test_rule17_adapt_all_returns_a_list,,
+18,test,test_rule18_adapt_all_wraps_each_element,,
+19,test,test_rule19_adapt_all_keeps_the_order_of_the_input,,

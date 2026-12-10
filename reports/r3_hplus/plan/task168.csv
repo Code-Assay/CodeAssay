@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,test,test_rule02_semicolon_inside_a_quoted_string_does_not_split,,
+6,test,test_rule06_empty_type_raises_value_error,,
+7,test,test_rule07_empty_subtype_raises_value_error,,
+14,test,test_rule14_unquoted_value_keeps_its_case,,
+15,test,test_rule15_empty_field_from_doubled_semicolon_is_skipped,,
+16,test,test_rule16_empty_field_from_trailing_semicolon_is_skipped,,
+22,test,test_rule22_worked_example,,the two calls of the example with their exact arguments; the public tests make the same two calls

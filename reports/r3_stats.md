@@ -221,7 +221,7 @@ Panel models, standard prompt. Difficulty of a task is the mean final pass over 
 | v2 | 201 | 37.7 | 0 | 10 | 16 (8.0%) | 7 (3.5%) | 1 (0.5%) | 191 | 0.686 | 0.636 | 175 | 4 |
 
 Discrimination of v2 against v1 tasks: Mann-Whitney U = 16526, p < 0.001, Cliff's delta = 0.301 (positive means v2 higher). Tasks without a defined value are left out (52 in v1, 10 in v2). This test treats tasks as independent although all values come from the same 19 models, so its p-value is too small. Section 9 gives a comparison that does not rest on it.
-Mean pass of v2 against v1 tasks: Mann-Whitney U = 2754, p < 0.001, Cliff's delta = -0.852 (negative means v2 tasks are passed less often).
+Mean pass of v2 against v1 tasks: Mann-Whitney U = 2744, p < 0.001, Cliff's delta = -0.852 (negative means v2 tasks are passed less often).
 
 By category:
 
@@ -249,7 +249,7 @@ By category:
 | WNT | v2 | 24 | 25.3 | 0 | 0.606 | 40.0 | 26.5 | 3.0 |
 
 Internal consistency (Cronbach's alpha over tasks, the 19 panel models as subjects, standard prompt): all 0.994, v1 0.982, v2 0.993. With several hundred tasks and models that range from about 25% to 84%, a value near 1 follows almost by construction and says little about the tasks.
-Agreement of the panel ranking on v1 with the ranking on v2: Kendall tau-b = 0.883, Spearman rho = 0.970.
+Agreement of the panel ranking on v1 with the ranking on v2: Kendall tau-b = 0.888, Spearman rho = 0.969.
 
 ## 5. Model pairs separated by each task set (RQ6)
 
@@ -492,8 +492,8 @@ Panel models, standard prompt, pass rate as the mean over five repetitions. Sect
 
 | model | tier | pass % | rank | 95% rank interval | share of resamples at rank 1 |
 |---|---|---|---|---|---|
-| gemma4-31b | medium | 83.8 | 1 | 1 to 2 | 81.3% |
-| qwen35-397b | large | 82.4 | 2 | 1 to 3 | 17.8% |
+| gemma4-31b | medium | 83.8 | 1 | 1 to 2 | 81.9% |
+| qwen35-397b | large | 82.4 | 2 | 1 to 3 | 17.9% |
 | deepseek-v4-pro | large | 80.4 | 3 | 2 to 4 | 1.0% |
 | gpt-oss-120b | large | 79.2 | 4 | 3 to 5 | 0.0% |
 | deepseek-v4-flash | large | 78.1 | 5 | 3 to 5 | 0.0% |
@@ -516,9 +516,9 @@ Kendall tau-b between the ranking from a random subsample of n tasks (500 draws,
 
 | pool | tasks | n = 25 | n = 50 | n = 100 | n = 150 | n = 185 | split-half tau-b |
 |---|---|---|---|---|---|---|---|
-| all | 386 | 0.858 | 0.902 | 0.937 | 0.954 | 0.963 | 0.929 |
-| v1 | 185 | 0.794 | 0.852 | 0.919 | 0.962 | 1.000 | 0.828 |
-| v2 | 201 | 0.886 | 0.920 | 0.949 | 0.970 | 0.986 | 0.900 |
+| all | 386 | 0.860 | 0.903 | 0.938 | 0.955 | 0.963 | 0.930 |
+| v1 | 185 | 0.799 | 0.857 | 0.923 | 0.966 | 1.000 | 0.831 |
+| v2 | 201 | 0.889 | 0.923 | 0.953 | 0.974 | 0.989 | 0.901 |
 
 ## 13. Size tiers
 
@@ -610,8 +610,8 @@ The common set is the 52 tasks that every panel model passed in all five repetit
 | measure | tasks | Friedman chi-square (18 df) | p | Kendall's W | lowest model mean | highest model mean |
 |---|---|---|---|---|---|---|
 | style, no whitespace codes | 52 | 159.1 | <0.001 | 0.170 | nemotron35-lightning 0.15 | llama31-8b 4.92 |
-| style, all codes | 52 | 479.6 | <0.001 | 0.512 | nemotron35-lightning 0.15 | qwen3-coder-480b 35.47 |
-| mean complexity | 52 | 59.8 | <0.001 | 0.064 | llama4-maverick 4.28 | qwen36-35b 5.31 |
+| style, all codes | 52 | 479.4 | <0.001 | 0.512 | nemotron35-lightning 0.15 | qwen3-coder-480b 35.47 |
+| mean complexity | 52 | 59.7 | <0.001 | 0.064 | llama4-maverick 4.28 | qwen36-35b 5.31 |
 
 | model | tier | style, no whitespace codes | style, all codes | mean complexity | logical lines |
 |---|---|---|---|---|---|
@@ -646,21 +646,21 @@ For each model, the tasks it solved at least once under both prompts. `differenc
 | qwen35-397b | large | 339 | -0.06 | +0.15 | 0.102 | +0.93 | +0.52 | <0.001 | +10.66 | +0.82 | <0.001 |
 | mistral-large-2512 | large | 279 | +1.73 | +0.48 | <0.001 | +1.22 | +0.52 | <0.001 | +11.77 | +0.92 | <0.001 |
 | llama4-maverick | large | 225 | +0.24 | +0.07 | 1.000 | +0.70 | +0.47 | <0.001 | +3.69 | +0.78 | <0.001 |
-| gpt-oss-120b | large | 324 | -0.75 | -0.26 | <0.001 | -0.08 | +0.07 | 0.545 | +7.21 | +0.89 | <0.001 |
+| gpt-oss-120b | large | 324 | -0.75 | -0.26 | <0.001 | -0.08 | +0.07 | 0.546 | +7.21 | +0.89 | <0.001 |
 | qwen3-coder-480b | large | 315 | -0.11 | -0.03 | 1.000 | +1.00 | +0.50 | <0.001 | +4.53 | +0.70 | <0.001 |
 | llama33-70b | medium | 181 | +0.67 | +0.12 | 0.727 | +0.66 | +0.43 | <0.001 | +2.30 | +0.69 | <0.001 |
 | qwen36-35b | medium | 303 | +0.84 | +0.40 | <0.001 | +0.46 | +0.35 | <0.001 | +5.94 | +0.74 | <0.001 |
 | gemma4-31b | medium | 328 | -0.57 | -0.28 | <0.001 | +0.76 | +0.54 | <0.001 | +3.54 | +0.64 | <0.001 |
 | nemotron35-lightning | medium | 251 | +0.02 | +0.04 | 1.000 | +0.85 | +0.51 | <0.001 | +7.31 | +0.85 | <0.001 |
 | mistral-small-32 | medium | 166 | +5.23 | +0.77 | <0.001 | +1.24 | +0.68 | <0.001 | +4.33 | +0.82 | <0.001 |
-| gpt-oss-20b | medium | 300 | -0.31 | -0.02 | 1.000 | -0.42 | -0.03 | 0.602 | +8.08 | +0.88 | <0.001 |
-| qwen3-coder-next | medium | 289 | +0.68 | +0.22 | 0.006 | +0.03 | +0.17 | 0.038 | +1.80 | +0.38 | <0.001 |
+| gpt-oss-20b | medium | 300 | -0.31 | -0.02 | 1.000 | -0.42 | -0.03 | 0.600 | +8.08 | +0.88 | <0.001 |
+| qwen3-coder-next | medium | 289 | +0.68 | +0.22 | 0.006 | +0.03 | +0.16 | 0.042 | +1.80 | +0.38 | <0.001 |
 | ministral-14b | small | 192 | +2.87 | +0.61 | <0.001 | +1.27 | +0.59 | <0.001 | +8.14 | +0.89 | <0.001 |
 | gemma3-4b | small | 93 | +8.79 | +0.99 | <0.001 | +0.72 | +0.55 | <0.001 | +2.70 | +0.77 | <0.001 |
 | gemma3-12b | small | 139 | +7.15 | +0.91 | <0.001 | +1.07 | +0.66 | <0.001 | +3.79 | +0.83 | <0.001 |
 | llama31-8b | small | 95 | +7.81 | +0.84 | <0.001 | +0.62 | +0.44 | <0.001 | +4.11 | +0.89 | <0.001 |
 | ling30-tiny | small | 168 | -0.18 | -0.09 | 0.727 | +0.46 | +0.47 | <0.001 | +2.17 | +0.70 | <0.001 |
-| bridge-gpt4o | bridge | 241 | +0.56 | +0.07 | 0.946 | +0.20 | +0.31 | <0.001 | +1.77 | +0.66 | <0.001 |
+| bridge-gpt4o | bridge | 241 | +0.56 | +0.07 | 0.945 | +0.20 | +0.31 | <0.001 | +1.77 | +0.66 | <0.001 |
 | bridge-gpt4omini | bridge | 178 | +0.19 | -0.01 | 1.000 | +1.13 | +0.63 | <0.001 | +2.88 | +0.80 | <0.001 |
 | bridge-gpt56sol | bridge | 369 | +0.09 | +0.22 | <0.001 | +1.51 | +0.75 | <0.001 | +14.29 | +1.00 | <0.001 |
 | bridge-haiku45 | bridge | 309 | +0.00 | +0.03 | 1.000 | +0.98 | +0.49 | <0.001 | +6.77 | +0.80 | <0.001 |

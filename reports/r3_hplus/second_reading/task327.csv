@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule03_renderer_with_a_missing_attribute_raises_type_error,stated,raises TypeError when either attribute is missing or not callable,
+test_rule04_renderer_with_an_attribute_that_is_not_callable_raises_type_error,stated,raises TypeError when either attribute is missing or not callable,
+test_rule05_set_renderer_returns_none,stated,"set_renderer(self, renderer) -> None replaces the renderer at runtime",
+test_rule07_set_renderer_makes_the_same_check,stated,replaces the renderer at runtime with the same check,
+test_rule08_failed_set_renderer_leaves_the_old_renderer,stated,stores the renderer as the attribute renderer [...] leaves the old renderer in place when the check fails,
+test_rule11_dimension_of_another_type_raises_type_error,stated,each dimension must be an int or float and not bool (TypeError),
+test_rule12_bool_dimension_raises_type_error,stated,each dimension must be an int or float and not bool (TypeError),
+test_rule15_zero_dimension_raises_value_error,stated,"must be finite and > 0 (NaN, infinity, zero, and negatives raise ValueError)",
+test_rule16_negative_dimension_raises_value_error,stated,"must be finite and > 0 (NaN, infinity, zero, and negatives raise ValueError)",

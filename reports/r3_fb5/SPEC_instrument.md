@@ -1,4 +1,4 @@
-# Specification of the instrument analyses of this group (items 16 to 19, Figure 8, mismatch M3, value U1)
+# Specification of the instrument analyses of this group (items 16 to 19, Figure 6, mismatch M3, value U1)
 
 Written by `scripts/ext/fb5_instrument.py`. Do not edit by hand.
 
@@ -58,12 +58,13 @@ These analyses were specified after the results of the study were known. First v
 
 - Every tau-b is computed on integer pass counts (CodeAssay: passes of the 19 models over tasks and five repetitions; public benchmarks: problems passed in the single run).
 - Intervals of single values and of differences, task unit: one draw resamples the v1 tasks, the v2 tasks, the HumanEval+ problems and the MBPP+ problems, each set by itself. The count on all 386 tasks is the sum of the v1 and v2 draws. Base and added tests of a public benchmark use the same draw of problems. All values of a draw come from that draw, so shared data stay shared.
-- This differs from the stored intervals of `xb_agreement.csv`, which draw the 386 tasks without the split by set, each correlation with its own draws. The stored rule is run again on float means (reproduction) and on integer counts (effect of the ties alone), and both are stored beside the new intervals.
+- This differs from the stored intervals of `xb_agreement.csv`, which draw the 386 tasks without the split by set, each correlation with its own draws. That file is also computed on integer counts. Its rule is run again on integer counts (reproduction) and on float means (comparison only: a mean of per-task shares breaks some ties by rounding error), and both are stored beside the new intervals.
 - Differences, model unit: delete-one jackknife over the 19 models, interval = observed difference plus and minus t(18) times the jackknife standard error. A bootstrap over the 19 models is stored beside it and is not meant for the text.
 - No p value and no correction. Four differences are stored. Two are discussed in the text.
 - The percentile interval of a rank correlation is not centered on the estimate, because resampling tasks adds noise that lowers tau-b. The median of the draws is stored.
 
-## Figure 8
+## Figure 6
 
 - A task is binned on its integer count of passes among the 95 cells (19 models times five repetitions). Bin k (k = 0 to 9) holds the tasks with 10k <= pass rate in percent < 10(k + 1). The last bin also holds 100%. A task whose pass rate lies on an inner limit (20%, 40%, 60% or 80% are the only inner limits that 95 cells can reach) is counted in the upper bin.
 - `fig8_difficulty_bins.csv` holds, per task set and bin, the limits, the count, the proportion and the number of tasks on the lower limit.
+- The figure is Figure 6 of the final article (`fig:difficulty`). The file name and the keys that start with `fig8` keep the figure number of an earlier text.

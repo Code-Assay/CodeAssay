@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+4,test,test_rule04_sf_is_one_minus_cdf,,
+6,test,test_rule06_whole_position_beside_an_infinite_neighbor,,
+9,test,test_rule09_repeated_values_are_listed_once,,
+11,test,test_rule11_n_is_the_sample_count,,
+12,test,test_rule12_min_is_the_smallest_sample,,
+13,test,test_rule13_max_is_the_largest_sample,,
+16,test,test_rule16_nan_sample_raises_value_error,,
+17,test,test_rule17_q_outside_the_unit_interval_raises_value_error,,
+19,test,test_rule19_sample_that_is_not_a_number_raises_type_error,,the samples hold no number beside the wrong value so the error cannot come from the sort
+20,none,,two_readings,"reading 1: bool is among the samples that raise TypeError; reading 2: 'an int or float (bool included)' means that a bool counts as an int, so a bool sample is accepted"

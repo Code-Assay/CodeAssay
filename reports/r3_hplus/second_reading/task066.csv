@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule03_empty_key_raises_value_error,stated,Raises ValueError if key is empty.,
+test_rule04_worked_example,stated,"Example: xor_cipher(b""hello"", b""ab"") -> b""\x09\x07\x0d\x0e\x0e""",

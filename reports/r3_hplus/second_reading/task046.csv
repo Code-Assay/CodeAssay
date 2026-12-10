@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule05_words_are_separated_by_slash_between_spaces,stated,"Letters within a word are separated by a single space and words by "" / """,
+test_rule06_tab_and_newline_separate_words,stated,"words by "" / "" (splitting on whitespace)",
+test_rule08_worked_example,stated,"Example: to_morse(""SOS"") -> ""... --- ...""",

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule12_pytest_raises_called_directly_is_an_assertion,stated,"a call written exactly as pytest.raises(...) (an ast.Call whose func is the attribute raises of the name pytest, whether used in a with statement or called directly) [...] 'line N: function <name> does not start with test_' for a function whose name does not start with test_ but which contains an assertion",

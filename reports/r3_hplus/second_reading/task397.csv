@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule03_acquire_returns_none,stated,acquire(name) -> None,
+test_rule05_holdings_belong_to_the_calling_thread,stated,"records that the calling thread (threading.get_ident()) now holds name: for every lock the thread already holds, an edge held -> name is added [...] held() -> list[str] returns the sorted names held by the calling thread",
+test_rule08_no_self_edge_after_second_acquire_of_a_held_lock,stated,(self edges are never added); acquiring a lock the same thread already holds raises RuntimeError,
+test_rule09_second_acquire_by_the_same_thread_raises_runtime_error,stated,acquiring a lock the same thread already holds raises RuntimeError,
+test_rule10_release_returns_none,stated,release(name) -> None,
+test_rule12_release_of_a_lock_not_held_raises_runtime_error,stated,release(name) -> None removes name from the calling thread's held set and raises RuntimeError when the thread does not hold it,
+test_rule15_would_deadlock_follows_a_path_of_several_edges,stated,whether the graph already contains a path from name to any lock the calling thread currently holds [...] Edges are never removed,
+test_rule16_would_deadlock_is_false_for_a_known_name_when_nothing_is_held,stated,would_deadlock(name) -> bool [...] it returns False when the thread holds nothing or when name is unknown,
+test_rule25_held_returns_a_list_of_str,stated,held() -> list[str],
+test_rule26_held_names_are_sorted,stated,held() -> list[str] returns the sorted names held by the calling thread,
+test_rule27_edges_read_while_other_threads_acquire_new_locks,stated,"edges() -> list[tuple[str, str]] returns the sorted edges [...] All methods are safe to call from several threads at once (use a threading.Lock)",

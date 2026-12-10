@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_positional_arguments_are_part_of_the_key,stated,caches results keyed by the call's positional AND keyword arguments (all hashable). The wrapped function runs exactly once per distinct argument set,
+test_rule05_recursive_function_runs_once_per_argument_set,stated,"The wrapped function runs exactly once per distinct argument set, even under concurrent calls and even when fn is recursive (it must not deadlock).",
+test_rule07_worked_example,stated,fib(30) returns 832040 without recomputing sub-results.,

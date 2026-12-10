@@ -1,0 +1,285 @@
+task: task211
+=== rule 1
+kind: behavior
+quote: field(name: str) starts rules for a field and returns self
+read: hidden=yes public=yes
+read_tests: hidden: test_rule_methods_return_the_same_validator, test_worked_example_from_description; public: test_type_mismatch_message_uses_type_name, test_custom_rule_uses_given_message
+note: "starts rules for a field" is checked with rule 5. The variant returns None from field(), so every chained call fails.
+--- find
+        self._fields.append((name, self._rules))
+        return self
+--- replace
+        self._fields.append((name, self._rules))
+--- end
+=== rule 2
+kind: behavior
+quote: name must be a [...] str else ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for an empty (falsy) name only; differs on Validator().field(5), which the variant accepts. The public test passes the empty string only, and no hidden test passes a bad name.
+--- find
+        if not isinstance(name, str) or not name:
+--- replace
+        if not name:
+--- end
+=== rule 3
+kind: behavior
+quote: non-empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_field_name_raises_value_error
+note: differs on Validator().field(''), which the variant accepts
+--- find
+        if not isinstance(name, str) or not name:
+--- replace
+        if not isinstance(name, str):
+--- end
+=== rule 4
+kind: behavior
+quote: Rule methods return self
+read: hidden=yes public=yes
+read_tests: hidden: test_rule_methods_return_the_same_validator, test_worked_example_from_description; public: test_type_mismatch_message_uses_type_name, test_custom_rule_uses_given_message
+note: one rule for the six rule methods. The variant returns None from every rule method.
+--- find
+        self._rules.append((kind, arg))
+        return self
+--- replace
+        self._rules.append((kind, arg))
+--- end
+=== rule 5
+kind: behavior
+quote: and apply to the most recent field
+read: hidden=yes public=no
+read_tests: hidden: test_messages_follow_declaration_order_across_fields, test_repeated_field_declarations_are_reported_separately; public: -
+note: the variant adds every rule to the first field that was declared. Every public test declares one field.
+--- find
+        self._rules = []
+        self._fields.append((name, self._rules))
+--- replace
+        rules: list = []
+        self._fields.append((name, rules))
+        if self._rules is None:
+            self._rules = rules
+--- end
+=== rule 6
+kind: behavior
+quote: Calling any rule method before the first field() raises RuntimeError
+read: hidden=yes public=no
+read_tests: hidden: test_rule_before_field_raises_runtime_error; public: -
+note: without the check the call raises AttributeError. partial: the hidden test calls required() only.
+--- find
+        if self._rules is None:
+            raise RuntimeError("call field() before adding rules")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: validate(data: dict) -> list[str] returns messages
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_min_and_max_boundaries_inclusive; public: test_type_mismatch_message_uses_type_name, test_custom_rule_uses_given_message
+note: the variant returns the messages as a tuple
+--- find
+        return messages
+--- replace
+        return tuple(messages)
+--- end
+=== rule 8
+kind: behavior
+quote: in declaration order (fields in the order declared
+read: hidden=yes public=no
+read_tests: hidden: test_messages_follow_declaration_order_across_fields, test_repeated_field_declarations_are_reported_separately; public: -
+note: the variant reports the fields in the reverse order. Every public test declares one field.
+--- find
+        for name, rules in self._fields:
+--- replace
+        for name, rules in reversed(self._fields):
+--- end
+=== rule 9
+kind: behavior
+quote: rules in the order added
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_failing_rule_stops_checks_for_that_field
+note: the variant checks the rules of a declaration from the last to the first. Differs on Validator().field('n').min(10).max(1) with {'n': 5}: 'n must be >= 10' in the reference, 'n must be <= 1' in the variant. No hidden test has a value that fails two rules of one declaration. The public test fails on the variant through a TypeError of the comparison 'x' > 10.
+--- find
+            for kind, arg in rules:
+--- replace
+            for kind, arg in reversed(rules):
+--- end
+=== rule 10
+kind: behavior
+quote: and returns [] when everything passes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_min_and_max_boundaries_inclusive; public: test_missing_optional_field_produces_no_messages, test_custom_rule_uses_given_message
+note: the variant returns None when there is no message
+--- find
+        return messages
+--- replace
+        return messages or None
+--- end
+=== rule 11
+kind: behavior
+quote: data that is not a dict raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the public input ['age'] still raises TypeError, from the index of a list with a str. Differs on Validator().field('age').required().validate([]), which returns ['age is required'] in the variant. No hidden test passes data that is not a dict.
+--- find
+        if not isinstance(data, dict):
+            raise TypeError("data must be a dict")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: '<field> is required' when a required field is absent from data
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_messages_follow_declaration_order_across_fields; public: test_required_reported_regardless_of_rule_position
+note: the variant gives no message for an absent required field
+--- find
+                if any(kind == "required" for kind, _ in rules):
+                    messages.append(f"{name} is required")
+                continue
+--- replace
+                continue
+--- end
+=== rule 13
+kind: behavior
+quote: '<field> must be <t.__name__>' when isinstance(value, t) is false
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_mismatch_message_uses_type_name, test_first_failing_rule_stops_checks_for_that_field
+note: the variant keeps the message for a bool value (rule 14) and gives no message for another wrong type; differs on Validator().field('age').type(int).validate({'age': '5'}). The only hidden value of a wrong type is True.
+--- find
+            if bad_bool or not isinstance(value, arg):
+--- replace
+            if bad_bool:
+--- end
+=== rule 14
+kind: behavior
+quote: and a bool value never satisfies type(int) or type(float)
+read: hidden=yes public=no
+read_tests: hidden: test_bool_is_rejected_for_int_type; public: -
+note: one rule. For type(float) the statement follows from rule 13, since isinstance(True, float) is false, so only type(int) adds a case.
+--- find
+            if bad_bool or not isinstance(value, arg):
+--- replace
+            if not isinstance(value, arg):
+--- end
+=== rule 15
+kind: behavior
+quote: '<field> must be >= <n>' when value < n
+read: hidden=yes public=yes
+read_tests: hidden: test_min_and_max_boundaries_inclusive, test_repeated_field_declarations_are_reported_separately; public: test_required_reported_regardless_of_rule_position
+--- find
+        elif kind == "min" and value < arg:
+            return f"{name} must be >= {arg}"
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: '<field> must be <= <n>' when value > n
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description, test_min_and_max_boundaries_inclusive, test_repeated_field_declarations_are_reported_separately; public: -
+--- find
+        elif kind == "max" and value > arg:
+            return f"{name} must be <= {arg}"
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: '<field> must match <pattern>' when the value is not a str
+read: hidden=yes public=no
+read_tests: hidden: test_matches_uses_fullmatch_and_requires_str; public: -
+note: without the check a value that is not a str raises TypeError in re
+--- find
+            if not isinstance(value, str) or compiled.fullmatch(value) is None:
+--- replace
+            if compiled.fullmatch(value) is None:
+--- end
+=== rule 18
+kind: behavior
+quote: or re.fullmatch(pattern, value) is None
+read: hidden=yes public=no
+read_tests: hidden: test_matches_uses_fullmatch_and_requires_str; public: -
+note: the variant gives no message for a str that does not match
+--- find
+            if not isinstance(value, str) or compiled.fullmatch(value) is None:
+--- replace
+            if not isinstance(value, str):
+--- end
+=== rule 19
+kind: behavior
+quote: the custom message when fn(value) returns a falsy value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_custom_rule_uses_given_message
+note: the variant gives no message for a custom rule; differs on Validator().field('n').custom(lambda x: False, 'no').validate({'n': 1}). No hidden test uses custom().
+--- find
+            if not fn(value):
+                return message
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: A field that is absent from data and has no required() rule produces no messages
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_optional_field_produces_no_messages
+note: the variant checks the rules of an absent field that is not required against the value None; differs on Validator().field('nick').type(str).validate({}), which gives 'nick must be str'. Every absent field of the hidden tests is required.
+--- find
+            if name not in data:
+                if any(kind == "required" for kind, _ in rules):
+                    messages.append(f"{name} is required")
+                continue
+--- replace
+            if name not in data and any(kind == "required" for kind, _ in rules):
+                messages.append(f"{name} is required")
+                continue
+--- find
+                msg = self._fails(kind, arg, data[name], name)
+--- replace
+                msg = self._fails(kind, arg, data.get(name), name)
+--- end
+=== rule 21
+kind: behavior
+quote: For one field declaration, checking stops at the first failing rule, so a declaration contributes at most one message
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_failing_rule_stops_checks_for_that_field
+note: the variant goes on after a failing rule and reports every failing rule. Differs on Validator().field('n').min(10).max(1) with {'n': 5}, which gives two messages. No hidden test has a value that fails two rules of one declaration. The public test fails on the variant through a TypeError of the comparison 'x' < 3.
+--- find
+                    messages.append(msg)
+                    break
+--- replace
+                    messages.append(msg)
+--- end
+=== rule 22
+kind: behavior
+quote: each field() call is its own declaration, so calling field() twice for the same name yields two declarations that are checked and reported separately, in declaration order
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_field_declarations_are_reported_separately; public: -
+note: the variant adds the rules of a second field() call with a known name to the first declaration of that name
+--- find
+        self._rules = []
+        self._fields.append((name, self._rules))
+--- replace
+        for known, rules in self._fields:
+            if known == name:
+                self._rules = rules
+                return self
+        self._rules = []
+        self._fields.append((name, self._rules))
+--- end
+=== rule 23
+kind: example
+quote: Example: v = Validator().field('age').required().type(int).min(3).max(10); v.validate({'age': 12}) == ['age must be <= 10']; v.validate({'age': 5}) == []; v.validate({}) == ['age is required']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: the variant returns a wrong list for the validator of the example and the three data values of the example
+--- append
+_reference_validate = Validator.validate
+
+
+def _validate(self, data):
+    out = _reference_validate(self, data)
+    example = [("age", [("required", None), ("type", int), ("min", 3), ("max", 10)])]
+    if self._fields == example and data in ({"age": 12}, {"age": 5}, {}):
+        return ["broken"]
+    return out
+
+
+Validator.validate = _validate
+--- end

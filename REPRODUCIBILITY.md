@@ -256,7 +256,7 @@ python3 scripts/leakage_check.py              # contamination audit
 ## Extended study (386 tasks)
 
 The sections above describe the conference study and are unchanged. This section is the entry point for the
-extended study. It belongs to version 3.0.0 of the repository, the release `extension-2026`.
+extended study. It belongs to version 3.1.0 of the repository, the release `extension-2026`.
 
 - Environment: `requirements-r3.txt` (runs, grading, analysis) and `requirements-xb.txt` (runs on HumanEval+
   and MBPP+).

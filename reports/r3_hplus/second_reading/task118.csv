@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule02_keys_are_joined_by_the_given_sep,stated,"flatten_dict(d, sep=""."") flattens a nested dictionary into a single-level dict with keys joined by sep",
+test_rule03_list_and_tuple_values_are_leaves,stated,"A non-dict value, or an empty dict, is treated as a leaf",

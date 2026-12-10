@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_password_is_encoded_as_utf8,stated,derives a key from the UTF-8 encoding of `password` using PBKDF2-HMAC-SHA256 [...] returns it as a lowercase hex string of length `2*dklen`,
+test_rule07_verify_infers_dklen_from_expected_hex,stated,re-derives the key (dklen inferred as len(expected_hex)//2) and returns True iff it matches `expected_hex`,
+test_rule08_password_that_is_not_a_str_raises_type_error,stated,raise TypeError if `password` is not a str,
+test_rule09_salt_that_is_not_bytes_raises_type_error,stated,"raise TypeError if `password` is not a str, if `salt` is not bytes/bytearray",
+test_rule10_bytearray_salt_is_accepted,stated,"raise TypeError if `password` is not a str, if `salt` is not bytes/bytearray",
+test_rule11_iterations_or_dklen_that_is_not_an_int_raises_type_error,stated,or if `iterations` or `dklen` is not an int (bool is not an int here),
+test_rule12_bool_is_rejected_as_iterations_and_as_dklen,stated,or if `iterations` or `dklen` is not an int (bool is not an int here),
+test_rule14_expected_hex_with_other_characters_raises_value_error,stated,in verify_password raise ValueError if `expected_hex` is not valid hex of even length,
+test_rule15_expected_hex_of_odd_length_raises_value_error,stated,in verify_password raise ValueError if `expected_hex` is not valid hex of even length,

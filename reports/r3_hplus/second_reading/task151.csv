@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_carriage_return_alone_ends_a_line,stated,"using universal-newline mode (so '\n', '\r\n', and '\r' all terminate lines)",
+test_rule04_empty_lines_are_skipped,stated,"For every line, skip it if it is empty or contains only whitespace",
+test_rule05_lines_of_spaces_or_tabs_are_skipped,stated,"For every line, skip it if it is empty or contains only whitespace",
+test_rule08_keys_follow_the_order_of_fields,stated,Field order in the output dict follows the order of `fields`,
+test_rule10_missing_file_raises_file_not_found,stated,Raises FileNotFoundError if `path` does not exist,
+test_rule12_negative_start_raises_value_error,stated,Raises ValueError if `fields` is empty or if any field has start < 0 or length < 1,

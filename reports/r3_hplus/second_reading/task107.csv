@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_value_that_differs_raises_assertion_error,stated,verifies that every key/value pair in expected is present in actual with an equal value [...] Otherwise it raises AssertionError,
+test_rule04_returns_none_when_expected_is_a_subset,stated,It returns None (passes silently) when expected is a subset,
+test_rule06_each_mismatch_stands_on_its_own_line,stated,"raises AssertionError whose message reports EVERY mismatch (one per line): for a key of expected that is absent from actual the line must contain the substring ""Missing key"" followed by that key",
+test_rule09_line_of_a_value_that_differs_holds_the_word_expected,stated,"for a key whose value differs the line must contain the substring ""expected""",
+test_rule10_line_of_a_value_that_differs_holds_the_expected_value,stated,"the line must contain the substring ""expected"" along with the expected and actual values",
+test_rule11_line_of_a_value_that_differs_holds_the_actual_value,stated,"the line must contain the substring ""expected"" along with the expected and actual values",

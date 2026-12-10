@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+2,test,test_rule02_load_secrets_returns_a_dict,,the rule is the return annotation of the signature
+4,test,test_rule04_blank_lines_are_skipped,,only empty lines are used; a line of spaces is not used
+5,test,test_rule05_comment_lines_are_skipped,,
+6,test,test_rule06_leading_export_is_removed,,
+7,test,test_rule07_line_without_equals_sign_raises_value_error,,
+8,test,test_rule08_invalid_key_raises_value_error,,
+9,test,test_rule09_message_holds_the_one_based_line_number,,the test looks for the number among the groups of digits of the message; the texts hold no other digit and no blank or comment line before the bad line
+10,test,test_rule10_value_is_stripped_of_surrounding_spaces,,unquoted values only; no space before the equals sign
+11,test,test_rule11_double_quoted_value_without_closing_quote_raises_value_error,,
+13,test,test_rule13_backslash_n_in_double_quotes_becomes_a_newline,,
+14,test,test_rule14_backslash_doublequote_becomes_a_double_quote,,
+15,none,,two_readings,"reading 1: a value that starts with a single quote and does not end with one is an error, as for the double quote; reading 2: the sentence describes a well-formed single-quoted value only and states no outcome (and no error) for a value without the closing quote, so a program may keep it as an unquoted value"
+16,test,test_rule16_single_quoted_content_is_kept_literally,,
+19,test,test_rule19_later_duplicate_overrides_the_earlier_one,,
+25,test,test_rule25_redact_returns_a_new_dict,,the test asserts that the result is a dict and is not the dict that was passed

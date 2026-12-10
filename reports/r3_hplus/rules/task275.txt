@@ -1,0 +1,447 @@
+task: task275
+=== rule 1
+kind: behavior
+quote: class TomlError(ValueError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant derives TomlError from Exception; differs on issubclass(TomlError, ValueError), and on a caller that catches ValueError around parse_toml('a = 1\na = 2\n'). Every test catches TomlError itself.
+--- find
+class TomlError(ValueError):
+--- replace
+class TomlError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: parse_toml(text: str) -> dict
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_text_and_only_comments; public: test_scalars_of_every_kind, test_empty_array_and_string_array
+note: the variant returns the list of the pairs of the root table
+--- find
+    return root
+--- replace
+    return list(root.items())
+--- end
+=== rule 3
+kind: behavior
+quote: a '#' [...] starts a comment
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_text_and_only_comments, test_multiline_array_with_trailing_comma; public: test_escapes_in_basic_strings_and_comments, test_empty_strings_and_escape_edge_cases
+note: the variant never removes a comment
+--- find
+        elif ch == "#":
+            return line[:i]
+--- replace
+        elif ch == "#":
+            return line
+--- end
+=== rule 4
+kind: behavior
+quote: outside a string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_escapes_in_basic_strings_and_comments
+note: the variant cuts a line at its first '#', also inside a string; differs on parse_toml('s = "a#b"'), which raises TomlError in the variant. No hidden text has a '#' inside a string.
+--- find
+    quote = None
+    escaped = False
+    for i, ch in enumerate(line):
+--- replace
+    quote = None
+    escaped = False
+    if "#" in line:
+        return line[: line.index("#")]
+    for i, ch in enumerate(line):
+--- end
+=== rule 5
+kind: behavior
+quote: blank lines are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_blank_lines_do_not_swallow_the_next_line, test_empty_text_and_only_comments; public: -
+note: the variant raises TomlError for an empty or whitespace-only line that is followed by another line (the empty piece after a final newline is still accepted). No public text has such a line.
+--- find
+        if not line:
+            i += 1
+            continue
+        if line.startswith("["):
+--- replace
+        if not line:
+            if not lines[i].strip() and i + 1 < len(lines):
+                raise TomlError(f"line {n}: blank line")
+            i += 1
+            continue
+        if line.startswith("["):
+--- end
+=== rule 6
+kind: behavior
+quote: A table header '[a.b]' selects the nested dict a -> b for the following keys
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_dotted_keys_and_nested_tables; public: -
+note: "Lines are processed in order" is named here and is no rule of its own. The variant creates the dicts of the header and assigns the following keys into the root table. The only public text with a header is the one with a repeated header, which raises.
+--- find
+            for part in name.split("."):
+                current = current.setdefault(part, {})
+--- replace
+            for part in name.split("."):
+                current = current.setdefault(part, {})
+            current = root
+--- end
+=== rule 7
+kind: behavior
+quote: creating intermediate dicts
+read: hidden=yes public=no
+read_tests: hidden: test_dotted_keys_and_nested_tables; public: -
+note: the variant raises TomlError for a header whose parent table does not exist yet, for example '[x.y]' before '[x]'
+--- find
+            for part in name.split("."):
+                current = current.setdefault(part, {})
+--- replace
+            parts = name.split(".")
+            for part in parts[:-1]:
+                if part not in current:
+                    raise TomlError(f"line {n}: table {part!r} is not defined")
+                current = current[part]
+            current = current.setdefault(parts[-1], {})
+--- end
+=== rule 8
+kind: behavior
+quote: a key line 'key = value' assigns into the current table
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_blank_lines_do_not_swallow_the_next_line; public: test_scalars_of_every_kind, test_empty_array_and_string_array
+note: the variant stores the key with the value None, so the check for a key defined twice still works
+--- find
+    table[parts[-1]] = value
+--- replace
+    table[parts[-1]] = None
+--- end
+=== rule 9
+kind: behavior
+quote: key is a bare key of letters, digits, '-', and '_'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for the four kinds of characters. The variant accepts letters only; differs on parse_toml('a1 = 1'), parse_toml('a-b = 1') and parse_toml('a_b = 1'), which raise TomlError in the variant. Every key and header of the tests has letters only. The description does not say what a key with another character does; the public test test_bad_headers_and_keys_raise_toml_error expects TomlError.
+--- find
+_KEY = re.compile(r"^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$")
+--- replace
+_KEY = re.compile(r"^[A-Za-z]+(?:\.[A-Za-z]+)*$")
+--- end
+=== rule 10
+kind: behavior
+quote: or a dotted key 'a.b' that nests
+read: hidden=yes public=no
+read_tests: hidden: test_dotted_keys_and_nested_tables; public: -
+note: the variant stores a dotted key as one flat key 'a.b'
+--- find
+    parts = dotted.split(".")
+--- replace
+    parts = [dotted]
+--- end
+=== rule 11
+kind: behavior
+quote: a basic string in double quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_commas_and_brackets_inside_array_strings; public: test_escapes_in_basic_strings_and_comments, test_empty_array_and_string_array
+note: the variant keeps the two double quotes in the value
+--- find
+        body = raw[1:-1]
+--- replace
+        body = raw
+--- end
+=== rule 12
+kind: behavior
+quote: with the escapes \\, \", \n, and \t
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_escapes_in_basic_strings_and_comments, test_empty_strings_and_escape_edge_cases
+note: one rule for the four escapes. The variant replaces no escape and keeps every backslash sequence as it stands; differs on a basic string with one of the four escapes, for example the TOML line s = "a\nb". No hidden text has a backslash.
+--- find
+        return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t", '"': '"', "\\": "\\"}.get(m.group(1), m.group(0)), body)
+--- replace
+        return body
+--- end
+=== rule 13
+kind: behavior
+quote: any other backslash sequence is kept as the two characters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_strings_and_escape_edge_cases
+note: the variant drops the backslash of another sequence; differs on the TOML line d = "a\qb", which gives 'aqb' in the variant
+--- find
+.get(m.group(1), m.group(0)), body)
+--- replace
+.get(m.group(1), m.group(1)), body)
+--- end
+=== rule 14
+kind: behavior
+quote: a literal string in single quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_multiline_array_with_trailing_comma, test_commas_and_brackets_inside_array_strings; public: test_scalars_of_every_kind, test_empty_array_and_string_array
+note: the variant keeps the two single quotes in the value
+--- find
+        return raw[1:-1]
+--- replace
+        return raw
+--- end
+=== rule 15
+kind: behavior
+quote: with no escapes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scalars_of_every_kind
+note: the variant replaces the escapes of a basic string in a literal string too; differs on the TOML line g = 'lit\n', which ends with a newline in the variant. No hidden literal string has a backslash.
+--- find
+        return raw[1:-1]
+--- replace
+        return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t", "'": "'", "\\": "\\"}.get(m.group(1), m.group(0)), raw[1:-1])
+--- end
+=== rule 16
+kind: behavior
+quote: an integer
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_int_and_float_are_different_kinds_but_plain_ints_stay_int; public: test_scalars_of_every_kind
+note: the variant does not know the integer form, so an integer raises TomlError
+--- find
+    if _INT.match(raw):
+        return int(raw.replace("_", ""))
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: with optional sign
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scalars_of_every_kind
+note: the variant accepts no sign before an integer; differs on parse_toml('a = -5') and parse_toml('a = +5'), which raise TomlError in the variant. No hidden value has a sign.
+--- find
+_INT = re.compile(r"^[+-]?\d+(?:_\d+)*$")
+--- replace
+_INT = re.compile(r"^\d+(?:_\d+)*$")
+--- end
+=== rule 18
+kind: behavior
+quote: and underscores between digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scalars_of_every_kind
+note: the variant accepts no underscore in an integer; differs on parse_toml('a = 1_000'), which raises TomlError in the variant. The hidden suite has an underscore only in the bad value 1__0, which raises in the variant too.
+--- find
+_INT = re.compile(r"^[+-]?\d+(?:_\d+)*$")
+--- replace
+_INT = re.compile(r"^[+-]?\d+$")
+--- end
+=== rule 19
+kind: behavior
+quote: a float with a decimal point
+read: hidden=yes public=yes
+read_tests: hidden: test_int_and_float_are_different_kinds_but_plain_ints_stay_int; public: test_scalars_of_every_kind
+note: the variant knows a float by its exponent only, so 10.0 raises TomlError
+--- find
+    if _FLOAT.match(raw) and ("." in raw or "e" in raw or "E" in raw):
+--- replace
+    if _FLOAT.match(raw) and ("e" in raw or "E" in raw):
+--- end
+=== rule 20
+kind: behavior
+quote: or an exponent
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scalars_of_every_kind
+note: the variant knows no exponent; differs on parse_toml('d = 2e3'), which raises TomlError in the variant. No hidden value has an exponent.
+--- find
+_FLOAT = re.compile(r"^[+-]?(?:\d+(?:_\d+)*)(?:\.\d+(?:_\d+)*)?(?:[eE][+-]?\d+)?$")
+--- replace
+_FLOAT = re.compile(r"^[+-]?(?:\d+(?:_\d+)*)(?:\.\d+(?:_\d+)*)?$")
+--- end
+=== rule 21
+kind: behavior
+quote: true or false
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scalars_of_every_kind
+note: the variant does not know the two words, so they raise TomlError; differs on parse_toml('e = true'). No hidden value is true or false.
+--- find
+    if raw in ("true", "false"):
+        return raw == "true"
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: an array in square brackets of scalars
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiline_array_with_trailing_comma; public: test_empty_array_and_string_array, test_escaped_quotes_and_mixed_quotes_inside_array_strings
+note: "of one kind" is rule 33. The variant does not know the array form, so an array raises TomlError.
+--- find
+        if raw.startswith("["):
+--- replace
+        if False:
+--- end
+=== rule 23
+kind: behavior
+quote: which may span several lines
+read: hidden=yes public=yes
+read_tests: hidden: test_multiline_array_with_trailing_comma, test_commas_and_brackets_inside_array_strings; public: test_escaped_quotes_and_mixed_quotes_inside_array_strings
+note: the variant raises TomlError for an array that does not end on its first line
+--- find
+            while not _closes_array(raw):
+                i += 1
+                if i >= len(lines):
+                    raise TomlError(f"line {start}: unterminated array")
+                raw += " " + _strip_comment(lines[i]).strip()
+--- replace
+            if not _closes_array(raw):
+                raise TomlError(f"line {start}: unterminated array")
+--- end
+=== rule 24
+kind: behavior
+quote: and may end with a trailing comma
+read: hidden=yes public=yes
+read_tests: hidden: test_multiline_array_with_trailing_comma, test_commas_and_brackets_inside_array_strings; public: test_escaped_quotes_and_mixed_quotes_inside_array_strings
+note: in the variant the empty item after a trailing comma is a value that matches no form
+--- find
+    if items and items[-1] == "":
+        items.pop()
+    values = [_scalar(item, n) for item in items if item != ""]
+--- replace
+    if items == [""]:
+        items = []
+    values = [_scalar(item, n) for item in items]
+--- end
+=== rule 25
+kind: behavior
+quote: commas [...] inside the strings of an array are part of the strings
+read: hidden=yes public=no
+read_tests: hidden: test_commas_and_brackets_inside_array_strings; public: -
+note: the variant splits the items of an array at every comma. No public array has a comma inside a string.
+--- find
+    items = _split_items(raw.strip()[1:-1], n)
+--- replace
+    items = [s.strip() for s in raw.strip()[1:-1].split(",")]
+--- end
+=== rule 26
+kind: behavior
+quote: square brackets inside the strings of an array are part of the strings
+read: hidden=yes public=yes
+read_tests: hidden: test_commas_and_brackets_inside_array_strings; public: test_escaped_quotes_and_mixed_quotes_inside_array_strings
+note: the variant ends an array at the first line that holds a ']', also inside a string. It differs for an array of several lines only, since an array on one line is cut at its last character.
+--- find
+            while not _closes_array(raw):
+--- replace
+            while "]" not in raw:
+--- end
+=== rule 27
+kind: behavior
+quote: Errors raise TomlError with the 1-based line number in the message
+read: hidden=yes public=yes
+read_tests: hidden: test_duplicate_key_raises_with_line_number; public: test_missing_equals_and_unterminated_string, test_repeated_table_header_raises, test_mixed_array_and_unterminated_array_raise
+note: one rule for the seven kinds of errors. The variant counts the lines from 0. partial: the hidden suite looks at the number for a key defined twice only. The tests look for the text 'line N', which is more than the description states.
+--- find
+        n = i + 1
+--- replace
+        n = i
+--- end
+=== rule 28
+kind: behavior
+quote: a key defined twice
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_key_raises_with_line_number; public: -
+note: in the variant the later value replaces the earlier one
+--- find
+    if parts[-1] in table:
+        raise TomlError(f"line {n}: duplicate key {parts[-1]!r}")
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: a table header repeated
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_table_header_raises
+note: differs on parse_toml('[a]\nx = 1\n[a]\ny = 2\n'), which returns {'a': {'x': 1, 'y': 2}} in the variant. No hidden text repeats a header.
+--- find
+            if name in seen_tables:
+                raise TomlError(f"line {n}: table {name!r} defined twice")
+--- replace
+--- end
+=== rule 30
+kind: behavior
+quote: a line without '='
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_equals_and_unterminated_string, test_bad_headers_and_keys_raise_toml_error
+note: the variant skips a line without '='; differs on parse_toml('just text\n'), which returns {} in the variant. Every hidden line that is not a header, a comment or blank has a '='.
+--- find
+        if not sep or not _KEY.match(key):
+            raise TomlError(f"line {n}: expected 'key = value'")
+--- replace
+        if not sep:
+            i += 1
+            continue
+        if not _KEY.match(key):
+            raise TomlError(f"line {n}: expected 'key = value'")
+--- end
+=== rule 31
+kind: behavior
+quote: an unterminated string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_equals_and_unterminated_string, test_empty_strings_and_escape_edge_cases
+note: the variant has no check of the closing quote of a scalar string and drops the last character; differs on parse_toml('s = "open'), which returns {'s': 'ope'} in the variant. The only hidden string without an end stands in an array without an end, which raises in the variant too.
+--- find
+        if len(raw) < 2 or not raw.endswith('"') or raw.endswith('\\"') and not raw.endswith('\\\\"'):
+            raise TomlError(f"line {n}: unterminated string")
+--- replace
+--- find
+        if len(raw) < 2 or not raw.endswith("'"):
+            raise TomlError(f"line {n}: unterminated string")
+--- replace
+--- end
+=== rule 32
+kind: behavior
+quote: a value that matches no form
+read: hidden=yes public=no
+read_tests: hidden: test_unrecognized_value_raises; public: -
+note: the variant returns the text of such a value as a str. No public value matches no form.
+--- find
+    raise TomlError(f"line {n}: unrecognized value {raw!r}")
+--- replace
+    return raw
+--- end
+=== rule 33
+kind: behavior
+quote: an array mixing kinds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mixed_array_and_unterminated_array_raise
+note: "of one kind" in the list of values is the same statement. Differs on parse_toml('xs = [1, "a"]'), which returns the list in the variant. No hidden array mixes kinds.
+--- find
+    if len(kinds) > 1:
+        raise TomlError(f"line {n}: mixed types in array")
+--- replace
+--- end
+=== rule 34
+kind: behavior
+quote: (int and float count as different kinds)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mixed_array_and_unterminated_array_raise
+note: the variant counts int and float as one kind; differs on parse_toml('xs = [1, 2.0]'), which returns [1, 2.0] in the variant
+--- find
+    kinds = {type(v) for v in values}
+--- replace
+    kinds = {float if type(v) is int else type(v) for v in values}
+--- end
+=== rule 35
+kind: behavior
+quote: and an unterminated array at end of text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mixed_array_and_unterminated_array_raise
+note: the variant closes an open array at the end of the text; differs on parse_toml('xs = [1,\n 2\n'), which returns {'xs': [1, 2]} in the variant. The only hidden array without an end has an open string, which raises in the variant too.
+--- find
+                if i >= len(lines):
+                    raise TomlError(f"line {start}: unterminated array")
+--- replace
+                if i >= len(lines):
+                    raw += "]"
+                    break
+--- end
+=== rule 36
+kind: example
+quote: Example: parse_toml('[server]\nhost = "h"\nports = [80, 443]\n') == {'server': {'host': 'h', 'ports': [80, 443]}}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns an empty dict for the text of the example
+--- append
+_reference = parse_toml
+
+
+def parse_toml(text):
+    if text == '[server]\nhost = "h"\nports = [80, 443]\n':
+        return {}
+    return _reference(text)
+--- end

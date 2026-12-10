@@ -1,0 +1,58 @@
+task: task078
+=== rule 1
+kind: behavior
+quote: find(table, **filters)->list[dict]
+read: hidden=yes public=yes
+read_tests: hidden: test_insert_find, test_filter_no_match, test_find_empty_table, test_find_multiple_filters_are_anded; public: test_multiple_tables, test_find_after_delete_removes_rows
+note: the rule is the stated return type; the variant returns a tuple of the same dicts. What insert, find and delete do is said by their names only and is not a rule
+--- find
+        return [r for r in rows if all(r.get(k) == v for k, v in filters.items())]
+--- replace
+        return tuple(r for r in rows if all(r.get(k) == v for k, v in filters.items()))
+--- end
+=== rule 2
+kind: behavior
+quote: (AND of all filters)
+read: hidden=yes public=no
+read_tests: hidden: test_find_multiple_filters_are_anded; public: -
+note: the variant returns a row when at least one filter matches; a call without filters still returns all rows. The statement stands with find; the description does not say it for delete
+--- find
+        return [r for r in rows if all(r.get(k) == v for k, v in filters.items())]
+--- replace
+        return [r for r in rows if not filters or any(r.get(k) == v for k, v in filters.items())]
+--- end
+=== rule 3
+kind: behavior
+quote: delete(table, **filters)->int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_returns_count, test_find_after_delete_removes_rows
+note: the rule is the stated return type; the variant returns None; differs on any call of delete. The hidden suite never calls delete. That the int is the number of removed rows is asserted by the public tests and not said by the description
+--- find
+            return count
+--- replace
+            return None
+--- end
+--- find
+        return removed
+--- replace
+        return None
+--- end
+=== rule 4
+kind: example
+quote: Example: db=MemDB(); db.insert("t", {"x":1}); db.find("t", x=1) -> [{"x":1}]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test inserts the row {"x": 1} alone into "t" and then calls find("t", x=1); the hidden test of insert and find uses a row with two keys. The variant returns an empty list for the call of the example when the table holds exactly this row
+--- append
+_reference_find = MemDB.find
+
+
+def _example_find(self, table, **filters):
+    result = _reference_find(self, table, **filters)
+    if table == "t" and filters == {"x": 1} and self._tables.get("t") == [{"x": 1}]:
+        return []
+    return result
+
+
+MemDB.find = _example_find
+--- end

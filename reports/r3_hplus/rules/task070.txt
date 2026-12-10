@@ -1,0 +1,223 @@
+task: task070
+# The first sentence ("using a real HTML tokenizer [...] so that malformed or adversarial input cannot smuggle markup through") is an implementation instruction; its stated consequence is repeated with named inputs in the sentence "This must resist XSS bypasses such as", which gives rules 12 to 14.
+# "Every other tag is dropped entirely" (rule 5) also covers the words "only if" of the first list item.
+=== rule 1
+kind: behavior
+quote: A tag is kept only if its name [...] is in allowed_tags
+read: hidden=yes public=yes
+read_tests: hidden: test_removes_script, test_javascript_url_attribute_stripped; public: test_keeps_allowed, test_strips_attributes, test_allowed_tag_strips_event_handler, test_attribute_containing_gt_does_not_leak
+note: the variant keeps no tag, so it breaks rules 2 to 4 by necessity
+--- find
+    allowed = {t.lower() for t in allowed_tags}
+--- replace
+    allowed = set()
+--- end
+=== rule 2
+kind: behavior
+quote: (compared case-insensitively)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares with the entries of allowed_tags as they are written; the tokenizer still gives tag names in lower case, so it differs on sanitize_html("<b>x</b>", ["B"]), where the reference keeps the tag. The hidden test test_case_insensitive_allowed asserts only that the text "bold" is in the result
+--- find
+    allowed = {t.lower() for t in allowed_tags}
+--- replace
+    allowed = set(allowed_tags)
+--- end
+=== rule 3
+kind: behavior
+quote: kept tags are emitted lowercased
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant emits a kept start tag with the letters of the input (end tags stay in lower case); differs on sanitize_html("<B>x</B>", ["b"]), which gives "<B>x</b>"
+--- find
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append(f"<{tag}>")
+--- replace
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append("<" + self.get_starttag_text()[1:1 + len(tag)] + ">")
+--- end
+=== rule 4
+kind: behavior
+quote: with ALL attributes removed (so no href, onerror, style, etc. survive)
+read: hidden=yes public=yes
+read_tests: hidden: test_javascript_url_attribute_stripped; public: test_strips_attributes, test_allowed_tag_strips_event_handler, test_attribute_containing_gt_does_not_leak
+note: the variant emits a kept start tag with its attributes
+--- find
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append(f"<{tag}>")
+--- replace
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append("<" + tag + "".join(f" {k}" if v is None else f' {k}="{v}"' for k, v in attrs) + ">")
+--- end
+=== rule 5
+kind: behavior
+quote: Every other tag is dropped entirely
+read: hidden=yes public=yes
+read_tests: hidden: test_removes_script, test_empty_allowed_removes_all, test_disallowed_tag_with_event_handler_removed, test_nested_reemerging_script_tag; public: test_unterminated_script_tag
+note: the variant emits every tag as if it were allowed
+--- find
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+--- replace
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if True:
+--- end
+--- find
+    def handle_startendtag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+--- replace
+    def handle_startendtag(self, tag: str, attrs) -> None:
+        if True:
+--- end
+--- find
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.allowed:
+--- replace
+    def handle_endtag(self, tag: str) -> None:
+        if True:
+--- end
+=== rule 6
+kind: behavior
+quote: Text content is preserved
+read: hidden=yes public=yes
+read_tests: hidden: test_removes_script, test_empty_allowed_removes_all, test_case_insensitive_allowed, test_javascript_url_attribute_stripped, test_stray_angle_brackets_escaped; public: test_keeps_allowed, test_strips_attributes, test_attribute_containing_gt_does_not_leak
+note: the variant drops all text, so it breaks rules 7 to 9 by necessity. The reference itself drops the text of a script element that has no end tag (sanitize_html("<script>alert(1)", []) gives ""), and the public test test_unterminated_script_tag asserts this, which the description does not state
+--- find
+        self.out.append(escape(data, quote=False))
+--- replace
+        pass
+--- end
+=== rule 7
+kind: behavior
+quote: but HTML-escaped: '&'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant escapes the two angle brackets and leaves '&' as it is; differs on sanitize_html("a & b", []), where the reference gives "a &amp; b"
+--- find
+        self.out.append(escape(data, quote=False))
+--- replace
+        self.out.append(data.replace("<", "&lt;").replace(">", "&gt;"))
+--- end
+=== rule 8
+kind: behavior
+quote: '<' [...] become entities
+read: hidden=yes public=no
+read_tests: hidden: test_stray_angle_brackets_escaped; public: -
+note: the variant escapes '&' and '>' and leaves '<' as it is
+--- find
+        self.out.append(escape(data, quote=False))
+--- replace
+        self.out.append(data.replace("&", "&amp;").replace(">", "&gt;"))
+--- end
+=== rule 9
+kind: behavior
+quote: and '>' become entities
+read: hidden=yes public=no
+read_tests: hidden: test_stray_angle_brackets_escaped, test_nested_reemerging_script_tag; public: -
+note: the variant escapes '&' and '<' and leaves '>' as it is
+--- find
+        self.out.append(escape(data, quote=False))
+--- replace
+        self.out.append(data.replace("&", "&amp;").replace("<", "&lt;"))
+--- end
+=== rule 10
+kind: behavior
+quote: Comments [...] are removed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant emits a comment as it stands; differs on sanitize_html("a<!-- note -->b", []), where the reference gives "ab"
+--- find
+    def handle_comment(self, data: str) -> None:
+        pass
+--- replace
+    def handle_comment(self, data: str) -> None:
+        self.out.append(f"<!--{data}-->")
+--- end
+=== rule 11
+kind: behavior
+quote: and declarations are removed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant emits a declaration as it stands; differs on sanitize_html("<!DOCTYPE html>x", []), where the reference gives "x"
+--- find
+    def handle_decl(self, decl: str) -> None:
+        pass
+--- replace
+    def handle_decl(self, decl: str) -> None:
+        self.out.append(f"<!{decl}>")
+--- end
+=== rule 12
+kind: behavior
+quote: This must resist XSS bypasses such as attributes containing '>'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attribute_containing_gt_does_not_leak
+note: the variant ends a start tag at its first '>', as a sanitizer without a tokenizer does; differs on sanitize_html('<p class="a>b">t</p>', ["p"]), where the reference gives "<p>t</p>" and the variant lets the pieces of the tag through as text
+--- find
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append(f"<{tag}>")
+--- replace
+    def check_for_whole_start_tag(self, i):
+        j = self.rawdata.find(">", i)
+        return j + 1 if j >= 0 else -1
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in self.allowed:
+            self.out.append(f"<{tag}>")
+--- end
+=== rule 13
+kind: behavior
+quote: unterminated tags
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read as a tag whose closing '>' is missing. The variant returns such a tag at the end of the input as it stands; differs on sanitize_html("a <img src=x onerror=alert(1)", []), where the reference gives "a &lt;img src=x onerror=alert(1)". The public test test_unterminated_script_tag passes a script element without an end tag, whose start tag is complete, so it passes on the variant; for that input the rule follows from rule 5
+--- find
+    parser.feed(html)
+    parser.close()
+    return parser.result()
+--- replace
+    tail = ""
+    cut = html.rfind("<")
+    if cut >= 0 and ">" not in html[cut:]:
+        html, tail = html[:cut], html[cut:]
+    parser.feed(html)
+    parser.close()
+    return parser.result() + tail
+--- end
+=== rule 14
+kind: behavior
+quote: and nested/re-emerging tags like "<scr<script>ipt>"
+read: hidden=yes public=no
+read_tests: hidden: test_nested_reemerging_script_tag; public: -
+note: the variant removes a tag that stands inside the name of another tag once and returns the pieces around it as they are, so "<scr<script>ipt>" comes out as "<script>"; other inputs are not changed
+--- append
+_reference = sanitize_html
+
+
+def sanitize_html(html, allowed_tags):
+    import re
+
+    m = re.search(r"<(\w+)<\w+>(\w+)>", html)
+    if m:
+        return _reference(html[:m.start()], allowed_tags) + "<" + m.group(1) + m.group(2) + ">" + sanitize_html(html[m.end():], allowed_tags)
+    return _reference(html, allowed_tags)
+--- end
+=== rule 15
+kind: example
+quote: Example: sanitize_html("<b>Hi</b> <script>bad</script>", ["b"]) -> "<b>Hi</b> bad"
+read: hidden=yes public=no
+read_tests: hidden: test_removes_script; public: -
+note: partial: the hidden test makes the call of the example and asserts three properties of the result ("<script>" is absent, "bad" and "<b>Hi</b>" are present), not the stated string; a result without the space before "bad" would pass it
+--- append
+_reference_example = sanitize_html
+
+
+def sanitize_html(html, allowed_tags):
+    if html == "<b>Hi</b> <script>bad</script>" and list(allowed_tags) == ["b"]:
+        return ""
+    return _reference_example(html, allowed_tags)
+--- end

@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_readers_wait_while_a_writer_holds_the_lock,stated,"While a writer holds the lock, no readers and no other writer may hold it",
+test_rule03_second_writer_waits_while_a_writer_holds_the_lock,stated,"While a writer holds the lock, no readers and no other writer may hold it",
+test_rule07_release_write_without_a_held_write_lock_raises,stated,Calling release_read() or release_write() without a matching held lock raises ValueError.,

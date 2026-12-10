@@ -1,0 +1,123 @@
+task: task120
+=== rule 1
+kind: behavior
+quote: expire ttl_seconds after they are set
+read: hidden=yes public=no
+read_tests: hidden: test_expiry; public: -
+note: the variant gives every pair an expiry time of infinity, so nothing expires. partial: no test sets a key a second time and looks at its expiry
+--- find
+        self._store[key] = (value, now + self._ttl)
+--- replace
+        self._store[key] = (value, float("inf"))
+--- end
+=== rule 2
+kind: behavior
+quote: get(key) returns the value
+read: hidden=yes public=yes
+read_tests: hidden: test_get_set, test_overwrite; public: test_max_size_evicts_oldest, test_expired_entries_reclaimed_before_evicting_live
+note: the variant returns the key in place of the value
+--- find
+        return value
+--- replace
+        return key
+--- end
+=== rule 3
+kind: behavior
+quote: or None if the key is missing
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_max_size_holds_nothing; public: test_missing_returns_none, test_max_size_evicts_oldest, test_max_size_zero_holds_nothing, test_expired_entries_reclaimed_before_evicting_live
+note: the variant raises KeyError for a missing key. The hidden suite reaches it only through a cache that holds nothing
+--- find
+        if key not in self._store:
+            return None
+--- replace
+        if key not in self._store:
+            raise KeyError(key)
+--- end
+=== rule 4
+kind: behavior
+quote: or has expired
+read: hidden=yes public=no
+read_tests: hidden: test_expiry; public: -
+note: the variant returns the stored value of an expired key from get; set still reclaims expired entries
+--- find
+        if time.monotonic() > expires_at:
+            del self._store[key]
+            return None
+        return value
+--- replace
+        return value
+--- end
+=== rule 5
+kind: behavior
+quote: set(key, value) stores/updates it
+read: hidden=yes public=no
+read_tests: hidden: test_overwrite; public: -
+note: storing a new key is seen through rule 2, so the variant breaks the update: a key that is live keeps its first value when it is set again
+--- find
+        if key in self._store:
+            del self._store[key]
+--- replace
+        if key in self._store:
+            if now <= self._store[key][1]:
+                value = self._store[key][0]
+            del self._store[key]
+--- end
+=== rule 6
+kind: behavior
+quote: When the cache is full, expired entries are reclaimed first [...] (so a stale entry is dropped before any live one)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_expired_entries_reclaimed_before_evicting_live
+note: without the call of _purge_expired the reference returns the same values on every input, because its entries are kept in the order of their expiry and the oldest entry is the first that expires. The variant therefore replaces the outcome: a full cache evicts its oldest live entry while a stale one stays. Differs on TTLCache(2, 2) with set("stale", 1), a wait of more than 2 seconds, set("m", 2), set("n", 3): get("m") is 2 in the reference and None in the variant
+--- find
+        self._purge_expired(now)
+        while len(self._store) >= self._max_size:
+            self._store.popitem(last=False)
+--- replace
+        while len(self._store) >= self._max_size:
+            live = [k for k, (_, exp) in self._store.items() if now <= exp]
+            del self._store[live[0] if live else next(iter(self._store))]
+--- end
+=== rule 7
+kind: behavior
+quote: then the oldest remaining entry is evicted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_size_evicts_oldest
+note: the variant evicts the newest entry; differs on TTLCache(300, 3) after set of "p", "q", "r", "s": get("p") is None in the reference and the stored value in the variant. No hidden test stores more keys than max_size. The description does not say whether a key that is set again counts as old or as new; the reference counts it as new
+--- find
+            self._store.popitem(last=False)
+--- replace
+            self._store.popitem(last=True)
+--- end
+=== rule 8
+kind: behavior
+quote: max_size <= 0 means the cache holds nothing and set is a no-op
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_max_size_holds_nothing; public: test_max_size_zero_holds_nothing
+note: one rule, since a cache whose set does nothing holds nothing; the variant stores every pair when max_size <= 0
+--- find
+        if self._max_size <= 0:
+            return
+--- replace
+        if self._max_size <= 0:
+            self._store[key] = (value, now + self._ttl)
+            return
+--- end
+=== rule 9
+kind: example
+quote: Example: c=TTLCache(1,10); c.set("x",1); c.get("x") -> 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_get_set makes the calls on TTLCache(60, 10), so no test makes the calls of the example with its arguments; the variant returns None from get("x") of a cache made with TTLCache(1, 10)
+--- append
+_reference_get = TTLCache.get
+
+
+def _get(self, key):
+    if self._ttl == 1 and self._max_size == 10 and key == "x":
+        return None
+    return _reference_get(self, key)
+
+
+TTLCache.get = _get
+--- end

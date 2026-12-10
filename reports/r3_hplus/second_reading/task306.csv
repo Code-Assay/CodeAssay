@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule06_single_uppercase_letter_is_not_an_acronym,stated,"""A word whose letters are all uppercase and that has at least two letters is kept as it is (an acronym)"" and ""A word in small_words (compared lowercased) stays lowercase""",
+test_rule07_other_words_are_lowercased_before_capitalizing,stated,"""Otherwise the word is lowercased and then capitalized""",
+test_rule11_small_words_are_compared_lowercased,stated,"""A word in small_words (compared lowercased) stays lowercase unless it is the first word, the last word, or follows a word that ends with a colon""",
+test_rule13_small_word_as_last_word_is_capitalized,stated,"""stays lowercase unless it is the first word, the last word, or follows a word that ends with a colon""",
+test_rule17_small_first_part_of_the_first_word_is_capitalized,stated,"""small-word parts staying lowercase except the first part of the first word and the last part of the last word, then rejoined with hyphens""",
+test_rule18_small_last_part_of_the_last_word_is_capitalized,stated,"""small-word parts staying lowercase except the first part of the first word and the last part of the last word""",

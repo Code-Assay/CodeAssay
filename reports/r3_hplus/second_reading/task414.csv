@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_values_that_are_not_a_list_raise_type_error,stated,values must be a list of int or float (bool excluded; TypeError otherwise),
+test_rule03_elements_that_are_not_int_or_float_raise_type_error,stated,values must be a list of int or float (bool excluded; TypeError otherwise),
+test_rule04_bool_elements_raise_type_error,stated,values must be a list of int or float (bool excluded; TypeError otherwise),
+test_rule05_target_none_means_the_mean_of_the_values,stated,"the target is the mean of values when None [...] when either statistic exceeds threshold at index i, i is appended to the result and both statistics are reset to 0",
+test_rule08_statistics_do_not_go_below_zero,stated,"s_pos = max(0, s_pos + (x - target) - drift) and s_neg = max(0, s_neg - (x - target) - drift)",
+test_rule12_parameter_that_is_not_a_number_raises_value_error,stated,"threshold must be a finite positive number, drift a finite number >= 0, and target a finite number or None (ValueError; NaN and infinity are rejected)",
+test_rule13_threshold_that_is_not_positive_raises_value_error,stated,threshold must be a finite positive number [...] (ValueError,
+test_rule14_negative_drift_raises_value_error,stated,drift a finite number >= 0 [...] (ValueError,
+test_rule17_empty_list_gives_empty_list,stated,An empty list gives [],
+test_rule22_tie_goes_to_the_smallest_k,stated,returns the split index k with 2 <= k <= n - 2 that minimizes the two-segment squared error [...] ties go to the smallest k,
+test_rule26_error_of_exactly_half_still_returns_k,stated,returns k when the minimal two-segment error is at most half of the single-segment error,

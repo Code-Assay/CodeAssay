@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+2,test,test_rule02_other_exception_is_not_retried,,the description says what happens on the given exceptions; the test asserts the other side of this condition (func is called once when it raises a type that is not in exceptions)
+3,none,,two_readings,"reading 1: the wait is a call of time.sleep with the stated number of seconds, which a test can record only by replacing that function of the standard library; reading 2: 'waits' leaves the way of waiting open (for example threading.Event().wait or a sleep function kept as a default argument), and then only the time that the call takes shows the wait, which needs a timing assertion"
+4,test,test_rule04_raises_the_exception_of_the_last_attempt,,
+7,test,test_rule07_worked_example,,the description does not define flaky_fn; the test uses a function that fails twice and then returns a value and a function that always fails

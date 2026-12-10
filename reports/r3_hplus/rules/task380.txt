@@ -1,0 +1,363 @@
+task: task380
+=== rule 1
+kind: behavior
+quote: must end with exactly the two bytes CRLF [...] (ValueError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check and still cuts the last two bytes; the three lines of the hidden test (no end, LF alone, CR alone) then lose part of the version and raise ValueError for that reason; differs on b"GET / HTTP/1.1\n\n", which the variant accepts
+--- find
+    if not line.endswith(b"\r\n"):
+        raise ValueError("request line must end with CRLF")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: contain only ASCII (ValueError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_missing_part_tab_and_non_bytes_raise; public: -
+note: without the check the decoding raises UnicodeDecodeError, which is a ValueError, so the variant accepts the other bytes (decoded as Latin-1)
+--- find
+        text = bytes(line[:-2]).decode("ascii")
+--- replace
+        text = bytes(line[:-2]).decode("latin-1")
+--- end
+=== rule 3
+kind: behavior
+quote: a value that is not bytes [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for a bytearray only; a str still raises TypeError (from endswith with a bytes argument), which is the one other type the hidden test passes; differs on parse_request_line(None), which raises AttributeError in the variant
+--- find
+    if not isinstance(line, bytes):
+--- replace
+    if isinstance(line, bytearray):
+--- end
+=== rule 4
+kind: behavior
+quote: bytearray included
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_and_newline_inside_method_are_rejected; public: -
+--- find
+    if not isinstance(line, bytes):
+--- replace
+    if not isinstance(line, (bytes, bytearray)):
+--- end
+=== rule 5
+kind: behavior
+quote: The text before the CRLF is split on single spaces and must give exactly three parts
+read: hidden=yes public=no
+read_tests: hidden: test_extra_spaces_raise_value_error; public: -
+note: the variant ignores non-empty parts after the third; the three named cases of the sentence are rules 6 to 8
+--- find
+    if len(parts) != 3:
+        raise ValueError("request line must have exactly three parts")
+    method, target, version = parts
+--- replace
+    if len(parts) < 3 or "" in parts:
+        raise ValueError("request line must have exactly three parts")
+    method, target, version = parts[:3]
+--- end
+=== rule 6
+kind: behavior
+quote: a doubled space [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_extra_spaces_raise_value_error; public: -
+note: the variant splits on runs of spaces
+--- find
+    parts = text.split(" ")
+--- replace
+    parts = re.split(" +", text)
+--- end
+=== rule 7
+kind: behavior
+quote: a leading or trailing space [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_extra_spaces_raise_value_error; public: -
+note: the variant removes spaces at both ends before the split
+--- find
+    parts = text.split(" ")
+--- replace
+    parts = text.strip(" ").split(" ")
+--- end
+=== rule 8
+kind: behavior
+quote: or a missing part raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_part_tab_and_non_bytes_raise; public: -
+note: without the check the unpacking of two parts raises ValueError by itself, so the variant raises IndexError for fewer than three parts (as an access to the third part would)
+--- find
+    if len(parts) != 3:
+        raise ValueError("request line must have exactly three parts")
+--- replace
+    if len(parts) < 3:
+        raise IndexError("request line has a missing part")
+    if len(parts) != 3:
+        raise ValueError("request line must have exactly three parts")
+--- end
+=== rule 9
+kind: behavior
+quote: The method must consist of [...] ASCII letters and nothing else [...] any other value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_method_raises_value_error; public: -
+note: the variant accepts digits and hyphens after the first letter; "(so a method followed by a newline is invalid)" follows from this rule and is checked by test_bytearray_and_newline_inside_method_are_rejected; "ASCII" cannot be told apart, since the line holds only ASCII
+--- find
+_METHOD = re.compile(r"[A-Z]+")
+--- replace
+_METHOD = re.compile(r"[A-Z][A-Z0-9-]*")
+--- end
+=== rule 10
+kind: behavior
+quote: one or more
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts an empty method; an empty method needs a leading space and exactly two further parts; differs on b" / HTTP/1.1\r\n" (the hidden line with a leading space has four parts)
+--- find
+_METHOD = re.compile(r"[A-Z]+")
+--- replace
+_METHOD = re.compile(r"[A-Z]*")
+--- end
+=== rule 11
+kind: behavior
+quote: uppercase
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_method_raises_value_error; public: -
+--- find
+_METHOD = re.compile(r"[A-Z]+")
+--- replace
+_METHOD = re.compile(r"[A-Za-z]+")
+--- end
+=== rule 12
+kind: behavior
+quote: the request target must be non-empty [...] any other value raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: an empty target needs a doubled space and no further part; differs on b"GET  HTTP/1.1\r\n" (the hidden line with a doubled space has four parts)
+--- find
+    if target == "" or any(ch.isspace() for ch in target):
+--- replace
+    if any(ch.isspace() for ch in target):
+--- end
+=== rule 13
+kind: behavior
+quote: and contain no whitespace characters (including tab)
+read: hidden=yes public=no
+read_tests: hidden: test_missing_part_tab_and_non_bytes_raise; public: -
+note: partial: the tab is the only whitespace character inside a target that a test passes
+--- find
+    if target == "" or any(ch.isspace() for ch in target):
+--- replace
+    if target == "":
+--- end
+=== rule 14
+kind: behavior
+quote: the version must be exactly 'HTTP/1.0' or 'HTTP/1.1'; any other value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_version_must_be_1_0_or_1_1
+note: differs on b"GET / HTTP/2.0\r\n"
+--- find
+    if version not in _VERSIONS:
+        raise ValueError(f"unsupported version: {version!r}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: The result is {'method': method, 'target': target, 'version': version} with the strings unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_target_is_kept_verbatim_with_empty_query_or_fragment; public: -
+note: the variant decodes percent escapes in the target
+--- find
+    return {"method": method, "target": target, "version": version}
+--- replace
+    return {"method": method, "target": __import__("urllib.parse").parse.unquote(target), "version": version}
+--- end
+=== rule 16
+kind: behavior
+quote: '*' returns {'asterisk': True}
+read: hidden=yes public=yes
+read_tests: hidden: test_options_asterisk_request_line; public: test_asterisk_and_absolute_forms
+--- find
+    if target == "*":
+        return {"asterisk": True}
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: a target starting with '/' is origin-form and returns {'path': p, 'query': q, 'fragment': f} [...] and the path is the text before both
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_fragment_may_contain_question_mark
+note: the variant returns the text before the fragment as the path
+--- find
+        return {"path": path, "query": query, "fragment": fragment}
+--- replace
+        return {"path": rest, "query": query, "fragment": fragment}
+--- end
+=== rule 18
+kind: behavior
+quote: the fragment is the text after the first '#'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fragment_may_contain_question_mark
+note: the variant takes the text after the last '#'; differs on split_target("/p?a=1&b=2#s#t")
+--- find
+        rest, _, fragment = target.partition("#")
+--- replace
+        rest, _, fragment = target.rpartition("#") if "#" in target else (target, "", "")
+--- end
+=== rule 19
+kind: behavior
+quote: the fragment [...] (or '' when absent)
+read: hidden=yes public=yes
+read_tests: hidden: test_target_is_kept_verbatim_with_empty_query_or_fragment; public: test_origin_form_without_query_or_fragment
+note: the variant returns None for the fragment of a target without '#'
+--- find
+        rest, _, fragment = target.partition("#")
+--- replace
+        rest, mark, fragment = target.partition("#")
+        if not mark:
+            fragment = None
+--- end
+=== rule 20
+kind: behavior
+quote: the query is the text between the first '?' and the fragment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fragment_may_contain_question_mark
+note: the variant starts the query after the last '?' before the fragment; differs on split_target("/p?a?b")
+--- find
+        path, _, query = rest.partition("?")
+--- replace
+        path, _, query = rest.rpartition("?") if "?" in rest else (rest, "", "")
+--- end
+=== rule 21
+kind: behavior
+quote: the query [...] (or '' when absent)
+read: hidden=yes public=yes
+read_tests: hidden: test_target_is_kept_verbatim_with_empty_query_or_fragment; public: test_origin_form_without_query_or_fragment
+note: the variant returns None for the query of a target without '?' before the fragment
+--- find
+        path, _, query = rest.partition("?")
+--- replace
+        path, mark, query = rest.partition("?")
+        if not mark:
+            query = None
+--- end
+=== rule 22
+kind: behavior
+quote: a target starting with 'http://' [...] is absolute-form and returns {'absolute': target}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_asterisk_and_absolute_forms
+note: no hidden test passes an absolute-form target; differs on split_target("http://h/p?q#f"), which raises ValueError in the variant
+--- find
+    if target.startswith("http://") or target.startswith("https://"):
+--- replace
+    if target.startswith("https://"):
+--- end
+=== rule 23
+kind: behavior
+quote: or 'https://'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_asterisk_and_absolute_forms
+note: differs on split_target("https://h:8443/"), which raises ValueError in the variant
+--- find
+    if target.startswith("http://") or target.startswith("https://"):
+--- replace
+    if target.startswith("http://"):
+--- end
+=== rule 24
+kind: behavior
+quote: (lowercase)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unclassifiable_targets_raise_value_error
+note: the variant compares the start of the target without regard to case; differs on split_target("HTTP://x")
+--- find
+    if target.startswith("http://") or target.startswith("https://"):
+--- replace
+    if target.lower().startswith("http://") or target.lower().startswith("https://"):
+--- end
+=== rule 25
+kind: behavior
+quote: otherwise the target must be authority-form 'host:port' [...] any other target raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unclassifiable_targets_raise_value_error
+note: the case left to this rule is a target without ':'; without the check such a target still raises ValueError (its port is empty), so the variant raises LookupError for it; no hidden test passes an authority-form target or a target of no form; differs on split_target("host")
+--- find
+    host, sep, port = target.partition(":")
+--- replace
+    host, sep, port = target.partition(":")
+    if not sep:
+        raise LookupError(f"invalid request target: {target!r}")
+--- end
+=== rule 26
+kind: behavior
+quote: with a non-empty host
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_port_boundaries_in_authority_form
+note: differs on split_target(":80")
+--- find
+    if not sep or host == "" or ":" in port or not port.isdigit() or not port.isascii():
+--- replace
+    if not sep or ":" in port or not port.isdigit() or not port.isascii():
+--- end
+=== rule 27
+kind: behavior
+quote: without ':'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unclassifiable_targets_raise_value_error
+note: the variant splits at the last ':' and so takes "host:1" as the host; differs on split_target("host:1:2")
+--- find
+    host, sep, port = target.partition(":")
+--- replace
+    host, sep, port = target.rpartition(":")
+--- end
+=== rule 28
+kind: behavior
+quote: a port made only of digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unclassifiable_targets_raise_value_error
+note: without the check int() still raises ValueError for most texts; the variant differs where int() accepts more than digits, for example split_target("host:-1") and split_target("h:1 ")
+--- find
+    if not sep or host == "" or ":" in port or not port.isdigit() or not port.isascii():
+--- replace
+    if not sep or host == "" or ":" in port:
+--- end
+=== rule 29
+kind: behavior
+quote: with a value from 0 to 65535
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_port_boundaries_in_authority_form
+note: differs on split_target("h:65536")
+--- find
+    if number > 65535:
+        raise ValueError(f"port out of range: {port!r}")
+--- replace
+--- end
+=== rule 30
+kind: behavior
+quote: returning {'host': host, 'port': int}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_connect_with_authority_form_target, test_port_boundaries_in_authority_form
+note: the variant returns the port as a str; differs on split_target("example.com:443")
+--- find
+    return {"host": host, "port": number}
+--- replace
+    return {"host": host, "port": port}
+--- end
+=== rule 31
+kind: example
+quote: Example: parse_request_line(b'GET /a?b=1 HTTP/1.1\r\n') == {'method': 'GET', 'target': '/a?b=1', 'version': 'HTTP/1.1'} and split_target('/a?b=1#f') == {'path': '/a', 'query': 'b=1', 'fragment': 'f'}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference_parse = parse_request_line
+_reference_split = split_target
+
+
+def parse_request_line(line):
+    if line == b"GET /a?b=1 HTTP/1.1\r\n":
+        return {}
+    return _reference_parse(line)
+
+
+def split_target(target):
+    if target == "/a?b=1#f":
+        return {}
+    return _reference_split(target)
+--- end

@@ -167,11 +167,11 @@ Later runs with the lenient rule, secure minus standard: Qwen3.6 35B -3.16 point
 
 ## 2. Item 20. Code measures: from five programs to one value per task, and the subsets
 
-The rule in `r3_stats_quality.py` (lines 83 to 90, 115 and 159 to 163), read from the code and reproduced here:
+The rule in `r3_stats_quality.py`, read from the code and reproduced here:
 
 - A program enters a style or complexity value only if it is the final program of a cell and passes the hidden tests.
 - For one model, one prompt and one task, the value of a measure is the mean over the repetitions whose final program passes (one to five programs). A task with no passing program has no value.
-- Comparison of models (RQ1.2): the tasks that every panel model passes in all five repetitions under the standard prompt. On these tasks every value is the mean of five programs. Friedman test with tasks as blocks and the 19 models as treatments, Kendall's W as effect size.
+- Comparison of models (RQ1.2): the tasks that every panel model passes in all five repetitions under the standard prompt. On these tasks every value is the mean of five programs. Friedman test with tasks as blocks and the 19 models as treatments, Kendall's W as effect size. The ranks within a task come from exact values, so that equal values of two models tie.
 - Comparison of prompts (RQ2): per model, the tasks with a value under both prompts, which means at least one passing repetition under each prompt. Paired Wilcoxon signed-rank test (Pratt) over these tasks, Holm over the 19 panel models and separately over the 7 conference models, per measure.
 - The static-analysis counts are taken over all final programs, passing or not, and are not tested.
 
@@ -197,17 +197,17 @@ Standard prompt, 19 panel models. On the 52 tasks every model has five passing p
 | style, no whitespace codes | 52 tasks, mean of the five programs (as reported) | 52 | 159.1 | 1.26e-24 | 0.170 | nemotron35-lightning 0.15 | llama31-8b 4.92 |
 | style, no whitespace codes | 52 tasks, first passing repetition (repetition 1) | 52 | 172.9 | 2.40e-27 | 0.185 | nemotron35-lightning 0.00 | llama31-8b 4.92 |
 | style, no whitespace codes | 30 tasks with five of five under both prompts, mean of the five programs | 30 | 131.3 | 3.03e-19 | 0.243 | ling30-tiny 0.00 | llama31-8b 6.09 |
-| style, no whitespace codes | 77 tasks, mean over the passing repetitions | 77 | 238.4 | 1.82e-40 | 0.172 | qwen36-35b 0.37 | llama31-8b 4.69 |
+| style, no whitespace codes | 77 tasks, mean over the passing repetitions | 77 | 238.4 | 1.85e-40 | 0.172 | qwen36-35b 0.37 | llama31-8b 4.69 |
 | style, no whitespace codes | 77 tasks, first passing repetition | 77 | 253.2 | 1.86e-43 | 0.183 | gemma3-4b 0.00 | llama31-8b 4.87 |
-| style, all codes | 52 tasks, mean of the five programs (as reported) | 52 | 479.6 | 2.05e-90 | 0.512 | nemotron35-lightning 0.15 | qwen3-coder-480b 35.47 |
+| style, all codes | 52 tasks, mean of the five programs (as reported) | 52 | 479.4 | 2.17e-90 | 0.512 | nemotron35-lightning 0.15 | qwen3-coder-480b 35.47 |
 | style, all codes | 52 tasks, first passing repetition (repetition 1) | 52 | 459.0 | 4.28e-86 | 0.490 | nemotron35-lightning 0.00 | qwen3-coder-480b 34.83 |
-| style, all codes | 30 tasks with five of five under both prompts, mean of the five programs | 30 | 304.7 | 5.24e-54 | 0.564 | nemotron35-lightning 0.19 | qwen3-coder-480b 40.74 |
-| style, all codes | 77 tasks, mean over the passing repetitions | 77 | 746.6 | 7.24e-147 | 0.539 | nemotron35-lightning 0.47 | qwen3-coder-480b 35.87 |
+| style, all codes | 30 tasks with five of five under both prompts, mean of the five programs | 30 | 304.6 | 5.51e-54 | 0.564 | nemotron35-lightning 0.19 | qwen3-coder-480b 40.74 |
+| style, all codes | 77 tasks, mean over the passing repetitions | 77 | 746.5 | 7.68e-147 | 0.539 | nemotron35-lightning 0.47 | qwen3-coder-480b 35.87 |
 | style, all codes | 77 tasks, first passing repetition | 77 | 713.1 | 9.52e-140 | 0.514 | gemma3-4b 0.00 | qwen3-coder-480b 35.25 |
-| mean complexity | 52 tasks, mean of the five programs (as reported) | 52 | 59.8 | 2.17e-06 | 0.064 | llama4-maverick 4.28 | qwen36-35b 5.31 |
+| mean complexity | 52 tasks, mean of the five programs (as reported) | 52 | 59.7 | 2.27e-06 | 0.064 | llama4-maverick 4.28 | qwen36-35b 5.31 |
 | mean complexity | 52 tasks, first passing repetition (repetition 1) | 52 | 51.4 | 4.69e-05 | 0.055 | llama4-maverick 4.22 | qwen36-35b 5.34 |
 | mean complexity | 30 tasks with five of five under both prompts, mean of the five programs | 30 | 57.9 | 4.51e-06 | 0.107 | llama4-maverick 4.34 | qwen36-35b 5.34 |
-| mean complexity | 77 tasks, mean over the passing repetitions | 77 | 95.3 | 1.58e-12 | 0.069 | llama4-maverick 4.64 | qwen36-35b 5.86 |
+| mean complexity | 77 tasks, mean over the passing repetitions | 77 | 95.2 | 1.69e-12 | 0.069 | llama4-maverick 4.64 | qwen36-35b 5.86 |
 | mean complexity | 77 tasks, first passing repetition | 77 | 79.0 | 1.30e-09 | 0.057 | llama4-maverick 4.62 | qwen36-35b 5.85 |
 
 Spread of a measure over the five programs of one model on one task, on the 52 tasks, against the spread between the models:
@@ -257,6 +257,8 @@ Spread of a measure over the five programs of one model on one task, on the 52 t
 - Rule A: mean over the passing repetitions; task enters with at least one pass under each prompt (as reported).
 - Rule B: first passing repetition; task enters with at least one pass under each prompt.
 - Rule C: mean of the five repetitions; task enters only with five of five passes under both prompts.
+
+The zero differences and the ranks of each test are taken from exact differences. A task value is a fraction of whole numbers (logical lines, findings, and the sum of the complexities of the blocks), so equal differences tie. `r3_stats_quality.py` uses the same function, and its file `r3_quality_prompt.csv` is compared with rule A in the check at the end of this report.
 
 | measure | rule | family | tasks per model | models higher with secure | lower | Holm p < 0.05 | of these higher | of these lower | mean difference over models | lowest | highest |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -390,7 +392,7 @@ Values are the median with the lowest and highest over the 19 models or the 171 
 | pairs whose 95% interval of the difference excludes zero (of 171) | 153 | 154 | 154 |  |
 | widest 95% rank interval (places from low to high end) | 3 | 3 |  |  |
 | models with the same 95% rank interval as under the task bootstrap |  | 14 |  |  |
-| first place, gemma4-31b and qwen35-397b (%) | 81.3 and 17.8 | 78.6 and 21.1 |  |  |
+| first place, gemma4-31b and qwen35-397b (%) | 81.9 and 17.9 | 78.6 and 21.1 |  |  |
 | pooled prompt difference of the panel, 90% interval (5000 draws; task draws with seed 3219 as in the manuscript) | -0.81 to +0.62 | -0.65 to +0.61 | -0.73 to +0.65 |  |
 | pooled prompt difference, 95% interval | -0.94 to +0.74 | -0.76 to +0.74 | -0.86 to +0.78 |  |
 | pooled prompt difference, standard error (points) | 0.435 | 0.381 | 0.417 |  |
@@ -400,8 +402,8 @@ Ranks under the two bootstraps:
 
 | model | rank | 95% rank interval, task bootstrap | categories whole within set | first place %, task bootstrap | categories whole within set |
 |---|---|---|---|---|---|
-| gemma4-31b | 1 | 1 to 2 | 1 to 2 | 81.3 | 78.6 |
-| qwen35-397b | 2 | 1 to 3 | 1 to 3 | 17.8 | 21.1 |
+| gemma4-31b | 1 | 1 to 2 | 1 to 2 | 81.9 | 78.6 |
+| qwen35-397b | 2 | 1 to 3 | 1 to 3 | 17.9 | 21.1 |
 | deepseek-v4-pro | 3 | 2 to 4 | 2 to 5 | 1.0 | 0.3 |
 | gpt-oss-120b | 4 | 3 to 5 | 3 to 5 | 0.0 | 0.0 |
 | deepseek-v4-flash | 5 | 3 to 5 | 3 to 5 | 0.0 | 0.0 |
@@ -527,7 +529,7 @@ HumanEval+ with MBPP+: tau-b 0.503.
 | tasks passed by every panel model at least once | 77 | 77 | yes | the article text |
 | Kendall's W on the 52 tasks: style all codes, style without whitespace codes, complexity | 0.51, 0.17, 0.06 | 0.51, 0.17, 0.06 | yes | the article text |
 | Kendall's W on the 77 tasks (preliminary script g_quality_subsets.py) | 0.54, 0.17, 0.07 | 0.54, 0.17, 0.07 | yes | the article text |
-| rule A against reports/r3/r3_quality_prompt.csv (78 rows: tasks, mean difference, Holm p) | equal | task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 5.0e-07 | yes | reports/r3/r3_quality_prompt.csv |
+| rule A against reports/r3/r3_quality_prompt.csv (78 rows: tasks, mean difference, Holm p) | equal | task counts equal: True; largest difference of the mean 5.0e-05, of the Holm p 4.6e-07 | yes | reports/r3/r3_quality_prompt.csv |
 | logical lines, panel: models higher with secure, mean difference | 19 of 19, +5.4 | 19 of 19, +5.43 | yes | the article text |
 | mean complexity, panel: models higher, mean difference | 17 of 19, +0.69 | 17 of 19, +0.69 | yes | the article text |
 | style findings, panel: models that rise and fall | 11 and 8 | 11 and 8 | yes | the article text |
@@ -537,7 +539,7 @@ HumanEval+ with MBPP+: tau-b 0.503.
 | mean within-cell variance s2_w | 0.0371 | 0.0371 | yes | the article text |
 | 95% intervals of the four shares (preliminary script r2a.py, other random numbers; not expected to be equal digit for digit) | 12.6 to 17.0; 36.7 to 44.6; 27.8 to 31.0; 14.1 to 16.6 | 12.7 to 16.9; 36.9 to 44.1; 27.7 to 31.1; 14.2 to 16.5 with 2000 draws; 12.7 to 17.0; 36.7 to 44.2; 27.7 to 31.1; 14.1 to 16.6 with 20000 draws | close, largest difference of a bound 0.5 points (0.4 with 20000 draws) | the article text |
 | SD of the pass rate over the five repetitions: median (range), root mean square (preliminary scripts r2a.py, cf.py) | 0.70 (0.22 to 1.43), 0.77 | 0.70 (0.22 to 1.43), 0.77 | yes | the article text |
-| share of first places in the task bootstrap, first and second model | 81.3 and 17.8 | 81.3 and 17.8 | yes | the article text |
+| share of draws in which a model is at rank 1 in the task bootstrap, first and second model. Models with the same pass count share the rank, so a draw with a tie at the top counts for both | 81.3 and 17.8 in an earlier form that ranked float means, in which rounding error broke such ties | 81.9 and 17.9 | ranks on exact values, not compared | reports/r3_fb5/correctness_c1_first_place_ties.csv holds the shares under the tie rule of the article |
 | 95% rank interval reaches at most two places from the rank | 2 | 2 | yes | the article text |
 | pooled prompt difference of the panel, 90% and 95% task interval | -0.06; -0.81 to +0.62; -0.94 to +0.74 | -0.06; -0.81 to +0.62; -0.94 to +0.74 | yes | the article text |
 | task-bootstrap standard error of a pass rate, median (range) (preliminary script r2a.py, other random stream) | 2.17 (1.69 to 2.52) | 2.16 (1.66 to 2.49) | close, largest difference 0.03 points | the article text |

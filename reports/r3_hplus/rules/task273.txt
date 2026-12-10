@@ -1,0 +1,243 @@
+task: task273
+=== rule 1
+kind: behavior
+quote: class SandboxEscape(ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sandbox_escape_is_a_value_error_and_prefix_trick_fails
+note: the base class as a statement about the exception, which a later sentence relies on ("ValueError (not SandboxEscape)"); the variant derives the class from Exception; differs on issubclass(SandboxEscape, ValueError)
+--- find
+class SandboxEscape(ValueError):
+--- replace
+class SandboxEscape(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: is_inside(root: str, path: str) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_is_inside_true_and_false_cases; public: -
+note: the return annotation as a statement of the type; the prose gives the value True only, so the variant returns None in place of False
+--- find
+    return path_real == root_real or path_real.startswith(root_real.rstrip(os.sep) + os.sep)
+--- replace
+    return (path_real == root_real or path_real.startswith(root_real.rstrip(os.sep) + os.sep)) or None
+--- end
+=== rule 3
+kind: behavior
+quote: resolve_in_sandbox interprets user_path relative to root and returns the absolute resolved path
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_symlink_pointing_inside_is_accepted; public: -
+note: the variant returns the joined path without resolving it (the check is still made on the resolved path); "absolute" follows from the resolution of root with realpath and is not a rule of its own
+--- find
+    return candidate
+--- replace
+    return os.path.join(root_real, relative)
+--- end
+=== rule 4
+kind: behavior
+quote: as a str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_nonexistent_target_inside_root_is_allowed
+note: the return annotation of the signature says the same; the variant returns a pathlib.Path
+--- find
+    return candidate
+--- replace
+    return __import__("pathlib").Path(candidate)
+--- end
+=== rule 5
+kind: behavior
+quote: or raises SandboxEscape when the resolved path is neither root itself nor located under root
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_escape_through_dotdot_raises_sandbox_escape; public: test_symlink_pointing_outside_is_rejected, test_sandbox_escape_is_a_value_error_and_prefix_trick_fails
+--- find
+    if not is_inside(root_real, candidate):
+        raise SandboxEscape(f"{user_path!r} resolves outside {root!r}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: root is resolved with os.path.realpath
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: part of the stated definition of the result; the variant makes root absolute without following links and compares the candidate with that path; every test passes a root below tmp_path, which holds no link; differs when root is given through a symlink to a directory, where resolve_in_sandbox(link, "a/b.txt") raises SandboxEscape in the variant
+--- find
+    root_real = os.path.realpath(root)
+    relative = user_path.lstrip("/").lstrip(os.sep)
+--- replace
+    root_real = os.path.abspath(root)
+    relative = user_path.lstrip("/").lstrip(os.sep)
+--- find
+    if not is_inside(root_real, candidate):
+--- replace
+    if not (candidate == root_real or candidate.startswith(root_real.rstrip(os.sep) + os.sep)):
+--- end
+=== rule 7
+kind: behavior
+quote: an absolute user_path has its leading separators removed so it is treated as relative to root
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_multiple_leading_slashes_are_stripped; public: -
+--- find
+    relative = user_path.lstrip("/").lstrip(os.sep)
+--- replace
+    relative = user_path
+--- end
+=== rule 8
+kind: behavior
+quote: the candidate os.path.join(root, user_path) is resolved with os.path.realpath, which follows symlinks [...] so a symlink inside root that points outside root is rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_symlink_pointing_outside_is_rejected
+note: the instruction and its stated consequence in one rule; the variant makes the check on the path with '..' collapsed and links not followed and returns the path with links followed, so rule 3 stays intact; differs for a link inside root that points outside root, which the variant accepts
+--- find
+    if not is_inside(root_real, candidate):
+--- replace
+    lexical = os.path.normpath(os.path.join(root_real, relative))
+    if not (lexical == root_real or lexical.startswith(root_real.rstrip(os.sep) + os.sep)):
+--- end
+=== rule 9
+kind: behavior
+quote: and collapses '..' segments [...] while '..' segments that stay inside are accepted
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant rejects every user_path that holds a '..' segment
+--- find
+    candidate = os.path.realpath(os.path.join(root_real, relative))
+--- replace
+    if ".." in relative.split(os.sep):
+        raise SandboxEscape(f"{user_path!r} holds a '..' segment")
+    candidate = os.path.realpath(os.path.join(root_real, relative))
+--- end
+=== rule 10
+kind: behavior
+quote: the target itself does not need to exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nonexistent_target_inside_root_is_allowed
+note: the variant raises FileNotFoundError for a path inside root that does not exist; differs on resolve_in_sandbox(root, "new/file.txt")
+--- find
+    return candidate
+--- replace
+    if not os.path.lexists(candidate):
+        raise FileNotFoundError(candidate)
+    return candidate
+--- end
+=== rule 11
+kind: behavior
+quote: A user_path containing a NUL character raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nul_character_raises_plain_value_error, test_type_and_nul_checks_apply_to_each_argument_alone
+note: without the check os.path.realpath raises ValueError for a NUL character, so the variant raises OSError (step 2); the check of root, which the description does not state, is left in place; differs on resolve_in_sandbox(root, "a\x00b")
+--- find
+    if "\x00" in user_path or "\x00" in root:
+        raise ValueError("path contains a NUL character")
+--- replace
+    if "\x00" in user_path:
+        raise OSError("path contains a NUL character")
+    if "\x00" in root:
+        raise ValueError("path contains a NUL character")
+--- end
+=== rule 12
+kind: behavior
+quote: (not SandboxEscape)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nul_character_raises_plain_value_error
+note: the variant raises SandboxEscape for a NUL character in user_path; differs on resolve_in_sandbox(root, "a\x00b")
+--- find
+    if "\x00" in user_path or "\x00" in root:
+        raise ValueError("path contains a NUL character")
+--- replace
+    if "\x00" in user_path:
+        raise SandboxEscape("path contains a NUL character")
+    if "\x00" in root:
+        raise ValueError("path contains a NUL character")
+--- end
+=== rule 13
+kind: behavior
+quote: a non-str root [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_arguments_raise_type_error, test_type_and_nul_checks_apply_to_each_argument_alone
+note: without the check the next line or os.path.realpath raises TypeError for the usual values that are not a str, so the variant raises ValueError (step 2); differs on resolve_in_sandbox(None, "a")
+--- find
+    if not isinstance(root, str) or not isinstance(user_path, str):
+        raise TypeError("root and user_path must be str")
+--- replace
+    if not isinstance(root, str):
+        raise ValueError("root must be str")
+    if not isinstance(user_path, str):
+        raise TypeError("root and user_path must be str")
+--- end
+=== rule 14
+kind: behavior
+quote: or user_path raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_arguments_raise_type_error, test_type_and_nul_checks_apply_to_each_argument_alone
+note: as for rule 13, the variant raises ValueError for a user_path that is not a str (step 2); differs on resolve_in_sandbox(root, b"a")
+--- find
+    if not isinstance(root, str) or not isinstance(user_path, str):
+        raise TypeError("root and user_path must be str")
+--- replace
+    if not isinstance(root, str):
+        raise TypeError("root and user_path must be str")
+    if not isinstance(user_path, str):
+        raise ValueError("user_path must be str")
+--- end
+=== rule 15
+kind: behavior
+quote: an empty user_path resolves to root
+read: hidden=yes public=no
+read_tests: hidden: test_empty_path_and_dot_resolve_to_root; public: -
+note: the code gives root for an empty user_path without a special case, so the variant raises ValueError for it (step 2)
+--- find
+    root_real = os.path.realpath(root)
+    relative = user_path.lstrip("/").lstrip(os.sep)
+--- replace
+    if user_path == "":
+        raise ValueError("empty user_path")
+    root_real = os.path.realpath(root)
+    relative = user_path.lstrip("/").lstrip(os.sep)
+--- end
+=== rule 16
+kind: behavior
+quote: is_inside returns True when path [...] equals root
+read: hidden=yes public=no
+read_tests: hidden: test_is_inside_true_and_false_cases, test_empty_path_and_dot_resolve_to_root; public: -
+--- find
+    return path_real == root_real or path_real.startswith(root_real.rstrip(os.sep) + os.sep)
+--- replace
+    return path_real.startswith(root_real.rstrip(os.sep) + os.sep)
+--- end
+=== rule 17
+kind: behavior
+quote: after realpath
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares path as it was given; resolve_in_sandbox passes a path that is already resolved, and the direct calls of the hidden test pass plain paths; differs on is_inside(root, root + "/a/../../outside.txt"), which the variant answers with True
+--- find
+    path_real = os.path.realpath(path)
+--- replace
+    path_real = path
+--- end
+=== rule 18
+kind: behavior
+quote: or starts with root plus a separator
+read: hidden=yes public=yes
+read_tests: hidden: test_is_inside_true_and_false_cases; public: test_sandbox_escape_is_a_value_error_and_prefix_trick_fails
+note: the variant drops "plus a separator", so a sibling whose name starts with the name of root counts as inside
+--- find
+    return path_real == root_real or path_real.startswith(root_real.rstrip(os.sep) + os.sep)
+--- replace
+    return path_real == root_real or path_real.startswith(root_real)
+--- end
+=== rule 19
+kind: example
+quote: Example: with root /r and an existing file /r/a/b.txt, resolve_in_sandbox('/r', 'a/../a/b.txt') ends with '/a/b.txt', resolve_in_sandbox('/r', '/a/b.txt') gives the same path, and resolve_in_sandbox('/r', '../etc/passwd') raises SandboxEscape.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the hidden test makes the three calls with the user_path arguments of the example; its root is a directory r with the file a/b.txt below tmp_path, since a test cannot create the file /r/a/b.txt that the example presupposes; the variant changes the result for the user_path 'a/../a/b.txt' only
+--- append
+_reference = resolve_in_sandbox
+
+
+def resolve_in_sandbox(root, user_path):
+    out = _reference(root, user_path)
+    if user_path == "a/../a/b.txt":
+        return out + ".changed"
+    return out
+--- end

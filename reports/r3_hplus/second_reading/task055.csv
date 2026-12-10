@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_each_call_adds_to_the_end_of_the_file,stated,"appends a single line to the UTF-8 text file at `path` [...] When timestamp is False the line is just ""<message>\n"".",
+test_rule02_file_is_written_as_utf8,stated,appends a single line to the UTF-8 text file at `path`,
+test_rule07_timestamp_is_the_current_time,stated,"<ts> is the current time in UTC formatted as ISO-8601 to seconds precision (e.g. ""2026-07-24T12:34:56+00:00"")",
+test_rule11_line_without_timestamp_is_just_the_message,stated,"When timestamp is False the line is just ""<message>\n"".",
+test_rule12_returns_none,stated,The function returns None.,
+test_rule13_worked_example,stated,"When timestamp is True the line is ""<ts> <message>\n"" [...] followed by a single space and then the message.",

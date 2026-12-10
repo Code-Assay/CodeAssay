@@ -1,0 +1,14 @@
+test,verdict,basis,problem
+test_rule01_unsorted_values_are_sorted,stated,percentile sorts the values and returns the linear interpolation between order statistics at rank (n - 1) * p / 100,
+test_rule04_exact_rank_returns_the_order_statistic,stated,a rank that lands exactly on an order statistic returns that value itself [...] infinite values are accepted,
+test_rule05_interpolation_of_large_finite_values_does_not_overflow,stated,"the interpolation between two finite values must not overflow, so percentile([-1e308, 1e308], 0) == -1e308 and percentile([-1e308, 1e308], 50) == 0.0",
+test_rule06_infinite_values_are_accepted,stated,infinite values are accepted,
+test_rule07_nan_value_raises_value_error,stated,a NaN value raises ValueError,
+test_rule08_values_that_are_not_a_list_raise_type_error,stated,"values must be a non-empty list of int or float (bool excluded; TypeError for a wrong type, ValueError when empty)",
+test_rule09_element_that_is_not_int_or_float_raises_type_error,stated,values must be a non-empty list of int or float (bool excluded; TypeError for a wrong type,
+test_rule10_bool_element_raises_type_error,stated,(bool excluded; TypeError for a wrong type,
+test_rule11_empty_list_raises_value_error,stated,values must be a non-empty list [...] ValueError when empty,
+test_rule18_group_value_that_is_not_a_str_raises_type_error,stated,a group value that is not a str or a value that is not int or float (bool excluded) raises TypeError,
+test_rule19_value_that_is_not_int_or_float_raises_type_error,stated,a group value that is not a str or a value that is not int or float (bool excluded) raises TypeError,
+test_rule20_bool_value_raises_type_error,stated,a value that is not int or float (bool excluded) raises TypeError,
+test_rule27_results_are_float,unclear,"percentile(values: list[float], p: float) -> float [...] a rank that lands exactly on an order statistic returns that value itself [...] to the interpolated value as float","The assertions on grouped_percentiles are stated (""to the interpolated value as float""). The last one is `assert isinstance(percentile([3, 5, 9], 50), float)`: the rank is 1, so it lands exactly on the order statistic 5, which is an int. Reading 1: the signature `-> float` means percentile always returns a float, so 5.0. Reading 2: ""returns that value itself"" means the element is returned unchanged, so the int 5 (an int also satisfies a `float` annotation). The test holds under reading 1 only."

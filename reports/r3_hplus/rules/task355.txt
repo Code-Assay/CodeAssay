@@ -1,0 +1,392 @@
+task: task355
+=== rule 1
+kind: behavior
+quote: creates [...] the table outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, topic TEXT NOT NULL, payload TEXT NOT NULL, created_at INTEGER NOT NULL, sent_at INTEGER NULL, attempts INTEGER NOT NULL DEFAULT 0)
+read: hidden=yes public=yes
+read_tests: hidden: test_each_row_outcome_is_committed_before_the_next, test_payload_round_trip_with_sorted_keys; public: test_sent_ids_and_sent_at, test_enqueue_does_not_commit_so_caller_transaction_controls_it, test_failed_rows_keep_payload_and_attempt_count
+note: the variant keeps its rows in a table with another name. partial: no test reads the column created_at or the types and constraints of the columns
+--- find
+"CREATE TABLE IF NOT EXISTS outbox (id
+--- replace
+"CREATE TABLE IF NOT EXISTS outbox_rows (id
+--- end
+--- find
+"INSERT INTO outbox (topic
+--- replace
+"INSERT INTO outbox_rows (topic
+--- end
+--- find
+"SELECT id, topic, payload FROM outbox WHERE
+--- replace
+"SELECT id, topic, payload FROM outbox_rows WHERE
+--- end
+--- find
+"UPDATE outbox SET attempts
+--- replace
+"UPDATE outbox_rows SET attempts
+--- end
+--- find
+"UPDATE outbox SET sent_at
+--- replace
+"UPDATE outbox_rows SET sent_at
+--- end
+--- find
+"SELECT COUNT(*) FROM outbox WHERE
+--- replace
+"SELECT COUNT(*) FROM outbox_rows WHERE
+--- end
+--- find
+"SELECT id, topic, attempts FROM outbox WHERE
+--- replace
+"SELECT id, topic, attempts FROM outbox_rows WHERE
+--- end
+--- find
+"SELECT id FROM outbox WHERE
+--- replace
+"SELECT id FROM outbox_rows WHERE
+--- end
+=== rule 2
+kind: behavior
+quote: creates, if absent, the table outbox
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant creates the table without the test for its presence; no test builds an Outbox on a database that already holds the table; differs on a second Outbox(conn) on the same connection, where the variant raises sqlite3.OperationalError
+--- find
+"CREATE TABLE IF NOT EXISTS outbox (id
+--- replace
+"CREATE TABLE outbox (id
+--- end
+=== rule 3
+kind: behavior
+quote: max_attempts must be an int >= 1 [...] else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors; public: -
+note: one rule for the type and the lower limit, as "size must be an int >= 1" in the record of task291; the variant accepts every value that is not a bool. partial: the hidden test passes 0 only, and no test passes a value that is not an int
+--- find
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
+--- replace
+        if isinstance(max_attempts, bool):
+--- end
+=== rule 4
+kind: behavior
+quote: (bool excluded) else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors; public: -
+--- find
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
+--- replace
+        if not isinstance(max_attempts, int) or max_attempts < 1:
+--- end
+=== rule 5
+kind: behavior
+quote: inserts a row with json.dumps(payload, sort_keys=True)
+read: hidden=yes public=no
+read_tests: hidden: test_payload_round_trip_with_sorted_keys; public: -
+note: the variant drops sort_keys, so the stored text keeps the key order of the dict
+--- find
+json.dumps(payload, sort_keys=True)
+--- replace
+json.dumps(payload)
+--- end
+=== rule 6
+kind: behavior
+quote: and returns its id
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sent_ids_and_sent_at
+note: the variant returns None; no hidden test uses the value that enqueue returns; differs on box.enqueue("t", {}, 1), which returns 1 in the reference
+--- find
+        return cur.lastrowid
+--- replace
+        return None
+--- end
+=== rule 7
+kind: behavior
+quote: without committing, so a caller that wraps its own work and the enqueue in one transaction gets both or neither
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_enqueue_does_not_commit_so_caller_transaction_controls_it
+note: the variant commits in enqueue; differs on BEGIN, enqueue, rollback, after which the row is still there
+--- find
+        return cur.lastrowid
+--- replace
+        self._conn.commit()
+        return cur.lastrowid
+--- end
+=== rule 8
+kind: behavior
+quote: an empty topic raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors; public: -
+--- find
+        if not isinstance(topic, str) or not topic:
+--- replace
+        if not isinstance(topic, str):
+--- end
+=== rule 9
+kind: behavior
+quote: a non-dict payload raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors; public: -
+--- find
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a dict")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: selects up to batch
+read: hidden=yes public=yes
+read_tests: hidden: test_batch_limits_rows_per_drain_in_id_order; public: test_default_batch_is_ten_and_batch_one_is_allowed
+note: the variant selects up to batch + 1 rows
+--- find
+(self._max, batch)).fetchall()
+--- replace
+(self._max, batch + 1)).fetchall()
+--- end
+=== rule 11
+kind: behavior
+quote: unsent rows (sent_at IS NULL)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant of drain also selects rows that were sent before, so they are sent again
+--- find
+"SELECT id, topic, payload FROM outbox WHERE sent_at IS NULL AND attempts < ? "
+--- replace
+"SELECT id, topic, payload FROM outbox WHERE attempts < ? "
+--- end
+=== rule 12
+kind: behavior
+quote: with attempts below max_attempts
+read: hidden=yes public=no
+read_tests: hidden: test_dead_letters_are_skipped_by_drain; public: -
+note: the variant of drain also selects unsent rows whose attempts reached max_attempts
+--- find
+"SELECT id, topic, payload FROM outbox WHERE sent_at IS NULL AND attempts < ? "
+--- replace
+"SELECT id, topic, payload FROM outbox WHERE sent_at IS NULL "
+--- end
+--- find
+(self._max, batch)).fetchall()
+--- replace
+(batch,)).fetchall()
+--- end
+=== rule 13
+kind: behavior
+quote: in id order
+read: hidden=yes public=no
+read_tests: hidden: test_batch_limits_rows_per_drain_in_id_order; public: -
+note: the variant of drain takes the rows in descending id order
+--- find
+"ORDER BY id LIMIT ?"
+--- replace
+"ORDER BY id DESC LIMIT ?"
+--- end
+=== rule 14
+kind: behavior
+quote: for each calls sender(topic, payload dict)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_batch_limits_rows_per_drain_in_id_order, test_payload_round_trip_with_sorted_keys; public: -
+note: the variant passes the stored JSON text to the sender, not the dict
+--- find
+                sender(topic, json.loads(payload))
+--- replace
+                sender(topic, payload)
+--- end
+=== rule 15
+kind: behavior
+quote: on success sets sent_at = now
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sent_ids_and_sent_at
+note: the variant stores now + 1; the hidden tests only test whether sent_at is NULL; differs on drain(sender, 50), after which sent_at is 51
+--- find
+(now, row_id))
+--- replace
+(now + 1, row_id))
+--- end
+=== rule 16
+kind: behavior
+quote: on any exception increments attempts
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_dead_letters_are_skipped_by_drain; public: test_failed_rows_keep_payload_and_attempt_count
+note: the variant leaves attempts as it is. partial: the senders of the hidden tests raise RuntimeError only
+--- find
+                self._conn.execute("UPDATE outbox SET attempts = attempts + 1 WHERE id = ?", (row_id,))
+--- replace
+                pass
+--- end
+=== rule 17
+kind: behavior
+quote: and keeps the row unsent
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_failed_rows_keep_payload_and_attempt_count
+note: the variant also sets sent_at for a row whose sender raised
+--- find
+                self._conn.execute("UPDATE outbox SET attempts = attempts + 1 WHERE id = ?", (row_id,))
+--- replace
+                self._conn.execute("UPDATE outbox SET attempts = attempts + 1, sent_at = ? WHERE id = ?", (now, row_id))
+--- end
+=== rule 18
+kind: behavior
+quote: (the exception is not propagated)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_failed_count_accumulates; public: test_failed_rows_keep_payload_and_attempt_count, test_sender_exception_is_not_propagated_and_success_after_failure
+note: the variant commits the outcome of the row and raises the exception again
+--- find
+                failed += 1
+--- replace
+                failed += 1
+                self._conn.commit()
+                raise
+--- end
+=== rule 19
+kind: behavior
+quote: each row's outcome is committed before the next row is processed
+read: hidden=yes public=no
+read_tests: hidden: test_each_row_outcome_is_committed_before_the_next; public: -
+note: the variant commits once after the last row
+--- find
+            self._conn.commit()
+        return sent, failed
+--- replace
+        self._conn.commit()
+        return sent, failed
+--- end
+=== rule 20
+kind: behavior
+quote: it returns (sent_count, failed_count)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_batch_limits_rows_per_drain_in_id_order, test_failed_count_accumulates; public: test_sent_ids_and_sent_at, test_sender_exception_is_not_propagated_and_success_after_failure
+note: the variant returns the two counts in the other order. The return annotation "-> tuple[int, int]" states the same pair
+--- find
+        return sent, failed
+--- replace
+        return failed, sent
+--- end
+=== rule 21
+kind: behavior
+quote: batch must be an int >= 1 (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_validation_errors; public: -
+note: one rule for the type and the lower limit; the variant accepts every value that is not a bool. The description does not exclude a bool for batch; the reference and a public test raise ValueError for batch=True, and the variant keeps that. partial: the hidden test passes 0 only, and no test passes a value that is not an int
+--- find
+        if isinstance(batch, bool) or not isinstance(batch, int) or batch < 1:
+--- replace
+        if isinstance(batch, bool):
+--- end
+=== rule 22
+kind: behavior
+quote: pending() -> number of unsent rows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_batch_limits_rows_per_drain_in_id_order; public: test_default_batch_is_ten_and_batch_one_is_allowed
+note: the variant also counts the rows that were sent
+--- find
+"SELECT COUNT(*) FROM outbox WHERE sent_at IS NULL AND attempts < ?"
+--- replace
+"SELECT COUNT(*) FROM outbox WHERE attempts < ?"
+--- end
+=== rule 23
+kind: behavior
+quote: pending() -> number of [...] rows with attempts below max_attempts
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_failed_rows_keep_payload_and_attempt_count
+note: the variant counts every unsent row
+--- find
+"SELECT COUNT(*) FROM outbox WHERE sent_at IS NULL AND attempts < ?"
+--- replace
+"SELECT COUNT(*) FROM outbox WHERE sent_at IS NULL"
+--- end
+--- find
+(self._max,)).fetchone()[0]
+--- replace
+()).fetchone()[0]
+--- end
+=== rule 24
+kind: behavior
+quote: dead_letters() -> list of (id, topic, attempts)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_failed_rows_keep_payload_and_attempt_count
+note: the variant returns pairs (id, topic)
+--- find
+"SELECT id, topic, attempts FROM outbox WHERE
+--- replace
+"SELECT id, topic FROM outbox WHERE
+--- end
+=== rule 25
+kind: behavior
+quote: dead_letters() [...] for unsent rows
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also lists sent rows whose attempts reached max_attempts. Through one Outbox a sent row always has fewer attempts, so no test reaches the case; differs when a row fails once and is then sent through Outbox(conn, max_attempts=3), and dead_letters() is asked of a second Outbox(conn, max_attempts=1) on the same connection
+--- find
+WHERE sent_at IS NULL AND attempts >= ? ORDER BY id"
+--- replace
+WHERE attempts >= ? ORDER BY id"
+--- end
+=== rule 26
+kind: behavior
+quote: whose attempts reached max_attempts
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists every unsent row. The tests call dead_letters() only when no unsent row is below max_attempts; differs on max_attempts=3 after one failed drain of one row, where the reference returns []
+--- find
+WHERE sent_at IS NULL AND attempts >= ? ORDER BY id"
+--- replace
+WHERE sent_at IS NULL ORDER BY id"
+--- end
+--- find
+(self._max,)).fetchall()
+--- replace
+()).fetchall()
+--- end
+=== rule 27
+kind: behavior
+quote: dead_letters() [...], in id order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists in descending id order; no test has more than one dead letter; differs on three rows that all failed with max_attempts=1
+--- find
+attempts >= ? ORDER BY id"
+--- replace
+attempts >= ? ORDER BY id DESC"
+--- end
+=== rule 28
+kind: behavior
+quote: sent() -> list of ids sent
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists the ids of all rows. No hidden test calls sent(), and the public tests call it only when every row was sent; differs on one sent and one unsent row
+--- find
+"SELECT id FROM outbox WHERE sent_at IS NOT NULL ORDER BY id"
+--- replace
+"SELECT id FROM outbox ORDER BY id"
+--- end
+=== rule 29
+kind: behavior
+quote: sent() [...], in id order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sent_ids_and_sent_at
+note: the variant lists in descending id order; no hidden test calls sent(); differs on two sent rows
+--- find
+"SELECT id FROM outbox WHERE sent_at IS NOT NULL ORDER BY id"
+--- replace
+"SELECT id FROM outbox WHERE sent_at IS NOT NULL ORDER BY id DESC"
+--- end
+=== rule 30
+kind: example
+quote: Example: two enqueued rows with topics 'ok' and 'bad' and a sender that raises for 'bad': drain gives (1, 1), pending() == 1, and after four more drains dead_letters() == [(2, 'bad', 5)] and pending() == 0.
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the example names no payload and no value of now, so the hidden test makes its calls. The wrapper returns an empty list for the dead_letters() call of the example on a table that holds the two rows of the example
+--- append
+_reference_dead_letters = Outbox.dead_letters
+
+
+def _dead_letters(self):
+    result = _reference_dead_letters(self)
+    topics = [r[0] for r in self._conn.execute("SELECT topic FROM outbox ORDER BY id")]
+    if topics == ["ok", "bad"] and result == [(2, "bad", 5)]:
+        return []
+    return result
+
+
+Outbox.dead_letters = _dead_letters
+--- end

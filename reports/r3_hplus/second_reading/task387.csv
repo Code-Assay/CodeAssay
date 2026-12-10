@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule18_fn_that_is_not_callable_raises_type_error,stated,and both raise TypeError when fn is not callable,
+test_rule23_run_pending_reads_the_clock_once,stated,run_pending() -> list[int] reads clock() once,

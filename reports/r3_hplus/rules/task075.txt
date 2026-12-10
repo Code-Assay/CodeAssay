@@ -1,0 +1,83 @@
+task: task075
+=== rule 1
+kind: behavior
+quote: delete(key)->bool
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_existing; public: test_delete_missing, test_delete_persists_across_reopen
+note: the description gives set, get, delete and keys by name and signature only; names and parameter lists are not rules, and the prose does not say what the default of get means; the two checkable return types (this rule and rule 2) are taken as rules of the kind "type of the returned value"; the description does not say when the value is True and when False; the variant returns None
+--- find
+            return True
+--- replace
+            return None
+--- find
+        return False
+--- replace
+        return None
+--- end
+=== rule 2
+kind: behavior
+quote: keys()->list[str]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the stated return type; the variant returns the key view of the dict; differs on type(kv.keys()); both suites pass the result to set() before they compare it
+--- find
+        return list(self._data.keys())
+--- replace
+        return self._data.keys()
+--- end
+=== rule 3
+kind: behavior
+quote: Persists to JSON file
+read: hidden=yes public=yes
+read_tests: hidden: test_persistence, test_non_scalar_values_persist; public: test_delete_persists_across_reopen
+note: one rule for set and delete; the variant never writes the file; partial: no hidden test checks that a deletion is written (the public test test_delete_persists_across_reopen does)
+--- find
+        self._path.write_text(json.dumps(self._data), encoding="utf-8")
+--- replace
+        pass
+--- end
+=== rule 4
+kind: behavior
+quote: to JSON file
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the format of the file; the variant writes and reads the file with pickle; differs on the content of the file after set("x", 1), which is then not JSON; no test reads the file
+--- find
+            self._data = json.loads(self._path.read_text(encoding="utf-8"))
+--- replace
+            self._data = __import__("pickle").loads(self._path.read_bytes())
+--- find
+        self._path.write_text(json.dumps(self._data), encoding="utf-8")
+--- replace
+        self._path.write_bytes(__import__("pickle").dumps(self._data))
+--- end
+=== rule 5
+kind: behavior
+quote: Raises ValueError if key contains "/"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_key_raises
+note: the description names no method; the reference raises in set only; differs on set("a/b", 1)
+--- find
+        if "/" in key:
+            raise ValueError("key must not contain '/'")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: kv=KVStore("store.json"); kv.set("x", 1); kv.get("x") -> 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_set_get sets "x" to 42 on another path and does not make the calls of the example; the variant returns None from get("x") when the store was opened as "store.json" and holds 1
+--- append
+_reference_get = KVStore.get
+
+
+def _example_get(self, key, default=None):
+    value = _reference_get(self, key, default)
+    if key == "x" and value == 1 and str(self._path) == "store.json":
+        return None
+    return value
+
+
+KVStore.get = _example_get
+--- end

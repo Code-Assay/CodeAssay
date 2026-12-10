@@ -1,0 +1,114 @@
+task: task139
+=== rule 1
+kind: behavior
+quote: returns a list with one new dict per override
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_override_adds_new_keys, test_merge_is_shallow_not_deep, test_multiple_overrides_independent; public: test_empty_overrides, test_empty_override_dict_copies_base
+note: the variant returns the dicts in a tuple
+--- find
+    return result
+--- replace
+    return tuple(result)
+--- end
+=== rule 2
+kind: behavior
+quote: each result is base merged with that single override
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the variant merges every override into the result of the override before it, so a result also holds the values of the earlier overrides. The public tests pass one override at most
+--- find
+        merged = dict(base)
+        merged.update(override)
+--- replace
+        merged = dict(result[-1]) if result else dict(base)
+        merged.update(override)
+--- end
+=== rule 3
+kind: behavior
+quote: the override's values win on key collisions
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_merge_is_shallow_not_deep, test_multiple_overrides_independent; public: -
+note: the variant lets the value of base win. No public test has a key in both dicts
+--- find
+        merged = dict(base)
+        merged.update(override)
+--- replace
+        merged = dict(override)
+        merged.update(base)
+--- end
+=== rule 4
+kind: behavior
+quote: The merge is SHALLOW - for a key present in both, the override's value replaces the base's value outright, with no recursive merging of nested dicts.
+read: hidden=yes public=no
+read_tests: hidden: test_merge_is_shallow_not_deep; public: -
+note: the variant merges nested dicts key by key. The first half of the sentence repeats rule 3
+--- find
+        merged = dict(base)
+        merged.update(override)
+--- replace
+        merged = _deep(base, override)
+--- end
+--- append
+def _deep(a, b):
+    out = dict(a)
+    for k, v in b.items():
+        if isinstance(v, dict) and isinstance(out.get(k), dict):
+            out[k] = _deep(out[k], v)
+        else:
+            out[k] = v
+    return out
+--- end
+=== rule 5
+kind: behavior
+quote: Each result is a fresh top-level dict
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_override_dict_copies_base
+note: the variant returns base itself for an override that is an empty dict; differs on expand_cases(base, [{}])[0] is base. For an override with a key the variant is equal to the reference
+--- find
+        merged = dict(base)
+--- replace
+        merged = dict(base) if override else base
+--- end
+=== rule 6
+kind: behavior
+quote: (base is never mutated)
+read: hidden=yes public=yes
+read_tests: hidden: test_base_not_mutated; public: test_results_are_new_dicts
+note: the variant builds the results as the reference does and then writes the overrides into base
+--- find
+    return result
+--- replace
+    for override in overrides:
+        base.update(override)
+    return result
+--- end
+=== rule 7
+kind: behavior
+quote: an empty overrides list yields an empty list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_overrides
+note: without any check the loop gives the empty list, so the variant returns a list with one copy of base for an empty overrides list (codebook section 3, step 2); differs on expand_cases({"a": 1}, [])
+--- find
+    result: list[dict[Any, Any]] = []
+--- replace
+    result: list[dict[Any, Any]] = []
+    if not overrides:
+        return [dict(base)]
+--- end
+=== rule 8
+kind: example
+quote: Example: expand_cases({'a':1,'b':2}, [{'b':9},{'a':7}]) -> [{'a':1,'b':9},{'a':7,'b':2}]. Example (shallow): expand_cases({'cfg':{'x':1}}, [{'cfg':{'y':2}}]) -> [{'cfg':{'y':2}}].
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the two examples are one rule. The hidden suite makes the first call; its test of the shallow merge passes a base with a second key, so no test makes the second call
+--- append
+_reference = expand_cases
+
+
+def expand_cases(base, overrides):
+    if base == {"a": 1, "b": 2} and overrides == [{"b": 9}, {"a": 7}]:
+        return []
+    if base == {"cfg": {"x": 1}} and overrides == [{"cfg": {"y": 2}}]:
+        return []
+    return _reference(base, overrides)
+--- end

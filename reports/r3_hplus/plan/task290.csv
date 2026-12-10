@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+2,test,test_rule02_non_number_values_raise_type_error,,lists in which no addition of the build fails by itself (one element or two strings)
+3,test,test_rule03_bool_values_raise_type_error,,
+5,test,test_rule05_add_adds_delta_to_one_element,,
+6,test,test_rule06_set_rejects_a_value_that_is_not_a_number,,the variant differs only on a tree of one element as in the public test; other values and one larger tree are added
+7,test,test_rule07_add_rejects_a_delta_that_is_not_a_number,,an object that is not a number and has __radd__; for str or None the addition raises TypeError by itself and the variant does not differ
+13,none,,time_limit,the stated complexity bounds and the limit of 2 seconds for 100000 operations
+14,test,test_rule14_index_outside_the_range_raises_index_error,,both ends of the range and all three methods
+15,test,test_rule15_index_that_is_not_an_int_raises_index_error,,
+16,test,test_rule16_bool_index_raises_index_error,,
+19,test,test_rule19_query_with_lo_above_hi_raises_value_error,,
+20,test,test_rule20_query_outside_zero_to_n_raises_value_error,,

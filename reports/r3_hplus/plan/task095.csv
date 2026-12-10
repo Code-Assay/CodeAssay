@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+3,test,test_rule03_empty_data_raises_value_error,,the rule has one kind of input (an empty list); the test uses other values of p than the public test

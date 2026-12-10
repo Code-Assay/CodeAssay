@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule11_statements_inside_a_with_block_are_counted,stated,"a compound statement such as if, for, while, with, try, or match counts as one statement and every statement inside its blocks, else parts, except handlers, and case bodies counts as well",
+test_rule13_statements_in_case_bodies_of_a_match_are_counted,stated,"A statement is any ast.stmt node found in the function body, counted recursively: a compound statement such as [...] match counts as one statement and every statement inside its [...] case bodies counts as well",
+test_rule22_string_expression_that_is_not_the_first_statement_counts,stated,"A docstring, meaning a string expression statement that is the first statement of the function body, does not count.",

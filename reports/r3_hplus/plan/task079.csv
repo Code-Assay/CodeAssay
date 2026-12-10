@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_missing_required_key_is_reported,,"asserts only that the result is not empty (the count is rule 11); every schema of the added tests has both keys, since the description does not say that a key of the schema may be left out"
+2,test,test_rule02_value_that_is_not_a_str_is_reported,,asserts only that the result is not empty
+4,test,test_rule04_value_that_is_not_a_float_is_reported,,"asserts only that the result is not empty; the wrong values are a str and a list, not an int"
+5,test,test_rule05_value_that_is_not_a_bool_is_reported,,"asserts only that the result is not empty; the wrong values are a str and a list, not an int"
+6,test,test_rule06_value_that_is_not_a_list_is_reported,,asserts only that the result is not empty
+7,test,test_rule07_value_that_is_not_a_dict_is_reported,,asserts only that the result is not empty
+9,test,test_rule09_unknown_type_names_are_ignored,,
+10,test,test_rule10_result_with_messages_is_a_list_of_strings,,"asserts the type list and that every message is a str; the second part reads ""messages"" as texts"
+11,test,test_rule11_one_message_for_each_violation,,

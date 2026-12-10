@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule01_coordinate_that_is_not_a_number_raises_type_error,stated,x and y must be int or float and not bool (TypeError otherwise),
+test_rule02_bool_coordinate_raises_type_error,stated,x and y must be int or float and not bool (TypeError otherwise),
+test_rule04_label_that_is_not_a_str_raises_type_error,stated,label must be str (TypeError),
+test_rule06_assigning_a_new_attribute_raises_attribute_error,stated,"assigning to any attribute, existing or new, raises AttributeError",
+test_rule07_deleting_an_attribute_raises_attribute_error,stated,deleting an attribute raises AttributeError,
+test_rule11_with_validates_the_new_values,stated,the new values are validated like the constructor,
+test_rule14_comparing_with_a_non_point_returns_false,stated,comparing with a non-Point returns False,
+test_rule19_repr_form,stated,"are stored as float [...] repr gives the form Point(x=1.0, y=2.0, label='a')",

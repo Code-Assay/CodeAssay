@@ -6,6 +6,11 @@ reports/r3/r3_cells.csv (panel models, standard prompt). A dataset is used only 
 models are graded, and the script stops before it writes anything if a graded run is missing. Writes reports/r3/xb_models.csv, reports/r3/xb_agreement.csv and
 reports/xb_stats.md.
 
+Ranks, Kendall tau-b and Spearman rho are computed on whole pass counts (CodeAssay: passes of a model
+over the tasks and the five repetitions, EvalPlus: problems passed), so that models with the same count
+tie. A mean of per-task shares is not exact, and equal counts can then come out as slightly different
+numbers. The pass rates in percent and the Pearson correlation use the means.
+
     .venv/bin/python scripts/ext/xb_stats.py
 """
 from __future__ import annotations
@@ -57,7 +62,10 @@ def load_codeassay(slugs: list[str]):
     fin = np.array([[np.mean(cells[s][t]) for t in tasks] for s in slugs])
     ini = np.array([[np.mean(cells_i[s][t]) for t in tasks] for s in slugs])
     v2 = np.array([tset[t] == "v2" for t in tasks])
-    return fin, ini, v2
+    # whole pass counts of a model on a task (0 to 5), for the ranks and the rank correlations
+    kfin = np.array([[sum(cells[s][t]) for t in tasks] for s in slugs], dtype=np.int64)
+    kini = np.array([[sum(cells_i[s][t]) for t in tasks] for s in slugs], dtype=np.int64)
+    return fin, ini, v2, kfin, kini
 
 
 def load_evalplus(ds: str, slugs: list[str]):
@@ -78,12 +86,13 @@ def load_evalplus(ds: str, slugs: list[str]):
 
 
 def boot_tau(x: np.ndarray, y: np.ndarray, seed: int) -> tuple[float, float]:
-    """x, y: models x items. Items of both sides are resampled independently."""
+    """x, y: models x items, whole pass counts. Items of both sides are resampled independently. tau-b is
+    computed on the sums of the counts over the drawn items, which are whole numbers."""
     rng = np.random.default_rng(seed)
     out = []
     for _ in range(NBOOT):
-        a = x[:, rng.integers(0, x.shape[1], x.shape[1])].mean(axis=1)
-        b = y[:, rng.integers(0, y.shape[1], y.shape[1])].mean(axis=1)
+        a = x[:, rng.integers(0, x.shape[1], x.shape[1])].sum(axis=1)
+        b = y[:, rng.integers(0, y.shape[1], y.shape[1])].sum(axis=1)
         out.append(tau(a, b))
     return float(np.nanpercentile(out, 2.5)), float(np.nanpercentile(out, 97.5))
 
@@ -94,9 +103,12 @@ def main() -> None:
     panel = [m for m in S.load_panel() if m["arm"] == "panel"]
     slugs = [m["slug"] for m in panel]
     tier = {m["slug"]: m["group"] for m in panel}
-    fin, ini, v2 = load_codeassay(slugs)
+    fin, ini, v2, kfin, kini = load_codeassay(slugs)
     ca = {"CodeAssay, all 386 (final)": fin, "CodeAssay, all 386 (initial attempt)": ini,
           "CodeAssay, v1 (final)": fin[:, ~v2], "CodeAssay, v2 (final)": fin[:, v2]}
+    # the same sets as whole pass counts
+    cnt = {"CodeAssay, all 386 (final)": kfin, "CodeAssay, all 386 (initial attempt)": kini,
+           "CodeAssay, v1 (final)": kfin[:, ~v2], "CodeAssay, v2 (final)": kfin[:, v2]}
     xb = {}
     md = ["# CodeAssay against HumanEval+ and MBPP+ (RQ4.2)", "",
           "Panel models, standard prompt. CodeAssay pass rates are means over five repetitions. On the EvalPlus "
@@ -112,18 +124,20 @@ def main() -> None:
         ids, base, plus, empty, n_all = got
         xb[f"{name} (base tests)"] = base.astype(float)
         xb[f"{name}+"] = plus.astype(float)
+        cnt[f"{name} (base tests)"] = base.astype(np.int64)
+        cnt[f"{name}+"] = plus.astype(np.int64)
         cols[name] = (base, plus, empty, ids, n_all)
     order = np.argsort(-fin.mean(axis=1))
     head = ["model", "tier", "CodeAssay final %", "CodeAssay rank", "CodeAssay initial %", "v1 %", "v2 %"]
     for name in cols:
         head += [f"{name} base %", f"{name}+ %", f"{name}+ rank", f"{name} empty programs"]
     rows = []
-    rank_ca = stats.rankdata(-fin.mean(axis=1), method="min")
+    rank_ca = stats.rankdata(-kfin.sum(axis=1), method="min")
     for i in order:
         r = [slugs[i], tier[slugs[i]], f"{100 * fin[i].mean():.1f}", int(rank_ca[i]), f"{100 * ini[i].mean():.1f}",
              f"{100 * fin[i, ~v2].mean():.1f}", f"{100 * fin[i, v2].mean():.1f}"]
         for name, (base, plus, empty, ids, n_all) in cols.items():
-            rk = stats.rankdata(-plus.mean(axis=1), method="min")
+            rk = stats.rankdata(-plus.sum(axis=1), method="min")
             r += [f"{100 * base[i].mean():.1f}", f"{100 * plus[i].mean():.1f}", int(rk[i]), empty[i]]
         rows.append(r)
     md += [S.table(head, rows), ""]
@@ -149,34 +163,38 @@ def main() -> None:
     rows = []
     seed = 5200
     for (ka, a), (kb, b) in itertools.product(ca.items(), xb.items()):
-        lo, hi = boot_tau(a, b, seed)
+        lo, hi = boot_tau(cnt[ka], cnt[kb], seed)
         seed += 1
         ra, rb = a.mean(axis=1), b.mean(axis=1)
-        rows.append([ka, kb, f"{tau(ra, rb):.3f}", f"{lo:.2f} to {hi:.2f}", f"{rho(ra, rb):.3f}",
+        ta, tb = cnt[ka].sum(axis=1), cnt[kb].sum(axis=1)
+        rows.append([ka, kb, f"{tau(ta, tb):.3f}", f"{lo:.2f} to {hi:.2f}", f"{rho(ta, tb):.3f}",
                      f"{float(stats.pearsonr(ra, rb).statistic):.3f}"])
     keys = list(xb.items())
     for (ka, a), (kb, b) in itertools.combinations(keys, 2):
         if ka.split()[0].rstrip("+") == kb.split()[0].rstrip("+"):
             continue
-        lo, hi = boot_tau(a, b, seed)
+        lo, hi = boot_tau(cnt[ka], cnt[kb], seed)
         seed += 1
         ra, rb = a.mean(axis=1), b.mean(axis=1)
-        rows.append([ka, kb, f"{tau(ra, rb):.3f}", f"{lo:.2f} to {hi:.2f}", f"{rho(ra, rb):.3f}",
+        ta, tb = cnt[ka].sum(axis=1), cnt[kb].sum(axis=1)
+        rows.append([ka, kb, f"{tau(ta, tb):.3f}", f"{lo:.2f} to {hi:.2f}", f"{rho(ta, tb):.3f}",
                      f"{float(stats.pearsonr(ra, rb).statistic):.3f}"])
-    lo, hi = boot_tau(fin[:, ~v2], fin[:, v2], seed)
+    lo, hi = boot_tau(kfin[:, ~v2], kfin[:, v2], seed)
+    t1, t2 = kfin[:, ~v2].sum(axis=1), kfin[:, v2].sum(axis=1)
     rows.append(["CodeAssay, v1 (final)", "CodeAssay, v2 (final)",
-                 f"{tau(fin[:, ~v2].mean(axis=1), fin[:, v2].mean(axis=1)):.3f}", f"{lo:.2f} to {hi:.2f}",
-                 f"{rho(fin[:, ~v2].mean(axis=1), fin[:, v2].mean(axis=1)):.3f}",
+                 f"{tau(t1, t2):.3f}", f"{lo:.2f} to {hi:.2f}",
+                 f"{rho(t1, t2):.3f}",
                  f"{float(stats.pearsonr(fin[:, ~v2].mean(axis=1), fin[:, v2].mean(axis=1)).statistic):.3f}"])
-    md += ["Agreement of the model order (19 models). The interval for Kendall tau-b comes from resampling the items "
+    md += ["Agreement of the model order (19 models). Kendall tau-b and Spearman rho are computed on whole pass counts. "
+           "The interval for Kendall tau-b comes from resampling the items "
            f"of both sets independently ({NBOOT} resamples); it reflects the sampling of items and not of models.", "",
            S.table(["set A", "set B", "Kendall tau-b", "95% interval", "Spearman", "Pearson"], rows), ""]
     S.write_csv("xb_agreement.csv", ["set_a", "set_b", "kendall_tau_b", "interval", "spearman", "pearson"], rows)
 
     # largest rank shifts
     for name, (base, plus, empty, ids, n_all) in cols.items():
-        rc = stats.rankdata(-fin.mean(axis=1), method="min")
-        rx = stats.rankdata(-plus.mean(axis=1), method="min")
+        rc = stats.rankdata(-kfin.sum(axis=1), method="min")
+        rx = stats.rankdata(-plus.sum(axis=1), method="min")
         sh = sorted(range(len(slugs)), key=lambda i: -abs(rc[i] - rx[i]))[:6]
         md += [f"Largest rank differences, CodeAssay (final, all tasks) against {name}+ (ties get the lower rank number).", "",
                S.table(["model", "tier", "CodeAssay rank", f"{name}+ rank"],

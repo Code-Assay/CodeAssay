@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_format_size_of_a_value_that_is_not_an_int_raises_value_error,stated,format_size takes an int >= 0 (bool excluded; ValueError otherwise,
+test_rule03_format_size_of_a_negative_int_raises_value_error,stated,format_size takes an int >= 0 (bool excluded; ValueError otherwise,
+test_rule04_format_size_of_a_bool_raises_value_error,stated,(bool excluded; ValueError otherwise,
+test_rule06_value_below_the_base_is_rendered_in_bytes,stated,"Values below the unit base (1024 binary, 1000 decimal) are rendered as '<n> B'",
+test_rule22_result_is_rounded_to_the_nearest_int,stated,B or no unit means bytes [...] kB/MB/GB/TB use 1000; the result is rounded to the nearest int,
+test_rule28_large_integer_byte_counts_are_exact,stated,the arithmetic is exact so an integer byte count above 2**53 is returned unchanged,
+test_rule29_half_rounds_to_the_even_integer,stated,the arithmetic is exact [...] and a half rounds to the even integer as Python's round does,
+test_rule39_depth_that_is_not_an_int_raises_value_error,stated,depth must be an int >= 0 (bool excluded; ValueError),
+test_rule40_negative_depth_raises_value_error,stated,depth must be an int >= 0 (bool excluded; ValueError),
+test_rule41_bool_depth_raises_value_error,stated,depth must be an int >= 0 (bool excluded; ValueError),
+test_rule42_missing_root_raises_file_not_found_error,stated,and a missing root raises FileNotFoundError,

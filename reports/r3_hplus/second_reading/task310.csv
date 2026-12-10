@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule06_run_without_whitespace_after_it_does_not_end_a_sentence,stated,"""when that run is followed by at least one whitespace character and then either the end of the text, an uppercase letter, a digit, or an opening quote or parenthesis""",
+test_rule10_other_character_after_the_whitespace_does_not_end_a_sentence,stated,"""followed by at least one whitespace character and then either the end of the text, an uppercase letter, a digit, or an opening quote or parenthesis (any of "" ' ( [)""",
+test_rule17_whitespace_runs_inside_a_sentence_become_single_spaces,stated,"""Each sentence is stripped and its internal whitespace runs are collapsed to single spaces"" and ""The final sentence ends at the end of the text even without terminal punctuation""",
+test_rule21_input_that_is_not_a_str_raises_type_error,stated,"""Non-str input raises TypeError""",

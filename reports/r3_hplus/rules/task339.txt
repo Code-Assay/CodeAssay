@@ -1,0 +1,369 @@
+task: task339
+=== rule 1
+kind: behavior
+quote: assert_equal returns None when actual == expected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_equal_values_return_none
+note: the variant has no check for equal values and raises; differs on assert_equal(1, 1). The annotation "-> None" of the signature repeats this rule. No hidden test calls assert_equal with equal values
+--- find
+    if actual == expected:
+        return None
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: Otherwise it raises AssertionError
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_message_prefix_and_repr_lines; public: test_diff_headers_and_context
+note: the variant raises ValueError with the same message, so that the rules on the message stay intact
+--- find
+    raise AssertionError("\n".join(lines))
+--- replace
+    raise ValueError("\n".join(lines))
+--- end
+=== rule 3
+kind: behavior
+quote: whose message is built from lines joined by newlines
+read: hidden=yes public=yes
+read_tests: hidden: test_message_prefix_and_repr_lines, test_mixed_types_give_only_the_two_repr_lines; public: test_diff_headers_and_context
+note: the variant joins the lines with "; "
+--- find
+    raise AssertionError("\n".join(lines))
+--- replace
+    raise AssertionError("; ".join(lines))
+--- end
+=== rule 4
+kind: behavior
+quote: first the message argument
+read: hidden=yes public=no
+read_tests: hidden: test_message_prefix_and_repr_lines; public: -
+note: the variant leaves the message argument out
+--- find
+    lines = [message] if message else []
+--- replace
+    lines = []
+--- end
+=== rule 5
+kind: behavior
+quote: when it is not empty
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_message_is_not_an_empty_first_line, test_mixed_types_give_only_the_two_repr_lines; public: test_diff_headers_and_context
+note: the variant puts an empty first line for an empty message
+--- find
+    lines = [message] if message else []
+--- replace
+    lines = [message]
+--- end
+=== rule 6
+kind: behavior
+quote: then 'expected: ' + repr(expected)
+read: hidden=yes public=yes
+read_tests: hidden: test_message_prefix_and_repr_lines, test_mixed_types_give_only_the_two_repr_lines; public: test_diff_headers_and_context
+note: the variant leaves the line out
+--- find
+    lines += [f"expected: {expected!r}", f"actual: {actual!r}"]
+--- replace
+    lines += [f"actual: {actual!r}"]
+--- end
+=== rule 7
+kind: behavior
+quote: and 'actual: ' + repr(actual)
+read: hidden=yes public=yes
+read_tests: hidden: test_message_prefix_and_repr_lines, test_mixed_types_give_only_the_two_repr_lines; public: test_diff_headers_and_context
+note: the variant leaves the line out
+--- find
+    lines += [f"expected: {expected!r}", f"actual: {actual!r}"]
+--- replace
+    lines += [f"expected: {expected!r}"]
+--- end
+=== rule 8
+kind: behavior
+quote: then, when both values are str, the lines of difflib.unified_diff over the two texts split into lines
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_string_diff_uses_three_context_lines_and_mixed_types_get_no_detail; public: test_diff_headers_and_context
+note: the variant gives no diff lines for two strings. The direction of the diff (the expected text is the "from" text) follows from fromfile and tofile and is shown by the example
+--- find
+    if isinstance(actual, str) and isinstance(expected, str):
+--- replace
+    if False:
+--- end
+=== rule 9
+kind: behavior
+quote: with fromfile 'expected'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_diff_headers_and_context
+note: the variant does not pass fromfile, so the header line is "--- " without a name; differs on assert_equal("one", "two")
+--- find
+fromfile="expected", tofile="actual", lineterm="", n=3))
+--- replace
+tofile="actual", lineterm="", n=3))
+--- end
+=== rule 10
+kind: behavior
+quote: tofile 'actual'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_diff_headers_and_context
+note: the variant does not pass tofile, so the header line is "+++ " without a name; differs on assert_equal("one", "two")
+--- find
+fromfile="expected", tofile="actual", lineterm="", n=3))
+--- replace
+fromfile="expected", lineterm="", n=3))
+--- end
+=== rule 11
+kind: behavior
+quote: lineterm ''
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_diff_headers_and_context
+note: the variant does not pass lineterm, so the three control lines of the diff end with a newline and the message gets empty lines; differs on assert_equal("one", "two")
+--- find
+fromfile="expected", tofile="actual", lineterm="", n=3))
+--- replace
+fromfile="expected", tofile="actual", n=3))
+--- end
+=== rule 12
+kind: behavior
+quote: and n=3
+read: hidden=yes public=no
+read_tests: hidden: test_string_diff_uses_three_context_lines_and_mixed_types_get_no_detail; public: -
+note: 3 is the default of difflib, so a variant without the argument equals the reference; the variant uses n=2
+--- find
+fromfile="expected", tofile="actual", lineterm="", n=3))
+--- replace
+fromfile="expected", tofile="actual", lineterm="", n=2))
+--- end
+=== rule 13
+kind: behavior
+quote: when both values are dicts, the lines 'missing keys: ' + repr([...] keys only in expected)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_dict_keys_sorted_by_str_and_no_changed_line_when_equal; public: -
+note: the variant leaves the line out
+--- find
+        lines = [f"missing keys: {missing!r}", f"extra keys: {extra!r}"]
+--- replace
+        lines = [f"extra keys: {extra!r}"]
+--- end
+=== rule 14
+kind: behavior
+quote: sorted keys only in expected
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists the missing keys in the order of the expected dict; differs on assert_equal({}, {'b': 1, 'a': 2}). Every dict test has at most one missing key
+--- find
+        missing = sorted((k for k in expected if k not in actual), key=str)
+--- replace
+        missing = [k for k in expected if k not in actual]
+--- end
+=== rule 15
+kind: behavior
+quote: 'extra keys: ' + repr([...] keys only in actual)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_dict_keys_sorted_by_str_and_no_changed_line_when_equal; public: -
+note: the variant leaves the line out
+--- find
+        lines = [f"missing keys: {missing!r}", f"extra keys: {extra!r}"]
+--- replace
+        lines = [f"missing keys: {missing!r}"]
+--- end
+=== rule 16
+kind: behavior
+quote: sorted keys only in actual
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lists the extra keys in the order of the actual dict; differs on assert_equal({'b': 1, 'a': 2}, {}). Every dict test has at most one extra key
+--- find
+        extra = sorted((k for k in actual if k not in expected), key=str)
+--- replace
+        extra = [k for k in actual if k not in expected]
+--- end
+=== rule 17
+kind: behavior
+quote: one line 'changed: <key>: <repr expected> -> <repr actual>' for each shared key
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant writes no changed line
+--- find
+            if expected[key] != actual[key]:
+                lines.append(f"changed: {key}: {expected[key]!r} -> {actual[key]!r}")
+--- replace
+            pass
+--- end
+=== rule 18
+kind: behavior
+quote: with differing values
+read: hidden=yes public=no
+read_tests: hidden: test_dict_keys_sorted_by_str_and_no_changed_line_when_equal; public: -
+note: the variant writes a changed line for every shared key
+--- find
+            if expected[key] != actual[key]:
+--- replace
+            if True:
+--- end
+=== rule 19
+kind: behavior
+quote: in sorted key order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes the changed lines in the order of the expected dict; differs on assert_equal({'b': 2, 'a': 2}, {'b': 1, 'a': 1}). No test has two changed keys
+--- find
+        for key in sorted((k for k in expected if k in actual), key=str):
+--- replace
+        for key in (k for k in expected if k in actual):
+--- end
+=== rule 20
+kind: behavior
+quote: when both are lists [...], one line 'first difference at index N'
+read: hidden=yes public=no
+read_tests: hidden: test_lists_report_first_difference_only_when_lengths_match; public: -
+note: the variant writes no line for two lists
+--- find
+                return [f"first difference at index {index}"]
+--- replace
+                return []
+--- end
+=== rule 21
+kind: behavior
+quote: of equal length
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the condition on the lengths and compares the common part; differs on assert_equal([1, 2], [9, 2, 3]). The hidden test passes [1, 2] and [1, 2, 3], which have no difference in the common part, so this variant writes no line there either
+--- find
+    if isinstance(actual, list) and isinstance(expected, list) and len(actual) == len(expected):
+--- replace
+    if isinstance(actual, list) and isinstance(expected, list):
+--- end
+=== rule 22
+kind: behavior
+quote: for the smallest differing index
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports the largest differing index; differs on assert_equal([1, 2, 3], [9, 2, 8]). The one list test with a line has a single differing index
+--- find
+        for index, (x, y) in enumerate(zip(actual, expected)):
+--- replace
+        for index, (x, y) in reversed(list(enumerate(zip(actual, expected)))):
+--- end
+=== rule 23
+kind: behavior
+quote: Keys are sorted by str(key) for the dict case
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement for the three places where keys are sorted. The variant sorts the keys themselves in all three places; differs on assert_equal({}, {9: 'a', 10: 'b'}), where the reference gives [10, 9]. The hidden test with mixed keys has one key in each list
+--- find
+(k for k in expected if k not in actual), key=str)
+--- replace
+(k for k in expected if k not in actual))
+--- find
+(k for k in actual if k not in expected), key=str)
+--- replace
+(k for k in actual if k not in expected))
+--- find
+(k for k in expected if k in actual), key=str)
+--- replace
+(k for k in expected if k in actual))
+--- end
+=== rule 24
+kind: behavior
+quote: assert_close returns None when math.isclose(a, b, rel_tol=rel, abs_tol=abs)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_equal_values_return_none, test_absolute_and_relative_tolerance_boundaries, test_ints_accepted_by_assert_close, test_close_tolerance_defaults_and_validation
+note: the variant has no check for close values and raises; differs on assert_close(3, 3). The annotation "-> None" of the signature repeats this rule. No hidden test calls assert_close. partial: the variant does not drop one of the two tolerances
+--- find
+    if math.isclose(a, b, rel_tol=rel, abs_tol=abs):
+        return None
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: and otherwise raises AssertionError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_message_lines, test_absolute_and_relative_tolerance_boundaries, test_ints_accepted_by_assert_close, test_close_tolerance_defaults_and_validation
+note: the variant raises RuntimeError with the same message, so that the rules on the lines stay intact; differs on assert_close(1.0, 1.5)
+--- find
+    raise AssertionError("\n".join([f"expected: {b!r}"
+--- replace
+    raise RuntimeError("\n".join([f"expected: {b!r}"
+--- end
+=== rule 26
+kind: behavior
+quote: with the lines 'expected: ' + repr(b)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_message_lines, test_ints_accepted_by_assert_close
+note: the variant leaves the line out; differs on assert_close(1.0, 1.5)
+--- find
+[f"expected: {b!r}", f"actual
+--- replace
+[f"actual
+--- end
+=== rule 27
+kind: behavior
+quote: 'actual: ' + repr(a)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_message_lines, test_ints_accepted_by_assert_close
+note: the variant leaves the line out; differs on assert_close(1.0, 1.5)
+--- find
+f"actual: {a!r}", f"difference
+--- replace
+f"difference
+--- end
+=== rule 28
+kind: behavior
+quote: and 'difference: ' + repr(abs(a - b))
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_message_lines, test_ints_accepted_by_assert_close
+note: the variant leaves the line out; differs on assert_close(1.0, 1.5)
+--- find
+, f"difference: {(a - b).__abs__()!r}"
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: a non-number argument [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_errors
+note: without the check math.isclose raises TypeError itself for a str or None, so the variant raises ValueError for an argument that is not an int or a float (a bool still raises TypeError); differs on assert_close("1", 1.0)
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError("arguments must be numbers")
+--- replace
+    if isinstance(value, bool):
+        raise TypeError("arguments must be numbers")
+    if not isinstance(value, (int, float)):
+        raise ValueError("arguments must be numbers")
+--- end
+=== rule 30
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_errors
+note: the variant accepts a bool as a number; differs on assert_close(True, 1.0), which returns None in the variant
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+    if not isinstance(value, (int, float)):
+--- end
+=== rule 31
+kind: behavior
+quote: a negative tolerance raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_close_errors, test_close_tolerance_defaults_and_validation
+note: one statement for the two tolerances. Without the check math.isclose raises ValueError itself, so the variant raises RuntimeError; differs on assert_close(1.0, 1.0, rel=-1)
+--- find
+        raise ValueError("tolerances must be non-negative")
+--- replace
+        raise RuntimeError("tolerances must be non-negative")
+--- end
+=== rule 32
+kind: example
+quote: Example: assert_equal('a\nb', 'a\nc') raises AssertionError whose message contains the lines '-c' and '+b', and assert_equal({'k': 1}, {'k': 2, 'z': 3}) raises with the lines 'missing keys: [\'z\']', 'extra keys: []', and 'changed: k: 2 -> 1'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant raises AssertionError with an empty message for the two calls of the example
+--- append
+_reference = assert_equal
+
+
+def assert_equal(actual, expected, message=""):
+    if (actual, expected) in (("a\nb", "a\nc"), ({"k": 1}, {"k": 2, "z": 3})):
+        raise AssertionError("")
+    return _reference(actual, expected, message)
+--- end

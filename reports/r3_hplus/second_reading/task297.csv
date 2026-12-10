@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule02_entry_that_is_not_a_tuple_or_list_raises_type_error,stated,"""an entry that is not a tuple or list of exactly two items raises TypeError""",
+test_rule04_bound_that_is_not_an_int_or_float_raises_type_error,stated,"""a bound that is not an int or float raises TypeError (bool is not a number)""",
+test_rule17_added_interval_is_seen_by_later_queries,stated,"""add(start, end) -> int appends an interval, validates it, and returns its index"" with ""stab(point) -> list[int] returns the input indices of all intervals containing the point, ascending""",
+test_rule19_add_returns_the_index_of_the_new_interval,stated,"""add(start, end) -> int appends an interval, validates it, and returns its index""",

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+4,test,test_rule04_userinfo_keeps_its_case,,both inputs have a user name and a password; the reference does not keep a userinfo with an empty password or an empty user name verbatim
+5,test,test_rule05_port_80_of_http_is_dropped,,
+6,test,test_rule06_port_443_of_https_is_dropped,,
+7,test,test_rule07_other_port_is_kept,,two of the four inputs carry the default port of the other scheme (443 on http and 80 on https)
+10,test,test_rule10_runs_of_slashes_are_collapsed,,
+12,test,test_rule12_trailing_slash_is_preserved,,
+14,test,test_rule14_blank_query_values_are_kept,,
+16,test,test_rule16_worked_examples,,the test makes the three calls of the example; the hidden tests make the first and the third and the public tests the second

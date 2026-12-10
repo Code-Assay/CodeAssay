@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule01_result_is_a_str,stated,"resolve(base: str, reference: str) -> str",
+test_rule02_colon_after_slash_is_not_a_scheme,stated,"an optional scheme (the text before the first ':' when it comes before any '/', '?', or '#')",
+test_rule03_colon_after_question_mark_is_not_a_scheme,stated,"the text before the first ':' when it comes before any '/', '?', or '#' [...] an empty reference path keeps the base path",
+test_rule04_colon_after_hash_is_not_a_scheme,stated,"the text before the first ':' when it comes before any '/', '?', or '#' [...] keeps the base query unless the reference has a query",
+test_rule06_authority_ends_at_question_mark,stated,"an optional authority (the text after a leading '//' up to the next '/', '?', or '#') [...] when the base has an authority and an empty path the result is '/' plus the reference path",
+test_rule07_authority_ends_at_hash,stated,"up to the next '/', '?', or '#' [...] an empty reference returns the base without its fragment",
+test_rule13_dot_segments_removed_when_reference_has_a_scheme,stated,"When the reference has a scheme it replaces everything, and its path has dot segments removed",
+test_rule17_dot_segments_removed_when_reference_has_an_authority,stated,"the authority, path with dot segments removed, and query come from the reference",
+test_rule24_empty_base_path_without_authority_gets_no_slash,stated,"when the base has an authority and an empty path the result is '/' plus the reference path, otherwise the base path up to and including its last '/' followed by the reference path",
+test_rule30_fragment_of_the_base_is_never_kept,stated,The fragment always comes from the reference,
+test_rule34_empty_query_keeps_its_question_mark,stated,a present but empty query or fragment keeps its '?' or '#',
+test_rule35_empty_fragment_keeps_its_hash,stated,a present but empty query or fragment keeps its '?' or '#',

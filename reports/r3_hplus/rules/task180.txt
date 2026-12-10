@@ -1,0 +1,268 @@
+task: task180
+=== rule 1
+kind: behavior
+quote: size must be an int [...] otherwise raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_file_size; public: -
+note: the variant accepts a size that is not an int, for example 1.5
+--- find
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+--- replace
+        if isinstance(size, bool) or size < 0:
+--- end
+=== rule 2
+kind: behavior
+quote: with size >= 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_file_size; public: -
+note: the variant accepts a negative size
+--- find
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+--- replace
+        if isinstance(size, bool) or not isinstance(size, int):
+--- end
+=== rule 3
+kind: behavior
+quote: (a bool is not a valid int)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_file_size; public: -
+--- find
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+--- replace
+        if not isinstance(size, int) or size < 0:
+--- end
+=== rule 4
+kind: behavior
+quote: name must be a [...] str [...] otherwise raise ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a name that is not a str; differs on File(42, 1). No test of either suite passes a name that is not a str. The check is shared with Directory, so the variant accepts such a name there too
+--- find
+    if not isinstance(name, str) or not name or "/" in name:
+--- replace
+    if isinstance(name, str) and (not name or "/" in name):
+--- end
+=== rule 5
+kind: behavior
+quote: non-empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_name
+note: the variant accepts the empty name; differs on File("", 1). No hidden test passes an invalid name
+--- find
+    if not isinstance(name, str) or not name or "/" in name:
+--- replace
+    if not isinstance(name, str) or "/" in name:
+--- end
+=== rule 6
+kind: behavior
+quote: with no '/' character
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_name
+note: the variant accepts a name with a slash; differs on File("a/b", 1)
+--- find
+    if not isinstance(name, str) or not name or "/" in name:
+--- replace
+    if not isinstance(name, str) or not name:
+--- end
+=== rule 7
+kind: behavior
+quote: File exposes attributes name and size
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement, not split by attribute. The variant keeps the size in an attribute of another name, so File("a.txt", 10).size raises AttributeError; the attribute name is left in place because the reference uses it inside Directory. No test of either suite reads an attribute of a File
+--- find
+        self.size = size
+--- replace
+        self._size = size
+--- find
+        return self.size
+--- replace
+        return self._size
+--- end
+=== rule 8
+kind: behavior
+quote: a method total_size() -> int returning its own size
+read: hidden=yes public=yes
+read_tests: hidden: test_file_total_size; public: test_worked_example, test_nested_recursion
+--- find
+        return self.size
+--- replace
+        return self.size + 1
+--- end
+=== rule 9
+kind: behavior
+quote: Class Directory(name: str) is a container whose name follows the same rules as File.name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_name
+note: the variant does not check the name of a Directory; differs on Directory("")
+--- find
+        self.name = _check_name(name)
+        self._children: list[File | Directory] = []
+--- replace
+        self.name = name
+        self._children: list[File | Directory] = []
+--- end
+=== rule 10
+kind: behavior
+quote: Directory.add(child) accepts a File
+read: hidden=yes public=yes
+read_tests: hidden: test_add_returns_self_for_chaining; public: test_worked_example, test_nested_recursion, test_list_paths_sorted, test_duplicate_name_raises
+note: the variant rejects a File child with TypeError
+--- find
+        if not isinstance(child, (File, Directory)):
+--- replace
+        if not isinstance(child, Directory):
+--- end
+=== rule 11
+kind: behavior
+quote: or Directory
+read: hidden=yes public=yes
+read_tests: hidden: test_directories_not_counted_as_files; public: test_worked_example, test_nested_recursion, test_duplicate_name_raises
+note: the variant rejects a Directory child with TypeError
+--- find
+        if not isinstance(child, (File, Directory)):
+--- replace
+        if not isinstance(child, File):
+--- end
+=== rule 12
+kind: behavior
+quote: and returns the Directory itself (to allow chaining)
+read: hidden=yes public=yes
+read_tests: hidden: test_add_returns_self_for_chaining, test_directories_not_counted_as_files; public: test_worked_example, test_nested_recursion, test_list_paths_sorted
+note: the variant returns None from add
+--- find
+        self._children.append(child)
+        return self
+--- replace
+        self._children.append(child)
+--- end
+=== rule 13
+kind: behavior
+quote: it raises TypeError if child is neither a File nor a Directory
+read: hidden=yes public=no
+read_tests: hidden: test_add_wrong_type_raises_typeerror; public: -
+--- find
+        if not isinstance(child, (File, Directory)):
+            raise TypeError("child must be a File or Directory")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: and raises ValueError if a child with the same name already exists in that directory
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_name_raises
+note: differs on d.add(File("dup", 1)); d.add(File("dup", 2)), which the variant accepts. No hidden test adds two children of one name
+--- find
+        if any(c.name == child.name for c in self._children):
+            raise ValueError(f"duplicate name: {child.name!r}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: Directory.total_size() -> int returns the sum of total_size() over all descendants (recursively)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_nested_recursion
+note: the variant sums the files that are direct children and leaves out the directories below; differs on the worked example (10 in place of 15). The hidden suite calls total_size of a Directory only on a directory that holds two empty directories. Read word by word, "the sum of total_size() over all descendants" would count a nested file once for each directory above it; the worked example (15, not 20) shows that each file counts once
+--- find
+        return sum(c.total_size() for c in self._children)
+--- replace
+        return sum(c.total_size() for c in self._children if isinstance(c, File))
+--- end
+=== rule 16
+kind: behavior
+quote: Directory.count_files() -> int returns the number of File leaves in the whole subtree
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_nested_recursion
+note: the variant counts the files that are direct children only; differs on the worked example (1 in place of 2). The hidden suite calls count_files only on a directory without any file
+--- find
+                total += c.count_files()
+--- replace
+                total += 0
+--- end
+=== rule 17
+kind: behavior
+quote: (Directory nodes are not counted)
+read: hidden=yes public=yes
+read_tests: hidden: test_directories_not_counted_as_files; public: test_worked_example, test_nested_recursion
+note: the variant counts each directory below as one
+--- find
+                total += c.count_files()
+--- replace
+                total += 1 + c.count_files()
+--- end
+=== rule 18
+kind: behavior
+quote: Directory.list_paths() -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_directories_not_counted_as_files; public: test_worked_example, test_nested_recursion, test_list_paths_sorted
+note: the return annotation is the only statement that the result is a list; the variant returns a tuple
+--- find
+        return sorted(paths)
+--- replace
+        return tuple(sorted(paths))
+--- end
+=== rule 19
+kind: behavior
+quote: returns the '/'-joined path
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_nested_recursion
+note: the variant joins the names by a backslash; differs on the worked example ("sub\b.txt"). The hidden suite calls list_paths only on a directory without any file
+--- find
+                paths.extend(f"{c.name}/{p}" for p in c.list_paths())
+--- replace
+                paths.extend(f"{c.name}\\{p}" for p in c.list_paths())
+--- end
+=== rule 20
+kind: behavior
+quote: of every File leaf in the subtree
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_nested_recursion
+note: the variant lists the files that are direct children only; differs on the worked example (['a.txt'])
+--- find
+                paths.extend(f"{c.name}/{p}" for p in c.list_paths())
+--- replace
+                pass
+--- end
+=== rule 21
+kind: behavior
+quote: relative to (and excluding) this directory's own name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example, test_nested_recursion, test_list_paths_sorted
+note: the variant starts every path with the name of the directory that is asked; differs on the worked example (['root/a.txt', 'root/sub/b.txt'])
+--- find
+                paths.append(c.name)
+--- replace
+                paths.append(f"{self.name}/{c.name}")
+--- find
+                paths.extend(f"{c.name}/{p}" for p in c.list_paths())
+--- replace
+                paths.extend(f"{self.name}/{p}" for p in c.list_paths())
+--- end
+=== rule 22
+kind: behavior
+quote: sorted lexicographically
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_recursion, test_list_paths_sorted
+note: the variant returns the paths in the order in which the children were added; differs on files added as zeta, alpha, mid
+--- find
+        return sorted(paths)
+--- replace
+        return paths
+--- end
+=== rule 23
+kind: example
+quote: For example: root = Directory('root'); root.add(File('a.txt', 10)).add(Directory('sub').add(File('b.txt', 5))); root.total_size() == 15; root.count_files() == 2; root.list_paths() == ['a.txt', 'sub/b.txt']
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example
+note: no hidden test builds the tree of the example. The variant returns 0 from total_size for the tree of the example
+--- append
+_reference = Directory
+
+
+class Directory(_reference):
+    def total_size(self):
+        result = super().total_size()
+        if self.name == "root" and result == 15 and super().list_paths() == ["a.txt", "sub/b.txt"]:
+            return 0
+        return result
+--- end

@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+13,test,test_rule13_average_ranks_are_floats,,the test also checks that one rank per value comes back so that the type check is not empty
+14,test,test_rule14_other_methods_return_ints,,checks all four other methods in both directions
+16,test,test_rule16_nan_value_raises_value_error,,
+17,test,test_rule17_value_that_is_not_a_number_raises_type_error,,the values of each call can be sorted among themselves so the TypeError can only come from the check
+18,none,,two_readings,"reading 1: bool is among the values that raise TypeError; reading 2: 'an int or float (bool included)' means that a bool counts as an int, so a bool value is accepted"

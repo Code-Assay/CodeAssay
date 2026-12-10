@@ -1,0 +1,442 @@
+task: task263
+=== rule 1
+kind: behavior
+quote: get() -> Any returns the current value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: test_one_set_releases_only_waiters_whose_predicate_matches
+note: the variant returns the initial value for ever
+--- find
+        self._value = initial
+--- replace
+        self._value = initial
+        self._initial = initial
+--- end
+--- find
+            return self._value
+--- replace
+            return self._initial
+--- end
+=== rule 2
+kind: behavior
+quote: version is a read-only [...] property
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the property a setter; no test assigns to version; differs on obs.version = 5; obs.version
+--- append
+def _set_version(self, number):
+    with self._cond:
+        self._version = number
+
+
+Observable.version = property(Observable.version.fget, _set_version)
+--- end
+=== rule 3
+kind: behavior
+quote: int property
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the version as a float of the same value, which every comparison of the tests accepts; differs on type(obs.version)
+--- find
+            return self._version
+--- replace
+            return float(self._version)
+--- end
+=== rule 4
+kind: behavior
+quote: starts at 0
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_none_values_and_watcher_receives_old_and_new; public: test_setting_an_equal_value_changes_nothing
+--- find
+        self._version = 0
+--- replace
+        self._version = 1
+--- end
+=== rule 5
+kind: behavior
+quote: set(value: Any) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns True after a change; no test looks at what set returns; differs on Observable(0).set(1)
+--- find
+            if first_error is not None:
+                raise first_error
+--- replace
+            if first_error is not None:
+                raise first_error
+            return True
+--- end
+=== rule 6
+kind: behavior
+quote: compares value with the current value using ==
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_setting_an_equal_value_changes_nothing
+note: the variant compares with "is"; differs on Observable(1).set(1.0) and on Observable([1]).set([1]); the equal values of the hidden tests (1 and 1, None and None) are also the same object
+--- find
+            if value == old:
+--- replace
+            if value is old:
+--- end
+=== rule 7
+kind: behavior
+quote: when they are equal nothing happens
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_none_values_and_watcher_receives_old_and_new; public: test_setting_an_equal_value_changes_nothing
+note: the variant treats every set as a change
+--- find
+            if value == old:
+                return
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: otherwise the value is replaced
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: test_setting_an_equal_value_changes_nothing
+note: the variant keeps the old value and does everything else
+--- find
+            self._value = value
+--- replace
+            pass
+--- end
+=== rule 9
+kind: behavior
+quote: version increases by 1
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_setting_an_equal_value_changes_nothing
+note: the variant adds 2
+--- find
+            self._version += 1
+--- replace
+            self._version += 2
+--- end
+=== rule 10
+kind: behavior
+quote: every waiting wait_for call is woken
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_waiter_is_released_by_a_set_from_another_thread
+note: the variant does not notify, so a blocked waiter sees the new value only when its timeout ends, or never without a timeout; the later sentences "wait_for blocks on a threading.Condition and never polls with sleep" and "a wait_for blocked in one thread returns True promptly after another thread sets a matching value" give the instruction and the observable side of this rule; no hidden test has a waiter in a second thread; differs on a waiter without timeout that is already blocked when another thread sets a matching value; the reader expected the public test to fail through its limit of one second, but in the run it passed: its two set calls follow the barrier at once, so the waiter usually has not begun to wait and finds the value at its first check (the public mark depends on thread scheduling)
+--- find
+            self._cond.notify_all()
+--- replace
+            pass
+--- end
+=== rule 11
+kind: behavior
+quote: every subscribed callback is called
+read: hidden=yes public=no
+read_tests: hidden: test_callbacks_run_in_subscription_order_and_middle_can_unsubscribe, test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant calls only the callback that was subscribed first; every public test subscribes one callback
+--- find
+            for _, callback in list(self._watchers):
+--- replace
+            for _, callback in list(self._watchers)[:1]:
+--- end
+=== rule 12
+kind: behavior
+quote: as callback(old, new)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_none_values_and_watcher_receives_old_and_new; public: test_setting_an_equal_value_changes_nothing
+note: the variant calls callback(new, old)
+--- find
+                    callback(old, value)
+--- replace
+                    callback(value, old)
+--- end
+=== rule 13
+kind: behavior
+quote: synchronously inside set [...] before set returns
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_callbacks_run_in_subscription_order_and_middle_can_unsubscribe; public: test_setting_an_equal_value_changes_nothing
+note: the variant runs the callbacks of a change at the start of the next call of set; set can then no longer re-raise an exception of a callback (rules 16 and 17), by necessity
+--- find
+            old = self._value
+--- replace
+            for late in self.__dict__.pop("_late", []):
+                late()
+            old = self._value
+--- end
+--- find
+            first_error = None
+            for _, callback in list(self._watchers):
+                try:
+                    callback(old, value)
+                except Exception as exc:
+                    if first_error is None:
+                        first_error = exc
+            if first_error is not None:
+                raise first_error
+--- replace
+            watchers = list(self._watchers)
+
+            def late():
+                for _, callback in watchers:
+                    try:
+                        callback(old, value)
+                    except Exception:
+                        pass
+
+            self.__dict__.setdefault("_late", []).append(late)
+--- end
+=== rule 14
+kind: behavior
+quote: in subscription order
+read: hidden=yes public=no
+read_tests: hidden: test_callbacks_run_in_subscription_order_and_middle_can_unsubscribe, test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant calls the callbacks in reverse order
+--- find
+            for _, callback in list(self._watchers):
+--- replace
+            for _, callback in list(self._watchers)[::-1]:
+--- end
+=== rule 15
+kind: behavior
+quote: When a callback raises, the remaining callbacks still run
+read: hidden=yes public=no
+read_tests: hidden: test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant lets the exception leave set at once
+--- find
+                except Exception as exc:
+                    if first_error is None:
+                        first_error = exc
+--- replace
+                except Exception:
+                    raise
+--- end
+=== rule 16
+kind: behavior
+quote: the first exception raised
+read: hidden=yes public=no
+read_tests: hidden: test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant re-raises the last exception
+--- find
+                    if first_error is None:
+                        first_error = exc
+--- replace
+                    first_error = exc
+--- end
+=== rule 17
+kind: behavior
+quote: is re-raised by set after all callbacks ran
+read: hidden=yes public=no
+read_tests: hidden: test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant swallows the exceptions of the callbacks
+--- find
+            if first_error is not None:
+                raise first_error
+--- replace
+            pass
+--- end
+=== rule 18
+kind: behavior
+quote: the value and version changes stay in place
+read: hidden=yes public=no
+read_tests: hidden: test_raising_callback_does_not_stop_others_and_first_error_is_reraised; public: -
+note: the variant takes both changes back before it re-raises
+--- find
+            if first_error is not None:
+                raise first_error
+--- replace
+            if first_error is not None:
+                self._value = old
+                self._version -= 1
+                raise first_error
+--- end
+=== rule 19
+kind: behavior
+quote: calling it removes that subscription
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_callbacks_run_in_subscription_order_and_middle_can_unsubscribe; public: -
+note: the variant returns a function that does nothing; partial: no test subscribes the same callback twice, so a removal by callback (not by subscription) is not told apart
+--- find
+                self._watchers = [
+                    entry for entry in self._watchers if entry[0] is not token
+                ]
+--- replace
+                pass
+--- end
+=== rule 20
+kind: behavior
+quote: calling it a second time does nothing
+read: hidden=yes public=no
+read_tests: hidden: test_unsubscribing_twice_is_a_no_op_and_keeps_other_watchers; public: -
+note: the variant raises ValueError when the subscription is no longer there
+--- find
+            with self._cond:
+                self._watchers = [
+--- replace
+            with self._cond:
+                if all(entry[0] is not token for entry in self._watchers):
+                    raise ValueError("not subscribed")
+                self._watchers = [
+--- end
+=== rule 21
+kind: behavior
+quote: returns True as soon as predicate(value) is true, checking it at once
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_none_values_and_watcher_receives_old_and_new; public: test_setting_an_equal_value_changes_nothing, test_wait_for_times_out_and_zero_timeout_checks_once
+note: a variant that does not check at once would block for ever on the hidden call without timeout, so the variant of step 2 returns False when the predicate is true at the first check
+--- find
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- replace
+            if predicate(self._value):
+                return False
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- end
+=== rule 22
+kind: behavior
+quote: and again after every change
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks at once, waits for one notification or for the timeout, checks once more and returns that result, so a change that does not match ends the wait with False; differs on a waiter for v == 2 when another thread calls set(1), lets the waiter run, and then calls set(2); no hidden test has a waiter in a second thread; the public test with set(4); set(5) makes both calls back to back, so the waiter usually wakes only after the second one and the public mark depends on thread scheduling
+repeat: 3
+--- find
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- replace
+            if predicate(self._value):
+                return True
+            if timeout is not None and timeout <= 0:
+                return False
+            self._cond.wait(timeout)
+            return bool(predicate(self._value))
+--- end
+=== rule 23
+kind: behavior
+quote: or False when timeout seconds elapse first
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_wait_for_times_out_and_zero_timeout_checks_once, test_one_set_releases_only_waiters_whose_predicate_matches
+note: the variant raises TimeoutError when the timeout ends; the later sentence "a waiter whose predicate never matches returns False after its timeout" repeats this rule
+--- find
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- replace
+            if not self._cond.wait_for(lambda: predicate(self._value), timeout):
+                raise TimeoutError("the predicate did not become true")
+            return True
+--- end
+=== rule 24
+kind: behavior
+quote: timeout None waits without limit
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats None like 0 and checks once; every call without timeout in the tests has a predicate that is true at once or that raises; differs on a call without timeout whose predicate is false: the reference is still waiting after any time, the variant returns False at once
+--- find
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- replace
+            return bool(self._cond.wait_for(lambda: predicate(self._value), 0 if timeout is None else timeout))
+--- end
+=== rule 25
+kind: behavior
+quote: timeout 0 checks once
+read: hidden=yes public=yes
+read_tests: hidden: test_none_values_and_watcher_receives_old_and_new; public: test_setting_an_equal_value_changes_nothing, test_wait_for_times_out_and_zero_timeout_checks_once
+note: the variant returns False for timeout 0 without a check
+--- find
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- replace
+            if timeout == 0:
+                return False
+            return bool(self._cond.wait_for(lambda: predicate(self._value), timeout))
+--- end
+=== rule 26
+kind: behavior
+quote: the comparison, the replacement and the callbacks all happen while that lock is held, so the callbacks of different set calls from different threads never interleave
+read: hidden=yes public=no
+read_tests: hidden: test_concurrent_sets_keep_callbacks_chained_and_version_exact; public: -
+note: implementation instruction with its stated consequence; the later sentence "when many threads set distinct values at once every callback receives as old exactly the new value of the previous callback and version equals the number of callback calls" is the observable side of this rule; the variant holds the lock only for the notification, so the mark depends on thread scheduling; the public suite defines the two helpers for this check and does not use them
+repeat: 3
+--- find
+        with self._cond:
+            old = self._value
+--- replace
+        with _NoLock():
+            old = self._value
+--- end
+--- find
+            self._cond.notify_all()
+--- replace
+            with self._cond:
+                self._cond.notify_all()
+--- end
+--- append
+class _NoLock:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_info):
+        return False
+--- end
+=== rule 27
+kind: behavior
+quote: A callback may itself call set on the same observable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_from_inside_a_callback_completes_before_the_outer_callback_continues
+note: a lock that is not reentrant would block for ever, so the variant raises RuntimeError when set is called from a callback of the same observable; differs on a callback that calls obs.set; no hidden callback calls set
+--- find
+            old = self._value
+--- replace
+            if self.__dict__.get("_busy"):
+                raise RuntimeError("set called from a callback")
+            old = self._value
+--- end
+--- find
+            first_error = None
+--- replace
+            first_error = None
+            self._busy = True
+--- end
+--- find
+            if first_error is not None:
+                raise first_error
+--- replace
+            self._busy = False
+            if first_error is not None:
+                raise first_error
+--- end
+=== rule 28
+kind: behavior
+quote: that nested set completes, including its callbacks, before the outer callback continues
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_from_inside_a_callback_completes_before_the_outer_callback_continues
+note: the variant puts a set that a callback makes aside and carries it out when the callbacks of the outer set are done; differs on the order of the calls when a callback calls obs.set
+--- find
+            old = self._value
+--- replace
+            if self.__dict__.get("_busy"):
+                self._queued.append(value)
+                return
+            old = self._value
+--- end
+--- find
+            first_error = None
+--- replace
+            first_error = None
+            self._busy = True
+            self._queued = []
+--- end
+--- find
+            if first_error is not None:
+                raise first_error
+--- replace
+            self._busy = False
+            for queued in self._queued:
+                self.set(queued)
+            if first_error is not None:
+                raise first_error
+--- end
+=== rule 29
+kind: example
+quote: Example: obs = Observable(0); seen = []; unsub = obs.watch(lambda old, new: seen.append((old, new))); obs.set(1); obs.set(1); obs.set(2); obs.version is 2; seen is [(0, 1), (1, 2)]; obs.get() is 2; unsub(); obs.set(3); seen is still [(0, 1), (1, 2)]; obs.version is 3; obs.wait_for(lambda v: v == 3) is True; obs.wait_for(lambda v: v > 10, timeout=0.01) is False.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns True from the last call of the example (timeout 0.01 at value 3 and version 3), which no other test makes
+--- append
+_reference_wait_for = Observable.wait_for
+
+
+def _wait_for(self, predicate, timeout=None):
+    if timeout == 0.01 and self.version == 3 and self.get() == 3:
+        return True
+    return _reference_wait_for(self, predicate, timeout)
+
+
+Observable.wait_for = _wait_for
+--- end

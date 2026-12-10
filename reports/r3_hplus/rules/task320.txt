@@ -1,0 +1,382 @@
+task: task320
+=== rule 1
+kind: behavior
+quote: a non-dict store raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_dict_store_raises_type_error; public: -
+--- find
+        if not isinstance(store, dict):
+            raise TypeError("store must be a dict")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: register_new(self, key, value) -> None [...] register_dirty(self, key, value) -> None [...] register_removed(self, key) -> None [...] commit(self) -> None [...] rollback(self) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotations of the five methods, taken as one rule; the variant makes all five return True; differs on UnitOfWork({}).register_new("k", 1), which returns True in the variant. The annotation "pending(self) -> dict" is no rule of its own, since the prose shows the dict.
+--- append
+def _with_result(method):
+    def wrapper(self, *args, **kwargs):
+        method(self, *args, **kwargs)
+        return True
+
+    return wrapper
+
+
+for _name in ("register_new", "register_dirty", "register_removed", "commit", "rollback"):
+    setattr(UnitOfWork, _name, _with_result(getattr(UnitOfWork, _name)))
+--- end
+=== rule 3
+kind: behavior
+quote: records a new key
+read: hidden=yes public=yes
+read_tests: hidden: test_context_manager_commits_on_normal_exit, test_pending_lists_are_sorted; public: test_new_dirty_removed_commit_together, test_register_new_rejects_existing_and_pending_keys
+note: the variant records nothing in register_new
+--- find
+            raise KeyError(key)
+        self._new[key] = value
+--- replace
+            raise KeyError(key)
+--- end
+=== rule 4
+kind: behavior
+quote: it raises KeyError when the key is in the store
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_register_new_rejects_existing_and_pending_keys
+note: differs on UnitOfWork({"a": 1}).register_new("a", 5), which raises nothing in the variant
+--- find
+        if key in self._store or key in self._new:
+--- replace
+        if key in self._new:
+--- end
+=== rule 5
+kind: behavior
+quote: or is already pending as new
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_register_new_rejects_existing_and_pending_keys
+note: differs on register_new("b", 2); register_new("b", 3), where the second call raises nothing in the variant
+--- find
+        if key in self._store or key in self._new:
+--- replace
+        if key in self._store:
+--- end
+=== rule 6
+kind: behavior
+quote: for a key pending as new it replaces the pending value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dirty_on_new_key_replaces_pending_value
+note: the variant keeps the first pending value; differs on register_new("b", 2); register_dirty("b", 3); commit(), after which the store holds 2 for "b" in the variant. "records a new value for a known key" opens the list of the two cases and has no rule of its own.
+--- find
+        if key in self._new:
+            self._new[key] = value
+--- replace
+        if key in self._new:
+            pass
+--- end
+=== rule 7
+kind: behavior
+quote: for a store key it records the value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_context_manager_commits_on_normal_exit; public: test_new_dirty_removed_commit_together
+--- find
+            self._dirty[key] = value
+--- replace
+            pass
+--- end
+=== rule 8
+kind: behavior
+quote: replacing any earlier dirty value
+read: hidden=yes public=no
+read_tests: hidden: test_commit_clears_tracking_and_second_commit_is_noop; public: -
+note: the variant keeps the earliest dirty value
+--- find
+            self._dirty[key] = value
+--- replace
+            self._dirty.setdefault(key, value)
+--- end
+=== rule 9
+kind: behavior
+quote: register_dirty [...] it raises KeyError for an unknown key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dirty_and_removed_unknown_key_raise_key_error
+note: the variant records a dirty value for a key that is not known; differs on UnitOfWork({"a": 1}).register_dirty("x", 1), which raises nothing in the variant
+--- find
+        elif key in self._store and key not in self._removed:
+            self._dirty[key] = value
+--- replace
+        elif key not in self._removed:
+            self._dirty[key] = value
+--- end
+=== rule 10
+kind: behavior
+quote: or for a key pending removal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_removal_and_dirty_on_removed_raise
+note: differs on UnitOfWork({"a": 1}): register_removed("a"); register_dirty("a", 6), where the second call raises nothing in the variant
+--- find
+        elif key in self._store and key not in self._removed:
+            self._dirty[key] = value
+--- replace
+        elif key in self._store:
+            self._dirty[key] = value
+--- end
+=== rule 11
+kind: behavior
+quote: drops a key pending as new without touching the store
+read: hidden=yes public=no
+read_tests: hidden: test_removing_a_new_key_drops_it; public: -
+note: the variant leaves the key pending as new. "without touching the store" adds no case here, since a key pending as new is not in the store (it belongs to rule 16).
+--- find
+            del self._new[key]
+--- replace
+            pass
+--- end
+=== rule 12
+kind: behavior
+quote: for a store key it marks the key removed
+read: hidden=yes public=yes
+read_tests: hidden: test_pending_lists_are_sorted; public: test_new_dirty_removed_commit_together, test_double_removal_and_dirty_on_removed_raise
+note: partial: the only hidden test that fails sees the mark through pending(); no hidden test commits a removal (rule 19)
+--- find
+            self._removed.add(key)
+--- replace
+            pass
+--- end
+=== rule 13
+kind: behavior
+quote: and discards any pending dirty value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_removal_and_dirty_on_removed_raise
+note: differs on UnitOfWork({"a": 1}): register_dirty("a", 5); register_removed("a"); pending()["dirty"], which is ["a"] in the variant. The store after commit is the same, since removals are applied after dirty values.
+--- find
+            self._removed.add(key)
+            self._dirty.pop(key, None)
+--- replace
+            self._removed.add(key)
+--- end
+=== rule 14
+kind: behavior
+quote: register_removed [...] it raises KeyError for an unknown key
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dirty_and_removed_unknown_key_raise_key_error
+note: differs on UnitOfWork({"a": 1}).register_removed("x"), which raises nothing in the variant
+--- find
+        elif key in self._store and key not in self._removed:
+            self._removed.add(key)
+--- replace
+        elif key not in self._removed:
+            self._removed.add(key)
+--- end
+=== rule 15
+kind: behavior
+quote: or a key already pending removal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_removal_and_dirty_on_removed_raise
+note: differs on UnitOfWork({"a": 1}): register_removed("a"); register_removed("a"), where the second call raises nothing in the variant
+--- find
+        elif key in self._store and key not in self._removed:
+            self._removed.add(key)
+--- replace
+        elif key in self._store:
+            self._removed.add(key)
+--- end
+=== rule 16
+kind: behavior
+quote: Reading the store during the unit of work shows the unchanged data
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_context_manager_commits_on_normal_exit; public: test_new_dirty_removed_commit_together
+note: the variant writes a dirty value of a store key to the store at once. "applies them only on commit" in the first sentence says the same. partial: no hidden test reads the store after register_removed and before commit.
+--- find
+            self._dirty[key] = value
+--- replace
+            self._dirty[key] = value
+            self._store[key] = value
+--- end
+=== rule 17
+kind: behavior
+quote: applies all pending changes to the store in the order new
+read: hidden=yes public=yes
+read_tests: hidden: test_context_manager_commits_on_normal_exit; public: test_new_dirty_removed_commit_together, test_dirty_on_new_key_replaces_pending_value
+note: the three named kinds of pending changes are three rules (17 to 19); the variant does not write the new keys on commit
+--- find
+        for key, value in self._new.items():
+            self._store[key] = value
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: applies all pending changes to the store [...] then dirty
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_context_manager_commits_on_normal_exit, test_commit_clears_tracking_and_second_commit_is_noop; public: test_new_dirty_removed_commit_together
+note: the variant does not write the dirty values on commit
+--- find
+        for key, value in self._dirty.items():
+            self._store[key] = value
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: applies all pending changes to the store [...] then removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_new_dirty_removed_commit_together
+note: the variant does not remove the marked keys on commit; differs on UnitOfWork({"a": 1, "c": 3}): register_removed("c"); commit(), after which the store still holds "c" in the variant
+--- find
+        for key in self._removed:
+            self._store.pop(key, None)
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: in the order new, then dirty, then removed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant applies removed, then dirty, then new. By the other rules a key is pending in at most one of the three groups and a key pending as new is not in the store, so both orders give the same store as long as only the unit of work is used. They differ only when the caller changes the store between two calls, for example store = {"a": 1}; register_dirty("a", 2); del store["a"]; register_new("a", 5); commit(), which leaves 2 in the reference and 5 in the variant. The description speaks only of reading the store during the unit of work.
+--- find
+        for key, value in self._new.items():
+            self._store[key] = value
+        for key, value in self._dirty.items():
+            self._store[key] = value
+        for key in self._removed:
+            self._store.pop(key, None)
+--- replace
+        for key in self._removed:
+            self._store.pop(key, None)
+        for key, value in self._dirty.items():
+            self._store[key] = value
+        for key, value in self._new.items():
+            self._store[key] = value
+--- end
+=== rule 21
+kind: behavior
+quote: and then clears the tracking
+read: hidden=yes public=no
+read_tests: hidden: test_commit_clears_tracking_and_second_commit_is_noop, test_context_manager_commits_on_normal_exit; public: -
+--- find
+            self._store.pop(key, None)
+        self.rollback()
+--- replace
+            self._store.pop(key, None)
+--- end
+=== rule 22
+kind: behavior
+quote: rollback [...] clears the tracking
+read: hidden=yes public=yes
+read_tests: hidden: test_rollback_leaves_store_untouched; public: test_context_manager_rolls_back_and_propagates
+note: the rule is "rollback clears the tracking"; the variant makes rollback do nothing, and commit clears the tracking by itself
+--- find
+            self._store.pop(key, None)
+        self.rollback()
+--- replace
+            self._store.pop(key, None)
+        self._new.clear()
+        self._dirty.clear()
+        self._removed.clear()
+--- find
+    def rollback(self) -> None:
+        self._new.clear()
+        self._dirty.clear()
+        self._removed.clear()
+--- replace
+    def rollback(self) -> None:
+        pass
+--- end
+=== rule 23
+kind: behavior
+quote: rollback [...] without touching the store
+read: hidden=yes public=yes
+read_tests: hidden: test_rollback_leaves_store_untouched; public: test_context_manager_rolls_back_and_propagates
+note: the rule is "rollback does not touch the store"; the variant writes the keys pending as new to the store before it clears the tracking (commit has written them already, so commit is unchanged)
+--- find
+    def rollback(self) -> None:
+--- replace
+    def rollback(self) -> None:
+        for key, value in self._new.items():
+            self._store[key] = value
+--- end
+=== rule 24
+kind: behavior
+quote: returns {'new': [...], 'dirty': [...], 'removed': [...]}
+read: hidden=yes public=yes
+read_tests: hidden: test_rollback_leaves_store_untouched, test_pending_lists_are_sorted; public: test_register_new_rejects_existing_and_pending_keys
+note: the three "[...]" of this quote stand in the description itself. The variant names the first key "added".
+--- find
+            "new": sorted(self._new),
+--- replace
+            "added": sorted(self._new),
+--- end
+=== rule 25
+kind: behavior
+quote: with each list holding sorted keys
+read: hidden=yes public=no
+read_tests: hidden: test_pending_lists_are_sorted; public: -
+note: the variant lists the keys in the order of registration; no public test has two keys in one list
+--- find
+            "new": sorted(self._new),
+            "dirty": sorted(self._dirty),
+            "removed": sorted(self._removed),
+--- replace
+            "new": list(self._new),
+            "dirty": list(self._dirty),
+            "removed": list(self._removed),
+--- end
+=== rule 26
+kind: behavior
+quote: __enter__ returns the unit of work
+read: hidden=yes public=yes
+read_tests: hidden: test_context_manager_commits_on_normal_exit; public: test_context_manager_rolls_back_and_propagates
+--- find
+        return self
+--- replace
+        return None
+--- end
+=== rule 27
+kind: behavior
+quote: a normal exit commits
+read: hidden=yes public=no
+read_tests: hidden: test_context_manager_commits_on_normal_exit; public: -
+--- find
+            self.commit()
+--- replace
+            pass
+--- end
+=== rule 28
+kind: behavior
+quote: and an exception rolls back
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_rolls_back_and_propagates
+note: the variant leaves the tracking as it is when the block raises; differs on with UnitOfWork({"a": 1}) as uow: uow.register_new("b", 2); raise RuntimeError, after which pending()["new"] is ["b"] in the variant
+--- find
+            self.rollback()
+--- replace
+            pass
+--- end
+=== rule 29
+kind: behavior
+quote: and propagates
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_context_manager_rolls_back_and_propagates
+note: the variant swallows the exception; differs on with UnitOfWork({}): raise RuntimeError("boom"), which raises nothing in the variant
+--- find
+        return False
+--- replace
+        return True
+--- end
+=== rule 30
+kind: example
+quote: Example: store = {'a': 1}; uow = UnitOfWork(store); uow.register_dirty('a', 2); store['a'] == 1; uow.commit(); store['a'] == 2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant records 3 in place of 2 for the calls of the example only
+--- append
+_reference_register_dirty = UnitOfWork.register_dirty
+
+
+def _register_dirty(self, key, value):
+    if key == "a" and value == 2 and self._store == {"a": 1}:
+        value = 3
+    _reference_register_dirty(self, key, value)
+
+
+UnitOfWork.register_dirty = _register_dirty
+--- end

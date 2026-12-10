@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+2,test,test_rule02_result_is_an_int,,the type is stated in the prose (into an int) and in the signature
+4,test,test_rule04_runs_of_whitespace_between_words,,no leading or trailing whitespace in the inputs since the description states only that whitespace runs separate words
+10,test,test_rule10_each_word_from_one_through_nineteen,,every word of the stated range alone
+14,test,test_rule14_bare_hundred_means_one_hundred,,the first input is also in the public test since it is the plain case of the rule
+18,test,test_rule18_bare_scale_word_means_one_times_the_scale,,
+19,test,test_rule19_misordered_scale_word_raises_value_error,,
+20,test,test_rule20_repeated_scale_word_raises_value_error,,
+21,test,test_rule21_hundred_after_a_word_from_ten_to_nineteen_is_rejected,,asserts any exception since the description names no exception type for this case
+22,test,test_rule22_hundred_after_a_tens_word_is_rejected,,asserts any exception since the description names no exception type for this case
+25,test,test_rule25_second_hundred_in_a_group_raises_value_error,,
+26,test,test_rule26_unit_word_that_cannot_follow_raises_value_error,,
+27,test,test_rule27_tens_word_that_cannot_follow_raises_value_error,,
+28,test,test_rule28_zero_with_another_number_word_raises_value_error,,
+29,test,test_rule29_non_str_input_raises_type_error,,

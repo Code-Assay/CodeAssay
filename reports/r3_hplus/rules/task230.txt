@@ -1,0 +1,422 @@
+task: task230
+# "with row_id bound as a parameter" is an implementation instruction without a stated consequence, and no
+# int row_id exists on which a query with the id written into the text differs, so it is no rule. The
+# annotation "-> dict | None" of get repeats rules 1 and 5. Two tests assert more than the description
+# states: the hidden test test_bool_max_entries_raises_value_error (ValueError for max_entries True) and
+# the public test test_sql_error_in_update_leaves_no_open_transaction (an SQL error of the UPDATE).
+=== rule 1
+kind: behavior
+quote: returns the row as a dict of column name to value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_below_one_raises, test_update_persists_and_binds_values; public: test_repeated_gets_hit_the_cache, test_returned_dict_is_a_copy, test_hit_refreshes_recency_so_lru_is_evicted
+note: the variant keys the dict by the position of the column
+--- find
+        row = dict(zip([d[0] for d in cur.description], found))
+--- replace
+        row = dict(enumerate(found))
+--- end
+=== rule 2
+kind: behavior
+quote: stores [...] the row under row_id
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row; public: test_repeated_gets_hit_the_cache, test_returned_dict_is_a_copy, test_hit_refreshes_recency_so_lru_is_evicted, test_invalidate_all_forces_misses_but_keeps_counters
+note: the variant stores nothing, so every get is a miss. The qualifier "a copy of" is rule 3
+--- find
+        self._cache[row_id] = dict(row)
+--- replace
+        pass
+--- end
+=== rule 3
+kind: behavior
+quote: a copy of the row [...] so mutating a dict returned by get never changes what a later get returns
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_returned_dict_is_a_copy
+note: the dict returned by a miss. The variant stores the dict that it returns; differs on first = get(1); first["name"] = "x"; get(1)
+--- find
+        self._cache[row_id] = dict(row)
+--- replace
+        self._cache[row_id] = row
+--- end
+=== rule 4
+kind: behavior
+quote: and counts one miss
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row, test_update_persists_and_binds_values; public: test_repeated_gets_hit_the_cache, test_hit_refreshes_recency_so_lru_is_evicted, test_invalidate_all_forces_misses_but_keeps_counters
+note: the miss that finds a row. The variant counts a miss only when no row has the id
+--- find
+        self.misses += 1
+--- replace
+--- end
+--- find
+        if found is None:
+            return None
+--- replace
+        if found is None:
+            self.misses += 1
+            return None
+--- end
+=== rule 5
+kind: behavior
+quote: when no row has that id it returns None
+read: hidden=yes public=no
+read_tests: hidden: test_missing_row_returns_none_and_is_not_cached, test_update_missing_row_raises_key_error; public: -
+note: the variant returns an empty dict
+--- find
+        if found is None:
+            return None
+--- replace
+        if found is None:
+            return {}
+--- end
+=== rule 6
+kind: behavior
+quote: when no row has that id it [...] counts one miss
+read: hidden=yes public=no
+read_tests: hidden: test_missing_row_returns_none_and_is_not_cached; public: -
+note: the variant counts a miss only when a row is found
+--- find
+        self.misses += 1
+--- replace
+--- end
+--- find
+        row = dict(zip([d[0] for d in cur.description], found))
+--- replace
+        self.misses += 1
+        row = dict(zip([d[0] for d in cur.description], found))
+--- end
+=== rule 7
+kind: behavior
+quote: and stores nothing
+read: hidden=yes public=no
+read_tests: hidden: test_missing_row_returns_none_and_is_not_cached; public: -
+note: the variant stores None under an id without a row, so a second get of that id is a hit
+--- find
+            return dict(self._cache[row_id])
+--- replace
+            cached = self._cache[row_id]
+            return None if cached is None else dict(cached)
+--- end
+--- find
+        if found is None:
+            return None
+--- replace
+        if found is None:
+            if len(self._cache) >= self._max:
+                self._cache.popitem(last=False)
+                self.evictions += 1
+            self._cache[row_id] = None
+            return None
+--- end
+=== rule 8
+kind: behavior
+quote: On a cache hit it counts one hit
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row; public: test_repeated_gets_hit_the_cache, test_returned_dict_is_a_copy, test_hit_refreshes_recency_so_lru_is_evicted, test_invalidate_all_forces_misses_but_keeps_counters, test_empty_changes_raises_and_keeps_cache
+--- find
+            self.hits += 1
+--- replace
+            pass
+--- end
+=== rule 9
+kind: behavior
+quote: returns a fresh copy of the cached dict, so mutating a dict returned by get never changes what a later get returns
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the dict returned by a hit. The variant returns the cached dict itself; differs on get(1); hit = get(1); hit["name"] = "x"; get(1). The public test changes only the dict of the miss
+--- find
+            return dict(self._cache[row_id])
+--- replace
+            return self._cache[row_id]
+--- end
+=== rule 10
+kind: behavior
+quote: The cache holds at most max_entries rows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row; public: test_hit_refreshes_recency_so_lru_is_evicted
+note: the variant holds max_entries + 1 rows
+--- find
+        if len(self._cache) >= self._max:
+--- replace
+        if len(self._cache) > self._max:
+--- end
+=== rule 11
+kind: behavior
+quote: the least recently used entry is removed first
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_hit_refreshes_recency_so_lru_is_evicted
+note: the variant removes the most recently used entry
+--- find
+            self._cache.popitem(last=False)
+--- replace
+            self._cache.popitem(last=True)
+--- end
+=== rule 12
+kind: behavior
+quote: and evictions is incremented
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row; public: test_hit_refreshes_recency_so_lru_is_evicted
+--- find
+            self.evictions += 1
+--- replace
+            pass
+--- end
+=== rule 13
+kind: behavior
+quote: every get that hits [...] makes that row the most recently used
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hit_refreshes_recency_so_lru_is_evicted
+note: the variant removes entries in the order in which they were stored. In every hidden test the entry that was hit is also the one stored last or the cache has one entry; differs on max_entries 2 with get(1); get(2); get(1); get(3); get(1), where the last get is a hit in the reference
+--- find
+            self._cache.move_to_end(row_id)
+--- replace
+            pass
+--- end
+=== rule 14
+kind: behavior
+quote: or stores a row makes that row the most recently used
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant puts a stored row at the least recently used end, so it is the next entry to be removed
+--- find
+        self._cache[row_id] = dict(row)
+--- replace
+        self._cache[row_id] = dict(row)
+        self._cache.move_to_end(row_id, last=False)
+--- end
+=== rule 15
+kind: behavior
+quote: update(row_id: int, changes: dict) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation. The variant returns the number of updated rows; no test looks at the result of update
+--- find
+        self._cache.pop(row_id, None)
+--- replace
+        self._cache.pop(row_id, None)
+        return cur.rowcount
+--- end
+=== rule 16
+kind: behavior
+quote: runs an UPDATE that sets the given columns to their values
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sets only the first of the given columns. Every test passes one column, and the table of the tests has one column besides id; differs on a table with the columns label and qty and changes {"qty": 11, "label": "x"}
+--- find
+        assignments = ", ".join(f"{_ident(name)} = ?" for name in changes)
+--- replace
+        assignments = [f"{_ident(name)} = ?" for name in changes][0]
+--- end
+--- find
+                list(changes.values()) + [row_id],
+--- replace
+                list(changes.values())[:1] + [row_id],
+--- end
+=== rule 17
+kind: behavior
+quote: with all values bound as parameters
+read: hidden=yes public=no
+read_tests: hidden: test_update_persists_and_binds_values; public: -
+note: the variant writes the values into the SQL text between single quotes
+--- find
+        assignments = ", ".join(f"{_ident(name)} = ?" for name in changes)
+--- replace
+        assignments = ", ".join(f"{_ident(name)} = '{value}'" for name, value in changes.items())
+--- end
+--- find
+                list(changes.values()) + [row_id],
+--- replace
+                [row_id],
+--- end
+=== rule 18
+kind: behavior
+quote: and removes row_id from the cache
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_update_persists_and_binds_values; public: -
+note: in the public tests the updated row is not in the cache at the time of the update
+--- find
+        self._cache.pop(row_id, None)
+--- replace
+        pass
+--- end
+=== rule 19
+kind: behavior
+quote: it commits when the connection had no open transaction when update was called
+read: hidden=yes public=no
+read_tests: hidden: test_update_on_an_idle_connection_commits_for_other_connections; public: -
+note: the release of the outermost savepoint already commits, so the variant opens the transaction with BEGIN and leaves out the commit after a successful update
+--- find
+        started = not self._conn.in_transaction
+--- replace
+        started = not self._conn.in_transaction
+        if started:
+            self._conn.execute("BEGIN")
+--- end
+--- find
+        if started:
+            self._conn.commit()
+        self._cache.pop(row_id, None)
+--- replace
+        self._cache.pop(row_id, None)
+--- end
+=== rule 20
+kind: behavior
+quote: inside a caller transaction it leaves that transaction open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant commits in every case. No hidden test calls update while a transaction is open; differs on an update after an INSERT of the caller, where conn.in_transaction is False afterwards
+--- find
+        started = not self._conn.in_transaction
+--- replace
+        started = True
+--- end
+=== rule 21
+kind: behavior
+quote: When no row has that id it raises KeyError
+read: hidden=yes public=yes
+read_tests: hidden: test_update_missing_row_raises_key_error; public: test_update_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant returns without an error
+--- find
+            raise KeyError(row_id)
+--- replace
+            return
+--- end
+=== rule 22
+kind: behavior
+quote: and changes nothing
+read: hidden=yes public=no
+read_tests: hidden: test_update_missing_row_raises_key_error; public: -
+note: the variant inserts a row with the missing id before it raises KeyError
+--- find
+            raise KeyError(row_id)
+--- replace
+            self._conn.execute(f"INSERT INTO {self._table} (id) VALUES (?)", (row_id,))
+            if started:
+                self._conn.commit()
+            raise KeyError(row_id)
+--- end
+=== rule 23
+kind: behavior
+quote: it never undoes changes the caller made earlier in an open transaction
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_update_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant rolls back the whole transaction when no row has the id and opens a new one, so that rule 20 stays intact; differs on an INSERT of the caller followed by update(42, ...), after which the inserted row is gone
+--- find
+            self._conn.execute("ROLLBACK TO SAVEPOINT rowcache_update")
+            self._conn.execute("RELEASE SAVEPOINT rowcache_update")
+            if started and self._conn.in_transaction:
+                self._conn.commit()
+            raise KeyError(row_id)
+--- replace
+            self._conn.rollback()
+            if not started:
+                self._conn.execute("BEGIN")
+            raise KeyError(row_id)
+--- end
+=== rule 24
+kind: behavior
+quote: invalidate_all() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation. The variant returns the number of removed entries; no test looks at the result of invalidate_all
+--- find
+        self._cache.clear()
+--- replace
+        removed = len(self._cache)
+        self._cache.clear()
+        return removed
+--- end
+=== rule 25
+kind: behavior
+quote: empties the cache
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalidate_all_forces_misses_but_keeps_counters
+note: no hidden test calls invalidate_all; differs on get(1); invalidate_all(); get(1), where the second get is a hit in the variant
+--- find
+        self._cache.clear()
+--- replace
+        pass
+--- end
+=== rule 26
+kind: behavior
+quote: The attributes hits, misses, and evictions are integer counters starting at 0
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_max_entries_one_evicts_on_every_new_row, test_missing_row_returns_none_and_is_not_cached; public: test_hit_refreshes_recency_so_lru_is_evicted, test_invalidate_all_forces_misses_but_keeps_counters
+note: the variant starts evictions at 1
+--- find
+        self.evictions = 0
+--- replace
+        self.evictions = 1
+--- end
+=== rule 27
+kind: behavior
+quote: and are never reset by invalidation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalidate_all_forces_misses_but_keeps_counters
+note: the variant sets the three counters to 0 in invalidate_all; no hidden test calls invalidate_all
+--- find
+        self._cache.clear()
+--- replace
+        self._cache.clear()
+        self.hits = self.misses = self.evictions = 0
+--- end
+=== rule 28
+kind: behavior
+quote: max_entries less than 1 raises ValueError in the constructor
+read: hidden=yes public=no
+read_tests: hidden: test_max_entries_below_one_raises; public: -
+--- find
+        if isinstance(max_entries, bool) or not isinstance(max_entries, int) or max_entries < 1:
+--- replace
+        if isinstance(max_entries, bool) or not isinstance(max_entries, int):
+--- end
+=== rule 29
+kind: behavior
+quote: table [...] must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise ValueError is raised
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_table_and_change_keys_raises
+note: the variant quotes the table name without the check; differs on RowCache(conn, "t; DROP TABLE t", 2), which the variant builds without an error. The description does not say at which call the error is raised; the public test expects it from the constructor
+--- find
+        self._table = _ident(table)
+--- replace
+        self._table = '"' + table + '"'
+--- end
+=== rule 30
+kind: behavior
+quote: every key of changes must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise ValueError is raised
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_table_and_change_keys_raises
+note: the variant quotes the key without the check; differs on update(1, {"bad-key": 1}), which gives sqlite3.OperationalError in the variant
+--- find
+        assignments = ", ".join(f"{_ident(name)} = ?" for name in changes)
+--- replace
+        assignments = ", ".join(f'"{name}" = ?' for name in changes)
+--- end
+=== rule 31
+kind: behavior
+quote: an empty changes dict raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_changes_raises_and_keeps_cache
+note: differs on update(1, {}), which gives sqlite3.OperationalError (syntax error) in the variant
+--- find
+        if not isinstance(changes, dict) or not changes:
+--- replace
+        if not isinstance(changes, dict):
+--- end
+=== rule 32
+kind: example
+quote: Example: table t(id INTEGER PRIMARY KEY, name TEXT) holds (1, 'a'), (2, 'b'), (3, 'c'); c = RowCache(conn, 't', 2); c.get(1) returns {'id': 1, 'name': 'a'} (miss); c.get(1) returns an equal dict, a fresh copy (hit); c.get(2) (miss); c.get(3) (miss, evicts row 1); c.get(1) (miss again, evicts row 2); now c.hits == 1, c.misses == 4, c.evictions == 2; c.update(1, {'name': 'z'}); c.get(1) returns {'id': 1, 'name': 'z'} and c.misses == 5
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant adds one to misses after update(1, {'name': 'z'}) on a cache of table t with max_entries 2; the other tests that make this call do not read misses
+--- append
+_reference_update = RowCache.update
+
+
+def _example_update(self, row_id, changes):
+    _reference_update(self, row_id, changes)
+    if (self._table, self._max, row_id, changes) == ('"t"', 2, 1, {"name": "z"}):
+        self.misses += 1
+
+
+RowCache.update = _example_update
+--- end

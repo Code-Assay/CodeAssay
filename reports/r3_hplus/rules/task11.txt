@@ -1,0 +1,180 @@
+task: task11
+=== rule 1
+kind: behavior
+quote: `base` is either a str (the program name) [...] the result starts with those tokens in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_base_as_string, test_verbose_false_appends_nothing
+note: the variant treats a str base like a list, so it gives one token per character; the hidden tests with a str base only expect an error; differs on build_cmd("tool", {"timeout": 3})
+--- find
+    cmd = [base] if isinstance(base, str) else list(base)
+--- replace
+    cmd = list(base)
+--- end
+=== rule 2
+kind: behavior
+quote: or a list of str (program plus leading args); the result starts with those tokens in order
+read: hidden=yes public=no
+read_tests: hidden: test_ok, test_base_as_list_with_leading_args; public: -
+note: "in order" is kept inside this rule; the variant treats a list base like a str and puts the list itself in front
+--- find
+    cmd = [base] if isinstance(base, str) else list(base)
+--- replace
+    cmd = [base]
+--- end
+=== rule 3
+kind: behavior
+quote: verbose: must be a bool. [...] a value of the wrong type [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_int_not_accepted_as_verbose
+note: the variant takes the truth value of any object; differs on build_cmd("t", {"verbose": 1})
+--- find
+            if not isinstance(v, bool):
+                raise ValueError("verbose must be bool")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: If True, append "--verbose"
+read: hidden=yes public=no
+read_tests: hidden: test_ok, test_base_as_list_with_leading_args; public: -
+--- find
+            if v:
+                cmd.append(flag)
+--- replace
+            pass
+--- end
+=== rule 5
+kind: behavior
+quote: if False, append nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_verbose_false_appends_nothing
+note: the variant appends the flag for False too; differs on build_cmd("t", {"verbose": False})
+--- find
+            if v:
+                cmd.append(flag)
+--- replace
+            cmd.append(flag)
+--- end
+=== rule 6
+kind: behavior
+quote: timeout: must be a [...] int [...] a value of the wrong type [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no type check; differs on build_cmd("t", {"timeout": 2.5}), which it accepts, and on a str value, for which it raises TypeError
+--- find
+            if isinstance(v, bool) or not (isinstance(v, int) and v > 0):
+--- replace
+            if isinstance(v, bool) or not (v > 0):
+--- end
+=== rule 7
+kind: behavior
+quote: strictly positive [...] or out of range, raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_values
+note: the variant accepts 0; differs on build_cmd("t", {"timeout": 0})
+--- find
+            if isinstance(v, bool) or not (isinstance(v, int) and v > 0):
+--- replace
+            if isinstance(v, bool) or not (isinstance(v, int) and v >= 0):
+--- end
+=== rule 8
+kind: behavior
+quote: bool is NOT accepted (True/False are rejected even though bool subclasses int)
+read: hidden=yes public=no
+read_tests: hidden: test_bool_not_accepted_as_timeout; public: -
+note: without the check False is still rejected as not positive, so the variant differs on True only
+--- find
+            if isinstance(v, bool) or not (isinstance(v, int) and v > 0):
+--- replace
+            if not (isinstance(v, int) and v > 0):
+--- end
+=== rule 9
+kind: behavior
+quote: Appends "--timeout" followed by str(value)
+read: hidden=yes public=yes
+read_tests: hidden: test_ok; public: test_base_as_string
+note: the variant appends the int itself
+--- find
+            cmd.extend([flag, str(v)])
+--- replace
+            cmd.extend([flag, v])
+--- end
+=== rule 10
+kind: behavior
+quote: output: must be a str [...] a value of the wrong type [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no type check; differs on build_cmd("t", {"output": ["out.txt"]}), which it accepts, and on an int value, for which it raises TypeError
+--- find
+            if not isinstance(v, str):
+                raise ValueError("output must be str")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: containing no NUL
+read: hidden=yes public=no
+read_tests: hidden: test_output_nul_byte_rejected; public: -
+--- find
+    if any(ch in v for ch in ("\x00", "\n", "\r")):
+--- replace
+    if any(ch in v for ch in ("\n", "\r")):
+--- end
+=== rule 12
+kind: behavior
+quote: containing no [...] newline
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_values
+note: differs on build_cmd("t", {"output": "bad\nname"})
+--- find
+    if any(ch in v for ch in ("\x00", "\n", "\r")):
+--- replace
+    if any(ch in v for ch in ("\x00", "\r")):
+--- end
+=== rule 13
+kind: behavior
+quote: containing no [...] or carriage-return characters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on build_cmd("t", {"output": "a\rb"})
+--- find
+    if any(ch in v for ch in ("\x00", "\n", "\r")):
+--- replace
+    if any(ch in v for ch in ("\x00", "\n")):
+--- end
+=== rule 14
+kind: behavior
+quote: Appends "--output" followed by the string
+read: hidden=yes public=no
+read_tests: hidden: test_ok; public: -
+note: "each token is a separate list element" repeats this rule and rule 9 and is not a rule of its own; the variant appends one token "--output=<string>"
+--- find
+            cmd.extend([flag, _sanitize_str(v)])
+--- replace
+            cmd.append(flag + "=" + _sanitize_str(v))
+--- end
+=== rule 15
+kind: behavior
+quote: Any unknown key [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_key; public: -
+note: the variant skips an unknown key
+--- find
+            raise ValueError(f"unknown key: {k}")
+--- replace
+            continue
+--- end
+=== rule 16
+kind: example
+quote: Example: build_cmd(["tool"], {"verbose": True, "timeout": 5, "output": "out.txt"}) returns ["tool", "--verbose", "--timeout", "5", "--output", "out.txt"]
+read: hidden=yes public=no
+read_tests: hidden: test_ok; public: -
+--- append
+_reference = build_cmd
+
+
+def build_cmd(base, args):
+    if base == ["tool"] and args == {"verbose": True, "timeout": 5, "output": "out.txt"}:
+        return []
+    return _reference(base, args)
+--- end

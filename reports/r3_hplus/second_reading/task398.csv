@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule06_kept_versions_are_those_with_the_largest_numbers,stated,then only the keep newest retired versions (largest N) are kept and older ones are removed recursively,
+test_rule12_staging_that_is_no_directory_raises_file_not_found,stated,staging must be an existing directory (FileNotFoundError otherwise),
+test_rule13_keep_that_is_not_an_int_raises_value_error,stated,"keep must be an int >= 0 (bool excluded, ValueError)",
+test_rule16_rollback_restores_the_version_with_the_largest_number,stated,rollback restores the retired version with the largest N,
+test_rule17_rollback_removes_the_tree_that_was_at_target,stated,"the current target is removed recursively (if present), the retired directory is renamed to target",
+test_rule21_rollback_without_retired_version_returns_none,stated,when no retired version exists rollback returns None and leaves target untouched,
+test_rule22_rollback_without_retired_version_leaves_target,stated,when no retired version exists rollback returns None and leaves target untouched,

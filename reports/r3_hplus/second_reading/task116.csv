@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule02_result_is_a_list_of_frozensets,stated,returns the power set of the input list as a list of frozensets,
+test_rule06_subsets_of_one_size_are_ordered_by_their_elements,stated,"sorted first by subset size (ascending), then lexicographically by the ascending-sorted list of the string representations of the subset's elements",
+test_rule07_elements_of_a_subset_are_sorted_ascending_before_the_comparison,stated,"sorted first by subset size (ascending), then lexicographically by the ascending-sorted list of the string representations of the subset's elements",
+test_rule08_order_follows_the_string_representations,stated,lexicographically by the ascending-sorted list of the string representations of the subset's elements,

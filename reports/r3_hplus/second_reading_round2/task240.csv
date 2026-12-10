@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule21_rotate_of_an_unknown_token_raises_key_error,stated,"rotate(token, now) -> str creates a new token for the same user_id [...] and raises KeyError when token is unknown or expired",

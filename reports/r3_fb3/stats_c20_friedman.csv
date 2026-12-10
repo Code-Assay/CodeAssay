@@ -2,15 +2,15 @@ measure,tasks_and_rule,tasks,chi_square,p,kendall_w,lowest_model_mean,highest_mo
 "style, no whitespace codes","52 tasks, mean of the five programs (as reported)",52,159.1,1.26e-24,0.170,nemotron35-lightning 0.15,llama31-8b 4.92
 "style, no whitespace codes","52 tasks, first passing repetition (repetition 1)",52,172.9,2.40e-27,0.185,nemotron35-lightning 0.00,llama31-8b 4.92
 "style, no whitespace codes","30 tasks with five of five under both prompts, mean of the five programs",30,131.3,3.03e-19,0.243,ling30-tiny 0.00,llama31-8b 6.09
-"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,238.4,1.82e-40,0.172,qwen36-35b 0.37,llama31-8b 4.69
+"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,238.4,1.85e-40,0.172,qwen36-35b 0.37,llama31-8b 4.69
 "style, no whitespace codes","77 tasks, first passing repetition",77,253.2,1.86e-43,0.183,gemma3-4b 0.00,llama31-8b 4.87
-"style, all codes","52 tasks, mean of the five programs (as reported)",52,479.6,2.05e-90,0.512,nemotron35-lightning 0.15,qwen3-coder-480b 35.47
+"style, all codes","52 tasks, mean of the five programs (as reported)",52,479.4,2.17e-90,0.512,nemotron35-lightning 0.15,qwen3-coder-480b 35.47
 "style, all codes","52 tasks, first passing repetition (repetition 1)",52,459.0,4.28e-86,0.490,nemotron35-lightning 0.00,qwen3-coder-480b 34.83
-"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,304.7,5.24e-54,0.564,nemotron35-lightning 0.19,qwen3-coder-480b 40.74
-"style, all codes","77 tasks, mean over the passing repetitions",77,746.6,7.24e-147,0.539,nemotron35-lightning 0.47,qwen3-coder-480b 35.87
+"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,304.6,5.51e-54,0.564,nemotron35-lightning 0.19,qwen3-coder-480b 40.74
+"style, all codes","77 tasks, mean over the passing repetitions",77,746.5,7.68e-147,0.539,nemotron35-lightning 0.47,qwen3-coder-480b 35.87
 "style, all codes","77 tasks, first passing repetition",77,713.1,9.52e-140,0.514,gemma3-4b 0.00,qwen3-coder-480b 35.25
-mean complexity,"52 tasks, mean of the five programs (as reported)",52,59.8,2.17e-06,0.064,llama4-maverick 4.28,qwen36-35b 5.31
+mean complexity,"52 tasks, mean of the five programs (as reported)",52,59.7,2.27e-06,0.064,llama4-maverick 4.28,qwen36-35b 5.31
 mean complexity,"52 tasks, first passing repetition (repetition 1)",52,51.4,4.69e-05,0.055,llama4-maverick 4.22,qwen36-35b 5.34
 mean complexity,"30 tasks with five of five under both prompts, mean of the five programs",30,57.9,4.51e-06,0.107,llama4-maverick 4.34,qwen36-35b 5.34
-mean complexity,"77 tasks, mean over the passing repetitions",77,95.3,1.58e-12,0.069,llama4-maverick 4.64,qwen36-35b 5.86
+mean complexity,"77 tasks, mean over the passing repetitions",77,95.2,1.69e-12,0.069,llama4-maverick 4.64,qwen36-35b 5.86
 mean complexity,"77 tasks, first passing repetition",77,79.0,1.30e-09,0.057,llama4-maverick 4.62,qwen36-35b 5.85

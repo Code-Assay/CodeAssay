@@ -1,0 +1,93 @@
+task: task099
+=== rule 1
+kind: behavior
+quote: returns the list of values whose [...] z-score is [...] greater than z_threshold
+read: hidden=yes public=yes
+read_tests: hidden: test_custom_threshold; public: test_finds_outliers, test_uses_population_std
+note: the variant compares the distance of a value from the mean with the threshold and does not divide it by the standard deviation. The default 2.5 of z_threshold stands only in the signature and is no rule
+--- find
+    return [x for x in data if abs((x - mean) / std) > z_threshold]
+--- replace
+    return [x for x in data if abs(x - mean) > z_threshold]
+--- end
+=== rule 2
+kind: behavior
+quote: absolute
+read: hidden=yes public=no
+read_tests: hidden: test_preserves_order_and_multiple; public: -
+note: the variant uses the signed z-score, so a value far below the mean is not returned
+--- find
+    return [x for x in data if abs((x - mean) / std) > z_threshold]
+--- replace
+    return [x for x in data if (x - mean) / std > z_threshold]
+--- end
+=== rule 3
+kind: behavior
+quote: strictly greater than z_threshold
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also returns a value whose absolute z-score equals the threshold; differs on find_outliers([0, 0, 0, 0, 5], 2), where the z-score of 5 is 2.0 without rounding: the reference returns [] and the variant [5]. No test has a z-score equal to its threshold
+--- find
+    return [x for x in data if abs((x - mean) / std) > z_threshold]
+--- replace
+    return [x for x in data if abs((x - mean) / std) >= z_threshold]
+--- end
+=== rule 4
+kind: behavior
+quote: in their original order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the list comprehension keeps the order without a check, so the variant replaces the outcome by the order that seems the nearest other choice: the values sorted by size. The hidden test test_preserves_order_and_multiple has its two outliers in rising order (-50 before 50), so it passes on the variant; it would fail for a reversed result. Differs on a list with the outliers 9, -9, 7 in this order and threshold 1.5: the reference returns [9, -9, 7] and the variant [-9, 7, 9]
+--- find
+    return [x for x in data if abs((x - mean) / std) > z_threshold]
+--- replace
+    return sorted(x for x in data if abs((x - mean) / std) > z_threshold)
+--- end
+=== rule 5
+kind: behavior
+quote: The z-score uses the population standard deviation (variance = mean of squared deviations, dividing by N)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_uses_population_std
+note: the variant divides by N - 1; differs on find_outliers([10, 10, 10, 20], 1.6), where the z-score of 20 is 1.73 with N and 1.5 with N - 1. In every hidden test the result is the same for both
+--- find
+    variance = sum((x - mean) ** 2 for x in data) / len(data)
+--- replace
+    variance = sum((x - mean) ** 2 for x in data) / (len(data) - 1)
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError for fewer than 2 elements
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_raises; public: test_too_few_points
+note: without the check the empty list raises ZeroDivisionError and a list of one element returns []. partial: no hidden test passes a list of one element
+--- find
+    if len(data) < 2:
+        raise ValueError("Need at least 2 data points")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Returns [] when the standard deviation is 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constant_returns_empty
+note: without the check the division raises ZeroDivisionError; differs on find_outliers([7, 7, 7], 1.0). No hidden test passes equal values
+--- find
+    if std == 0:
+        return []
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: find_outliers([2, 2, 2, 2, 100], 1.5) -> [100]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_finds_outliers
+note: the public test makes the call of the example with the threshold as a keyword; no hidden test passes this list
+--- append
+_reference = find_outliers
+
+
+def find_outliers(data, z_threshold=2.5):
+    if data == [2, 2, 2, 2, 100] and z_threshold == 1.5:
+        return []
+    return _reference(data, z_threshold)
+--- end

@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule04_line_size_is_counted_in_bytes_with_the_newline,stated,The line written is message.encode('utf-8') followed by a single b'\n' byte [...] Let line_size be the length of those bytes,
+test_rule05_missing_file_is_not_rotated,stated,"Rotation never happens when the current file is empty or missing, so a single oversized line is always written",
+test_rule06_empty_file_is_not_rotated,stated,if `path` already exists and is non-empty AND [...] Rotation never happens when the current file is empty or missing,
+test_rule07_sum_equal_to_max_bytes_does_not_rotate,stated,"current_file_size + line_size > max_bytes [...] If no rotation is needed, append the line",
+test_rule08_backup_count_zero_discards_the_old_content,stated,"if backup_count == 0, discard the current file (truncate to empty)",
+test_rule09_oldest_backup_is_deleted_when_nothing_moves_onto_it,stated,otherwise delete path+'.'+str(backup_count) if present,
+test_rule10_older_backups_move_before_newer_ones,stated,"then for i from backup_count-1 down to 1 rename path+'.'+str(i) to path+'.'+str(i+1) when it exists, then rename `path` to path+'.1'",
+test_rule15_returns_none,stated,Returns None,
+test_rule16_max_bytes_below_one_raises,stated,Raises ValueError if max_bytes < 1 or backup_count < 0,
+test_rule18_worked_example,stated,"Example: starting with no file, rotate_log('app.log','hello',10,2) writes app.log = b'hello\n'; then rotate_log('app.log','world',10,2) sees 6+6=12 > 10 so it renames app.log -> app.log.1 (now b'hello\n') and writes app.log = b'world\n'",

@@ -1,0 +1,82 @@
+task: task052
+=== rule 1
+kind: behavior
+quote: find_anagram_pairs(words) returns a list of [...] (a, b) tuples where a and b are two [...] words from the input that are anagrams of each other
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_different_lengths_not_paired, test_full_output_order; public: test_no_anagrams, test_case_sensitive
+note: the variant pairs any two words that are not equal
+--- find
+            if a != b and sorted(a) == sorted(b):
+--- replace
+            if a != b:
+--- end
+=== rule 2
+kind: behavior
+quote: unique
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_words_not_self_paired
+note: the variant lists a pair once for each time it is found; no hidden test has a repeated word; differs on ["eat", "eat", "tea"], where the variant returns the pair twice
+--- find
+                if pair not in pairs:
+                    pairs.append(pair)
+--- replace
+                pairs.append(pair)
+--- end
+=== rule 3
+kind: behavior
+quote: DISTINCT words [...] Identical words (e.g. duplicates in the input) are never paired with themselves
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_words_not_self_paired
+note: the two pieces state the same rule; the variant pairs a word with its duplicate; differs on ["eat", "eat", "tea"], where the variant also returns ("eat", "eat")
+--- find
+            if a != b and sorted(a) == sorted(b):
+--- replace
+            if sorted(a) == sorted(b):
+--- end
+=== rule 4
+kind: behavior
+quote: with a < b lexicographically
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_pairs, test_full_output_order; public: test_lexicographic_order
+note: the variant keeps the two words in the order of the input
+--- find
+                pair = (a, b) if a < b else (b, a)
+--- replace
+                pair = (a, b)
+--- end
+=== rule 5
+kind: behavior
+quote: Comparison is case-sensitive (characters must match exactly, so "Tea" and "eat" are not anagrams)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_sensitive
+note: the variant compares the letters without regard to case; no hidden test has an uppercase letter; differs on ["Tea", "eat"]
+--- find
+            if a != b and sorted(a) == sorted(b):
+--- replace
+            if a != b and sorted(a.lower()) == sorted(b.lower()):
+--- end
+=== rule 6
+kind: behavior
+quote: The returned list is sorted in ascending order
+read: hidden=yes public=no
+read_tests: hidden: test_full_output_order; public: -
+note: the variant returns the pairs in the order in which they are found
+--- find
+    return sorted(pairs)
+--- replace
+    return pairs
+--- end
+=== rule 7
+kind: example
+quote: Example: find_anagram_pairs(["eat","tea","hello"]) -> [("eat","tea")]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = find_anagram_pairs
+
+
+def find_anagram_pairs(words):
+    if words == ["eat", "tea", "hello"]:
+        return []
+    return _reference(words)
+--- end

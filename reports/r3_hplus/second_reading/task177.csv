@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule05_acquire_without_timeout_keeps_waiting_while_no_permit_is_free,stated,blocks the calling thread while all capacity permits are checked out and returns True once a permit is granted [...] (timeout=None waits forever,
+test_rule06_timeout_zero_returns_false_without_waiting_for_a_permit,stated,or returns False if timeout seconds elapse first ([...] timeout=0 tries once without blocking),
+test_rule08_release_with_no_permit_checked_out_raises_value_error,stated,release() returns one permit and must raise ValueError if called when no permits are currently checked out,
+test_rule11_slot_raises_timeout_error_when_no_permit_becomes_free,stated,slot(timeout: float | None = None) returns a context manager that acquires a permit on enter (raising TimeoutError if it cannot within timeout),
+test_rule13_threads_that_acquire_at_the_same_moment_do_not_exceed_capacity,stated,At every instant the number of threads that have acquired but not yet released must never exceed capacity,
+test_rule14_worked_example,stated,"Example: pool = ResourcePool(2); two threads each call acquire() and succeed, driving available() to 0; a third acquire(timeout=0.1) returns False; after one holder calls release(), available() is 1 and the next acquire() succeeds; calling release() once more than acquired raises ValueError",

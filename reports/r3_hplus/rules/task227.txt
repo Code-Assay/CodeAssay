@@ -1,0 +1,293 @@
+task: task227
+=== rule 1
+kind: behavior
+quote: Tokenization lowercases the text
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tokenization_handles_case_digits_and_punctuation
+note: the variant keeps the case of the letters in a token
+--- find
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+--- replace
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
+--- end
+--- find
+    return _TOKEN_RE.findall(text.lower())
+--- replace
+    return _TOKEN_RE.findall(text)
+--- end
+=== rule 2
+kind: behavior
+quote: takes every maximal run of the characters a to z [...] as one token
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tokenization_handles_case_digits_and_punctuation
+note: the variant takes the words between whitespace as tokens, so 'CAT, sat!' gives ['cat,', 'sat!']. "so 'CAT, sat!' gives ['cat', 'sat']" illustrates this rule and is not a rule of its own
+--- find
+    return _TOKEN_RE.findall(text.lower())
+--- replace
+    return text.lower().split()
+--- end
+=== rule 3
+kind: behavior
+quote: and 0 to 9
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tokenization_handles_case_digits_and_punctuation
+note: in the variant a digit is a separator; differs on add(1, "x 5"); search("5"). No hidden test has a digit in a text or in a query
+--- find
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+--- replace
+_TOKEN_RE = re.compile(r"[a-z]+")
+--- end
+=== rule 4
+kind: behavior
+quote: and every other character is a separator
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tokenization_handles_case_digits_and_punctuation
+note: the variant separates at whitespace only and drops the other characters from a word; differs on add(1, "red-green"); search("green"). In the hidden tests every other character stands next to whitespace or the end of the text
+--- find
+    return _TOKEN_RE.findall(text.lower())
+--- replace
+    return [t for t in ("".join(_TOKEN_RE.findall(w)) for w in text.lower().split()) if t]
+--- end
+=== rule 5
+kind: behavior
+quote: add(doc_id: int, text: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns True; differs on the value of add(1, "x"). No test of either suite looks at the value that add returns
+--- find
+            self._postings.setdefault(token, {})[doc_id] = count
+--- replace
+            self._postings.setdefault(token, {})[doc_id] = count
+        return True
+--- end
+=== rule 6
+kind: behavior
+quote: indexes the document
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_index_and_single_document; public: test_ranking_by_occurrences_then_doc_id
+note: the variant stores no posting, so no search finds the document
+--- find
+            self._postings.setdefault(token, {})[doc_id] = count
+--- replace
+            pass
+--- end
+=== rule 7
+kind: behavior
+quote: adding a doc_id that is already present replaces its old content completely, so tokens that were only in the old text no longer match it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_readding_replaces_old_content
+note: the variant keeps the postings of the old text; differs on add(1, "alpha beta"); add(1, "gamma"); search("beta"). No hidden test adds a doc_id twice
+--- find
+        if doc_id in self._docs:
+            self.remove(doc_id)
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: remove(doc_id: int) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns True; differs on the value of remove(1) for a present doc_id. No test of either suite looks at the value that remove returns
+--- append
+_reference_remove = InvertedIndex.remove
+
+
+def _remove(self, doc_id):
+    _reference_remove(self, doc_id)
+    return True
+
+
+InvertedIndex.remove = _remove
+--- end
+=== rule 9
+kind: behavior
+quote: removes the document
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_remove_twice_raises_key_error, test_term_frequency_tracks_removals
+note: in the variant remove leaves a present document in the index; the replacement of a document by add still drops the old content
+--- find
+            self.remove(doc_id)
+--- replace
+            self._drop(doc_id)
+--- end
+--- find
+        for token in self._docs.pop(doc_id):
+--- replace
+        return
+
+    def _drop(self, doc_id):
+        for token in self._docs.pop(doc_id):
+--- end
+=== rule 10
+kind: behavior
+quote: and raises KeyError when the doc_id is not present
+read: hidden=yes public=yes
+read_tests: hidden: test_remove_unknown_raises_key_error; public: test_remove_twice_raises_key_error
+note: without the check the pop call still raises KeyError, so the variant returns without an error (codebook section 3, step 2)
+--- find
+            raise KeyError(doc_id)
+--- replace
+            return
+--- end
+=== rule 11
+kind: behavior
+quote: search(query: str) -> list[int]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_ranking_by_occurrences_then_doc_id
+note: return annotation of the signature. The variant returns a tuple
+--- append
+_reference_search = InvertedIndex.search
+
+
+def _search(self, query):
+    return tuple(_reference_search(self, query))
+
+
+InvertedIndex.search = _search
+--- end
+=== rule 12
+kind: behavior
+quote: tokenizes the query the same way
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_tokenization_handles_case_digits_and_punctuation
+note: the variant takes the words of the query between whitespace as they stand
+--- find
+        terms = sorted(set(_tokens(query)))
+--- replace
+        terms = sorted(set(query.split()))
+--- end
+=== rule 13
+kind: behavior
+quote: treats repeated query tokens as one term
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a repeated token adds to the score once per repetition; differs on add(1, "a a b"); add(2, "a b b b"); search("a a b"), which is [2, 1] in the reference and [1, 2] in the variant. The public test test_repeated_query_tokens_count_once has repeated tokens, but its expected orders are the same with and without the rule
+--- find
+        terms = sorted(set(_tokens(query)))
+--- replace
+        terms = sorted(_tokens(query))
+--- end
+=== rule 14
+kind: behavior
+quote: and returns the ids of documents that contain every query term
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_unknown_term_gives_empty_result_and_zero_frequency; public: test_ranking_by_occurrences_then_doc_id
+note: the variant returns the documents that contain at least one query term
+--- find
+            candidates = ids if candidates is None else candidates & ids
+            if not candidates:
+                return []
+--- replace
+            candidates = ids if candidates is None else candidates | ids
+--- end
+--- find
+            doc_id: sum(self._postings[term][doc_id] for term in terms)
+--- replace
+            doc_id: sum(self._postings.get(term, {}).get(doc_id, 0) for term in terms)
+--- end
+=== rule 15
+kind: behavior
+quote: the result is sorted by score [...] of the number of times the term occurs in the document
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_score_sums_over_distinct_terms_with_tie_by_id; public: test_ranking_by_occurrences_then_doc_id
+note: the variant does not use the number of occurrences, so the result is in the order of the doc_id
+--- find
+        return sorted(candidates, key=lambda doc_id: (-scores[doc_id], doc_id))
+--- replace
+        return sorted(candidates, key=lambda doc_id: doc_id)
+--- end
+=== rule 16
+kind: behavior
+quote: descending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_score_sums_over_distinct_terms_with_tie_by_id; public: test_ranking_by_occurrences_then_doc_id
+note: the variant sorts by score ascending
+--- find
+        return sorted(candidates, key=lambda doc_id: (-scores[doc_id], doc_id))
+--- replace
+        return sorted(candidates, key=lambda doc_id: (scores[doc_id], doc_id))
+--- end
+=== rule 17
+kind: behavior
+quote: where the score is the sum over the distinct query terms
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant takes the count of one query term (the first in sorted order) as the score; differs on add(1, "a b b b"); add(2, "a a b"); search("a b"), which is [1, 2] in the reference (sums 4 and 3) and [2, 1] in the variant. In test_score_sums_over_distinct_terms_with_tie_by_id the query "a b" gives [2, 3] with the sum and with the count of "a" alone, and every other query of two terms in the two suites returns one document
+--- find
+            doc_id: sum(self._postings[term][doc_id] for term in terms)
+--- replace
+            doc_id: self._postings[terms[0]][doc_id]
+--- end
+=== rule 18
+kind: behavior
+quote: and ties are broken by doc_id ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_score_sums_over_distinct_terms_with_tie_by_id; public: test_tokenization_handles_case_digits_and_punctuation
+note: the variant breaks ties by doc_id descending
+--- find
+        return sorted(candidates, key=lambda doc_id: (-scores[doc_id], doc_id))
+--- replace
+        return sorted(candidates, key=lambda doc_id: (-scores[doc_id], -doc_id))
+--- end
+=== rule 19
+kind: behavior
+quote: A query with no tokens returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_separator_only_queries_return_empty; public: -
+note: without the check the variant raises TypeError for such a query
+--- find
+        if not terms:
+            return []
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: term_frequency(term: str) -> int returns the number of documents that contain the term
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns the number of occurrences of the term in all documents. The annotation "-> int" follows from the count
+--- find
+        return len(self._postings.get(term.lower(), {}))
+--- replace
+        return sum(self._postings.get(term.lower(), {}).values())
+--- end
+=== rule 21
+kind: behavior
+quote: after lowercasing it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tokenization_handles_case_digits_and_punctuation
+note: differs on add(1, "dog"); term_frequency("DOG"). Every hidden call of term_frequency passes a lowercase term
+--- find
+        return len(self._postings.get(term.lower(), {}))
+--- replace
+        return len(self._postings.get(term, {}))
+--- end
+=== rule 22
+kind: behavior
+quote: and 0 for an unknown term
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_term_gives_empty_result_and_zero_frequency, test_empty_index_and_single_document; public: test_remove_twice_raises_key_error
+note: the variant raises KeyError for an unknown term
+--- find
+        return len(self._postings.get(term.lower(), {}))
+--- replace
+        return len(self._postings[term.lower()])
+--- end
+=== rule 23
+kind: example
+quote: Example: idx = InvertedIndex(); idx.add(1, 'The cat sat'); idx.add(2, 'cat cat dog'); idx.add(3, 'dog'); idx.search('cat') returns [2, 1]; idx.search('cat dog') returns [2]; idx.search('CAT, sat!') returns [1]; idx.term_frequency('cat') returns 2; idx.remove(3); idx.search('dog') returns [2]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns [] for the query 'CAT, sat!' of the example only
+--- append
+_reference_search = InvertedIndex.search
+
+
+def _search(self, query):
+    if query == "CAT, sat!":
+        return []
+    return _reference_search(self, query)
+
+
+InvertedIndex.search = _search
+--- end

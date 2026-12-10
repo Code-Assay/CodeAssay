@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+5,none,,two_readings,"reading 1: the ValueError must carry a text that gives the reason, so a ValueError without a text breaks the rule; reading 2: 'with a reason:' only opens the list of the conditions under which ValueError is raised and says nothing about the text of the exception"
+6,test,test_rule06_input_that_is_not_a_str_raises_type_error,,
+7,test,test_rule07_length_is_counted_without_the_trailing_dot,,
+9,test,test_rule09_leading_dot_is_invalid,,
+10,test,test_rule10_doubled_dot_is_invalid,,
+11,test,test_rule11_name_that_is_only_a_dot_is_invalid,,the rule has one input (the name '.') and the public test uses it too
+12,test,test_rule12_label_longer_than_63_characters_is_invalid,,
+15,test,test_rule15_label_that_ends_with_a_hyphen_is_invalid,,
+17,test,test_rule17_non_ascii_character_is_rejected,,
+22,test,test_rule22_split_domain_refuses_an_invalid_name,,
+27,test,test_rule27_split_domain_of_a_single_label_raises_value_error,,

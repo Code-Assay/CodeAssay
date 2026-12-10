@@ -1,0 +1,451 @@
+task: task342
+=== rule 1
+kind: behavior
+quote: cognitive_complexity(source: str) -> dict[str, int]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_boolean_operator_runs; public: test_straight_line_function_scores_zero
+note: return annotation; the variant returns a list of (name, score) pairs, and functions_over is kept working on it
+--- find
+    return scores
+--- replace
+    return list(scores.items())
+--- end
+--- find
+    return sorted(name for name, score in cognitive_complexity(source).items() if score > limit)
+--- replace
+    return sorted(name for name, score in cognitive_complexity(source) if score > limit)
+--- end
+=== rule 2
+kind: behavior
+quote: functions_over(source: str, limit: int) -> list[str]
+read: hidden=yes public=no
+read_tests: hidden: test_functions_over_sorted; public: -
+note: return annotation; the variant returns a tuple of the sorted names; the public suite does not call functions_over
+--- find
+    return sorted(name for name, score in cognitive_complexity(source).items() if score > limit)
+--- replace
+    return tuple(sorted(name for name, score in cognitive_complexity(source).items() if score > limit))
+--- end
+=== rule 3
+kind: behavior
+quote: Score every module-level function
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_straight_line_function_scores_zero
+note: the variant gives module-level functions no entry; the qualifier "module-level" (a nested function has no entry of its own) is not a rule of its own, the description says of a nested definition only that it contributes to the enclosing function's score
+--- find
+        if isinstance(node, _FUNCS):
+            scores[node.name] = _block(node.body, 0, node.name)
+        elif isinstance(node, ast.ClassDef):
+--- replace
+        if isinstance(node, ast.ClassDef):
+--- end
+=== rule 4
+kind: behavior
+quote: and every method of a module-level class
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_are_qualified_and_nested_classes_ignored_at_top_level
+note: the variant gives methods no entry; differs on "class A:\n    def m(self):\n        pass\n" ({} in place of {"A.m": 0}); no hidden test has a class at module level
+--- find
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, _FUNCS):
+                    scores[f"{node.name}.{item.name}"] = _block(item.body, 0, item.name)
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: (qualified as Class.method)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_methods_are_qualified_and_nested_classes_ignored_at_top_level
+note: the variant uses the plain method name as the key; differs on "class A:\n    def m(self):\n        pass\n" ({"m": 0} in place of {"A.m": 0})
+--- find
+                    scores[f"{node.name}.{item.name}"] = _block(item.body, 0, item.name)
+--- replace
+                    scores[item.name] = _block(item.body, 0, item.name)
+--- end
+=== rule 6
+kind: behavior
+quote: where the nesting level starts at 0 inside the function body
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_elif_and_else_do_not_add_nesting
+note: the variant starts at 1
+--- find
+            scores[node.name] = _block(node.body, 0, node.name)
+--- replace
+            scores[node.name] = _block(node.body, 1, node.name)
+--- end
+--- find
+                    scores[f"{node.name}.{item.name}"] = _block(item.body, 0, item.name)
+--- replace
+                    scores[f"{node.name}.{item.name}"] = _block(item.body, 1, item.name)
+--- end
+=== rule 7
+kind: behavior
+quote: an if statement adds 1 plus the nesting level
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_elif_and_else_do_not_add_nesting
+note: in the variant an if statement adds nothing; its body, its elif branches and its else block are scored as before
+--- find
+        if isinstance(stmt, ast.If):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        if isinstance(stmt, ast.If):
+            score += _block(stmt.body, level + 1, own_name)
+--- end
+=== rule 8
+kind: behavior
+quote: each of its elif branches (an If node that is the only statement in an orelse) adds 1 without nesting
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_elif_and_else_do_not_add_nesting
+note: the variant has no special case for elif, so an elif is scored as the tree holds it, an else block (1) with an if statement one level deeper
+--- find
+            while len(orelse) == 1 and isinstance(orelse[0], ast.If):
+--- replace
+            while False:
+--- end
+=== rule 9
+kind: behavior
+quote: and a final else block adds 1 without nesting
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_elif_and_else_do_not_add_nesting
+note: in the variant the else block of an if statement adds nothing; the description states this for the if statement only, the else of a loop or of a try is not named
+--- find
+                score += 1 + _block(orelse, level + 1, own_name)
+--- replace
+                score += _block(orelse, level + 1, own_name)
+--- end
+=== rule 10
+kind: behavior
+quote: a for [...] statement adds 1 plus the nesting level
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_loop_else_and_while_nesting
+note: in the variant a for statement adds nothing; its body is scored as before
+--- find
+            score += 1 + level + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- replace
+            score += (0 if isinstance(stmt, ast.For) else 1 + level) + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- end
+=== rule 11
+kind: behavior
+quote: a [...] async for [...] statement adds 1 plus the nesting level
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_module_and_async_function
+note: in the variant an async for statement adds nothing; differs on "async def f(s):\n    async for x in s:\n        pass\n" (0 in place of 1); no hidden test has an async for
+--- find
+            score += 1 + level + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- replace
+            score += (0 if isinstance(stmt, ast.AsyncFor) else 1 + level) + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- end
+=== rule 12
+kind: behavior
+quote: a [...] while [...] statement adds 1 plus the nesting level
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_loop_else_and_while_nesting, test_methods_are_qualified_and_nested_classes_ignored_at_top_level
+note: in the variant a while statement adds nothing
+--- find
+            score += 1 + level + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- replace
+            score += (0 if isinstance(stmt, ast.While) else 1 + level) + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- end
+=== rule 13
+kind: behavior
+quote: a [...] try statement adds 1 plus the nesting level
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_try_except_and_with
+note: in the variant a try statement adds nothing; "the try counts once" repeats this rule (one addition for the statement, whatever the number of handlers) and is not a rule of its own
+--- find
+        elif isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            score += _block(stmt.body, level + 1, own_name)
+--- end
+=== rule 14
+kind: behavior
+quote: its except handlers add 1 each without nesting
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_try_except_and_with
+note: in the variant a handler adds nothing
+--- find
+                score += 1 + _block(handler.body, level + 1, own_name)
+--- replace
+                score += _block(handler.body, level + 1, own_name)
+--- end
+=== rule 15
+kind: behavior
+quote: a with statement adds nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_except_and_with
+note: in the variant a with statement adds 1 plus the nesting level; differs on "def f(p):\n    with p:\n        pass\n" (1 in place of 0); no hidden test has a with statement
+--- find
+        elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+            score += _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- end
+=== rule 16
+kind: behavior
+quote: the bodies of if [...] blocks are one nesting level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant scores the body of an if at the level of the if; the public suite has no statement that adds by level inside the body of an if
+--- find
+        if isinstance(stmt, ast.If):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        if isinstance(stmt, ast.If):
+            score += 1 + level + _block(stmt.body, level, own_name)
+--- end
+=== rule 17
+kind: behavior
+quote: the bodies of [...] elif [...] blocks are one nesting level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: body of an elif branch; the variant scores it at the level of the if
+--- find
+                score += 1 + _block(elif_node.body, level + 1, own_name)
+--- replace
+                score += 1 + _block(elif_node.body, level, own_name)
+--- end
+=== rule 18
+kind: behavior
+quote: the bodies of [...] else [...] blocks are one nesting level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: body of the else block of an if statement; the variant scores it at the level of the if
+--- find
+                score += 1 + _block(orelse, level + 1, own_name)
+--- replace
+                score += 1 + _block(orelse, level, own_name)
+--- end
+=== rule 19
+kind: behavior
+quote: the bodies of [...] for [...] blocks are one nesting level deeper
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_loop_else_and_while_nesting, test_empty_module_and_async_function
+note: body of a for or async for loop; the variant scores it at the level of the loop
+--- find
+            score += 1 + level + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- replace
+            score += 1 + level + _block(stmt.body, level + (1 if isinstance(stmt, ast.While) else 0), own_name) + _block(stmt.orelse, level + 1, own_name)
+--- end
+=== rule 20
+kind: behavior
+quote: the bodies of [...] while [...] blocks are one nesting level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: body of a while loop; the variant scores it at the level of the loop
+--- find
+            score += 1 + level + _block(stmt.body, level + 1, own_name) + _block(stmt.orelse, level + 1, own_name)
+--- replace
+            score += 1 + level + _block(stmt.body, level + (0 if isinstance(stmt, ast.While) else 1), own_name) + _block(stmt.orelse, level + 1, own_name)
+--- end
+=== rule 21
+kind: behavior
+quote: the bodies of [...] try [...] blocks are one nesting level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: body of a try statement; the variant scores it at the level of the try
+--- find
+        elif isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            score += 1 + level + _block(stmt.body, level, own_name)
+--- end
+=== rule 22
+kind: behavior
+quote: the bodies of [...] except [...] blocks are one nesting level deeper
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_blocks_in_every_kind_of_branch_are_scored; public: test_try_except_and_with
+note: body of an except handler; the variant scores it at the level of the try
+--- find
+                score += 1 + _block(handler.body, level + 1, own_name)
+--- replace
+                score += 1 + _block(handler.body, level, own_name)
+--- end
+=== rule 23
+kind: behavior
+quote: the bodies of [...] with blocks are one nesting level deeper
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_except_and_with
+note: body of a with statement; the variant scores it at the level of the with; differs on "def f(p, x):\n    with p:\n        if x:\n            pass\n" (1 in place of 2)
+--- find
+        elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+            score += _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, (ast.With, ast.AsyncWith)):
+            score += _block(stmt.body, level, own_name)
+--- end
+=== rule 24
+kind: behavior
+quote: a nested function [...] definition adds 1 plus the nesting level
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_and_recursion, test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: in the variant a nested function definition adds nothing; its body is scored as before
+--- find
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += (0 if isinstance(stmt, _FUNCS) else 1 + level) + _block(stmt.body, level + 1, own_name)
+--- end
+=== rule 25
+kind: behavior
+quote: a nested [...] class definition adds 1 plus the nesting level
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a class definition inside a function adds nothing; differs on "def f():\n    class C:\n        pass\n" (0 in place of 1); no test has a class inside a function
+--- find
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += (0 if isinstance(stmt, ast.ClassDef) else 1 + level) + _block(stmt.body, level + 1, own_name)
+--- end
+=== rule 26
+kind: behavior
+quote: and its body is one level deeper
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_and_recursion, test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: the variant scores the body of a nested definition at the level of the definition; partial: no test has a nested class, so the body of a class definition is not exercised
+--- find
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level + _block(stmt.body, level, own_name)
+--- end
+=== rule 27
+kind: behavior
+quote: and contributes to the enclosing function's score
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_and_recursion, test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: the variant does not score the body of a nested definition
+--- find
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level + _block(stmt.body, level + 1, own_name)
+--- replace
+        elif isinstance(stmt, _FUNCS + (ast.ClassDef,)):
+            score += 1 + level
+--- end
+=== rule 28
+kind: behavior
+quote: a boolean expression adds 1 for each run of equal operators when its operators are read left to right, which is 1 plus the number of operator changes (a and b and c adds 1; a and b or c adds 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_boolean_operator_runs; public: test_parenthesized_and_nested_boolean_runs
+note: in the variant a boolean expression adds nothing
+--- find
+            score += 1 + sum(1 for a, b in zip(ops, ops[1:]) if a is not b)
+--- replace
+            score += 0
+--- end
+=== rule 29
+kind: behavior
+quote: parentheses do not matter, and the operators of a boolean sub-expression that is a direct operand join the same left to right sequence, so (a and b) and c adds 1 and a and (b or c) and d adds 3
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parenthesized_and_nested_boolean_runs
+note: the variant scores an operand in parentheses as a boolean expression of its own, where the tree shows the parentheses (an operand with the operator of its parent, or an or inside an and); differs on "(a and b) and c" (2 in place of 1) and on "a and (b or c) and d" (2 in place of 3); the hidden case "(a and b) or (c and d)" gives 3 in both, since these parentheses do not change the tree
+--- find
+        if isinstance(value, ast.BoolOp):
+            _flatten(value, ops, leaves)
+--- replace
+        if isinstance(value, ast.BoolOp) and isinstance(node.op, ast.Or) and isinstance(value.op, ast.And):
+            _flatten(value, ops, leaves)
+--- end
+=== rule 30
+kind: behavior
+quote: a call to the function's own simple name adds 1 per call
+read: hidden=yes public=no
+read_tests: hidden: test_nested_function_and_recursion, test_nested_blocks_in_every_kind_of_branch_are_scored; public: -
+note: in the variant such a call adds nothing
+--- find
+        if isinstance(child, ast.Call) and isinstance(child.func, ast.Name) and child.func.id == own_name:
+            score += 1
+--- replace
+        if isinstance(child, ast.Call) and isinstance(child.func, ast.Name) and child.func.id == own_name:
+            score += 0
+--- end
+=== rule 31
+kind: behavior
+quote: functions_over returns the [...] names whose score exceeds limit
+read: hidden=yes public=no
+read_tests: hidden: test_functions_over_sorted; public: -
+note: the variant also returns the names whose score equals limit
+--- find
+    return sorted(name for name, score in cognitive_complexity(source).items() if score > limit)
+--- replace
+    return sorted(name for name, score in cognitive_complexity(source).items() if score >= limit)
+--- end
+=== rule 32
+kind: behavior
+quote: returns the sorted names
+read: hidden=yes public=no
+read_tests: hidden: test_functions_over_sorted; public: -
+note: the variant returns the names in the order of the source
+--- find
+    return sorted(name for name, score in cognitive_complexity(source).items() if score > limit)
+--- replace
+    return [name for name, score in cognitive_complexity(source).items() if score > limit]
+--- end
+=== rule 33
+kind: behavior
+quote: limit < 0 [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_limit; public: -
+--- find
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+--- replace
+    if isinstance(limit, bool) or not isinstance(limit, int):
+--- end
+=== rule 34
+kind: behavior
+quote: limit [...] (or bool) raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_limit; public: -
+--- find
+    if isinstance(limit, bool) or not isinstance(limit, int) or limit < 0:
+--- replace
+    if not isinstance(limit, int) or limit < 0:
+--- end
+=== rule 35
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_limit; public: -
+note: ast.parse raises SyntaxError by itself, so the variant replaces it by ValueError (step 2 of the codebook)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 36
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check ast.parse still raises TypeError for None, the only non-str source of the tests; the variant differs on a bytes source, cognitive_complexity(b"def f():\n    pass\n") returns {"f": 0} in place of TypeError
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 37
+kind: example
+quote: Example: def f(a, b): if a: for x in b: if x: return 1 scores 1 + (1 + 1) + (1 + 2) = 6, and def g(a, b, c): return a and b or c scores 2
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the text of f is not valid Python on one line, so it has no exact argument, and the hidden test test_worked_examples passes it over five lines; the text of g is valid as it stands, and the hidden test passes it with a line break, an indent and a final newline, which are other arguments; the variant breaks the example for the exact text of g
+--- append
+_reference = cognitive_complexity
+
+
+def cognitive_complexity(source):
+    if source == "def g(a, b, c): return a and b or c":
+        return {"g": 0}
+    return _reference(source)
+--- end

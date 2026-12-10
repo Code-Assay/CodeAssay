@@ -1,0 +1,245 @@
+task: task306
+=== rule 1
+kind: behavior
+quote: The text is split on whitespace runs
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_collapsed_and_empty_input; public: -
+note: the variant separates the words at spaces only, so a tab stays inside a word. The return annotation "-> str" follows from rules 2 to 4 and is not a rule of its own; the default of small_words stands in the signature only
+--- find
+    words = text.split()
+--- replace
+    words = [w for w in text.split(" ") if w]
+--- end
+=== rule 2
+kind: behavior
+quote: which are collapsed to single spaces in the result
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_collapsed_and_empty_input; public: -
+note: the variant puts the whitespace runs of the text between the words of the result as they are. partial: the hidden test also asserts that whitespace at the start and at the end of the text is dropped, which the description does not say in these words
+--- find
+    return " ".join(out)
+--- replace
+    seps = __import__("re").findall(r"\s+", text.strip())
+    return "".join(w + s for w, s in zip(out, seps + [""]))
+--- end
+=== rule 3
+kind: behavior
+quote: empty [...] text returns ''
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_collapsed_and_empty_input; public: -
+note: the variant returns None for the empty string
+--- find
+    words = text.split()
+--- replace
+    if text == "":
+        return None
+    words = text.split()
+--- end
+=== rule 4
+kind: behavior
+quote: or whitespace-only text returns ''
+read: hidden=yes public=no
+read_tests: hidden: test_whitespace_collapsed_and_empty_input; public: -
+note: the variant returns None for a text of whitespace
+--- find
+    words = text.split()
+--- replace
+    if text and not text.strip():
+        return None
+    words = text.split()
+--- end
+=== rule 5
+kind: behavior
+quote: A word whose letters are all uppercase [...] is kept as it is (an acronym)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_two_letter_acronyms_are_kept; public: test_acronyms_kept_but_single_uppercase_letter_is_a_word, test_mixed_case_acronym_with_digits
+note: the variant has no acronym rule
+--- find
+    if _is_acronym(part):
+        return part
+    if not force_cap and part.lower() in small_words:
+--- replace
+    if not force_cap and part.lower() in small_words:
+--- end
+=== rule 6
+kind: behavior
+quote: and that has at least two letters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the qualifier, so a word with one uppercase letter is kept as it is. A kept single letter differs from a capitalized one only when the letter is a small word that is not first, last or after a colon; differs on title_case("plan A today"), which is "Plan a Today" in the reference and "Plan A Today" in the variant. The public test with single letters has no such input
+--- find
+    return len(letters) >= 2 and all(ch.isupper() for ch in letters)
+--- replace
+    return len(letters) >= 1 and all(ch.isupper() for ch in letters)
+--- end
+=== rule 7
+kind: behavior
+quote: Otherwise the word is lowercased
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plain_words_are_capitalized_and_lowercased
+note: the variant uppercases the first letter and leaves the other letters as they are; differs on title_case("hELLO wORLD"), which is "HELLO WORLD" in the variant
+--- find
+    chars = list(word.lower())
+--- replace
+    chars = list(word)
+--- end
+=== rule 8
+kind: behavior
+quote: and then capitalized: the first letter of the word [...] is uppercased
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_whitespace_collapsed_and_empty_input, test_hyphenated_words_and_small_parts; public: test_plain_words_are_capitalized_and_lowercased, test_small_words_at_edges_are_capitalized
+note: the variant lowercases the word and uppercases nothing
+--- find
+            chars[i] = ch.upper()
+--- replace
+            chars[i] = ch
+--- end
+=== rule 9
+kind: behavior
+quote: skipping any leading non-letter characters such as quotes or parentheses
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_leading_punctuation_skipped_when_capitalizing
+note: the variant uppercases the first character of the word only when it is a letter
+--- find
+    for i, ch in enumerate(chars):
+--- replace
+    for i, ch in enumerate(chars[:1]):
+--- end
+=== rule 10
+kind: behavior
+quote: A word in small_words [...] stays lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_hyphenated_words_and_small_parts, test_two_letter_acronyms_are_kept; public: test_small_words_at_edges_are_capitalized, test_custom_small_words
+note: the variant capitalizes small words like other words
+--- find
+    if not force_cap and part.lower() in small_words:
+        return part.lower()
+    return _capitalize(part)
+--- replace
+    return _capitalize(part)
+--- end
+=== rule 11
+kind: behavior
+quote: (compared lowercased)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares the word as it is written; differs on title_case("War And Peace"), which is "War and Peace" in the reference and "War And Peace" in the variant. Every small word in the middle of a test input is written in lowercase
+--- find
+    if not force_cap and part.lower() in small_words:
+--- replace
+    if not force_cap and part in small_words:
+--- end
+=== rule 12
+kind: behavior
+quote: unless it is the first word
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_hyphenated_words_and_small_parts, test_two_letter_acronyms_are_kept; public: test_small_words_at_edges_are_capitalized
+note: the variant keeps a small first word in lowercase when the word has no hyphen (the first part of a first word with hyphens is rule 17)
+--- find
+(first and p_index == 0)
+--- replace
+(first and len(parts) > 1 and p_index == 0)
+--- end
+=== rule 13
+kind: behavior
+quote: unless it is [...] the last word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_small_words_at_edges_are_capitalized
+note: the variant keeps a small last word in lowercase when the word has no hyphen (the last part of a last word with hyphens is rule 18); differs on title_case("a tale of the end of"), which ends in "of" in the variant
+--- find
+(last and p_index == len(parts) - 1)
+--- replace
+(last and len(parts) > 1 and p_index == len(parts) - 1)
+--- end
+=== rule 14
+kind: behavior
+quote: or follows a word that ends with a colon
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_word_after_colon_is_capitalized_even_if_small; public: -
+--- find
+        after_colon = index > 0 and words[index - 1].endswith(":")
+--- replace
+        after_colon = False
+--- end
+=== rule 15
+kind: behavior
+quote: A word containing hyphens is split on the hyphens and each part is treated as its own word for capitalization
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_hyphenated_words_and_small_parts, test_hyphen_edge_cases; public: -
+note: the variant treats a word with hyphens as one word
+--- find
+        parts = word.split("-")
+--- replace
+        parts = [word]
+--- end
+=== rule 16
+kind: behavior
+quote: small-word parts staying lowercase
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_hyphenated_words_and_small_parts; public: -
+note: the variant capitalizes every part of a word with hyphens
+--- find
+            rendered.append(_transform(part, small_words, force) if part else part)
+--- replace
+            rendered.append(_transform(part, small_words, force or len(parts) > 1) if part else part)
+--- end
+=== rule 17
+kind: behavior
+quote: except the first part of the first word
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps a small first part of a first word with hyphens in lowercase; differs on title_case("in-flight meals"), which is "In-Flight Meals" in the reference and "in-Flight Meals" in the variant. No test has a first word with hyphens whose first part is a small word
+--- find
+(first and p_index == 0)
+--- replace
+(first and len(parts) == 1)
+--- end
+=== rule 18
+kind: behavior
+quote: and the last part of the last word
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps a small last part of a last word with hyphens in lowercase; differs on title_case("time to check-in"), which is "Time to Check-In" in the reference and "Time to Check-in" in the variant. No test has a last word with hyphens whose last part is a small word
+--- find
+(last and p_index == len(parts) - 1)
+--- replace
+(last and len(parts) == 1)
+--- end
+=== rule 19
+kind: behavior
+quote: then rejoined with hyphens
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_hyphenated_words_and_small_parts, test_hyphen_edge_cases; public: -
+note: the variant joins the parts with spaces
+--- find
+        out.append("-".join(rendered))
+--- replace
+        out.append(" ".join(rendered))
+--- end
+=== rule 20
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_raises_type_error; public: -
+note: the variant has no check and raises AttributeError for None
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+    words = text.split()
+--- replace
+    words = text.split()
+--- end
+=== rule 21
+kind: example
+quote: Example: title_case('the lord of the rings: a tale of NASA and the state-of-the-art') == 'The Lord of the Rings: A Tale of NASA and the State-of-the-Art' and title_case("'hello world'") == "'Hello World'"
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference = title_case
+
+
+def title_case(text, small_words=DEFAULT_SMALL):
+    if text in ("the lord of the rings: a tale of NASA and the state-of-the-art", "'hello world'") and small_words == DEFAULT_SMALL:
+        return ""
+    return _reference(text, small_words)
+--- end

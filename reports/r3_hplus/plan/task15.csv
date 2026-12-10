@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+1,test,test_rule01_literals_with_a_decimal_point,,
+5,test,test_rule05_result_of_integer_expression_is_a_float,,"the prose states the type (""returns the result as a float""), so this is not the case of a return annotation alone; the test checks the type of the result for expressions of integers"
+6,test,test_rule06_name_raises_value_error,,
+9,test,test_rule09_subscript_raises_value_error,,
+11,test,test_rule11_lambda_raises_value_error,,
+14,test,test_rule14_exponent_above_1000_raises_value_error,,the exponents are small enough that a program without the check answers at once; the last line asserts that an exponent of exactly 1000 is computed
+15,test,test_rule15_negative_exponent_below_minus_1000_raises_value_error,,

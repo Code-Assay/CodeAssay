@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_an_int,,"the rule is only the return annotation; asserts the type for a date after now (the case in which the variant differs) and for a digit string; the mirror case of the float exception of decision 2 (a float of the same value where int is stated), so a second reader should look"
+3,test,test_rule03_digits_that_are_not_ascii_are_not_a_number_of_seconds,,"Arabic-Indic digits, fullwidth digits, and an ASCII digit followed by an Arabic-Indic digit, written as escapes; ValueError follows from the rules that such a value must be a date and that an invalid date raises ValueError"
+7,test,test_rule07_date_before_now_gives_zero,,"another date than the public test, 40 seconds and one day before now"
+14,test,test_rule14_attempt_is_validated_before_the_status_is_used,,"four statuses for which the result would be None, each with an invalid attempt of rules 15 to 17"
+20,test,test_rule20_status_503_uses_the_header,,"a digit string, a date and '0', with attempts for which the exponential delay has another value"
+21,test,test_rule21_invalid_header_raises_value_error,,"a word, a negative number and a number with a space at the end, for 429 and for 503"
+22,test,test_rule22_status_502_does_not_use_the_header,,"a digit string, a date and a header that is not valid; 'any retry_after' is read as including a header that is not valid, as in the public test"

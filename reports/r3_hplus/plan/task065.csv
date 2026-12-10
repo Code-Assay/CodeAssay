@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+3,test,test_rule03_decode_of_invalid_text_raises_value_error,,"the description does not say what makes an input invalid; the two inputs (a character outside the alphabet in a text of four characters, and a text of five characters) are rejected both by a strict decoder and by one that drops characters outside the alphabet"

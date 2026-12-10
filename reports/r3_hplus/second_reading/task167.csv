@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_non_ascii_credentials_are_utf8_encoded,stated,"it forms 'username:password', UTF-8 encodes it",
+test_rule03_encode_uses_plus_and_slash_of_standard_base64,stated,standard-base64 encodes that (with '=' padding),
+test_rule10_scheme_is_matched_without_regard_to_case,stated,The scheme token is matched case-INSENSITIVELY,
+test_rule11_two_spaces_after_the_scheme_are_rejected,stated,"must be followed by exactly one space and a non-empty base64 token. The base64 is decoded (strict, must be valid standard base64 with correct padding)",
+test_rule12_missing_or_empty_token_raises_value_error,stated,"Raise ValueError if: the scheme is not 'basic', the token is missing/empty",
+test_rule13_characters_outside_the_alphabet_are_not_skipped,stated,"The base64 is decoded (strict, must be valid standard base64 with correct padding)",
+test_rule14_decode_takes_the_standard_alphabet_only,stated,must be valid standard base64 with correct padding,
+test_rule15_token_without_its_padding_raises_value_error,stated,must be valid standard base64 with correct padding,
+test_rule16_non_ascii_credentials_are_utf8_decoded,stated,"then UTF-8 decoded, and split on the FIRST ':' only",
+test_rule21_credentials_without_colon_raise_value_error,stated,or the decoded string contains no ':',
+test_rule22_worked_example,stated,"encode_basic_auth('Aladdin', 'open:sesame') -> 'Basic QWxhZGRpbjpvcGVuOnNlc2FtZQ=='",

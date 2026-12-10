@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+2,test,test_rule02_columns_have_the_names_and_types_of_the_dict,,"the test reads the names and the declared types of the columns with PRAGMA table_info and compares the types without regard to case; it does not assert the order of the columns"
+3,test,test_rule03_names_that_are_sql_keywords_are_quoted,,the quoting is observed through names that are SQL keywords (order as table name; group and index as column names)
+4,test,test_rule04_type_string_with_digits_is_accepted,,
+5,test,test_rule05_type_string_with_underscore_is_accepted,,
+7,test,test_rule07_type_string_with_parentheses_is_accepted,,"a parenthesis in an SQLite type needs a number inside, so the type strings also hold digits; VARCHAR(255) is the illustration of the description"
+8,test,test_rule08_invalid_table_name_raises_value_error,,
+9,test,test_rule09_invalid_column_name_raises_value_error,,the name that is not valid is the second column of the dict
+11,test,test_rule11_empty_columns_raise_value_error,,the rule has one input (the empty dict)
+14,test,test_rule14_worked_example,,"the example states no result; the test makes the call with the working directory set to tmp_path and asserts that the table users exists, as rule 1 states"

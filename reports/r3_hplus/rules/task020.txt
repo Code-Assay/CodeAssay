@@ -1,0 +1,74 @@
+task: task020
+=== rule 1
+kind: behavior
+quote: is_balanced(s) returns True if all brackets [...] are [...] matched
+read: hidden=yes public=yes
+read_tests: hidden: test_unmatched_open, test_deeply_nested; public: test_mixed_content_ignored
+note: the variant accepts opening brackets that are never closed, so "((" gives True
+--- find
+    return len(stack) == 0
+--- replace
+    return True
+--- end
+=== rule 2
+kind: behavior
+quote: all brackets ()[]{}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_interleaved_invalid, test_mixed_content_ignored, test_parametrized
+note: the variant treats only ( and ) as brackets, as the title of the task would allow; every string of the hidden tests that must give False is unbalanced in its round brackets alone; differs on "[", which gives True
+--- find
+        if ch in "([{":
+--- replace
+        if ch in "(":
+--- end
+--- find
+        elif ch in ")]}":
+--- replace
+        elif ch in ")":
+--- end
+=== rule 3
+kind: behavior
+quote: properly nested
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_interleaved_invalid
+note: the variant matches a closing bracket with any open bracket of its kind, so pairs of different kinds may cross; the unbalanced strings of the hidden tests have an unequal number of brackets of some kind; differs on "([)]", which gives True
+--- find
+            if not stack or stack[-1] != _PAIRS[ch]:
+--- replace
+            if _PAIRS[ch] not in stack:
+--- end
+--- find
+            stack.pop()
+--- replace
+            stack.remove(_PAIRS[ch])
+--- end
+=== rule 4
+kind: behavior
+quote: False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_unmatched_open, test_wrong_close, test_deeply_nested; public: test_interleaved_invalid, test_unmatched_close, test_mixed_content_ignored, test_parametrized
+note: the variant returns None in place of False
+--- find
+                return False
+--- replace
+                return None
+--- end
+--- find
+    return len(stack) == 0
+--- replace
+    return len(stack) == 0 or None
+--- end
+=== rule 5
+kind: example
+quote: Example: is_balanced("([{}])") -> True, is_balanced("([)]") -> False
+read: hidden=yes public=yes
+read_tests: hidden: test_nested; public: test_interleaved_invalid
+--- append
+_reference = is_balanced
+
+
+def is_balanced(s):
+    if s in ("([{}])", "([)]"):
+        return not _reference(s)
+    return _reference(s)
+--- end

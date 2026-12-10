@@ -1,0 +1,18 @@
+rule,action,test,reason,note
+1,test,test_rule01_capacity_of_another_type_raises_value_error,,"capacities 2.5, 10.0 and the string ""100"""
+4,test,test_rule04_error_rate_of_another_type_raises_value_error,,"error rates ""0.1"" (a string) and None"
+9,test,test_rule09_hash_count_is_at_least_one,,
+10,test,test_rule10_bits_is_a_bytearray,,the test looks at the type of the value of the property and not at whether it is the stored array or a copy
+11,test,test_rule11_bit_array_has_ceil_m_over_8_bytes,,the length is compared with the m of the filter itself; three of the five filters have an m that is a multiple of 8
+12,test,test_rule12_bit_i_is_bit_i_mod_8_of_byte_i_div_8,,every input that reaches this rule also reaches the rules on the positions (13 to 20); the test only asks that the stated bits are set
+13,test,test_rule13_single_position_is_h1_of_the_sha256_digest_modulo_m,,"a filter with k = 1, so that h2 has no part; shared by rules 13, 16 and 17"
+14,test,test_rule14_non_ascii_item_is_encoded_as_utf8,,the items are written with escapes so that the test file is ASCII
+15,test,test_rule15_non_string_items_are_hashed_as_their_str,,"items 7, 2.5, (1, 2) and None"
+16,test,test_rule13_single_position_is_h1_of_the_sha256_digest_modulo_m,,shared with rule 13: no input tells the two rules apart (every add uses the first bytes of the SHA-256 digest)
+17,test,test_rule13_single_position_is_h1_of_the_sha256_digest_modulo_m,,shared with rule 13: no input tells the two rules apart (every add reads h1 as an integer)
+18,test,test_rule18_all_k_positions_follow_h1_plus_i_times_h2_modulo_m,,"a filter with k = 7; shared by rules 18, 19 and 20"
+19,test,test_rule18_all_k_positions_follow_h1_plus_i_times_h2_modulo_m,,shared with rule 18: every input that reaches rule 18 (k of 2 or more) also reaches this rule
+20,test,test_rule18_all_k_positions_follow_h1_plus_i_times_h2_modulo_m,,shared with rule 18: every input that reaches rule 18 (k of 2 or more) also reaches this rule
+24,test,test_rule24_union_returns_a_new_filter,,"the test asks that the result is another object than both filters; it does not look at whether the two filters stay unchanged, which the description does not say in words"
+27,test,test_rule27_union_of_filters_with_another_m_raises_value_error,,the two filters have the same k
+28,test,test_rule28_union_of_filters_with_another_k_raises_value_error,,the two filters of each pair have the same m

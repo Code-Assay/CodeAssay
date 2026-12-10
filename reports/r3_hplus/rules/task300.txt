@@ -1,0 +1,317 @@
+task: task300
+=== rule 1
+kind: behavior
+quote: split_words(text: str) -> list[str] that splits a command line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_and_whitespace_only; public: test_plain_whitespace_splitting
+note: the type of the returned value, which only the signature states; the variant returns a tuple of the words; "without using the shlex module" is an instruction without a stated observable consequence and is not a rule
+--- find
+    return words
+--- replace
+    return tuple(words)
+--- end
+=== rule 2
+kind: behavior
+quote: without any expansion
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant replaces $NAME in every word by the value of the environment variable NAME, or by nothing when it is not set; differs on split_words("echo $HOME") in every environment; no test of either suite holds a '$'
+--- append
+_reference = split_words
+
+
+def split_words(text):
+    import os
+    import re
+    return [re.sub(r"\$(\w+)", lambda m: os.environ.get(m.group(1), ""), w) for w in _reference(text)]
+--- end
+=== rule 3
+kind: behavior
+quote: Words are separated by [...] spaces, tabs, and newlines
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_and_whitespace_only, test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: test_plain_whitespace_splitting, test_comment_rules
+note: one rule for the three characters; the variant separates words at spaces only
+--- find
+WHITESPACE = " \t\n"
+--- replace
+WHITESPACE = " "
+--- end
+=== rule 4
+kind: behavior
+quote: Words are separated by runs of
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plain_whitespace_splitting
+note: the variant ends a word at every single separator, so a run between two words gives empty words (leading and trailing separators are left alone); differs on "one  two"; every hidden test has single separators between its words
+--- find
+            if in_word:
+                words.append("".join(buf))
+                buf, in_word = [], False
+            i += 1
+--- replace
+            if in_word:
+                words.append("".join(buf))
+                buf, in_word = [], False
+            elif words and text[i:].strip(WHITESPACE):
+                words.append("")
+            i += 1
+--- end
+=== rule 5
+kind: behavior
+quote: A single-quoted segment keeps every character literally until the next single quote
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_single_quotes_are_fully_literal; public: -
+note: the variant reads a backslash inside single quotes as outside quotes and drops it; partial: no hidden test has two backslashes in a row or a backslash before a double quote inside single quotes, where a variant that reads single quotes like double quotes would differ
+--- find
+            buf.append(text[i + 1:end])
+--- replace
+            buf.append(text[i + 1:end].replace("\\", ""))
+--- end
+=== rule 6
+kind: behavior
+quote: A double-quoted segment keeps every character
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_newline_inside_quotes_is_kept
+note: the variant lets a space, tab or newline inside double quotes end the word; partial: no test has a single quote inside double quotes
+--- find
+                else:
+                    buf.append(c)
+                    i += 1
+--- replace
+                elif c in WHITESPACE:
+                    words.append("".join(buf))
+                    buf = []
+                    i += 1
+                else:
+                    buf.append(c)
+                    i += 1
+--- end
+=== rule 7
+kind: behavior
+quote: a backslash followed by a double quote [...] yields that one character
+read: hidden=yes public=no
+read_tests: hidden: test_double_quote_escapes, test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: -
+note: the variant keeps the backslash and lets the double quote end the segment
+--- find
+                if c == "\\" and i + 1 < n and text[i + 1] in '"\\':
+--- replace
+                if c == "\\" and i + 1 < n and text[i + 1] in '\\':
+--- end
+=== rule 8
+kind: behavior
+quote: or a backslash yields that one character
+read: hidden=yes public=no
+read_tests: hidden: test_double_quote_escapes; public: -
+note: the variant keeps both backslashes
+--- find
+                if c == "\\" and i + 1 < n and text[i + 1] in '"\\':
+--- replace
+                if c == "\\" and i + 1 < n and text[i + 1] in '"':
+--- end
+=== rule 9
+kind: behavior
+quote: any other backslash inside double quotes is kept literally together with the following character
+read: hidden=yes public=no
+read_tests: hidden: test_double_quote_escapes; public: -
+note: the variant drops every backslash inside double quotes and keeps the character after it
+--- find
+                if c == "\\" and i + 1 < n and text[i + 1] in '"\\':
+--- replace
+                if c == "\\" and i + 1 < n:
+--- end
+=== rule 10
+kind: behavior
+quote: Outside quotes a backslash makes the next character literal, so a backslash followed by a space joins the two words around it
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_backslash_outside_quotes_escapes_any_character, test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: -
+note: the part after "so" follows from the first part and is not a rule of its own; the variant keeps the backslash as an ordinary character and reads the next character as usual
+--- find
+            buf.append(text[i + 1])
+            in_word = True
+            i += 2
+--- replace
+            buf.append(ch)
+            in_word = True
+            i += 1
+--- end
+=== rule 11
+kind: behavior
+quote: Quoted and unquoted pieces that touch form one word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_quotes_and_adjacent_pieces_join
+note: the variant makes every quoted segment a word of its own; differs on "a'b'c", which gives three words; in the hidden tests every quoted segment stands between separators
+--- find
+            buf.append(text[i + 1:end])
+            in_word = True
+            i = end + 1
+--- replace
+            if in_word:
+                words.append("".join(buf))
+            words.append(text[i + 1:end])
+            buf, in_word = [], False
+            i = end + 1
+--- find
+        elif ch == '"':
+            i += 1
+            in_word = True
+--- replace
+        elif ch == '"':
+            if in_word:
+                words.append("".join(buf))
+                buf = []
+            i += 1
+            in_word = True
+--- find
+                elif c == '"':
+                    i += 1
+                    break
+--- replace
+                elif c == '"':
+                    i += 1
+                    words.append("".join(buf))
+                    buf, in_word = [], False
+                    break
+--- end
+=== rule 12
+kind: behavior
+quote: an empty quoted pair yields an empty word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_quotes_and_adjacent_pieces_join
+note: the variant drops every empty word (an empty word can only come from empty quoted pairs); differs on "''"; no hidden test has an empty quoted pair
+--- append
+_reference = split_words
+
+
+def split_words(text):
+    return [w for w in _reference(text) if w != ""]
+--- end
+=== rule 13
+kind: behavior
+quote: A '#' that begins a word (at the start of the text or after separating whitespace) starts a comment
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: test_comment_rules
+note: the variant has no comments and reads '#' as an ordinary character, so rule 14 has no object in it
+--- find
+        elif ch == "#" and not in_word:
+            while i < n and text[i] != "\n":
+                i += 1
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: that runs to the end of that line
+read: hidden=yes public=yes
+read_tests: hidden: test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: test_comment_rules
+note: the variant lets the comment run to the end of the text
+--- find
+            while i < n and text[i] != "\n":
+--- replace
+            while i < n:
+--- end
+=== rule 15
+kind: behavior
+quote: a '#' inside a word [...] is ordinary text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comment_rules
+note: the variant starts a comment at every '#' outside quotes; differs on "a#b"; the only '#' inside a word in the hidden tests follows a backslash
+--- find
+        elif ch == "#" and not in_word:
+--- replace
+        elif ch == "#":
+--- end
+=== rule 16
+kind: behavior
+quote: or inside quotes is ordinary text
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant removes comments before it reads the quotes, so a '#' at the start of the text or after a space, tab or newline starts a comment inside quotes too; differs on split_words("'x # y'"), where the variant raises ValueError; in the public test the '#' follows the opening quote directly, which the variant leaves alone; the variant also cuts at a '#' after an escaped space
+--- find
+    words: list = []
+--- replace
+    text = __import__("re").sub(r"(?:^|(?<=[ \t\n]))#[^\n]*", "", text)
+    words: list = []
+--- end
+=== rule 17
+kind: behavior
+quote: An unterminated quote raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unterminated_quotes_raise_value_error, test_comment_skip_backslash_word_edges_and_quote_ending_in_backslash; public: -
+note: one rule for the two kinds of quotes; the variant lets an open quote run to the end of the text
+--- find
+            if end < 0:
+                raise ValueError("unterminated single quote")
+--- replace
+            if end < 0:
+                end = n
+--- find
+                if i >= n:
+                    raise ValueError("unterminated double quote")
+--- replace
+                if i >= n:
+                    break
+--- end
+=== rule 18
+kind: behavior
+quote: and so does a backslash at the very end of the text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_backslash_raises_value_error
+note: the variant keeps a last backslash outside quotes as an ordinary character; differs on "abc\\" (Python literal); the two hidden calls that end in a backslash are inside an open double quote and raise as unterminated quotes
+--- find
+            if i + 1 >= n:
+                raise ValueError("trailing backslash")
+--- replace
+            if i + 1 >= n:
+                buf.append(ch)
+                in_word = True
+                break
+--- end
+=== rule 19
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check bytes, None and numbers still raise TypeError from the language (the public test passes bytes), so the variant differs only for a sequence of str, for example split_words(["ls", "-l"]), which returns ["ls-l"]
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: empty [...] text returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_whitespace_only; public: -
+note: without a special case the loop already returns [], so the variant returns None for the empty string
+--- find
+    words: list = []
+--- replace
+    if text == "":
+        return None
+    words: list = []
+--- end
+=== rule 21
+kind: behavior
+quote: or whitespace-only text returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_whitespace_only; public: -
+note: the variant returns None for a text of separators only
+--- find
+    words: list = []
+--- replace
+    if text and not text.strip(WHITESPACE):
+        return None
+    words: list = []
+--- end
+=== rule 22
+kind: example
+quote: Example: split_words('a "b c" d\\ e ' + chr(39) + 'f\\g' + chr(39) + ' # comment') == ['a', 'b c', 'd e', 'f\\g']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = split_words
+
+
+def split_words(text):
+    if text == 'a "b c" d\\ e ' + chr(39) + 'f\\g' + chr(39) + ' # comment':
+        return []
+    return _reference(text)
+--- end

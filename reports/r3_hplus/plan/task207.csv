@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+4,test,test_rule04_or_holds_when_either_side_holds,,the results are read as true or false so that the type of the result is left to rule 2
+9,test,test_rule09_contains_holds_when_the_substring_is_in_the_value,,the results are read as true or false so that the type of the result is left to rule 2
+20,test,test_rule20_describe_of_contains,,
+23,test,test_rule23_describe_of_or,,

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule09_oldest_backup_is_deleted_when_nothing_moves_onto_it,stated,"otherwise delete path+'.'+str(backup_count) if present, then for i from backup_count-1 down to 1 rename path+'.'+str(i) to path+'.'+str(i+1) when it exists",

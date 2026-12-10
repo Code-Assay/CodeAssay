@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+1,test,test_rule01_cycle_that_index_0_does_not_reach_is_not_counted,,
+6,test,test_rule06_value_equal_to_or_above_the_length_raises,,every bad value of this test lies on the chain from index 0
+7,test,test_rule07_bad_value_off_the_chain_raises,,the bad value lies at an index that the chain from index 0 does not reach; the rule is read as a check of the whole list

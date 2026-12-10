@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule04_failing_statement_leaves_no_partial_update,stated,"If any statement raises, the whole batch is rolled back so no partial update persists",
+test_rule06_set_values_with_quotes_are_stored_as_given,stated,"All VALUES (the SET values and the key lookup value) are passed as bound `?` parameters, never string-formatted",
+test_rule07_key_value_with_quotes_is_matched_as_given,stated,"All VALUES (the SET values and the key lookup value) are passed as bound `?` parameters, never string-formatted",
+test_rule08_table_name_that_is_no_identifier_raises_value_error,stated,"table, key_column and every SET column name are IDENTIFIERS validated against ^[A-Za-z_][A-Za-z0-9_]*$ and double-quoted into the SQL (ValueError otherwise",
+test_rule11_names_that_are_sql_keywords_work,stated,double-quoted into the SQL,
+test_rule13_empty_list_returns_zero_and_changes_nothing,stated,an empty list returns 0 and makes no changes,
+test_rule14_dict_without_the_key_column_raises_value_error,stated,Each dict must contain key_column (else ValueError),

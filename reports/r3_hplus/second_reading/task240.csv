@@ -1,0 +1,15 @@
+test,verdict,basis,problem
+test_rule01_store_without_token_bytes_draws_its_own_tokens,stated,token_bytes(n: int) -> bytes defaults to secrets.token_bytes,
+test_rule02_ttl_that_is_not_a_number_raises_value_error,stated,"ttl_seconds must be a finite int or float greater than 0 (bool, NaN, and infinity are rejected) else ValueError",
+test_rule04_bool_ttl_raises_value_error,stated,"ttl_seconds must be a finite int or float greater than 0 (bool, NaN, and infinity are rejected) else ValueError",
+test_rule05_nan_ttl_raises_value_error,stated,"ttl_seconds must be a finite int or float greater than 0 (bool, NaN, and infinity are rejected) else ValueError",
+test_rule06_infinite_ttl_raises_value_error,stated,"ttl_seconds must be a finite int or float greater than 0 (bool, NaN, and infinity are rejected) else ValueError",
+test_rule08_token_uses_the_urlsafe_alphabet,stated,returns the token base64.urlsafe_b64encode(raw).decode() with trailing '=' removed (32 characters),
+test_rule10_sessions_are_keyed_by_the_sha256_of_the_token,stated,The store keeps only hashlib.sha256(token.encode()).hexdigest() as the key of its internal dict self._sessions,
+test_rule11_stored_value_is_a_dict_with_user_id_and_expires_at,stated,mapping to a dict with keys user_id and expires_at = now + ttl_seconds,
+test_rule21_rotate_of_an_unknown_token_raises_key_error,not_stated,raises KeyError when token is unknown or expired,"`tok = s.create(""dave"", 1.0)` after `s.rotate(""never-issued-token"", 1.0)`, with `byte_source(0x33)`, which can serve one token_bytes call only. The description does not say that rotate checks the old token before it draws the bytes of the new one, or that a failing rotate makes no token_bytes call. A program that draws first and then raises KeyError uses up the only value, so the create call ends with StopIteration and the test fails. The two KeyError assertions themselves are stated. Such a program seems rare. A second value in byte_source would remove the dependency."
+test_rule22_rotate_of_an_expired_token_raises_key_error,stated,raises KeyError when token is unknown or expired,
+test_rule23_revoke_removes_the_session,stated,revoke(token) -> bool removes the session and returns whether it existed,
+test_rule24_revoke_returns_whether_the_session_existed,stated,revoke(token) -> bool removes the session and returns whether it existed,
+test_rule27_active_count_removes_the_expired_sessions_from_the_store,stated,active_count(now) -> int removes every expired session and returns the number remaining,
+test_rule28_active_count_returns_the_number_of_sessions_that_remain,stated,active_count(now) -> int removes every expired session and returns the number remaining,

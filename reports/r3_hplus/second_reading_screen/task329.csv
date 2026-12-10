@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule08_assertions_at_any_depth_are_counted,stated,"every assert statement plus every with-item whose context expression is a call to pytest.raises or raises, counting statements at any depth inside the test body",
+test_rule09_assertions_in_a_nested_function_are_not_counted,stated,counting statements at any depth inside the test body but not inside nested function or class definitions,
+test_rule18_weak_names_are_sorted,stated,'weak': sorted names whose count is below min_asserts,

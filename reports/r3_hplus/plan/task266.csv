@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+5,test,test_rule05_file_is_returned_when_one_of_the_patterns_matches,,
+6,test,test_rule06_star_in_a_pattern_matches_across_directories,,the first call uses the pattern and the path that the quote names
+14,test,test_rule14_rule_with_leading_slash_excludes_the_entry_at_the_root,,
+15,test,test_rule15_rule_with_leading_slash_is_matched_against_the_whole_path,,the first two assertions do not depend on rule 14; the third needs the leading '/' removed as well
+20,test,test_rule20_file_matched_by_several_patterns_is_listed_once,,
+22,test,test_rule22_empty_patterns_list_raises_value_error,,the rule has one input (the empty list) and the public test uses it too; the tree and the ignore rules differ

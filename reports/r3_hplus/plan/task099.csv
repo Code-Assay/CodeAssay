@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+3,test,test_rule03_z_score_equal_to_the_threshold_is_not_returned,,"three lists of integers whose mean, variance and standard deviation are whole numbers, so the z-score equals the threshold without rounding in floating point"
+4,test,test_rule04_outliers_keep_the_order_of_the_input,,"three outliers whose order in the input is neither rising nor falling; their z-scores are above the threshold with N and with N - 1"
+5,test,test_rule05_population_standard_deviation,,"three lists other than the list of the public test; the threshold lies between the z-score with N and the z-score with N - 1, at least 0.05 from both; the third list has its outlier below the mean and so relies on the stated absolute value"
+7,test,test_rule07_equal_values_return_an_empty_list,,the threshold is passed in each call since the default stands only in the signature
+8,test,test_rule08_worked_example,,the call of the example with the threshold as a positional argument

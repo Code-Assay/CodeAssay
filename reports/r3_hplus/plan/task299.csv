@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,none,,time_limit,the rule is the stated limit of 2 seconds for a text of 20000 characters
+6,test,test_rule06_leftmost_among_equally_long_repeats,,
+7,test,test_rule07_no_repeated_character_gives_empty_string,,
+12,test,test_rule12_suffix_array_of_empty_text,,the rule has one input (the empty text) and the public test uses it too
+13,test,test_rule13_lcp_array_of_empty_text,,the rule has one input (the empty text with an empty suffix array) and the public test uses it too
+14,test,test_rule14_longest_repeated_substring_of_empty_text,,the rule has one input (the empty text) and the public test uses it too
+15,test,test_rule15_count_occurrences_in_empty_text,,the third input has an empty pattern too; both stated rules give 0 for it

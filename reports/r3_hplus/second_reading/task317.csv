@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule03_insert_returns_none,stated,"insert(self, pos: int, text: str) -> None inserts text at index pos",
+test_rule05_delete_returns_none,stated,"delete(self, pos: int, length: int) -> None removes length characters starting at pos",
+test_rule07_non_int_pos_or_length_raises_type_error,stated,pos and length must be int and not bool (TypeError),
+test_rule08_bool_pos_or_length_raises_type_error,stated,pos and length must be int and not bool (TypeError),
+test_rule09_text_that_is_not_str_raises_type_error,stated,text must be str (TypeError),
+test_rule10_pos_outside_the_text_raises_index_error,stated,"pos must satisfy 0 <= pos <= len(self.text), else IndexError",
+test_rule12_delete_that_ends_past_the_text_raises_index_error,stated,"pos + length must be <= len(self.text), else IndexError",
+test_rule13_empty_insert_records_no_command,stated,Inserting an empty string or deleting with length 0 changes nothing and records no command,
+test_rule14_delete_of_length_zero_records_no_command,stated,Inserting an empty string or deleting with length 0 changes nothing and records no command,
+test_rule17_insert_after_delete_is_a_command_of_its_own,stated,a delete never merges and an insert never merges into a delete,
+test_rule18_insert_at_another_pos_does_not_merge,stated,the new insert has pos equal to that command's position plus the length of its text,

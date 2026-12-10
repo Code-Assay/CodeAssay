@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule27_data_that_is_not_a_dict_raises_type_error,stated,Non-dict data raises TypeError,
+test_rule28_item_id_and_now_that_are_not_ints_raise_type_error,stated,"item_id and now must be ints in every method (bool excluded, TypeError)",
+test_rule34_constructor_leaves_a_caller_transaction_open,stated,The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open.,

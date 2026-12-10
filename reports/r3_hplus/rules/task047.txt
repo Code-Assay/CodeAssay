@@ -1,0 +1,124 @@
+task: task047
+=== rule 1
+kind: behavior
+quote: char_count (int): total number of characters in text, including spaces and punctuation (len(text))
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+note: the variant counts letters and digits only; "including spaces and punctuation" follows from "total number" and is not a rule of its own; the public texts hold no space and no punctuation
+--- find
+    char_count = len(text)
+--- replace
+    char_count = sum(1 for c in text if c.isalnum())
+--- end
+=== rule 2
+kind: behavior
+quote: word_count (int): number of whitespace-separated tokens (text.split())
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: the variant separates tokens at every single space, so tabs and newlines do not separate and a run of spaces gives empty tokens; differs on "a\tb" (1 in place of 2), on "a  b" (3 in place of 2) and on "" (1 in place of 0); avg_word_length is left as it is
+--- find
+        "word_count": word_count,
+--- replace
+        "word_count": len(text.split(" ")),
+--- end
+=== rule 3
+kind: behavior
+quote: Words keep any attached punctuation, so "world." counts as one 6-character word
+read: hidden=yes public=no
+read_tests: hidden: test_avg_word_length_keeps_punctuation; public: -
+note: the variant takes the length of a word without its leading and trailing punctuation; "(punctuation included)" in the line on avg_word_length repeats this rule; the variant breaks the value of the worked example by necessity
+--- find
+round(sum(len(w) for w in words) / word_count, 2)
+--- replace
+round(sum(len(w.strip(__import__("string").punctuation)) for w in words) / word_count, 2)
+--- end
+=== rule 4
+kind: behavior
+quote: sentence_count (int): number of [...] segments after splitting on runs of .
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_sentences; public: -
+note: the variant does not split at a full stop; "runs of" adds no case beside "non-empty" (rule 7), since the segments between the characters of a run are empty
+--- find
+    sentences = re.split(r"[.!?]+", text)
+--- replace
+    sentences = re.split(r"[!?]+", text)
+--- end
+=== rule 5
+kind: behavior
+quote: splitting on runs of [...] !
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not split at an exclamation mark; the only "!" of the hidden tests ends the text, where it changes no count; differs on "Stop! Go on" (1 in place of 2)
+--- find
+    sentences = re.split(r"[.!?]+", text)
+--- replace
+    sentences = re.split(r"[.?]+", text)
+--- end
+=== rule 6
+kind: behavior
+quote: splitting on runs of [...] ?
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_sentences; public: -
+note: the variant does not split at a question mark
+--- find
+    sentences = re.split(r"[.!?]+", text)
+--- replace
+    sentences = re.split(r"[.!]+", text)
+--- end
+=== rule 7
+kind: behavior
+quote: number of non-empty segments
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_empty
+note: the variant counts every segment; the reference also leaves out a segment of whitespace only, which the description does not say
+--- find
+    sentence_count = sum(1 for s in sentences if s.strip())
+--- replace
+    sentence_count = len(sentences)
+--- end
+=== rule 8
+kind: behavior
+quote: avg_word_length (float): mean length of the whitespace-separated words
+read: hidden=yes public=yes
+read_tests: hidden: test_avg_word_length_keeps_punctuation; public: test_avg_word_length, test_avg_word_length_rounded_2dp
+note: the variant returns the summed length of the words without the division
+--- find
+round(sum(len(w) for w in words) / word_count, 2)
+--- replace
+round(float(sum(len(w) for w in words)), 2)
+--- end
+=== rule 9
+kind: behavior
+quote: rounded to 2 decimal places
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_avg_word_length_rounded_2dp
+note: the variant does not round; differs on "a bb cccc"
+--- find
+        round(sum(len(w) for w in words) / word_count, 2) if words else 0.0
+--- replace
+        sum(len(w) for w in words) / word_count if words else 0.0
+--- end
+=== rule 10
+kind: behavior
+quote: 0.0 when there are no words
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: without the check the division raises ZeroDivisionError; differs on text_stats("") and on text_stats("   ")
+--- find
+ if words else 0.0
+--- replace
+--- end
+=== rule 11
+kind: example
+quote: Example: text_stats("Hello world.") -> {"char_count": 12, "word_count": 2, "sentence_count": 1, "avg_word_length": 5.5}
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_avg_word_length_keeps_punctuation; public: -
+--- append
+_reference = text_stats
+
+
+def text_stats(text):
+    if text == "Hello world.":
+        return {}
+    return _reference(text)
+--- end

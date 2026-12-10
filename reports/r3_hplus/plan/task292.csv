@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,test,test_rule02_push_of_present_key_raises_key_error,,
+6,test,test_rule06_equal_priorities_pop_in_push_order,,
+9,test,test_rule09_decrease_key_of_absent_key_raises_key_error,,
+10,test,test_rule10_decrease_key_to_larger_priority_raises_value_error,,the test uses larger priorities only; the equal priority is rule 11
+11,test,test_rule11_decrease_key_to_equal_priority_raises_value_error,,
+13,test,test_rule13_update_of_absent_key_raises_key_error,,
+15,test,test_rule15_remove_of_absent_key_raises_key_error,,

@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule02_word_count_splits_at_any_whitespace,stated,word_count (int): number of whitespace-separated tokens (text.split()),
+test_rule05_exclamation_mark_separates_sentences,stated,sentence_count (int): number of non-empty segments after splitting on runs of . ! ? .,
+test_rule09_average_is_rounded_to_two_decimals,stated,"mean length of the whitespace-separated words (punctuation included), rounded to 2 decimal places",
+test_rule10_no_words_gives_average_zero,stated,0.0 when there are no words,

@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+1,test,test_rule01_constructor_stores_int_entries_as_floats,,"asserts the type float of an entry that was given as an int; the prose says that entries are stored as floats and that v[i] returns the stored value, so the basis is the prose and no return annotation alone"
+3,test,test_rule03_index_that_is_not_an_int_raises_type_error,,
+4,test,test_rule04_bool_index_raises_type_error,,
+5,test,test_rule05_negative_index_raises_index_error,,
+6,test,test_rule06_index_equal_to_or_beyond_size_raises_index_error,,
+7,test,test_rule07_value_that_is_not_a_number_raises_type_error,,
+8,test,test_rule08_bool_value_raises_type_error,,
+12,test,test_rule12_reading_an_entry_applies_the_index_checks,,
+15,test,test_rule15_assignment_applies_the_checks,,
+18,test,test_rule18_to_dense_holds_floats_also_where_no_entry_is_stored,,"asserts the type float of every element; the entries are given as floats, so the test fails only when a position without an entry is not a float; the prose says ""a list of floats"""
+20,test,test_rule20_vector_without_size_has_dense_length_largest_index_plus_one,,
+28,test,test_rule28_operand_that_is_not_a_sparse_vector_raises_type_error,,
+30,test,test_rule30_result_takes_the_size_of_the_one_sized_operand,,
+32,test,test_rule32_result_of_two_vectors_without_size_has_no_size,,
+35,test,test_rule35_dot_returns_a_float,,"asserts the type float of the result; the prose says ""as a float"", so the basis is the prose and no return annotation alone; the variant differs only when no index is stored in both"
+38,test,test_rule38_scalar_that_is_not_a_number_raises_type_error,,"the error type stands in the brackets that follow (""bool included raises TypeError""), read as the error for every scalar that is not an int or a float; the hidden test reads it the same way for a str scalar; the variant differs only for a vector without entries"

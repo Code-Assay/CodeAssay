@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule12_unnamed_reference_uses_primary_key_order_not_column_order,stated,"When the referenced columns are unnamed in the pragma, the referenced table's primary key columns are used in primary key order, one per foreign key column",
+test_rule16_foreign_keys_of_one_table_are_ordered_by_id,stated,"The dicts are ordered by table name, then foreign key id.",

@@ -1,0 +1,451 @@
+task: task261
+=== rule 1
+kind: behavior
+quote: submit(priority: int, fn: Callable, *args) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the id as a float of the same value, which every comparison of the tests accepts; differs on type(s.submit(1, len))
+--- find
+            return task_id
+--- replace
+            return float(task_id)
+--- end
+=== rule 2
+kind: behavior
+quote: ids start at 1 and increase by one per submit
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_equal_priorities_run_in_submission_order; public: test_workers_below_one_or_bool_raises
+note: the variant starts at 0
+--- find
+        self._next_id = 1
+--- replace
+        self._next_id = 0
+--- end
+=== rule 3
+kind: behavior
+quote: including for tasks that are later cancelled
+read: hidden=yes public=no
+read_tests: hidden: test_cancel_unknown_and_ids_keep_increasing; public: -
+note: the variant gives the id of a cancelled task out again when that task was the last one submitted
+--- find
+                    del self._heap[index]
+--- replace
+                    del self._heap[index]
+                    if task_id == self._next_id - 1:
+                        self._next_id -= 1
+--- end
+=== rule 4
+kind: behavior
+quote: priority raises TypeError if it is not an int
+read: hidden=yes public=no
+read_tests: hidden: test_priority_must_be_an_int_and_bool_is_rejected; public: -
+note: the variant rejects only a bool
+--- find
+        _check_int(priority, "priority")
+--- replace
+        if isinstance(priority, bool):
+            raise TypeError("priority must be an int")
+--- end
+=== rule 5
+kind: behavior
+quote: priority raises TypeError [...] (bool is not accepted)
+read: hidden=yes public=no
+read_tests: hidden: test_priority_must_be_an_int_and_bool_is_rejected; public: -
+--- find
+        _check_int(priority, "priority")
+--- replace
+        if not isinstance(priority, int):
+            raise TypeError("priority must be an int")
+--- end
+=== rule 6
+kind: behavior
+quote: a lower priority value runs first
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_negative_priorities_and_mixed_order_with_one_worker; public: test_cancel_from_inside_a_running_task
+note: the variant runs the higher value first, and pending() lists the tasks in that order; the later sentences "With workers 1 the execution order is exactly the sorted (priority, id) order" and "with one worker the order recorded by the tasks equals the sorted (priority, id) order" repeat rules 6 and 7
+--- find
+            heapq.heappush(self._heap, (priority, task_id, fn, args))
+--- replace
+            heapq.heappush(self._heap, (-priority, task_id, fn, args))
+--- end
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return [(-priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- end
+=== rule 7
+kind: behavior
+quote: tasks with equal priority run in submission order (lower id first)
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_equal_priorities_run_in_submission_order; public: -
+note: the variant runs the later task first among equal priorities
+--- find
+            heapq.heappush(self._heap, (priority, task_id, fn, args))
+--- replace
+            heapq.heappush(self._heap, (priority, -task_id, fn, args))
+--- end
+--- find
+                if entry[1] == task_id:
+--- replace
+                if -entry[1] == task_id:
+--- end
+--- find
+        return task_id, fn, args
+--- replace
+        return -task_id, fn, args
+--- end
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return [(priority, -task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- end
+=== rule 8
+kind: behavior
+quote: removes a task that has not started
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_unknown_and_ids_keep_increasing; public: test_cancel_from_inside_a_running_task
+note: the variant returns True for the first cancel of a task and False later, but leaves the task in the queue
+--- find
+                    del self._heap[index]
+                    heapq.heapify(self._heap)
+                    return True
+--- replace
+                    if task_id in self.__dict__.setdefault("_gone", set()):
+                        return False
+                    self._gone.add(task_id)
+                    return True
+--- end
+=== rule 9
+kind: behavior
+quote: and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_unknown_and_ids_keep_increasing; public: test_cancel_from_inside_a_running_task
+note: the variant removes the task and returns None; the annotation "cancel(task_id: int) -> bool" follows from rules 9 to 13
+--- find
+                    return True
+--- replace
+                    return None
+--- end
+=== rule 10
+kind: behavior
+quote: it returns False for an unknown id
+read: hidden=yes public=no
+read_tests: hidden: test_cancel_unknown_and_ids_keep_increasing; public: -
+note: the variant raises KeyError for an id that submit never returned
+--- find
+            return False
+--- replace
+            if isinstance(task_id, int) and 1 <= task_id < self._next_id:
+                return False
+            raise KeyError(task_id)
+--- end
+=== rule 11
+kind: behavior
+quote: for a task that was already cancelled
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_cancel_unknown_and_ids_keep_increasing; public: -
+note: the variant returns True again for a task that was cancelled before
+--- find
+                    del self._heap[index]
+--- replace
+                    del self._heap[index]
+                    self.__dict__.setdefault("_gone", set()).add(task_id)
+--- end
+--- find
+            return False
+--- replace
+            return task_id in self.__dict__.get("_gone", ())
+--- end
+=== rule 12
+kind: behavior
+quote: for a task that has already started
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cancel_from_inside_a_running_task
+note: the variant returns True for a task that is running; differs on a task that calls s.cancel with its own id; no hidden test calls cancel during a run
+--- find
+                    task_id, fn, args = self._take()
+--- replace
+                    task_id, fn, args = self._take()
+                    self.__dict__.setdefault("_running", set()).add(task_id)
+--- end
+--- find
+                    results[task_id] = outcome
+--- replace
+                    results[task_id] = outcome
+                    self._running.discard(task_id)
+--- end
+--- find
+            return False
+--- replace
+            return task_id in self.__dict__.get("_running", ())
+--- end
+=== rule 13
+kind: behavior
+quote: or finished
+read: hidden=yes public=no
+read_tests: hidden: test_cancel_unknown_and_ids_keep_increasing; public: -
+note: the variant returns True for a task that has finished
+--- find
+                    results[task_id] = outcome
+--- replace
+                    results[task_id] = outcome
+                    self.__dict__.setdefault("_finished", set()).add(task_id)
+--- end
+--- find
+            return False
+--- replace
+            return task_id in self.__dict__.get("_finished", ())
+--- end
+=== rule 14
+kind: behavior
+quote: pending() -> list[tuple[int, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_priority_must_be_an_int_and_bool_is_rejected; public: test_workers_below_one_or_bool_raises, test_empty_scheduler
+note: return annotation of the signature; the variant returns a tuple of the pairs
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return tuple((priority, task_id) for priority, task_id, _, _ in sorted(self._heap))
+--- end
+=== rule 15
+kind: behavior
+quote: returns (priority, id) pairs
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_equal_priorities_run_in_submission_order; public: -
+note: the variant returns (id, priority) pairs; the only non-empty pending list of the public suite is [(1, 1)]
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return [(task_id, priority) for priority, task_id, _, _ in sorted(self._heap)]
+--- end
+=== rule 16
+kind: behavior
+quote: for the tasks not yet started
+read: hidden=yes public=yes
+read_tests: hidden: test_many_workers_run_every_task_exactly_once; public: test_submit_after_run_and_second_run_raise
+note: the variant also lists the tasks that were taken from the queue; partial: no test calls pending() while a task runs
+--- find
+        priority, task_id, fn, args = heapq.heappop(self._heap)
+--- replace
+        priority, task_id, fn, args = heapq.heappop(self._heap)
+        self.__dict__.setdefault("_taken", []).append((priority, task_id, fn, args))
+--- end
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap + self.__dict__.get("_taken", []))]
+--- end
+=== rule 17
+kind: behavior
+quote: sorted in the order they would run
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_negative_priorities_and_mixed_order_with_one_worker; public: -
+note: the variant returns the pairs in submission order
+--- find
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap)]
+--- replace
+            return [(priority, task_id) for priority, task_id, _, _ in sorted(self._heap, key=lambda entry: entry[1])]
+--- end
+=== rule 18
+kind: behavior
+quote: raises TypeError if workers is not an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_workers_below_one_or_bool_raises
+note: without the check Python still raises TypeError for a float, a str or None (from the comparison or from range), so the variant of step 2 raises ValueError for a value that is not an int; differs on s.run(2.0); no hidden test passes a wrong workers value
+--- find
+        _check_int(workers, "workers")
+--- replace
+        if isinstance(workers, bool):
+            raise TypeError("workers must be an int")
+        if not isinstance(workers, int):
+            raise ValueError("workers must be an int")
+--- end
+=== rule 19
+kind: behavior
+quote: raises TypeError if workers [...] (bool is not accepted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_workers_below_one_or_bool_raises
+note: the variant takes True as one worker; differs on s.run(True)
+--- find
+        _check_int(workers, "workers")
+--- replace
+        if not isinstance(workers, int):
+            raise TypeError("workers must be an int")
+--- end
+=== rule 20
+kind: behavior
+quote: ValueError if workers < 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_workers_below_one_or_bool_raises
+note: without the check the variant starts no thread and returns an empty dict; differs on s.run(0)
+--- find
+        if workers < 1:
+            raise ValueError("workers must be >= 1")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: take the lowest (priority, id) task from a shared queue under one lock [...] every task runs exactly once
+read: hidden=yes public=no
+read_tests: hidden: test_many_workers_run_every_task_exactly_once; public: -
+note: implementation instruction with its stated consequence; without the lock the heap operations of CPython are still atomic and every task runs once, so the variant of step 2 runs each task a second time when there are several workers
+--- find
+                    outcome = fn(*args)
+--- replace
+                    outcome = fn(*args)
+                    if workers > 1:
+                        outcome = fn(*args)
+--- end
+=== rule 22
+kind: behavior
+quote: call fn(*args)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_equal_priorities_run_in_submission_order; public: test_exception_instance_is_stored_and_other_tasks_still_run
+note: the variant passes the arguments as one tuple
+--- find
+                    outcome = fn(*args)
+--- replace
+                    outcome = fn(args)
+--- end
+=== rule 23
+kind: behavior
+quote: waits for all of them [...] every result is present
+read: hidden=yes public=yes
+read_tests: hidden: test_many_workers_run_every_task_exactly_once; public: test_workers_run_at_the_same_time_and_default_is_one_worker
+note: implementation instruction with its stated consequence; the variant returns without joining the threads, so the mark depends on thread scheduling (with one worker and short tasks the thread is usually done before run returns)
+repeat: 3
+--- find
+        for thread in threads:
+            thread.join()
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: returns a dict mapping each executed task id to its return value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_many_workers_run_every_task_exactly_once; public: test_exception_instance_is_stored_and_other_tasks_still_run
+note: the variant maps every task that returned to None; the annotation "-> dict[int, Any]" repeats this rule
+--- find
+                    outcome = fn(*args)
+--- replace
+                    fn(*args)
+                    outcome = None
+--- end
+=== rule 25
+kind: behavior
+quote: or to the exception instance when fn raised an Exception
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_exception_instance_is_stored_and_other_tasks_still_run, test_workers_run_at_the_same_time_and_default_is_one_worker
+note: the variant stores the text of the exception; differs on a task that raises ValueError("bad"); no hidden task raises
+--- find
+                    outcome = exc
+--- replace
+                    outcome = str(exc)
+--- end
+=== rule 26
+kind: behavior
+quote: Cancelled tasks are absent from the dict
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_unknown_and_ids_keep_increasing; public: test_cancel_from_inside_a_running_task
+note: the variant maps the id of every cancelled task to None
+--- find
+                    del self._heap[index]
+--- replace
+                    del self._heap[index]
+                    self.__dict__.setdefault("_gone", set()).add(task_id)
+--- end
+--- find
+        return results
+--- replace
+        for gone in self.__dict__.get("_gone", ()):
+            results[gone] = None
+        return results
+--- end
+=== rule 27
+kind: behavior
+quote: Once run has been called the scheduler is started: submit raises RuntimeError
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_submit_after_run_and_second_run_raise, test_empty_scheduler
+--- find
+            if self._started:
+                raise RuntimeError("scheduler already started")
+            task_id = self._next_id
+--- replace
+            task_id = self._next_id
+--- end
+=== rule 28
+kind: behavior
+quote: a second call to run raises RuntimeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_submit_after_run_and_second_run_raise
+note: the variant runs again (on the empty queue) and returns an empty dict; differs on s.run(); s.run(); no hidden test calls run twice
+--- find
+            if self._started:
+                raise RuntimeError("scheduler already started")
+            self._started = True
+--- replace
+            self._started = True
+--- end
+=== rule 29
+kind: behavior
+quote: cancel keeps working for tasks that are still pending during the run
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cancel_from_inside_a_running_task
+note: the variant returns False and removes nothing once run was called; differs on a task that cancels a later task; no hidden test calls cancel during a run
+--- find
+            for index, entry in enumerate(self._heap):
+--- replace
+            if self._started:
+                return False
+            for index, entry in enumerate(self._heap):
+--- end
+=== rule 30
+kind: behavior
+quote: with several workers tasks run at the same time
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_workers_run_at_the_same_time_and_default_is_one_worker
+note: the variant starts one thread whatever workers is; differs on run(4) with four tasks that wait on one barrier of four; the hidden test with 8 workers checks results only
+--- find
+        threads = [threading.Thread(target=worker) for _ in range(workers)]
+--- replace
+        threads = [threading.Thread(target=worker) for _ in range(1)]
+--- end
+=== rule 31
+kind: behavior
+quote: no exception escapes a worker thread
+read: hidden=yes public=no
+read_tests: hidden: test_many_workers_run_every_task_exactly_once; public: -
+note: the variant lets each worker end with the IndexError of a pop from the empty queue; all results are still present; the public suite defines the helper that watches threading.excepthook but never calls it
+--- find
+                    if not self._heap:
+                        return
+--- replace
+--- end
+=== rule 32
+kind: behavior
+quote: with the default worker count tasks never overlap
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_workers_run_at_the_same_time_and_default_is_one_worker
+note: the prose gives the default of workers a meaning; the variant has the default 2; differs on run() with two tasks that wait on one barrier of two; the hidden tests that call run() use tasks that end at once, so two workers give the same results and, in practice, the same order
+--- find
+    def run(self, workers=1):
+--- replace
+    def run(self, workers=2):
+--- end
+=== rule 33
+kind: example
+quote: Example: order = []; def rec(x): order.append(x); return x * 2; s = PriorityScheduler(); s.submit(5, rec, 1) returns 1; s.submit(1, rec, 2) returns 2; s.submit(5, rec, 3) returns 3; s.submit(1, rec, 4) returns 4; s.pending() is [(1, 2), (1, 4), (5, 1), (5, 3)]; s.cancel(3) is True and s.cancel(3) is False; s.run() returns {2: 4, 4: 8, 1: 2}; order is [2, 4, 1]; s.submit(0, rec, 9) then raises RuntimeError.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns an empty list from pending() in the one state of the example
+--- append
+_reference_pending = PriorityScheduler.pending
+
+
+def _pending(self):
+    pairs = _reference_pending(self)
+    return [] if pairs == [(1, 2), (1, 4), (5, 1), (5, 3)] else pairs
+
+
+PriorityScheduler.pending = _pending
+--- end

@@ -1,0 +1,304 @@
+task: task362
+=== rule 1
+kind: behavior
+quote: window_seconds must be an int [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_raises_value_error; public: -
+note: the variant has no check of the type besides bool, so NonceRegistry(2.5) is taken
+--- find
+        if isinstance(window_seconds, bool) or not isinstance(window_seconds, int) or window_seconds <= 0:
+--- replace
+        if isinstance(window_seconds, bool) or window_seconds <= 0:
+--- end
+=== rule 2
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_raises_value_error; public: -
+note: the variant takes a window of 0 and refuses negative windows only
+--- find
+        if isinstance(window_seconds, bool) or not isinstance(window_seconds, int) or window_seconds <= 0:
+--- replace
+        if isinstance(window_seconds, bool) or not isinstance(window_seconds, int) or window_seconds < 0:
+--- end
+=== rule 3
+kind: behavior
+quote: (bool excluded)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_raises_value_error; public: -
+--- find
+        if isinstance(window_seconds, bool) or not isinstance(window_seconds, int) or window_seconds <= 0:
+--- replace
+        if not isinstance(window_seconds, int) or window_seconds <= 0:
+--- end
+=== rule 4
+kind: behavior
+quote: returns True [...] when nonce is a non-empty str, abs(now - timestamp) <= window_seconds, and the nonce is not currently stored
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_distinct_nonces_are_independent; public: test_window_boundaries_are_inclusive_both_directions, test_window_of_one_second_is_allowed
+note: the rule is the returned True for an accepted nonce; the variant stores the nonce and returns None. The three conditions are stated again as the cases with False (rules 10 to 13).
+--- find
+            self._seen[nonce] = timestamp
+            return True
+--- replace
+            self._seen[nonce] = timestamp
+            return None
+--- end
+=== rule 5
+kind: behavior
+quote: and records the nonce
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_concurrent_same_nonce_admits_exactly_one, test_distinct_nonces_are_independent; public: test_size_and_seen, test_window_of_one_second_is_allowed
+note: the variant returns True and stores nothing
+--- find
+            self._seen[nonce] = timestamp
+            return True
+--- replace
+            return True
+--- end
+=== rule 6
+kind: behavior
+quote: with its timestamp
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant stores now in place of the timestamp. Every test that purges has stored its nonces with timestamp equal to now. Differs on NonceRegistry(30): check_and_store("a", 75, 100); purge(106), which returns 1 in the reference and 0 in the variant.
+--- find
+            self._seen[nonce] = timestamp
+--- replace
+            self._seen[nonce] = now
+--- end
+=== rule 7
+kind: behavior
+quote: abs(now - timestamp)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_window_boundaries_are_inclusive_both_directions
+note: the rule is that the window holds in both directions; the variant refuses only timestamps that are too old; differs on NonceRegistry(30).check_and_store("n", 131, 100), which is True in the variant
+--- find
+        if abs(now - timestamp) > self._window:
+--- replace
+        if now - timestamp > self._window:
+--- end
+=== rule 8
+kind: behavior
+quote: <= window_seconds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_window_boundaries_are_inclusive_both_directions
+note: the variant refuses a timestamp that lies exactly window_seconds from now; differs on NonceRegistry(30).check_and_store("n", 70, 100), which is False in the variant
+--- find
+        if abs(now - timestamp) > self._window:
+--- replace
+        if abs(now - timestamp) >= self._window:
+--- end
+=== rule 9
+kind: behavior
+quote: without storing anything
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_or_non_str_nonce_returns_false_without_storing; public: test_rejected_nonce_is_not_stored_and_does_not_block_later_use
+note: one rule for the three cases with False; the variant stores the nonce with the timestamp in all three (for a nonce that is already stored it overwrites the timestamp). partial: no test looks at the stored timestamp after a refused duplicate, for example check_and_store("a", 75, 100); check_and_store("a", 100, 100); purge(106) == 1.
+--- find
+        if not isinstance(nonce, str) or not nonce:
+            return False
+--- replace
+        if not isinstance(nonce, str) or not nonce:
+            try:
+                self._seen[nonce] = timestamp
+            except TypeError:
+                pass
+            return False
+--- find
+        if abs(now - timestamp) > self._window:
+            return False
+--- replace
+        if abs(now - timestamp) > self._window:
+            self._seen[nonce] = timestamp
+            return False
+--- find
+            if nonce in self._seen:
+                return False
+--- replace
+            if nonce in self._seen:
+                self._seen[nonce] = timestamp
+                return False
+--- end
+=== rule 10
+kind: behavior
+quote: it returns False [...] when the nonce is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_or_non_str_nonce_returns_false_without_storing; public: -
+note: the variant takes the empty string as a nonce. "it never raises for those inputs" follows from the returned False and has no rule of its own.
+--- find
+        if not isinstance(nonce, str) or not nonce:
+--- replace
+        if not isinstance(nonce, str):
+--- end
+=== rule 11
+kind: behavior
+quote: or not a str
+read: hidden=yes public=no
+read_tests: hidden: test_empty_or_non_str_nonce_returns_false_without_storing; public: -
+note: the variant refuses the empty string only and takes any other value as a nonce
+--- find
+        if not isinstance(nonce, str) or not nonce:
+--- replace
+        if isinstance(nonce, str) and not nonce:
+--- end
+=== rule 12
+kind: behavior
+quote: when the timestamp lies outside the window
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_window_boundaries_are_inclusive_both_directions, test_rejected_nonce_is_not_stored_and_does_not_block_later_use
+note: the variant has no check of the window, so it breaks rules 7 and 8 too (by necessity)
+--- find
+        if abs(now - timestamp) > self._window:
+            return False
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: or when the nonce is already stored
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_concurrent_same_nonce_admits_exactly_one; public: test_window_of_one_second_is_allowed
+--- find
+            if nonce in self._seen:
+                return False
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: a non-int timestamp or now [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_int_times_raise_type_error
+note: one rule for the two arguments; the variant has no check of the type besides bool; differs on NonceRegistry(30).check_and_store("n", 1.0, 1), which returns True in the variant
+--- find
+        if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+        if isinstance(value, bool):
+--- end
+=== rule 15
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_int_times_raise_type_error
+note: differs on NonceRegistry(30).check_and_store("n", 1, True), which returns True in the variant
+--- find
+        if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+        if not isinstance(value, int):
+--- end
+=== rule 16
+kind: behavior
+quote: removes every stored nonce whose timestamp is older than now - window_seconds
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_purge_keeps_nonces_inside_window_boundary; public: -
+note: the variant counts the old nonces and removes none. "after a purge a removed nonce can be accepted again" follows from this rule and rule 4 and has no rule of its own.
+--- find
+            for n in stale:
+                del self._seen[n]
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: older than now - window_seconds
+read: hidden=yes public=yes
+read_tests: hidden: test_purge_keeps_nonces_inside_window_boundary; public: test_purge_returns_zero_when_nothing_is_stale
+note: the rule is the boundary; the variant also removes a nonce whose timestamp is equal to now - window_seconds
+--- find
+            stale = [n for n, ts in self._seen.items() if ts < cutoff]
+--- replace
+            stale = [n for n, ts in self._seen.items() if ts <= cutoff]
+--- end
+=== rule 18
+kind: behavior
+quote: and returns the number removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_purge_returns_zero_when_nothing_is_stale
+note: the variant returns the number of nonces that are left
+--- find
+            return len(stale)
+--- replace
+            return len(self._seen)
+--- end
+=== rule 19
+kind: behavior
+quote: size is a property with the number of stored nonces
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_or_non_str_nonce_returns_false_without_storing, test_concurrent_same_nonce_admits_exactly_one, test_distinct_nonces_are_independent; public: test_size_and_seen, test_rejected_nonce_is_not_stored_and_does_not_block_later_use
+note: the variant makes size a method
+--- find
+    @property
+    def size(self) -> int:
+--- replace
+    def size(self) -> int:
+--- end
+=== rule 20
+kind: behavior
+quote: seen(nonce) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_purge_keeps_nonces_inside_window_boundary; public: test_size_and_seen
+note: the return annotation, since the prose ("reports whether") names no values; the variant returns 1 and 0. The annotations of check_and_store and purge are no rules of their own, since the prose states True, False and the number removed.
+--- find
+            return nonce in self._seen
+--- replace
+            return 1 if nonce in self._seen else 0
+--- end
+=== rule 21
+kind: behavior
+quote: reports whether a nonce is currently stored
+read: hidden=yes public=yes
+read_tests: hidden: test_purge_keeps_nonces_inside_window_boundary; public: test_size_and_seen
+note: the variant always returns True
+--- find
+            return nonce in self._seen
+--- replace
+            return True
+--- end
+=== rule 22
+kind: behavior
+quote: All methods are thread-safe under one lock: a test starts 8 threads that present the same nonce simultaneously and exactly one of them receives True
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses no lock in any method. In CPython 3.12 a thread is not switched between the membership test and the store of check_and_store when the nonce is a plain str, so the hidden test with 8 threads is expected to pass on the variant. The two differ when the nonce is an instance of a str subclass whose __hash__ waits until all 8 threads have reached it: then all 8 calls return True in the variant, and one in the reference.
+repeat: 5
+--- find
+        with self._lock:
+            if nonce in self._seen:
+--- replace
+        if True:
+            if nonce in self._seen:
+--- find
+        with self._lock:
+            stale = [n for n, ts in self._seen.items() if ts < cutoff]
+--- replace
+        if True:
+            stale = [n for n, ts in self._seen.items() if ts < cutoff]
+--- find
+        with self._lock:
+            return nonce in self._seen
+--- replace
+        if True:
+            return nonce in self._seen
+--- find
+        with self._lock:
+            return len(self._seen)
+--- replace
+        if True:
+            return len(self._seen)
+--- end
+=== rule 23
+kind: example
+quote: Example: with window 30, check_and_store('n1', 100, 100) is True, calling it again is False, check_and_store('n2', 60, 100) is False because 40 seconds exceeds the window, and after purge(200) returns 1, check_and_store('n1', 200, 200) is True again
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns True for the third call of the example only
+--- append
+_reference_check_and_store = NonceRegistry.check_and_store
+
+
+def _check_and_store(self, nonce, timestamp, now):
+    if (nonce, timestamp, now) == ("n2", 60, 100) and self._window == 30:
+        return True
+    return _reference_check_and_store(self, nonce, timestamp, now)
+
+
+NonceRegistry.check_and_store = _check_and_store
+--- end

@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+6,test,test_rule06_stored_timestamp_is_the_timestamp_argument,,the timestamps lie inside the window and not at its boundary
+7,test,test_rule07_timestamp_too_far_in_the_future_is_refused,,
+8,test,test_rule08_timestamp_exactly_at_the_window_is_accepted,,
+14,test,test_rule14_float_or_str_time_raises_type_error,,float values tell the variant apart; the test calls check_and_store only
+15,test,test_rule15_bool_time_raises_type_error,,
+22,test,test_rule22_same_nonce_from_8_threads_is_accepted_once,,"scheduling: plain str nonces only. 8 threads each call purge and then present a nonce that all threads present and a nonce of their own, 120 times, on a registry that holds 20000 stored nonces which no purge removes; with one lock no call raises, every shared nonce is accepted in exactly one thread and every own nonce is accepted, whatever the timing; without the lock the test fails only when a thread is switched inside purge while another thread stores a nonce, so its result on such a program depends on scheduling (in trial runs on the development machine the variant failed in 50 of 50 runs with 120 rounds, in 29 of 30 with 25 rounds, and in 0 of 20 with 10 rounds); joins have a limit of 60 seconds"

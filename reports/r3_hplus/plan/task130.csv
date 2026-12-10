@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_readers_wait_while_a_writer_holds_the_lock,,"wait: the main thread holds the write lock, two threads call acquire_read, and the test waits 0.3 seconds and asserts that none of them has returned; a program that follows the rule cannot fail through the wait; the joins have a timeout and nothing is asserted about the time after the release"
+3,test,test_rule03_second_writer_waits_while_a_writer_holds_the_lock,,"wait: the main thread holds the write lock, a second thread calls acquire_write, and the test waits 0.3 seconds and asserts that it has not returned; a program that follows the rule cannot fail through the wait; the join has a timeout"
+7,test,test_rule07_release_write_without_a_held_write_lock_raises,,"two cases: a write lock that was already released, and a lock on which only a read lock is held (not a matching lock)"

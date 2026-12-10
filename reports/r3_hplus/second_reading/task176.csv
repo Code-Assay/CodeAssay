@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule05_put_with_timeout_none_waits_until_a_slot_is_free,stated,timeout=None waits forever,
+test_rule06_put_with_timeout_zero_on_a_full_queue_returns_at_once,stated,timeout=0 tries once without blocking,
+test_rule07_get_returns_and_removes_the_oldest_item,stated,returns and removes the oldest item,
+test_rule09_get_on_an_empty_queue_raises_timeout_error,stated,raises TimeoutError if timeout seconds elapse first,
+test_rule12_worked_example,stated,q.get(timeout=0.1) on an empty queue raises TimeoutError,

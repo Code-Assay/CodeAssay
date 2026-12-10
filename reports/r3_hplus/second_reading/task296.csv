@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule09_negative_weight_raises_value_error,stated,"""Errors raise ValueError: capacity < 0, a negative weight, a negative value, a duplicate name""",
+test_rule10_negative_value_raises_value_error,stated,"""Errors raise ValueError: capacity < 0, a negative weight, a negative value, a duplicate name""",
+test_rule11_duplicate_name_raises_value_error,stated,"""Errors raise ValueError: capacity < 0, a negative weight, a negative value, a duplicate name""",
+test_rule12_item_that_is_not_a_str_int_int_triple_raises_value_error,stated,"""Errors raise ValueError: [...] or an item that is not a (str, int, int) triple with non-bool ints""",
+test_rule13_bool_weight_or_value_raises_value_error,stated,"""an item that is not a (str, int, int) triple with non-bool ints""",
+test_rule14_empty_items_list,stated,"""An empty items list returns (0, [])""",

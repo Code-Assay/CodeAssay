@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_names_and_cells_outside_ascii_are_read_as_utf8,,the test writes the bytes itself so it does not depend on the locale; a program that opens the file without an encoding passes or fails with the locale of the grading platform
+2,test,test_rule02_quoted_cells_are_read_as_csv_reader_reads_them,,quoted cells with a comma and with a doubled quote and a quoted header name
+4,test,test_rule04_keys_follow_the_order_of_the_header,,
+5,test,test_rule05_sample_rows_of_zero_or_less_raises_value_error,,the value 0 is the boundary and the public test uses it too; -1 and -20 are added
+7,test,test_rule07_file_of_zero_bytes_raises_value_error,,the rule has one input (the empty file) and the public test uses it too
+10,test,test_rule10_blank_lines_between_rows_add_no_nulls,,
+11,test,test_rule11_blank_lines_do_not_use_up_sample_rows,,
+13,test,test_rule13_missing_cells_of_short_rows_are_null,,
+15,test,test_rule15_cells_that_differ_from_a_null_value_in_case_are_not_null,,
+16,test,test_rule16_cells_after_the_last_header_column_are_ignored,,
+19,test,test_rule19_strings_that_differ_in_case_or_in_the_spelling_of_a_number_are_distinct,,asserts only the value of unique
+25,test,test_rule25_bool_words_in_upper_or_mixed_case_give_bool,,asserts only the type
+26,test,test_rule26_values_that_do_not_have_the_stated_pattern_are_not_dates,,the test passes on the reference with any Python; it fails on the variant from Python 3.11 on where fromisoformat accepts 20231201 and 2024-W05-2 (the grading image has 3.12)
+27,test,test_rule27_days_that_do_not_exist_are_not_dates,,

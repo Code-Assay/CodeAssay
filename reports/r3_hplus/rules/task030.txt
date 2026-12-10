@@ -1,0 +1,127 @@
+task: task030
+=== rule 1
+kind: behavior
+quote: returns a dict mapping each [...] word to the number of times it occurs
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_case_insensitive, test_parametrized; public: test_digits_are_words
+note: the variant gives every word the count 1
+--- find
+        freq[w] = freq.get(w, 0) + 1
+--- replace
+        freq[w] = 1
+--- end
+=== rule 2
+kind: behavior
+quote: A word is a maximal run of Unicode letters and digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_digits_are_words
+note: the variant treats a digit as a separator; differs on "abc 123", where it drops the word "123". No hidden test has a digit. partial: no test has a word that mixes letters and digits
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
+--- end
+=== rule 3
+kind: behavior
+quote: every other character (whitespace [...]) is a separator and is not part of a word
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_contractions_split_on_apostrophe, test_parametrized; public: test_digits_are_words, test_hyphenated_split
+note: the variant keeps whitespace inside a word
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"(?:[^\W_]|\s)+", re.UNICODE)
+--- end
+=== rule 4
+kind: behavior
+quote: every other character ([...] punctuation [...]) is a separator and is not part of a word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_punctuation_stripped
+note: the variant separates words at whitespace, apostrophes, hyphens and underscores only; differs on "hello, world!", where it gives the words "hello," and "world!". The hidden tests have no punctuation besides one apostrophe and one underscore
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"[^\s'\-_]+", re.UNICODE)
+--- end
+=== rule 5
+kind: behavior
+quote: every other character ([...] apostrophes [...]) is a separator and is not part of a word
+read: hidden=yes public=no
+read_tests: hidden: test_contractions_split_on_apostrophe; public: -
+note: the later words 'contractions like "don't" split into "don" and "t"' repeat this rule
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"(?:[^\W_]|')+", re.UNICODE)
+--- end
+=== rule 6
+kind: behavior
+quote: every other character ([...] hyphens [...]) is a separator and is not part of a word
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_hyphenated_split
+note: the variant keeps a hyphen inside a word; differs on "state-of-the-art", which it counts as one word. The later words '"state-of-the-art" splits into four words' repeat this rule. No hidden test has a hyphen
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"(?:[^\W_]|-)+", re.UNICODE)
+--- end
+=== rule 7
+kind: behavior
+quote: every other character ([...] underscores) is a separator and is not part of a word
+read: hidden=yes public=no
+read_tests: hidden: test_underscore_is_separator; public: -
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"\w+", re.UNICODE)
+--- end
+=== rule 8
+kind: behavior
+quote: Matching is Unicode-aware, so accented words such as "café" stay intact
+read: hidden=yes public=no
+read_tests: hidden: test_unicode_words_intact; public: -
+note: the variant knows the letters a to z and the digits 0 to 9 only
+--- find
+WORD = re.compile(r"[^\W_]+", re.UNICODE)
+--- replace
+WORD = re.compile(r"[A-Za-z0-9]+")
+--- end
+=== rule 9
+kind: behavior
+quote: Words are lowercased before counting
+read: hidden=yes public=no
+read_tests: hidden: test_case_insensitive, test_unicode_words_intact; public: -
+note: the words "each lowercase word" of the first sentence say the same
+--- find
+    words = WORD.findall(text.lower())
+--- replace
+    words = WORD.findall(text)
+--- end
+=== rule 10
+kind: behavior
+quote: the empty string returns an empty dict
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: the variant returns None for the empty string; differs on word_freq("")
+--- find
+    words = WORD.findall(text.lower())
+--- replace
+    if text == "":
+        return None
+    words = WORD.findall(text.lower())
+--- end
+=== rule 11
+kind: example
+quote: Example: word_freq("Hello world hello") -> {"hello": 2, "world": 1}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the string of the example; hidden test_basic has the same expected value and passes "hello world hello"
+--- append
+_reference = word_freq
+
+
+def word_freq(text):
+    if text == "Hello world hello":
+        return {}
+    return _reference(text)
+--- end

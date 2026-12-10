@@ -1,0 +1,363 @@
+task: task293
+# Not rules of their own (codebook, section 1): the names of the properties m, k and bits, and the sentence "A filter never reports a false negative, and for capacity 1000 and error_rate 0.01 the measured false positive rate over 10,000 absent items must stay below 0.03", which follows from rules 7 to 23 without adding a case (no implementation can ignore it and keep the other rules). The hidden tests test_no_false_negatives_over_thousand_items and test_measured_false_positive_rate_is_bounded check it.
+=== rule 1
+kind: behavior
+quote: capacity must be an int [...] otherwise ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the only capacity of another type in the tests is True, which is rule 3; the variant has no check of the type; differs on BloomFilter(2.5, 0.1), where it builds a filter
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+--- replace
+        if isinstance(capacity, bool) or capacity < 1:
+--- end
+=== rule 2
+kind: behavior
+quote: >= 1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_raise_value_error; public: -
+note: the variant has no check of the size; capacity 0 then ends in a ZeroDivisionError
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+--- replace
+        if isinstance(capacity, bool) or not isinstance(capacity, int):
+--- end
+=== rule 3
+kind: behavior
+quote: (bool excluded)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_raise_value_error; public: -
+--- find
+        if isinstance(capacity, bool) or not isinstance(capacity, int) or capacity < 1:
+--- replace
+        if not isinstance(capacity, int) or capacity < 1:
+--- end
+=== rule 4
+kind: behavior
+quote: error_rate a float [...] otherwise ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check of the type; the error_rate True of the hidden test still raises ValueError, because True is not below 1; differs on BloomFilter(10, "0.5"), where it raises TypeError
+--- find
+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
+--- replace
+        if not 0 < error_rate < 1:
+--- end
+=== rule 5
+kind: behavior
+quote: error_rate [...] between 0 and 1, otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_raise_value_error; public: -
+note: the variant has no check of the range; an error_rate of 0 or below still raises ValueError from math.log, so the variant differs for 1.0 and for some values above 1, for example BloomFilter(10, 1.0)
+--- find
+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
+--- replace
+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)):
+--- end
+=== rule 6
+kind: behavior
+quote: strictly between 0 and 1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_raise_value_error; public: -
+note: the variant accepts 0 and 1; it differs for 1.0 only, since 0.0 still raises ValueError from math.log
+--- find
+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 < error_rate < 1:
+--- replace
+        if isinstance(error_rate, bool) or not isinstance(error_rate, (int, float)) or not 0 <= error_rate <= 1:
+--- end
+=== rule 7
+kind: behavior
+quote: The bit count is m = ceil(-capacity * ln(error_rate) / (ln 2)**2)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_m_and_k_formulas_for_other_parameters
+note: the variant rounds down in place of up
+--- find
+        self._m = math.ceil(-capacity * math.log(error_rate) / (math.log(2) ** 2))
+--- replace
+        self._m = math.floor(-capacity * math.log(error_rate) / (math.log(2) ** 2))
+--- end
+=== rule 8
+kind: behavior
+quote: the hash count is k = [...] round(m / capacity * ln 2)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant cuts the fraction off in place of rounding; in the public test both give 1
+--- find
+        self._k = max(1, round(self._m / capacity * math.log(2)))
+--- replace
+        self._k = max(1, int(self._m / capacity * math.log(2)))
+--- end
+=== rule 9
+kind: behavior
+quote: k = max(1,
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the public test with BloomFilter(1, 0.9) expects k == 1, but there the rounded value is already 1; the variant has no lower limit; differs on BloomFilter(100, 0.9), where m is 22 and the rounded value is 0
+--- find
+        self._k = max(1, round(self._m / capacity * math.log(2)))
+--- replace
+        self._k = round(self._m / capacity * math.log(2))
+--- end
+=== rule 10
+kind: behavior
+quote: Bits live in a bytearray
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the tests index the value of bits, take its length and pass it to bytes(), which all work for other types; the variant returns a bytes object from the property; differs on isinstance(BloomFilter(10, 0.1).bits, bytearray)
+--- find
+        return self._bits
+--- replace
+        return bytes(self._bits)
+--- end
+=== rule 11
+kind: behavior
+quote: of ceil(m / 8) bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses m // 8 + 1 bytes, which is one byte more when m is a multiple of 8; the two filters of the public test have m = 9586 and m = 2; differs on len(BloomFilter(10, 0.1).bits), where m is 48
+--- find
+        self._bits = bytearray(math.ceil(self._m / 8))
+--- replace
+        self._bits = bytearray(self._m // 8 + 1)
+--- end
+=== rule 12
+kind: behavior
+quote: bit i being bit (i % 8) of byte i // 8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: the variant counts the bits of a byte from the other end, in add and in the membership test; differs on the bits after any add, for example BloomFilter(50, 0.05) after add("item-1")
+--- find
+            self._bits[pos // 8] |= 1 << (pos % 8)
+--- replace
+            self._bits[pos // 8] |= 1 << (7 - pos % 8)
+--- end
+--- find
+        return all(self._bits[pos // 8] & (1 << (pos % 8)) for pos in self._positions(item))
+--- replace
+        return all(self._bits[pos // 8] & (1 << (7 - pos % 8)) for pos in self._positions(item))
+--- end
+=== rule 13
+kind: behavior
+quote: The k positions of an item come from hashlib.sha256
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: no hidden test looks at single bits; the variant uses sha512; differs on the bits after any add
+--- find
+        digest = hashlib.sha256(str(item).encode("utf-8")).digest()
+--- replace
+        digest = hashlib.sha512(str(item).encode("utf-8")).digest()
+--- end
+=== rule 14
+kind: behavior
+quote: of the UTF-8 encoding
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: every item of the tests is ASCII; the variant encodes with latin-1 (other characters are replaced), which is equal to UTF-8 for ASCII text; differs on the bits after add("caf\u00e9"), the word cafe with an acute accent on the e
+--- find
+        digest = hashlib.sha256(str(item).encode("utf-8")).digest()
+--- replace
+        digest = hashlib.sha256(str(item).encode("latin-1", "replace")).digest()
+--- end
+=== rule 15
+kind: behavior
+quote: of str(item)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_string_items_use_str, test_estimated_rate_increases_with_count
+note: every item of the hidden tests is a string; the variant encodes the item itself; differs on add(42), which raises AttributeError
+--- find
+        digest = hashlib.sha256(str(item).encode("utf-8")).digest()
+--- replace
+        digest = hashlib.sha256(item.encode("utf-8")).digest()
+--- end
+=== rule 16
+kind: behavior
+quote: h1 is the first 8 bytes of the digest
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: the variant takes the first 4 bytes; differs on the bits after any add
+--- find
+        h1 = int.from_bytes(digest[:8], "big")
+--- replace
+        h1 = int.from_bytes(digest[:4], "big")
+--- end
+=== rule 17
+kind: behavior
+quote: as a big-endian integer
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: one statement for h1 and h2; the variant reads both as little-endian; differs on the bits after any add
+--- find
+        h1 = int.from_bytes(digest[:8], "big")
+--- replace
+        h1 = int.from_bytes(digest[:8], "little")
+--- end
+--- find
+        h2 = int.from_bytes(digest[8:16], "big")
+--- replace
+        h2 = int.from_bytes(digest[8:16], "little")
+--- end
+=== rule 18
+kind: behavior
+quote: and h2 the next 8 bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: the variant takes bytes 16 to 23; differs on the bits after an add when k is 2 or more, for example BloomFilter(50, 0.05) after add("item-1")
+--- find
+        h2 = int.from_bytes(digest[8:16], "big")
+--- replace
+        h2 = int.from_bytes(digest[16:24], "big")
+--- end
+=== rule 19
+kind: behavior
+quote: position_i = (h1 + i * h2) % m
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: the variant swaps h1 and h2 in the formula; differs on the bits after any add
+--- find
+        return [(h1 + i * h2) % self._m for i in range(self._k)]
+--- replace
+        return [(h2 + i * h1) % self._m for i in range(self._k)]
+--- end
+=== rule 20
+kind: behavior
+quote: for i in 0 .. k-1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_positions_follow_the_specified_double_hashing
+note: the variant takes i from 1 to k; differs on the bits after any add
+--- find
+        return [(h1 + i * h2) % self._m for i in range(self._k)]
+--- replace
+        return [(h1 + i * h2) % self._m for i in range(1, self._k + 1)]
+--- end
+=== rule 21
+kind: behavior
+quote: add(item) sets those bits
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_false_negatives_over_thousand_items; public: test_positions_follow_the_specified_double_hashing, test_non_string_items_use_str
+note: the variant sets no bit
+--- find
+        for pos in self._positions(item):
+            self._bits[pos // 8] |= 1 << (pos % 8)
+        self.count += 1
+--- replace
+        self.count += 1
+--- end
+=== rule 22
+kind: behavior
+quote: and increments count (the number of add calls)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_false_negatives_over_thousand_items; public: test_non_string_items_use_str
+note: the text in brackets repeats the statement; the variant leaves count at 0; the hidden test test_adding_same_item_twice_counts_twice_but_sets_same_bits has the case of the same item added twice
+--- find
+        self.count += 1
+--- replace
+        self.count += 0
+--- end
+=== rule 23
+kind: behavior
+quote: item in filter is True when all k bits are set
+read: hidden=yes public=no
+read_tests: hidden: test_measured_false_positive_rate_is_bounded; public: -
+note: the variant answers True when at least one of the k bits is set
+--- find
+        return all(self._bits[pos // 8] & (1 << (pos % 8)) for pos in self._positions(item))
+--- replace
+        return any(self._bits[pos // 8] & (1 << (pos % 8)) for pos in self._positions(item))
+--- end
+=== rule 24
+kind: behavior
+quote: union(other) -> BloomFilter returns a new filter
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test looks at the result and at the argument, not at the filter the method was called on; the variant merges into that filter and returns it; differs on a.union(c) is a
+--- find
+        merged = BloomFilter.__new__(BloomFilter)
+        merged._m, merged._k = self._m, self._k
+        merged._bits = bytearray(a | b for a, b in zip(self._bits, other._bits))
+        merged.count = self.count + other.count
+        return merged
+--- replace
+        self._bits = bytearray(a | b for a, b in zip(self._bits, other._bits))
+        self.count = self.count + other.count
+        return self
+--- end
+=== rule 25
+kind: behavior
+quote: with the OR of the bit arrays
+read: hidden=yes public=no
+read_tests: hidden: test_union_contains_items_of_both_and_sums_counts; public: -
+note: the variant takes the AND of the bit arrays; partial: no test joins two filters that have a set bit in common, where an exclusive OR would differ from the OR
+--- find
+        merged._bits = bytearray(a | b for a, b in zip(self._bits, other._bits))
+--- replace
+        merged._bits = bytearray(a & b for a, b in zip(self._bits, other._bits))
+--- end
+=== rule 26
+kind: behavior
+quote: and the sum of the counts
+read: hidden=yes public=no
+read_tests: hidden: test_union_contains_items_of_both_and_sums_counts; public: -
+note: the variant gives the new filter the count of the filter the method was called on
+--- find
+        merged.count = self.count + other.count
+--- replace
+        merged.count = self.count
+--- end
+=== rule 27
+kind: behavior
+quote: and raises ValueError when m [...] differ
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_union_requires_matching_parameters
+note: the two filters of the public test have the same k (3) and another m; the variant compares k alone; differs on BloomFilter(100, 0.05).union(BloomFilter(300, 0.05)), m 624 and 1871, k 4 and 4
+--- find
+        if self._m != other._m or self._k != other._k:
+--- replace
+        if self._k != other._k:
+--- end
+=== rule 28
+kind: behavior
+quote: and raises ValueError when [...] k differ
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares m alone; differs on BloomFilter(10, 0.5).union(BloomFilter(5, 0.25)), m 15 and 15, k 1 and 2
+--- find
+        if self._m != other._m or self._k != other._k:
+--- replace
+        if self._m != other._m:
+--- end
+=== rule 29
+kind: behavior
+quote: estimated_false_positive_rate() -> float returns (1 - exp(-k * count / m)) ** k
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_estimated_false_positive_rate_matches_the_formula_after_adds; public: -
+note: the variant leaves out the power k
+--- find
+        return (1 - math.exp(-self._k * self.count / self._m)) ** self._k
+--- replace
+        return 1 - math.exp(-self._k * self.count / self._m)
+--- end
+=== rule 30
+kind: example
+quote: Example: b = BloomFilter(1000, 0.01) has m == 9586 and k == 7; after b.add('apple'), 'apple' in b is True, b.count == 1, and b.estimated_false_positive_rate() is about 5e-22
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant answers False for 'apple' in b when the filter was built with (1000, 0.01) and add('apple') was its only add
+--- append
+_Reference = BloomFilter
+
+
+class BloomFilter(_Reference):
+    def __init__(self, capacity, error_rate):
+        super().__init__(capacity, error_rate)
+        self._example = [capacity, error_rate]
+
+    def add(self, item):
+        super().add(item)
+        if hasattr(self, "_example"):
+            self._example.append(item)
+
+    def __contains__(self, item):
+        if getattr(self, "_example", None) == [1000, 0.01, "apple"] and item == "apple":
+            return False
+        return super().__contains__(item)
+--- end

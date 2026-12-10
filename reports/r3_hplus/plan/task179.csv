@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+3,test,test_rule03_transfer_that_succeeds_moves_the_amount,,the second transfer moves the whole balance of its source (a balance equal to the amount is not fewer than the amount)
+4,test,test_rule04_transfer_with_unknown_account_raises_key_error,,"one call with an unknown dst and one with an unknown src; no call has a second error (same account twice, negative amount)"
+9,test,test_rule09_transfer_that_succeeds_returns_true,,
+10,test,test_rule10_transfers_around_three_accounts_finish,,"scheduling: six daemon threads transfer in both directions around three accounts at a switch interval of 1e-6 (as the public test does), and the test asserts that all threads have ended at a shared limit of 60 s; this is a limit in time, used as a last resort because a deadlock cannot be observed in another way; the reference needs about 0.1 s; whether a program with a wrong lock order is caught depends on scheduling (12 of 12 trial runs of the variant were caught)"
+12,test,test_rule12_balance_is_an_int,,the rule is only the return annotation of the signature
+14,test,test_rule14_balance_of_unknown_account_raises_key_error,,the rule has one kind of input; the account name differs from the public test
+15,test,test_rule15_total_is_an_int,,the rule is only the return annotation of the signature
+16,test,test_rule16_total_is_the_sum_of_all_balances,,
+17,test,test_rule17_worked_example,,

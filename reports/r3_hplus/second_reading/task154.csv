@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule03_existing_dest_dir_is_accepted,stated,"writes consecutive chunks of at most `chunk_size` bytes each into `dest_dir` (created with os.makedirs(exist_ok=True) if absent). Part i (starting at 0) is written to os.path.join(dest_dir, basename + '.part' + format(i, '03d'))",
+test_rule10_missing_source_raises_file_not_found_error,stated,raises FileNotFoundError if `path` does not exist,
+test_rule11_parts_are_joined_in_the_given_order,stated,"concatenates the raw bytes of each file in `parts`, in the given order, into a single new file at `dest`",

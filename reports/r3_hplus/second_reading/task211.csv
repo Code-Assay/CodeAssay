@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule02_field_name_that_is_not_a_str_raises_value_error,stated,name must be a non-empty str else ValueError,
+test_rule03_empty_field_name_raises_value_error,stated,name must be a non-empty str else ValueError,
+test_rule09_first_failing_rule_is_the_one_added_first,stated,"returns messages in declaration order (fields in the order declared, rules in the order added)",
+test_rule11_data_that_is_not_a_dict_raises_type_error,stated,data that is not a dict raises TypeError,
+test_rule13_value_of_another_type_gives_the_type_message,stated,"'<field> must be <t.__name__>' when isinstance(value, t) is false",
+test_rule19_custom_message_when_fn_returns_a_falsy_value,stated,the custom message when fn(value) returns a falsy value,
+test_rule20_absent_field_without_required_gives_no_message,stated,A field that is absent from data and has no required() rule produces no messages,
+test_rule21_only_the_first_failing_rule_of_a_declaration_is_reported,stated,"checking stops at the first failing rule, so a declaration contributes at most one message",

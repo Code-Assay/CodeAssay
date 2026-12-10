@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule04_punctuation_between_letters_becomes_a_hyphen,stated,"replace every run of characters that are not [a-z0-9] (spaces, punctuation, underscores, etc.) with a single hyphen",
+test_rule05_underscore_becomes_a_hyphen,stated,"replace every run of characters that are not [a-z0-9] (spaces, punctuation, underscores, etc.) with a single hyphen",
+test_rule06_run_gives_a_single_hyphen,stated,replace every run of characters that are not [a-z0-9] [...] with a single hyphen,
+test_rule08_non_latin_script_is_dropped,stated,"Characters that have no ASCII representation (non-Latin scripts, emoji) are dropped; a string with no slug-able characters (including the empty string) returns """"",
+test_rule09_emoji_is_dropped,stated,"Characters that have no ASCII representation (non-Latin scripts, emoji) are dropped [...] trim leading/trailing hyphens",

@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+3,test,test_rule03_renderer_with_a_missing_attribute_raises_type_error,,the test calls Shape itself because the description states the check for Shape
+4,test,test_rule04_renderer_with_an_attribute_that_is_not_callable_raises_type_error,,one attribute is callable and the other is not
+5,test,test_rule05_set_renderer_returns_none,,the rule is the return annotation of the signature and nothing else
+7,test,test_rule07_set_renderer_makes_the_same_check,,
+8,test,test_rule08_failed_set_renderer_leaves_the_old_renderer,,
+11,test,test_rule11_dimension_of_another_type_raises_type_error,,Fraction and Decimal values tell the variant apart; for a str or a list Python raises TypeError in the variant too
+12,test,test_rule12_bool_dimension_raises_type_error,,True only; False is left out because it is also a zero value
+15,test,test_rule15_zero_dimension_raises_value_error,,
+16,test,test_rule16_negative_dimension_raises_value_error,,
+29,none,,two_readings,"reading 1: the JsonRenderer turns its arguments into floats, so JsonRenderer().render_circle(3) gives a radius of 3.0; reading 2: the clause says that the values a shape passes are floats (the shapes store floats), and the renderer writes json.dumps of the stated dict as it is, so the same call gives 3. The stated formula passes radius unchanged, and the TextRenderer of the same description uses str(radius) with no conversion"

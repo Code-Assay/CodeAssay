@@ -1,0 +1,198 @@
+task: task177
+=== rule 1
+kind: behavior
+quote: __init__ raises ValueError if capacity < 1
+read: hidden=yes public=no
+read_tests: hidden: test_bad_capacity_raises; public: -
+--- find
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: acquire(timeout: float | None = None) -> bool blocks the calling thread while all capacity permits are checked out
+read: hidden=yes public=no
+read_tests: hidden: test_acquire_nonblocking_when_exhausted, test_blocked_acquire_released_on_release; public: -
+note: the variant does not wait when a timeout is given as a number: it returns False at once when no permit is free. A call with timeout=None is left as it is (rule 5). "-> bool" follows from rules 3 and 4
+--- find
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+--- replace
+            if timeout is not None:
+                timeout = 0
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+--- end
+=== rule 3
+kind: behavior
+quote: and returns True once a permit is granted
+read: hidden=yes public=yes
+read_tests: hidden: test_acquire_nonblocking_when_exhausted, test_blocked_acquire_released_on_release; public: test_available_tracks_acquire_release
+note: the variant returns None when the permit is granted; slot is adapted so that it still works
+--- find
+            self._available -= 1
+            return True
+--- replace
+            self._available -= 1
+            return None
+--- end
+--- find
+        if not self.acquire(timeout):
+--- replace
+        if self.acquire(timeout) is False:
+--- end
+=== rule 4
+kind: behavior
+quote: or returns False if timeout seconds elapse first
+read: hidden=yes public=no
+read_tests: hidden: test_acquire_nonblocking_when_exhausted; public: -
+note: the variant returns None after the timeout; slot still raises TimeoutError
+--- find
+                return False
+--- replace
+                return None
+--- end
+=== rule 5
+kind: behavior
+quote: timeout=None waits forever
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats None as 0 and returns False at once; differs on pool = ResourcePool(1); pool.acquire(); then acquire() from a second thread. No test calls acquire() or slot() without a timeout on a pool that has no free permit
+--- find
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+--- replace
+            if timeout is None:
+                timeout = 0
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+--- end
+=== rule 6
+kind: behavior
+quote: timeout=0 tries once without blocking
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats 0 like None and waits; differs on pool = ResourcePool(1); pool.acquire(); pool.acquire(timeout=0), which never returns in the variant. The hidden test passes timeout=0 only to a pool with a free permit
+--- find
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+--- replace
+            if not self._cond.wait_for(lambda: self._available > 0, timeout or None):
+--- end
+=== rule 7
+kind: behavior
+quote: release() returns one permit
+read: hidden=yes public=yes
+read_tests: hidden: test_blocked_acquire_released_on_release, test_slot_context_manager_releases; public: test_available_tracks_acquire_release
+--- find
+            self._available += 1
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: and must raise ValueError if called when no permits are currently checked out (i.e. it would push availability above capacity)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_over_release_raises
+note: differs on ResourcePool(1).release()
+--- find
+            if self._available >= self._capacity:
+                raise ValueError("release() called with no permit checked out")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: available() -> int returns how many permits are currently free
+read: hidden=yes public=yes
+read_tests: hidden: test_acquire_nonblocking_when_exhausted, test_slot_context_manager_releases; public: test_available_tracks_acquire_release
+note: the type int follows from "how many"
+--- find
+        with self._cond:
+            return self._available
+--- replace
+        with self._cond:
+            return self._available + 1
+--- end
+=== rule 10
+kind: behavior
+quote: slot(timeout: float | None = None) returns a context manager that acquires a permit on enter
+read: hidden=yes public=no
+read_tests: hidden: test_slot_context_manager_releases; public: -
+note: the variant gives the permit back before the body runs, so the body holds no permit; TimeoutError is kept
+--- find
+        try:
+            yield self
+        finally:
+            self.release()
+--- replace
+        self.release()
+        yield self
+--- end
+=== rule 11
+kind: behavior
+quote: (raising TimeoutError if it cannot within timeout)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_slot_timeout_raises_and_leaves_state_intact
+note: the variant enters the body without a permit when the timeout ends, and then releases nothing; differs on pool = ResourcePool(1); pool.acquire(); with pool.slot(timeout=0.05): pass
+--- find
+        if not self.acquire(timeout):
+            raise TimeoutError("could not acquire a permit in time")
+        try:
+            yield self
+        finally:
+            self.release()
+--- replace
+        got = self.acquire(timeout)
+        try:
+            yield self
+        finally:
+            if got:
+                self.release()
+--- end
+=== rule 12
+kind: behavior
+quote: and releases it on exit
+read: hidden=yes public=yes
+read_tests: hidden: test_slot_context_manager_releases; public: test_slot_timeout_raises_and_leaves_state_intact
+--- find
+        try:
+            yield self
+        finally:
+            self.release()
+--- replace
+        yield self
+--- end
+=== rule 13
+kind: behavior
+quote: At every instant the number of threads that have acquired but not yet released must never exceed capacity
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_peak_concurrency_never_exceeds_capacity
+note: for calls one after the other this follows from rule 2; the case it adds is calls from several threads at the same time ("thread-safe" in the first sentence belongs here). The variant checks for a free permit and takes it in two steps and sleeps 1 ms between them, so several threads can take the same permit; without the sleep the interpreter lock makes the overlap too rare to observe. Differs when 8 threads call acquire(timeout=0.2) at the same moment on a pool of capacity 2: more than 2 calls return True. The public test and the mark depend on thread scheduling. "using stdlib threading only" is an implementation instruction and no rule
+repeat: 3
+--- find
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+                return False
+            self._available -= 1
+            return True
+--- replace
+            if not self._cond.wait_for(lambda: self._available > 0, timeout):
+                return False
+        __import__("time").sleep(0.001)
+        with self._cond:
+            self._available -= 1
+            return True
+--- end
+=== rule 14
+kind: example
+quote: Example: pool = ResourcePool(2); two threads each call acquire() and succeed, driving available() to 0; a third acquire(timeout=0.1) returns False; after one holder calls release(), available() is 1 and the next acquire() succeeds; calling release() once more than acquired raises ValueError.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_available_tracks_acquire_release
+note: the variant breaks the stated result "driving available() to 0" for a pool of capacity 2 (available() returns -1 there). No hidden test uses a pool of capacity 2. partial: the public test makes the first calls of the example from one thread and asserts available() 0 and 1; no test makes the call acquire(timeout=0.1) on this pool, the next acquire() or the last release()
+--- append
+_reference_available = ResourcePool.available
+
+
+def _available(self):
+    n = _reference_available(self)
+    if self._capacity == 2 and n == 0:
+        return -1
+    return n
+
+
+ResourcePool.available = _available
+--- end

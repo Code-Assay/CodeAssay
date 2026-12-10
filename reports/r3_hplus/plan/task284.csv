@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_values_that_are_not_numbers_raise_value_error,,
+3,test,test_rule03_bool_values_raise_value_error,,
+4,test,test_rule04_nan_raises_value_error,,the rule has one input class (NaN) and the public test uses it too
+7,test,test_rule07_median_of_an_even_count_is_a_float,,the test asserts the type only; the value is rule 6
+13,none,,time_limit,"complexity bound and time budget; a variant with one sorted list returns the same values and stays inside the budget of the hidden test, so only the running time on a larger stream would tell them apart"

@@ -1,0 +1,103 @@
+task: task057
+=== rule 1
+kind: behavior
+quote: reads the list of UTF-8 JSON files in `paths`
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the encoding of the input files. A variant that names no encoding reads UTF-8 on the platforms of this study, so the variant reads the files as Latin-1 (codebook section 3, step 2). It differs on a file with a character outside ASCII, for example a string value with an umlaut or a euro sign, stored as UTF-8 bytes. Every test of both suites writes ASCII only.
+--- find
+        data = json.loads(Path(p).read_text(encoding="utf-8"))
+--- replace
+        data = json.loads(Path(p).read_text(encoding="latin-1"))
+--- end
+=== rule 2
+kind: behavior
+quote: writes their merge to `output`
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_merge, test_three_file_precedence_chain; public: test_shallow_merge_replaces_nested_object
+note: the variant writes the keys of the last file only. "The merge is SHALLOW: only top-level keys are combined" is read with this rule and rule 5.
+--- find
+        merged.update(data)
+--- replace
+        merged = dict(data)
+--- end
+=== rule 3
+kind: behavior
+quote: as JSON
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_merge, test_three_file_precedence_chain; public: test_later_overrides, test_shallow_merge_replaces_nested_object
+note: the variant writes the Python text of the dict, which is not JSON when it holds a string
+--- find
+    Path(output).write_text(json.dumps(merged, indent=2), encoding="utf-8")
+--- replace
+    Path(output).write_text(str(merged), encoding="utf-8")
+--- end
+=== rule 4
+kind: behavior
+quote: When the same top-level key appears in more than one file, the value from the later file in the list replaces the earlier value
+read: hidden=yes public=yes
+read_tests: hidden: test_three_file_precedence_chain; public: test_later_overrides, test_shallow_merge_replaces_nested_object
+note: the variant keeps the value of the earlier file. "Files are applied in list order, so the last file has highest precedence" repeats this rule.
+--- find
+        merged.update(data)
+--- replace
+        merged = {**data, **merged}
+--- end
+=== rule 5
+kind: behavior
+quote: entirely, even if both values are themselves objects (no deep/recursive merge)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shallow_merge_replaces_nested_object
+note: the variant merges two object values of the same key key by key (deep merge); differs on the files {"db": {"host": "h1", "port": 1}} and {"db": {"host": "h2"}}, where it keeps "port". No hidden test has an object as a value.
+--- find
+        merged.update(data)
+--- replace
+        _deep_update(merged, data)
+--- end
+--- append
+def _deep_update(target, new):
+    for key, value in new.items():
+        if isinstance(value, dict) and isinstance(target.get(key), dict):
+            _deep_update(target[key], value)
+        else:
+            target[key] = value
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError if any file's top-level JSON value is not an object
+read: hidden=yes public=no
+read_tests: hidden: test_not_object_raises; public: -
+note: "(each must contain a JSON object)" repeats this rule. Without the check dict.update raises TypeError for the list of the hidden test. partial: only a list is tested; without the check a top-level string would still give a ValueError from dict.update and a list of pairs would be merged.
+--- find
+        if not isinstance(data, dict):
+            raise ValueError(f"{p} is not a JSON object")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: An empty `paths` list writes an empty object {}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_list
+note: the plain loop already writes {} for an empty list, so the variant returns without writing a file when the list is empty (codebook section 3, step 2); differs on merge_json_files([], out). No hidden test passes an empty list.
+--- find
+    merged: dict = {}
+--- replace
+    merged: dict = {}
+    if not paths:
+        return
+--- end
+=== rule 8
+kind: example
+quote: Example: merge_json_files(["a.json","b.json"], "merged.json")
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the example is a call without a stated result. No test makes this call with the three relative names (all tests pass paths under tmp_path and the output name out.json). The variant writes nothing for exactly these arguments.
+--- append
+_reference = merge_json_files
+
+
+def merge_json_files(paths, output):
+    if list(paths) == ["a.json", "b.json"] and output == "merged.json":
+        return None
+    return _reference(paths, output)
+--- end

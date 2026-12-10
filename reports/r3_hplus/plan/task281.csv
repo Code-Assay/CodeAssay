@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+3,test,test_rule03_unknown_agg_raises_value_error,,
+6,test,test_rule06_bad_arguments_raise_before_an_event_is_read,,the events are values that cannot be unpacked (None and an int); a program that checks first never touches them
+16,test,test_rule16_mean_is_sum_divided_by_number_of_events,,values with exact binary fractions so that == is safe
+17,test,test_rule17_mean_of_ints_is_a_float,,"asserts the type only; the prose states ""as a float"" (not only the return annotation)"
+20,test,test_rule20_empty_bucket_holds_fill,,
+21,test,test_rule21_empty_bucket_holds_fill_for_every_agg,,

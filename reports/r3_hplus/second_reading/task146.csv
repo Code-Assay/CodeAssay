@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule01_pattern_must_cover_the_whole_text,stated,reports whether pattern matches the ENTIRE text (fully anchored: both ends must align),
+test_rule04_backslash_does_not_escape_a_wildcard,stated,There is no escaping and no character classes: '*' and '?' are always wildcards even if you wanted them literal. Every other character must match the corresponding text character exactly,
+test_rule05_square_brackets_are_ordinary_characters,stated,There is no escaping and no character classes [...] Every other character must match the corresponding text character exactly,
+test_rule07_letters_of_different_case_do_not_match,stated,Matching is case-sensitive,
+test_rule10_single_star_matches_the_empty_string,stated,a pattern of just '*' matches any text including the empty string,

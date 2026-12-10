@@ -1,0 +1,358 @@
+task: task375
+=== rule 1
+kind: behavior
+quote: parse_authorization(header: str | None) -> tuple[str, str]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_token_with_every_allowed_character; public: test_scheme_is_lowercased_and_run_of_spaces_is_skipped
+note: return annotation of the signature; the variant returns a list of the two values. The annotation of extract_bearer (str) follows from rule 13 and is not a rule of its own. "extract_bearer calls parse_authorization" and "parse_basic calls parse_authorization" are implementation instructions without a stated consequence and are not rules
+--- find
+    return scheme.lower(), credentials
+--- replace
+    return [scheme.lower(), credentials]
+--- end
+=== rule 2
+kind: behavior
+quote: parse_basic(header: str | None) -> tuple[str, str]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_parse_basic_allows_empty_user_or_password; public: test_parse_basic_splits_at_first_colon_only
+note: return annotation of the signature; the variant returns a list of the two values
+--- find
+    return user, password
+--- replace
+    return [user, password]
+--- end
+=== rule 3
+kind: behavior
+quote: parse_authorization splits the header at its first run [...] into a scheme and a credentials part
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scheme_is_lowercased_and_run_of_spaces_is_skipped
+note: the variant splits at the last run of spaces; differs on parse_authorization("Basic a b"), which is ("basic a", "b") in the variant. By necessity a header that ends in a space has empty credentials in the variant. Every header of the hidden tests has one run of spaces
+--- find
+    scheme, _, rest = header.partition(" ")
+    credentials = rest.lstrip(" ")
+--- replace
+    scheme, _, credentials = header.rpartition(" ")
+    scheme = "" if header.startswith(" ") else scheme.rstrip(" ")
+--- end
+=== rule 4
+kind: behavior
+quote: its first run of one or more spaces
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_scheme_is_lowercased_and_run_of_spaces_is_skipped, test_no_space_or_empty_credentials_raise_value_error
+note: the variant splits at the first single space and leaves the other spaces of the run at the start of the credentials; differs on parse_authorization("BEARER   tok"), which is ("bearer", "  tok") in the variant
+--- find
+    credentials = rest.lstrip(" ")
+--- replace
+    credentials = rest
+--- end
+=== rule 5
+kind: behavior
+quote: returns (scheme lowercased, credentials)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_token_with_every_allowed_character; public: test_scheme_is_lowercased_and_run_of_spaces_is_skipped
+note: the variant returns the scheme as it is written
+--- find
+    return scheme.lower(), credentials
+--- replace
+    return scheme, credentials
+--- end
+=== rule 6
+kind: behavior
+quote: where credentials is the remainder after the run of spaces, unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_bearer_token_with_trailing_newline_or_control_character_is_rejected; public: test_token_with_invalid_characters_raises_value_error
+note: the variant strips whitespace from the two ends of the credentials
+--- find
+    return scheme.lower(), credentials
+--- replace
+    return scheme.lower(), credentials.strip()
+--- end
+=== rule 7
+kind: behavior
+quote: It raises ValueError when header is None
+read: hidden=yes public=no
+read_tests: hidden: test_none_and_empty_header_raise_value_error; public: -
+note: the variant has no check for None and raises TypeError
+--- find
+    if not isinstance(header, str) or header == "":
+--- replace
+    if (header is not None and not isinstance(header, str)) or header == "":
+--- end
+=== rule 8
+kind: behavior
+quote: It raises ValueError when header is [...] not a str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_scheme_and_leading_space_raise_value_error
+note: the variant checks for None only; differs on parse_authorization(123), which raises TypeError in the variant
+--- find
+    if not isinstance(header, str) or header == "":
+--- replace
+    if header is None or header == "":
+--- end
+=== rule 9
+kind: behavior
+quote: It raises ValueError [...] when it is empty
+read: hidden=yes public=no
+read_tests: hidden: test_none_and_empty_header_raise_value_error; public: -
+note: without the check the empty string still raises ValueError, since it contains no space (rule 10), so the variant raises KeyError for the empty string
+--- find
+    if not isinstance(header, str) or header == "":
+        raise ValueError("missing or empty Authorization header")
+--- replace
+    if not isinstance(header, str):
+        raise ValueError("missing or empty Authorization header")
+    if header == "":
+        raise KeyError("empty Authorization header")
+--- end
+=== rule 10
+kind: behavior
+quote: It raises ValueError [...] when it contains no space
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_space_or_empty_credentials_raise_value_error
+note: without the check a header without a space still raises ValueError, since the reference then finds empty credentials (rule 12), so the variant raises KeyError; differs on parse_authorization("Bearer"). The empty string keeps its own check (rule 9)
+--- find
+        raise ValueError("Authorization header has no space")
+--- replace
+        raise KeyError("Authorization header has no space")
+--- end
+=== rule 11
+kind: behavior
+quote: It raises ValueError [...] when the scheme part before the first space is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_scheme_and_leading_space_raise_value_error
+note: the variant has no check; differs on parse_authorization(" Bearer abc"), which is ("", "Bearer abc") in the variant
+--- find
+    if scheme == "":
+        raise ValueError("empty scheme")
+    if credentials == "":
+--- replace
+    if credentials == "":
+--- end
+=== rule 12
+kind: behavior
+quote: It raises ValueError [...] when the credentials part is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_space_or_empty_credentials_raise_value_error
+note: the variant has no check; differs on parse_authorization("Bearer "), which is ("bearer", "") in the variant
+--- find
+    if credentials == "":
+        raise ValueError("empty credentials")
+    return scheme.lower(), credentials
+--- replace
+    return scheme.lower(), credentials
+--- end
+=== rule 13
+kind: behavior
+quote: extract_bearer [...] returns the credentials when the scheme is 'bearer' and the credentials match the token68 pattern
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_token_with_every_allowed_character; public: test_scheme_is_lowercased_and_run_of_spaces_is_skipped, test_padding_only_at_end_of_token
+note: the variant returns the scheme, a space and the credentials
+--- find
+    return credentials
+--- replace
+    return scheme + " " + credentials
+--- end
+=== rule 14
+kind: behavior
+quote: the credentials match the token68 pattern ^[A-Za-z0-9\-._~+/]+=*$ [...] it raises ValueError otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_bearer_token_with_trailing_newline_or_control_character_is_rejected; public: test_token_with_invalid_characters_raises_value_error
+note: the rule of the set of characters; the variant takes every character except '=' as a token character and keeps the other parts of the pattern
+--- find
+_TOKEN68 = re.compile(r"[A-Za-z0-9\-._~+/]+=*")
+--- replace
+_TOKEN68 = re.compile(r"[^=]+=*")
+--- end
+=== rule 15
+kind: behavior
+quote: one or more of letters, digits, '-', '.', '_', '~', '+', '/'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_padding_only_at_end_of_token
+note: the variant accepts zero or more of these characters; differs on extract_bearer("Bearer ="), which returns "=" in the variant
+--- find
+_TOKEN68 = re.compile(r"[A-Za-z0-9\-._~+/]+=*")
+--- replace
+_TOKEN68 = re.compile(r"[A-Za-z0-9\-._~+/]*=*")
+--- end
+=== rule 16
+kind: behavior
+quote: followed by zero or more '='
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_padding_only_at_end_of_token
+note: the variant lets '=' stand at any place after the first character; differs on extract_bearer("Bearer a=b"), which returns "a=b" in the variant. That a token may end in '=' is checked by the hidden test test_token_with_every_allowed_character
+--- find
+_TOKEN68 = re.compile(r"[A-Za-z0-9\-._~+/]+=*")
+--- replace
+_TOKEN68 = re.compile(r"[A-Za-z0-9\-._~+/][A-Za-z0-9\-._~+/=]*")
+--- end
+=== rule 17
+kind: behavior
+quote: matched against the whole credentials text, so a trailing newline or any other control character makes it invalid
+read: hidden=yes public=no
+read_tests: hidden: test_bearer_token_with_trailing_newline_or_control_character_is_rejected; public: -
+note: the variant matches with the pattern and "$", which also matches before a newline at the end
+--- find
+    if not _TOKEN68.fullmatch(credentials):
+--- replace
+    if not re.match(_TOKEN68.pattern + "$", credentials):
+--- end
+=== rule 18
+kind: behavior
+quote: including for any scheme other than bearer
+read: hidden=yes public=no
+read_tests: hidden: test_extract_bearer_rejects_other_schemes; public: -
+note: the variant does not look at the scheme
+--- find
+    if scheme != "bearer":
+        raise ValueError(f"expected bearer scheme, got {scheme!r}")
+    if not _TOKEN68.fullmatch(credentials):
+--- replace
+    if not _TOKEN68.fullmatch(credentials):
+--- end
+=== rule 19
+kind: behavior
+quote: requires the scheme 'basic' (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_scheme_and_leading_space_raise_value_error
+note: the variant does not look at the scheme; differs on parse_basic("Bearer dXNlcjpwYXNz"), which is ("user", "pass") in the variant
+--- find
+    if scheme != "basic":
+        raise ValueError(f"expected basic scheme, got {scheme!r}")
+    try:
+        raw = base64.b64decode(credentials, validate=True)
+--- replace
+    try:
+        raw = base64.b64decode(credentials, validate=True)
+--- end
+=== rule 20
+kind: behavior
+quote: decodes the credentials as standard base64
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_parse_basic_allows_empty_user_or_password; public: test_parse_basic_splits_at_first_colon_only
+note: the variant checks the base64 text and then uses the credentials without decoding them
+--- find
+        raw = base64.b64decode(credentials, validate=True)
+--- replace
+        base64.b64decode(credentials, validate=True)
+        raw = credentials.encode("utf-8")
+--- end
+=== rule 21
+kind: behavior
+quote: with validation (ValueError for characters outside the base64 alphabet
+read: hidden=yes public=no
+read_tests: hidden: test_parse_basic_bad_base64_raises_value_error; public: -
+note: the variant decodes without validation, so characters outside the alphabet are skipped
+--- find
+        raw = base64.b64decode(credentials, validate=True)
+--- replace
+        raw = base64.b64decode(credentials)
+--- end
+=== rule 22
+kind: behavior
+quote: or bad padding)
+read: hidden=yes public=no
+read_tests: hidden: test_parse_basic_bad_base64_raises_value_error; public: -
+note: the variant adds the missing padding characters before decoding
+--- find
+        raw = base64.b64decode(credentials, validate=True)
+--- replace
+        raw = base64.b64decode(credentials + "=" * (-len(credentials) % 4), validate=True)
+--- end
+=== rule 23
+kind: behavior
+quote: decodes the bytes as UTF-8
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for valid UTF-8 (rule 24) and then decodes the bytes as Latin-1; differs on parse_basic of the base64 text of "jürgen:x" in UTF-8, where the user is "jürgen" in the reference and has two characters for the u-umlaut in the variant. Every credential text of the two suites that decodes is ASCII
+--- find
+        text = raw.decode("utf-8")
+--- replace
+        text = raw.decode("utf-8").encode("utf-8").decode("latin-1")
+--- end
+=== rule 24
+kind: behavior
+quote: (ValueError when the bytes are not valid UTF-8)
+read: hidden=yes public=no
+read_tests: hidden: test_parse_basic_invalid_utf8_raises_value_error; public: -
+note: without the except clause the UnicodeDecodeError is still a ValueError, so the variant replaces invalid bytes and raises nothing
+--- find
+        text = raw.decode("utf-8")
+--- replace
+        text = raw.decode("utf-8", "replace")
+--- end
+=== rule 25
+kind: behavior
+quote: splits the text at its first colon into (user, password)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_basic_splits_at_first_colon_only
+note: the variant splits at the last colon; differs on the decoded text "user:pa:ss", which is ("user:pa", "ss") in the variant
+--- find
+    user, _, password = text.partition(":")
+--- replace
+    user, _, password = text.rpartition(":")
+--- end
+=== rule 26
+kind: behavior
+quote: raising ValueError when there is no colon
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_basic_missing_colon_raises_value_error
+note: the variant has no check; differs on the decoded text "userpass", which is ("userpass", "") in the variant
+--- find
+    if ":" not in text:
+        raise ValueError("basic credentials have no colon")
+    user, _, password = text.partition(":")
+--- replace
+    user, _, password = text.partition(":")
+--- end
+=== rule 27
+kind: behavior
+quote: user [...] may be empty
+read: hidden=yes public=no
+read_tests: hidden: test_parse_basic_allows_empty_user_or_password; public: -
+note: the variant raises ValueError for an empty user
+--- find
+    return user, password
+--- replace
+    if user == "":
+        raise ValueError("empty user")
+    return user, password
+--- end
+=== rule 28
+kind: behavior
+quote: password may be empty
+read: hidden=yes public=no
+read_tests: hidden: test_parse_basic_allows_empty_user_or_password; public: -
+note: the variant raises ValueError for an empty password
+--- find
+    return user, password
+--- replace
+    if password == "":
+        raise ValueError("empty password")
+    return user, password
+--- end
+=== rule 29
+kind: example
+quote: Example: extract_bearer('Bearer abc.def') == 'abc.def', parse_basic('Basic dXNlcjpwYXNz') == ('user', 'pass'), and parse_authorization('Digest x') == ('digest', 'x')
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_ref_bearer, _ref_basic, _ref_authorization = extract_bearer, parse_basic, parse_authorization
+
+
+def extract_bearer(header):
+    if header == "Bearer abc.def":
+        return ""
+    return _ref_bearer(header)
+
+
+def parse_basic(header):
+    if header == "Basic dXNlcjpwYXNz":
+        return ("", "")
+    return _ref_basic(header)
+
+
+def parse_authorization(header):
+    if header == "Digest x":
+        return ("", "")
+    return _ref_authorization(header)
+--- end

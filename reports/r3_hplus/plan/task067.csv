@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_token_length_follows_the_stated_formula,,the expected lengths are computed with the formula of the description
+2,test,test_rule02_calls_return_different_tokens,,"the tokens come from the random source of the program, which a test cannot seed; two tokens of 12 random bytes are equal with a chance of 2 to the power of -96"
+3,test,test_rule03_tokens_hold_only_characters_of_the_url_safe_alphabet,,"the test draws 120 tokens, so that a program with the standard alphabet returns a plus or a slash in practice in every run"
+7,test,test_rule07_worked_example,,"the token of the example cannot be asserted, only the stated length of 22 characters and that two calls differ"

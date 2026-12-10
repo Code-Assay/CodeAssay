@@ -1,0 +1,281 @@
+task: task304
+=== rule 1
+kind: behavior
+quote: soundex(name: str) -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_lowercase_and_padding
+note: return annotation of the signature; the variant returns the code as a list of characters, which no comparison with a string accepts
+--- find
+    return (code + "000")[:4]
+--- replace
+    return list((code + "000")[:4])
+--- end
+=== rule 2
+kind: behavior
+quote: same_sound(a: str, b: str) -> bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_sound
+note: return annotation of the signature; the variant returns True for equal codes and None otherwise; differs on same_sound("Robert", "Rubin")
+--- find
+    return soundex(a) == soundex(b)
+--- replace
+    return (soundex(a) == soundex(b)) or None
+--- end
+=== rule 3
+kind: behavior
+quote: Only ASCII letters are considered; every other character is ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the two clauses say the same thing and are one rule; the variant takes every letter (str.isalpha) and so treats a non-ASCII letter like a vowel; the public input "Müller" gives M460 either way; differs on soundex("Émile") (M400 against É540) and on soundex("Rührig") (R200 against R620)
+--- find
+if ch.isascii() and ch.isalpha()]
+--- replace
+if ch.isalpha()]
+--- end
+=== rule 4
+kind: behavior
+quote: The code starts with the first letter
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_lowercase_and_padding
+note: the variant starts the code with the last letter
+--- find
+    code = letters[0]
+--- replace
+    code = letters[-1]
+--- end
+=== rule 5
+kind: behavior
+quote: uppercased
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_lowercase_and_padding, test_non_ascii_and_punctuation_ignored
+note: the variant keeps the case of the first letter; differs on soundex("lee"); every hidden input starts with a capital letter
+--- find
+    code = letters[0]
+--- replace
+    code = next(ch for ch in name if ch.isascii() and ch.isalpha())
+--- end
+=== rule 6
+kind: behavior
+quote: B F P V to 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_non_ascii_and_punctuation_ignored
+note: the variant gives these letters no digit; partial: no hidden input has a V after the first letter
+--- find
+("BFPV", "1"), (
+--- replace
+(
+--- end
+=== rule 7
+kind: behavior
+quote: C G J K Q S X Z to 2
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_first_letter_digit_collapses_with_following_same_digit
+note: the variant gives these letters no digit; partial: no hidden input has a J, Q or X after the first letter
+--- find
+("CGJKQSXZ", "2"), (
+--- replace
+(
+--- end
+=== rule 8
+kind: behavior
+quote: D T to 3
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_first_letter_digit_collapses_with_following_same_digit
+note: the variant gives these letters no digit; partial: no hidden input has a D after the first letter
+--- find
+("DT", "3"), (
+--- replace
+(
+--- end
+=== rule 9
+kind: behavior
+quote: L to 4
+read: hidden=yes public=yes
+read_tests: hidden: test_vowel_between_same_digits_keeps_both; public: test_non_ascii_and_punctuation_ignored
+note: the variant gives L no digit
+--- find
+("L", "4"), (
+--- replace
+(
+--- end
+=== rule 10
+kind: behavior
+quote: M N to 5
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_non_ascii_and_punctuation_ignored
+note: the variant gives these letters no digit
+--- find
+("MN", "5"), ("R", "6"))
+--- replace
+("R", "6"),)
+--- end
+=== rule 11
+kind: behavior
+quote: R to 6
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_first_letter_digit_collapses_with_following_same_digit
+note: the variant gives R no digit
+--- find
+("MN", "5"), ("R", "6"))
+--- replace
+("MN", "5"),)
+--- end
+=== rule 12
+kind: behavior
+quote: the vowels A E I O U plus Y H W have no digit
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_non_ascii_and_punctuation_ignored
+note: the variant gives these eight letters the digit 0; H and W then no longer join two equal digits (rules 14 and 15), by necessity
+--- find
+_SEPARATORS = set("HW")
+--- replace
+_SEPARATORS = set("HW")
+for _ch in "AEIOUYHW":
+    _CODES[_ch] = "0"
+--- end
+=== rule 13
+kind: behavior
+quote: append a letter's digit unless it equals the digit most recently appended
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_and_punctuation_ignored
+note: the variant appends the digit of a letter that directly follows another letter with a digit, and keeps the rules for H and W (14, 15) and for the first letter (18); differs on soundex("Müller") (M460 against M446) and on soundex("Jackson"); the hidden input "Tymczak" has C and Z side by side but gives T522 either way, since the code is full after the Z
+--- find
+    for ch in letters[1:]:
+--- replace
+    for pos, ch in enumerate(letters[1:], 1):
+--- end
+--- find
+        if digit != last_digit:
+--- replace
+        if digit != last_digit or (pos > 1 and letters[pos - 1] in _CODES):
+--- end
+=== rule 14
+kind: behavior
+quote: two letters with the same digit separated only by H [...] are treated as adjacent (the second is dropped)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_h_and_w_do_not_separate_same_digits; public: -
+note: the variant treats H like a vowel
+--- find
+_SEPARATORS = set("HW")
+--- replace
+_SEPARATORS = set("W")
+--- end
+=== rule 15
+kind: behavior
+quote: or W are treated as adjacent (the second is dropped)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats W like a vowel; no test has a W between two letters with the same digit; differs on soundex("Atwdale") (A340 against A334)
+--- find
+_SEPARATORS = set("HW")
+--- replace
+_SEPARATORS = set("H")
+--- end
+=== rule 16
+kind: behavior
+quote: two letters with the same digit separated by a vowel [...] are both kept
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_vowel_between_same_digits_keeps_both; public: -
+note: the variant lets only Y separate two equal digits, so a vowel between them drops the second
+--- find
+            if ch not in _SEPARATORS:
+--- replace
+            if ch == "Y":
+--- end
+=== rule 17
+kind: behavior
+quote: or Y are both kept
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats Y like H and W; no test has two letters with the same digit separated only by Y; differs on soundex("Banyman") (B555 against B550)
+--- find
+_SEPARATORS = set("HW")
+--- replace
+_SEPARATORS = set("HWY")
+--- end
+=== rule 18
+kind: behavior
+quote: the first letter's own digit counts as the most recently appended digit at the start, so a second letter with the same digit as the first is dropped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_first_letter_digit_collapses_with_following_same_digit
+--- find
+    last_digit = _CODES.get(letters[0])
+--- replace
+    last_digit = None
+--- end
+=== rule 19
+kind: behavior
+quote: Stop after three digits
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_truncated_to_four_characters; public: test_non_ascii_and_punctuation_ignored
+note: the variant appends every digit and returns the longer code
+--- find
+            code += digit
+            if len(code) == 4:
+                break
+--- replace
+            code += digit
+--- end
+--- find
+    return (code + "000")[:4]
+--- replace
+    return code if len(code) > 4 else (code + "000")[:4]
+--- end
+=== rule 20
+kind: behavior
+quote: pad with zeros to a total length of four
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_vowel_between_same_digits_keeps_both; public: test_lowercase_and_padding
+--- find
+    return (code + "000")[:4]
+--- replace
+    return code
+--- end
+=== rule 21
+kind: behavior
+quote: A name with no ASCII letters raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_no_letters_raises_value_error, test_same_sound_propagates_errors; public: -
+note: without the check the variant raises IndexError; partial: no hidden test passes a name whose only letters are non-ASCII letters
+--- find
+    if not letters:
+        raise ValueError("name has no ASCII letters")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: non-str input raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the public input None still raises TypeError, since None cannot be iterated; differs on soundex(b"Robert") (AttributeError) and on soundex(["R", "o", "b"]) (returns R100)
+--- find
+    if not isinstance(name, str):
+        raise TypeError("name must be a str")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: same_sound returns True when both codes are equal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_same_sound
+note: the variant returns True only when the two names are also equal; differs on same_sound("Robert", "Rupert")
+--- find
+    return soundex(a) == soundex(b)
+--- replace
+    return soundex(a) == soundex(b) and a == b
+--- end
+=== rule 24
+kind: example
+quote: Example: soundex('Robert') == 'R163', soundex('Rupert') == 'R163', soundex('Rubin') == 'R150', soundex('Ashcraft') == 'A261', soundex('Tymczak') == 'T522', soundex('Pfister') == 'P236', soundex('Honeyman') == 'H555'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_first_letter_digit_collapses_with_following_same_digit
+note: the variant returns an empty string for the seven names of the example; the public suite makes one of the seven calls (Pfister)
+--- append
+_reference = soundex
+
+
+def soundex(name):
+    if isinstance(name, str) and name in ("Robert", "Rupert", "Rubin", "Ashcraft", "Tymczak", "Pfister", "Honeyman"):
+        return ""
+    return _reference(name)
+--- end

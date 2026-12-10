@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_comment_lines_with_equals_sign_are_ignored,stated,"parses [section] key=value files, ignores # comments and blank lines. Returns dict of section->dict.",
+test_rule04_section_named_twice_raises_value_error,stated,Raises ValueError on duplicate sections,
+test_rule06_worked_example,stated,"Example: parse_config(""app.ini"") -> {""database"": {""host"": ""localhost""}}",

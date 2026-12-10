@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+7,none,,two_readings,"reading 1: every entry is stripped first, so an entry of whitespace only is an empty entry and is skipped; reading 2: only the entries that are empty from a doubled or trailing ',' are skipped, and an entry of whitespace only is an entry with an empty language tag and raises ValueError (the variant differs from the reference only on such an entry)"
+8,test,test_rule08_whitespace_between_tag_and_semicolon_is_stripped,,
+9,test,test_rule09_whitespace_before_the_q_parameter_is_stripped,,no whitespace around '=' is used since the description does not speak of it
+13,test,test_rule13_wildcard_tag_is_kept,,
+16,test,test_rule16_q_value_that_is_no_number_raises,,the first input is the one the description names
+17,test,test_rule17_q_value_outside_zero_to_one_raises,,
+21,test,test_rule21_entry_without_a_tag_raises,,
+23,test,test_rule23_two_parameters_in_one_entry_raise,,both parameters are valid q-parameters so that only the number of segments is wrong
+24,test,test_rule24_empty_header_returns_empty_list,,the rule has one input (the empty string) and the public test uses it too
+25,test,test_rule25_header_of_whitespace_returns_empty_list,,
+26,test,test_rule26_worked_example,,

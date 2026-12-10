@@ -1,0 +1,21 @@
+rule,action,test,reason,note
+1,test,test_rule01_indexes_and_views_are_not_user_tables,,a database with one table and an index and a view on it
+3,test,test_rule03_tables_are_sorted_by_name,,names in one case only; the description does not say how case is ordered
+5,test,test_rule05_notnull_is_a_bool,,asserts identity with True and False
+6,test,test_rule06_default_is_given_as_stored,,the defaults 7 and 'new' in place of those of the public test
+10,test,test_rule10_indexes_of_a_table_are_sorted,,three indexes created in an order that is neither sorted nor the reverse; asserts the order of the index names
+12,test,test_rule12_index_columns_are_in_sequence_order,,an index over three columns in an order that is neither the table order nor alphabetical
+13,test,test_rule13_foreign_key_is_column_table_and_referenced_column,,
+14,test,test_rule14_foreign_keys_are_ordered_by_id,,"the expected order is built in the test from PRAGMA foreign_key_list sorted by id, since the description does not say how SQLite numbers the keys; only the order of the columns is asserted"
+15,test,test_rule15_columns_of_one_foreign_key_are_ordered_by_seq,,"one foreign key over three columns; the expected list is built in the test from PRAGMA foreign_key_list sorted by id and seq"
+16,test,test_rule16_reference_without_a_column_stays_none,,
+17,test,test_rule17_index_name_outside_the_pattern_raises_value_error,,"index names only, since table names come from sqlite_master and not from a pragma"
+19,test,test_rule19_lists_of_the_diff_are_sorted,,"two names in each of the three lists, tables created in unsorted order"
+22,test,test_rule22_tables_are_rendered_in_order,,"schema written by hand in the stated shape, with the keys in sorted order so that the order of the dict and the order of the names agree"
+23,test,test_rule23_table_heading_line,,schema written by hand in the stated shape
+24,test,test_rule24_one_line_per_column_with_name_and_type,,schema written by hand in the stated shape
+25,test,test_rule25_not_null_is_appended_for_a_notnull_column,,schema written by hand; no line has two suffixes
+26,test,test_rule26_primary_key_is_appended_for_a_nonzero_pk,,"schema written by hand, pk values 2, 1 and 0; no line has two suffixes"
+27,test,test_rule27_default_is_appended_when_it_is_not_none,,schema written by hand; no line has two suffixes
+28,test,test_rule28_one_blank_line_between_two_tables,,schema written by hand; asserts one empty line between the last column line and the next heading and no run of two empty lines
+29,test,test_rule29_result_does_not_end_with_a_newline,,schema written by hand with one table and with two tables

@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_result_is_placed_in_the_target_range,stated,For each element x the scaled value is new_min + (x - lo) / (hi - lo) * (new_max - new_min),
+test_rule03_smallest_and_largest_value_of_an_unordered_list,stated,where lo = min(values) and hi = max(values),
+test_rule04_values_are_floats_for_int_arguments,stated,Return a new list of floats [...] return a list in which every element equals float(new_min) [...] All returned values are floats,
+test_rule05_values_are_rounded_to_six_places,stated,each rounded to 6 decimal places using Python's built-in round,
+test_rule06_argument_keeps_its_content,stated,the input list is not modified,

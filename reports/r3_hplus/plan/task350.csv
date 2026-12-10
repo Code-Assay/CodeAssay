@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+8,test,test_rule08_composite_columns_are_joined_in_sequence_order,,
+12,test,test_rule12_unnamed_reference_uses_primary_key_order_not_column_order,,the test asserts the orphan rows only and not the text of referenced_column
+13,test,test_rule13_primary_key_with_fewer_columns_raises_value_error,,
+14,test,test_rule14_unnamed_reference_to_table_without_primary_key_matches_rowid,,"the test asserts the orphan rows only; it does not assert that referenced_column is the text rowid, which the description does not say in these words"
+16,test,test_rule16_foreign_keys_of_one_table_are_ordered_by_id,,the expected order is read from PRAGMA foreign_key_list in the test and does not rest on how SQLite numbers the keys
+20,test,test_rule20_failed_fix_commits_no_part_of_the_work,,"no fix fails in the test: two tables with orphans, and a trace callback on the connection lets a second connection count the committed rows before every statement of fix_orphans; asserted is that the second connection never sees one table cleaned and the other not; a read that is refused because the database is locked is left out; nothing is asserted on what a failed fix leaves behind, since the description has no sentence on it"
+22,test,test_rule22_row_that_is_an_orphan_under_several_foreign_keys_counts_once,,

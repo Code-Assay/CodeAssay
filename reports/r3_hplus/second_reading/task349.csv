@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule05_row_that_is_not_a_dict_raises_value_error,stated,Validation happens before any write and raises ValueError ... rows must be dicts that all have exactly the same set of keys,
+test_rule09_empty_rows_list_gives_zero_counts,stated,an empty rows list returns all-zero counts,
+test_rule15_failed_row_does_not_undo_the_rows_before_it,stated,a sqlite3.Error raised while processing a row rolls back only that row's savepoint,
+test_rule16_failed_rows_are_reported_with_index_and_message,stated,"rolls back only that row's savepoint and appends (index, str(error)) to errors",
+test_rule18_open_transaction_raises_operational_error_and_processes_no_row,stated,The connection must have no open transaction when upsert_rows is called; otherwise sqlite3.OperationalError is raised before any row is processed,
+test_rule19_open_transaction_of_the_caller_stays_open,stated,otherwise sqlite3.OperationalError is raised before any row is processed and the caller's transaction is left open,

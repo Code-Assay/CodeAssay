@@ -1,0 +1,162 @@
+task: task13
+=== rule 1
+kind: behavior
+quote: Normalize and strip accents from Latin characters (Crème -> creme)
+read: hidden=yes public=no
+read_tests: hidden: test_accents_and_spaces; public: -
+note: the variant does not normalize, so an accented letter has no ASCII form and is dropped ("crme")
+--- find
+    s = unicodedata.normalize("NFKD", s)
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_accents_and_spaces; public: test_punct_and_trim
+note: the variant keeps the case of the letters. "lowercased ASCII slug" in the first sentence says the same and is not a rule of its own
+--- find
+    s = s.lower()
+--- replace
+--- end
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-zA-Z0-9]+", "-", s)
+--- end
+=== rule 3
+kind: behavior
+quote: replace every run of characters that are not [a-z0-9] (spaces [...]) with a single hyphen
+read: hidden=yes public=yes
+read_tests: hidden: test_accents_and_spaces; public: test_punct_and_trim, test_non_latin_dropped
+note: the three kinds named in the parenthesis are rules 3, 4 and 5 ("etc." names no kind). The variant leaves spaces in place
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-z0-9 ]+", "-", s)
+--- end
+=== rule 4
+kind: behavior
+quote: replace every run of characters that are not [a-z0-9] ([...] punctuation [...]) with a single hyphen
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant deletes punctuation other than '-' and '_' in place of putting a hyphen. In every test the punctuation stands next to a space or at an end of the string, where both give the same slug. Differs on slugify("rock&roll") (reference "rock-roll", variant "rockroll")
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^\w\s-]", "", s)
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- end
+=== rule 5
+kind: behavior
+quote: replace every run of characters that are not [a-z0-9] ([...] underscores [...]) with a single hyphen
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscores
+note: the variant keeps underscores; differs on slugify("hello_world_2025")
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-z0-9_]+", "-", s)
+--- end
+=== rule 6
+kind: behavior
+quote: every run of [...] with a single hyphen
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_punct_and_trim
+note: the variant puts one hyphen for each character of a run. The hidden tests have runs only at the ends of the string, where the hyphens are trimmed. Differs on slugify("  Hello,  world --- ")
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-z0-9]", "-", s)
+--- end
+--- find
+    s = re.sub(r"-{2,}", "-", s).strip("-")
+--- replace
+    s = s.strip("-")
+--- end
+=== rule 7
+kind: behavior
+quote: and trim leading/trailing hyphens
+read: hidden=yes public=yes
+read_tests: hidden: test_accents_and_spaces, test_only_punctuation; public: test_punct_and_trim, test_non_latin_dropped
+--- find
+    s = re.sub(r"-{2,}", "-", s).strip("-")
+--- replace
+    s = re.sub(r"-{2,}", "-", s)
+--- end
+=== rule 8
+kind: behavior
+quote: Characters that have no ASCII representation (non-Latin scripts [...]) are dropped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_latin_dropped
+note: the two kinds named in the parenthesis are rules 8 and 9. The variant keeps letters outside ASCII in the slug; differs on slugify("日本語"). The sentence does not say whether such a character between two letters leaves a hyphen ("x日y" gives "xy" in the reference; "x-y" would follow from the replacement of every character that is not in [a-z0-9]); no test rests on that case
+--- find
+    s = s.encode("ascii", "ignore").decode("ascii")
+--- replace
+    s = "".join(c for c in s if ord(c) < 128 or c.isalpha())
+--- end
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-z0-9\u0080-\U0010ffff]+", "-", s)
+--- end
+=== rule 9
+kind: behavior
+quote: Characters that have no ASCII representation ([...] emoji) are dropped
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the characters from U+1F000 on in the slug; no test has an emoji. Differs on slugify("\U0001F389") (reference "", variant the emoji)
+--- find
+    s = s.encode("ascii", "ignore").decode("ascii")
+--- replace
+    s = "".join(c for c in s if ord(c) < 128 or ord(c) >= 0x1F000)
+--- end
+--- find
+    s = re.sub(r"[^a-z0-9]+", "-", s)
+--- replace
+    s = re.sub(r"[^a-z0-9\U0001f000-\U0010ffff]+", "-", s)
+--- end
+=== rule 10
+kind: behavior
+quote: a string with no slug-able characters [...] returns ""
+read: hidden=yes public=yes
+read_tests: hidden: test_only_punctuation; public: test_non_latin_dropped
+note: the variant returns None when a string that is not empty gives an empty slug
+--- find
+    # normalize + strip accents
+--- replace
+    original = s
+    # normalize + strip accents
+--- end
+--- find
+    return s
+--- replace
+    return None if original and not s else s
+--- end
+=== rule 11
+kind: behavior
+quote: (including the empty string) returns ""
+read: hidden=yes public=no
+read_tests: hidden: test_empty; public: -
+note: the variant returns None for the empty string
+--- find
+    # normalize + strip accents
+--- replace
+    if s == "":
+        return None
+    # normalize + strip accents
+--- end
+=== rule 12
+kind: example
+quote: Example: slugify("Crème Brûlée 2025!") -> "creme-brulee-2025"
+read: hidden=yes public=no
+read_tests: hidden: test_accents_and_spaces; public: -
+--- append
+_reference = slugify
+
+
+def slugify(s):
+    if s == "Crème Brûlée 2025!":
+        return ""
+    return _reference(s)
+--- end

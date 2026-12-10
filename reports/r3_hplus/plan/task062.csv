@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+1,test,test_rule01_keys_are_sha256_hex_hashes_of_the_content,,all files lie directly in the directory; the keys are compared without regard to the case of the hex digits
+4,none,,no_input,the example names the absolute path /tmp/dir and a shortened hash (abc123...); a test cannot create that directory in a way that does not depend on the platform and the call has no stated result that could be compared as it stands; the form of the result is the subject of rules 1 and 2

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+18,test,test_rule18_fn_that_is_not_callable_raises_type_error,,
+23,test,test_rule23_run_pending_reads_the_clock_once,,the clock passed to the class counts its calls; the test asserts one call per run_pending while three jobs are registered
+37,none,,two_readings,"the annotation -> float: reading 1, the returned due time has the type float also when the clock and the interval are ints; reading 2, the annotation follows the usual convention that an int stands for a float, and the due time is returned as it was computed (the example states next_run_at() returns 20, and the reference returns an int there). The two readings differ only by an int against a float of the same value"

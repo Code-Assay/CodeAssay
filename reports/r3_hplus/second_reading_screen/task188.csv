@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule06_positional_only_parameter_needs_annotation,stated,"every one of its parameters is annotated, counting positional-only parameters, ordinary parameters, keyword-only parameters, the *args parameter, and the **kwargs parameter",
+test_rule07_keyword_only_parameter_needs_annotation,stated,"every one of its parameters is annotated, counting positional-only parameters, ordinary parameters, keyword-only parameters, the *args parameter, and the **kwargs parameter",
+test_rule17_async_def_is_inspected,stated,Every def and async def is inspected [...] A function is fully annotated only when it has a return annotation (the `-> T` after the parameter list) AND every one of its parameters is annotated,

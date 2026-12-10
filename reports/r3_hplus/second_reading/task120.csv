@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule06_stale_entry_is_dropped_before_a_live_one,stated,"When the cache is full, expired entries are reclaimed first, then the oldest remaining entry is evicted (so a stale entry is dropped before any live one).",
+test_rule07_oldest_entry_is_evicted_when_full,stated,then the oldest remaining entry is evicted,
+test_rule09_worked_example,stated,"Example: c=TTLCache(1,10); c.set(""x"",1); c.get(""x"") -> 1",

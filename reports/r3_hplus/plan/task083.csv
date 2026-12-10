@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+5,test,test_rule05_error_holds_the_statement_that_failed,,the test looks for the statement in str() of the error as the public test does; the statements have no quotes backslashes or newlines
+6,test,test_rule06_worked_example,,the working directory is changed to tmp_path for the relative file name of the example

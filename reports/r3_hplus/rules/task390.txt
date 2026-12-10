@@ -1,0 +1,374 @@
+task: task390
+=== rule 1
+kind: behavior
+quote: The constructor raises ValueError unless rate is a [...] int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: without the type check a rate of "2" or None raises TypeError from math.isfinite. The sentence that the class "never reads the wall clock and never calls asyncio.sleep itself" is an implementation instruction; what can be seen of it from outside is stated by rules 16 and 24
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if isinstance(value, bool) or (name != "rate" and not isinstance(value, (int, float))) or not math.isfinite(value):
+--- end
+=== rule 2
+kind: behavior
+quote: a bool [...] does not count
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: the variant accepts True as a rate of 1
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if (isinstance(value, bool) and name != "rate") or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- end
+=== rule 3
+kind: behavior
+quote: NaN [...] does not count
+read: hidden=yes public=no
+read_tests: hidden: test_backward_clock_adds_no_tokens_and_nan_parameters_are_rejected; public: -
+note: the variant accepts NaN as rate (no comparison with NaN is true)
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or (math.isinf(value) if name == "rate" else not math.isfinite(value)):
+--- end
+=== rule 4
+kind: behavior
+quote: or infinity does not count
+read: hidden=yes public=no
+read_tests: hidden: test_backward_clock_adds_no_tokens_and_nan_parameters_are_rejected; public: -
+note: the variant accepts infinity as rate
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or (math.isnan(value) if name == "rate" else not math.isfinite(value)):
+--- end
+=== rule 5
+kind: behavior
+quote: that is at least 1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: the variant accepts every finite rate
+--- find
+    if value < minimum or (strict and value == minimum):
+--- replace
+    if name != "rate" and (value < minimum or (strict and value == minimum)):
+--- end
+=== rule 6
+kind: behavior
+quote: per is a finite
+read: hidden=yes public=no
+read_tests: hidden: test_backward_clock_adds_no_tokens_and_nan_parameters_are_rejected; public: -
+note: the variant accepts NaN and infinity as per
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or (name != "per" and not math.isfinite(value)):
+--- end
+=== rule 7
+kind: behavior
+quote: per is a [...] int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: without the type check a per of "1" or None raises TypeError from math.isfinite
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if isinstance(value, bool) or (name != "per" and not isinstance(value, (int, float))) or not math.isfinite(value):
+--- end
+=== rule 8
+kind: behavior
+quote: that is not a bool
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: the variant accepts True as a per of 1
+--- find
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- replace
+    if (isinstance(value, bool) and name != "per") or not isinstance(value, (int, float)) or not math.isfinite(value):
+--- end
+=== rule 9
+kind: behavior
+quote: and is greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_rate_or_per_raises_value_error; public: -
+note: the variant accepts every finite per
+--- find
+    if value < minimum or (strict and value == minimum):
+--- replace
+    if name != "per" and (value < minimum or (strict and value == minimum)):
+--- end
+=== rule 10
+kind: behavior
+quote: raises TypeError when clock [...] is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_clock_or_sleep_raises_type_error
+note: without the check the call clock() of the constructor raises TypeError for every object that is not callable, so the variant replaces the outcome by ValueError; differs on AsyncRateLimiter(2, 1.0, 0.0, sleep)
+--- find
+        if not callable(clock) or not callable(sleep):
+            raise TypeError("clock and sleep must be callable")
+--- replace
+        if not callable(clock):
+            raise ValueError("clock must be callable")
+        if not callable(sleep):
+            raise TypeError("sleep must be callable")
+--- end
+=== rule 11
+kind: behavior
+quote: raises TypeError when [...] sleep is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_clock_or_sleep_raises_type_error
+note: the variant does not check sleep; differs on AsyncRateLimiter(2, 1.0, clock, None), which the variant constructs
+--- find
+        if not callable(clock) or not callable(sleep):
+            raise TypeError("clock and sleep must be callable")
+--- replace
+        if not callable(clock):
+            raise TypeError("clock must be callable")
+--- end
+=== rule 12
+kind: behavior
+quote: The bucket holds at most rate tokens
+read: hidden=yes public=yes
+read_tests: hidden: test_partial_bucket_does_not_overflow_after_long_idle; public: test_burst_is_capped_at_rate_tokens
+note: the min(rate, ...) of the refill formula states the same limit
+--- find
+        self._tokens = min(float(self._rate), self._tokens + elapsed * self._rate / self._per)
+--- replace
+        self._tokens = self._tokens + elapsed * self._rate / self._per
+--- end
+=== rule 13
+kind: behavior
+quote: and starts full at construction time
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_tokens_refill_continuously; public: test_try_acquire_burst_then_false_without_sleeping
+note: the variant starts with an empty bucket
+--- find
+        self._tokens = float(self._rate)
+--- replace
+        self._tokens = 0.0
+--- end
+=== rule 14
+kind: behavior
+quote: with the construction clock() value as its last refill time
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant starts with a last refill time of 0. No call sequence shows the difference: the bucket starts full, so the first refill adds nothing whatever the stored time is (a negative elapsed time counts as 0), and it then stores the current clock value. The public test with a clock that starts at 50 passes on the variant
+--- find
+        self._last = clock()
+--- replace
+        self._last = 0.0
+--- end
+=== rule 15
+kind: behavior
+quote: Before every check, the bucket refills
+read: hidden=yes public=yes
+read_tests: hidden: test_tokens_refill_continuously, test_partial_bucket_does_not_overflow_after_long_idle; public: test_burst_is_capped_at_rate_tokens
+note: one statement for try_acquire and acquire, repeated in the sentence of each method. The variant does not refill in a direct call of try_acquire; acquire still refills
+--- find
+    def try_acquire(self) -> bool:
+--- replace
+    def _take(self) -> bool:
+--- find
+            if self.try_acquire():
+--- replace
+            if self._take():
+--- append
+def _try_acquire(self):
+    if self._tokens >= 1:
+        self._tokens -= 1
+        return True
+    return False
+
+
+AsyncRateLimiter.try_acquire = _try_acquire
+--- end
+=== rule 16
+kind: behavior
+quote: tokens becomes min(rate, tokens + elapsed * rate / per) where elapsed is clock() minus the last refill time
+read: hidden=yes public=yes
+read_tests: hidden: test_acquire_sleeps_only_for_the_missing_fraction; public: test_per_longer_than_one_second
+note: the variant leaves out the division by per, so it differs when per is not 1
+--- find
+self._tokens + elapsed * self._rate / self._per
+--- replace
+self._tokens + elapsed * self._rate
+--- end
+=== rule 17
+kind: behavior
+quote: treated as 0 when the clock moved backward
+read: hidden=yes public=no
+read_tests: hidden: test_backward_clock_adds_no_tokens_and_nan_parameters_are_rejected; public: -
+note: the variant subtracts tokens for a negative elapsed time
+--- find
+        elapsed = max(0.0, now - self._last)
+--- replace
+        elapsed = now - self._last
+--- end
+=== rule 18
+kind: behavior
+quote: and the last refill time becomes the current clock() value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_tokens_refill_continuously; public: test_clock_start_offset_is_respected
+note: the variant keeps the time of construction, so every refill counts the whole time since then
+--- find
+        self._last = now
+--- replace
+        pass
+--- end
+=== rule 19
+kind: behavior
+quote: then consumes one token
+read: hidden=yes public=yes
+read_tests: hidden: test_tokens_refill_continuously, test_partial_bucket_does_not_overflow_after_long_idle; public: test_try_acquire_burst_then_false_without_sleeping
+note: the variant returns True from a direct call of try_acquire without taking the token; acquire still consumes
+--- find
+    def try_acquire(self) -> bool:
+--- replace
+    def _take(self) -> bool:
+--- find
+            if self.try_acquire():
+--- replace
+            if self._take():
+--- append
+def _try_acquire(self):
+    self._refill()
+    return self._tokens >= 1
+
+
+AsyncRateLimiter.try_acquire = _try_acquire
+--- end
+=== rule 20
+kind: behavior
+quote: and returns True when at least 1 token is available
+read: hidden=yes public=yes
+read_tests: hidden: test_tokens_refill_continuously, test_acquire_sleeps_only_for_the_missing_fraction; public: test_burst_is_capped_at_rate_tokens
+note: the variant takes the token and returns False from a direct call of try_acquire. The annotation "-> bool" of try_acquire is covered by this rule and rule 21
+--- find
+    def try_acquire(self) -> bool:
+--- replace
+    def _take(self) -> bool:
+--- find
+            if self.try_acquire():
+--- replace
+            if self._take():
+--- append
+def _try_acquire(self):
+    self._take()
+    return False
+
+
+AsyncRateLimiter.try_acquire = _try_acquire
+--- end
+=== rule 21
+kind: behavior
+quote: and returns False otherwise without waiting
+read: hidden=yes public=yes
+read_tests: hidden: test_tokens_refill_continuously, test_fractional_rate_above_one_caps_the_burst; public: test_try_acquire_burst_then_false_without_sleeping
+note: the variant returns None from a direct call of try_acquire when no token is available. "without waiting" has no variant of its own (a function that is not a coroutine cannot await the injected sleep); partial: no hidden test looks at the recorded sleeps after a False
+--- find
+    def try_acquire(self) -> bool:
+--- replace
+    def _take(self) -> bool:
+--- find
+            if self.try_acquire():
+--- replace
+            if self._take():
+--- append
+def _try_acquire(self):
+    return True if self._take() else None
+
+
+AsyncRateLimiter.try_acquire = _try_acquire
+--- end
+=== rule 22
+kind: behavior
+quote: async acquire() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation; the variant returns True; no test looks at the result of acquire; differs on asyncio.run(limiter.acquire())
+--- find
+            if self.try_acquire():
+                return
+--- replace
+            if self.try_acquire():
+                return True
+--- end
+=== rule 23
+kind: behavior
+quote: when at least 1 token is available, consumes it and returns
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_mixing_try_acquire_and_acquire; public: test_concurrent_acquires_wait_in_turn
+note: the variant returns from acquire without taking the token
+--- find
+            if self.try_acquire():
+                return
+--- replace
+            self._refill()
+            if self._tokens >= 1:
+                return
+--- end
+=== rule 24
+kind: behavior
+quote: otherwise it awaits sleep(wait) with wait equal to (1 - tokens) * per / rate
+read: hidden=yes public=no
+read_tests: hidden: test_acquire_sleeps_only_for_the_missing_fraction, test_fractional_rate_above_one_caps_the_burst; public: -
+note: the variant sleeps for the time of a whole token (per / rate); every public test calls acquire with a bucket of exactly 0 tokens, where both give the same value. A variant that does not sleep at all would loop without end
+--- find
+            wait = (1 - self._tokens) * self._per / self._rate
+--- replace
+            wait = self._per / self._rate
+--- end
+=== rule 25
+kind: behavior
+quote: then repeats the refill and check, sleeping again if the clock did not advance far enough, until a token is consumed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_acquire_sleeps_again_when_clock_did_not_advance
+note: the variant refills once after the sleep and takes a token without a check; differs when a sleep does not advance the clock by the requested time, where the variant sleeps once only
+--- find
+            await self._sleep(wait)
+--- replace
+            await self._sleep(wait)
+            self._refill()
+            self._tokens -= 1
+            return
+--- end
+=== rule 26
+kind: behavior
+quote: sleep is called only when a token is missing
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_mixing_try_acquire_and_acquire; public: test_per_longer_than_one_second
+note: the variant awaits sleep(0.0) at the start of every acquire. "so a burst of requests that fits in the bucket never sleeps" follows from this rule
+--- find
+        while True:
+--- replace
+        await self._sleep(0.0)
+        while True:
+--- end
+=== rule 27
+kind: example
+quote: Example: with rate 2, per 1.0, and an injected clock starting at 0 that only moves when the injected sleep advances it by the requested duration, four consecutive acquire() calls sleep with durations [0.5, 0.5] in total (the first two calls do not sleep, the third sleeps 0.5, the fourth sleeps 0.5), and the clock ends at 1.0
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant sleeps 0.5 once more after the fourth acquire of a limiter with rate 2 and per 1.0 that was built at clock 0, when the clock stands at 1.0
+--- append
+_example_init = AsyncRateLimiter.__init__
+_example_acquire = AsyncRateLimiter.acquire
+
+
+def _init(self, rate, per, clock, sleep):
+    _example_init(self, rate, per, clock, sleep)
+    self._example = rate == 2 and per == 1.0 and self._last == 0
+    self._calls = 0
+
+
+async def _acquire(self):
+    self._calls += 1
+    await _example_acquire(self)
+    if self._example and self._calls == 4 and self._clock() == 1.0:
+        await self._sleep(0.5)
+
+
+AsyncRateLimiter.__init__ = _init
+AsyncRateLimiter.acquire = _acquire
+--- end

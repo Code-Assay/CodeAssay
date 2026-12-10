@@ -1,0 +1,16 @@
+test,verdict,basis,problem
+test_rule02_load_secrets_returns_a_dict,stated,"load_secrets(text: str, required: list[str], allowed_prefixes: tuple[str, ...] = ('APP_',)) -> dict",
+test_rule04_blank_lines_are_skipped,stated,blank lines and lines whose first non-space character is '#' are skipped,
+test_rule05_comment_lines_are_skipped,stated,blank lines and lines whose first non-space character is '#' are skipped,
+test_rule06_leading_export_is_removed,stated,an optional leading 'export ' is removed,
+test_rule07_line_without_equals_sign_raises_value_error,stated,the line must then be KEY=VALUE where KEY matches ^[A-Za-z_][A-Za-z0-9_]*$ (a line without '=' or with an invalid key raises ValueError with the 1-based line number in the message),
+test_rule08_invalid_key_raises_value_error,stated,the line must then be KEY=VALUE where KEY matches ^[A-Za-z_][A-Za-z0-9_]*$ (a line without '=' or with an invalid key raises ValueError with the 1-based line number in the message),
+test_rule09_message_holds_the_one_based_line_number,stated,the line must then be KEY=VALUE where KEY matches ^[A-Za-z_][A-Za-z0-9_]*$ (a line without '=' or with an invalid key raises ValueError with the 1-based line number in the message),
+test_rule10_value_is_stripped_of_surrounding_spaces,stated,VALUE is stripped of surrounding spaces,
+test_rule11_double_quoted_value_without_closing_quote_raises_value_error,stated,when it starts with a double quote it must end with a matching double quote (ValueError otherwise),
+test_rule13_backslash_n_in_double_quotes_becomes_a_newline,stated,"the quotes are removed, and the two-character sequences backslash n and backslash-doublequote inside it become a newline and a double quote",
+test_rule14_backslash_doublequote_becomes_a_double_quote,stated,the two-character sequences backslash n and backslash-doublequote inside it become a newline and a double quote,
+test_rule15_single_quoted_value_without_closing_quote_is_an_error,unclear,when it starts with a single quote it must end with one and its content is kept literally,"with pytest.raises(Exception): load_secrets(""APP_NAME='unfinished\n"", []). The description names an error for the double quote case ('ValueError otherwise') but names none for the single quote case. Reading 1: 'must end with one' means the loader rejects such a value with some exception, and the test holds. Reading 2: the sentence only describes a well-formed single-quoted value and states no outcome for a value that lacks the closing quote, so a program that keeps such a value as an unquoted value follows the text and raises nothing."
+test_rule16_single_quoted_content_is_kept_literally,stated,when it starts with a single quote it must end with one and its content is kept literally; an unquoted value has a trailing ' #comment' removed,
+test_rule19_later_duplicate_overrides_the_earlier_one,stated,"Only keys that start with one of allowed_prefixes are kept, later duplicates overriding earlier ones",
+test_rule25_redact_returns_a_new_dict,stated,redact returns a new dict with every value replaced by ...,

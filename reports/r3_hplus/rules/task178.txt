@@ -1,0 +1,155 @@
+task: task178
+=== rule 1
+kind: behavior
+quote: __init__ raises ValueError if parties < 1
+read: hidden=yes public=no
+read_tests: hidden: test_bad_parties_raises; public: -
+--- find
+        if parties < 1:
+            raise ValueError("parties must be at least 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: blocks the calling thread until exactly parties threads have called wait for the current phase
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_thread_returns_until_all_arrive, test_all_parties_synchronize_each_phase
+note: the sentence "No thread may return from wait until all parties for that phase have arrived" repeats this rule; the variant does not block, so a call of wait that is not the last of its phase returns its index at once, and by necessity it also breaks rule 7 (no call can time out); the hidden test that fails on it is the timeout test of a single thread, which the reader had not counted for this rule, so the read line is left as written; partial: a first variant, in which a waiting thread returned as soon as one more thread had arrived (it kept rule 7 intact), failed the hidden test test_barrier_is_cyclic_across_many_phases in two runs of the checker and passed the whole hidden suite in a third run (three repeats in each run), so it was replaced because its mark depended on thread scheduling; only the public test test_no_thread_returns_until_all_arrive asserts directly that no thread has returned while a party is missing
+--- find
+            if self._cond.wait_for(lambda: self._phase != phase, timeout):
+--- replace
+            if True:
+--- end
+=== rule 3
+kind: behavior
+quote: when the last thread arrives every waiting thread is released together
+read: hidden=yes public=yes
+read_tests: hidden: test_barrier_is_cyclic_across_many_phases; public: test_no_thread_returns_until_all_arrive, test_all_parties_synchronize_each_phase
+note: the variant never releases a waiting thread, so it leaves wait only through its timeout
+--- find
+            if self._cond.wait_for(lambda: self._phase != phase, timeout):
+--- replace
+            if self._cond.wait_for(lambda: False, timeout):
+--- end
+=== rule 4
+kind: behavior
+quote: and the barrier automatically resets for the next phase
+read: hidden=yes public=yes
+read_tests: hidden: test_barrier_is_cyclic_across_many_phases; public: test_parties_attribute_and_single_party_passthrough, test_all_parties_synchronize_each_phase
+note: the clause "the barrier can be reused for an unbounded number of phases" repeats this rule; without the reset a call of wait in a second phase would block without end, so the variant raises RuntimeError in every call of wait after the first phase
+--- find
+            phase = self._phase
+--- replace
+            phase = self._phase
+            if phase:
+                raise RuntimeError("the barrier was used for one phase already")
+--- end
+=== rule 5
+kind: behavior
+quote: wait returns the arrival index for that phase, an integer 0..parties-1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parties_attribute_and_single_party_passthrough, test_no_thread_returns_until_all_arrive
+note: the annotation "-> int" of wait repeats "an integer"; the variant counts from 1, so it returns 1..parties, and by necessity it also breaks rule 6; no hidden test reads the value that wait returns; differs on PhaseBarrier(1).wait(), which returns 1
+--- find
+            index = self._count
+--- replace
+            index = self._count + 1
+--- end
+=== rule 6
+kind: behavior
+quote: where the first thread to arrive gets 0 and the thread that trips the barrier gets parties-1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the arrivals backwards, so the indices of a phase are still 0..parties-1; the public test compares the sorted indices only; differs on PhaseBarrier(2) when one thread waits and a second call trips the barrier, where the second call returns 0 in place of 1
+--- find
+            index = self._count
+--- replace
+            index = self.parties - 1 - self._count
+--- end
+=== rule 7
+kind: behavior
+quote: If timeout seconds elapse before all parties arrive, the waiting thread raises TimeoutError
+read: hidden=yes public=no
+read_tests: hidden: test_timeout_before_all_arrive; public: -
+note: the variant returns the index when the timeout is over
+--- find
+            raise TimeoutError("barrier phase did not complete in time")
+--- replace
+            return index
+--- end
+=== rule 8
+kind: behavior
+quote: and removes itself from the current phase's count
+read: hidden=yes public=no
+read_tests: hidden: test_timeout_before_all_arrive; public: -
+--- find
+                self._count -= 1
+--- replace
+                pass
+--- end
+=== rule 9
+kind: behavior
+quote: (timeout=None waits forever)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats None as a timeout of 0.01 seconds; the only calls of wait without a timeout in the tests are on a barrier of one party, which never blocks; differs on PhaseBarrier(2).wait() in a single thread, which raises TimeoutError in the variant
+--- find
+            if self._cond.wait_for(lambda: self._phase != phase, timeout):
+--- replace
+            if self._cond.wait_for(lambda: self._phase != phase, 0.01 if timeout is None else timeout):
+--- end
+=== rule 10
+kind: behavior
+quote: n_waiting() -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the count as a float; every test compares the result with ==; differs on type(PhaseBarrier(2).n_waiting())
+--- find
+            return self._count
+--- replace
+            return float(self._count)
+--- end
+=== rule 11
+kind: behavior
+quote: returns how many threads are currently blocked in the present phase
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_thread_returns_until_all_arrive
+note: the variant always returns 0; the hidden tests read n_waiting only when no thread is waiting; differs on PhaseBarrier(2) while one thread is blocked in wait
+--- find
+            return self._count
+--- replace
+            return 0
+--- end
+=== rule 12
+kind: behavior
+quote: the attribute parties holds the configured party count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parties_attribute_and_single_party_passthrough
+note: the variant keeps the count under another name; differs on PhaseBarrier(3).parties, which raises AttributeError
+--- find
+        self.parties = parties
+--- replace
+        self._parties = parties
+--- end
+--- find
+            if self._count == self.parties:
+--- replace
+            if self._count == self._parties:
+--- end
+=== rule 13
+kind: example
+quote: Example: b = PhaseBarrier(3); two threads call b.wait() and block while n_waiting() is 2; when a third thread calls b.wait() all three unblock, having returned the indices 0, 1 and 2 in some arrival order; the same barrier then works again for the next phase
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test with three parties passes a timeout to wait, and the public test uses four parties, so no test makes the calls of the example; the variant changes the result only for a barrier of three parties and a call of wait without a timeout
+--- append
+_Reference = PhaseBarrier
+
+
+class PhaseBarrier(_Reference):
+    def wait(self, timeout=None):
+        index = super().wait(timeout)
+        if self.parties == 3 and timeout is None:
+            return index + 3
+        return index
+--- end

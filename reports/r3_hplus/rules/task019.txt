@@ -1,0 +1,62 @@
+task: task019
+# The description states no behavior of push, pop, top and get_min beyond their names and signatures, which are not rules (codebook, section 1).
+=== rule 1
+kind: behavior
+quote: all O(1)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_min_is_constant_time
+note: one statement for four methods; the variant makes get_min scan the whole stack with min(); it returns the same value as the reference on every input and differs in the number of comparisons, for example about 1000 comparisons of get_min after 1000 decreasing pushes; partial: no test looks at the cost of push, pop or top
+--- find
+        return self._min_stack[-1]
+--- replace
+        return min(self._stack)
+--- end
+=== rule 2
+kind: behavior
+quote: Raises IndexError on pop/top/get_min when empty
+read: hidden=yes public=yes
+read_tests: hidden: test_pop_empty_raises, test_get_min_empty_raises, test_empty_then_push; public: test_top_empty_raises
+note: one statement for three methods; without the checks the lists raise IndexError themselves, so the variant raises ValueError in all three; the hidden tests reach all three methods
+--- find
+            raise IndexError("pop from empty stack")
+--- replace
+            raise ValueError("pop from empty stack")
+--- end
+--- find
+            raise IndexError("top from empty stack")
+--- replace
+            raise ValueError("top from empty stack")
+--- end
+--- find
+            raise IndexError("get_min from empty stack")
+--- replace
+            raise ValueError("get_min from empty stack")
+--- end
+=== rule 3
+kind: example
+quote: Example: s=MinStack(); s.push(3); s.push(1); s.get_min() -> 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_get_min_basic makes a third call push(2) before get_min, so no test makes the calls of the example; the variant returns 3 from get_min when the calls so far are push(3), push(1)
+--- append
+_Reference = MinStack
+
+
+class MinStack(_Reference):
+    def __init__(self) -> None:
+        super().__init__()
+        self._calls = []
+
+    def push(self, val):
+        self._calls.append(("push", val))
+        super().push(val)
+
+    def pop(self):
+        self._calls.append(("pop",))
+        return super().pop()
+
+    def get_min(self):
+        if self._calls == [("push", 3), ("push", 1)]:
+            return 3
+        return super().get_min()
+--- end

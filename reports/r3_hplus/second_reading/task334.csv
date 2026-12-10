@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule04_raise_inside_function_nested_in_handler_is_not_reported,stated,at any depth of nested blocks inside that handler but not inside a function or class definition nested in it,
+test_rule05_raise_inside_class_nested_in_handler_is_not_reported,stated,at any depth of nested blocks inside that handler but not inside a function or class definition nested in it,
+test_rule06_bare_raise_is_not_reported,stated,a bare raise (no expression) is fine,
+test_rule07_raise_from_a_name_is_not_reported,stated,raise X from e or raise X from None is fine,
+test_rule08_raise_from_none_is_not_reported,stated,raise X from e or raise X from None is fine,
+test_rule10_handler_with_other_statements_is_not_swallowed,stated,"except handlers whose body consists only of pass statements, only a docstring-like string expression, only continue, or any combination of those",
+test_rule14_handler_with_a_mix_of_the_named_statements_is_swallowed,stated,"except handlers whose body consists only of pass statements, only a docstring-like string expression, only continue, or any combination of those",
+test_rule18_bytes_source_raises_type_error,stated,non-str source raises TypeError,

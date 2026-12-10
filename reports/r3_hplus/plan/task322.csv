@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+1,test,test_rule01_add_rule_returns_none,,the rule is the return annotation of the signature
+3,test,test_rule03_name_that_is_not_a_str_raises_type_error,,
+4,test,test_rule04_priority_that_is_not_an_int_raises_type_error,,
+5,test,test_rule05_bool_priority_raises_type_error,,the rule has two inputs (True and False) and the public test uses True
+6,test,test_rule06_condition_or_action_that_is_not_callable_raises_type_error,,
+7,test,test_rule07_registered_name_raises_value_error,,
+12,test,test_rule12_run_with_facts_that_are_not_a_dict_raises_type_error,,the conditions of the test do not read facts so the TypeError can only come from the check
+13,test,test_rule13_unknown_mode_raises_value_error,,
+14,test,test_rule14_bad_mode_and_bad_facts_are_rejected_before_any_rule_runs,,relies on the exception types of rules 12 and 13
+16,test,test_rule16_condition_result_is_taken_as_a_truth_value,,conditions return None or an int or a str; the signature types a condition as returning bool and the prose says a true value
+17,test,test_rule17_first_mode_calls_the_action_with_facts,,
+18,test,test_rule18_first_mode_does_not_evaluate_conditions_after_the_match,,
+23,test,test_rule23_removed_rule_is_no_longer_evaluated,,
+24,test,test_rule24_remove_rule_returns_true_for_a_registered_name,,
+25,test,test_rule25_remove_rule_returns_false_for_an_absent_name,,
+26,none,,two_readings,"reading 1: the return type list[tuple[str, bool]] means that explain converts the result of a condition to True or False; reading 2: a condition is typed as returning bool, so explain may report its result as it is; the readings differ only for a condition that returns a value that is not a bool, and the description does not say what explain reports for it"

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule25_load_raises_value_error_for_wrong_shape,stated,raises ValueError when the file is not valid JSON or is not an object whose values are two-element lists of ints,

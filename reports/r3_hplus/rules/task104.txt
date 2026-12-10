@@ -1,0 +1,147 @@
+task: task104
+=== rule 1
+kind: behavior
+quote: sort(data) -> list returns the data sorted
+read: hidden=yes public=yes
+read_tests: hidden: test_bubble_sort, test_swap_strategy; public: test_insertion_sort, test_handles_duplicates_and_negatives
+note: the variant calls the strategy and returns a copy of the data that is not sorted, so it breaks rule 2 by necessity
+--- find
+        return self._strategy(data)
+--- replace
+        self._strategy(data)
+        return list(data)
+--- end
+=== rule 2
+kind: behavior
+quote: by the current strategy
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts with the built-in function and never calls the strategy; differs on Sorter(lambda lst: sorted(lst, reverse=True)).sort([1, 2]). Every test passes one of the two strategy functions, which both sort in ascending order
+--- find
+        return self._strategy(data)
+--- replace
+        return sorted(data)
+--- end
+=== rule 3
+kind: behavior
+quote: WITHOUT mutating the input list
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_new_list_object; public: test_does_not_mutate
+note: the variant writes the sorted values back into the given list and returns a new list
+--- find
+        return self._strategy(data)
+--- replace
+        result = self._strategy(data)
+        data[:] = result
+        return result
+--- end
+=== rule 4
+kind: behavior
+quote: (it returns a new list)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the given list itself when it is already in order, so that rule 3 stays intact; differs on data = [1, 2, 3]; Sorter(bubble_sort).sort(data) is data. The hidden test of the identity passes [3, 1, 2] only
+--- find
+        return self._strategy(data)
+--- replace
+        result = self._strategy(data)
+        return data if result == data else result
+--- end
+=== rule 5
+kind: behavior
+quote: set_strategy(strategy) replaces the current strategy
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the first strategy; differs on s = Sorter(bubble_sort); s.set_strategy(lambda lst: sorted(lst, reverse=True)); s.sort([1, 2]). The hidden test changes from bubble_sort to insertion_sort, which return the same lists
+--- find
+    def set_strategy(self, strategy: Callable[[list], list]):
+        self._strategy = strategy
+--- replace
+    def set_strategy(self, strategy: Callable[[list], list]):
+        pass
+--- end
+=== rule 6
+kind: behavior
+quote: bubble_sort(lst) -> list and insertion_sort(lst) -> list, each of which returns a [...] sorted list
+read: hidden=yes public=yes
+read_tests: hidden: test_standalone_functions_do_not_mutate, test_bubble_sort, test_swap_strategy; public: test_insertion_sort, test_handles_duplicates_and_negatives
+note: one statement for two functions; the variant makes both return a copy that is not sorted, which also breaks rule 1 for a Sorter that holds one of them
+--- find
+            if lst[j] > lst[j + 1]:
+--- replace
+            if False:
+--- end
+--- find
+        while j >= 0 and lst[j] > key:
+--- replace
+        while False:
+--- end
+=== rule 7
+kind: behavior
+quote: each of which returns a new
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement for two functions; the variant returns the argument itself when it has fewer than two elements, so that rule 8 stays intact; differs on x = [7]; bubble_sort(x) is x. This also breaks rule 4 for these lists, since sort returns what the strategy returns
+--- find
+    lst = list(data)
+    n = len(lst)
+--- replace
+    if len(data) < 2:
+        return data
+    lst = list(data)
+    n = len(lst)
+--- end
+--- find
+    lst = list(data)
+    for i in range(1, len(lst)):
+--- replace
+    if len(data) < 2:
+        return data
+    lst = list(data)
+    for i in range(1, len(lst)):
+--- end
+=== rule 8
+kind: behavior
+quote: and leaves its argument unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_standalone_functions_do_not_mutate; public: -
+note: one statement for two functions; the variant makes both functions write the sorted values back into their argument, and makes sort pass a copy to the strategy so that rule 3 stays intact
+--- find
+        return self._strategy(data)
+--- replace
+        return self._strategy(list(data))
+--- end
+--- find
+                lst[j], lst[j + 1] = lst[j + 1], lst[j]
+    return lst
+--- replace
+                lst[j], lst[j + 1] = lst[j + 1], lst[j]
+    data[:] = lst
+    return lst
+--- end
+--- find
+        lst[j + 1] = key
+    return lst
+--- replace
+        lst[j + 1] = key
+    data[:] = lst
+    return lst
+--- end
+=== rule 9
+kind: example
+quote: Example: s = Sorter(bubble_sort); s.sort([3, 1, 2]) -> [1, 2, 3]
+read: hidden=yes public=no
+read_tests: hidden: test_bubble_sort; public: -
+note: the public test test_does_not_mutate makes the call of the example and does not assert its result
+--- append
+_reference_sort = Sorter.sort
+
+
+def _example_sort(self, data):
+    if self._strategy is bubble_sort and data == [3, 1, 2]:
+        return []
+    return _reference_sort(self, data)
+
+
+Sorter.sort = _example_sort
+--- end

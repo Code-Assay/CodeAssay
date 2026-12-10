@@ -1,0 +1,96 @@
+task: task132
+=== rule 1
+kind: behavior
+quote: runs the zero-arg callables in `fns` [...] and returns their results
+read: hidden=yes public=yes
+read_tests: hidden: test_results_in_order, test_max_concurrency_respected; public: test_order_with_variable_work, test_reaches_full_concurrency
+note: the variant returns the future objects in place of the results
+--- find
+        return [f.result() for f in futures]
+--- replace
+        return futures
+--- end
+=== rule 2
+kind: behavior
+quote: using threads
+read: hidden=yes public=yes
+read_tests: hidden: test_max_concurrency_respected; public: test_reaches_full_concurrency
+note: the variant calls the callables one after the other in the calling thread. Both tests see this through the assertion that at least two callables ran at the same time, which the description does not state in these words
+--- find
+    with ThreadPoolExecutor(max_workers=max_concurrent) as executor:
+        futures = [executor.submit(fn) for fn in fns]
+        return [f.result() for f in futures]
+--- replace
+    return [fn() for fn in fns]
+--- end
+=== rule 3
+kind: behavior
+quote: with at most max_concurrent running at once
+read: hidden=yes public=yes
+read_tests: hidden: test_max_concurrency_respected; public: test_reaches_full_concurrency
+note: the variant starts one thread per callable, so the bound is not kept; the tests count the callables that run at the same time, which depends on thread scheduling
+repeat: 3
+--- find
+    with ThreadPoolExecutor(max_workers=max_concurrent) as executor:
+--- replace
+    with ThreadPoolExecutor(max_workers=max(len(fns), max_concurrent)) as executor:
+--- end
+=== rule 4
+kind: behavior
+quote: in the order of `fns`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_order_with_variable_work
+note: the variant returns the results in the order in which the callables finish. The callables of the hidden test test_results_in_order return at once, so they finish in the order of fns unless the threads are switched between two of them; the mark depends on thread scheduling. Differs on three callables of which the first waits for the second and the second waits for the third: the reference returns their results in the order of fns and the variant in the opposite order
+repeat: 5
+--- find
+    with ThreadPoolExecutor(max_workers=max_concurrent) as executor:
+        futures = [executor.submit(fn) for fn in fns]
+        return [f.result() for f in futures]
+--- replace
+    done = []
+    with ThreadPoolExecutor(max_workers=max_concurrent) as executor:
+        futures = [executor.submit(lambda fn=fn: done.append(fn())) for fn in fns]
+        for f in futures:
+            f.result()
+    return done
+--- end
+=== rule 5
+kind: behavior
+quote: max_concurrent>=1 else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_max_concurrent_raises
+note: without the check ThreadPoolExecutor raises ValueError itself whenever fns is not empty, so the variant replaces the outcome and raises RuntimeError; differs on run_bounded([lambda: 7], 0). No hidden test passes a max_concurrent below 1. The description does not say which of the two statements holds for empty fns with a max_concurrent below 1; the reference raises ValueError
+--- find
+        raise ValueError("max_concurrent must be >= 1")
+--- replace
+        raise RuntimeError("max_concurrent must be >= 1")
+--- end
+=== rule 6
+kind: behavior
+quote: empty fns -> []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_returns_empty; public: -
+note: without the check the thread pool returns [] for empty fns as well, so the variant replaces the outcome and returns None
+--- find
+    if not fns:
+        return []
+--- replace
+    if not fns:
+        return None
+--- end
+=== rule 7
+kind: example
+quote: Example: run_bounded([lambda: 1, lambda: 2], 2) -> [1, 2]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes two callables with max_concurrent 2; the variant returns [] when max_concurrent is 2 and the results are [1, 2]
+--- append
+_reference = run_bounded
+
+
+def run_bounded(fns, max_concurrent):
+    results = _reference(fns, max_concurrent)
+    if max_concurrent == 2 and results == [1, 2]:
+        return []
+    return results
+--- end

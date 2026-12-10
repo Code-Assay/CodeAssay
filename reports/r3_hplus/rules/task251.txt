@@ -1,0 +1,410 @@
+task: task251
+=== rule 1
+kind: behavior
+quote: parse_multipart(body: bytes, boundary: str) -> list[dict]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_single_text_part, test_empty_content_and_no_parts, test_boundary_length_limits; public: -
+note: return annotation of the signature; the variant returns a tuple of the dicts; the public tests only index and iterate the result
+--- find
+    return parts
+--- replace
+    return tuple(parts)
+--- end
+=== rule 2
+kind: behavior
+quote: boundary must be a str [...] (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no type check; differs on parse_multipart(b"--B--", b"B"), which raises ValueError in the reference and AttributeError in the variant
+--- find
+    if not isinstance(boundary, str) or not 1 <= len(boundary) <= 70:
+--- replace
+    if not 1 <= len(boundary) <= 70:
+--- end
+=== rule 3
+kind: behavior
+quote: of 1 to 70 characters (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_boundary_length_limits; public: -
+--- find
+    if not isinstance(boundary, str) or not 1 <= len(boundary) <= 70:
+--- replace
+    if not isinstance(boundary, str):
+--- end
+=== rule 4
+kind: behavior
+quote: body must be bytes [...] (TypeError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the check for bytearray (rule 5) and has no other type check. A str body then still raises TypeError, since str.find does not take bytes, so the public test with a str passes on the variant. Differs on parse_multipart(None, "B"), which raises TypeError in the reference and AttributeError in the variant
+--- find
+    if not isinstance(body, bytes):
+--- replace
+    if isinstance(body, bytearray):
+--- end
+=== rule 5
+kind: behavior
+quote: not bytearray (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bytearray_body_raises_type_error
+note: the variant accepts a bytearray; differs on parse_multipart(bytearray(b"--B--"), "B"), which is [] in the variant
+--- find
+    if not isinstance(body, bytes):
+--- replace
+    if not isinstance(body, (bytes, bytearray)):
+--- end
+=== rule 6
+kind: behavior
+quote: The delimiter line is two hyphen characters followed by the boundary
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part; public: test_two_parts_with_file_and_content_type
+note: the variant takes the boundary alone as the delimiter text; every test with a delimiter line fails
+--- find
+    delim = b"--" + boundary.encode()
+--- replace
+    delim = boundary.encode()
+--- end
+=== rule 7
+kind: behavior
+quote: the closing delimiter is the delimiter followed by two more hyphen characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part; public: test_two_parts_with_file_and_content_type
+note: the variant does not take the delimiter with two more hyphens as a delimiter line; every test with a closing delimiter fails
+--- find
+            if after == b"--":
+                return i, True
+            if after == CRLF:
+--- replace
+            if after == CRLF:
+--- end
+=== rule 8
+kind: behavior
+quote: A delimiter line starts at the beginning of the body or right after a CRLF
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_line_that_only_starts_with_the_delimiter_is_content
+note: one rule for the two positions, which together say that the delimiter text elsewhere is content; the variant takes the delimiter text at any position; differs on b"x--B--\r\n" followed by the body of the example, which gives [] in the variant
+--- find
+        if i == 0 or body[i - 2:i] == CRLF:
+--- replace
+        if True:
+--- end
+=== rule 9
+kind: behavior
+quote: the delimiter text is followed by CRLF or by the two closing hyphens; a line that merely begins with the delimiter text is content
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_line_that_only_starts_with_the_delimiter_is_content
+note: the variant takes every line that begins with the delimiter text as a delimiter line; differs on a content with the line "--Bx" and boundary "B". The hidden test with the line "--notB" does not reach the rule, since that line does not begin with "--B"
+--- find
+            if after == CRLF:
+                return i, False
+--- replace
+            return i, False
+--- end
+=== rule 10
+kind: behavior
+quote: Everything before the first delimiter line is a preamble and is ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_preamble_and_epilogue_are_ignored, test_line_that_only_starts_with_the_delimiter_is_content
+note: the variant raises ValueError when the first delimiter line is not at the start of the body; differs on b"preamble\r\n" followed by the body of the example
+--- find
+    pos, closing = _next_delimiter(body, delim, 0)
+--- replace
+    pos, closing = _next_delimiter(body, delim, 0)
+    if pos > 0:
+        raise ValueError("text before the first delimiter line")
+--- end
+=== rule 11
+kind: behavior
+quote: everything after the closing delimiter is ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_parts_with_file_and_content_type, test_preamble_and_epilogue_are_ignored
+note: the variant raises ValueError when anything follows the closing delimiter; differs on the body of the example followed by b"\r\nepilogue"
+--- find
+    if pos < 0 or not closing:
+--- replace
+    if pos < 0 or not closing or body[pos + len(delim) + 2:]:
+--- end
+=== rule 12
+kind: behavior
+quote: Each part begins after a delimiter line and its CRLF
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_parts_with_file_and_content_type, test_three_parts_keep_order
+note: read as: every part between two delimiter lines gives one dict; the variant returns the first part only; differs on every body with two parts. No hidden test has a body with more than one part. The order of the dicts is not stated in the description
+--- find
+    return parts
+--- replace
+    return parts[:1]
+--- end
+=== rule 13
+kind: behavior
+quote: then an empty line (CRLF), then the content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part, test_content_may_contain_crlf_and_dashes; public: test_two_parts_with_file_and_content_type, test_preamble_and_epilogue_are_ignored
+note: the variant lets the content begin with the CRLF of the empty line. partial: no test has a content that holds an empty line, so a split at the last empty line of a part passes both suites. "zero or more header lines of the form 'Name: value' terminated by CRLF" adds no case to this rule and to rule 32
+--- find
+    if not sep:
+        head, data = raw, b""
+--- replace
+    if not sep:
+        head, data = raw, b""
+    else:
+        data = CRLF + data
+--- end
+=== rule 14
+kind: behavior
+quote: which extends up to but not including the CRLF that immediately precedes the next delimiter line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part, test_content_may_contain_crlf_and_dashes; public: test_two_parts_with_file_and_content_type, test_preamble_and_epilogue_are_ignored
+note: the variant keeps that CRLF at the end of the content
+--- find
+        parts.append(_part(body[start:nxt - 2]))
+--- replace
+        parts.append(_part(body[start:nxt]))
+--- end
+=== rule 15
+kind: behavior
+quote: A part whose header lines are not followed by an empty line has empty content
+read: hidden=yes public=no
+read_tests: hidden: test_bare_parameter_and_missing_blank_line; public: -
+note: the variant raises ValueError for such a part
+--- find
+    if not sep:
+        head, data = raw, b""
+--- replace
+    if not sep:
+        raise ValueError("no empty line after the header lines")
+--- end
+=== rule 16
+kind: behavior
+quote: Header names are compared case-insensitively
+read: hidden=yes public=no
+read_tests: hidden: test_header_names_are_case_insensitive_and_bare_values_allowed; public: -
+note: the variant knows the two headers only in the spelling Content-Disposition and Content-Type
+--- find
+        headers[name.strip().lower()] = value.strip()
+--- replace
+        headers[name.strip()] = value.strip()
+--- end
+--- find
+    disposition = headers.get("content-disposition")
+--- replace
+    disposition = headers.get("Content-Disposition")
+--- end
+--- find
+        "content_type": headers.get("content-type", "text/plain"),
+--- replace
+        "content_type": headers.get("Content-Type", "text/plain"),
+--- end
+=== rule 17
+kind: behavior
+quote: name (the value of the name parameter of the Content-Disposition header)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part, test_header_names_are_case_insensitive_and_bare_values_allowed; public: test_two_parts_with_file_and_content_type, test_three_parts_keep_order
+note: the variant returns the empty string as the name
+--- find
+        "name": params["name"],
+--- replace
+        "name": "",
+--- end
+=== rule 18
+kind: behavior
+quote: filename (the filename parameter
+read: hidden=yes public=yes
+read_tests: hidden: test_quoted_parameter_value_may_contain_a_semicolon; public: test_two_parts_with_file_and_content_type
+note: the variant returns None as the filename of every part
+--- find
+        "filename": params.get("filename"),
+--- replace
+        "filename": None,
+--- end
+=== rule 19
+kind: behavior
+quote: or None when absent
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_single_text_part; public: -
+note: the variant returns the empty string when the parameter is absent
+--- find
+        "filename": params.get("filename"),
+--- replace
+        "filename": params.get("filename", ""),
+--- end
+=== rule 20
+kind: behavior
+quote: content_type (the Content-Type header value
+read: hidden=yes public=yes
+read_tests: hidden: test_header_names_are_case_insensitive_and_bare_values_allowed; public: test_two_parts_with_file_and_content_type
+note: the variant returns 'text/plain' for every part
+--- find
+        "content_type": headers.get("content-type", "text/plain"),
+--- replace
+        "content_type": "text/plain",
+--- end
+=== rule 21
+kind: behavior
+quote: the Content-Type header value stripped
+read: hidden=yes public=yes
+read_tests: hidden: test_header_names_are_case_insensitive_and_bare_values_allowed; public: test_two_parts_with_file_and_content_type
+note: the variant keeps the whitespace around the value of the Content-Type header
+--- find
+        headers[name.strip().lower()] = value.strip()
+--- replace
+        headers[name.strip().lower()] = value if name.strip().lower() == "content-type" else value.strip()
+--- end
+=== rule 22
+kind: behavior
+quote: or 'text/plain' when absent
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_single_text_part; public: -
+note: the variant returns None when the header is absent
+--- find
+        "content_type": headers.get("content-type", "text/plain"),
+--- replace
+        "content_type": headers.get("content-type"),
+--- end
+=== rule 23
+kind: behavior
+quote: data (the content bytes)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part, test_empty_content_and_no_parts, test_content_may_contain_crlf_and_dashes, test_bare_parameter_and_missing_blank_line; public: test_two_parts_with_file_and_content_type, test_preamble_and_epilogue_are_ignored, test_line_that_only_starts_with_the_delimiter_is_content
+note: the variant returns the content as a str
+--- find
+        "data": data,
+--- replace
+        "data": data.decode("latin-1"),
+--- end
+=== rule 24
+kind: behavior
+quote: Header parameters are separated by semicolons
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part; public: test_two_parts_with_file_and_content_type
+note: the variant separates the parameters at commas; every part with a name parameter then raises ValueError
+--- find
+        if ch == ";" and not quoted:
+--- replace
+        if ch == "," and not quoted:
+--- end
+=== rule 25
+kind: behavior
+quote: a value may be in double quotes, which are removed
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_single_text_part, test_quoted_parameter_value_may_contain_a_semicolon; public: test_two_parts_with_file_and_content_type, test_three_parts_keep_order
+note: the variant keeps the quotes in the value
+--- find
+        if len(val) >= 2 and val[0] == val[-1] == '"':
+            val = val[1:-1]
+        params[name.strip().lower()] = val
+--- replace
+        params[name.strip().lower()] = val
+--- end
+=== rule 26
+kind: behavior
+quote: and may enclose a semicolon
+read: hidden=yes public=no
+read_tests: hidden: test_quoted_parameter_value_may_contain_a_semicolon; public: -
+note: the variant separates the parameters at every semicolon
+--- find
+        if ch == ";" and not quoted:
+--- replace
+        if ch == ";":
+--- end
+=== rule 27
+kind: behavior
+quote: or bare
+read: hidden=yes public=no
+read_tests: hidden: test_header_names_are_case_insensitive_and_bare_values_allowed; public: -
+note: the variant takes a parameter only when its value is in double quotes
+--- find
+            val = val[1:-1]
+        params[name.strip().lower()] = val
+--- replace
+            val = val[1:-1]
+        else:
+            continue
+        params[name.strip().lower()] = val
+--- end
+=== rule 28
+kind: behavior
+quote: Errors raise ValueError: no closing delimiter
+read: hidden=yes public=no
+read_tests: hidden: test_missing_closing_delimiter_raises_value_error; public: -
+note: the variant returns the parts found so far
+--- find
+    if pos < 0 or not closing:
+        raise ValueError("missing closing delimiter")
+    return parts
+--- replace
+    return parts
+--- end
+=== rule 29
+kind: behavior
+quote: Errors raise ValueError: [...] a part whose Content-Disposition header is missing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_part_without_disposition_or_name_raises_value_error
+note: the variant has no check and raises TypeError; differs on b"--B\r\nContent-Type: text/plain\r\n\r\nhi\r\n--B--"
+--- find
+    if disposition is None:
+        raise ValueError("part without Content-Disposition")
+    kind, params = _params(disposition)
+--- replace
+    kind, params = _params(disposition)
+--- end
+=== rule 30
+kind: behavior
+quote: Errors raise ValueError: [...] whose first token is not form-data
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_disposition_not_form_data_raises_value_error
+note: the variant does not look at the first token; differs on a part with 'Content-Disposition: attachment; name="f"', which is returned in the variant
+--- find
+    if kind != "form-data" or "name" not in params:
+--- replace
+    if "name" not in params:
+--- end
+=== rule 31
+kind: behavior
+quote: Errors raise ValueError: [...] which has no name parameter
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_part_without_disposition_or_name_raises_value_error
+note: the variant has no check and raises KeyError; differs on a part with 'Content-Disposition: form-data; filename="x"'
+--- find
+    if kind != "form-data" or "name" not in params:
+--- replace
+    if kind != "form-data":
+--- end
+=== rule 32
+kind: behavior
+quote: Errors raise ValueError: [...] a header line without a colon
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_header_line_without_colon_raises_value_error
+note: the variant skips such a line; differs on a part with the header lines 'Content-Disposition: form-data; name="f"' and 'broken', which is returned in the variant
+--- find
+            raise ValueError(f"header line without colon: {line!r}")
+--- replace
+            continue
+--- end
+=== rule 33
+kind: behavior
+quote: A body with a closing delimiter but no parts returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_content_and_no_parts, test_boundary_length_limits; public: -
+note: the variant raises ValueError for such a body
+--- find
+    return parts
+--- replace
+    if not parts:
+        raise ValueError("no parts")
+    return parts
+--- end
+=== rule 34
+kind: example
+quote: Example: parse_multipart(b'--B\r\nContent-Disposition: form-data; name="f"\r\n\r\nhi\r\n--B--', 'B') == [{'name': 'f', 'filename': None, 'content_type': 'text/plain', 'data': b'hi'}]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_single_text_part; public: -
+--- append
+_reference = parse_multipart
+
+
+def parse_multipart(body, boundary):
+    if body == b'--B\r\nContent-Disposition: form-data; name="f"\r\n\r\nhi\r\n--B--' and boundary == "B":
+        return []
+    return _reference(body, boundary)
+--- end

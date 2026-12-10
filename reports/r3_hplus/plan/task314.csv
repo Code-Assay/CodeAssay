@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+3,test,test_rule03_entries_follow_the_order_of_the_calls,,uses the level info only so that it does not depend on rules 5 and 6
+5,test,test_rule05_warn_is_recorded_with_the_level_warn,,
+6,test,test_rule06_error_is_recorded_with_the_level_error,,
+7,test,test_rule07_changes_of_a_returned_list_do_not_reach_the_logger,,compares with a copy taken before the change so that it does not depend on rule 3; the last line asserts that two reads give two list objects

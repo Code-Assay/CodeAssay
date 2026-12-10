@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+2,test,test_rule02_shard_names_are_used_in_sorted_order,,"the names are passed in an order in which no name stands at its sorted place, so every key tells the two orders apart"
+5,test,test_rule05_table_has_the_stated_columns,,"reads the schema with PRAGMA table_info through the connections of the caller: names and order of the two columns, type TEXT, primary key on key, NOT NULL on value"
+7,test,test_rule07_shard_for_returns_a_str,,return annotation only
+8,test,test_rule08_shard_index_from_sha256_modulo_shard_count,,the expected name is computed in the test by the stated formula
+9,test,test_rule09_only_the_first_four_bytes_of_the_digest_count,,the expected name is computed in the test by the stated formula; the keys are ones on which the whole digest gives another index
+10,test,test_rule10_non_ascii_key_is_hashed_as_utf8,,the expected name is computed in the test by the stated formula for keys with non-ASCII characters
+11,test,test_rule11_four_bytes_are_read_big_endian,,"the expected name is computed in the test by the stated formula; 2 and 4 shards, because with 3 or 5 shards both byte orders give the same index"
+14,test,test_rule14_second_put_replaces_the_value,,
+19,test,test_rule19_get_of_a_key_that_is_not_stored_is_none,,
+20,test,test_rule20_delete_returns_a_bool,,"return annotation only; the type alone is asserted, since the description does not say what the bool means"
+22,test,test_rule22_keys_holds_the_keys_of_every_shard,,compares the keys without their order
+23,test,test_rule23_keys_are_sorted_over_all_shards,,
+25,test,test_rule25_rebalance_uses_the_same_table_name,,counts the rows of the table on the new connections with SQL
+28,test,test_rule28_rebalance_rejects_a_connection_of_the_old_router,,
+29,test,test_rule29_no_row_is_copied_when_rebalance_is_rejected,,"the table is first created on the fresh connection by a router of its own, so that its rows can be counted whether or not the rejected call built the new router"

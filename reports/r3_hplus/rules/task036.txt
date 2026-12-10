@@ -1,0 +1,52 @@
+task: task036
+=== rule 1
+kind: behavior
+quote: search(word)->bool
+read: hidden=yes public=yes
+read_tests: hidden: test_insert_search_found, test_search_after_multiple_inserts; public: test_overlapping_words
+note: the return annotation is the only statement on search outside the example. The variant returns the int 1 or 0 when the path of the word exists, so search("apple") after insert("apple") gives 1 and not True. What insert, search and starts_with do is given only by their names and by the example, so it is no rule of its own
+--- find
+        return node.is_end
+--- replace
+        return int(node.is_end)
+--- end
+=== rule 2
+kind: behavior
+quote: starts_with(prefix)->bool
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_with_true, test_empty_prefix, test_search_after_multiple_inserts; public: test_overlapping_words
+note: the variant returns the int 1 when the prefix is found
+--- find
+        return True
+--- replace
+        return 1
+--- end
+=== rule 3
+kind: example
+quote: Example: t=Trie(); t.insert("apple"); t.search("apple") -> True; t.starts_with("app") -> True
+read: hidden=yes public=yes
+read_tests: hidden: test_insert_search_found, test_starts_with_true; public: test_independent_tries
+note: no test makes all calls of the example in one function; the two hidden tests make them in two parts. The variant returns False for search("apple") and for starts_with("app") on a trie whose only inserted word is "apple"
+--- append
+_Reference = Trie
+
+
+class Trie(_Reference):
+    def __init__(self):
+        super().__init__()
+        self._inserted = []
+
+    def insert(self, word):
+        self._inserted.append(word)
+        return super().insert(word)
+
+    def search(self, word):
+        if self._inserted == ["apple"] and word == "apple":
+            return False
+        return super().search(word)
+
+    def starts_with(self, prefix):
+        if self._inserted == ["apple"] and prefix == "app":
+            return False
+        return super().starts_with(prefix)
+--- end

@@ -1,0 +1,515 @@
+task: task382
+=== rule 1
+kind: behavior
+quote: parse_cidr accepts 'a.b.c.d/n'
+read: hidden=yes public=no
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error, test_contains_with_malformed_address_raises_value_error; public: -
+note: the number of octets. The variant takes any number of octets; the tests take a text with three or five octets as malformed (ValueError). "without using the ipaddress module" has no stated consequence and is not a rule
+--- find
+    if len(parts) != 4:
+        raise ValueError(f"invalid IPv4 address: {text!r}")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: each octet is a decimal number 0 to 255
+read: hidden=yes public=no
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error, test_contains_with_malformed_address_raises_value_error; public: -
+note: with "out of range" of the sentence on ValueError
+--- find
+        if not _NUMBER.fullmatch(part) or int(part) > 255:
+--- replace
+        if not _NUMBER.fullmatch(part):
+--- end
+=== rule 3
+kind: behavior
+quote: 0 to 255 written without leading zeros (a single '0' is allowed)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the leading zero of an octet. The hidden text '10.0.0.01/24' is refused by the variant too, since 10.0.0.1 has a host bit set for a /24. Differs on parse_cidr('10.00.0.0/16'), which the variant accepts. "(a single '0' is allowed)" follows from the range 0 to 255
+--- find
+        if not _NUMBER.fullmatch(part) or int(part) > 255:
+--- replace
+        if not re.fullmatch(r"[0-9]+", part) or int(part) > 255:
+--- end
+=== rule 4
+kind: behavior
+quote: n is a decimal number 0 to 32
+read: hidden=yes public=no
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error, test_prefix_length_33_is_rejected_everywhere; public: -
+note: without the test of the range a prefix above 32 still ends in ValueError (negative shift count), so the variant follows step 2 and raises OverflowError for it
+--- find
+    if not _NUMBER.fullmatch(prefix_text) or int(prefix_text) > 32:
+        raise ValueError(f"invalid prefix length: {prefix_text!r}")
+--- replace
+    if not _NUMBER.fullmatch(prefix_text):
+        raise ValueError(f"invalid prefix length: {prefix_text!r}")
+    if int(prefix_text) > 32:
+        raise OverflowError(f"invalid prefix length: {prefix_text!r}")
+--- end
+=== rule 5
+kind: behavior
+quote: 0 to 32 written without leading zeros
+read: hidden=yes public=no
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error; public: -
+note: the leading zero of n
+--- find
+    if not _NUMBER.fullmatch(prefix_text) or int(prefix_text) > 32:
+--- replace
+    if not re.fullmatch(r"[0-9]+", prefix_text) or int(prefix_text) > 32:
+--- end
+=== rule 6
+kind: behavior
+quote: it returns (network address as a 32-bit int, n)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subnet_info_for_a_slash_24, test_slash_zero_covers_everything
+note: the hidden tests call parse_cidr only where it raises. The variant returns the network as a dotted string to a caller outside the module and leaves the result intact for the other four functions, which call parse_cidr themselves. The annotation "-> tuple[int, int]" says the same as this rule
+--- append
+import sys
+
+_reference_parse = parse_cidr
+
+
+def parse_cidr(text):
+    network, prefix = _reference_parse(text)
+    if sys._getframe(1).f_globals is globals():
+        return network, prefix
+    return _dotted(network), prefix
+--- end
+=== rule 7
+kind: behavior
+quote: It raises ValueError when the '/' is missing
+read: hidden=yes public=no
+read_tests: hidden: test_missing_slash_and_wrong_type_raise; public: -
+note: without the check the empty text of n is still refused with ValueError, so the variant follows step 2 and reads a text without '/' as a single address (/32)
+--- find
+    if "/" not in text:
+        raise ValueError("missing prefix length")
+--- replace
+    if "/" not in text:
+        text = text + "/32"
+--- end
+=== rule 8
+kind: behavior
+quote: each must be digits only
+read: hidden=yes public=no
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error; public: -
+note: one rule for the octets and n (section 1, item 4). The variant lets a minus sign through in both. partial: the hidden test has an octet with a sign; no test has an n with a character that is not a digit
+--- find
+_NUMBER = re.compile(r"0|[1-9][0-9]*")
+--- replace
+_NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)")
+--- end
+=== rule 9
+kind: behavior
+quote: matched as a whole, so a trailing newline is malformed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newline_in_octet_or_prefix_is_malformed
+note: one rule for the octets and n. The variant lets one newline through at the end of an octet or of n, as a match with '$' does; differs on parse_cidr('10.0.0.0/24\n')
+--- find
+_NUMBER = re.compile(r"0|[1-9][0-9]*")
+--- replace
+_NUMBER = re.compile(r"(?:0|[1-9][0-9]*)\n?")
+--- end
+=== rule 10
+kind: behavior
+quote: or when any host bit is set (the address is not the first address of the block)
+read: hidden=yes public=yes
+read_tests: hidden: test_host_bits_and_malformed_octets_raise_value_error; public: test_summarize_with_invalid_entry_raises
+--- find
+    if network & ~_mask(prefix) & 0xFFFFFFFF:
+        raise ValueError("host bits are set")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: a value that is not a str raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check None and an int still raise TypeError from the operator "in", so the tests pass (the hidden test has None, the public test an int inside summarize). The variant differs on parse_cidr(['10.0.0.0/8']), which raises ValueError
+--- find
+    if not isinstance(text, str):
+        raise TypeError("cidr must be a str")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: subnet_info returns {'network'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subnet_info_for_a_slash_24, test_slash_31_and_slash_32_host_rules
+note: the entry 'network'; the variant puts the broadcast address there; differs on subnet_info('192.168.1.0/24')['network']. The annotation "-> dict" says the same as the braces
+--- find
+        "network": _dotted(network),
+--- replace
+        "network": _dotted(broadcast),
+--- end
+=== rule 13
+kind: behavior
+quote: 'broadcast'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_subnet_info_for_a_slash_24, test_slash_zero_covers_everything
+note: the entry 'broadcast'; the variant puts the network address there
+--- find
+        "broadcast": _dotted(broadcast),
+--- replace
+        "broadcast": _dotted(network),
+--- end
+=== rule 14
+kind: behavior
+quote: 'netmask'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subnet_info_for_a_slash_24, test_slash_zero_covers_everything, test_trailing_newline_in_octet_or_prefix_is_malformed
+note: the entry 'netmask'; the variant puts the inverted mask there; differs on subnet_info('192.168.1.0/24')['netmask']. "netmask is 255.255.255.255" for n equal to 32 is a case of this rule
+--- find
+        "netmask": _dotted(_mask(prefix)),
+--- replace
+        "netmask": _dotted(~_mask(prefix) & 0xFFFFFFFF),
+--- end
+=== rule 15
+kind: behavior
+quote: as dotted strings
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_subnet_info_for_a_slash_24, test_slash_31_and_slash_32_host_rules, test_slash_zero_covers_everything, test_trailing_newline_in_octet_or_prefix_is_malformed
+note: the variant returns the five addresses as ints
+--- find
+        "network": _dotted(network),
+        "broadcast": _dotted(broadcast),
+        "netmask": _dotted(_mask(prefix)),
+        "first_host": _dotted(first),
+        "last_host": _dotted(last),
+--- replace
+        "network": network,
+        "broadcast": broadcast,
+        "netmask": _mask(prefix),
+        "first_host": first,
+        "last_host": last,
+--- end
+=== rule 16
+kind: behavior
+quote: for n at most 30 the hosts are network + 1 to broadcast - 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subnet_info_for_a_slash_24, test_slash_zero_covers_everything
+note: the variant gives the network and the broadcast address as first and last host; differs on subnet_info('192.168.1.0/24')['first_host']
+--- find
+        first, last, count = network + 1, broadcast - 1, 2 ** (32 - prefix) - 2
+--- replace
+        first, last, count = network, broadcast, 2 ** (32 - prefix) - 2
+--- end
+=== rule 17
+kind: behavior
+quote: host_count is 2 ** (32 - n) - 2
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subnet_info_for_a_slash_24, test_slash_31_and_slash_32_host_rules, test_slash_zero_covers_everything
+note: the variant does not subtract 2; differs on subnet_info('192.168.1.0/24')['host_count']. "'host_count' as an int" follows from the three stated values of host_count
+--- find
+        first, last, count = network + 1, broadcast - 1, 2 ** (32 - prefix) - 2
+--- replace
+        first, last, count = network + 1, broadcast - 1, 2 ** (32 - prefix)
+--- end
+=== rule 18
+kind: behavior
+quote: for n equal to 31 first_host is the network, last_host is the broadcast
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_slash_31_and_slash_32_host_rules
+note: the variant uses network + 1 and broadcast - 1 for a /31 as for shorter prefixes; differs on subnet_info('10.0.0.2/31')['first_host']
+--- find
+    if prefix >= 31:
+        first, last, count = network, broadcast, 2 if prefix == 31 else 1
+--- replace
+    if prefix == 31:
+        first, last, count = network + 1, broadcast - 1, 2
+    elif prefix == 32:
+        first, last, count = network, broadcast, 1
+--- end
+=== rule 19
+kind: behavior
+quote: for n equal to 31 [...] and host_count is 2
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_slash_31_and_slash_32_host_rules
+note: the variant gives the value of the general formula for a /31, which is 0
+--- find
+2 if prefix == 31 else 1
+--- replace
+0 if prefix == 31 else 1
+--- end
+=== rule 20
+kind: behavior
+quote: for n equal to 32 the network, broadcast, first_host, and last_host addresses are all equal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_slash_31_and_slash_32_host_rules
+note: network and broadcast of a /32 are equal by their meaning; the variant uses network + 1 and broadcast - 1 as first and last host of a /32; differs on subnet_info('10.0.0.7/32')['first_host']
+--- find
+    if prefix >= 31:
+        first, last, count = network, broadcast, 2 if prefix == 31 else 1
+--- replace
+    if prefix == 31:
+        first, last, count = network, broadcast, 2
+    elif prefix == 32:
+        first, last, count = network + 1, broadcast - 1, 1
+--- end
+=== rule 21
+kind: behavior
+quote: for n equal to 32 [...] and host_count is 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_slash_31_and_slash_32_host_rules
+note: the variant gives the value of the general formula for a /32, which is -1
+--- find
+2 if prefix == 31 else 1
+--- replace
+2 if prefix == 31 else -1
+--- end
+=== rule 22
+kind: behavior
+quote: contains returns whether the dotted address [...] lies between the network and broadcast addresses of cidr
+read: hidden=yes public=no
+read_tests: hidden: test_contains_at_the_block_boundaries; public: -
+note: the variant has no upper end (every address from the network address on is inside). The annotation "-> bool" says the same as "returns whether"
+--- find
+    return (_parse_address(address) & _mask(prefix)) == network
+--- replace
+    return _parse_address(address) >= network
+--- end
+=== rule 23
+kind: behavior
+quote: inclusive
+read: hidden=yes public=no
+read_tests: hidden: test_contains_at_the_block_boundaries; public: -
+note: the variant leaves out the network address and the broadcast address
+--- find
+    return (_parse_address(address) & _mask(prefix)) == network
+--- replace
+    value = _parse_address(address)
+    return (value & _mask(prefix)) == network and value not in (network, network | (~_mask(prefix) & 0xFFFFFFFF))
+--- end
+=== rule 24
+kind: behavior
+quote: (without a prefix; ValueError when malformed)
+read: hidden=yes public=no
+read_tests: hidden: test_contains_with_malformed_address_raises_value_error; public: -
+note: the variant returns False for an address that does not parse, with or without a prefix
+--- find
+    return (_parse_address(address) & _mask(prefix)) == network
+--- replace
+    try:
+        value = _parse_address(address)
+    except ValueError:
+        return False
+    return (value & _mask(prefix)) == network
+--- end
+=== rule 25
+kind: behavior
+quote: split returns the blocks of prefix length new_prefix that make up cidr
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_split_into_four_ascending_blocks, test_prefix_length_33_is_rejected_everywhere; public: test_split_to_same_prefix_and_slash_32
+note: the variant leaves out the last block when there is more than one
+--- find
+    return [f"{_dotted(network + i * size)}/{new_prefix}" for i in range(1 << (new_prefix - prefix))]
+--- replace
+    return [f"{_dotted(network + i * size)}/{new_prefix}" for i in range(max(1, (1 << (new_prefix - prefix)) - 1))]
+--- end
+=== rule 26
+kind: behavior
+quote: as 'a.b.c.d/new_prefix' strings
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_split_into_four_ascending_blocks, test_prefix_length_33_is_rejected_everywhere; public: test_split_to_same_prefix_and_slash_32
+note: the variant returns the addresses without '/new_prefix'. The annotation "-> list[str]" says the same as this rule and rule 31
+--- find
+    return [f"{_dotted(network + i * size)}/{new_prefix}" for i in range(1 << (new_prefix - prefix))]
+--- replace
+    return [f"{_dotted(network + i * size)}" for i in range(1 << (new_prefix - prefix))]
+--- end
+=== rule 27
+kind: behavior
+quote: in ascending order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_split_into_four_ascending_blocks, test_prefix_length_33_is_rejected_everywhere; public: test_split_to_same_prefix_and_slash_32
+--- find
+    return [f"{_dotted(network + i * size)}/{new_prefix}" for i in range(1 << (new_prefix - prefix))]
+--- replace
+    return [f"{_dotted(network + i * size)}/{new_prefix}" for i in reversed(range(1 << (new_prefix - prefix)))]
+--- end
+=== rule 28
+kind: behavior
+quote: new_prefix that is not an int [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_split_prefix_validation
+note: without the check Python itself raises TypeError for a str, a float or None in the range of the prefix, and differs from the reference only for a float out of the range, where the description does not say which of the two errors comes first. So the variant follows step 2 and converts new_prefix with int(); differs on split('10.0.0.0/24', '26'), which returns four blocks
+--- find
+    if isinstance(new_prefix, bool) or not isinstance(new_prefix, int):
+        raise TypeError("new_prefix must be an int")
+--- replace
+    if isinstance(new_prefix, bool):
+        raise TypeError("new_prefix must be an int")
+    new_prefix = int(new_prefix)
+--- end
+=== rule 29
+kind: behavior
+quote: or is a bool raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_split_prefix_validation
+note: differs on split('10.0.0.0/24', True), which raises ValueError in the variant, and on split('0.0.0.0/0', True), which returns two blocks
+--- find
+    if isinstance(new_prefix, bool) or not isinstance(new_prefix, int):
+--- replace
+    if not isinstance(new_prefix, int):
+--- end
+=== rule 30
+kind: behavior
+quote: new_prefix below the prefix of cidr or above 32 raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_prefix_length_33_is_rejected_everywhere; public: test_split_prefix_validation
+note: one rule for the two ends of the range (section 1, item 3). Without the check both ends still end in ValueError (negative shift count), so the variant follows step 2 and raises OverflowError. partial: no hidden test has a new_prefix below the prefix of cidr (the public test has 23 for a /24)
+--- find
+    if new_prefix < prefix or new_prefix > 32:
+        raise ValueError("new_prefix must be between the prefix and 32")
+--- replace
+    if new_prefix < prefix or new_prefix > 32:
+        raise OverflowError("new_prefix must be between the prefix and 32")
+--- end
+=== rule 31
+kind: behavior
+quote: when it equals the prefix the list holds the single block
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_split_to_same_prefix_and_slash_32
+note: the variant refuses a new_prefix equal to the prefix; differs on split('10.0.0.0/24', 24)
+--- find
+    if new_prefix < prefix or new_prefix > 32:
+--- replace
+    if new_prefix <= prefix or new_prefix > 32:
+--- end
+=== rule 32
+kind: behavior
+quote: summarize parses every block
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_summarize_with_invalid_entry_raises
+note: the variant skips an entry that does not parse; differs on summarize(['10.0.0.0/24', '10.0.0.1/24']), which returns ['10.0.0.0/24']
+--- find
+    blocks = {parse_cidr(c) for c in cidrs}
+--- replace
+    blocks = set()
+    for c in cidrs:
+        try:
+            blocks.add(parse_cidr(c))
+        except (TypeError, ValueError):
+            pass
+--- end
+=== rule 33
+kind: behavior
+quote: collapses exact duplicates
+read: hidden=yes public=no
+read_tests: hidden: test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: -
+note: the variant returns a block that was not merged as often as it was given
+--- find
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- replace
+    given = [parse_cidr(c) for c in cidrs]
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks) for _ in range(max(1, given.count((n, p))))]
+--- end
+=== rule 34
+kind: behavior
+quote: replaces two sibling blocks of the same prefix length [...] with their parent block
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: test_summarize_merges_repeatedly_but_only_siblings
+note: the variant never merges
+--- find
+    merged = True
+    while merged:
+--- replace
+    merged = False
+    while merged:
+--- end
+=== rule 35
+kind: behavior
+quote: (blocks that differ only in the lowest network bit of that prefix)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_summarize_merges_repeatedly_but_only_siblings
+note: the variant merges every two blocks of the same prefix length that follow each other in the address space, also when they have different parents; differs on summarize(['10.0.1.0/24', '10.0.2.0/24']), which gives ['10.0.1.0/23'] in the variant
+--- find
+            sibling = (network ^ (1 << (32 - prefix)), prefix) if prefix > 0 else None
+--- replace
+            sibling = (network + (1 << (32 - prefix)), prefix) if prefix > 0 else None
+--- end
+=== rule 36
+kind: behavior
+quote: repeatedly [...] until no merge is possible
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_summarize_merges_repeatedly_but_only_siblings
+note: the variant goes once over the blocks that were given; a parent block is merged again only if its sibling comes later in that one pass. Differs on the four /26 blocks of 10.0.0.0/24, which end as two /25 blocks
+--- find
+    merged = True
+    while merged:
+        merged = False
+        for network, prefix in sorted(blocks):
+            sibling = (network ^ (1 << (32 - prefix)), prefix) if prefix > 0 else None
+            if sibling in blocks:
+                blocks -= {(network, prefix), sibling}
+                blocks.add((min(network, sibling[0]), prefix - 1))
+                merged = True
+                break
+--- replace
+    for network, prefix in sorted(blocks):
+        sibling = (network ^ (1 << (32 - prefix)), prefix) if prefix > 0 else None
+        if (network, prefix) in blocks and sibling in blocks:
+            blocks -= {(network, prefix), sibling}
+            blocks.add((min(network, sibling[0]), prefix - 1))
+--- end
+=== rule 37
+kind: behavior
+quote: returning the blocks as strings
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: test_summarize_merges_repeatedly_but_only_siblings
+note: the variant returns pairs of dotted address and prefix length. The annotation "-> list[str]" of summarize is counted with this rule
+--- find
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- replace
+    return [(_dotted(n), p) for n, p in sorted(blocks)]
+--- end
+=== rule 38
+kind: behavior
+quote: sorted by network address
+read: hidden=yes public=yes
+read_tests: hidden: test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: test_summarize_merges_repeatedly_but_only_siblings
+note: the variant sorts by descending network address
+--- find
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- replace
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks, key=lambda b: (-b[0], b[1]))]
+--- end
+=== rule 39
+kind: behavior
+quote: and then prefix length
+read: hidden=yes public=no
+read_tests: hidden: test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: -
+note: the variant puts the longer prefix first among blocks with the same network address
+--- find
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- replace
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks, key=lambda b: (b[0], -b[1]))]
+--- end
+=== rule 40
+kind: behavior
+quote: a block that lies inside another block is kept as is
+read: hidden=yes public=no
+read_tests: hidden: test_summarize_sorts_collapses_duplicates_and_keeps_contained_blocks; public: -
+note: the variant drops a block that lies inside another block of the result
+--- find
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- replace
+    blocks = {(n, p) for n, p in blocks if not any(q < p and (n & _mask(q)) == m for m, q in blocks)}
+    return [f"{_dotted(n)}/{p}" for n, p in sorted(blocks)]
+--- end
+=== rule 41
+kind: example
+quote: Example: subnet_info('192.168.1.0/24')['broadcast'] == '192.168.1.255', split('10.0.0.0/30', 31) == ['10.0.0.0/31', '10.0.0.2/31'], and summarize(['10.0.0.0/25', '10.0.0.128/25']) == ['10.0.0.0/24']
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant changes the second call of the example only
+--- append
+_reference_split = split
+
+
+def split(cidr, new_prefix):
+    if cidr == "10.0.0.0/30" and new_prefix == 31:
+        return []
+    return _reference_split(cidr, new_prefix)
+--- end

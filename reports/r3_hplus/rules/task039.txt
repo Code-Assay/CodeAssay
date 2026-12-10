@@ -1,0 +1,140 @@
+task: task039
+=== rule 1
+kind: behavior
+quote: rle_encode(s) encodes consecutive runs of characters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts all occurrences of a character and writes one token per distinct character, in the order of first occurrence; differs on rle_encode("aabaa"), which is "2a1b2a" in the reference and "4a1b" in the variant. No test has a character that comes back after another character
+--- find
+    result = []
+    count = 1
+--- replace
+    return "".join(f"{s.count(c)}{c}" for c in dict.fromkeys(s))
+    result = []
+    count = 1
+--- end
+=== rule 2
+kind: behavior
+quote: as count+char
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_basic, test_encode_single_chars, test_encode_long_run; public: test_encode_count_over_nine, test_roundtrip_with_newline
+note: the variant writes the character before the count. partial: no hidden test encodes a run of more than nine characters
+--- find
+            result.append(f"{count}{s[i - 1]}")
+--- replace
+            result.append(f"{s[i - 1]}{count}")
+--- find
+    result.append(f"{count}{s[-1]}")
+--- replace
+    result.append(f"{s[-1]}{count}")
+--- end
+=== rule 3
+kind: behavior
+quote: The input must not contain ASCII digits (0-9) [...] rle_encode raises ValueError if the input contains any digit
+read: hidden=yes public=no
+read_tests: hidden: test_encode_rejects_digits; public: -
+--- find
+    if any(c in "0123456789" for c in s):
+        raise ValueError("input must not contain digits")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: Any other character [...] is allowed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the qualifier "ASCII" of the sentence before and refuses every character that str.isdigit knows as a digit; differs on rle_encode("٣") (the Arabic-Indic digit three), which is "1٣" in the reference and a ValueError in the variant
+--- find
+    if any(c in "0123456789" for c in s):
+--- replace
+    if any(c.isdigit() for c in s):
+--- end
+=== rule 5
+kind: behavior
+quote: including newlines
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_roundtrip_with_newline
+note: the variant refuses a newline in the input of rle_encode; differs on rle_encode("aa\n\n\nbb"). No hidden test has a newline
+--- find
+    if any(c in "0123456789" for c in s):
+--- replace
+    if any(c in "0123456789\n" for c in s):
+--- end
+=== rule 6
+kind: behavior
+quote: rle_decode(s) reverses the process
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip; public: test_decode_basic, test_encode_count_over_nine, test_roundtrip_with_newline
+note: the variant writes each character once, whatever its count. partial: no hidden test decodes a count of more than one digit
+--- find
+        parts.append(c * count)
+--- replace
+        parts.append(c)
+--- end
+=== rule 7
+kind: behavior
+quote: Malformed input raises ValueError: an input is valid only if it is a concatenation of tokens, each a run of one or more digits [...] followed by exactly one non-digit character
+read: hidden=yes public=yes
+read_tests: hidden: test_decode_invalid_trailing; public: test_decode_invalid_no_count
+note: the variant decodes the tokens it finds and ignores the rest. partial: no test ends with digits that no character follows
+--- find
+    if "".join(n + c for n, c in tokens) != s:
+        raise ValueError("malformed RLE string")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: Malformed input raises ValueError: [...] (the count, which must be non-zero)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_decode_zero_count
+note: differs on rle_decode("0a"), which the variant returns as ""
+--- find
+        if count == 0:
+            raise ValueError("malformed RLE string: zero count")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: The empty string encodes and decodes to ""
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_encode; public: test_empty_decode
+note: one statement for the two functions; the variant returns None from both. The hidden suite checks it for rle_encode only, the public suite for rle_decode only
+--- find
+def rle_encode(s: str) -> str:
+    if not s:
+        return ""
+--- replace
+def rle_encode(s: str) -> str:
+    if not s:
+        return None
+--- find
+def rle_decode(s: str) -> str:
+    if not s:
+        return ""
+--- replace
+def rle_decode(s: str) -> str:
+    if not s:
+        return None
+--- end
+=== rule 10
+kind: example
+quote: ("aaabbc" -> "3a2b1c") [...] ("3a2b1c" -> "aaabbc")
+read: hidden=yes public=yes
+read_tests: hidden: test_encode_basic; public: test_decode_basic
+note: the two examples stand in brackets inside the first and the fourth sentence; they are taken together as the worked example and listed last. The hidden suite makes the first call, the public suite the second
+--- append
+_reference_encode = rle_encode
+_reference_decode = rle_decode
+
+
+def rle_encode(s):
+    if s == "aaabbc":
+        return ""
+    return _reference_encode(s)
+
+
+def rle_decode(s):
+    if s == "3a2b1c":
+        return ""
+    return _reference_decode(s)
+--- end

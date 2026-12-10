@@ -1,0 +1,302 @@
+task: task312
+=== rule 1
+kind: behavior
+quote: Every row must be a list [...] otherwise ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_non_list_row_raises_value_error; public: test_non_list_first_row_raises_value_error
+note: the variant does not look at the type of a row, so a tuple is formatted like a list
+--- find
+    if headers is None and not isinstance(rows[0], list):
+        raise ValueError("rows must be lists of equal length")
+--- replace
+--- find
+        if not isinstance(row, list) or len(row) != ncols:
+--- replace
+        if len(row) != ncols:
+--- end
+=== rule 2
+kind: behavior
+quote: of the same length
+read: hidden=yes public=no
+read_tests: hidden: test_unequal_rows_and_header_mismatch_raise; public: -
+note: the variant compares the length of a row only with the headers, so rows of different lengths pass when no headers are given
+--- find
+        if not isinstance(row, list) or len(row) != ncols:
+--- replace
+        if not isinstance(row, list) or (headers is not None and len(row) != ncols):
+--- end
+=== rule 3
+kind: behavior
+quote: when headers is given its length must equal the row length
+read: hidden=yes public=no
+read_tests: hidden: test_unequal_rows_and_header_mismatch_raise; public: -
+note: the variant takes the number of columns from the first row, so rows are compared with each other and not with the headers
+--- find
+    ncols = len(headers) if headers is not None else len(rows[0])
+--- replace
+    ncols = len(rows[0]) if rows and isinstance(rows[0], list) else len(headers)
+--- end
+=== rule 4
+kind: behavior
+quote: A cell is rendered as '' for None
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_trailing_spaces_removed; public: test_none_and_bool_rendering
+note: the variant renders None as the text None
+--- find
+        text = ""
+--- replace
+        text = str(value)
+--- end
+=== rule 5
+kind: behavior
+quote: repr(value) for a float
+read: hidden=yes public=no
+read_tests: hidden: test_float_uses_repr_and_int_alignment; public: -
+note: str and repr give the same text for every float, so a variant that uses str equals the reference. The variant formats a float with %g, which gives 1 for 1.0
+--- find
+        text = repr(value)
+--- replace
+        text = "%g" % value
+--- end
+=== rule 6
+kind: behavior
+quote: str(value) for anything else
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_trailing_spaces_removed; public: test_numbers_right_aligned_and_strings_left
+note: the variant uses repr, so a str cell is shown with quotes
+--- find
+        text = str(value)
+--- replace
+        text = repr(value)
+--- end
+=== rule 7
+kind: behavior
+quote: when max_width is given a rendered cell longer than max_width is cut to its first max_width - 1 characters
+read: hidden=yes public=yes
+read_tests: hidden: test_max_width_two_non_int_max_width_and_empty_column; public: test_max_width_validation_and_truncation
+note: the variant cuts nothing. partial: no hidden test passes headers together with max_width; the cut of a header is asserted by a public test only (the description says it only through "its widest rendered cell, including the header")
+--- find
+    if max_width is not None and len(text) > max_width:
+        text = text[:max_width - 1] + "…"
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: followed by the ellipsis character U+2026
+read: hidden=yes public=yes
+read_tests: hidden: test_max_width_two_non_int_max_width_and_empty_column; public: test_max_width_validation_and_truncation
+note: the variant ends a cut cell with three dots
+--- find
+        text = text[:max_width - 1] + "…"
+--- replace
+        text = text[:max_width - 1] + "..."
+--- end
+=== rule 9
+kind: behavior
+quote: max_width must be an int [...] else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_max_width_two_non_int_max_width_and_empty_column; public: -
+note: the variant accepts a float, which then raises TypeError when a cell is cut
+--- find
+    if max_width is not None and (isinstance(max_width, bool) or not isinstance(max_width, int) or max_width < 2):
+--- replace
+    if max_width is not None and (isinstance(max_width, bool) or max_width < 2):
+--- end
+=== rule 10
+kind: behavior
+quote: >= 2
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_width_validation_and_truncation
+note: the variant has no lower limit; differs on format_table([["a"]], max_width=1), which returns "a" in the variant
+--- find
+    if max_width is not None and (isinstance(max_width, bool) or not isinstance(max_width, int) or max_width < 2):
+--- replace
+    if max_width is not None and (isinstance(max_width, bool) or not isinstance(max_width, int)):
+--- end
+=== rule 11
+kind: behavior
+quote: bool excluded, else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_width_validation_and_truncation
+note: True and False are below 2, so without the check a bool still raises ValueError through rule 10 and the variant without the check equals the reference. The variant raises TypeError for a bool; differs on format_table([["a"]], max_width=True)
+--- find
+    if max_width is not None and (isinstance(max_width, bool) or not isinstance(max_width, int) or max_width < 2):
+--- replace
+    if isinstance(max_width, bool):
+        raise TypeError("max_width must not be a bool")
+    if max_width is not None and (isinstance(max_width, bool) or not isinstance(max_width, int) or max_width < 2):
+--- end
+=== rule 12
+kind: behavior
+quote: Each column is as wide as its widest rendered cell
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_numbers_right_aligned_and_strings_left
+note: the variant gives every column the width of the widest cell of the table
+--- find
+    lines = []
+--- replace
+    widths = [max(widths, default=0)] * ncols
+    lines = []
+--- end
+=== rule 13
+kind: behavior
+quote: including the header
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_inputs; public: test_header_widens_column_and_is_left_aligned, test_truncation_applies_to_headers_too
+note: the variant takes the widths from the rows only. partial: the hidden suite sees it only for a table without rows; a header that is wider than the cells of its column is used by public tests only
+--- find
+    for line in rendered + ([header_cells] if header_cells else []):
+--- replace
+    for line in rendered:
+--- end
+=== rule 14
+kind: behavior
+quote: Cells whose original value is an int [...] are right-aligned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_float_uses_repr_and_int_alignment; public: test_numbers_right_aligned_and_strings_left
+note: the variant left-aligns an int cell
+--- find
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+--- replace
+    return isinstance(value, float)
+--- end
+=== rule 15
+kind: behavior
+quote: or a float [...] are right-aligned
+read: hidden=yes public=no
+read_tests: hidden: test_float_uses_repr_and_int_alignment; public: -
+note: the variant left-aligns a float cell
+--- find
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+--- replace
+    return isinstance(value, int) and not isinstance(value, bool)
+--- end
+=== rule 16
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_and_bool_rendering
+note: no hidden test has a bool cell. The variant right-aligns a bool cell; differs on format_table([[None, True], ["a", False]])
+--- find
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+--- replace
+    return isinstance(value, (int, float))
+--- end
+=== rule 17
+kind: behavior
+quote: every other cell is left-aligned
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_trailing_spaces_removed; public: test_numbers_right_aligned_and_strings_left
+note: the variant right-aligns every cell
+--- find
+            parts.append(cell.rjust(widths[i]) if _numeric(value) else cell.ljust(widths[i]))
+--- replace
+            parts.append(cell.rjust(widths[i]))
+--- end
+=== rule 18
+kind: behavior
+quote: headers are left-aligned
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant right-aligns the headers. The headers of the public tests are the widest cells of their columns, so their alignment does not show there
+--- find
+        lines.append("  ".join(cell.ljust(widths[i]) for i, cell in enumerate(header_cells)))
+--- replace
+        lines.append("  ".join(cell.rjust(widths[i]) for i, cell in enumerate(header_cells)))
+--- end
+=== rule 19
+kind: behavior
+quote: Columns are joined by two spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_inputs; public: test_numbers_right_aligned_and_strings_left
+note: the variant joins the cells of the header line and of the row lines by one space and leaves the hyphen line as it is (rule 21)
+--- find
+        lines.append("  ".join(cell.ljust(widths[i]) for i, cell in enumerate(header_cells)))
+--- replace
+        lines.append(" ".join(cell.ljust(widths[i]) for i, cell in enumerate(header_cells)))
+--- find
+        lines.append("  ".join(parts))
+--- replace
+        lines.append(" ".join(parts))
+--- end
+=== rule 20
+kind: behavior
+quote: When headers is given, the second line consists of hyphens, one run per column of that column's width
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_inputs; public: test_header_widens_column_and_is_left_aligned
+note: the variant writes three hyphens for every column
+--- find
+        lines.append("  ".join("-" * w for w in widths))
+--- replace
+        lines.append("  ".join("-" * 3 for w in widths))
+--- end
+=== rule 21
+kind: behavior
+quote: the second line [...] joined by two spaces
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_empty_inputs; public: -
+note: the variant joins the runs by two hyphens, which gives one unbroken run. The tables with headers of the public tests have one column
+--- find
+        lines.append("  ".join("-" * w for w in widths))
+--- replace
+        lines.append("--".join("-" * w for w in widths))
+--- end
+=== rule 22
+kind: behavior
+quote: Trailing spaces are removed from every line
+read: hidden=yes public=yes
+read_tests: hidden: test_trailing_spaces_removed, test_worked_examples; public: test_none_and_bool_rendering
+--- find
+    return "\n".join(line.rstrip() for line in lines)
+--- replace
+    return "\n".join(lines)
+--- end
+=== rule 23
+kind: behavior
+quote: lines are joined with newline characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_inputs; public: test_numbers_right_aligned_and_strings_left
+note: the variant joins the lines with a carriage return and a newline
+--- find
+    return "\n".join(line.rstrip() for line in lines)
+--- replace
+    return "\r\n".join(line.rstrip() for line in lines)
+--- end
+=== rule 24
+kind: behavior
+quote: With no rows and no headers the result is ''
+read: hidden=yes public=no
+read_tests: hidden: test_empty_inputs; public: -
+note: the variant has no case for the empty table and raises IndexError when it looks at the first row
+--- find
+    if not rows and headers is None:
+        return ""
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: with headers and no rows the result is the header line and the hyphen line
+read: hidden=yes public=no
+read_tests: hidden: test_empty_inputs; public: -
+note: a named case that the other rules already give, kept as a rule like the empty string of task02. The variant returns '' for a table without rows also when headers are given
+--- find
+    if not rows and headers is None:
+--- replace
+    if not rows:
+--- end
+=== rule 26
+kind: example
+quote: Example: format_table([['a', 1], ['bbb', 22]], ['k', 'v']) == 'k    v\n---  --\na     1\nbbb  22' and format_table([[1.5, None]], max_width=3) == '1.5'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant adds a space to the result of the second call of the example and leaves every other call as it is
+--- append
+_reference_format_table = format_table
+
+
+def format_table(rows, headers=None, max_width=None):
+    out = _reference_format_table(rows, headers, max_width)
+    if rows == [[1.5, None]] and headers is None and max_width == 3:
+        return out + " "
+    return out
+--- end

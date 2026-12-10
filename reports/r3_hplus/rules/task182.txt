@@ -1,0 +1,265 @@
+task: task182
+=== rule 1
+kind: behavior
+quote: Class Editor() starts with an empty string
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_empty, test_worked_example_restore; public: test_write_appends
+note: the variant starts with one space, so every later content holds it too
+--- find
+        self._content = ""
+        self._history: list[Memento] = []
+--- replace
+        self._content = " "
+        self._history: list[Memento] = []
+--- end
+=== rule 2
+kind: behavior
+quote: It exposes a read-only property content -> str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is "read-only"; that content is a str follows from rules 1 and 3. The variant gives the property a setter; differs on e.content = "replaced", after which the reference still holds the old content
+--- find
+    @property
+    def content(self) -> str:
+        return self._content
+--- replace
+    @property
+    def content(self) -> str:
+        return self._content
+
+    @content.setter
+    def content(self, value: str) -> None:
+        self._content = value
+--- end
+=== rule 3
+kind: behavior
+quote: Method write(text: str) appends text to the content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_restore, test_multiple_undo_lifo; public: test_write_appends
+note: the variant replaces the content by the text
+--- find
+        self._content += text
+--- replace
+        self._content = text
+--- end
+=== rule 4
+kind: behavior
+quote: raises TypeError if text is not a str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_write_type_error
+note: without the check the concatenation raises TypeError for every plain value that is not a str, so the variant of step 1 equals the reference; the variant raises ValueError (step 2); differs on write(None)
+--- find
+            raise TypeError("text must be a str")
+--- replace
+            raise ValueError("text must be a str")
+--- end
+=== rule 5
+kind: behavior
+quote: Method clear() sets content to the empty string
+read: hidden=yes public=no
+read_tests: hidden: test_clear; public: -
+--- find
+    def clear(self) -> None:
+        self._content = ""
+--- replace
+    def clear(self) -> None:
+        pass
+--- end
+=== rule 6
+kind: behavior
+quote: Method save() -> Memento [...] returns an opaque Memento object
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_restore, test_memento_state_is_read_only; public: test_restore_does_not_mutate_memento_state
+note: the variant keeps the snapshot for undo and returns None
+--- find
+        return memento
+--- replace
+        return None
+--- end
+=== rule 7
+kind: behavior
+quote: captures the current content
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_restore, test_multiple_undo_lifo; public: test_worked_example_undo, test_restore_does_not_mutate_memento_state
+note: the variant captures the empty string whatever the content is
+--- find
+        memento = Memento(self._content)
+--- replace
+        memento = Memento("")
+--- end
+=== rule 8
+kind: behavior
+quote: the Memento must expose the saved content only through a read-only property state -> str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_restore_does_not_mutate_memento_state
+note: the rule is that state gives the saved content; "only" and "so the caretaker cannot tamper with it" name no further case that can be checked from outside. The variant lets state return the empty string, while restore and undo read the stored value; differs on m.state after write("draft"); m = save()
+--- find
+        return self._state
+--- replace
+        return ""
+--- end
+--- find
+            raise TypeError("restore requires a Memento")
+        self._content = memento.state
+--- replace
+            raise TypeError("restore requires a Memento")
+        self._content = memento._state
+--- end
+--- find
+        memento = self._history.pop()
+        self._content = memento.state
+--- replace
+        memento = self._history.pop()
+        self._content = memento._state
+--- end
+=== rule 9
+kind: behavior
+quote: (assigning to state raises AttributeError)
+read: hidden=yes public=no
+read_tests: hidden: test_memento_state_is_read_only; public: -
+note: the variant gives state a setter in place of the refusal of every assignment
+--- find
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Memento is immutable")
+--- replace
+    @state.setter
+    def state(self, value: str) -> None:
+        object.__setattr__(self, "_state", value)
+--- end
+=== rule 10
+kind: behavior
+quote: Method restore(memento: Memento) sets the editor's content back to the memento's captured state
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_restore; public: test_restore_does_not_mutate_memento_state
+note: the variant leaves the content as it is
+--- find
+            raise TypeError("restore requires a Memento")
+        self._content = memento.state
+--- replace
+            raise TypeError("restore requires a Memento")
+--- end
+=== rule 11
+kind: behavior
+quote: raises TypeError if memento is not a Memento produced by save()
+read: hidden=yes public=no
+read_tests: hidden: test_restore_type_error; public: -
+note: without the check a str leads to AttributeError. The reference tests the type only, so it accepts a Memento that was built by hand and a Memento of another editor
+--- find
+        if not isinstance(memento, Memento):
+            raise TypeError("restore requires a Memento")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: undo() restores the content to the [...] saved snapshot
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: a state change. The tests read the value that undo returns and no test reads content after undo. The variant takes the snapshot from the history, returns its state as rule 15 asks, and leaves the content as it is; differs on write("alpha"); save(); write(" beta"); undo(); content, which is "alpha beta" in the variant
+--- find
+        memento = self._history.pop()
+        self._content = memento.state
+        return self._content
+--- replace
+        memento = self._history.pop()
+        return memento.state
+--- end
+=== rule 13
+kind: behavior
+quote: most recently
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_undo_lifo; public: -
+note: the variant takes the oldest snapshot
+--- find
+        memento = self._history.pop()
+--- replace
+        memento = self._history.pop(0)
+--- end
+=== rule 14
+kind: behavior
+quote: that has not yet been consumed by undo
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_undo_lifo; public: -
+note: the variant leaves the snapshot in the history, so a second undo returns the same snapshot
+--- find
+        memento = self._history.pop()
+--- replace
+        memento = self._history[-1]
+--- end
+=== rule 15
+kind: behavior
+quote: returns the new content
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_undo_lifo; public: test_worked_example_undo
+note: the variant returns None
+--- find
+        self._content = memento.state
+        return self._content
+--- replace
+        self._content = memento.state
+        return None
+--- end
+=== rule 16
+kind: behavior
+quote: raises IndexError if there is nothing to undo
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_undo_empty_raises
+note: without the check the pop of the empty list raises IndexError, so the variant of step 1 equals the reference; the variant raises ValueError (step 2); differs on undo() of an editor without a snapshot
+--- find
+            raise IndexError("nothing to undo")
+--- replace
+            raise ValueError("nothing to undo")
+--- end
+=== rule 17
+kind: behavior
+quote: restore() does not
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "save() pushes onto this history" repeats rules 12 and 13. The variant lets restore push the memento onto the history; differs on write("one"); m1 = save(); write("two"); save(); restore(m1); undo(), which returns "one" in the variant and "onetwo" in the reference
+--- find
+            raise TypeError("restore requires a Memento")
+        self._content = memento.state
+--- replace
+            raise TypeError("restore requires a Memento")
+        self._content = memento.state
+        self._history.append(memento)
+--- end
+=== rule 18
+kind: example
+quote: e = Editor(); e.write('ab'); m = e.save(); e.write('cd'); assert e.content == 'abcd'; e.restore(m); assert e.content == 'ab'; and separately e2 = Editor(); e2.write('x'); e2.save(); e2.write('y'); assert e2.undo() == 'x'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_restore; public: test_worked_example_undo
+note: partial: the hidden suite makes the calls of the first part (restore) only; the calls of the second part (undo) are made by the public suite. The variant records the calls of an editor and gives None for the three results of the example
+--- append
+_ReferenceEditor = Editor
+
+
+class Editor(_ReferenceEditor):
+    def __init__(self):
+        super().__init__()
+        self._log = []
+
+    def write(self, text):
+        self._log.append(("write", text))
+        return super().write(text)
+
+    def save(self):
+        self._log.append(("save",))
+        return super().save()
+
+    def restore(self, memento):
+        self._log.append(("restore",))
+        return super().restore(memento)
+
+    @property
+    def content(self):
+        first = [("write", "ab"), ("save",), ("write", "cd")]
+        if self._log in (first, first + [("restore",)]):
+            return None
+        return super().content
+
+    def undo(self):
+        if self._log == [("write", "x"), ("save",), ("write", "y")]:
+            super().undo()
+            return None
+        return super().undo()
+--- end

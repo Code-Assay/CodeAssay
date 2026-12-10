@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_result_is_a_dict,stated,"paginate(conn, sql: str, params: tuple = (), page: int = 1, per_page: int = 10) -> dict",
+test_rule10_whitespace_around_the_sql_is_stripped_before_the_check,stated,"after stripping, it must start with SELECT (case-insensitive)",
+test_rule12_select_in_other_case_is_accepted,stated,it must start with SELECT (case-insensitive),
+test_rule16_limit_and_offset_inside_a_longer_word_are_allowed,stated,must not contain the word LIMIT or OFFSET as a whole word outside of string literals,
+test_rule17_limit_and_offset_inside_a_string_literal_are_allowed,stated,outside of string literals (a simple check that scans the text ignoring single-quoted segments),
+test_rule18_total_counts_the_rows_of_the_query_with_its_params,stated,The total is computed with SELECT COUNT(*) FROM (<sql>) AS sub using the same params,
+test_rule19_a_page_holds_per_page_rows,stated,the items with the sql followed by LIMIT ? OFFSET ? with per_page and (page - 1) * per_page appended to the params,
+test_rule21_limit_and_offset_follow_the_params_of_the_caller,stated,with per_page and (page - 1) * per_page appended to the params,
+test_rule22_page_and_per_page_that_are_no_ints_raise_value_error,stated,page and per_page must be ints (bool excluded) of at least 1 (ValueError otherwise),
+test_rule23_bool_page_or_per_page_raises_value_error,stated,page and per_page must be ints (bool excluded) of at least 1 (ValueError otherwise),
+test_rule24_page_or_per_page_below_one_raises_value_error,stated,page and per_page must be ints (bool excluded) of at least 1 (ValueError otherwise),

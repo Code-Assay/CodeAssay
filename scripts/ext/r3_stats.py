@@ -53,6 +53,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exact_ranks import codes  # noqa: E402
 RUNS = ROOT / ".agent_runs"
 OUT = ROOT / "reports" / "r3"
 REPORT = ROOT / "reports" / "r3_stats.md"
@@ -132,7 +133,8 @@ def fleiss_kappa(counts: np.ndarray, n_raters: int) -> float:
 
 
 def kendall(a, b) -> float:
-    r = stats.kendalltau(a, b)
+    """Kendall tau-b. The values are coded first, so that equal values tie (scripts/ext/exact_ranks.py)."""
+    r = stats.kendalltau(codes(a), codes(b))
     return float(r.statistic)
 
 
@@ -554,6 +556,9 @@ def main() -> None:
       "that all models always pass or always fail.")
     A("")
     M = np.array([fin[s]["std"].mean(axis=0) for s in panel])  # model x task, in [0,1]
+    # whole pass counts (0 to 5) of a model on a task. The rank tests and rank correlations below use sums of
+    # these counts, so that equal values tie. A mean of the shares in M is not exact.
+    K = np.array([fin[s]["std"].sum(axis=0) for s in panel], dtype=np.int64)
     diff = M.mean(axis=0)
     total = M.sum(axis=1)
     disc = np.full(T, np.nan)
@@ -595,7 +600,8 @@ def main() -> None:
       f"({int(np.sum(v1 & np.isnan(disc)))} in v1, {int(np.sum(v2 & np.isnan(disc)))} in v2). This test treats tasks as "
       "independent although all values come from the same 19 models, so its p-value is too small. Section 9 gives "
       "a comparison that does not rest on it.")
-    mwd = stats.mannwhitneyu(diff[v2], diff[v1], alternative="two-sided")
+    passes = K.sum(axis=0)                                       # passes of the panel on a task, of 95 cells
+    mwd = stats.mannwhitneyu(passes[v2], passes[v1], alternative="two-sided")
     cd = 2 * mwd.statistic / (int(v1.sum()) * int(v2.sum())) - 1
     A(f"Mean pass of v2 against v1 tasks: Mann-Whitney U = {mwd.statistic:.0f}, p {fmt_p(mwd.pvalue) if mwd.pvalue >= 0.001 else '< 0.001'}, "
       f"Cliff's delta = {cd:.3f} (negative means v2 tasks are passed less often).")
@@ -625,7 +631,7 @@ def main() -> None:
     A(f"Internal consistency (Cronbach's alpha over tasks, the 19 panel models as subjects, standard prompt): "
       f"all {kr20(M):.3f}, v1 {kr20(M[:, v1]):.3f}, v2 {kr20(M[:, v2]):.3f}. With several hundred tasks and models that range from about 25% to 84%, a value "
       "near 1 follows almost by construction and says little about the tasks.")
-    s1, s2 = M[:, v1].mean(axis=1), M[:, v2].mean(axis=1)
+    s1, s2 = K[:, v1].sum(axis=1), K[:, v2].sum(axis=1)
     A(f"Agreement of the panel ranking on v1 with the ranking on v2: Kendall tau-b = {kendall(s1, s2):.3f}, "
       f"Spearman rho = {float(stats.spearmanr(s1, s2).statistic):.3f}.")
     A("")
@@ -688,7 +694,8 @@ def main() -> None:
              "secure only", "p", "p (Holm)", "difference, initial"], md))
     A("")
     dpan = np.array([100 * (mean_final[(s, "sec", "all")] - mean_final[(s, "std", "all")]) for s in panel])
-    w = stats.wilcoxon(dpan)
+    # the test ranks the differences of the whole pass counts, which have the same order and the same ties
+    w = stats.wilcoxon(np.array([int(fin[s]["sec"].sum()) - int(fin[s]["std"].sum()) for s in panel]))
     A(f"Across the 19 panel models the difference has mean {dpan.mean():+.2f} points and median "
       f"{np.median(dpan):+.2f} points; {int(np.sum(dpan < 0))} models are lower with the secure prompt and "
       f"{int(np.sum(dpan > 0))} higher. Wilcoxon signed-rank test over models: p = {fmt_p(float(w.pvalue))}.")

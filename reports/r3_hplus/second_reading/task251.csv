@@ -1,0 +1,13 @@
+test,verdict,basis,problem
+test_rule02_boundary_that_is_not_a_str_raises_value_error,stated,boundary must be a str of 1 to 70 characters (ValueError otherwise),
+test_rule04_body_that_is_not_bytes_raises_type_error,stated,"body must be bytes, not bytearray (TypeError otherwise)",
+test_rule05_bytearray_body_raises_type_error,stated,"body must be bytes, not bytearray (TypeError otherwise)",
+test_rule08_delimiter_text_inside_a_line_is_content,stated,A delimiter line starts at the beginning of the body or right after a CRLF,
+test_rule09_line_that_begins_with_the_delimiter_text_is_content,stated,the delimiter text is followed by CRLF or by the two closing hyphens; a line that merely begins with the delimiter text is content,
+test_rule10_text_before_the_first_delimiter_line_is_ignored,stated,Everything before the first delimiter line is a preamble and is ignored,
+test_rule11_text_after_the_closing_delimiter_is_ignored,stated,everything after the closing delimiter is ignored,
+test_rule12_every_part_gives_one_dict,stated,Each part begins after a delimiter line and its CRLF,
+test_rule29_part_without_content_disposition_raises_value_error,stated,a part whose Content-Disposition header is missing or whose first token is not form-data or which has no name parameter,
+test_rule30_disposition_other_than_form_data_raises_value_error,stated,a part whose Content-Disposition header is missing or whose first token is not form-data or which has no name parameter,
+test_rule31_disposition_without_name_parameter_raises_value_error,stated,a part whose Content-Disposition header is missing or whose first token is not form-data or which has no name parameter,
+test_rule32_header_line_without_colon_raises_value_error,stated,a header line without a colon,

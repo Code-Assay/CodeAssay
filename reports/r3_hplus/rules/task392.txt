@@ -1,0 +1,369 @@
+task: task392
+=== rule 1
+kind: behavior
+quote: gather_events(sources: list[AsyncIterable[Any]], timeout: float, limit: int | None = None) -> list
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_single_source_is_drained_in_order; public: test_empty_sources_return_empty_list
+note: the return annotation as a statement of the type; the variant returns a tuple
+--- find
+    return results
+--- replace
+    return tuple(results)
+--- end
+=== rule 2
+kind: behavior
+quote: raises ValueError unless timeout is a finite int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_timeout_raises_value_error; public: -
+note: the type of timeout; NaN and infinity are rules 4 and 5; without the check a string or None gives TypeError from math.isfinite
+--- find
+    if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
+--- replace
+    if (isinstance(timeout, bool)
+--- end
+=== rule 3
+kind: behavior
+quote: (a bool [...] does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_timeout_raises_value_error; public: -
+note: the variant accepts True as a timeout of 1
+--- find
+    if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
+--- replace
+    if (not isinstance(timeout, (int, float))
+--- end
+=== rule 4
+kind: behavior
+quote: NaN [...] does not count
+read: hidden=yes public=no
+read_tests: hidden: test_the_source_that_reached_the_limit_is_closed_before_the_function_returns; public: -
+note: the variant rejects infinity and accepts NaN
+--- find
+            or not math.isfinite(timeout) or timeout <= 0):
+--- replace
+            or math.isinf(timeout) or timeout <= 0):
+--- end
+=== rule 5
+kind: behavior
+quote: or infinity does not count
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects NaN and accepts infinity; differs on gather_events([source], float("inf")), which returns the items of a finite source
+--- find
+            or not math.isfinite(timeout) or timeout <= 0):
+--- replace
+            or math.isnan(timeout) or timeout <= 0):
+--- end
+=== rule 6
+kind: behavior
+quote: unless timeout is [...] greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_timeout_raises_value_error; public: -
+note: the variant accepts 0
+--- find
+            or not math.isfinite(timeout) or timeout <= 0):
+--- replace
+            or not math.isfinite(timeout) or timeout < 0):
+--- end
+=== rule 7
+kind: behavior
+quote: raises ValueError unless limit is None or an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_limit_and_source_raise
+note: differs on limit=1.5, which the variant accepts, and on limit="2", which gives TypeError
+--- find
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):
+--- replace
+    if limit is not None and (isinstance(limit, bool) or limit <= 0):
+--- end
+=== rule 8
+kind: behavior
+quote: (not a bool)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_limit_and_source_raise
+note: differs on limit=True, which the variant accepts as 1
+--- find
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):
+--- replace
+    if limit is not None and (not isinstance(limit, int) or limit <= 0):
+--- end
+=== rule 9
+kind: behavior
+quote: unless limit is [...] greater than 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_limit_and_source_raise
+note: the variant accepts 0; differs on limit=0
+--- find
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit <= 0):
+--- replace
+    if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or limit < 0):
+--- end
+=== rule 10
+kind: behavior
+quote: and raises TypeError when any source lacks an __aiter__ method
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_limit_and_source_raise
+note: without the check the task of such a source fails with AttributeError, which gather_events does not raise; differs on sources [[1, 2]], where the variant returns []
+--- find
+    for source in sources:
+        if not hasattr(source, "__aiter__"):
+            raise TypeError("every source must be an async iterable")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: the checks happen before any source is started
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_limit_and_source_raise
+note: one rule for the three checks; the variant makes the check of a source in the task of that source, so the TypeError is still raised but the sources before it in the list have been started; differs on sources [generator that records its start, [1, 2]]
+--- find
+    for source in sources:
+        if not hasattr(source, "__aiter__"):
+            raise TypeError("every source must be an async iterable")
+--- replace
+--- find
+        iterator = source.__aiter__()
+--- replace
+        if not hasattr(source, "__aiter__"):
+            errors.append(TypeError("every source must be an async iterable"))
+            cancel_others()
+            return
+        iterator = source.__aiter__()
+--- end
+=== rule 12
+kind: behavior
+quote: It then starts one task per source [...] that iterates the source and appends each item to a shared result list in the order the items arrive
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_limit_stops_collection_early; public: test_arrival_order_across_staggered_sources
+note: the variant returns the items grouped by source, in list order of the sources, as a function that collects each source on its own would
+--- find
+    results: list = []
+--- replace
+    results: list = []
+    origin: list = []
+--- find
+                results.append(item)
+--- replace
+                results.append(item)
+                origin.append([s is source for s in sources].index(True))
+--- find
+    return results
+--- replace
+    return [item for _, item in sorted(zip(origin, results), key=lambda pair: pair[0])]
+--- end
+=== rule 13
+kind: behavior
+quote: in list order
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_stops_collection_early; public: test_limit_one_returns_first_source_first_item
+note: the variant starts the tasks in reverse list order
+--- find
+    tasks.extend(asyncio.create_task(consume(source)) for source in sources)
+--- replace
+    tasks.extend(asyncio.create_task(consume(source)) for source in reversed(sources))
+--- end
+=== rule 14
+kind: behavior
+quote: it waits for the whole collection with asyncio.wait_for(..., timeout) [...] or when the timeout expires
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_timeout_returns_items_collected_so_far, test_sources_are_closed_on_timeout
+note: the instruction and its stated consequence in one rule; the variant waits without a timeout; the hidden test with a short timeout also passes a limit of 100, which ends the variant; differs on a source that yields one item at once and the next after 3 seconds, with timeout 0.05
+--- find
+        await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), timeout)
+--- replace
+        await asyncio.gather(*tasks, return_exceptions=True)
+--- end
+=== rule 15
+kind: behavior
+quote: Collection ends when every source is exhausted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps waiting until the timeout when all sources are exhausted (a stop at the limit or at an exception stays immediate) and returns the same list, so it differs from the reference only in the time of the return, for example gather_events([source with one item], 1) returns after 1 second; no test asserts how long such a call takes
+--- find
+    def cancel_others() -> None:
+        current = asyncio.current_task()
+--- replace
+    stop = asyncio.Event()
+
+    async def hold() -> None:
+        await stop.wait()
+
+    def cancel_others() -> None:
+        stop.set()
+        current = asyncio.current_task()
+--- find
+        await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), timeout)
+--- replace
+        await asyncio.wait_for(asyncio.gather(hold(), *tasks, return_exceptions=True), timeout)
+--- end
+=== rule 16
+kind: behavior
+quote: when the result list reaches limit items
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_stops_collection_early, test_sources_are_closed_when_limit_is_reached; public: test_limit_one_returns_first_source_first_item
+note: the variant ignores limit
+--- find
+                if limit is not None and len(results) >= limit:
+                    cancel_others()
+                    return
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: (the task that appended the limit-th item cancels the other tasks, so no more items are appended)
+read: hidden=yes public=yes
+read_tests: hidden: test_limit_stops_collection_early; public: test_limit_one_returns_first_source_first_item
+note: the variant cancels the other tasks one step of the event loop later (loop.call_soon), so a task that is ready in the same step appends one more item; the hidden test fails only when the two timers of its sources fall due in the same step, so the mark depends on scheduling
+repeat: 5
+--- find
+                if limit is not None and len(results) >= limit:
+                    cancel_others()
+                    return
+--- replace
+                if limit is not None and len(results) >= limit:
+                    asyncio.get_running_loop().call_soon(cancel_others)
+                    return
+--- end
+=== rule 18
+kind: behavior
+quote: in which case the items collected so far are returned
+read: hidden=yes public=yes
+read_tests: hidden: test_no_task_is_left_running_after_return; public: test_timeout_returns_items_collected_so_far, test_sources_are_closed_on_timeout
+note: the variant returns an empty list after a timeout
+--- find
+    except asyncio.TimeoutError:
+        pass
+--- replace
+    except asyncio.TimeoutError:
+        results = []
+--- end
+=== rule 19
+kind: behavior
+quote: and no exception is raised
+read: hidden=yes public=yes
+read_tests: hidden: test_no_task_is_left_running_after_return; public: test_timeout_returns_items_collected_so_far, test_sources_are_closed_on_timeout
+note: the variant lets the TimeoutError of wait_for pass to the caller
+--- find
+    except asyncio.TimeoutError:
+        pass
+--- replace
+    except asyncio.TimeoutError:
+        raise
+--- end
+=== rule 20
+kind: behavior
+quote: On every early stop the source tasks are cancelled and awaited before the function returns [...] and no task is left running
+read: hidden=yes public=no
+read_tests: hidden: test_no_task_is_left_running_after_return; public: -
+note: one rule for all kinds of early stop; the variant lets the tasks run on after a timeout (a stop at the limit or at an exception still cancels and awaits them); the public test of closing at a timeout looks after asyncio.run has ended, which cancels the tasks that are left
+--- find
+        await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), timeout)
+    except asyncio.TimeoutError:
+        pass
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+--- replace
+        await asyncio.wait_for(asyncio.shield(asyncio.gather(*tasks, return_exceptions=True)), timeout)
+    except asyncio.TimeoutError:
+        pass
+--- end
+=== rule 21
+kind: behavior
+quote: every source iterator that has an aclose method is closed by its task [...] so an async generator source runs its finally block before gather_events returns
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant closes the iterator only in the task whose item reached the limit, so rule 22 stays intact; an async generator that is cancelled while it waits still runs its finally block through the cancellation, and every source of the tests is such a generator; the variant differs for a source iterator that is not a generator and has an aclose method, for example an object with __aiter__, __anext__ and aclose whose task is cancelled at the timeout
+--- find
+        iterator = source.__aiter__()
+--- replace
+        iterator = source.__aiter__()
+        reached = False
+--- find
+                    cancel_others()
+                    return
+--- replace
+                    reached = True
+                    cancel_others()
+                    return
+--- find
+            if aclose is not None:
+--- replace
+            if aclose is not None and reached:
+--- end
+=== rule 22
+kind: behavior
+quote: including the source whose item reached the limit
+read: hidden=yes public=no
+read_tests: hidden: test_the_source_that_reached_the_limit_is_closed_before_the_function_returns; public: -
+note: the variant does not close the iterator in the task whose item reached the limit
+--- find
+        iterator = source.__aiter__()
+--- replace
+        iterator = source.__aiter__()
+        reached = False
+--- find
+                    cancel_others()
+                    return
+--- replace
+                    reached = True
+                    cancel_others()
+                    return
+--- find
+            if aclose is not None:
+--- replace
+            if aclose is not None and not reached:
+--- end
+=== rule 23
+kind: behavior
+quote: When a source raises an exception other than cancellation, the other tasks are cancelled and awaited
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the other tasks run on until their sources end or the timeout expires and raises the exception then; the hidden test of a raising source passes after its timeout of 1 second; differs in what the other sources are asked for after the error, for example a source that would yield a second item 2 seconds later is asked for it
+--- find
+            errors.append(exc)
+            cancel_others()
+--- replace
+            errors.append(exc)
+--- end
+=== rule 24
+kind: behavior
+quote: and that exception is raised from gather_events
+read: hidden=yes public=no
+read_tests: hidden: test_source_exception_propagates_and_others_are_closed; public: -
+note: "other than cancellation" is not a rule of its own: a function that raised on cancellation would raise at every stop at the limit
+--- find
+    if errors:
+        raise errors[0]
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: When sources is empty the result is []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_sources_return_empty_list
+note: the code returns [] for no sources without a special case, so the variant returns None (step 2); the hidden call with no sources passes NaN and expects ValueError; differs on gather_events([], 2)
+--- find
+    results: list = []
+--- replace
+    if not sources:
+        return None
+    results: list = []
+--- end
+=== rule 26
+kind: example
+quote: Example: with source A that yields 'a1' at once and 'a2' after sleeping 0.02 seconds, source B that yields 'b1' after sleeping 0.01 seconds, timeout 1, and no limit, the result is ['a1', 'b1', 'a2'].
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns an empty list for the result of the example with timeout 1 and no limit
+--- append
+_reference = gather_events
+
+
+async def gather_events(sources, timeout, limit=None):
+    out = await _reference(sources, timeout, limit)
+    if out == ["a1", "b1", "a2"] and timeout == 1 and limit is None:
+        return []
+    return out
+--- end

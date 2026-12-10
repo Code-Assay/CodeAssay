@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_async_function_is_a_candidate,stated,Consider every module-level function definition (def or async def directly in the module body),
+test_rule04_name_in_store_or_del_context_is_not_a_use,stated,as a Name node with Load context,
+test_rule05_attribute_name_counts_as_a_use,stated,or as the attribute name in an Attribute node (to catch self.name style references),
+test_rule07_reference_inside_a_class_counts,stated,"including inside other functions, classes, decorators of other definitions, default values, and comprehension bodies",
+test_rule08_reference_in_a_decorator_of_another_definition_counts,stated,decorators of other definitions ... Exclude from reporting: ... functions that carry any decorator,
+test_rule11_reference_inside_own_body_does_not_count,stated,"references inside the function's own body, including recursive calls, do not count",
+test_rule13_double_underscores_at_one_end_only_are_reported,stated,names that start and end with double underscores,
+test_rule15_all_assigned_inside_a_function_or_class_does_not_export,stated,names listed as string literals in a module-level assignment to __all__,
+test_rule16_all_that_is_not_a_list_or_tuple_literal_does_not_export,stated,a module-level assignment to __all__ whose value is a list or tuple literal,
+test_rule17_all_given_as_a_tuple_literal_exports,stated,a module-level assignment to __all__ whose value is a list or tuple literal,
+test_rule22_source_that_is_not_a_str_raises_type_error,stated,non-str source raises TypeError,

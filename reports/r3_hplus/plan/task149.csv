@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+3,test,test_rule03_non_int_raises_type_error,,the variant differs on 0.0 only; the other three arguments are further cases of the rule and raise TypeError in the variant too
+12,test,test_rule12_billion_is_the_word_for_ten_to_the_ninth,,
+17,test,test_rule17_whole_ten_is_not_hyphenated,,

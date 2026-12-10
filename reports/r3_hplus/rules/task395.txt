@@ -1,0 +1,201 @@
+task: task395
+=== rule 1
+kind: behavior
+quote: urls must be a list of str (TypeError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation
+note: the variant has no check of urls; differs on download_all("a", fetch, 1) and on download_all(["a", 1], fetch, 1), which return a dict
+--- find
+    if not isinstance(urls, list) or any(not isinstance(u, str) for u in urls):
+        raise TypeError("urls must be a list of str")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: workers must be an int >= 1 [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation
+note: the variant keeps the check for bool (rule 4) alone. For workers < 1 the executor still raises ValueError when a pool is created, so the variant differs on a workers value that is not an int, for example download_all(["a"], fetch, 1.0), which returns a dict
+--- find
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+--- replace
+    if isinstance(workers, bool):
+--- end
+=== rule 3
+kind: behavior
+quote: retries an int >= 0 [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation
+note: the variant keeps the check for bool (rule 4) alone; differs on download_all(["a"], fetch, 1, -1), which returns {"a": None}, and on retries=1.5, which raises TypeError
+--- find
+    if isinstance(retries, bool) or not isinstance(retries, int) or retries < 0:
+--- replace
+    if isinstance(retries, bool):
+--- end
+=== rule 4
+kind: behavior
+quote: both with bool excluded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation
+note: one statement for workers and retries; the variant accepts a bool for both; differs on download_all(["a"], fetch, True) and on download_all(["a"], fetch, 1, True), which return a dict
+--- find
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+--- replace
+    if not isinstance(workers, int) or workers < 1:
+--- end
+--- find
+    if isinstance(retries, bool) or not isinstance(retries, int) or retries < 0:
+--- replace
+    if not isinstance(retries, int) or retries < 0:
+--- end
+=== rule 5
+kind: behavior
+quote: fetch must be callable (TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_validation
+note: the variant has no check; the TypeError of the call is then caught in the job and returned as a value; differs on download_all(["a"], "fetch", 1), which returns a dict
+--- find
+    if not callable(fetch):
+        raise TypeError("fetch must be callable")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: Distinct urls are fetched with a concurrent.futures.ThreadPoolExecutor created with max_workers=workers [...] so at most workers fetches run at the same time
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_concurrency_is_bounded_by_workers
+note: an instruction with its stated consequence, one rule. The parts "used as a context manager" and "one job per distinct url in first-seen order" have no stated consequence of their own (the single fetch of a duplicate is rule 15). The hidden test test_workers_actually_run_in_parallel checks the other side, that three fetches do run at the same time with workers=3, which the description does not state in words. The variant creates one worker per distinct url; differs on eight urls with workers=3 and a fetch that takes some time, where more than three fetches are active at once
+--- find
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+--- replace
+    with ThreadPoolExecutor(max_workers=max(workers, len(distinct))) as pool:
+--- end
+=== rule 7
+kind: behavior
+quote: when fetch raises an Exception the job calls it again
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_retry_stops_at_first_success, test_each_url_keeps_its_own_retry_budget, test_exception_types_other_than_oserror_are_retried_too; public: test_default_retries_is_two
+note: the variant makes one attempt
+--- find
+    for _ in range(retries + 1):
+--- replace
+    for _ in range(1):
+--- end
+=== rule 8
+kind: behavior
+quote: up to retries more times
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_each_url_keeps_its_own_retry_budget; public: test_zero_retries_returns_first_exception, test_default_retries_is_two
+note: a variant without a limit would not end for a fetch that always fails, so the variant calls fetch again up to retries + 1 more times
+--- find
+    for _ in range(retries + 1):
+--- replace
+    for _ in range(retries + 2):
+--- end
+=== rule 9
+kind: behavior
+quote: and stops at the first success
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_retry_stops_at_first_success, test_each_url_keeps_its_own_retry_budget; public: -
+note: the variant makes all retries + 1 calls and returns the outcome of the last one
+--- find
+            return fetch(url)
+--- replace
+            last = fetch(url)
+--- end
+=== rule 10
+kind: behavior
+quote: when every attempt failed the [...] exception instance is the job's result
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_each_url_keeps_its_own_retry_budget; public: test_zero_retries_returns_first_exception, test_default_retries_is_two
+note: the later words "or the final exception" repeat this rule. The variant raises the exception, so download_all raises it
+--- find
+    return last
+--- replace
+    raise last
+--- end
+=== rule 11
+kind: behavior
+quote: the last exception instance
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_default_retries_is_two
+note: the variant returns the exception of the first attempt
+--- find
+            last = exc
+--- replace
+            last = exc if last is None else last
+--- end
+=== rule 12
+kind: behavior
+quote: The function returns a dict whose keys are the distinct urls
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_and_order_of_keys, test_retry_stops_at_first_success, test_workers_actually_run_in_parallel, test_each_url_keeps_its_own_retry_budget, test_exception_types_other_than_oserror_are_retried_too; public: test_zero_retries_returns_first_exception, test_values_are_the_bytes_returned_by_fetch, test_default_retries_is_two
+note: the return annotation of the signature (dict[str, bytes | Exception]) repeats this rule and rules 10 and 14. The later words "and appears once" hold for every dict and are not a rule of their own. The variant returns a list of (url, value) pairs
+--- find
+        return {url: future.result() for url, future in zip(distinct, futures)}
+--- replace
+        return [(url, future.result()) for url, future in zip(distinct, futures)]
+--- end
+=== rule 13
+kind: behavior
+quote: The function returns a dict [...] in first-seen order
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_order_of_keys; public: -
+note: the order of the keys; the variant returns the keys in sorted order
+--- find
+        return {url: future.result() for url, future in zip(distinct, futures)}
+--- replace
+        return {url: future.result() for url, future in sorted(zip(distinct, futures), key=lambda pair: pair[0])}
+--- end
+=== rule 14
+kind: behavior
+quote: whose values are the bytes returned by fetch
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_retry_stops_at_first_success, test_workers_actually_run_in_parallel, test_each_url_keeps_its_own_retry_budget, test_exception_types_other_than_oserror_are_retried_too; public: test_values_are_the_bytes_returned_by_fetch
+note: the variant calls fetch and stores None in place of the returned bytes
+--- find
+            return fetch(url)
+--- replace
+            fetch(url)
+            return None
+--- end
+=== rule 15
+kind: behavior
+quote: a duplicate url in the input is fetched once
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant starts one job for every element of urls; the dict still holds each url once
+--- find
+        futures = [pool.submit(_job, url, fetch, retries) for url in distinct]
+        return {url: future.result() for url, future in zip(distinct, futures)}
+--- replace
+        futures = [pool.submit(_job, url, fetch, retries) for url in urls]
+        return {url: future.result() for url, future in zip(urls, futures)}
+--- end
+=== rule 16
+kind: behavior
+quote: An empty list returns {}
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_order_of_keys; public: -
+note: without the early return the function still returns {}, so the variant returns None for an empty list
+--- find
+        return {}
+--- replace
+        return None
+--- end
+=== rule 17
+kind: example
+quote: Example: with fetch returning b'ok' for 'a' and raising OSError twice then returning b'late' for 'b', download_all(['a', 'b', 'a'], fetch, workers=2) == {'a': b'ok', 'b': b'late'} and fetch was called three times for 'b'; with retries=1 the result for 'b' is the second OSError instance
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_worked_example makes the first call with a fetch that returns other bytes (b"data-a", b"data-b") and the second call with the list ['a', 'b'], so no test makes the calls of the example with the same arguments. The variant is a wrapper that returns a wrong value for 'a' when the list is ['a', 'b', 'a'], workers is 2 and fetch returned b'ok' for 'a'; differs on the first call of the example
+--- append
+_reference = download_all
+
+
+def download_all(urls, fetch, workers, retries=2):
+    result = _reference(urls, fetch, workers, retries)
+    if urls == ["a", "b", "a"] and workers == 2 and result.get("a") == b"ok":
+        result["a"] = b""
+    return result
+--- end

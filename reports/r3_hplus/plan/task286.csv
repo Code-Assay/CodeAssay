@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,none,,two_readings,"reading 1: the annotation asks for a float object, so an int of the same value (-1 for -1.0) is wrong; reading 2: the annotation names a number, and the example states the result with ==, which an int of the same value meets"
+8,test,test_rule08_result_has_12_decimals,,"the expected values were computed with exact fractions outside the solution; both are far from a rounding boundary at the 12th decimal"
+10,test,test_rule10_fewer_than_two_elements_raise_value_error,,the two empty lists are the input on which the variant differs
+11,test,test_rule11_spearman_raises_value_error_for_nan,,
+15,test,test_rule15_rank_average_raises_value_error_for_nan,,
+16,test,test_rule16_value_that_is_no_number_raises_type_error,,asserted for both functions since the sentence names no function
+17,none,,two_readings,"reading 1: bool is among the values that raise TypeError; reading 2: 'an int or float (bool included)' means that a bool counts as an int, so a bool value is accepted"

@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+5,test,test_rule05_samples_that_are_not_a_list_raise_type_error,,the input that tells the variant apart is a tuple of pairs
+6,test,test_rule06_pair_entry_that_is_not_a_number_raises_type_error,,the input that tells the variant apart has the string in a pair after the end of the window
+7,test,test_rule07_bool_entries_of_a_pair_raise_type_error,,
+8,test,test_rule08_non_finite_timestamp_raises_value_error,,
+9,test,test_rule09_non_finite_start_raises_value_error,,only the NaN start tells the variant apart; an infinite start raises ValueError through rules 12 and 13 too
+10,test,test_rule10_non_finite_end_raises_value_error,,
+12,test,test_rule12_no_sample_at_or_before_start_raises_value_error,,one of the three inputs is the empty list
+13,test,test_rule13_end_not_after_start_raises_value_error,,

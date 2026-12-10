@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule03_new_attribute_cannot_be_assigned,stated,"assigning to any attribute of a Glyph, existing or new, raises AttributeError",
+test_rule05_width_class_f_doubles_the_size,stated,returns size * 2 when unicodedata.east_asian_width(char) is 'W' or 'F',
+test_rule07_width_class_n_keeps_the_size,stated,"size * 1 for every other width class (including 'A', 'N', 'Na', and 'H')",
+test_rule09_width_class_h_keeps_the_size,stated,"size * 1 for every other width class (including 'A', 'N', 'Na', and 'H')",
+test_rule11_second_font_gets_a_new_glyph,stated,a new Glyph the first time a key is seen,
+test_rule12_second_size_gets_a_new_glyph,stated,a new Glyph the first time a key is seen,
+test_rule14_count_cannot_be_changed_by_assignment,stated,The read only property count -> int,
+test_rule18_longer_string_raises_value_error,stated,"the empty string, a longer string, or a non string value raises ValueError and creates nothing",
+test_rule19_non_string_char_raises_value_error,stated,"the empty string, a longer string, or a non string value raises ValueError and creates nothing",

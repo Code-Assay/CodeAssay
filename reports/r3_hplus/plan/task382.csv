@@ -1,0 +1,19 @@
+rule,action,test,reason,note
+3,test,test_rule03_octet_with_a_leading_zero_is_refused,,"each refused text is a valid block once the extra zero is taken away, so that only the leading zero can be the reason"
+6,test,test_rule06_parse_cidr_returns_network_int_and_prefix,,
+9,test,test_rule09_trailing_newline_in_octet_or_prefix_is_malformed,,
+11,test,test_rule11_value_that_is_not_a_str_raises_type_error,,
+12,test,test_rule12_subnet_info_network_entry,,the description names the entry and does not define it; the test takes the ordinary meaning (the address of the block)
+14,test,test_rule14_subnet_info_netmask_entry,,the description names the entry and gives its value only for n equal to 32; the test takes the ordinary meaning (n leading one bits)
+16,test,test_rule16_hosts_of_a_block_up_to_slash_30,,
+17,test,test_rule17_host_count_of_a_block_up_to_slash_30,,
+18,test,test_rule18_hosts_of_a_slash_31,,
+19,test,test_rule19_host_count_of_a_slash_31,,
+20,test,test_rule20_addresses_of_a_slash_32_are_all_equal,,
+21,test,test_rule21_host_count_of_a_slash_32,,
+28,test,test_rule28_new_prefix_that_is_not_an_int_raises_type_error,,"every value lies in the range of the prefix (or is None), so that only TypeError can be meant"
+29,test,test_rule29_new_prefix_that_is_a_bool_raises_type_error,,"the blocks are /0 and /1, so that the bool read as 0 or 1 is not below the prefix and only TypeError can be meant"
+31,test,test_rule31_new_prefix_equal_to_the_prefix_gives_the_single_block,,
+32,test,test_rule32_summarize_refuses_a_block_that_does_not_parse,,
+35,test,test_rule35_neighbours_with_different_parents_are_not_merged,,
+36,test,test_rule36_merging_goes_on_until_nothing_merges,,

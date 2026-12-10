@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule04_key_field_is_pbkdf2_hmac_sha256_of_password_salt_and_iterations,stated,"hash_password derives a 32-byte key with hashlib.pbkdf2_hmac('sha256', password UTF-8, salt, iterations) and returns 'pbkdf2-sha256$' + str(iterations) + '$' + salt hex + '$' + key hex",
+test_rule05_password_outside_ascii_is_encoded_as_utf8,stated,"hashlib.pbkdf2_hmac('sha256', password UTF-8, salt, iterations)",
+test_rule09_without_salt_and_rng_the_salt_is_16_random_bytes,stated,"when salt is None it uses 16 bytes from rng(16), where rng defaults to secrets.token_bytes",
+test_rule13_memoryview_or_list_salt_raises_type_error,stated,a non-bytes salt (bytearray included) raises TypeError,
+test_rule15_stored_string_with_five_two_or_one_field_raises_value_error,stated,"verify_password parses the stored string (exactly four dollar-separated fields with the known scheme, an integer iteration count, and valid hex; ValueError otherwise)",
+test_rule16_stored_string_with_another_scheme_raises_value_error,stated,"verify_password parses the stored string (exactly four dollar-separated fields with the known scheme, an integer iteration count, and valid hex; ValueError otherwise)",
+test_rule17_stored_string_with_a_count_that_is_no_integer_raises_value_error,stated,"verify_password parses the stored string (exactly four dollar-separated fields with the known scheme, an integer iteration count, and valid hex; ValueError otherwise)",
+test_rule18_stored_string_with_a_field_that_is_not_hex_raises_value_error,stated,"verify_password parses the stored string (exactly four dollar-separated fields with the known scheme, an integer iteration count, and valid hex; ValueError otherwise)",
+test_rule20_wrong_password_or_changed_key_does_not_verify,stated,"verify_password(password: str, stored: str) -> bool ... recomputes the key with the stored salt and iterations, and compares with hmac.compare_digest",
+test_rule22_wrong_password_gives_false_and_none,stated,"verify_and_upgrade returns (False, None) when verification fails",
+test_rule23_right_password_and_count_not_lower_than_target_gives_true_and_none,stated,"(True, None) when it succeeds and no rehash is needed ... needs_rehash returns True when the stored iteration count is lower than iterations",

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule06_leftmost_among_equally_long_repeats,stated,"""returns the longest substring that occurs at least twice, choosing the leftmost occurrence among equally long candidates""",
+test_rule07_no_repeated_character_gives_empty_string,stated,"""or '' when no character repeats""",
+test_rule12_suffix_array_of_empty_text,stated,"""an empty text returns [] from suffix_array and lcp_array""",
+test_rule13_lcp_array_of_empty_text,stated,"""an empty text returns [] from suffix_array and lcp_array""",
+test_rule14_longest_repeated_substring_of_empty_text,stated,"""an empty text returns [...] '' from longest_repeated_substring""",
+test_rule15_count_occurrences_in_empty_text,stated,"""an empty text returns [...] 0 from count_occurrences"" and ""an empty pattern returns 0""",

@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+3,test,test_rule03_python_apply_tag_raises_yaml_error,,the tags name builtins.abs and builtins.len so that a program that executes them does no harm
+4,test,test_rule04_custom_tag_raises_yaml_error,,two local tags and the Python tag !!python/tuple which the full loader of yaml.load constructs; the variant differs on the two local tags
+5,test,test_rule05_keys_come_out_sorted,,the order of the keys is read from the parsed output so that the test does not depend on the separators
+10,test,test_rule10_datetime_becomes_a_json_string,,the test accepts a space or a T between date and time since the description does not fix the form
+11,test,test_rule11_empty_file_gives_null,,the rule has one input (the empty file) and the public test uses it too

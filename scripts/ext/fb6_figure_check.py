@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare every plotted value of Figures 4 to 10 with the table cell or output file it stands for.
+"""Compare every plotted value of the seven figures that show data with the table cell or output file it stands for.
 
 The figure code (`scripts/ext/make_figures.py --data reports/r3_fb6`) writes one file per figure with the
 values it hands to the drawing calls (`figdata_<name>.csv`). This script reads these files and compares
@@ -11,19 +11,22 @@ values it hands to the drawing calls (`figdata_<name>.csv`). This script reads t
                        plotted value, rounded once under the rule of scripts/ext/fb6_rounding.py, with the
                        value that the claims file records as printed in the table;
   where no table       with a second computation from the task-level table reports/r3/r3_cells.csv
-  prints the value     (Figure 4, cells of the heat map; Figure 8, bars), as exact ratios of counts.
+  prints the value     (fig:categories, cells of the heat map; fig:difficulty, bars), as exact ratios of counts.
+
+The figures are named by their LaTeX labels. The numbers are those of the final text: 4 to 7 in the article and
+S1 to S3 in the online supplement (reports/r3_fb6/TABLES_AND_FIGURES.md).
 
 Figure  label            compared with
-  4     fig:categories   each of the 380 cells with r3_cells.csv; the mean over the models of a tier and over
+  S1    fig:categories   each of the 380 cells with r3_cells.csv; the mean over the models of a tier and over
                          all 19 models with the 80 cells of tab:catresults (the table gives categories by tier,
                          the figure gives categories by model, so they share these means)
-  5     fig:prompt       difference and both interval limits with tab:correctness
-  6     fig:stability    the three segments with tab:reliability
-  7     fig:bridge       conference run, mean, lowest and highest run with tab:bridge
-  8     fig:difficulty   bar heights and counts with reports/r3_fb5/fig8_difficulty_bins.csv and with a count
-                         from r3_cells.csv
-  9     fig:v1v2         both points with tab:correctness
-  10    fig:crossbench   the three pass rates with tab:crossbench
+  4     fig:prompt       difference and both interval limits with tab:correctness
+  5     fig:stability    the three segments with tab:reliability
+  S2    fig:bridge       conference run, mean, lowest and highest run with tab:bridge
+  6     fig:difficulty   bar heights and counts with reports/r3_fb5/fig8_difficulty_bins.csv and with a count
+                         from r3_cells.csv (the name of that file keeps the figure number of an earlier text)
+  S3    fig:v1v2         both points with tab:correctness
+  7     fig:crossbench   the three pass rates with tab:crossbench
 
 Reads   reports/r3_fb6/figdata_*.csv, reports/r3_fb5/audit_claims.csv and the source files named there,
         reports/r3/r3_cells.csv, reports/r3_fb5/fig8_difficulty_bins.csv

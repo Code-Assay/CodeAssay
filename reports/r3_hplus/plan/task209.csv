@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+1,test,test_rule01_apply_returns_none,,the rule is only the return annotation of the signature
+13,test,test_rule13_deposit_amount_must_be_greater_than_zero,,0 is the boundary and the public test uses it too; the other amounts differ
+14,test,test_rule14_withdrawal_amount_must_be_greater_than_zero,,"the account holds 40, so the amounts are rejected by this rule and not by the balance"
+16,test,test_rule16_withdrawing_exactly_the_balance_is_allowed,,asserts that the withdrawal raises nothing and that the balance is 0 after it
+18,test,test_rule18_unknown_type_raises_value_error,,"the events come after 'opened', where no other rule rejects them"
+21,test,test_rule21_opened_without_owner_key_raises_value_error,,the event without any further key is the input of the public test; the second event has another key in place of 'owner'
+22,test,test_rule22_changing_the_returned_history_does_not_change_the_account,,"reads balance, version, owner and history() after the returned list was changed"
+23,test,test_rule23_history_holds_the_applied_events,,compares the events without their order (rule 24 has the order)
+24,test,test_rule24_history_is_in_the_order_of_the_calls,,
+25,test,test_rule25_replay_applies_each_event,,"one valid list, two invalid lists and the empty list; the description names all three as results of this rule; the variant differs on the invalid lists"

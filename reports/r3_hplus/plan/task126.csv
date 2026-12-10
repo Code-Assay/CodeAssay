@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_low_handler_limit_of_100_is_exclusive,,the rule fixes the amounts 99 and 100 which the public test also passes; here on a lone handler where None for 100 rests on rule 6
+3,test,test_rule03_mid_handler_takes_100_and_stops_before_1000,,both limits of the range on a lone handler; None for an amount outside the range rests on rule 6
+4,test,test_rule04_high_handler_takes_1000,,lone handler; None for 999 rests on rule 6

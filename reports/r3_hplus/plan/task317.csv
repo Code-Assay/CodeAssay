@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+3,test,test_rule03_insert_returns_none,,the rule is only the return annotation of the signature
+5,test,test_rule05_delete_returns_none,,the rule is only the return annotation of the signature
+7,test,test_rule07_non_int_pos_or_length_raises_type_error,,"the variant fails on delete(0, 0.0) only; for the other three inputs Python raises TypeError without a check"
+8,test,test_rule08_bool_pos_or_length_raises_type_error,,
+9,test,test_rule09_text_that_is_not_str_raises_type_error,,
+10,test,test_rule10_pos_outside_the_text_raises_index_error,,
+12,test,test_rule12_delete_that_ends_past_the_text_raises_index_error,,
+13,test,test_rule13_empty_insert_records_no_command,,"asserts only that no command is recorded; that the redo stack is kept is not asserted, since ""any new edit clears the redo stack"" could be read to cover an empty insert"
+14,test,test_rule14_delete_of_length_zero_records_no_command,,asserts only that no command is recorded
+17,test,test_rule17_insert_after_delete_is_a_command_of_its_own,,"the first buffer fails on the variant; the second (an insert at the pos of the delete) is a further case of the rule"
+18,test,test_rule18_insert_at_another_pos_does_not_merge,,"the first buffer fails on the variant; the second has a pos behind the run of the command on top"

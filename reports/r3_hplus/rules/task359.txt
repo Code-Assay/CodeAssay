@@ -1,0 +1,304 @@
+task: task359
+=== rule 1
+kind: behavior
+quote: verify_password(password: str, stored: str) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_wrong_password_fails_and_no_upgrade, test_default_iteration_count_is_two_hundred_thousand
+note: the return annotation of the signature; the variant returns the int 1 or 0
+--- find
+    return hmac.compare_digest(_derive(password, salt, iterations), key)
+--- replace
+    return int(hmac.compare_digest(_derive(password, salt, iterations), key))
+--- end
+=== rule 2
+kind: behavior
+quote: needs_rehash(stored: str, iterations: int = 200000) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_needs_rehash_boundary; public: test_default_iteration_count_is_two_hundred_thousand
+note: the return annotation of the signature; the variant returns the int 1 or 0
+--- find
+    return _parse(stored)[0] < iterations
+--- replace
+    return int(_parse(stored)[0] < iterations)
+--- end
+=== rule 3
+kind: behavior
+quote: The only supported scheme is 'pbkdf2-sha256' (ValueError for any other)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_scheme_password_iterations_and_salt; public: -
+--- find
+    if scheme != SCHEME:
+        raise ValueError(f"unsupported scheme: {scheme!r}")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: hash_password derives a 32-byte key with hashlib.pbkdf2_hmac('sha256', password UTF-8, salt, iterations)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stored_format_and_key_value
+note: the variant derives the key with sha512 (still 32 bytes), in hash_password and in verify_password alike, so its own hashes still verify; differs on the key field of every hash. The length of 32 bytes is the default of pbkdf2_hmac for sha256 and is not a rule of its own
+--- find
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations, dklen=32)
+--- replace
+    return hashlib.pbkdf2_hmac("sha512", password.encode("utf-8"), salt, iterations, dklen=32)
+--- end
+=== rule 5
+kind: behavior
+quote: password UTF-8
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: UTF-8 is the default of str.encode, so the variant takes another encoding (latin-1), which gives the same bytes for ASCII passwords; differs on the key of hash_password('é', iterations=1000, salt=bytes(16))
+--- find
+    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations, dklen=32)
+--- replace
+    return hashlib.pbkdf2_hmac("sha256", password.encode("latin-1"), salt, iterations, dklen=32)
+--- end
+=== rule 6
+kind: behavior
+quote: returns 'pbkdf2-sha256$' + str(iterations) + '$' + salt hex + '$' + key hex
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_random_salt_from_rng_and_default_length, test_upgraded_hash_verifies_and_uses_target_iterations; public: test_stored_format_and_key_value
+note: the variant separates the four fields with ':'; verify_password then rejects the hashes of the variant, by necessity
+--- find
+    return f"{SCHEME}${iterations}${salt.hex()}${key.hex()}"
+--- replace
+    return f"{SCHEME}:{iterations}:{salt.hex()}:{key.hex()}"
+--- end
+=== rule 7
+kind: behavior
+quote: when salt is None it uses [...] bytes from rng
+read: hidden=yes public=no
+read_tests: hidden: test_random_salt_from_rng_and_default_length, test_worked_example; public: -
+note: the variant ignores a given rng and always takes secrets.token_bytes
+--- find
+        salt = (rng or secrets.token_bytes)(16)
+--- replace
+        salt = secrets.token_bytes(16)
+--- end
+=== rule 8
+kind: behavior
+quote: 16 bytes from rng(16)
+read: hidden=yes public=no
+read_tests: hidden: test_random_salt_from_rng_and_default_length, test_worked_example; public: -
+note: the variant asks for 32 bytes
+--- find
+        salt = (rng or secrets.token_bytes)(16)
+--- replace
+        salt = (rng or secrets.token_bytes)(32)
+--- end
+=== rule 9
+kind: behavior
+quote: where rng defaults to secrets.token_bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no default and calls rng as given; differs on hash_password('pw', iterations=1000), which raises TypeError in the variant. No test calls hash_password without a salt and without rng, and no test reaches the rehash of verify_and_upgrade without rng
+--- find
+        salt = (rng or secrets.token_bytes)(16)
+--- replace
+        salt = rng(16)
+--- end
+=== rule 10
+kind: behavior
+quote: An empty password raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_scheme_password_iterations_and_salt; public: -
+--- find
+    if not isinstance(password, str) or not password:
+--- replace
+    if not isinstance(password, str):
+--- end
+=== rule 11
+kind: behavior
+quote: iterations below 1000 [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_scheme_password_iterations_and_salt; public: -
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1000:
+--- replace
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+--- end
+=== rule 12
+kind: behavior
+quote: (or bool) raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_scheme_password_iterations_and_salt; public: -
+note: without the check for bool, True and False are below 1000 and still raise ValueError, so the variant raises another exception type (TypeError) for a bool
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1000:
+--- replace
+    if isinstance(iterations, bool):
+        raise TypeError("iterations must be an int >= 1000")
+    if not isinstance(iterations, int) or iterations < 1000:
+--- end
+=== rule 13
+kind: behavior
+quote: a non-bytes salt [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no general check and keeps the check for bytearray (rule 14). For a str salt hashlib still raises TypeError, so the variant differs from the reference only for other objects with the buffer interface, for example hash_password('pw', iterations=1000, salt=memoryview(bytes(16))), which returns a hash in the variant
+--- find
+    if not isinstance(salt, bytes):
+--- replace
+    if isinstance(salt, bytearray):
+--- end
+=== rule 14
+kind: behavior
+quote: (bytearray included)
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_salt_raises_type_error; public: -
+--- find
+    if not isinstance(salt, bytes):
+--- replace
+    if not isinstance(salt, (bytes, bytearray)):
+--- end
+=== rule 15
+kind: behavior
+quote: exactly four dollar-separated fields [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_stored_hashes_raise_value_error
+note: the variant does not count the fields: a string with more fields is accepted, a string with fewer fields raises IndexError; differs on verify_password('pw', h + '$00') for a valid h
+--- find
+    if len(parts) != 4 or parts[0] != SCHEME or not parts[1].isdigit():
+--- replace
+    if parts[0] != SCHEME or not parts[1].isdigit():
+--- end
+=== rule 16
+kind: behavior
+quote: with the known scheme [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_stored_hashes_raise_value_error
+note: differs on verify_password('pw', 'sha1$1000$00$00'), which returns False in the variant
+--- find
+    if len(parts) != 4 or parts[0] != SCHEME or not parts[1].isdigit():
+--- replace
+    if len(parts) != 4 or not parts[1].isdigit():
+--- end
+=== rule 17
+kind: behavior
+quote: an integer iteration count [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_stored_hashes_raise_value_error
+note: without the check int() still raises ValueError for a count such as 'x', and differs from the reference only for counts such as '+1000', on which the description is open; so the variant raises another exception type (TypeError) for a count that is not a run of digits; differs on verify_password('pw', 'pbkdf2-sha256$x$00$00')
+--- find
+    if len(parts) != 4 or parts[0] != SCHEME or not parts[1].isdigit():
+--- replace
+    if len(parts) == 4 and parts[0] == SCHEME and not parts[1].isdigit():
+        raise TypeError("malformed stored hash")
+    if len(parts) != 4 or parts[0] != SCHEME:
+--- end
+=== rule 18
+kind: behavior
+quote: and valid hex; ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_stored_hashes_raise_value_error
+note: without the try block bytes.fromhex still raises ValueError, so the variant raises another exception type (TypeError); differs on verify_password('pw', 'pbkdf2-sha256$1000$zz$00')
+--- find
+        raise ValueError("malformed stored hash") from None
+--- replace
+        raise TypeError("malformed stored hash") from None
+--- end
+=== rule 19
+kind: behavior
+quote: recomputes the key with the stored salt and iterations
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_upgraded_hash_verifies_and_uses_target_iterations, test_different_salts_give_different_hashes; public: -
+note: the variant recomputes with 200000 iterations whatever the stored count is; every public test that expects True from verify_password stores 200000 iterations
+--- find
+    return hmac.compare_digest(_derive(password, salt, iterations), key)
+--- replace
+    return hmac.compare_digest(_derive(password, salt, 200000), key)
+--- end
+=== rule 20
+kind: behavior
+quote: and compares with hmac.compare_digest
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_password_fails_and_no_upgrade
+note: the variant recomputes the key, does not compare it, and returns True; differs on verify_password('wrong', h) for a hash h of another password. No hidden test passes a wrong password
+--- find
+    return hmac.compare_digest(_derive(password, salt, iterations), key)
+--- replace
+    _derive(password, salt, iterations)
+    return True
+--- end
+=== rule 21
+kind: behavior
+quote: needs_rehash returns True when the stored iteration count is lower than iterations
+read: hidden=yes public=yes
+read_tests: hidden: test_needs_rehash_boundary, test_upgraded_hash_verifies_and_uses_target_iterations; public: test_default_iteration_count_is_two_hundred_thousand, test_upgrade_not_needed_returns_none
+note: the variant returns True for an equal count as well
+--- find
+    return _parse(stored)[0] < iterations
+--- replace
+    return _parse(stored)[0] <= iterations
+--- end
+=== rule 22
+kind: behavior
+quote: verify_and_upgrade returns (False, None) when verification fails
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_password_fails_and_no_upgrade
+note: the variant goes on after a failed verification; differs on verify_and_upgrade('wrong', h, iterations=2000) for a hash h of another password with 1000 iterations
+--- find
+    if not verify_password(password, stored):
+        return False, None
+--- replace
+    verify_password(password, stored)
+--- end
+=== rule 23
+kind: behavior
+quote: (True, None) when it succeeds and no rehash is needed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_upgrade_not_needed_returns_none
+note: the variant makes a new hash after every successful verification; differs on verify_and_upgrade('pw', h) for a hash h with 200000 iterations
+--- find
+    if not needs_rehash(stored, iterations):
+        return True, None
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: and (True, new_stored) [...] otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_upgraded_hash_verifies_and_uses_target_iterations; public: -
+note: the variant returns (True, None) when a rehash is needed
+--- find
+    return True, hash_password(password, iterations=iterations, rng=rng)
+--- replace
+    return True, None
+--- end
+=== rule 25
+kind: behavior
+quote: with a fresh salt from rng
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant does not pass rng on, so the salt of the new hash comes from secrets.token_bytes
+--- find
+    return True, hash_password(password, iterations=iterations, rng=rng)
+--- replace
+    return True, hash_password(password, iterations=iterations)
+--- end
+=== rule 26
+kind: behavior
+quote: at the target iterations
+read: hidden=yes public=no
+read_tests: hidden: test_upgraded_hash_verifies_and_uses_target_iterations; public: -
+note: the variant makes the new hash with 200000 iterations whatever the target is
+--- find
+    return True, hash_password(password, iterations=iterations, rng=rng)
+--- replace
+    return True, hash_password(password, rng=rng)
+--- end
+=== rule 27
+kind: example
+quote: Example: h = hash_password('pw', iterations=100000, salt=bytes(16)); verify_password('pw', h) is True; needs_rehash(h) is True; verify_and_upgrade('pw', h, rng=lambda n: b'\x01' * n)[1] starts with 'pbkdf2-sha256$200000$' + '01' * 16
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns False from needs_rehash for the stored string of the example
+--- append
+_reference = needs_rehash
+
+
+def needs_rehash(stored, iterations=200000):
+    if iterations == 200000 and isinstance(stored, str) and stored.startswith("pbkdf2-sha256$100000$" + "00" * 16 + "$"):
+        return False
+    return _reference(stored, iterations)
+--- end

@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule09_single_leaf_root_is_its_leaf_hash,stated,a single leaf's root is its leaf hash,
+test_rule16_single_leaf_has_an_empty_proof,stated,a single leaf has an empty proof,
+test_rule17_index_out_of_range_raises_index_error,stated,an index outside 0 .. len(leaves) - 1 raises IndexError,
+test_rule21_unknown_side_raises_value_error,stated,raises ValueError for a side other than 'L' or 'R',
+test_rule22_sibling_of_another_length_raises_value_error,stated,"or a sibling that is not exactly 64 hex characters 0-9, a-f, or A-F",
+test_rule23_sibling_with_other_characters_raises_value_error,stated,"or a sibling that is not exactly 64 hex characters 0-9, a-f, or A-F",
+test_rule24_uppercase_sibling_is_accepted,stated,"or a sibling that is not exactly 64 hex characters 0-9, a-f, or A-F",
+test_rule26_other_leaf_types_raise_type_error,stated,Elements of leaves and the leaf given to verify_proof must be bytes; bytearray or any other type raises TypeError,

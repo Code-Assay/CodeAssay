@@ -1,0 +1,18 @@
+rule,action,test,reason,note
+7,test,test_rule07_async_for_loop_counts,,the async for stands inside an async def as in valid Python; so the test also needs rule 25 (an async def is inspected)
+8,test,test_rule08_while_loop_counts,,
+11,test,test_rule11_each_if_clause_of_a_comprehension_counts,,list and dict and set comprehensions; no generator expression
+13,test,test_rule13_boolean_expression_with_or_counts,,
+17,test,test_rule17_with_statement_adds_nothing,,
+18,test,test_rule18_finally_adds_nothing,,
+19,test,test_rule19_assert_adds_nothing,,
+20,test,test_rule20_code_of_a_nested_def_is_excluded,,the test asserts the entry of the enclosing function only
+21,test,test_rule21_code_of_a_nested_async_def_is_excluded,,the test asserts the entry of the enclosing function only
+22,test,test_rule22_code_of_a_lambda_is_excluded,,
+23,test,test_rule23_code_of_a_nested_class_is_excluded,,the test asserts the entry of the enclosing function only
+24,test,test_rule24_nested_function_has_its_own_entry,,the test asserts the entries of the nested functions only
+25,test,test_rule25_async_def_is_inspected,,
+28,test,test_rule28_result_is_sorted_by_line,,a program that collects the functions in the order of the lines passes without a sort; the variant returns them level by level
+29,test,test_rule29_result_is_in_ascending_order,,
+30,none,,no_input,two function definitions cannot start on the same line of valid Python (a def cannot follow a semicolon or a colon on the same line); so two entries never have the same lineno and the second sort key has no effect
+32,test,test_rule32_worked_example,,the source string of the example without a newline at the end

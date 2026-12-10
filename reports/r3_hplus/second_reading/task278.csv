@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule01_arguments_are_validated_before_an_empty_or_short_list_returns,stated,"ema validates its arguments first [...] After validation, an empty list returns []",
+test_rule03_warmup_below_one_raises_value_error,stated,"warmup must be at least 1, otherwise it raises ValueError",
+test_rule04_bool_element_raises_type_error,stated,"every element of values must be an int or a float, and a bool or any other type raises TypeError",
+test_rule05_element_of_another_type_raises_type_error,stated,"every element of values must be an int or a float, and a bool or any other type raises TypeError",
+test_rule07_fewer_values_than_warmup_gives_a_list_of_none,stated,If values has fewer than warmup elements the result is a list of None of the same length,
+test_rule13_recurrence_goes_on_from_the_unrounded_value,stated,the rounding applies to the output only and is not fed back into the recurrence,
+test_rule14_span_below_one_raises_value_error,stated,ema_span raises ValueError when span < 1,
+test_rule15_ema_span_uses_alpha_two_over_span_plus_one,stated,"and otherwise returns ema(values, 2 / (span + 1), 1)",

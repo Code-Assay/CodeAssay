@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule07_names_that_are_sql_keywords_are_quoted,stated,"table, key, and all record keys must be valid identifiers matching [A-Za-z_][A-Za-z0-9_]*, are double-quoted when interpolated",

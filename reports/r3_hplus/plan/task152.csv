@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+2,test,test_rule02_file_is_read_as_utf8,,the file is written as UTF-8 by the test and holds two characters outside ASCII
+3,test,test_rule03_whitespace_around_a_line_is_stripped,,"an indented comment line, a line of whitespace, and a line with spaces before the key and after the closing quote"
+4,test,test_rule04_empty_lines_are_skipped,,
+5,test,test_rule05_lines_that_begin_with_a_hash_are_skipped,,
+7,test,test_rule07_line_is_split_on_the_first_equals_sign,,
+9,test,test_rule09_whitespace_around_the_key_is_stripped,,whitespace between the key and the '=' and between the export prefix and the key
+11,test,test_rule11_key_that_does_not_match_the_pattern_raises,,"two keys with a first character outside the pattern, and one key (MY-KEY) with a later character outside it, which reads the statement as a match of the whole key"
+12,test,test_rule12_quote_after_whitespace_does_not_make_a_quoted_value,,"the right-hand side has a space before the opening quote, so by the stated order it is unquoted and the value keeps the quote characters"
+15,test,test_rule15_backslash_t_becomes_a_tab,,
+16,test,test_rule16_backslash_r_becomes_a_carriage_return,,
+17,test,test_rule17_two_backslashes_become_one,,"no backslash pair stands in front of n, t, r or a quote, so the result does not depend on the order in which a program replaces the sequences"
+18,test,test_rule18_backslash_quote_becomes_a_double_quote,,
+23,test,test_rule23_value_ends_before_the_first_comment_hash,,
+24,test,test_rule24_hash_at_the_start_of_the_value_starts_a_comment,,
+27,test,test_rule27_path_that_does_not_exist_raises_file_not_found_error,,

@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+7,test,test_rule07_lower_rank_is_rounded_up,,"products 1.5, 12.5 and 2.5, where ceil and floor differ; the expected value is computed with the stated calls on a rng of the same seed"
+8,test,test_rule08_upper_rank_is_rounded_up,,"products 28.5, 37.5 and 22.5, where ceil and floor differ; the expected value is computed with the stated calls on a rng of the same seed"
+12,test,test_rule12_rank_below_one_is_treated_as_one,,"confidence 0.999999999999 with 20 resamples: the product is about 1e-11, which rounds to 0; a program that does not round gets rank 1 from ceil, so the expected value is the same under both"
+14,test,test_rule14_empty_sample_raises_value_error,,"the statistics len and sum accept an empty list, so the error cannot come from the statistic"
+15,test,test_rule15_tuple_sample_raises_value_error,,
+17,test,test_rule17_resample_count_below_one_raises_value_error,,
+20,test,test_rule20_confidence_outside_the_open_interval_raises_value_error,,the two ends are inputs of the public test too (there as ints)
+21,test,test_rule21_statistic_that_is_not_callable_raises_type_error,,
+22,test,test_rule22_exception_of_statistic_propagates_unchanged,,"""unchanged"" is read as the same exception object"
+23,none,,two_readings,"reading 1: the result must have the type float; reading 2: the annotation names the kind of number, and an int of the same value (0 for a sample of equal values) meets it"

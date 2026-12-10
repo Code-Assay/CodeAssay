@@ -1,0 +1,373 @@
+task: task231
+=== rule 1
+kind: behavior
+quote: Rows form a group when they have equal values in every column of key_columns
+read: hidden=yes public=no
+read_tests: hidden: test_multi_column_key_only_merges_full_matches; public: -
+note: the variant groups by the first key column only; every public test has one key column
+--- find
+            groups.setdefault(tuple(row[1:]), []).append(row[0])
+--- replace
+            groups.setdefault(tuple(row[1:2]), []).append(row[0])
+--- end
+=== rule 2
+kind: behavior
+quote: where NULL values count as equal to each other
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_null_key_values_form_a_group
+note: the variant puts a row with NULL in a key column into a group of its own; differs on users (1, NULL), (2, NULL), where the reference deletes row 1 and the variant deletes nothing
+--- find
+            groups.setdefault(tuple(row[1:]), []).append(row[0])
+--- replace
+            groups.setdefault(tuple(row[1:]) if None not in row[1:] else (object(),), []).append(row[0])
+--- end
+=== rule 3
+kind: behavior
+quote: one row is kept, the one with the largest id when keep is 'max_id'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multi_column_key_only_merges_full_matches; public: test_group_of_three_keeps_one_and_remaps_all_children, test_two_groups_and_two_child_tables
+note: the variant keeps the smallest id for both values of keep
+--- find
+            kept = max(ids) if keep == "max_id" else min(ids)
+--- replace
+            kept = min(ids)
+--- end
+=== rule 4
+kind: behavior
+quote: and the one with the smallest id when keep is 'min_id'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keep_min_id
+note: the variant keeps the largest id for both values of keep; differs on every call with keep='min_id' on a table with duplicates. No hidden test passes keep='min_id'
+--- find
+            kept = max(ids) if keep == "max_id" else min(ids)
+--- replace
+            kept = max(ids)
+--- end
+=== rule 5
+kind: behavior
+quote: and the other rows are deleted
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multi_column_key_only_merges_full_matches; public: test_keep_min_id, test_group_of_three_keeps_one_and_remaps_all_children
+note: the variant deletes no row. "groups with a single row are left alone" follows from this sentence (it speaks of groups with two or more rows) and is no rule of its own. partial: every group of the hidden tests has two rows, so "the other rows" is one row there
+--- find
+                cur = conn.execute(f"DELETE FROM {table_sql} WHERE id = ?", (old,))
+                result["deleted"] += cur.rowcount
+--- replace
+                pass
+--- end
+=== rule 6
+kind: behavior
+quote: Before deleting, every child table is repointed
+read: hidden=yes public=no
+read_tests: hidden: test_works_with_foreign_key_enforcement_on; public: -
+note: the stated order. The variant deletes the row first and updates the child rows after it; this differs on a connection with PRAGMA foreign_keys = ON, where the delete then fails. The description does not name this consequence
+--- find
+                for child_sql, col_sql in links:
+                    cur = conn.execute(
+                        f"UPDATE {child_sql} SET {col_sql} = ? WHERE {col_sql} = ?", (kept, old)
+                    )
+                    result["remapped"] += cur.rowcount
+                cur = conn.execute(f"DELETE FROM {table_sql} WHERE id = ?", (old,))
+                result["deleted"] += cur.rowcount
+--- replace
+                cur = conn.execute(f"DELETE FROM {table_sql} WHERE id = ?", (old,))
+                result["deleted"] += cur.rowcount
+                for child_sql, col_sql in links:
+                    cur = conn.execute(
+                        f"UPDATE {child_sql} SET {col_sql} = ? WHERE {col_sql} = ?", (kept, old)
+                    )
+                    result["remapped"] += cur.rowcount
+--- end
+=== rule 7
+kind: behavior
+quote: for every foreign key whose referenced table is table
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_groups_and_two_child_tables
+note: the variant also repoints foreign keys that reference another table; differs when a second parent table has a child row whose foreign key value equals a deleted id (public test: lines.product_id = 1 while user 1 is deleted)
+--- find
+            if fk[2].lower() == table.lower() and fk[4] in (None, "id"):
+--- replace
+            if fk[4] in (None, "id"):
+--- end
+=== rule 8
+kind: behavior
+quote: and whose referenced column is id
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also repoints a foreign key that references another column of the table; differs on users(id, email, code UNIQUE) with a child column REFERENCES users(code) whose value equals a deleted id. Every foreign key of both suites references id
+--- find
+            if fk[2].lower() == table.lower() and fk[4] in (None, "id"):
+--- replace
+            if fk[2].lower() == table.lower():
+--- end
+=== rule 9
+kind: behavior
+quote: (or is not named, which means the primary key)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant repoints only foreign keys that name the column id; differs on a child column declared REFERENCES users (no column), which the reference repoints and the variant leaves. Every foreign key of both suites names the column
+--- find
+            if fk[2].lower() == table.lower() and fk[4] in (None, "id"):
+--- replace
+            if fk[2].lower() == table.lower() and fk[4] == "id":
+--- end
+=== rule 10
+kind: behavior
+quote: every child row whose foreign key column holds a deleted id is updated to hold the kept id of its group
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_keep_min_id, test_group_of_three_keeps_one_and_remaps_all_children, test_two_groups_and_two_child_tables
+note: the variant updates no child row. "every child table" and "every foreign key" belong to this rule. partial: no hidden test has two child tables, or two foreign key columns in one child table. "with ids bound as parameters" has no stated consequence and is no rule
+--- find
+                for child_sql, col_sql in links:
+--- replace
+                for child_sql, col_sql in []:
+--- end
+=== rule 11
+kind: behavior
+quote: 'groups': <number of groups with two or more rows>
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multi_column_key_only_merges_full_matches; public: test_keep_min_id, test_no_duplicates_changes_nothing
+note: the variant counts every group, also those with one row. The "-> dict" of the signature repeats the sentence on the returned dict
+--- find
+            if len(ids) < 2:
+                continue
+            result["groups"] += 1
+--- replace
+            result["groups"] += 1
+            if len(ids) < 2:
+                continue
+--- end
+=== rule 12
+kind: behavior
+quote: 'deleted': <number of rows deleted>
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_keep_min_id, test_group_of_three_keeps_one_and_remaps_all_children
+note: the variant also counts the kept row of each group
+--- find
+            result["groups"] += 1
+--- replace
+            result["groups"] += 1
+            result["deleted"] += 1
+--- end
+=== rule 13
+kind: behavior
+quote: 'remapped': <number of child rows updated>
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_keep_min_id, test_group_of_three_keeps_one_and_remaps_all_children
+note: the variant leaves remapped at 0
+--- find
+                    result["remapped"] += cur.rowcount
+--- replace
+                    result["remapped"] += 0
+--- end
+=== rule 14
+kind: behavior
+quote: The whole operation runs inside one transaction that is committed at the end
+read: hidden=yes public=no
+read_tests: hidden: test_empty_table_returns_zero_counts, test_merge_on_an_idle_connection_commits_for_other_connections; public: -
+note: the variant does not commit, so the transaction it began stays open
+--- find
+        if started:
+            conn.commit()
+--- replace
+        if started:
+            pass
+--- end
+=== rule 15
+kind: behavior
+quote: if any statement fails the transaction is rolled back [...] leaving every table unchanged
+read: hidden=yes public=no
+read_tests: hidden: test_failure_rolls_back_everything; public: -
+note: the variant does not roll back. partial: in the hidden test the first statement that would change a row is the one that fails, so there is no change to undo, and the test fails on the variant only through conn.in_transaction
+--- find
+        if started:
+            conn.rollback()
+--- replace
+        if started:
+            pass
+--- end
+=== rule 16
+kind: behavior
+quote: and the error propagates
+read: hidden=yes public=yes
+read_tests: hidden: test_failure_rolls_back_everything; public: test_failure_inside_a_caller_transaction_undoes_only_the_merge
+note: the variant undoes the changes and returns None in place of the error
+--- find
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+        raise
+--- replace
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+        return None
+--- end
+=== rule 17
+kind: behavior
+quote: on success [...] the transaction stays open for the caller to commit
+read: hidden=yes public=no
+read_tests: hidden: test_success_inside_a_caller_transaction_leaves_it_open; public: -
+note: the variant commits the transaction of the caller. "runs inside a savepoint" and "the savepoint is released" are implementation; their stated consequences are this rule and rules 18 and 19
+--- find
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+        return result
+--- replace
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+            conn.commit()
+        return result
+--- end
+=== rule 18
+kind: behavior
+quote: on failure only this call's changes are undone
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failure_inside_a_caller_transaction_undoes_only_the_merge
+note: the variant undoes the whole transaction of the caller and begins a new one, so rule 19 stays intact; differs when the caller inserted a row before a call that fails (reference keeps the row, variant loses it). No hidden test has a failure inside a transaction of the caller
+--- find
+            conn.execute("ROLLBACK TO SAVEPOINT merge_duplicates")
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+--- replace
+            conn.rollback()
+            conn.execute("BEGIN")
+--- end
+=== rule 19
+kind: behavior
+quote: on failure [...] and the transaction stays open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_failure_inside_a_caller_transaction_undoes_only_the_merge
+note: the variant undoes the changes of the call and then commits the transaction of the caller; differs on the same input as rule 18 (conn.in_transaction is True in the reference and False in the variant)
+--- find
+            conn.execute("ROLLBACK TO SAVEPOINT merge_duplicates")
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+--- replace
+            conn.execute("ROLLBACK TO SAVEPOINT merge_duplicates")
+            conn.execute("RELEASE SAVEPOINT merge_duplicates")
+            conn.commit()
+--- end
+=== rule 20
+kind: behavior
+quote: Referenced table names in foreign keys are compared case-insensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_referenced_table_name_is_matched_case_insensitively
+note: the variant compares the names exactly; differs on a child column declared REFERENCES USERS(id) for the table users
+--- find
+            if fk[2].lower() == table.lower() and fk[4] in (None, "id"):
+--- replace
+            if fk[2] == table and fk[4] in (None, "id"):
+--- end
+=== rule 21
+kind: behavior
+quote: remapped counts one per child row and foreign key column that was changed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts a child row once, however many of its foreign key columns were changed; differs on a child row with two foreign key columns that both hold a deleted id (reference 2, variant 1). No test of either suite has two foreign key columns in one child table
+--- find
+        result = {"groups": 0, "deleted": 0, "remapped": 0}
+--- replace
+        result = {"groups": 0, "deleted": 0, "remapped": 0}
+        changed_rows = set()
+--- end
+--- find
+                    cur = conn.execute(
+                        f"UPDATE {child_sql} SET {col_sql} = ? WHERE {col_sql} = ?", (kept, old)
+                    )
+                    result["remapped"] += cur.rowcount
+--- replace
+                    for (rid,) in conn.execute(
+                        f"SELECT rowid FROM {child_sql} WHERE {col_sql} = ?", (old,)
+                    ).fetchall():
+                        changed_rows.add((child_sql, rid))
+                    conn.execute(
+                        f"UPDATE {child_sql} SET {col_sql} = ? WHERE {col_sql} = ?", (kept, old)
+                    )
+                    result["remapped"] = len(changed_rows)
+--- end
+=== rule 22
+kind: behavior
+quote: An empty table [...] returns {'groups': 0, 'deleted': 0, 'remapped': 0}
+read: hidden=yes public=no
+read_tests: hidden: test_empty_table_returns_zero_counts; public: -
+note: the variant returns None for a table without rows
+--- find
+        return result
+--- replace
+        return result if groups else None
+--- end
+=== rule 23
+kind: behavior
+quote: or a table without duplicates returns {'groups': 0, 'deleted': 0, 'remapped': 0}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_duplicates_changes_nothing
+note: the variant returns None for a table that has rows and no group of two or more; differs on users (1, 'a'), (2, 'b')
+--- find
+        return result
+--- replace
+        return result if (result["groups"] or not groups) else None
+--- end
+=== rule 24
+kind: behavior
+quote: table [...] must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_identifiers_raises_value_error
+note: the variant quotes the table name without a check; differs on table 'users; DROP TABLE users', where the variant raises sqlite3.OperationalError (no such table)
+--- find
+    table_sql = _ident(table)
+--- replace
+    table_sql = '"' + table + '"'
+--- end
+=== rule 25
+kind: behavior
+quote: every name in key_columns must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_identifiers_raises_value_error
+note: the variant quotes the names of the key columns without a check; differs on key_columns ['email; DROP TABLE orders'], where the variant raises no ValueError (SQLite reads the quoted name as a string, or reports a missing column)
+--- find
+    key_sql = ", ".join(_ident(c) for c in key_columns)
+--- replace
+    key_sql = ", ".join('"' + c + '"' for c in key_columns)
+--- end
+=== rule 26
+kind: behavior
+quote: an empty key_columns list raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_key_columns_raises_value_error
+note: without the check the query has no key column and SQLite raises sqlite3.OperationalError; differs on key_columns []
+--- find
+    if not key_columns:
+        raise ValueError("key_columns must not be empty")
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: keep other than 'max_id' or 'min_id' raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_keep_raises_value_error; public: -
+note: without the check another value of keep works like 'min_id'
+--- find
+    if keep not in ("max_id", "min_id"):
+        raise ValueError(f"unknown keep mode: {keep!r}")
+--- replace
+--- end
+=== rule 28
+kind: example
+quote: Example: users(id INTEGER PRIMARY KEY, email TEXT) holds (1, 'a@x'), (2, 'b@x'), (3, 'a@x') and orders(id INTEGER PRIMARY KEY, user_id INTEGER REFERENCES users(id)) holds (10, 1), (11, 3), (12, 2); merge_duplicates(conn, 'users', ['email']) returns {'groups': 1, 'deleted': 1, 'remapped': 1}; afterwards users holds (2, 'b@x') and (3, 'a@x') and orders holds (10, 3), (11, 3), (12, 2). With keep='min_id' the same call keeps user 1, deletes user 3, and changes order 11 to user 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_works_with_foreign_key_enforcement_on; public: test_keep_min_id
+note: the variant adds 1 to remapped when users and orders hold the rows of the example and the arguments are those of the example. The hidden test makes the first call of the example, the public test the call with keep='min_id'
+--- append
+_reference = merge_duplicates
+
+
+def merge_duplicates(conn, table, key_columns, keep="max_id"):
+    example = False
+    if table == "users" and key_columns == ["email"]:
+        try:
+            example = (
+                conn.execute("SELECT id, email FROM users ORDER BY id").fetchall()
+                == [(1, "a@x"), (2, "b@x"), (3, "a@x")]
+                and conn.execute("SELECT id, user_id FROM orders ORDER BY id").fetchall()
+                == [(10, 1), (11, 3), (12, 2)]
+            )
+        except sqlite3.Error:
+            example = False
+    result = _reference(conn, table, key_columns, keep)
+    if example:
+        result["remapped"] += 1
+    return result
+--- end

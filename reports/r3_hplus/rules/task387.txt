@@ -1,0 +1,468 @@
+task: task387
+=== rule 1
+kind: behavior
+quote: registers a periodic job
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_due_order_then_registration_order, test_next_run_at_is_minimum_due_time; public: test_cancel_removes_job_and_reports_flag, test_late_periodic_job_catches_up_one_interval_per_call, test_two_periodic_jobs_over_several_ticks
+note: the variant returns an id and does not keep the job. The opening words ("never sleeps and never reads the wall clock; every time value comes from calling clock()") are an instruction whose content is stated again by the rules on due times and on run_pending, so they are not a rule of their own
+--- find
+        return self._add(self._clock() + interval, interval, fn)
+--- replace
+        job_id = self._add(self._clock() + interval, interval, fn)
+        del self._jobs[job_id]
+        return job_id
+--- end
+=== rule 2
+kind: behavior
+quote: whose first due time is clock() plus interval
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_next_run_at_is_minimum_due_time, test_due_order_then_registration_order; public: test_periodic_job_is_not_due_before_first_interval, test_late_periodic_job_catches_up_one_interval_per_call
+note: the variant makes a periodic job due at once (first due time clock())
+--- find
+        return self._add(self._clock() + interval, interval, fn)
+--- replace
+        return self._add(self._clock(), interval, fn)
+--- end
+=== rule 3
+kind: behavior
+quote: and returns its job id
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_invalid_interval_and_delay_raise_value_error, test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_cancel_removes_job_and_reports_flag, test_job_ids_keep_increasing_after_cancel
+note: the variant registers the job and returns None from every
+--- find
+        return self._add(self._clock() + interval, interval, fn)
+--- replace
+        self._add(self._clock() + interval, interval, fn)
+        return None
+--- end
+=== rule 4
+kind: behavior
+quote: once(delay: float, fn: Callable[[], Any]) -> int
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error, test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_once_job_runs_once_and_is_removed, test_job_ids_keep_increasing_after_cancel
+note: the return annotation of the signature; the prose does not say what once returns. The variant registers the job and returns None from once
+--- find
+        return self._add(self._clock() + delay, None, fn)
+--- replace
+        self._add(self._clock() + delay, None, fn)
+        return None
+--- end
+=== rule 5
+kind: behavior
+quote: registers a one-shot job
+read: hidden=yes public=yes
+read_tests: hidden: test_due_order_then_registration_order, test_once_with_zero_delay_runs_immediately, test_next_run_at_is_minimum_due_time; public: test_once_job_runs_once_and_is_removed, test_later_selected_jobs_still_run_after_one_was_cancelled_mid_run
+note: the variant returns an id and does not keep the job
+--- find
+        return self._add(self._clock() + delay, None, fn)
+--- replace
+        job_id = self._add(self._clock() + delay, None, fn)
+        del self._jobs[job_id]
+        return job_id
+--- end
+=== rule 6
+kind: behavior
+quote: due at clock() plus delay
+read: hidden=yes public=yes
+read_tests: hidden: test_due_order_then_registration_order, test_next_run_at_is_minimum_due_time; public: test_once_job_runs_once_and_is_removed
+note: the variant makes a one-shot job due at clock(), whatever the delay
+--- find
+        return self._add(self._clock() + delay, None, fn)
+--- replace
+        return self._add(self._clock(), None, fn)
+--- end
+=== rule 7
+kind: behavior
+quote: Job ids are consecutive ints [...] in registration order
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error, test_due_order_then_registration_order, test_failing_job_is_removed_and_recorded; public: test_job_ids_keep_increasing_after_cancel, test_two_periodic_jobs_over_several_ticks
+note: the variant gives the ids 1, 3, 5. partial: no hidden test registers a job after a job was removed, so a program that takes the number of registered jobs plus one as the next id passes the hidden suite; the public test test_job_ids_keep_increasing_after_cancel covers that case
+--- find
+        self._next_id += 1
+--- replace
+        self._next_id += 2
+--- end
+=== rule 8
+kind: behavior
+quote: starting at 1
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_invalid_interval_and_delay_raise_value_error, test_due_order_then_registration_order; public: test_once_job_runs_once_and_is_removed, test_job_ids_keep_increasing_after_cancel
+note: the variant starts at 0
+--- find
+        self._next_id = 1
+--- replace
+        self._next_id = 0
+--- end
+=== rule 9
+kind: behavior
+quote: every raises ValueError unless interval is a finite int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant drops the type check of every; a str or None then raises TypeError from math.isfinite
+--- find
+        if not _is_number(interval) or interval <= 0:
+--- replace
+        if isinstance(interval, bool) or not math.isfinite(interval) or interval <= 0:
+--- end
+=== rule 10
+kind: behavior
+quote: (a bool [...] does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant accepts True as interval
+--- find
+        if not _is_number(interval) or interval <= 0:
+--- replace
+        if not isinstance(interval, (int, float)) or not math.isfinite(interval) or interval <= 0:
+--- end
+=== rule 11
+kind: behavior
+quote: NaN [...] does not count
+read: hidden=yes public=no
+read_tests: hidden: test_job_cancelling_a_later_selected_job_and_non_finite_times; public: -
+note: the variant accepts NaN as interval
+--- find
+        if not _is_number(interval) or interval <= 0:
+--- replace
+        if not isinstance(interval, (int, float)) or isinstance(interval, bool) or math.isinf(interval) or interval <= 0:
+--- end
+=== rule 12
+kind: behavior
+quote: or infinity does not count
+read: hidden=yes public=no
+read_tests: hidden: test_job_cancelling_a_later_selected_job_and_non_finite_times; public: -
+note: the variant accepts positive infinity as interval
+--- find
+        if not _is_number(interval) or interval <= 0:
+--- replace
+        if not isinstance(interval, (int, float)) or isinstance(interval, bool) or math.isnan(interval) or interval <= 0:
+--- end
+=== rule 13
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant accepts 0 and negative numbers as interval
+--- find
+        if not _is_number(interval) or interval <= 0:
+--- replace
+        if not _is_number(interval):
+--- end
+=== rule 14
+kind: behavior
+quote: once raises ValueError unless delay is a [...] int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant drops the type check of once; a str or None then raises TypeError from math.isfinite
+--- find
+        if not _is_number(delay) or delay < 0:
+--- replace
+        if isinstance(delay, bool) or not math.isfinite(delay) or delay < 0:
+--- end
+=== rule 15
+kind: behavior
+quote: delay is a finite int or float
+read: hidden=yes public=no
+read_tests: hidden: test_job_cancelling_a_later_selected_job_and_non_finite_times; public: -
+note: the word "finite". The variant accepts NaN and positive infinity as delay. The description names no separate classes for once, so this is one rule
+--- find
+        if not _is_number(delay) or delay < 0:
+--- replace
+        if not isinstance(delay, (int, float)) or isinstance(delay, bool) or delay < 0:
+--- end
+=== rule 16
+kind: behavior
+quote: that is not a bool
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant accepts True as delay
+--- find
+        if not _is_number(delay) or delay < 0:
+--- replace
+        if not isinstance(delay, (int, float)) or not math.isfinite(delay) or delay < 0:
+--- end
+=== rule 17
+kind: behavior
+quote: and is at least 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_interval_and_delay_raise_value_error; public: -
+note: the variant accepts negative numbers as delay. The hidden test also checks that 0 is accepted
+--- find
+        if not _is_number(delay) or delay < 0:
+--- replace
+        if not _is_number(delay):
+--- end
+=== rule 18
+kind: behavior
+quote: and both raise TypeError when fn is not callable
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_callable_fn_raises_type_error
+note: differs on every(1, 5) and once(1, "fn"), which the variant registers. No hidden test passes an fn that is not callable
+--- find
+        if not callable(fn):
+            raise TypeError("fn must be callable")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: cancel(job_id: int) -> bool removes the job
+read: hidden=yes public=yes
+read_tests: hidden: test_next_run_at_is_minimum_due_time, test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_cancel_removes_job_and_reports_flag, test_later_selected_jobs_still_run_after_one_was_cancelled_mid_run
+note: the variant returns True for a registered job and keeps it
+--- find
+        return self._jobs.pop(job_id, None) is not None
+--- replace
+        return job_id in self._jobs
+--- end
+=== rule 20
+kind: behavior
+quote: and returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_cancel_removes_job_and_reports_flag, test_job_ids_keep_increasing_after_cancel
+note: the variant removes the job and returns None
+--- find
+        return self._jobs.pop(job_id, None) is not None
+--- replace
+        return False if self._jobs.pop(job_id, None) is None else None
+--- end
+=== rule 21
+kind: behavior
+quote: or returns False when no such job exists
+read: hidden=yes public=yes
+read_tests: hidden: test_failing_one_shot_job_is_recorded_and_errors_accumulate; public: test_once_job_runs_once_and_is_removed, test_cancel_removes_job_and_reports_flag
+note: the variant raises KeyError for an unknown id
+--- find
+        return self._jobs.pop(job_id, None) is not None
+--- replace
+        return self._jobs.pop(job_id) is not None
+--- end
+=== rule 22
+kind: behavior
+quote: run_pending() -> list[int] [...] returns the ids of the jobs it ran
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_due_order_then_registration_order, test_failing_job_is_removed_and_recorded; public: test_once_job_runs_once_and_is_removed, test_two_periodic_jobs_over_several_ticks
+note: the variant runs the jobs and returns None. The annotation list[int] and the prose state the same returned value, so they are one rule
+--- find
+        return executed
+--- replace
+        return None
+--- end
+=== rule 23
+kind: behavior
+quote: reads clock() once
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads the clock once and then once more for every registered job during the selection. It differs with a clock that counts its calls, or with a clock whose value changes from call to call. Every clock of the tests returns the same value until the test changes it
+--- find
+if job[0] <= now)
+--- replace
+if job[0] <= self._clock())
+--- end
+=== rule 24
+kind: behavior
+quote: selects every job whose due time is less than or equal to that value
+read: hidden=yes public=yes
+read_tests: hidden: test_failing_one_shot_job_is_recorded_and_errors_accumulate, test_failing_job_is_removed_and_recorded; public: test_periodic_job_is_not_due_before_first_interval, test_two_periodic_jobs_over_several_ticks
+note: the variant selects every registered job, whatever its due time
+--- find
+if job[0] <= now)
+--- replace
+if True)
+--- end
+=== rule 25
+kind: behavior
+quote: or equal to
+read: hidden=yes public=yes
+read_tests: hidden: test_due_order_then_registration_order, test_once_with_zero_delay_runs_immediately, test_failing_job_is_removed_and_recorded; public: test_once_job_runs_once_and_is_removed, test_periodic_job_is_not_due_before_first_interval
+note: the boundary. The variant selects only jobs whose due time is less than the clock value
+--- find
+if job[0] <= now)
+--- replace
+if job[0] < now)
+--- end
+=== rule 26
+kind: behavior
+quote: runs each selected job at most once
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_late_periodic_job_catches_up_one_interval_per_call
+note: the variant repeats the pass until no job is due, so a periodic job that is far behind runs several times in one call
+--- find
+        return executed
+--- replace
+        if executed:
+            executed += self.run_pending()
+        return executed
+--- end
+=== rule 27
+kind: behavior
+quote: in ascending due time order
+read: hidden=yes public=no
+read_tests: hidden: test_due_order_then_registration_order; public: -
+note: the variant runs the selected jobs in the order of their ids. In the public tests the order by due time and the order by id are the same
+--- find
+            key=lambda job_id: (self._jobs[job_id][0], job_id),
+--- replace
+            key=lambda job_id: job_id,
+--- end
+=== rule 28
+kind: behavior
+quote: with ties broken by ascending job id
+read: hidden=yes public=yes
+read_tests: hidden: test_due_order_then_registration_order, test_failing_job_is_removed_and_recorded; public: test_two_periodic_jobs_over_several_ticks
+note: a sort by due time alone keeps the order of registration, which is the order of the ids, so the variant puts another outcome in place: ties are broken by descending job id
+--- find
+            key=lambda job_id: (self._jobs[job_id][0], job_id),
+--- replace
+            key=lambda job_id: (self._jobs[job_id][0], -job_id),
+--- end
+=== rule 29
+kind: behavior
+quote: in that order
+read: hidden=yes public=no
+read_tests: hidden: test_due_order_then_registration_order; public: -
+note: the variant runs the jobs in the stated order and returns their ids sorted by id
+--- find
+        return executed
+--- replace
+        return sorted(executed)
+--- end
+=== rule 30
+kind: behavior
+quote: a selected job that an earlier job of the same call cancelled is skipped and its id is not returned
+read: hidden=yes public=yes
+read_tests: hidden: test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_later_selected_jobs_still_run_after_one_was_cancelled_mid_run
+note: the variant runs a selected job also when an earlier job of the call cancelled it (the job stays removed afterwards). "its id is not returned" follows from the skip and rule 22 and is not a rule of its own
+--- find
+        executed = []
+--- replace
+        executed = []
+        selected = {job_id: self._jobs[job_id] for job_id in due_ids}
+--- find
+            job = self._jobs.get(job_id)
+            if job is None:  # cancelled by an earlier job of this same call
+                continue
+--- replace
+            job = selected[job_id]
+--- end
+=== rule 31
+kind: behavior
+quote: After a periodic job runs, its due time becomes its previous due time plus the interval, not the current clock value
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_job_cancelling_a_later_selected_job_and_non_finite_times; public: test_late_periodic_job_catches_up_one_interval_per_call
+note: the variant sets the due time to the clock value plus the interval. The words "so a job that is far behind catches up one interval per run_pending call" follow from this rule and rule 26
+--- find
+                job[0] += job[1]
+--- replace
+                job[0] = now + job[1]
+--- end
+=== rule 32
+kind: behavior
+quote: A one-shot job is removed after it runs
+read: hidden=yes public=yes
+read_tests: hidden: test_once_with_zero_delay_runs_immediately, test_due_order_then_registration_order; public: test_once_job_runs_once_and_is_removed
+note: the variant keeps a one-shot job with its due time, so it runs again in the next call
+--- find
+            if job[1] is None:
+                self._jobs.pop(job_id, None)
+            else:
+                job[0] += job[1]
+--- replace
+            if job[1] is not None:
+                job[0] += job[1]
+--- end
+=== rule 33
+kind: behavior
+quote: When a job raises an exception, the job is removed
+read: hidden=yes public=no
+read_tests: hidden: test_failing_job_is_removed_and_recorded; public: -
+note: the variant records the error and then treats the job like a job that ran: a periodic job stays and gets its next due time
+--- find
+                self._jobs.pop(job_id, None)
+                self.errors.append((job_id, exc))
+                continue
+--- replace
+                self.errors.append((job_id, exc))
+--- end
+=== rule 34
+kind: behavior
+quote: the pair (job id, exception) is appended to the public list attribute errors
+read: hidden=yes public=no
+read_tests: hidden: test_failing_job_is_removed_and_recorded, test_failing_one_shot_job_is_recorded_and_errors_accumulate; public: -
+note: the variant appends nothing
+--- find
+                self.errors.append((job_id, exc))
+--- replace
+                pass
+--- end
+=== rule 35
+kind: behavior
+quote: and the remaining selected jobs still run
+read: hidden=yes public=no
+read_tests: hidden: test_failing_job_is_removed_and_recorded; public: -
+note: the variant ends the call after the failing job
+--- find
+                self.errors.append((job_id, exc))
+                continue
+--- replace
+                self.errors.append((job_id, exc))
+                break
+--- end
+=== rule 36
+kind: behavior
+quote: the id of the failing job is still included in the returned list
+read: hidden=yes public=no
+read_tests: hidden: test_failing_job_is_removed_and_recorded, test_failing_one_shot_job_is_recorded_and_errors_accumulate; public: -
+note: the variant leaves the id of a failing job out of the returned list
+--- find
+                self.errors.append((job_id, exc))
+                continue
+--- replace
+                self.errors.append((job_id, exc))
+                executed.remove(job_id)
+                continue
+--- end
+=== rule 37
+kind: behavior
+quote: next_run_at() -> float | None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the value itself is rule 38 and None is rule 39. Read only, no clean variant: the reference returns the due time as it was computed, which is an int when the clock and the interval are ints (the example states "returns 20"). The tests compare with ==, so an int and a float of the same value are not told apart
+=== rule 38
+kind: behavior
+quote: returns the smallest due time among registered jobs
+read: hidden=yes public=yes
+read_tests: hidden: test_next_run_at_is_minimum_due_time, test_due_order_then_registration_order; public: test_two_periodic_jobs_over_several_ticks
+note: the variant returns the largest due time
+--- find
+        return min(job[0] for job in self._jobs.values())
+--- replace
+        return max(job[0] for job in self._jobs.values())
+--- end
+=== rule 39
+kind: behavior
+quote: or None when there are none
+read: hidden=yes public=yes
+read_tests: hidden: test_next_run_at_is_minimum_due_time, test_once_with_zero_delay_runs_immediately, test_failing_one_shot_job_is_recorded_and_errors_accumulate; public: test_once_job_runs_once_and_is_removed, test_non_callable_fn_raises_type_error
+note: without the check min raises ValueError on the empty collection
+--- find
+        if not self._jobs:
+            return None
+--- replace
+--- end
+=== rule 40
+kind: example
+quote: Example: with the clock at 0, every(10, f) returns 1; with the clock at 25, run_pending() returns [1], f has run once, and next_run_at() returns 20.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant is a wrapper that returns None from next_run_at() only for the state of the example (clock at 25, next due time 20)
+--- append
+_Reference = Scheduler
+
+
+class Scheduler(_Reference):
+    def next_run_at(self):
+        value = super().next_run_at()
+        if value == 20 and self._clock() == 25:
+            return None
+        return value
+--- end

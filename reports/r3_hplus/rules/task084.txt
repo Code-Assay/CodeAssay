@@ -1,0 +1,82 @@
+task: task084
+=== rule 1
+kind: behavior
+quote: returns "informational"
+read: hidden=yes public=no
+read_tests: hidden: test_informational, test_class_boundaries; public: -
+note: the description names the five strings and not the codes that belong to each; every rule on a string is read with the usual classes of HTTP (1xx to 5xx), as the tests of both suites do. The variant returns another string for 100 to 199
+--- find
+        return "informational"
+--- replace
+        return "info"
+--- end
+=== rule 2
+kind: behavior
+quote: "success"
+read: hidden=yes public=yes
+read_tests: hidden: test_class_boundaries; public: test_success, test_parametrized
+note: the variant returns another string for 200 to 299
+--- find
+        return "success"
+--- replace
+        return "ok"
+--- end
+=== rule 3
+kind: behavior
+quote: "redirect"
+read: hidden=yes public=yes
+read_tests: hidden: test_redirect, test_class_boundaries; public: test_parametrized
+note: the variant returns another string for 300 to 399
+--- find
+        return "redirect"
+--- replace
+        return "redirection"
+--- end
+=== rule 4
+kind: behavior
+quote: "client_error"
+read: hidden=yes public=yes
+read_tests: hidden: test_class_boundaries; public: test_client_error, test_parametrized
+note: the variant returns another string for 400 to 499
+--- find
+        return "client_error"
+--- replace
+        return "client error"
+--- end
+=== rule 5
+kind: behavior
+quote: or "server_error"
+read: hidden=yes public=yes
+read_tests: hidden: test_server_error, test_class_boundaries; public: test_parametrized
+note: the variant returns another string for 500 to 599
+--- find
+        return "server_error"
+--- replace
+        return "server error"
+--- end
+=== rule 6
+kind: behavior
+quote: Raises ValueError for codes outside 100-599
+read: hidden=yes public=yes
+read_tests: hidden: test_below_range_raises; public: test_unknown_raises, test_out_of_range_raises
+note: the variant returns None for such a code; partial: the hidden suite passes a code below the range only (99), the public suite also passes codes above it
+--- find
+        raise ValueError(f"unknown status code: {code}")
+--- replace
+        return None
+--- end
+=== rule 7
+kind: example
+quote: Example: classify_status(404) -> "client_error"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_client_error
+note: the hidden suite reaches "client_error" with 400 and 499 and never passes 404; the variant returns another string for 404 only
+--- append
+_reference = classify_status
+
+
+def classify_status(code):
+    if code == 404:
+        return ""
+    return _reference(code)
+--- end

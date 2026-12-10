@@ -1,0 +1,337 @@
+task: task328
+=== rule 1
+kind: behavior
+quote: an empty topic [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_topics_raise_value_error_before_delivery
+note: the definition "one or more words separated by single dots" belongs to rules 1 and 2; the variant accepts the empty topic as a topic without words; differs on matches("a", ""), which returns False in the variant
+--- find
+    words = text.split(".")
+--- replace
+    words = text.split(".")
+    if name == "topic" and text == "":
+        return []
+--- end
+=== rule 2
+kind: behavior
+quote: or an empty word (for example 'a..b' or 'a.') raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_topics_raise_value_error_before_delivery
+note: the variant accepts an empty word in a topic that is not empty; differs on matches("#", "a..b"), which returns True in the variant
+--- find
+    if any(word == "" for word in words):
+--- replace
+    if (text == "" or name == "pattern") and any(word == "" for word in words):
+--- end
+=== rule 3
+kind: behavior
+quote: A pattern has the same shape
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_patterns_raise_value_error
+note: one rule for the empty pattern and the empty word in a pattern (the two classes of rules 1 and 2 are not repeated); differs on matches("a..b", "a.b"), which returns False in the variant
+--- find
+    if any(word == "" for word in words):
+--- replace
+    if name == "topic" and any(word == "" for word in words):
+--- end
+=== rule 4
+kind: behavior
+quote: in a pattern the word '*' matches exactly one topic word
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_star_matches_exactly_one_word, test_handlers_run_in_subscription_order_with_arguments; public: test_hash_alone_and_star_hash_combinations, test_raising_handler_is_recorded_and_delivery_continues
+note: the variant treats '*' as an ordinary word
+--- find
+    return all(p == "*" or p == t for p, t in zip(pwords, twords))
+--- replace
+    return all(p == t for p, t in zip(pwords, twords))
+--- end
+=== rule 5
+kind: behavior
+quote: the word '#' matches one or more topic words
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_hash_matches_one_or_more_words_not_zero; public: test_hash_alone_and_star_hash_combinations
+note: the variant lets '#' match zero or more words
+--- find
+        if len(twords) <= len(pwords):
+--- replace
+        if len(twords) < len(pwords):
+--- end
+=== rule 6
+kind: behavior
+quote: '#' may appear only as the last word of the pattern, else ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_patterns_raise_value_error
+note: differs on matches("#.x", "a.x"), which returns False in the variant
+--- find
+    if "#" in words[:-1]:
+        raise ValueError("'#' may appear only as the last word")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Every other pattern word matches only an identical topic word
+read: hidden=yes public=yes
+read_tests: hidden: test_hash_matches_one_or_more_words_not_zero; public: test_exact_patterns_and_matches_function, test_hash_alone_and_star_hash_combinations
+note: the variant lets every pattern word match any topic word; partial: no test of either suite has two words that differ only in case
+--- find
+    return all(p == "*" or p == t for p, t in zip(pwords, twords))
+--- replace
+    return True
+--- end
+=== rule 8
+kind: behavior
+quote: matches(pattern: str, topic: str) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_hash_matches_one_or_more_words_not_zero, test_star_matches_exactly_one_word; public: test_exact_patterns_and_matches_function, test_hash_alone_and_star_hash_combinations
+note: the prose gives no return value for matches, so the annotation is the statement; the variant returns 1 or 0
+--- append
+_reference_matches = matches
+
+
+def matches(pattern, topic):
+    return int(_reference_matches(pattern, topic))
+--- end
+=== rule 9
+kind: behavior
+quote: matches(pattern: str, topic: str) [...] validating both arguments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_patterns_raise_value_error, test_invalid_topics_raise_value_error_before_delivery
+note: the variant returns False for an invalid pattern or topic in matches, and subscribe and publish still validate; differs on matches("a..b", "a.b")
+--- append
+_reference_matches = matches
+
+
+def matches(pattern, topic):
+    try:
+        return _reference_matches(pattern, topic)
+    except ValueError:
+        return False
+--- end
+=== rule 10
+kind: behavior
+quote: subscribe(self, pattern: str, handler: Callable[[str, Any], Any]) [...] validates the pattern
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_patterns_raise_value_error
+note: differs on subscribe("a..b", handler), which returns an id in the variant
+--- find
+        _pattern_words(pattern)
+        if not callable(handler):
+--- replace
+        if not callable(handler):
+--- end
+=== rule 11
+kind: behavior
+quote: requires a callable handler (TypeError)
+read: hidden=yes public=no
+read_tests: hidden: test_non_callable_handler_raises_type_error; public: -
+--- find
+        if not callable(handler):
+            raise TypeError("handler must be callable")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: returns a subscription id starting at 1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subscription_ids_increase_from_one
+note: the annotation "-> int" of subscribe follows from this rule and rule 13; the variant starts at 0; differs on the first subscribe of a bus
+--- find
+        self._next_id = 1
+--- replace
+        self._next_id = 0
+--- end
+=== rule 13
+kind: behavior
+quote: and increasing by one per subscription
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_subscription_ids_increase_from_one
+note: the variant increases by two; differs on the second subscribe of a bus
+--- find
+        self._next_id += 1
+--- replace
+        self._next_id += 2
+--- end
+=== rule 14
+kind: behavior
+quote: removes the subscription
+read: hidden=yes public=no
+read_tests: hidden: test_unsubscribe_returns_bool_and_stops_delivery; public: -
+note: the variant returns True for a known id and leaves the subscription in place
+--- find
+        return self._subscriptions.pop(subscription_id, None) is not None
+--- replace
+        return subscription_id in self._subscriptions
+--- end
+=== rule 15
+kind: behavior
+quote: and returns True
+read: hidden=yes public=no
+read_tests: hidden: test_unsubscribe_returns_bool_and_stops_delivery; public: -
+note: the annotation "-> bool" of unsubscribe follows from rules 15 and 16; the variant returns None after a removal
+--- find
+        return self._subscriptions.pop(subscription_id, None) is not None
+--- replace
+        return False if self._subscriptions.pop(subscription_id, None) is None else None
+--- end
+=== rule 16
+kind: behavior
+quote: or returns False when the id is unknown
+read: hidden=yes public=no
+read_tests: hidden: test_unsubscribe_returns_bool_and_stops_delivery; public: -
+note: the variant raises KeyError for an unknown id
+--- find
+        return self._subscriptions.pop(subscription_id, None) is not None
+--- replace
+        del self._subscriptions[subscription_id]
+        return True
+--- end
+=== rule 17
+kind: behavior
+quote: publish(self, topic: str, payload) [...] validates the topic
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check in publish an invalid topic still raises ValueError as soon as one subscription exists, because matches validates it; the variant differs only on a bus without subscriptions, for example TopicBus().publish("a..b", 1), which returns 0 in the variant
+--- find
+        _words(topic, "topic")
+        called = 0
+--- replace
+        called = 0
+--- end
+=== rule 18
+kind: behavior
+quote: calls every handler whose pattern matches
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_handlers_run_in_subscription_order_with_arguments, test_publish_with_no_subscribers_and_same_handler_twice; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant stops after the first handler whose pattern matches
+--- find
+                self.errors.append((subscription_id, exc))
+        return called
+--- replace
+                self.errors.append((subscription_id, exc))
+            break
+        return called
+--- end
+=== rule 19
+kind: behavior
+quote: in subscription order
+read: hidden=yes public=no
+read_tests: hidden: test_handlers_run_in_subscription_order_with_arguments; public: -
+note: the variant calls the handlers in reverse order
+--- find
+in list(self._subscriptions.items()):
+--- replace
+in reversed(list(self._subscriptions.items())):
+--- end
+=== rule 20
+kind: behavior
+quote: with the arguments (topic, payload)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_handlers_run_in_subscription_order_with_arguments, test_unsubscribe_returns_bool_and_stops_delivery, test_publish_with_no_subscribers_and_same_handler_twice; public: test_exact_patterns_and_matches_function, test_raising_handler_is_recorded_and_delivery_continues
+note: the variant passes (payload, topic)
+--- find
+                handler(topic, payload)
+--- replace
+                handler(payload, topic)
+--- end
+=== rule 21
+kind: behavior
+quote: and returns the number of handlers called
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_handlers_run_in_subscription_order_with_arguments, test_unsubscribe_returns_bool_and_stops_delivery, test_non_callable_handler_raises_type_error, test_publish_with_no_subscribers_and_same_handler_twice; public: test_exact_patterns_and_matches_function, test_raising_handler_is_recorded_and_delivery_continues
+note: the annotation "-> int" of publish follows from this rule; the variant returns None
+--- find
+        return called
+--- replace
+        return None
+--- end
+=== rule 22
+kind: behavior
+quote: When a handler raises, the exception is appended to the list attribute errors
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raising_handler_is_recorded_and_delivery_continues
+note: no hidden test has a handler that raises; the variant drops the exception; differs on a publish to a handler that raises, after which errors is still empty
+--- find
+                self.errors.append((subscription_id, exc))
+--- replace
+                pass
+--- end
+=== rule 23
+kind: behavior
+quote: as the tuple (subscription id, exception)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant appends the exception alone; differs on errors[0] after a publish to a handler that raises
+--- find
+                self.errors.append((subscription_id, exc))
+--- replace
+                self.errors.append(exc)
+--- end
+=== rule 24
+kind: behavior
+quote: delivery continues with the next handler
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant records the exception and ends the delivery; differs on a publish to two matching handlers of which the first raises
+--- find
+                self.errors.append((subscription_id, exc))
+--- replace
+                self.errors.append((subscription_id, exc))
+                break
+--- end
+=== rule 25
+kind: behavior
+quote: and the raising handler still counts as called
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant counts a handler only when it returns; differs on the return value of a publish to one handler that raises (0 in place of 1)
+--- find
+            called += 1
+            try:
+                handler(topic, payload)
+--- replace
+            try:
+                handler(topic, payload)
+                called += 1
+--- end
+=== rule 26
+kind: behavior
+quote: The errors list starts empty
+read: hidden=yes public=yes
+read_tests: hidden: test_publish_with_no_subscribers_and_same_handler_twice; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant starts the list with one entry
+--- find
+        self.errors: list[tuple[int, Exception]] = []
+--- replace
+        self.errors: list[tuple[int, Exception]] = [(0, Exception("placeholder"))]
+--- end
+=== rule 27
+kind: behavior
+quote: and keeps entries across publishes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raising_handler_is_recorded_and_delivery_continues
+note: the variant empties the list at the start of every publish; differs on len(errors) after two publishes to a handler that raises (1 in place of 2)
+--- find
+        called = 0
+--- replace
+        called = 0
+        self.errors.clear()
+--- end
+=== rule 28
+kind: example
+quote: Example: subscribe('orders.*', h1) and subscribe('orders.#', h2): publish('orders.eu', 1) calls both and returns 2, publish('orders.eu.fr', 2) calls only h2 and returns 1, and publish('orders', 3) calls none and returns 0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant adds one to the result of the second publish of the example
+--- append
+_reference_publish = TopicBus.publish
+
+
+def _publish(self, topic, payload):
+    result = _reference_publish(self, topic, payload)
+    if topic == "orders.eu.fr" and payload == 2:
+        return result + 1
+    return result
+
+
+TopicBus.publish = _publish
+--- end

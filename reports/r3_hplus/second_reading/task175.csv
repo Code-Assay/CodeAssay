@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_concurrent_count_down_calls_are_all_counted,stated,Implement a thread-safe class CountDownLatch(count: int),
+test_rule02_negative_count_raises_value_error,stated,__init__ raises ValueError if count < 0,
+test_rule07_await_returns_false_when_the_timeout_elapses_first,stated,or returns False if timeout seconds elapse first,
+test_rule08_await_without_timeout_keeps_waiting,stated,(timeout=None waits forever),
+test_rule10_every_waiting_thread_is_released_at_zero,stated,When the count transitions to 0 every currently-waiting thread must be released,
+test_rule12_worked_example,stated,latch.await_latch(timeout=0.1) returns False while get_count() is still 1,

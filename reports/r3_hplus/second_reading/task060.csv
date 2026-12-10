@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule02_content_is_stored_as_utf8,stated,"atomic_write(path, content) writes `content` (UTF-8) to `path`",
+test_rule03_failed_write_leaves_the_old_file_complete,stated,"write to a temporary file in the same directory, then os.replace it onto `path` so a reader never sees a partial file",
+test_rule05_existing_file_keeps_its_mode,stated,"When `path` already exists, the new file must keep the same permission mode as the file it replaces",
+test_rule06_new_file_gets_default_mode_under_the_umask,stated,For a new file use the normal default mode (0666 masked by the process umask),
+test_rule09_no_temporary_file_after_a_failed_write,stated,a temporary file in the same directory [...] On any error no temporary file is left behind,

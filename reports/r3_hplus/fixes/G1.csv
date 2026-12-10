@@ -1,0 +1,3 @@
+task,test,rule,second_reading,decision,what_changed
+task122,test_rule02_invalid_table_identifier_raises_value_error,2,unclear,removed,"Reading 1: an identifier is a plain name of letters, digits and underscores, so a name with a hyphen, a space or a semicolon is invalid; reading 2: every name that SQLite accepts inside double quotes is a valid identifier, so these names are valid and no ValueError is due."
+task223,test_rule20_list_deleted_is_ordered_by_id,20,stated,narrowed,"The reader gave the verdict stated and noted that the clock of the test held three values for three calls of delete; the clock now gives a new value at every call, so the test no longer assumes that delete calls now() once."

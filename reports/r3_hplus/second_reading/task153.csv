@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule01_result_is_a_dict_of_str_to_str,stated,"checksum_manifest(root: str) -> dict[str, str]",
+test_rule08_keys_come_in_ascending_order,stated,Keys use POSIX '/' separators regardless of platform [...] and the returned dict is ordered by key ascending (sorted),
+test_rule09_linked_directory_is_not_walked,stated,Symbolic links are not followed and directories themselves are not entries; only files reported by os.walk are hashed,
+test_rule12_missing_root_raises_file_not_found,stated,Raises FileNotFoundError if `root` does not exist,

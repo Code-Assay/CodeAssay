@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_issue_key_returns_a_tuple_of_str_and_dict,stated,"`issue_key(prefix: str, rng=secrets.token_bytes) -> tuple[str, dict]`",
+test_rule04_secret_part_uses_the_url_safe_alphabet,stated,encodes the 24 returned bytes with base64.urlsafe_b64encode,
+test_rule13_prefix_length_outside_2_to_10_raises_value_error,stated,`prefix` must consist of 2 to 10 lowercase ASCII letters a-z and nothing else,
+test_rule15_upper_case_letters_raise_value_error,stated,`prefix` must consist of 2 to 10 lowercase ASCII letters a-z and nothing else,
+test_rule16_letters_outside_ascii_raise_value_error,stated,`prefix` must consist of 2 to 10 lowercase ASCII letters a-z and nothing else,
+test_rule18_prefix_that_is_not_a_str_raises_type_error,stated,a prefix that is not a str raises TypeError,
+test_rule19_key_is_split_on_its_first_underscore,stated,"splits key on its first ""_"" into prefix and secret part",
+test_rule20_key_without_underscore_returns_false,stated,"(a key with no ""_"" returns False)",
+test_rule21_record_with_another_prefix_is_not_selected,stated,"selects the records whose ""prefix"" equals the prefix",
+test_rule22_record_with_another_lookup_is_not_selected,stated,"and whose ""lookup"" equals the first 8 characters of the secret part",
+test_rule24_every_selected_record_is_compared,stated,"returns True if hmac.compare_digest matches it against the ""hash"" of any selected record",

@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule01_both_functions_return_a_str,stated,"`vigenere_encrypt(plaintext: str, key: str) -> str` and `vigenere_decrypt(ciphertext: str, key: str) -> str`",
+test_rule08_digits_are_copied_unchanged,stated,"Any character that is not an ASCII letter (spaces, digits, punctuation, non-ASCII characters) is copied to the output unchanged AND does NOT consume a key letter",
+test_rule15_key_that_is_not_a_str_raises_type_error,stated,raise TypeError if the text argument is not a str or if `key` is not a str,
+test_rule17_key_with_a_character_that_is_not_an_ascii_letter_raises_value_error,stated,raise ValueError if `key` is empty or contains any non-ASCII-letter character,

@@ -1,0 +1,70 @@
+task: task081
+=== rule 1
+kind: behavior
+quote: returns dict with "added" (in new not in old)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_change; public: test_no_change
+note: the variant puts every record of new under "added"
+--- find
+    added = [r for k, r in new_map.items() if k not in old_map]
+--- replace
+    added = [r for k, r in new_map.items()]
+--- end
+=== rule 2
+kind: behavior
+quote: "removed" (in old not in new)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_change; public: test_no_change
+note: the variant puts every record of old under "removed"
+--- find
+    removed = [r for k, r in old_map.items() if k not in new_map]
+--- replace
+    removed = [r for k, r in old_map.items()]
+--- end
+=== rule 3
+kind: behavior
+quote: "changed" ([...] when key matches but other fields differ)
+read: hidden=yes public=yes
+read_tests: hidden: test_mixed_multi_record; public: test_no_change
+note: the variant puts every record of new whose key is also in old under "changed", also when no field differs
+--- find
+    changed = [r for k, r in new_map.items() if k in old_map and r != old_map[k]]
+--- replace
+    changed = [r for k, r in new_map.items() if k in old_map]
+--- end
+=== rule 4
+kind: behavior
+quote: new version
+read: hidden=yes public=no
+read_tests: hidden: test_basic_change, test_mixed_multi_record; public: -
+note: the variant returns the old version of a changed record
+--- find
+    changed = [r for k, r in new_map.items() if k in old_map and r != old_map[k]]
+--- replace
+    changed = [old_map[k] for k, r in new_map.items() if k in old_map and r != old_map[k]]
+--- end
+=== rule 5
+kind: behavior
+quote: Raises KeyError if key missing from any record
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_key_raises; public: test_missing_key_from_new_raises
+note: without the check the dict access raises KeyError as well, so the variant raises ValueError (codebook section 3, step 2). The hidden test has the record without the key in old, the public test in new
+--- find
+            raise KeyError(f"key '{key}' missing from record: {r}")
+--- replace
+            raise ValueError(f"key '{key}' missing from record: {r}")
+--- end
+=== rule 6
+kind: example
+quote: Example: diff_records([{"id":1,"v":1}],[{"id":1,"v":2}],"id") -> {"added":[],"removed":[],"changed":[{"id":1,"v":2}]}
+read: hidden=yes public=no
+read_tests: hidden: test_basic_change; public: -
+--- append
+_reference = diff_records
+
+
+def diff_records(old, new, key):
+    if old == [{"id": 1, "v": 1}] and new == [{"id": 1, "v": 2}] and key == "id":
+        return {"added": [], "removed": [], "changed": []}
+    return _reference(old, new, key)
+--- end

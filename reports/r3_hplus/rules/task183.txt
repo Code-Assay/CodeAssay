@@ -1,0 +1,243 @@
+task: task183
+=== rule 1
+kind: behavior
+quote: LegacyUser(full: str, age_str: str) is a plain data holder exposing attributes .full [...] and .age_str
+read: hidden=yes public=no
+read_tests: hidden: test_adapter_wraps_not_copies; public: -
+note: the variant keeps the two values under other attribute names and lets the adapter read those; no test reads .full or .age_str, the hidden test assigns to them and expects the adapter to follow
+--- find
+        self.full = full
+        self.age_str = age_str
+--- replace
+        self._full = full
+        self._age_str = age_str
+--- end
+--- find
+        self._legacy = legacy
+--- replace
+        self._legacy = type("_View", (), {"full": property(lambda s: legacy._full), "age_str": property(lambda s: legacy._age_str)})()
+--- end
+=== rule 2
+kind: behavior
+quote: its constructor performs no validation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_construction_does_not_validate
+note: the variant lets the constructor of LegacyUser raise ValueError for a name without ", " or an age that is not digits; differs on LegacyUser("garbage", "garbage"); the hidden tests build such objects only inside pytest.raises(ValueError)
+--- find
+        self.full = full
+--- replace
+        if ", " not in full or not age_str.strip().isdigit():
+            raise ValueError("invalid legacy user")
+        self.full = full
+--- end
+=== rule 3
+kind: behavior
+quote: first_name() -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_strips_whitespace_in_name
+note: with "a name formatted as "Last, First"", the first name is the part after the separator; the variant returns the last name
+--- find
+        return self._split_name()[0]
+--- replace
+        return self._split_name()[1]
+--- end
+=== rule 4
+kind: behavior
+quote: last_name() -> str
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_strips_whitespace_in_name
+note: the variant returns the first name
+--- find
+        return self._split_name()[1]
+--- replace
+        return self._split_name()[0]
+--- end
+=== rule 5
+kind: behavior
+quote: display_name() -> str (formatted as "First Last")
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_adapter_wraps_not_copies; public: test_strips_whitespace_in_name, test_adapt_all
+note: the variant returns the legacy form "Last, First"
+--- find
+        return f"{first} {last}"
+--- replace
+        return f"{last}, {first}"
+--- end
+=== rule 6
+kind: behavior
+quote: age() -> int
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_strips_whitespace_in_age, test_adapter_wraps_not_copies; public: test_age_zero
+note: the variant returns the stripped string
+--- find
+        return int(raw)
+--- replace
+        return raw
+--- end
+=== rule 7
+kind: behavior
+quote: The adapter raises TypeError if legacy is not a LegacyUser
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_adaptee_type_raises; public: -
+--- find
+        if not isinstance(legacy, LegacyUser):
+            raise TypeError("legacy must be a LegacyUser")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: evaluated lazily inside the methods
+read: hidden=yes public=no
+read_tests: hidden: test_adapter_wraps_not_copies; public: -
+note: the words "wraps a LegacyUser" belong to this rule; the variant copies the two values when the adapter is built, so a later change of the legacy object is not seen; it raises nothing in __init__, so rule 9 stays intact
+--- find
+        self._legacy = legacy
+--- replace
+        self._legacy = LegacyUser(legacy.full, legacy.age_str)
+--- end
+=== rule 9
+kind: behavior
+quote: (not in __init__)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_construction_does_not_validate
+note: the variant also applies the parsing rules in __init__, so building an adapter over malformed data raises ValueError; the methods still read the legacy object at each call, so rule 8 stays intact; differs on UserAdapter(LegacyUser("garbage", "garbage"))
+--- find
+        self._legacy = legacy
+--- replace
+        self._legacy = legacy
+        self._split_name()
+        self.age()
+--- end
+=== rule 10
+kind: behavior
+quote: .full must contain exactly one ", " separator [...] otherwise the name methods raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_name_raises
+note: without the check a name with no separator raises IndexError and a name with two separators gives its first two parts; differs on "NoSeparator" and on "A, B, C"
+--- find
+        if len(parts) != 2:
+            raise ValueError(f"malformed name: {self._legacy.full!r}")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: a non-empty last name [...] otherwise the name methods raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_name_raises
+note: differs on ", John"
+--- find
+        if not last or not first:
+--- replace
+        if not first:
+--- end
+=== rule 12
+kind: behavior
+quote: a non-empty first name [...] otherwise the name methods raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_name_raises
+note: differs on "Doe, "
+--- find
+        if not last or not first:
+--- replace
+        if not last:
+--- end
+=== rule 13
+kind: behavior
+quote: after stripping surrounding whitespace from each part
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_strips_whitespace_in_name
+note: differs on "  Smith ,  Jane "
+--- find
+        last, first = parts[0].strip(), parts[1].strip()
+--- replace
+        last, first = parts[0], parts[1]
+--- end
+=== rule 14
+kind: behavior
+quote: .age_str must consist only of decimal digits [...] otherwise age() raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts every string that int() reads as a value >= 0, so rule 16 stays intact; differs on "+7" and on "1_0", which it returns as 7 and 10; without any check the variant would differ from the reference on negative numbers too, which is the case of rule 16
+--- find
+        if not raw.isdigit():
+--- replace
+        try:
+            ok = int(raw) >= 0
+        except ValueError:
+            ok = False
+        if not ok:
+--- end
+=== rule 15
+kind: behavior
+quote: (after stripping surrounding whitespace)
+read: hidden=yes public=no
+read_tests: hidden: test_strips_whitespace_in_age; public: -
+note: the variant tests the digits on the string as given
+--- find
+        raw = self._legacy.age_str.strip()
+--- replace
+        raw = self._legacy.age_str
+--- end
+=== rule 16
+kind: behavior
+quote: and represent a value >= 0, otherwise age() raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_age_raises; public: -
+note: a string of digits only is never negative, so a program that keeps rule 14 keeps this rule; it is listed because the description names the condition; the variant accepts a leading minus sign
+--- find
+        if not raw.isdigit():
+--- replace
+        if not raw.lstrip("-").isdigit():
+--- end
+=== rule 17
+kind: behavior
+quote: adapt_all(legacy_users: list) -> list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return type; the variant returns a tuple; differs on isinstance(adapt_all([]), list)
+--- find
+    return [UserAdapter(u) for u in legacy_users]
+--- replace
+    return tuple(UserAdapter(u) for u in legacy_users)
+--- end
+=== rule 18
+kind: behavior
+quote: returns a list of UserAdapter wrapping each element
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_adapt_all
+note: the variant returns the legacy objects as they are; no hidden test calls adapt_all
+--- find
+    return [UserAdapter(u) for u in legacy_users]
+--- replace
+    return list(legacy_users)
+--- end
+=== rule 19
+kind: behavior
+quote: in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_adapt_all
+note: the variant returns the adapters in reverse order; differs on every list of two different users
+--- find
+    return [UserAdapter(u) for u in legacy_users]
+--- replace
+    return [UserAdapter(u) for u in reversed(legacy_users)]
+--- end
+=== rule 20
+kind: example
+quote: For example: u = UserAdapter(LegacyUser("Doe, John", "42")); u.first_name() == "John"; u.last_name() == "Doe"; u.display_name() == "John Doe"; u.age() == 42
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_adapt_all
+note: the variant returns other values for an adapter over the user of the example; the public test reaches this user through adapt_all and asserts the display name
+--- append
+_first_name, _last_name, _display_name, _age = UserAdapter.first_name, UserAdapter.last_name, UserAdapter.display_name, UserAdapter.age
+
+
+def _is_example(self):
+    return self._legacy.full == "Doe, John" and self._legacy.age_str == "42"
+
+
+UserAdapter.first_name = lambda self: "" if _is_example(self) else _first_name(self)
+UserAdapter.last_name = lambda self: "" if _is_example(self) else _last_name(self)
+UserAdapter.display_name = lambda self: "" if _is_example(self) else _display_name(self)
+UserAdapter.age = lambda self: -1 if _is_example(self) else _age(self)
+--- end

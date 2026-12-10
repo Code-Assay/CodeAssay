@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+3,test,test_rule03_longer_key_wins_over_a_shorter_key_at_the_same_place,,"only keys of which one is the start of the other, so that both match at the same position; for keys that overlap at different positions the reference lets the leftmost match win, which the description does not say, and no such input is used"

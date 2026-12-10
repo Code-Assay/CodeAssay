@@ -1,0 +1,289 @@
+task: task185
+=== rule 1
+kind: behavior
+quote: find_mutable_defaults(source: str) -> list[tuple[str, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_no_functions; public: test_set_display_counts, test_call_defaults_do_not_count
+note: the return annotation of the signature; the variant returns a tuple of the pairs in place of a list
+--- find
+    return results
+--- replace
+    return tuple(results)
+--- end
+=== rule 2
+kind: behavior
+quote: returns, for every function definition that has at least one parameter whose default value is a mutable literal display, a tuple (function_name, lineno)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keyword_only_defaults_checked, test_methods_and_nested_defs; public: test_set_display_counts, test_reported_once_even_with_multiple
+note: the variant returns the pairs as (lineno, function_name), in the same order
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((node.lineno, node.name))
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    results.sort(key=lambda t: (t[0], t[1]))
+--- end
+=== rule 3
+kind: behavior
+quote: lineno is the 1-based line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keyword_only_defaults_checked, test_methods_and_nested_defs; public: test_set_display_counts, test_sorted_by_line_then_name
+note: the variant counts lines from 0
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((node.name, node.lineno - 1))
+--- end
+=== rule 4
+kind: behavior
+quote: line of the def/async def statement
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports the line of the first mutable default; every test has the default on the line of the def; differs on "def f(\n    a,\n    b=[],\n):\n    pass\n" (line 3 in place of line 1)
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((node.name, min(d.lineno for d in defaults if isinstance(d, (ast.List, ast.Dict, ast.Set)))))
+--- end
+=== rule 5
+kind: behavior
+quote: A default counts as mutable if and only if its AST node is a list display ([...]/[])
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_keyword_only_defaults_checked, test_methods_and_nested_defs; public: test_mutation_killer_string_and_comment_not_matched, test_sorted_by_line_then_name
+note: the "[...]" of this quote is text of the description and not an omission; the variant does not count a list display; the reference does not count a comprehension in brackets (ast.ListComp), which the language reference also calls a list display
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.Dict, ast.Set)) for d in defaults):
+--- end
+=== rule 6
+kind: behavior
+quote: a dict display ({...}/{})
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_methods_and_nested_defs; public: test_sorted_by_line_then_name
+note: the variant does not count a dict display
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.List, ast.Set)) for d in defaults):
+--- end
+=== rule 7
+kind: behavior
+quote: or a set display ({1, 2})
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_set_display_counts
+note: the variant does not count a set display; differs on "def f(a={1, 2}):\n    pass"
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.List, ast.Dict)) for d in defaults):
+--- end
+=== rule 8
+kind: behavior
+quote: tuple defaults [...] do NOT count
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_tuple_and_constants_do_not_count; public: -
+note: the variant counts a tuple default
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set, ast.Tuple)) for d in defaults):
+--- end
+=== rule 9
+kind: behavior
+quote: string/number/None/bool constants [...] do NOT count
+read: hidden=yes public=no
+read_tests: hidden: test_tuple_and_constants_do_not_count, test_keyword_only_defaults_checked; public: -
+note: the variant counts every constant default; the four named kinds of constants are kept as one rule
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set, ast.Constant)) for d in defaults):
+--- end
+=== rule 10
+kind: behavior
+quote: calls like list() or dict() do NOT count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_call_defaults_do_not_count
+note: the variant counts a default that is a call; differs on "def f(a=list(), b=dict()):\n    return a\n"
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+--- replace
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set, ast.Call)) for d in defaults):
+--- end
+=== rule 11
+kind: behavior
+quote: Every def and async def is inspected
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not inspect async def; no test has an async def; differs on "async def f(a=[]):\n    pass\n"
+--- find
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- replace
+        if not isinstance(node, ast.FunctionDef):
+--- end
+=== rule 12
+kind: behavior
+quote: including methods inside classes
+read: hidden=yes public=no
+read_tests: hidden: test_methods_and_nested_defs; public: -
+note: the variant skips a function that stands directly in the body of a class
+--- find
+    results: list[tuple[str, int]] = []
+--- replace
+    results: list[tuple[str, int]] = []
+    skip = {id(n) for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for n in c.body}
+--- find
+        args = node.args
+--- replace
+        if id(node) in skip:
+            continue
+        args = node.args
+--- end
+=== rule 13
+kind: behavior
+quote: and nested inner functions
+read: hidden=yes public=no
+read_tests: hidden: test_methods_and_nested_defs; public: -
+note: the variant skips a function that stands inside another function
+--- find
+    results: list[tuple[str, int]] = []
+--- replace
+    results: list[tuple[str, int]] = []
+    skip = {id(n) for f in ast.walk(tree) if isinstance(f, (ast.FunctionDef, ast.AsyncFunctionDef)) for n in ast.walk(f) if n is not f}
+--- find
+        args = node.args
+--- replace
+        if id(node) in skip:
+            continue
+        args = node.args
+--- end
+=== rule 14
+kind: behavior
+quote: lambdas are ignored
+read: hidden=yes public=no
+read_tests: hidden: test_lambda_ignored; public: -
+note: the variant reports a lambda with a mutable default under the name "<lambda>"
+--- find
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- replace
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+--- find
+            results.append((node.name, node.lineno))
+--- replace
+            results.append((getattr(node, "name", "<lambda>"), node.lineno))
+--- end
+=== rule 15
+kind: behavior
+quote: Both ordinary defaults and keyword-only defaults are checked
+read: hidden=yes public=no
+read_tests: hidden: test_keyword_only_defaults_checked; public: -
+note: the variant does not check the defaults of keyword-only parameters
+--- find
+        defaults = list(args.defaults) + [d for d in args.kw_defaults if d is not None]
+--- replace
+        defaults = list(args.defaults)
+--- end
+=== rule 16
+kind: behavior
+quote: A function is reported at most once even if it has several mutable defaults
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_reported_once_even_with_multiple
+note: the variant reports a function once for each mutable default; differs on "def f(a=[], b={}):\n    pass\n"
+--- find
+        if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in defaults):
+            results.append((node.name, node.lineno))
+--- replace
+        for d in defaults:
+            if isinstance(d, (ast.List, ast.Dict, ast.Set)):
+                results.append((node.name, node.lineno))
+--- end
+=== rule 17
+kind: behavior
+quote: Occurrences of def(...) inside string literals [...] must be ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mutation_killer_string_and_comment_not_matched
+note: the variant also reports a def with a default that starts with a bracket or a brace when it finds one by a text search inside a string constant; differs on "s = 'def trap(a=[]):'\n"
+--- append
+_reference = find_mutable_defaults
+
+
+def find_mutable_defaults(source):
+    import re
+
+    found = list(_reference(source))
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            for m in re.finditer(r"def\s+(\w+)\s*\([^)]*=\s*[\[{]", node.value):
+                item = (m.group(1), node.lineno + node.value.count("\n", 0, m.start()))
+                if item not in found:
+                    found.append(item)
+    found.sort(key=lambda t: (t[1], t[0]))
+    return found
+--- end
+=== rule 18
+kind: behavior
+quote: Occurrences of def(...) inside [...] or comments must be ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mutation_killer_string_and_comment_not_matched
+note: the variant also reports a def with a default that starts with a bracket or a brace when it finds one by a text search inside a comment; differs on "# def trap2(b={}):\n"
+--- append
+_reference = find_mutable_defaults
+
+
+def find_mutable_defaults(source):
+    import io
+    import re
+    import tokenize
+
+    found = list(_reference(source))
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT:
+            for m in re.finditer(r"def\s+(\w+)\s*\([^)]*=\s*[\[{]", tok.string):
+                item = (m.group(1), tok.start[0])
+                if item not in found:
+                    found.append(item)
+    found.sort(key=lambda t: (t[1], t[0]))
+    return found
+--- end
+=== rule 19
+kind: behavior
+quote: The result is sorted ascending by (lineno, function_name)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not sort and returns the order of ast.walk, which visits all functions of one level before the functions nested in them; in every test this order is the order of the lines; differs on "def a():\n    def inner(x=[]):\n        pass\ndef b(y={}):\n    pass\n" (b before inner); the second key function_name adds no case, since two def statements cannot start on one line, and is not a rule of its own
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: Raise ValueError if source is not valid Python (ast.parse raises SyntaxError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_source_raises
+note: without the conversion the SyntaxError of ast.parse leaves the function; differs on "def f(:\n"
+--- find
+    try:
+        return ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid Python source: {exc}") from exc
+--- replace
+    return ast.parse(source)
+--- end
+=== rule 21
+kind: example
+quote: Example: find_mutable_defaults('def f(a, b=[]):\n    pass\ndef g(x={}):\n    pass\ndef h(y=(1, 2)):\n    pass') -> [('f', 1), ('g', 3)]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_worked_example passes the source of the example with a newline added at the end, so no test makes the call with the argument of the example; the variant returns an empty list for exactly the source of the example
+--- append
+_reference = find_mutable_defaults
+
+
+def find_mutable_defaults(source):
+    if source == "def f(a, b=[]):\n    pass\ndef g(x={}):\n    pass\ndef h(y=(1, 2)):\n    pass":
+        return []
+    return _reference(source)
+--- end

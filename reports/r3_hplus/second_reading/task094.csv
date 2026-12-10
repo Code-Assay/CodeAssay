@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule05_mode_is_the_value_with_the_highest_frequency,stated,mode is the most frequent value,
+test_rule08_empty_data_raises_value_error,stated,Raises ValueError for empty data.,
+test_rule09_worked_example,stated,"Example: describe([1,2,2,3]) -> {""count"":4, ""mean"":2.0, ""median"":2.0, ""mode"":2, ""std_dev"":0.7071, ""min"":1, ""max"":3, ""range"":2}.",

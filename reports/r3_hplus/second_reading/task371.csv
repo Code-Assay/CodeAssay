@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_permissions_constant_has_the_stated_value,stated,"Implement the module constant PERMISSIONS = {'read': 1, 'write': 2, 'delete': 4, 'admin': 8}",
+test_rule09_encode_of_an_empty_list_is_zero,stated,encode ORs the bits of the names (... an empty list gives 0),
+test_rule10_mask_that_is_not_an_int_raises_value_error,stated,"Every function that takes a mask requires an int that is not a bool, is not negative, and has no bit outside the defined ones (ValueError otherwise)",
+test_rule11_bool_mask_raises_value_error,stated,"Every function that takes a mask requires an int that is not a bool, is not negative, and has no bit outside the defined ones (ValueError otherwise)",
+test_rule12_negative_mask_raises_value_error,stated,"Every function that takes a mask requires an int that is not a bool, is not negative, and has no bit outside the defined ones (ValueError otherwise)",
+test_rule13_mask_with_an_undefined_bit_raises_value_error,stated,"Every function that takes a mask requires an int that is not a bool, is not negative, and has no bit outside the defined ones (ValueError otherwise)",
+test_rule19_parse_none_is_zero,stated,"parse accepts 'none' (0), 'all' (every bit), or a comma-separated list of names with optional surrounding spaces, case-insensitive, with an empty item or an unknown name raising ValueError",
+test_rule24_parse_empty_item_raises_value_error,stated,"parse accepts 'none' (0), 'all' (every bit), or a comma-separated list of names with optional surrounding spaces, case-insensitive, with an empty item or an unknown name raising ValueError",
+test_rule25_parse_unknown_name_raises_value_error,stated,"parse accepts 'none' (0), 'all' (every bit), or a comma-separated list of names with optional surrounding spaces, case-insensitive, with an empty item or an unknown name raising ValueError",

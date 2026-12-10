@@ -1,0 +1,382 @@
+task: task272
+=== rule 1
+kind: behavior
+quote: reads the UTF-8 CSV file at path
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument open() takes the encoding of the platform, which is UTF-8 on this machine, so the variant reads the file with another encoding (latin-1); differs on a file with the header line 'café', whose key comes back as two other characters. No test file holds a character outside ASCII
+--- find
+    with open(path, newline="", encoding="utf-8") as fh:
+--- replace
+    with open(path, newline="", encoding="latin-1") as fh:
+--- end
+=== rule 2
+kind: behavior
+quote: with csv.reader
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant splits each line at the commas and does not know quotes; differs on a file with the lines 'name,qty' and '"Smith, J",3'. No test file holds a quote character. The instruction to open the file with newline='' has no stated consequence and is not a rule of its own
+--- find
+        reader = csv.reader(fh)
+--- replace
+        reader = ([] if line.strip("\r\n") == "" else line.rstrip("\r\n").split(",") for line in fh)
+--- end
+=== rule 3
+kind: behavior
+quote: returns, for each header name [...], a dict {'type': t, 'nulls': n, 'unique': u}
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_header_only_gives_str_columns; public: test_int_float_and_str_columns
+note: the variant maps each header name to a tuple (t, n, u)
+--- find
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len(set(values[i]))}
+--- replace
+        name: (_infer_type(values[i]), nulls[i], len(set(values[i])))
+--- end
+=== rule 4
+kind: behavior
+quote: in header order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the keys in sorted order; differs on list(infer_schema(path)) for a file with the header 'b,a'. Every test compares dicts with ==, which does not see the order of the keys
+--- find
+        for i, name in enumerate(header)
+--- replace
+        for i, name in sorted(enumerate(header), key=lambda pair: pair[1])
+--- end
+=== rule 5
+kind: behavior
+quote: sample_rows < 1 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sample_rows_below_one_raises
+note: differs on infer_schema(path, sample_rows=0), which returns a schema without examined rows in the variant
+--- find
+    if sample_rows is not None and sample_rows < 1:
+        raise ValueError("sample_rows must be at least 1")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: None means every row
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_all_null_column_and_custom_null_values, test_float_forms; public: test_int_float_and_str_columns, test_short_rows_count_missing_as_null_and_extra_cells_ignored
+note: the variant examines one row when sample_rows is None
+--- find
+            if sample_rows is not None and examined >= sample_rows:
+--- replace
+            if examined >= (1 if sample_rows is None else sample_rows):
+--- end
+=== rule 7
+kind: behavior
+quote: A file with no header row raises ValueError (an empty file
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_file_raises
+note: the variant returns an empty dict for a file of zero bytes; a blank first line still raises
+--- find
+        if not header:
+            raise ValueError("file has no header row")
+--- replace
+        if header is None:
+            return {}
+        if not header:
+            raise ValueError("file has no header row")
+--- end
+=== rule 8
+kind: behavior
+quote: A file with no header row raises ValueError ([...] a file whose first line is blank
+read: hidden=yes public=no
+read_tests: hidden: test_blank_first_line_counts_as_no_header; public: -
+note: the variant skips blank lines before the header and takes the first line with cells as the header
+--- find
+        if not header:
+            raise ValueError("file has no header row")
+--- replace
+        while header is not None and not header:
+            header = next(reader, None)
+        if not header:
+            raise ValueError("file has no header row")
+--- end
+=== rule 9
+kind: behavior
+quote: a header with a repeated name raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_header_raises; public: -
+--- find
+        if len(set(header)) != len(header):
+            raise ValueError("duplicate header names")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: a row with no cells at all (a blank line) is skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_date_column_and_blank_lines_skipped
+note: the variant takes a blank line as a row in which every column is null, and still does not count it towards sample_rows (rule 11); differs on a file with the lines 'a', '1', '' and '2', where nulls is 1 in the variant. No hidden test has a blank line after the header
+--- find
+            if not row:
+                continue
+--- replace
+            if not row:
+                if sample_rows is None or examined < sample_rows:
+                    for i in range(len(header)):
+                        nulls[i] += 1
+                continue
+--- end
+=== rule 11
+kind: behavior
+quote: and not counted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_date_column_and_blank_lines_skipped
+note: the variant skips a blank line but counts it towards sample_rows; differs on infer_schema(path, sample_rows=2) for a file with the lines 'a', '1', '' and '2'
+--- find
+            if not row:
+                continue
+            if sample_rows is not None and examined >= sample_rows:
+                break
+            examined += 1
+--- replace
+            if sample_rows is not None and examined >= sample_rows:
+                break
+            examined += 1
+            if not row:
+                continue
+--- end
+=== rule 12
+kind: behavior
+quote: otherwise the first sample_rows counted rows are examined
+read: hidden=yes public=no
+read_tests: hidden: test_sample_rows_boundary; public: -
+note: the variant examines every row whatever sample_rows is. The public calls with sample_rows give a value that is not below the number of rows
+--- find
+            if sample_rows is not None and examined >= sample_rows:
+                break
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: the cell for column i is null when the row has fewer than i + 1 cells
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_short_rows_count_missing_as_null_and_extra_cells_ignored
+note: the variant does not count a missing cell as null; differs on a file with the lines 'a,b' and '1'. No hidden test has a row with fewer cells than the header
+--- find
+                if i >= len(row) or row[i] in null_values:
+--- replace
+                if i >= len(row):
+                    continue
+                if row[i] in null_values:
+--- end
+=== rule 14
+kind: behavior
+quote: or when the cell string is [...] one of null_values
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_all_null_column_and_custom_null_values; public: -
+note: the variant takes no cell as null because of its string
+--- find
+                if i >= len(row) or row[i] in null_values:
+--- replace
+                if i >= len(row):
+--- end
+=== rule 15
+kind: behavior
+quote: exactly one of null_values
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant compares without regard to case; differs on a file with the lines 'a' and 'na', where the cell is null in the variant. Stripped comparison belongs to rule 29
+--- find
+                if i >= len(row) or row[i] in null_values:
+--- replace
+                if i >= len(row) or row[i].lower() in {v.lower() for v in null_values}:
+--- end
+=== rule 16
+kind: behavior
+quote: cells beyond the header length are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_short_rows_count_missing_as_null_and_extra_cells_ignored
+note: the variant goes through all cells of a row and raises IndexError for a row that is longer than the header; differs on a file with the lines 'a' and '1,2'. No hidden test has such a row
+--- find
+            for i in range(len(header)):
+--- replace
+            for i in range(max(len(header), len(row))):
+--- end
+=== rule 17
+kind: behavior
+quote: nulls is the number of null cells
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_all_null_column_and_custom_null_values; public: test_int_float_and_str_columns, test_short_rows_count_missing_as_null_and_extra_cells_ignored
+note: the variant returns the number of cells that are not null
+--- find
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len(set(values[i]))}
+--- replace
+        name: {"type": _infer_type(values[i]), "nulls": len(values[i]), "unique": len(set(values[i]))}
+--- end
+=== rule 18
+kind: behavior
+quote: unique is the number of distinct non-null cell strings
+read: hidden=yes public=yes
+read_tests: hidden: test_all_null_column_and_custom_null_values; public: test_int_float_and_str_columns, test_bool_versus_int_preference
+note: the variant counts every non-null cell, also a repeated string
+--- find
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len(set(values[i]))}
+--- replace
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len(values[i])}
+--- end
+=== rule 19
+kind: behavior
+quote: compared exactly
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts strings that differ only in case as one; differs on a file with the lines 'a', 'Ann' and 'ann', where unique is 1 in the variant. No test has two such cells in a column
+--- find
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len(set(values[i]))}
+--- replace
+        name: {"type": _infer_type(values[i]), "nulls": nulls[i], "unique": len({v.lower() for v in values[i]})}
+--- end
+=== rule 20
+kind: behavior
+quote: in this order of preference
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sample_rows_boundary; public: test_int_float_and_str_columns, test_short_rows_count_missing_as_null_and_extra_cells_ignored
+note: the only two types that one string can match are int and float, so the variant tries float before int and a column of integers comes out as 'float'
+--- find
+    ("int", lambda v: _INT.fullmatch(v) is not None),
+    ("float", lambda v: _FLOAT.fullmatch(v) is not None),
+--- replace
+    ("float", lambda v: _FLOAT.fullmatch(v) is not None),
+    ("int", lambda v: _INT.fullmatch(v) is not None),
+--- end
+=== rule 21
+kind: behavior
+quote: it is 'str' when there are no non-null cells
+read: hidden=yes public=no
+read_tests: hidden: test_header_only_gives_str_columns, test_all_null_column_and_custom_null_values; public: -
+note: without the check a column without values comes out as 'int', the first type in the order
+--- find
+    if not values:
+        return "str"
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: 'int' when every value fully matches [+-]?[0-9]+
+read: hidden=yes public=no
+read_tests: hidden: test_float_forms; public: -
+note: the variant takes as an integer what int() of the language accepts, so '1_000' and ' 4' are integers
+--- find
+    ("int", lambda v: _INT.fullmatch(v) is not None),
+--- replace
+    ("int", lambda v: _accepts(int, v)),
+--- end
+--- append
+def _accepts(convert, value):
+    try:
+        convert(value)
+    except ValueError:
+        return False
+    return True
+--- end
+=== rule 23
+kind: behavior
+quote: else 'float' when every value fully matches [+-]?([0-9]+\.[0-9]*|\.[0-9]+|[0-9]+)([eE][+-]?[0-9]+)?, so 'inf', 'nan' and '1_000' are not floats
+read: hidden=yes public=no
+read_tests: hidden: test_float_forms; public: -
+note: the variant takes as a float what float() of the language accepts, so 'inf', 'nan', '1_000' and ' 4' are floats. The three strings named after "so" follow from the pattern and are not rules of their own. partial: no test has a cell 'nan'
+--- find
+    ("float", lambda v: _FLOAT.fullmatch(v) is not None),
+--- replace
+    ("float", lambda v: _accepts(float, v)),
+--- end
+--- append
+def _accepts(convert, value):
+    try:
+        convert(value)
+    except ValueError:
+        return False
+    return True
+--- end
+=== rule 24
+kind: behavior
+quote: else 'bool' when every value [...] is one of true, false, yes, no
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_bool_versus_int_preference
+note: the variant has no type 'bool'. partial: no test of either suite has a cell 'false'
+--- find
+    ("bool", lambda v: v.lower() in _BOOLS),
+--- replace
+--- end
+=== rule 25
+kind: behavior
+quote: lowercased
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_versus_int_preference
+note: the variant compares the value as it stands; differs on a column with the cells 'TRUE' and 'No'. The bool cells of the hidden tests are all in lower case
+--- find
+    ("bool", lambda v: v.lower() in _BOOLS),
+--- replace
+    ("bool", lambda v: v in _BOOLS),
+--- end
+=== rule 26
+kind: behavior
+quote: else 'date' when every value matches [0-9]{4}-[0-9]{2}-[0-9]{2}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant asks only whether datetime.date.fromisoformat accepts the value. From Python 3.11 on that function also accepts forms such as '20231201' and '2024-W05-2', so the variant differs on a column with the cells '2024-01-31' and '20231201' ('str' in the reference, 'date' in the variant); with an older Python the two are equal
+--- find
+    if not _DATE.fullmatch(value):
+        return False
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: and datetime.date.fromisoformat accepts it
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_date_column_and_blank_lines_skipped
+note: the variant asks only for the pattern; differs on a column with the cell '2024-13-01'. Every date of the hidden tests exists
+--- find
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+--- replace
+    return True
+--- end
+=== rule 28
+kind: behavior
+quote: else 'str'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_sample_rows_boundary, test_float_forms; public: test_int_float_and_str_columns, test_bool_versus_int_preference
+note: the variant returns 'text' for a column with values that match no type
+--- find
+            return name
+    return "str"
+--- replace
+            return name
+    return "text"
+--- end
+=== rule 29
+kind: behavior
+quote: Values are not stripped of whitespace
+read: hidden=yes public=no
+read_tests: hidden: test_float_forms; public: -
+note: the variant strips every cell of an examined row. partial: the hidden test sees the rule for the type and for unique of one column, not for the comparison with null_values
+--- find
+            examined += 1
+--- replace
+            examined += 1
+            row = [cell.strip() for cell in row]
+--- end
+=== rule 30
+kind: example
+quote: Example: for a file holding the lines 'id,price,active,when,name', '1,1.5,true,2024-01-02,ann' and '2,NA,no,2024-02-03,', infer_schema(path) returns {'id': {'type': 'int', 'nulls': 0, 'unique': 2}, 'price': {'type': 'float', 'nulls': 1, 'unique': 1}, 'active': {'type': 'bool', 'nulls': 0, 'unique': 2}, 'when': {'type': 'date', 'nulls': 0, 'unique': 2}, 'name': {'type': 'str', 'nulls': 1, 'unique': 1}}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns the type 'str' for the column price of the example
+--- append
+_reference = infer_schema
+
+
+def infer_schema(path, sample_rows=None, null_values=("", "NA", "null")):
+    result = _reference(path, sample_rows, null_values)
+    if list(result) == ["id", "price", "active", "when", "name"] and result["price"] == {"type": "float", "nulls": 1, "unique": 1}:
+        result["price"]["type"] = "str"
+    return result
+--- end

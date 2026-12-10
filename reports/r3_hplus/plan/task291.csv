@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+5,test,test_rule05_get_is_exact_next_to_a_much_larger_element,,only single additions to an element are read back
+8,test,test_rule08_range_sum_with_lo_above_hi_raises_value_error,,
+12,test,test_rule12_add_below_zero_raises_value_error,,"only the exception is asserted, not the value of the element after the refused call"
+13,test,test_rule13_index_that_is_not_an_int_raises_index_error,,"a string, None and floats, also as arguments of range_sum"
+14,test,test_rule14_bool_index_raises_index_error,,
+15,test,test_rule15_index_outside_the_range_raises_index_error,,"the variant differs on negative indexes only; add is not called with a negative index, since a program without the range check may not return from it"

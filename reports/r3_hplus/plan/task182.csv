@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_content_cannot_be_replaced_by_assignment,,the description names no exception for content; the test only asserts that the content is unchanged after the attempt
+4,test,test_rule04_write_rejects_values_that_are_not_str,,
+8,test,test_rule08_state_gives_the_saved_content,,
+12,test,test_rule12_content_after_undo_is_the_snapshot,,reads content after undo; the task tests read only the value that undo returns
+16,test,test_rule16_undo_without_a_snapshot_raises_index_error,,the second case relies on the stated rule that undo consumes a snapshot
+17,test,test_rule17_restore_adds_nothing_to_the_undo_history,,observed through the value of the next undo

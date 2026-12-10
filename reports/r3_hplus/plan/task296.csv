@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+9,test,test_rule09_negative_weight_raises_value_error,,
+10,test,test_rule10_negative_value_raises_value_error,,
+11,test,test_rule11_duplicate_name_raises_value_error,,
+12,test,test_rule12_item_that_is_not_a_str_int_int_triple_raises_value_error,,the variant differs on the two inputs with a name that is not a str; the inputs with a float weight and with four elements are further cases of the rule; no list of three elements is used as an item
+13,test,test_rule13_bool_weight_or_value_raises_value_error,,
+14,test,test_rule14_empty_items_list,,

@@ -1,0 +1,38 @@
+task: task114
+=== rule 1
+kind: behavior
+quote: topo_sort(graph) returns a topological ordering of nodes in a directed graph represented as {node: [neighbors]}
+read: hidden=yes public=yes
+read_tests: hidden: test_linear, test_key_order_violates_topological_order; public: test_diamond, test_returns_all_nodes
+note: the variant returns the reverse order, so every node comes after its neighbors
+--- find
+    return list(reversed(result))
+--- replace
+    return result
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError if a cycle is detected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cycle
+note: no hidden test passes a graph with a cycle; the variant returns a list for such a graph; differs on topo_sort({"a": ["b"], "b": ["a"]})
+--- find
+            if color[neighbor] == GRAY:
+                raise ValueError("Graph has a cycle")
+--- replace
+--- end
+=== rule 3
+kind: example
+quote: Example: topo_sort({"a":["b"],"b":["c"],"c":[]}) -> ["a","b","c"]
+read: hidden=yes public=no
+read_tests: hidden: test_linear; public: -
+note: partial: the hidden test makes the call of the example and asserts the order of the three nodes in the result, not that the result equals the list; the variant returns the reverse list for the graph of the example
+--- append
+_reference = topo_sort
+
+
+def topo_sort(graph):
+    if graph == {"a": ["b"], "b": ["c"], "c": []}:
+        return ["c", "b", "a"]
+    return _reference(graph)
+--- end

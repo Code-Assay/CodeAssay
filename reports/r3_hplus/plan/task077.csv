@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_table_columns_are_the_header_names,,the order of the columns and of the rows is not asserted
+2,test,test_rule02_every_column_has_type_text,,the declared type is compared without regard to case
+5,test,test_rule05_table_name_that_is_not_an_identifier_raises_value_error,,
+7,test,test_rule07_names_that_are_sql_keywords_are_imported,,asserts the observable consequence only: header names and a table name that match the pattern and are SQL keywords (order group select) are imported
+10,none,,two_readings,"reading 1: a file whose header line has no column returns 0; reading 2: 'no columns' stands for 'no data rows', so the sentence covers a header line without data rows, where the variant returns 0 as well, and a header line without columns is not covered"
+11,test,test_rule11_worked_example,,no variant in the record; the example does not give the file so the test writes data.csv with 42 data rows and calls with the arguments of the example from that directory; checked by hand on a copy of the solution outside the repository with a wrapper that returns 0 for these arguments (the test failed with 0 == 42)

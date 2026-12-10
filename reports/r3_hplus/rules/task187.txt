@@ -1,0 +1,235 @@
+task: task187
+=== rule 1
+kind: behavior
+quote: returns the [...] list of [...] line numbers of every bare except clause
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_bare_handlers_sorted; public: -
+note: the variant reports only the first bare clause; the definition "that is, every ast.ExceptHandler whose type attribute is None (written as `except:`)" belongs to this rule
+--- find
+    return sorted(lines)
+--- replace
+    return sorted(lines)[:1]
+--- end
+=== rule 2
+kind: behavior
+quote: returns the sorted-ascending list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the order as such, the direction is rule 3; the variant returns the lines in the order of ast.walk (breadth first); differs when a deeper handler stands on an earlier line than a shallower one, for example "def f():\n    try:\n        a()\n    except:\n        pass\ntry:\n    b()\nexcept:\n    pass\n" gives [8, 4]; the two bare handlers of the hidden test are on the same depth
+--- find
+    return sorted(lines)
+--- replace
+    return lines
+--- end
+=== rule 3
+kind: behavior
+quote: ascending
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_bare_handlers_sorted; public: -
+note: the direction of the order of rule 2; the variant sorts the lines in descending order
+--- find
+    return sorted(lines)
+--- replace
+    return sorted(lines, reverse=True)
+--- end
+=== rule 4
+kind: behavior
+quote: 1-based
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_bare_handlers_sorted; public: test_bare_except_nested_in_function_and_loop
+note: the variant counts lines from 0
+--- find
+            lines.append(node.lineno)
+--- replace
+            lines.append(node.lineno - 1)
+--- end
+=== rule 5
+kind: behavior
+quote: Handlers that name an exception do NOT count: `except Exception:`
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_killer_string_and_comment_ignored; public: -
+note: the variant reports a handler that names Exception alone, without "as"
+--- find
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+--- replace
+        if isinstance(node, ast.ExceptHandler) and (node.type is None or (isinstance(node.type, ast.Name) and node.type.id == "Exception" and node.name is None)):
+--- end
+=== rule 6
+kind: behavior
+quote: `except (ValueError, KeyError):` [...] are all fine and are never reported
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_bare_handlers_sorted; public: test_named_exceptions_not_reported
+note: the variant reports a handler that names a tuple of exceptions, without "as"
+--- find
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+--- replace
+        if isinstance(node, ast.ExceptHandler) and (node.type is None or (isinstance(node.type, ast.Tuple) and node.name is None)):
+--- end
+=== rule 7
+kind: behavior
+quote: and `except OSError as e:` are all fine and are never reported
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_named_exceptions_not_reported
+note: the variant reports a handler with "as name"; differs on "try:\n    x()\nexcept OSError as e:\n    pass\n", where it gives [3]
+--- find
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+--- replace
+        if isinstance(node, ast.ExceptHandler) and (node.type is None or node.name is not None):
+--- end
+=== rule 8
+kind: behavior
+quote: Every except handler in the module is inspected, including handlers in try statements nested inside functions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_except_nested_in_function_and_loop
+note: the variant does not look inside function definitions; differs on "def f():\n    try:\n        a()\n    except:\n        pass\n", where it gives []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    def _walk(n):
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield from _walk(c)
+
+    for node in _walk(tree):
+--- end
+=== rule 9
+kind: behavior
+quote: including handlers in try statements nested inside [...] classes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside class definitions; differs on "class C:\n    try:\n        a()\n    except:\n        pass\n", where it gives []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    def _walk(n):
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not isinstance(c, ast.ClassDef):
+                yield from _walk(c)
+
+    for node in _walk(tree):
+--- end
+=== rule 10
+kind: behavior
+quote: including handlers in try statements nested inside [...] loops
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_except_nested_in_function_and_loop
+note: the variant does not look inside for and while loops; differs on "while True:\n    try:\n        a()\n    except:\n        break\n", where it gives []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    def _walk(n):
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not isinstance(c, (ast.For, ast.AsyncFor, ast.While)):
+                yield from _walk(c)
+
+    for node in _walk(tree):
+--- end
+=== rule 11
+kind: behavior
+quote: including handlers in try statements nested inside [...] with-blocks
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside with statements; differs on "with lock:\n    try:\n        a()\n    except:\n        pass\n", where it gives []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    def _walk(n):
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not isinstance(c, (ast.With, ast.AsyncWith)):
+                yield from _walk(c)
+
+    for node in _walk(tree):
+--- end
+=== rule 12
+kind: behavior
+quote: including handlers in try statements nested inside [...] and other try statements
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not look inside a try statement that stands anywhere inside another try statement; differs on "try:\n    try:\n        a()\n    except:\n        pass\nexcept ValueError:\n    pass\n", where it gives []
+--- find
+    for node in ast.walk(tree):
+--- replace
+    _try = (ast.Try, getattr(ast, "TryStar", ast.Try))
+
+    def _walk(n, inside):
+        yield n
+        for c in ast.iter_child_nodes(n):
+            if not (inside and isinstance(c, _try)):
+                yield from _walk(c, inside or isinstance(n, _try))
+
+    for node in _walk(tree, False):
+--- end
+=== rule 13
+kind: behavior
+quote: Detection is by real parsing, so the text `except:` appearing inside a string literal [...] is ignored
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_killer_string_and_comment_ignored; public: -
+note: the variant also reports the line of every string literal that holds the text "except:"; partial: no test has a string of several lines with a line that reads "except:" alone, which a scanner for whole lines would report
+--- find
+            lines.append(node.lineno)
+--- replace
+            lines.append(node.lineno)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and "except:" in node.value:
+            lines.append(node.lineno)
+--- end
+=== rule 14
+kind: behavior
+quote: or a comment is ignored
+read: hidden=yes public=no
+read_tests: hidden: test_mutation_killer_string_and_comment_ignored; public: -
+note: the variant also reports the line of every comment that holds the text "except:"
+--- find
+    return sorted(lines)
+--- replace
+    import io
+    import tokenize
+
+    for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+        if tok.type == tokenize.COMMENT and "except:" in tok.string:
+            lines.append(tok.start[0])
+    return sorted(lines)
+--- end
+=== rule 15
+kind: behavior
+quote: Each bare handler contributes exactly one line number (its own lineno)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_multiple_bare_handlers_sorted; public: test_bare_except_nested_in_function_and_loop
+note: the variant reports every line of a bare handler, from its first line to the last line of its body; this breaks the worked example by necessity, since its handler has two lines
+--- find
+            lines.append(node.lineno)
+--- replace
+            lines.extend(range(node.lineno, node.end_lineno + 1))
+--- end
+=== rule 16
+kind: behavior
+quote: Raise ValueError if source is not valid Python (ast.parse raises SyntaxError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_source_raises
+note: the variant lets the SyntaxError of ast.parse pass; differs on "x = = 1\n"
+--- find
+    try:
+        return ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid Python source: {exc}") from exc
+--- replace
+    return ast.parse(source)
+--- end
+=== rule 17
+kind: example
+quote: Example: find_bare_excepts('try:\n    risky()\nexcept ValueError:\n    pass\nexcept:\n    pass') -> [5] because only the handler on line 5 is bare
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_worked_example passes the source of the example with a newline added at the end, so no test makes the call with the argument of the example; the variant returns [] for the exact string of the example
+--- append
+_reference = find_bare_excepts
+
+
+def find_bare_excepts(source):
+    if source == 'try:\n    risky()\nexcept ValueError:\n    pass\nexcept:\n    pass':
+        return []
+    return _reference(source)
+--- end

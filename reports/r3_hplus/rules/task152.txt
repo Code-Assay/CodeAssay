@@ -1,0 +1,318 @@
+task: task152
+=== rule 1
+kind: behavior
+quote: parse_dotenv(path: str) -> dict[str, str] parses a .env file [...] into a dict
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_spec, test_single_quotes_are_literal, test_double_quote_keeps_inline_hash, test_empty_value, test_duplicate_key_last_wins; public: test_comments_and_blank_lines_skipped, test_double_quote_escapes, test_unquoted_inline_comment_needs_leading_space, test_value_with_equals_sign, test_export_prefix_removed
+note: "Returns the resulting dict" says the same; that keys and values are strings follows from the rules for the key and the value; the variant returns the list of pairs
+--- find
+    return result
+--- replace
+    return list(result.items())
+--- end
+=== rule 2
+kind: behavior
+quote: (UTF-8)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument the default of the platform is used, which is UTF-8 on this machine, so the variant reads the file as Latin-1 (step 2 of section 3); no test has a character outside ASCII; differs on a file with the line CITY=Zürich
+--- find
+encoding="utf-8"
+--- replace
+encoding="latin-1"
+--- end
+=== rule 3
+kind: behavior
+quote: Strip each line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_and_blank_lines_skipped
+note: the variant removes only the line end; no line of a hidden test has whitespace at its start or end; differs on a line of spaces, on an indented comment line, and on whitespace after a closing quote
+--- find
+            line = raw_line.strip()
+--- replace
+            line = raw_line.rstrip("\n")
+--- end
+=== rule 4
+kind: behavior
+quote: skip it if it is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_and_blank_lines_skipped
+note: the variant goes on with an empty line, which then raises ValueError for the missing '='; no hidden test has an empty line; differs on "A=1\n\nB=2\n"
+--- find
+            if not line or line.startswith("#"):
+--- replace
+            if line.startswith("#"):
+--- end
+=== rule 5
+kind: behavior
+quote: or if it begins with '#' (a full-line comment)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comments_and_blank_lines_skipped
+note: the variant goes on with a comment line, which then raises ValueError; no hidden test has a comment line; differs on "# note\nA=1\n"
+--- find
+            if not line or line.startswith("#"):
+--- replace
+            if not line:
+--- end
+=== rule 6
+kind: behavior
+quote: Remove an optional leading 'export ' prefix
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_spec; public: test_export_prefix_removed
+--- find
+            if line.startswith("export "):
+                line = line[len("export "):].lstrip()
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Split the remaining text on the FIRST '=' into key and raw value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_value_with_equals_sign
+note: the variant splits on the last '='; no line of a hidden test has two '='; differs on "URL=key=value"
+--- find
+            key, raw_value = line.split("=", 1)
+--- replace
+            key, raw_value = line.rsplit("=", 1)
+--- end
+=== rule 8
+kind: behavior
+quote: if there is no '=', raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_equals_raises; public: -
+note: without the check the split raises ValueError by itself, so the variant skips a line without '=' (step 2 of section 3)
+--- find
+            if "=" not in line:
+                raise ValueError(f"missing '=' in line: {raw_line!r}")
+--- replace
+            if "=" not in line:
+                continue
+--- end
+=== rule 9
+kind: behavior
+quote: The key is the text left of '=' stripped
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not strip the key, so a key with whitespace before the '=' fails the pattern and raises ValueError; no test has whitespace between the key and the '='; differs on "A =1"
+--- find
+            key = key.strip()
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: raise ValueError if it is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_key_raises; public: -
+--- find
+            if not _KEY_RE.match(key):
+--- replace
+            if key and not _KEY_RE.match(key):
+--- end
+=== rule 11
+kind: behavior
+quote: raise ValueError if it [...] does not match the regex [A-Za-z_][A-Za-z0-9_]*
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_key_raises
+note: the variant rejects only an empty key; the only key that a hidden test expects to fail is the empty one; differs on "1BAD=x"
+--- find
+            if not _KEY_RE.match(key):
+--- replace
+            if not key:
+--- end
+=== rule 12
+kind: behavior
+quote: Determine the value from the raw right-hand side (before any whitespace stripping)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant strips the right-hand side before it looks for quotes; the line is stripped as a whole, so the two differ only for whitespace between the '=' and an opening quote; no test has such a line; differs on the line A= "x", for which the reference returns the value with its quotes
+--- find
+            result[key] = _parse_value(raw_value)
+--- replace
+            result[key] = _parse_value(raw_value.strip())
+--- end
+=== rule 13
+kind: behavior
+quote: if it starts and ends with a double quote ("), drop the quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_spec, test_double_quote_keeps_inline_hash; public: test_double_quote_escapes
+note: the variant keeps the two quote characters
+--- find
+        return _unescape(raw[1:-1])
+--- replace
+        return _unescape(raw)
+--- end
+=== rule 14
+kind: behavior
+quote: unescape the sequences \n
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_spec; public: -
+note: the five named sequences are five rules; each variant takes one sequence out of the table, so that it stays in the value as two characters
+--- find
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- replace
+_UNESCAPE = {"t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- end
+=== rule 15
+kind: behavior
+quote: unescape the sequences [...] \t
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_quote_escapes
+note: no hidden test has this sequence in a double-quoted value; differs on the line X="a\tb"
+--- find
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- replace
+_UNESCAPE = {"n": "\n", "r": "\r", "\\": "\\", '"': '"'}
+--- end
+=== rule 16
+kind: behavior
+quote: unescape the sequences [...] \r
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has this sequence; differs on the line X="a\rb"
+--- find
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- replace
+_UNESCAPE = {"n": "\n", "t": "\t", "\\": "\\", '"': '"'}
+--- end
+=== rule 17
+kind: behavior
+quote: unescape the sequences [...] \\
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_quote_escapes
+note: no hidden test has this sequence in a double-quoted value; differs on the line X="a\\b"
+--- find
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- replace
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", '"': '"'}
+--- end
+=== rule 18
+kind: behavior
+quote: unescape the sequences [...] \"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_double_quote_escapes
+note: no hidden test has this sequence; differs on the line X="a\"b"
+--- find
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\", '"': '"'}
+--- replace
+_UNESCAPE = {"n": "\n", "t": "\t", "r": "\r", "\\": "\\"}
+--- end
+=== rule 19
+kind: behavior
+quote: (no inline-comment stripping)
+read: hidden=yes public=no
+read_tests: hidden: test_double_quote_keeps_inline_hash; public: -
+note: the variant strips an inline comment inside a double-quoted value
+--- find
+        return _unescape(raw[1:-1])
+--- replace
+        return _unescape(_strip_inline_comment(raw[1:-1]))
+--- end
+=== rule 20
+kind: behavior
+quote: if it starts and ends with a single quote ('), drop the quotes
+read: hidden=yes public=no
+read_tests: hidden: test_single_quotes_are_literal; public: -
+note: the variant keeps the two quote characters
+--- find
+        return raw[1:-1]
+--- replace
+        return raw
+--- end
+=== rule 21
+kind: behavior
+quote: and take the contents literally
+read: hidden=yes public=no
+read_tests: hidden: test_single_quotes_are_literal; public: -
+note: the variant unescapes the contents of a single-quoted value. partial: no hidden test has a '#' after whitespace inside single quotes
+--- find
+        return raw[1:-1]
+--- replace
+        return _unescape(raw[1:-1])
+--- end
+=== rule 22
+kind: behavior
+quote: otherwise it is unquoted, so first strip an inline comment (the value ends just before the [...] '#' that is [...] immediately preceded by whitespace)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_spec; public: test_unquoted_inline_comment_needs_leading_space
+note: the variant strips no inline comment. The other side of the condition (a '#' inside a word is kept) is in the example (RAW=a#b) and in the public test
+--- find
+    return _strip_inline_comment(raw).strip()
+--- replace
+    return raw.strip()
+--- end
+=== rule 23
+kind: behavior
+quote: the first '#'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant ends the value at the last '#' that is at index 0 or after whitespace; no test has a value with two such '#'; differs on the line A=one # two # three
+--- find
+    for i, ch in enumerate(raw):
+--- replace
+    for i, ch in reversed(list(enumerate(raw))):
+--- end
+=== rule 24
+kind: behavior
+quote: at index 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unquoted_inline_comment_needs_leading_space
+note: the variant takes a '#' as the start of a comment only after whitespace; no hidden test has a value that starts with '#'; differs on the line C=#justcomment
+--- find
+        if ch == "#" and (i == 0 or raw[i - 1].isspace()):
+--- replace
+        if ch == "#" and i > 0 and raw[i - 1].isspace():
+--- end
+=== rule 25
+kind: behavior
+quote: then strip surrounding whitespace
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_spec; public: test_unquoted_inline_comment_needs_leading_space
+--- find
+    return _strip_inline_comment(raw).strip()
+--- replace
+    return _strip_inline_comment(raw)
+--- end
+=== rule 26
+kind: behavior
+quote: Later duplicate keys overwrite earlier ones
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_key_last_wins; public: -
+note: the variant keeps the first value of a key
+--- find
+            result[key] = _parse_value(raw_value)
+--- replace
+            result.setdefault(key, _parse_value(raw_value))
+--- end
+=== rule 27
+kind: behavior
+quote: Raises FileNotFoundError if `path` does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_file_raises
+note: open raises the stated error by itself, so the variant returns an empty dict for a path that does not exist (step 2 of section 3); no hidden test passes such a path; differs on a path in an empty directory
+--- append
+_reference = parse_dotenv
+
+
+def parse_dotenv(path):
+    import os
+    if not os.path.exists(path):
+        return {}
+    return _reference(path)
+--- end
+=== rule 28
+kind: example
+quote: Example: a file with lines 'export NAME="Alice"', "GREETING=\"hi\\nthere\"", "PORT=8080  # the port" and 'RAW=a#b' returns {'NAME':'Alice', 'GREETING':'hi\nthere', 'PORT':'8080', 'RAW':'a#b'} where GREETING contains a real newline character
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_spec; public: -
+note: the example gives the lines of the file and not its bytes; the hidden test writes the four lines, each with a line end
+--- append
+_reference = parse_dotenv
+
+
+def parse_dotenv(path):
+    with open(path, "r", encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    if lines == ['export NAME="Alice"', 'GREETING="hi\\nthere"', "PORT=8080  # the port", "RAW=a#b"]:
+        return {}
+    return _reference(path)
+--- end

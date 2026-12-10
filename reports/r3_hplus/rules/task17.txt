@@ -1,0 +1,77 @@
+task: task17
+=== rule 1
+kind: behavior
+quote: returns a new list
+read: hidden=yes public=no
+read_tests: hidden: test_returns_new_list_and_stable; public: -
+note: the variant sorts the given list in place and returns it
+--- find
+    return sorted(items, key=_split_key)
+--- replace
+    items.sort(key=_split_key)
+    return items
+--- end
+=== rule 2
+kind: behavior
+quote: each embedded run of digits is compared by its numeric value
+read: hidden=yes public=yes
+read_tests: hidden: test_numeric_parts, test_returns_new_list_and_stable; public: test_numeric_value_not_lexicographic, test_leading_number
+note: the variant compares a run of digits as text
+--- find
+        parts.append((0, int(m.group(0))))
+--- replace
+        parts.append((0, m.group(0)))
+--- end
+=== rule 3
+kind: behavior
+quote: runs of non-digit characters are compared character by character by Unicode code point
+read: hidden=yes public=no
+read_tests: hidden: test_case_sensitive_uppercase_first; public: -
+note: the next sentence (letter comparison is case-sensitive, uppercase before lowercase) follows from this rule and is not a rule of its own; the variant takes the reading that this sentence excludes and compares the text runs without regard to case
+--- find
+            parts.append((1, s[i : m.start()]))
+--- replace
+            parts.append((1, s[i : m.start()].lower()))
+--- end
+--- find
+        parts.append((1, s[i:]))
+--- replace
+        parts.append((1, s[i:].lower()))
+--- end
+=== rule 4
+kind: behavior
+quote: At the same position within a string, a numeric run sorts before a text run
+read: hidden=yes public=yes
+read_tests: hidden: test_numeric_run_sorts_before_text_run; public: test_mixed_numeric_and_text_no_crash
+note: the variant sorts a numeric run after a text run; "so mixed inputs [...] never raise" follows from this rule and is not a rule of its own
+--- find
+        parts.append((0, int(m.group(0))))
+--- replace
+        parts.append((2, int(m.group(0))))
+--- end
+=== rule 5
+kind: behavior
+quote: The sort is stable
+read: hidden=yes public=no
+read_tests: hidden: test_returns_new_list_and_stable; public: -
+note: the sort of the language is stable, so the variant gives strings with equal keys another order (by the plain string); partial: the hidden input ["file1", "file01", "file1"] reads the same in both directions, so a sort that reverses the input order of equal keys passes it
+--- find
+    return sorted(items, key=_split_key)
+--- replace
+    return sorted(items, key=lambda s: (_split_key(s), s))
+--- end
+=== rule 6
+kind: example
+quote: Example: natural_sort(["file10", "file2", "file1"]) -> ["file1", "file2", "file10"]; natural_sort(["A2", "a11", "a1b", "a1a"]) -> ["A2", "a1a", "a1b", "a11"]
+read: hidden=yes public=no
+read_tests: hidden: test_case_sensitive_uppercase_first; public: -
+note: the hidden test makes the second call with the arguments of the example; the first call is made with the strings in another order only
+--- append
+_reference = natural_sort
+
+
+def natural_sort(items):
+    if list(items) in (["file10", "file2", "file1"], ["A2", "a11", "a1b", "a1a"]):
+        return []
+    return _reference(items)
+--- end

@@ -1,0 +1,112 @@
+task: task126
+=== rule 1
+kind: behavior
+quote: set_next(nxt: Handler) -> Handler (returns nxt for chaining)
+read: hidden=yes public=yes
+read_tests: hidden: test_handle_mid, test_handle_high; public: test_set_next_returns_next, test_boundary_values
+note: the variant returns self, so low.set_next(mid).set_next(high) replaces mid by high. The annotation "handle(amount: int) -> str | None" adds no case to the stated results 'low', 'mid', 'high' and None and is no rule of its own
+--- find
+        return nxt
+--- replace
+        return self
+--- end
+=== rule 2
+kind: behavior
+quote: LowHandler (amount < 100 -> 'low')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_boundary_values
+note: the variant takes the limit as inclusive (amount <= 100); differs on LowHandler().handle(100). The hidden tests pass 5, 500 and 5000 only
+--- find
+        return "low" if amount < 100 else None
+--- replace
+        return "low" if amount <= 100 else None
+--- end
+=== rule 3
+kind: behavior
+quote: MidHandler (100 <= amount < 1000 -> 'mid')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_boundary_values
+note: the variant takes the lower limit as exclusive (100 < amount); differs on MidHandler().handle(100). The upper limit is the same rule and is not a variant of its own
+--- find
+        return "mid" if 100 <= amount < 1000 else None
+--- replace
+        return "mid" if 100 < amount < 1000 else None
+--- end
+=== rule 4
+kind: behavior
+quote: HighHandler (amount >= 1000 -> 'high')
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_boundary_values
+note: the variant takes the limit as exclusive (amount > 1000); differs on HighHandler().handle(1000)
+--- find
+        return "high" if amount >= 1000 else None
+--- replace
+        return "high" if amount > 1000 else None
+--- end
+=== rule 5
+kind: behavior
+quote: Each handler either handles the amount or delegates to the next handler in the chain
+read: hidden=yes public=yes
+read_tests: hidden: test_handle_mid, test_handle_high, test_partial_chain_returns_none_when_unhandled; public: test_boundary_values
+note: the variant never asks the next handler
+--- find
+        if self._next is not None:
+            return self._next.handle(amount)
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: returning None if no handler in the chain handles it
+read: hidden=yes public=yes
+read_tests: hidden: test_lone_low_handler_returns_none, test_partial_chain_returns_none_when_unhandled; public: test_intermediate_handler_alone_delegates_to_none
+note: a method without a return statement returns None in Python, so the variant returns the empty string in place of None
+--- find
+            return self._next.handle(amount)
+        return None
+--- replace
+            return self._next.handle(amount)
+        return ""
+--- end
+=== rule 7
+kind: behavior
+quote: handle raises ValueError if amount is not an integer
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_amount_raises; public: test_float_amount_raises
+note: the variant rejects a bool only; a str then raises TypeError from the comparison and a float is classified
+--- find
+        if not isinstance(amount, int) or isinstance(amount, bool):
+--- replace
+        if isinstance(amount, bool):
+--- end
+=== rule 8
+kind: behavior
+quote: (a bool does not count as an integer)
+read: hidden=yes public=no
+read_tests: hidden: test_bool_amount_raises; public: -
+--- find
+        if not isinstance(amount, int) or isinstance(amount, bool):
+--- replace
+        if not isinstance(amount, int):
+--- end
+=== rule 9
+kind: example
+quote: Example: chain low->mid->high; assert chain.handle(500) == 'mid'; a lone LowHandler on 500 returns None
+read: hidden=yes public=no
+read_tests: hidden: test_handle_mid, test_lone_low_handler_returns_none; public: -
+note: the wrapper changes the result for the amount 500 on a chain of exactly low, mid, high and on a LowHandler without a next handler
+--- append
+_reference_handle = Handler.handle
+
+
+def _example_handle(self, amount):
+    if type(amount) is int and amount == 500 and type(self) is LowHandler:
+        nxt = self._next
+        if nxt is None:
+            return "low"
+        if type(nxt) is MidHandler and type(nxt._next) is HighHandler and nxt._next._next is None:
+            return None
+    return _reference_handle(self, amount)
+
+
+Handler.handle = _example_handle
+--- end

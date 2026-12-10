@@ -1,0 +1,59 @@
+task: task095
+=== rule 1
+kind: behavior
+quote: percentile(data, p) returns the pth percentile (0-100) of data
+read: hidden=yes public=yes
+read_tests: hidden: test_p50_matches_median, test_interpolation; public: test_unsorted_input
+note: the variant reads p on a scale of 0 to 1 (rank p * (n - 1)), so every p above 1 gives the largest value. That the data need not be sorted is not stated on its own; partial: no hidden test passes data that is not sorted, the public test test_unsorted_input does
+--- find
+    index = (p / 100) * (n - 1)
+--- replace
+    index = p * (n - 1)
+--- end
+=== rule 2
+kind: behavior
+quote: using linear interpolation
+read: hidden=yes public=yes
+read_tests: hidden: test_interpolation; public: test_unsorted_input
+note: the variant returns the lower of the two neighbouring values. The description does not say which definition of the rank is meant; the reference and both suites use p / 100 * (n - 1)
+--- find
+    return sorted_data[lo] + frac * (sorted_data[hi] - sorted_data[lo])
+--- replace
+    return sorted_data[lo]
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError for empty data
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check the variant raises IndexError; differs on percentile([], 75)
+--- find
+    if not data:
+        raise ValueError("data must not be empty")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: or p outside 0-100
+read: hidden=yes public=yes
+read_tests: hidden: test_p_below_zero_raises; public: test_p_above_100_raises
+note: partial: the hidden suite checks only a p below 0, the public suite only a p above 100
+--- find
+    if not 0 <= p <= 100:
+        raise ValueError("p must be between 0 and 100")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: percentile([1,2,3,4,5], 50) -> 3.0
+read: hidden=yes public=no
+read_tests: hidden: test_p50_matches_median; public: -
+--- append
+_reference = percentile
+
+
+def percentile(data, p):
+    if list(data) == [1, 2, 3, 4, 5] and p == 50:
+        return 0.0
+    return _reference(data, p)
+--- end

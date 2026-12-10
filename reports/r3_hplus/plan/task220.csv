@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+7,test,test_rule07_int_and_float_are_compared_as_numbers,,
+9,test,test_rule09_numbers_within_the_tolerance_are_equal,,three inputs within the limit (one of them at 1e-9) and two beyond it; the two beyond are asserted only as one message
+17,test,test_rule17_missing_and_unexpected_keys_are_each_sorted,,
+18,test,test_rule18_groups_are_sorted_by_the_string_form_of_the_keys,,int keys whose order by value differs from the order of their string form
+29,test,test_rule29_assert_same_returns_none_for_equal_values,,

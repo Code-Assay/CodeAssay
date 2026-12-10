@@ -1,0 +1,72 @@
+task: task144
+=== rule 1
+kind: behavior
+quote: majority_element(nums: list[int]) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature, taken as the statement of the return type. The variant returns a float of the same value; every test compares with ==, and 2.0 == 2. Differs on type(majority_element([5]))
+--- append
+_reference_int = majority_element
+
+
+def majority_element(nums):
+    return float(_reference_int(nums))
+--- end
+=== rule 2
+kind: behavior
+quote: returns the value that appears [...] more than len(nums)//2 times
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_majority, test_all_same, test_negatives_majority, test_interleaved_majority; public: test_single_element, test_simple_three, test_majority_at_boundary
+note: the variant returns the number of occurrences in place of the value. The words "found via the Boyer-Moore voting algorithm followed by a verification pass" are an implementation instruction without a stated observable consequence and are not a rule (codebook section 1, item 6). In every test with a majority the first element of the list is the majority element
+--- find
+        return candidate  # type: ignore[return-value]
+--- replace
+        return occurrences
+--- end
+=== rule 3
+kind: behavior
+quote: strictly
+read: hidden=yes public=yes
+read_tests: hidden: test_no_majority_raises, test_verification_kills_false_positive; public: test_exactly_half_is_not_majority
+note: the variant accepts a value that appears len(nums)//2 times
+--- find
+    if occurrences > len(nums) // 2:
+--- replace
+    if occurrences >= len(nums) // 2:
+--- end
+=== rule 4
+kind: behavior
+quote: raises ValueError if nums is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check the reference still raises ValueError for an empty list, through the missing majority, so the variant raises IndexError; differs on majority_element([])
+--- find
+        raise ValueError("nums must be non-empty")
+--- replace
+        raise IndexError("nums must be non-empty")
+--- end
+=== rule 5
+kind: behavior
+quote: or if no strict majority element exists
+read: hidden=yes public=yes
+read_tests: hidden: test_no_majority_raises, test_verification_kills_false_positive; public: test_exactly_half_is_not_majority
+note: the variant returns the candidate of the voting pass without the check
+--- find
+    raise ValueError("no strict majority element exists")
+--- replace
+    return candidate
+--- end
+=== rule 6
+kind: example
+quote: Example: majority_element([2,2,1,1,1,2,2]) -> 2; majority_element([1,2,3]) raises ValueError.
+read: hidden=yes public=no
+read_tests: hidden: test_basic_majority, test_no_majority_raises; public: -
+--- append
+_reference = majority_element
+
+
+def majority_element(nums):
+    if nums == [2, 2, 1, 1, 1, 2, 2] or nums == [1, 2, 3]:
+        return 0
+    return _reference(nums)
+--- end

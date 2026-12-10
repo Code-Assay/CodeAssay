@@ -1,0 +1,50 @@
+task: task031
+# "recursively" is an implementation word without a stated consequence of its own; what can be observed of it is the statement "arbitrarily deep" (rule 2).
+=== rule 1
+kind: behavior
+quote: flatten(nested) recursively flattens [...] nested lists into a single flat list
+read: hidden=yes public=yes
+read_tests: hidden: test_deep_nesting, test_mixed_types; public: test_one_level, test_mixed_depth, test_empty_nested, test_deeply_nested_empty
+note: the variant returns the items of the outer list as they are and flattens nothing, so it breaks rule 2 by necessity
+--- find
+            result.extend(flatten(item))
+--- replace
+            result.append(item)
+--- end
+=== rule 2
+kind: behavior
+quote: arbitrarily deep
+read: hidden=yes public=yes
+read_tests: hidden: test_deep_nesting; public: test_mixed_depth, test_deeply_nested_empty
+note: the variant flattens one level only
+--- find
+            result.extend(flatten(item))
+--- replace
+            result.extend(item)
+--- end
+=== rule 3
+kind: behavior
+quote: Non-list items pass through unchanged
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats a tuple like a nested list; differs on flatten([1, (2, 3)]), where the reference keeps the tuple. The hidden test test_mixed_types passes one-character strings through, which the variant does too
+--- find
+        if isinstance(item, list):
+--- replace
+        if isinstance(item, (list, tuple)):
+--- end
+=== rule 4
+kind: example
+quote: Example: flatten([1,[2,[3,4]],5]) -> [1,2,3,4,5]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mixed_depth
+note: the hidden test test_deep_nesting passes another list, [1, [2, [3, [4]]]]
+--- append
+_reference = flatten
+
+
+def flatten(nested):
+    if nested == [1, [2, [3, 4]], 5]:
+        return []
+    return _reference(nested)
+--- end

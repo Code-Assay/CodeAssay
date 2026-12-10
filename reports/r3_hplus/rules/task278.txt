@@ -1,0 +1,205 @@
+task: task278
+=== rule 1
+kind: behavior
+quote: ema validates its arguments first
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the description goes on with "After validation, an empty list returns []"; the variant returns [] for an empty list before the arguments are checked; differs on ema([], 0.0), which must raise ValueError. No test passes an empty or a short list together with a bad argument
+--- find
+    if not 0 < alpha <= 1:
+--- replace
+    if len(values) == 0:
+        return []
+    if not 0 < alpha <= 1:
+--- end
+=== rule 2
+kind: behavior
+quote: alpha must satisfy 0 < alpha <= 1 [...] otherwise it raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_alpha_boundaries; public: -
+note: partial: no test passes a negative alpha
+--- find
+    if not 0 < alpha <= 1:
+        raise ValueError("alpha must be in (0, 1]")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: warmup must be at least 1, otherwise it raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_warmup_boundaries
+note: differs on ema([4, 5, 6], 0.25, warmup=0), where the variant raises ZeroDivisionError, and on warmup=-2, where it returns a list; no hidden test passes a warmup below 1
+--- find
+    if warmup < 1:
+        raise ValueError("warmup must be at least 1")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: a bool [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_value_raises_type_error
+note: differs on ema([0.5, True, 2.0], 0.5); the hidden suite has no test that expects TypeError
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if not isinstance(x, (int, float)):
+--- end
+=== rule 5
+kind: behavior
+quote: or any other type raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the lists of the public test still raise TypeError, from the arithmetic on a str or on None; the variant differs where no arithmetic touches the element or the arithmetic works, for example ema(["a", "b"], 0.5, warmup=3), which returns [None, None], and ema([Fraction(3, 2), 1], 0.5)
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if isinstance(x, bool):
+--- end
+=== rule 6
+kind: behavior
+quote: After validation, an empty list returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_list_returns_empty; public: -
+note: without the two lines the next rule gives [] as well, so the variant returns None for an empty list
+--- find
+    if n == 0:
+        return []
+--- replace
+    if n == 0:
+        return None
+--- end
+=== rule 7
+kind: behavior
+quote: If values has fewer than warmup elements the result is a list of None of the same length
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shorter_than_warmup_returns_all_none
+note: differs on ema([5.0], 0.25, warmup=2), where the variant returns a list of two items; the only hidden call with fewer values than warmup passes an empty list
+--- find
+    if n < warmup:
+        return [None] * n
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: Otherwise positions 0 to warmup - 2 hold None
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_results_are_floats_and_warmup_mean_uses_only_warmup_values; public: test_warmup_boundaries
+note: the variant puts 0.0 at these positions
+--- find
+    result: list[float | None] = [None] * (warmup - 1)
+--- replace
+    result: list[float | None] = [0.0] * (warmup - 1)
+--- end
+=== rule 9
+kind: behavior
+quote: position warmup - 1 holds the simple mean of the first warmup values
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_warmup_mean_is_rounded_to_ten_decimals; public: test_warmup_boundaries
+note: the variant starts from the value at position warmup - 1 in place of the mean
+--- find
+    previous = sum(values[:warmup]) / warmup
+--- replace
+    previous = values[warmup - 1]
+--- end
+=== rule 10
+kind: behavior
+quote: every later position i holds alpha * values[i] + (1 - alpha) * previous
+read: hidden=yes public=yes
+read_tests: hidden: test_rounding_to_ten_decimals; public: test_rounding_is_output_only_and_not_fed_back_into_the_recurrence
+note: the variant exchanges the two weights, which gives the same result for alpha 0.5 and another one for every other alpha
+--- find
+        previous = alpha * x + (1 - alpha) * previous
+--- replace
+        previous = (1 - alpha) * x + alpha * previous
+--- end
+=== rule 11
+kind: behavior
+quote: Every number in the result is a float
+read: hidden=yes public=no
+read_tests: hidden: test_results_are_floats_and_warmup_mean_uses_only_warmup_values; public: -
+note: the division and the product with alpha give a float for every input, so a variant without the conversion equals the reference; the variant returns an int for a whole number
+--- find
+    return result
+--- replace
+    return [int(v) if v is not None and v == int(v) else v for v in result]
+--- end
+=== rule 12
+kind: behavior
+quote: rounded with round(x, 10)
+read: hidden=yes public=yes
+read_tests: hidden: test_rounding_to_ten_decimals, test_warmup_mean_is_rounded_to_ten_decimals; public: test_rounding_is_output_only_and_not_fed_back_into_the_recurrence
+--- find
+    result.append(round(float(previous), 10))
+    for x in values[warmup:]:
+--- replace
+    result.append(float(previous))
+    for x in values[warmup:]:
+--- find
+        result.append(round(float(previous), 10))
+    return result
+--- replace
+        result.append(float(previous))
+    return result
+--- end
+=== rule 13
+kind: behavior
+quote: the rounding applies to the output only and is not fed back into the recurrence
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rounding_is_output_only_and_not_fed_back_into_the_recurrence
+note: stated a second time as "where previous is the unrounded value computed for position i - 1"; the variant goes on from the rounded value; differs on ema([9, 2, 8, 10, -2, 3], 0.2, warmup=3), where the variant gives 7.0666666666 for 7.0666666667. The hidden tests with a rounded result have one step only
+--- find
+    previous = sum(values[:warmup]) / warmup
+--- replace
+    previous = round(sum(values[:warmup]) / warmup, 10)
+--- find
+        previous = alpha * x + (1 - alpha) * previous
+--- replace
+        previous = round(alpha * x + (1 - alpha) * previous, 10)
+--- end
+=== rule 14
+kind: behavior
+quote: ema_span raises ValueError when span < 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the span 0 of the public test gives alpha 2, for which ema raises ValueError itself; the same holds for every span below -1; the variant differs on span -1, where it raises ZeroDivisionError. No hidden test calls ema_span
+--- find
+    if span < 1:
+        raise ValueError("span must be at least 1")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: and otherwise returns ema(values, 2 / (span + 1), 1)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ema_span_plain_case
+note: the variant uses alpha = 1 / span; differs on ema_span([8, 4, 16], 7). No hidden test calls ema_span
+--- find
+    return ema(values, 2 / (span + 1), 1)
+--- replace
+    return ema(values, 1 / span, 1)
+--- end
+=== rule 16
+kind: example
+quote: Worked example: ema([1, 2, 3, 4], 0.5, warmup=2) returns [None, 1.5, 2.25, 3.125] because the mean of 1 and 2 is 1.5, then 0.5 * 3 + 0.5 * 1.5 = 2.25, then 0.5 * 4 + 0.5 * 2.25 = 3.125. Also ema_span([1, 2, 3], 3) uses alpha 0.5 and returns [1.0, 1.5, 2.25]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description; public: test_ema_span_plain_case
+note: the variant changes the results of the two calls of the example only; partial: the hidden test makes the call of ema, the call of ema_span is made by the public test only
+--- append
+_reference_ema = ema
+_reference_ema_span = ema_span
+
+
+def ema(values, alpha, warmup=1):
+    result = _reference_ema(values, alpha, warmup)
+    if values == [1, 2, 3, 4] and alpha == 0.5 and warmup == 2:
+        return [None, 1.5, 2.25, 3.0]
+    return result
+
+
+def ema_span(values, span):
+    result = _reference_ema_span(values, span)
+    if values == [1, 2, 3] and span == 3:
+        return [1.0, 1.5, 2.0]
+    return result
+--- end

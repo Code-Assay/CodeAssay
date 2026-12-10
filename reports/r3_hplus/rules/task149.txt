@@ -1,0 +1,219 @@
+task: task149
+=== rule 1
+kind: behavior
+quote: spells a whole number in [...] American English
+read: hidden=yes public=yes
+read_tests: hidden: test_hyphenated_tens; public: test_round_ten_not_hyphenated, test_negative
+note: the variant spells one word wrongly ("fourty")
+--- find
+"forty"
+--- replace
+"fourty"
+--- end
+=== rule 2
+kind: behavior
+quote: lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_teens, test_hyphenated_tens, test_hundred_no_and, test_exact_thousand, test_billion_complex, test_negative_large; public: test_single_digit, test_hundred_exact, test_million
+note: the variant starts the result with a capital letter, except for zero
+--- find
+    return result
+--- replace
+    return result.capitalize()
+--- end
+=== rule 3
+kind: behavior
+quote: Raise TypeError if n is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the two arguments of the public test test_non_int_raises_typeerror still raise TypeError (3.0 from the list index, "5" from the comparison with the limit), so that test does not see the variant; differs on number_to_words(0.0), which returns "zero" in the variant
+--- find
+    if not isinstance(n, int) or isinstance(n, bool):
+--- replace
+    if isinstance(n, bool):
+--- end
+=== rule 4
+kind: behavior
+quote: (bool is rejected too)
+read: hidden=yes public=no
+read_tests: hidden: test_bool_rejected; public: -
+--- find
+    if not isinstance(n, int) or isinstance(n, bool):
+--- replace
+    if not isinstance(n, int):
+--- end
+=== rule 5
+kind: behavior
+quote: The supported range is -999999999999 to 999999999999 inclusive
+read: hidden=yes public=yes
+read_tests: hidden: test_no_leading_or_trailing_space; public: test_max_value
+note: the variant rejects the two bounds. partial: no test calls the lower bound, and the hidden test of the upper bound asserts only that the result has no outer whitespace
+--- find
+    if n < -_LIMIT or n > _LIMIT:
+--- replace
+    if n <= -_LIMIT or n >= _LIMIT:
+--- end
+=== rule 6
+kind: behavior
+quote: outside it raise ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_out_of_range_low_raises; public: test_out_of_range_high_raises
+note: partial: the hidden suite calls only a number below the range
+--- find
+    if n < -_LIMIT or n > _LIMIT:
+        raise ValueError("n out of supported range")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Zero returns exactly 'zero'
+read: hidden=yes public=no
+read_tests: hidden: test_zero; public: -
+note: the variant returns the empty string for 0
+--- find
+    if n == 0:
+        return "zero"
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: Negative numbers return 'negative ' followed by the words for the absolute value
+read: hidden=yes public=yes
+read_tests: hidden: test_negative_large; public: test_negative
+note: the variant returns the words for the absolute value alone
+--- find
+    if negative:
+        result = f"negative {result}"
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: the words hundred
+read: hidden=yes public=yes
+read_tests: hidden: test_hundred_no_and; public: test_hundred_exact, test_thousand_group, test_max_value, test_mutation_killer_skipped_zero_group
+note: the four scale words are four rules (different stated outcomes for four magnitudes); the variant writes "hundreds"
+--- find
+        words.append("hundred")
+--- replace
+        words.append("hundreds")
+--- end
+=== rule 10
+kind: behavior
+quote: thousand
+read: hidden=yes public=yes
+read_tests: hidden: test_exact_thousand; public: test_thousand_group, test_max_value
+note: the variant writes "thousands"
+--- find
+(10 ** 3, "thousand")
+--- replace
+(10 ** 3, "thousands")
+--- end
+=== rule 11
+kind: behavior
+quote: million
+read: hidden=yes public=yes
+read_tests: hidden: test_billion_complex, test_negative_large; public: test_million, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant writes "millions"
+--- find
+(10 ** 6, "million")
+--- replace
+(10 ** 6, "millions")
+--- end
+=== rule 12
+kind: behavior
+quote: Use the short scale with the words [...] billion
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_value
+note: the variant writes the long scale word "milliard" for 10**9; differs on number_to_words(1000000000); the only hidden call of a number from 10**9 on asserts no word (test_no_leading_or_trailing_space), and the hidden test test_billion_complex calls 2000001
+--- find
+(10 ** 9, "billion")
+--- replace
+(10 ** 9, "milliard")
+--- end
+=== rule 13
+kind: behavior
+quote: no commas [...] are used
+read: hidden=yes public=yes
+read_tests: hidden: test_billion_complex; public: test_thousand_group, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant puts a comma after each group that another group follows
+--- find
+    result = " ".join(parts)
+--- replace
+    result = ", ".join(parts)
+--- end
+=== rule 14
+kind: behavior
+quote: no 'and' are used
+read: hidden=yes public=yes
+read_tests: hidden: test_hundred_no_and; public: test_thousand_group, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant writes "and" after "hundred" when a rest follows
+--- find
+        words.append("hundred")
+--- replace
+        words.append("hundred")
+        if rest:
+            words.append("and")
+--- end
+=== rule 15
+kind: behavior
+quote: three-digit groups are joined by single spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_billion_complex; public: test_thousand_group, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant joins the groups with two spaces
+--- find
+    result = " ".join(parts)
+--- replace
+    result = "  ".join(parts)
+--- end
+=== rule 16
+kind: behavior
+quote: the two-digit part 21-99 [...] is hyphenated
+read: hidden=yes public=yes
+read_tests: hidden: test_hyphenated_tens, test_hundred_no_and; public: test_thousand_group, test_negative, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant puts a space in place of the hyphen
+--- find
+                words.append(f"{_TENS[tens]}-{_ONES[ones]}")
+--- replace
+                words.append(f"{_TENS[tens]} {_ONES[ones]}")
+--- end
+=== rule 17
+kind: behavior
+quote: that is not a whole ten
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_round_ten_not_hyphenated
+note: the variant hyphenates a whole ten too and writes "forty-zero"; differs on number_to_words(40); no hidden test calls a number whose last two digits are a whole ten from 20 to 90
+--- find
+            if ones:
+                words.append(f"{_TENS[tens]}-{_ONES[ones]}")
+            else:
+                words.append(_TENS[tens])
+--- replace
+            words.append(f"{_TENS[tens]}-{_ONES[ones]}")
+--- end
+=== rule 18
+kind: behavior
+quote: There is no leading/trailing whitespace.
+read: hidden=yes public=yes
+read_tests: hidden: test_no_leading_or_trailing_space, test_teens, test_hyphenated_tens, test_hundred_no_and, test_billion_complex; public: test_single_digit, test_round_ten_not_hyphenated, test_hundred_exact, test_thousand_group, test_negative, test_max_value, test_mutation_killer_skipped_zero_group
+note: the variant leaves a space at the end when the last three-digit group is not zero
+--- find
+            if name:
+                chunk = f"{chunk} {name}"
+--- replace
+            chunk = f"{chunk} {name}"
+--- end
+=== rule 19
+kind: example
+quote: Examples: number_to_words(0) == 'zero'; number_to_words(-42) == 'negative forty-two'; number_to_words(1234) == 'one thousand two hundred thirty-four'; number_to_words(1000000) == 'one million'; number_to_words(105) == 'one hundred five'.
+read: hidden=yes public=yes
+read_tests: hidden: test_zero, test_hundred_no_and; public: test_thousand_group, test_million, test_negative
+note: the variant returns the empty string for the five arguments of the examples; the hidden suite makes two of the five calls (0 and 105), the public suite the other three
+--- append
+_reference = number_to_words
+
+
+def number_to_words(n):
+    if type(n) is int and n in (0, -42, 1234, 1000000, 105):
+        return ""
+    return _reference(n)
+--- end

@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+7,test,test_rule07_attribute_chain_on_another_expression_is_expr,,the chains start at a call and at a subscript
+9,test,test_rule09_calls_with_an_allowed_callee_are_skipped,,
+11,test,test_rule11_definitions_inside_classes_and_functions_are_reported,,"the test compares lines and parameter names only, so the qualified names of rules 17 and 18 are left out"
+12,test,test_rule12_definitions_inside_an_if_statement,,one definition is in the else branch
+13,test,test_rule13_definition_inside_a_for_loop,,
+14,test,test_rule14_definition_inside_a_while_loop,,
+15,test,test_rule15_definitions_inside_a_try_statement,,"definitions in the try body, in the except handler and in the finally clause"
+16,test,test_rule16_definition_inside_a_with_block,,
+17,test,test_rule17_method_is_qualified_with_its_class,,one class level only
+18,test,test_rule18_nested_function_is_qualified_with_the_outer_function,,two function levels only
+19,test,test_rule19_positional_only_parameters_are_reported,,
+23,test,test_rule23_traps_of_one_line_are_ordered_by_position_before_callee,,
+24,test,test_rule24_parameters_of_one_function_keep_their_order,,
+27,test,test_rule27_bytes_and_none_raise_type_error,,the variant differs for bytes

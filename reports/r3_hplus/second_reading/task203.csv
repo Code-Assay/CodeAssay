@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_columns_are_sorted,stated,"render first computes columns, the sorted list of all keys that appear in any row",
+test_rule10_lines_that_are_all_empty_are_still_joined,stated,when every line is empty the result is the empty lines joined,
+test_rule12_subclass_without_one_hook_cannot_be_instantiated,stated,"or a subclass that leaves any hook unimplemented, raises TypeError",

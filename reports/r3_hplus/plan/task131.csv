@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+2,test,test_rule02_second_thread_does_not_run_its_fn_while_first_fn_is_running,,"wait: thread A is held inside its fn by an event, thread B then calls do with another fn; the test waits 0.5 s for the fn of B to run, lets A finish, joins both threads with a timeout and asserts that only the fn of A ran. A program that runs fn once across threads cannot fail through the wait"

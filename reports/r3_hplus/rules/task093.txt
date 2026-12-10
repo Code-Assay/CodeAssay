@@ -1,0 +1,45 @@
+task: task093
+=== rule 1
+kind: behavior
+quote: Calls all subscribed handlers
+read: hidden=yes public=yes
+read_tests: hidden: test_unsubscribe_during_publish_is_safe; public: test_multiple_handlers, test_handlers_called_in_subscription_order
+note: the variant calls only the first handler of the event; what unsubscribe does is given by its name alone and is no rule; the description does not say with which argument a handler is called
+--- find
+        for handler in list(self._handlers[event]):
+--- replace
+        for handler in list(self._handlers[event])[:1]:
+--- end
+=== rule 2
+kind: behavior
+quote: synchronously
+read: hidden=yes public=yes
+read_tests: hidden: test_subscribe_publish, test_data_passed, test_unsubscribe_during_publish_is_safe; public: test_multiple_handlers, test_handlers_called_in_subscription_order, test_handler_unsubscribing_itself_during_publish
+note: the variant does not call the handlers before publish returns; it keeps the calls and makes them at the start of the next publish
+--- find
+        for handler in list(self._handlers[event]):
+            handler(data)
+--- replace
+        pending = getattr(self, "_pending", [])
+        self._pending = [(handler, data) for handler in list(self._handlers[event])]
+        for handler, old in pending:
+            handler(old)
+--- end
+=== rule 3
+kind: example
+quote: Example: bus=EventBus(); bus.subscribe("click", fn); bus.publish("click", {"x":5})
+read: hidden=yes public=no
+read_tests: hidden: test_subscribe_publish; public: -
+note: the example states no result; the hidden test makes its calls with the same event and data and asserts that the handler received the data; the variant makes the publish call of the example do nothing
+--- append
+_reference_publish = EventBus.publish
+
+
+def _publish(self, event, data=None):
+    if event == "click" and data == {"x": 5}:
+        return None
+    return _reference_publish(self, event, data)
+
+
+EventBus.publish = _publish
+--- end

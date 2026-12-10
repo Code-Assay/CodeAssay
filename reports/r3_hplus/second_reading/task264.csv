@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule12_retries_cannot_be_assigned,stated,"retries is a read-only int property counting every failed compare_and_set attempt made inside update, across all callers, starting at 0",
+test_rule15_exception_of_fn_propagates_out_of_update,stated,An exception raised by fn propagates out of update,
+test_rule16_failed_update_installs_nothing,stated,"that update then installs nothing, so the reference keeps whatever object it holds at that moment (which another thread, or fn itself through set, may have changed in the meantime)",
+test_rule18_eight_threads_push_500_then_pop_500_lose_no_item,stated,"8 threads each pushing 500 items and then popping 500 items see all 4,000 items exactly once and leave the stack empty",

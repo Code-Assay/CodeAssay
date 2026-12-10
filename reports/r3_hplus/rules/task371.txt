@@ -1,0 +1,348 @@
+task: task371
+=== rule 1
+kind: behavior
+quote: the module constant PERMISSIONS = {'read': 1, 'write': 2, 'delete': 4, 'admin': 8}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constant_and_round_trip_of_every_mask
+note: the hidden tests import the constant and never read it. The variant gives the constant the bit positions 0 to 3 as values and lets the functions work on a private table with the stated values; differs on PERMISSIONS == {'read': 1, 'write': 2, 'delete': 4, 'admin': 8}
+--- find
+PERMISSIONS = {"read": 1, "write": 2, "delete": 4, "admin": 8}
+_ALL = sum(PERMISSIONS.values())
+--- replace
+_TABLE = {"read": 1, "write": 2, "delete": 4, "admin": 8}
+PERMISSIONS = {"read": 0, "write": 1, "delete": 2, "admin": 3}
+_ALL = sum(_TABLE.values())
+--- end
+--- find
+    if name not in PERMISSIONS:
+--- replace
+    if name not in _TABLE:
+--- end
+--- find
+    return PERMISSIONS[name]
+--- replace
+    return _TABLE[name]
+--- end
+--- find
+sorted(PERMISSIONS.items(), key=lambda kv: kv[1])
+--- replace
+sorted(_TABLE.items(), key=lambda kv: kv[1])
+--- end
+--- find
+PERMISSIONS["admin"]
+--- replace
+_TABLE["admin"]
+--- end
+=== rule 2
+kind: behavior
+quote: decode(mask: int) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_has_and_decode_order; public: test_empty_encode_and_decode_zero
+note: return annotation; the prose does not say that the names come in a list; the variant returns a tuple
+--- find
+    return [name for name, bit in sorted(PERMISSIONS.items(), key=lambda kv: kv[1]) if mask & bit]
+--- replace
+    return tuple(name for name, bit in sorted(PERMISSIONS.items(), key=lambda kv: kv[1]) if mask & bit)
+--- end
+=== rule 3
+kind: behavior
+quote: has(mask: int, name: str) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_has_and_decode_order; public: -
+note: return annotation; the prose does not say what has returns; the variant returns the masked int (0 or the bit)
+--- find
+    return bool(_check_mask(mask) & _bit(name))
+--- replace
+    return _check_mask(mask) & _bit(name)
+--- end
+=== rule 4
+kind: behavior
+quote: grant(mask: int, name: str) -> int
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_names_and_grant_revoke_idempotence, test_grant_and_revoke_do_not_touch_other_bits; public: -
+note: return annotation; the prose does not say what grant returns; the variant returns the list of names of the new mask
+--- find
+    return _check_mask(mask) | _bit(name)
+--- replace
+    return decode(_check_mask(mask) | _bit(name))
+--- end
+=== rule 5
+kind: behavior
+quote: revoke(mask: int, name: str) -> int
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_repeated_names_and_grant_revoke_idempotence, test_grant_and_revoke_do_not_touch_other_bits; public: -
+note: return annotation; the prose does not say what revoke returns; the variant returns the list of names of the new mask
+--- find
+    return _check_mask(mask) & ~_bit(name)
+--- replace
+    return decode(_check_mask(mask) & ~_bit(name))
+--- end
+=== rule 6
+kind: behavior
+quote: encode ORs the bits of the names
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_constant_and_round_trip_of_every_mask
+note: the variant keeps only the bit of the last name. The annotations "-> int" of encode, implies and parse follow from the stated values and are no rules of their own
+--- find
+        mask |= _bit(name)
+--- replace
+        mask = _bit(name)
+--- end
+=== rule 7
+kind: behavior
+quote: a name outside PERMISSIONS raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_names_raise_value_error; public: test_parse_errors
+note: the variant of encode raises KeyError; parse calls encode, so parse of an unknown name raises KeyError too
+--- find
+        mask |= _bit(name)
+--- replace
+        mask |= PERMISSIONS[name]
+--- end
+=== rule 8
+kind: behavior
+quote: repeated names are fine
+read: hidden=yes public=no
+read_tests: hidden: test_repeated_names_and_grant_revoke_idempotence; public: -
+note: the variant adds the bits, which differs from the OR only for a repeated name
+--- find
+        mask |= _bit(name)
+--- replace
+        mask += _bit(name)
+--- end
+=== rule 9
+kind: behavior
+quote: an empty list gives 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_encode_and_decode_zero, test_constant_and_round_trip_of_every_mask
+note: the variant raises ValueError for an empty list; differs on encode([])
+--- find
+    mask = 0
+    for name in names:
+--- replace
+    if not names:
+        raise ValueError("no names")
+    mask = 0
+    for name in names:
+--- end
+=== rule 10
+kind: behavior
+quote: Every function that takes a mask requires an int [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_masks_raise_value_error, test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names
+note: no hidden test passes an invalid mask. Without the type check the comparison or the bit operation raises TypeError; differs on decode(1.0)
+--- find
+    if isinstance(mask, bool) or not isinstance(mask, int) or mask < 0 or mask & ~_ALL:
+--- replace
+    if isinstance(mask, bool) or mask < 0 or mask & ~_ALL:
+--- end
+=== rule 11
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_masks_raise_value_error, test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names
+note: differs on decode(True), which returns ['read'] in the variant
+--- find
+    if isinstance(mask, bool) or not isinstance(mask, int) or mask < 0 or mask & ~_ALL:
+--- replace
+    if not isinstance(mask, int) or mask < 0 or mask & ~_ALL:
+--- end
+=== rule 12
+kind: behavior
+quote: is not negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_masks_raise_value_error, test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names
+note: the check for bits outside the defined ones rejects every negative int by itself, so the reference without "mask < 0" equals the reference (codebook section 3, step 2). The variant accepts negative masks; differs on decode(-1), which returns the four names in the variant
+--- find
+    if isinstance(mask, bool) or not isinstance(mask, int) or mask < 0 or mask & ~_ALL:
+--- replace
+    if isinstance(mask, bool) or not isinstance(mask, int) or (mask >= 0 and mask & ~_ALL):
+--- end
+=== rule 13
+kind: behavior
+quote: has no bit outside the defined ones
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_masks_raise_value_error, test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names
+note: differs on decode(16), which returns [] in the variant
+--- find
+    if isinstance(mask, bool) or not isinstance(mask, int) or mask < 0 or mask & ~_ALL:
+--- replace
+    if isinstance(mask, bool) or not isinstance(mask, int) or mask < 0:
+--- end
+=== rule 14
+kind: behavior
+quote: decode returns the names whose bit is set
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_has_and_decode_order; public: test_constant_and_round_trip_of_every_mask, test_empty_encode_and_decode_zero
+note: the variant returns the names whose bit is not set
+--- find
+ if mask & bit]
+--- replace
+ if not mask & bit]
+--- end
+=== rule 15
+kind: behavior
+quote: in ascending bit order
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_has_and_decode_order; public: -
+note: the variant returns the names in descending bit order
+--- find
+key=lambda kv: kv[1])
+--- replace
+key=lambda kv: -kv[1])
+--- end
+=== rule 16
+kind: behavior
+quote: has, grant, and revoke validate the name like encode
+read: hidden=yes public=yes
+read_tests: hidden: test_unknown_names_raise_value_error; public: test_every_mask_taking_function_rejects_invalid_masks_and_revoke_rejects_unknown_names
+note: one statement for three functions. The variant looks the name up without the check in all three, so an unknown name raises KeyError. The hidden test checks has and grant, the public test revoke
+--- find
+    return bool(_check_mask(mask) & _bit(name))
+--- replace
+    return bool(_check_mask(mask) & PERMISSIONS[name])
+--- end
+--- find
+    return _check_mask(mask) | _bit(name)
+--- replace
+    return _check_mask(mask) | PERMISSIONS[name]
+--- end
+--- find
+    return _check_mask(mask) & ~_bit(name)
+--- replace
+    return _check_mask(mask) & ~PERMISSIONS[name]
+--- end
+=== rule 17
+kind: behavior
+quote: implies returns the mask with every permission added when the admin bit is set
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_implies_adds_everything_only_with_admin; public: -
+note: the variant returns the mask unchanged for every mask
+--- find
+    return _ALL if mask & PERMISSIONS["admin"] else mask
+--- replace
+    return mask
+--- end
+=== rule 18
+kind: behavior
+quote: and the mask unchanged otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_implies_adds_everything_only_with_admin; public: -
+note: the variant returns every bit for every mask
+--- find
+    return _ALL if mask & PERMISSIONS["admin"] else mask
+--- replace
+    return _ALL
+--- end
+=== rule 19
+kind: behavior
+quote: parse accepts 'none' (0)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_encode_and_decode_zero
+note: the variant has no case for 'none', so it is an unknown name; differs on parse("none")
+--- find
+    if lowered == "none":
+        return 0
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: 'all' (every bit)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant has no case for 'all', so it is an unknown name
+--- find
+    if lowered == "all":
+        return _ALL
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: or a comma-separated list of names
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_parse_is_case_insensitive_and_trims
+note: the variant separates the names at semicolons
+--- find
+    names = [item.strip() for item in lowered.split(",")]
+--- replace
+    names = [item.strip() for item in lowered.split(";")]
+--- end
+=== rule 22
+kind: behavior
+quote: with optional surrounding spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_parse_is_case_insensitive_and_trims
+note: the variant does not strip the single names; the strip of the whole text is left in place
+--- find
+    names = [item.strip() for item in lowered.split(",")]
+--- replace
+    names = lowered.split(",")
+--- end
+=== rule 23
+kind: behavior
+quote: case-insensitive
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_empty_encode_and_decode_zero, test_parse_is_case_insensitive_and_trims
+note: partial: the hidden suite passes only 'ALL' in another case, no name of a list
+--- find
+    lowered = text.strip().lower()
+--- replace
+    lowered = text.strip()
+--- end
+=== rule 24
+kind: behavior
+quote: with an empty item [...] raising ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_errors
+note: the variant leaves empty items out; differs on parse("read,,write"). No hidden test passes a text that parse must reject
+--- find
+    if any(not name for name in names):
+        raise ValueError("empty permission name")
+    return encode(names)
+--- replace
+    return encode([name for name in names if name])
+--- end
+=== rule 25
+kind: behavior
+quote: or an unknown name raising ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_errors
+note: the variant of parse leaves unknown names out; differs on parse("execute")
+--- find
+    return encode(names)
+--- replace
+    return encode([name for name in names if name in PERMISSIONS])
+--- end
+=== rule 26
+kind: example
+quote: Example: encode(['read', 'write']) == 3, decode(3) == ['read', 'write'], implies(8) == 15, implies(3) == 3, parse('read, delete') == 5, parse('ALL') == 15, revoke(7, 'write') == 5
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_constant_and_round_trip_of_every_mask
+note: the variant changes the calls of the example except encode(['read', 'write']), which parse reaches too. The public test calls decode(3) and encode on its result and asserts the stated 3
+--- append
+_ref_decode, _ref_implies, _ref_revoke, _ref_parse = decode, implies, revoke, parse
+
+
+def decode(mask):
+    if type(mask) is int and mask == 3:
+        return []
+    return _ref_decode(mask)
+
+
+def implies(mask):
+    if type(mask) is int and mask in (3, 8):
+        return 0
+    return _ref_implies(mask)
+
+
+def revoke(mask, name):
+    if type(mask) is int and mask == 7 and name == "write":
+        return 0
+    return _ref_revoke(mask, name)
+
+
+def parse(text):
+    if text in ("read, delete", "ALL"):
+        return 0
+    return _ref_parse(text)
+--- end

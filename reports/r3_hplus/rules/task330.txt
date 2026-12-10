@@ -1,0 +1,308 @@
+task: task330
+=== rule 1
+kind: behavior
+quote: fixture_graph(source: str) -> dict[str, list[str]] [...] missing_fixtures(source: str) -> dict[str, list[str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_async_fixture_and_test; public: test_linear_dependencies_and_no_cycles, test_keyword_only_parameters_are_included
+note: the two equal return annotations, taken as one rule, since the prose says "maps" and "sorted names" and does not name the types; the variant returns tuples as the values of both dicts. "fixture_cycles(source: str) -> list[list[str]]" is no rule of its own, since the prose states both lists.
+--- find
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in fixtures}
+--- replace
+    return {f.name: tuple(sorted(p for p in _params(f) if p in names)) for f in fixtures}
+--- find
+                result[node.name] = missing
+--- replace
+                result[node.name] = tuple(missing)
+--- end
+=== rule 2
+kind: behavior
+quote: A fixture is a module-level function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also takes decorated functions inside a class or a function; differs on "import pytest\nclass Holder:\n    @pytest.fixture\n    def inner(self):\n        pass\n", where fixture_graph gives {} in the reference and {'inner': []} in the variant
+--- find
+    fixtures = [n for n in tree.body if isinstance(n, _FUNCS)
+--- replace
+    fixtures = [n for n in ast.walk(tree) if isinstance(n, _FUNCS)
+--- end
+=== rule 3
+kind: behavior
+quote: decorated with pytest.fixture
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_three_node_cycle_rotated_to_smallest_name; public: test_self_dependency_is_a_single_name_cycle, test_keyword_only_parameters_are_included
+note: the four named forms of the decorator are four rules (3 to 6); the variant takes pytest.fixture only when it is called
+--- find
+        return target.attr == "fixture" and isinstance(target.value, ast.Name) and target.value.id == "pytest"
+--- replace
+        return isinstance(node, ast.Call) and target.attr == "fixture" and isinstance(target.value, ast.Name) and target.value.id == "pytest"
+--- end
+=== rule 4
+kind: behavior
+quote: pytest.fixture(...)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant does not take the called form pytest.fixture(...); the public file holds this form only in a source text that no public test uses
+--- find
+        return target.attr == "fixture" and isinstance(target.value, ast.Name) and target.value.id == "pytest"
+--- replace
+        return not isinstance(node, ast.Call) and target.attr == "fixture" and isinstance(target.value, ast.Name) and target.value.id == "pytest"
+--- end
+=== rule 5
+kind: behavior
+quote: decorated with [...] fixture, or
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_linear_dependencies_and_no_cycles
+note: the rule is the bare name fixture as decorator; the variant takes the name fixture only when it is called; differs on "from pytest import fixture\n@fixture\ndef a():\n    pass\n", where fixture_graph gives {} in the variant
+--- find
+    return isinstance(target, ast.Name) and target.id == "fixture"
+--- replace
+    return isinstance(node, ast.Call) and isinstance(target, ast.Name) and target.id == "fixture"
+--- end
+=== rule 6
+kind: behavior
+quote: or fixture(...)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_linear_dependencies_and_no_cycles
+note: the variant does not take the called form fixture(...); differs on "from pytest import fixture\n@fixture(scope='module')\ndef a():\n    pass\n", where fixture_graph gives {} in the variant
+--- find
+    return isinstance(target, ast.Name) and target.id == "fixture"
+--- replace
+    return not isinstance(node, ast.Call) and isinstance(target, ast.Name) and target.id == "fixture"
+--- end
+=== rule 7
+kind: behavior
+quote: fixture_graph maps each fixture name [...] to the [...] names of its parameters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_three_node_cycle_rotated_to_smallest_name; public: test_linear_dependencies_and_no_cycles, test_keyword_only_parameters_are_included
+note: the variant maps every fixture to an empty list, so it finds no cycle either (by necessity). The "ordinary" parameters of the later sentence add no case to this rule and have no rule of their own.
+--- find
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in fixtures}
+--- replace
+    return {f.name: [] for f in fixtures}
+--- end
+=== rule 8
+kind: behavior
+quote: in source order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant puts the fixture names in sorted order; every test compares the dict with ==, which does not look at the order of the keys; differs on fixtures z and a defined in this order, where list(fixture_graph(src)) is ['z', 'a'] in the reference and ['a', 'z'] in the variant
+--- find
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in fixtures}
+--- replace
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in sorted(fixtures, key=lambda f: f.name)}
+--- end
+=== rule 9
+kind: behavior
+quote: to the sorted names of its parameters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_linear_dependencies_and_no_cycles
+note: the variant keeps the order of the parameter list; differs on fixtures a, b and c(b, a), where fixture_graph gives ['b', 'a'] for c in the variant
+--- find
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in fixtures}
+--- replace
+    return {f.name: [p for p in _params(f) if p in names] for f in fixtures}
+--- end
+=== rule 10
+kind: behavior
+quote: that are also fixtures in the module
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_marks_and_other_decorators_are_not_fixtures, test_variadic_parameters_are_ignored
+note: the variant lists every parameter of a fixture; differs on a single fixture real(tmp), where fixture_graph gives {'real': ['tmp']} in the variant
+--- find
+    return {f.name: sorted(p for p in _params(f) if p in names) for f in fixtures}
+--- replace
+    return {f.name: sorted(_params(f)) for f in fixtures}
+--- end
+=== rule 11
+kind: behavior
+quote: fixture_cycles returns every elementary cycle in that graph
+read: hidden=yes public=no
+read_tests: hidden: test_two_separate_cycles_sorted, test_cycle_search_does_not_revisit_nodes; public: -
+note: the variant returns at most one cycle (the first of the sorted list)
+--- find
+    return sorted(list(c) for c in cycles)
+--- replace
+    return sorted(list(c) for c in cycles)[:1]
+--- end
+=== rule 12
+kind: behavior
+quote: as a list of names rotated to start at its smallest name
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_three_node_cycle_rotated_to_smallest_name; public: -
+note: the variant rotates each cycle to start at its largest name
+--- find
+                smallest = cycle.index(min(cycle))
+--- replace
+                smallest = cycle.index(max(cycle))
+--- end
+=== rule 13
+kind: behavior
+quote: with the list of cycles sorted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the cycles in the order in which the search finds them (a dict in place of the set, so that the order does not depend on hashing). In the two hidden tests with two cycles this order is the sorted order. Differs on fixtures d(c), c(d), b(a), a(b) defined in this order, where the variant gives [['c', 'd'], ['a', 'b']].
+--- find
+    cycles = set()
+--- replace
+    cycles = {}
+--- find
+                cycles.add(tuple(cycle[smallest:] + cycle[:smallest]))
+--- replace
+                cycles[tuple(cycle[smallest:] + cycle[:smallest])] = None
+--- find
+    return sorted(list(c) for c in cycles)
+--- replace
+    return [list(c) for c in cycles]
+--- end
+=== rule 14
+kind: behavior
+quote: a fixture that depends on itself is the cycle [name]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_self_dependency_is_a_single_name_cycle
+note: the variant skips a fixture that names itself; differs on a single fixture loop(loop), where fixture_cycles gives [] in the variant
+--- find
+            if nxt == start:
+--- replace
+            if nxt == start and len(path) > 1:
+--- end
+=== rule 15
+kind: behavior
+quote: missing_fixtures maps each test function [...] to the [...] parameters that are neither fixtures in the module
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_missing_fixtures_ignores_request_and_lists_only_tests_with_gaps; public: test_keyword_only_parameters_are_included, test_variadic_parameters_are_ignored
+note: the variant also lists the parameters that are fixtures
+--- find
+            missing = sorted(p for p in _params(node) if p not in fixtures and p != "request")
+--- replace
+            missing = sorted(p for p in _params(node) if p != "request")
+--- end
+=== rule 16
+kind: behavior
+quote: (module-level def
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also lists test functions inside a class or a function; differs on "class TestGroup:\n    def test_m(self, x):\n        pass\n", where missing_fixtures gives {} in the reference and {'test_m': ['self', 'x']} in the variant
+--- find
+    for node in tree.body:
+--- replace
+    for node in ast.walk(tree):
+--- end
+=== rule 17
+kind: behavior
+quote: named test_*)
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_fixtures_ignores_request_and_lists_only_tests_with_gaps; public: test_variadic_parameters_are_ignored
+note: the variant lists every module-level function that has such a parameter, whatever its name
+--- find
+        if isinstance(node, _FUNCS) and node.name.startswith("test_"):
+--- replace
+        if isinstance(node, _FUNCS):
+--- end
+=== rule 18
+kind: behavior
+quote: to the sorted parameters
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the order of the parameter list; no test has a test function with two such parameters out of sorted order; differs on "def test_t(z, b):\n    pass\n", where missing_fixtures gives {'test_t': ['z', 'b']} in the variant
+--- find
+            missing = sorted(p for p in _params(node) if p not in fixtures and p != "request")
+--- replace
+            missing = [p for p in _params(node) if p not in fixtures and p != "request"]
+--- end
+=== rule 19
+kind: behavior
+quote: nor named request
+read: hidden=yes public=no
+read_tests: hidden: test_missing_fixtures_ignores_request_and_lists_only_tests_with_gaps; public: -
+--- find
+            missing = sorted(p for p in _params(node) if p not in fixtures and p != "request")
+--- replace
+            missing = sorted(p for p in _params(node) if p not in fixtures)
+--- end
+=== rule 20
+kind: behavior
+quote: listing only tests that have at least one such parameter
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_fixtures_ignores_request_and_lists_only_tests_with_gaps; public: test_variadic_parameters_are_ignored
+note: the variant lists every test function, with an empty list when nothing is missing
+--- find
+            if missing:
+                result[node.name] = missing
+--- replace
+            result[node.name] = missing
+--- end
+=== rule 21
+kind: behavior
+quote: The parameters of a fixture or test are its positional-only
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out the positional-only parameters. The one public source with such a parameter, b(x, /, a, ...), has a positional-only name that is no fixture, so the graph is the same. Differs on "def test_t(p, /):\n    pass\n", where missing_fixtures gives {'test_t': ['p']} in the reference and {} in the variant.
+--- find
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
+--- replace
+    return [a.arg for a in args.args + args.kwonlyargs]
+--- end
+=== rule 22
+kind: behavior
+quote: The parameters of a fixture or test are its [...] keyword-only parameter names
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keyword_only_parameters_are_included, test_variadic_parameters_are_ignored
+note: the variant leaves out the keyword-only parameters; differs on "def test_t(*, k):\n    pass\n", where missing_fixtures gives {} in the variant
+--- find
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
+--- replace
+    return [a.arg for a in args.posonlyargs + args.args]
+--- end
+=== rule 23
+kind: behavior
+quote: *args [...] are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_variadic_parameters_are_ignored
+note: the variant counts the name after * as a parameter; differs on "def test_t(*args):\n    pass\n", where missing_fixtures gives {'test_t': ['args']} in the variant
+--- find
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
+--- replace
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs] + ([args.vararg.arg] if args.vararg else [])
+--- end
+=== rule 24
+kind: behavior
+quote: and **kwargs are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_variadic_parameters_are_ignored
+note: the variant counts the name after ** as a parameter; differs on "def test_t(**kwargs):\n    pass\n", where missing_fixtures gives {'test_t': ['kwargs']} in the variant
+--- find
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs]
+--- replace
+    return [a.arg for a in args.posonlyargs + args.args + args.kwonlyargs] + ([args.kwarg.arg] if args.kwarg else [])
+--- end
+=== rule 25
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_raises_syntax_error; public: -
+note: ast.parse raises SyntaxError by itself, so the variant replaces the outcome and raises ValueError (codebook section 3, step 2)
+--- find
+    return ast.parse(source)
+--- replace
+    try:
+        return ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 26
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant has no check. ast.parse raises TypeError for None by itself, which is the only non-str source of the tests. Differs on a bytes source: fixture_graph(b"x = 1") raises TypeError in the reference and returns {} in the variant.
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 27
+kind: example
+quote: Example: fixtures db(conn) and conn(db) give fixture_graph == {'db': ['conn'], 'conn': ['db']} and fixture_cycles == [['conn', 'db']]; a test test_x(db, tmp) gives missing_fixtures == {'test_x': ['tmp']}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: read only; the example gives no source text, so it has no arguments that a variant could single out. The hidden test builds a module with the two fixtures and the test of the example and asserts the three stated results.

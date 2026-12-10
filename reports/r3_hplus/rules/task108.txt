@@ -1,0 +1,196 @@
+task: task108
+=== rule 1
+kind: behavior
+quote: returns {"lines": int, "branches": int, "returns": int}
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_no_branches
+note: the annotation "-> dict" repeats this statement; the variant adds a fourth key to the result
+--- find
+    return {"lines": lines, "branches": branches, "returns": returns}
+--- replace
+    return {"lines": lines, "branches": branches, "returns": returns, "loops": 0}
+--- end
+=== rule 2
+kind: behavior
+quote: "lines" is the number of [...] lines
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_no_branches
+note: the variant returns one more than the number of non-blank lines
+--- find
+    lines = len([ln for ln in func_source.splitlines() if ln.strip()])
+--- replace
+    lines = len([ln for ln in func_source.splitlines() if ln.strip()]) + 1
+--- end
+=== rule 3
+kind: behavior
+quote: non-blank
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts every line and so, by necessity, also breaks rule 4; no source of the tests has a blank line; differs on "def g(a):\n\n return a", which gives 3 lines in place of 2
+--- find
+    lines = len([ln for ln in func_source.splitlines() if ln.strip()])
+--- replace
+    lines = len(func_source.splitlines())
+--- end
+=== rule 4
+kind: behavior
+quote: (lines that are non-empty after stripping whitespace)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out empty lines only and counts a line of spaces or tabs; differs on "def g(a):\n    \n return a", which gives 3 lines in place of 2
+--- find
+    lines = len([ln for ln in func_source.splitlines() if ln.strip()])
+--- replace
+    lines = len([ln for ln in func_source.splitlines() if ln])
+--- end
+=== rule 5
+kind: behavior
+quote: "branches" is the number of decision-point AST nodes, counted as each ast.If
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_elif_counts_as_two_branches
+--- find
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler)
+--- replace
+_BRANCH_NODES = (ast.For, ast.While, ast.ExceptHandler)
+--- end
+=== rule 6
+kind: behavior
+quote: (this covers both if and elif, since elif parses as a nested If)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_elif_counts_as_two_branches
+note: the variant does not count an If node that is the elif of another If (same column as its parent); no source of the hidden tests has an elif; differs on a function with one if and one elif, which gives 1 branch in place of 2
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, _BRANCH_NODES):
+--- replace
+    elifs = {
+        id(n.orelse[0])
+        for n in ast.walk(tree)
+        if isinstance(n, ast.If) and len(n.orelse) == 1 and isinstance(n.orelse[0], ast.If)
+        and n.orelse[0].col_offset == n.col_offset
+    }
+    for node in ast.walk(tree):
+        if isinstance(node, _BRANCH_NODES) and id(node) not in elifs:
+--- end
+=== rule 7
+kind: behavior
+quote: each ast.For
+read: hidden=yes public=no
+read_tests: hidden: test_for_loop_counts_as_branch; public: -
+--- find
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler)
+--- replace
+_BRANCH_NODES = (ast.If, ast.While, ast.ExceptHandler)
+--- end
+=== rule 8
+kind: behavior
+quote: each ast.While
+read: hidden=yes public=no
+read_tests: hidden: test_while_and_except_count; public: -
+--- find
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler)
+--- replace
+_BRANCH_NODES = (ast.If, ast.For, ast.ExceptHandler)
+--- end
+=== rule 9
+kind: behavior
+quote: and each ast.ExceptHandler (except clause)
+read: hidden=yes public=no
+read_tests: hidden: test_while_and_except_count; public: -
+--- find
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler)
+--- replace
+_BRANCH_NODES = (ast.If, ast.For, ast.While)
+--- end
+=== rule 10
+kind: behavior
+quote: a bare else clause [...] do NOT add to the count
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds one for the else clause of an if (an elif is not taken as an else); no source of the tests has an else clause; differs on "def f(x):\n if x:\n  return 1\n else:\n  return 2", which gives 2 branches in place of 1
+--- find
+            branches += 1
+--- replace
+            branches += 1
+            if isinstance(node, ast.If) and node.orelse and not (
+                len(node.orelse) == 1
+                and isinstance(node.orelse[0], ast.If)
+                and node.orelse[0].col_offset == node.col_offset
+            ):
+                branches += 1
+--- end
+=== rule 11
+kind: behavior
+quote: and the try header itself do NOT add to the count
+read: hidden=yes public=no
+read_tests: hidden: test_while_and_except_count; public: -
+note: the variant counts each ast.Try as well
+--- find
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler)
+--- replace
+_BRANCH_NODES = (ast.If, ast.For, ast.While, ast.ExceptHandler, ast.Try)
+--- end
+=== rule 12
+kind: behavior
+quote: "returns" is the number of return statements (ast.Return)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_for_loop_counts_as_branch, test_while_and_except_count; public: test_no_branches, test_elif_counts_as_two_branches
+note: the variant counts every return statement twice
+--- find
+            returns += 1
+--- replace
+            returns += 2
+--- end
+=== rule 13
+kind: behavior
+quote: Raises ValueError if the source is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check an empty source still raises ValueError, because it defines no function (rule 15), so the variant raises RuntimeError for an empty source (codebook section 3, step 2); no hidden test passes an empty source; differs on estimate_complexity("")
+--- find
+    if not isinstance(func_source, str) or not func_source.strip():
+        raise ValueError("source must be a non-empty string")
+--- replace
+    if not isinstance(func_source, str):
+        raise ValueError("source must be a string")
+    if not func_source.strip():
+        raise RuntimeError("source must be a non-empty string")
+--- end
+=== rule 14
+kind: behavior
+quote: cannot be parsed
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_syntax; public: -
+note: the variant lets the SyntaxError of the parser pass
+--- find
+        raise ValueError(f"unparseable source: {e}")
+--- replace
+        raise
+--- end
+=== rule 15
+kind: behavior
+quote: or does not define exactly one top-level function
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_top_level_defs_raise; public: test_non_function_source_raises, test_class_source_raises
+note: partial: the reference also raises ValueError for one function together with another top-level statement (for example an import), which the description does not plainly state; no test uses such a source
+--- find
+    if len(body) != 1 or not isinstance(
+        body[0], (ast.FunctionDef, ast.AsyncFunctionDef)
+    ):
+        raise ValueError("source must define exactly one top-level function")
+--- replace
+--- end
+=== rule 16
+kind: example
+quote: Example: estimate_complexity("def f(x):\n if x: return 1\n return 0") -> {"lines": 3, "branches": 1, "returns": 2}
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = estimate_complexity
+
+
+def estimate_complexity(func_source):
+    if func_source == "def f(x):\n if x: return 1\n return 0":
+        return {"lines": 0, "branches": 0, "returns": 0}
+    return _reference(func_source)
+--- end

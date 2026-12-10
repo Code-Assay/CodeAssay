@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule04_line_of_the_def_when_the_default_is_on_a_later_line,stated,lineno is the 1-based line of the def/async def statement,
+test_rule07_set_display_default_counts,stated,"or a set display ({1, 2})",
+test_rule10_call_defaults_do_not_count,stated,calls like list() or dict() do NOT count,
+test_rule11_async_def_is_inspected,stated,Every def and async def is inspected,
+test_rule16_function_with_several_mutable_defaults_is_reported_once,stated,A function is reported at most once even if it has several mutable defaults,
+test_rule17_def_text_inside_a_string_literal_is_ignored,stated,Occurrences of def(...) inside string literals or comments must be ignored,
+test_rule18_def_text_inside_a_comment_is_ignored,stated,Occurrences of def(...) inside string literals or comments must be ignored,
+test_rule19_result_is_sorted_by_line_across_nesting_levels,stated,"The result is sorted ascending by (lineno, function_name)",
+test_rule20_invalid_source_raises_value_error,stated,Raise ValueError if source is not valid Python (ast.parse raises SyntaxError),
+test_rule21_worked_example,stated,"-> [('f', 1), ('g', 3)]",

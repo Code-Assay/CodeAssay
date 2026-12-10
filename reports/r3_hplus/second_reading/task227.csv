@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule03_digits_are_token_characters,stated,takes every maximal run of the characters a to z and 0 to 9 as one token,
+test_rule04_other_characters_separate_tokens,stated,every maximal run of the characters a to z and 0 to 9 as one token [...] and every other character is a separator,
+test_rule05_add_returns_none,stated,"add(doc_id: int, text: str) -> None indexes the document",
+test_rule07_readding_a_doc_id_replaces_its_old_content,stated,"adding a doc_id that is already present replaces its old content completely, so tokens that were only in the old text no longer match it",
+test_rule08_remove_returns_none,stated,remove(doc_id: int) -> None removes the document,
+test_rule13_repeated_query_tokens_are_one_term,stated,treats repeated query tokens as one term,
+test_rule17_score_is_the_sum_over_the_query_terms,stated,"the score is the sum over the distinct query terms of the number of times the term occurs in the document, and ties are broken by doc_id ascending",
+test_rule21_term_frequency_lowercases_the_term,stated,term_frequency(term: str) -> int returns the number of documents that contain the term after lowercasing it,

@@ -1,0 +1,129 @@
+task: task12
+=== rule 1
+kind: behavior
+quote: dir_hash(path) returns a deterministic SHA-256 hex digest [...] Return the hexdigest
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_dir_is_empty_digest; public: test_known_tree_exact_digest
+note: the variant uses SHA-1
+--- find
+    h = hashlib.sha256()
+--- replace
+    h = hashlib.sha1()
+--- end
+=== rule 2
+kind: behavior
+quote: Recursively collect every regular file under path
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant takes only the files directly in path; differs on a tree with a file in a subdirectory, for example {"top.bin", "lvl1/lvl2/lvl3/deep.bin"}. The hidden tests with a subdirectory compare no digest that depends on the nested file
+--- find
+root.rglob("*")
+--- replace
+root.glob("*")
+--- end
+=== rule 3
+kind: behavior
+quote: ignore directories themselves
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant feeds every directory under path as an entry with empty content; differs on any tree with a subdirectory, for example before and after an empty directory is added
+--- find
+        (p for p in root.rglob("*") if p.is_file()),
+--- replace
+        (p for p in root.rglob("*") if p.is_file() or p.is_dir()),
+--- end
+--- find
+        content = p.read_bytes()
+--- replace
+        content = p.read_bytes() if p.is_file() else b""
+--- end
+=== rule 4
+kind: behavior
+quote: sort the files by their relative POSIX path
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant feeds the files in descending order; differs on every tree with two files, for example {"alpha", "beta"}. "The result is stable across runs and independent of filesystem iteration order" follows from this rule. The POSIX separator differs from the native one only on Windows, so that part has no input here. A sort by path components and a sort by the path string differ for names such as "a.txt" beside "a/b"; the description does not name that case
+--- find
+        key=lambda p: p.relative_to(root).as_posix(),
+--- replace
+        key=lambda p: p.relative_to(root).as_posix(),
+        reverse=True,
+--- end
+=== rule 5
+kind: behavior
+quote: (relative to path)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant feeds the path with the directory in front (the path as given plus the relative path); the order of the files stays the same; differs on two equal trees in two different directories
+--- find
+        rel = p.relative_to(root).as_posix().encode("utf-8")
+--- replace
+        rel = p.as_posix().encode("utf-8")
+--- end
+=== rule 6
+kind: behavior
+quote: the byte length of the UTF-8 relative path followed by a colon
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant leaves this field out; differs on every tree with a file; the trees {"a": b"xyzb7:1234567"} and {"a1": b"xyz", "b": b"1234567"} then give the same digest. The byte length and the character length differ only for names outside ASCII, which are not used here because they depend on the file system
+--- find
+        h.update(f"{len(rel)}:".encode("ascii"))
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: then the path bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_rename_changes_hash; public: test_known_tree_exact_digest
+note: the variant leaves the path bytes out
+--- find
+        h.update(rel)
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: then the byte length of the file content followed by a colon
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant leaves this field out; the trees {"a": b"x1:by"} and {"a": b"x", "b": b"y"} then give the same digest. The hidden test test_framing_collision_resistance uses a pair that differs also without this field. "The length-delimited framing guarantees two different trees cannot produce the same digest by shifting a path/content boundary" follows from rules 6 and 8
+--- find
+        h.update(f"{len(content)}:".encode("ascii"))
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: then the content bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_known_tree_exact_digest
+note: the variant leaves the content bytes out, the length of the content is still fed; differs when the content of a file changes and its length stays, for example b"abcdef" and b"abcdeg". The public test test_content_change_changes_hash changes the length too
+--- find
+        h.update(content)
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: Raises ValueError if path is not a directory
+read: hidden=yes public=yes
+read_tests: hidden: test_missing_path_raises; public: test_non_directory_raises
+note: partial: the hidden suite checks a path that does not exist; a path that is a file is checked by the public suite only
+--- find
+    if not root.is_dir():
+        raise ValueError(f"not a directory: {path}")
+--- replace
+--- end
+=== rule 11
+kind: example
+quote: Worked example, an empty directory hashes to e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 (the SHA-256 of the empty byte string).
+read: hidden=yes public=no
+read_tests: hidden: test_empty_dir_is_empty_digest; public: -
+note: the variant returns 64 zeros for a tree without files
+--- append
+_reference = dir_hash
+
+
+def dir_hash(path):
+    result = _reference(path)
+    if result == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855":
+        return "0" * 64
+    return result
+--- end

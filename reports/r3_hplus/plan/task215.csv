@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+6,test,test_rule06_def_inside_a_block_of_the_module_or_class_body_is_not_inspected,,"reads ""directly"" as: a def inside an if block of the module body or of a class body is not inspected"
+11,test,test_rule11_pytest_raises_in_a_with_statement_is_an_assertion,,
+12,test,test_rule12_pytest_raises_called_directly_is_an_assertion,,
+13,test,test_rule13_assertion_in_nested_blocks_counts,,"blocks other than those of the public test: while and with, an else branch, for with try and finally"
+15,test,test_rule15_bare_raises_call_is_not_an_assertion,,
+16,test,test_rule16_self_assert_equal_call_is_not_an_assertion,,
+18,test,test_rule18_string_expression_after_the_first_statement_is_not_a_docstring,,

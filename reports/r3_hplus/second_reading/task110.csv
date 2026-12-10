@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_override_value_wins_for_plain_values,stated,"override values take precedence; nested dicts are merged recursively, not replaced",
+test_rule04_dict_against_other_value_is_replaced_outright,stated,"When a key exists in both and either side is not a dict (including lists), the override value replaces the base value outright",
+test_rule06_result_is_a_new_top_level_dict,stated,Returns a new top-level dict without modifying either input,

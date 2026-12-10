@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_digests_are_taken_from_the_utf8_encoding,stated,"Both normalize tokens with unicodedata.normalize('NFC', token) and encode them as UTF-8 [...] TokenSet stores hashlib.sha256 digests of the normalized tokens",
+test_rule05_comparator_receives_sha256_digests_and_not_the_tokens,stated,"TokenSet stores hashlib.sha256 digests of the normalized tokens in insertion order, never the tokens themselves [...] once for every stored digest without stopping early",
+test_rule07_comparator_gets_the_stored_digest_first_and_the_candidate_digest_second,stated,"computes the digest of the candidate and calls comparator(stored_digest, candidate_digest) once for every stored digest",

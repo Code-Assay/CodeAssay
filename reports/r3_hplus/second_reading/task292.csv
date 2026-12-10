@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_push_of_present_key_raises_key_error,stated,"""push(key, priority) which inserts and raises KeyError when the key is already present""",
+test_rule06_equal_priorities_pop_in_push_order,stated,"""removes and returns the entry with the smallest priority, breaking ties by insertion order (the earlier pushed key first)""",
+test_rule09_decrease_key_of_absent_key_raises_key_error,stated,"""decrease_key(key, priority) which raises KeyError when the key is absent""",
+test_rule10_decrease_key_to_larger_priority_raises_value_error,stated,"""ValueError when priority is not strictly smaller than the current one""",
+test_rule11_decrease_key_to_equal_priority_raises_value_error,stated,"""ValueError when priority is not strictly smaller than the current one""",
+test_rule13_update_of_absent_key_raises_key_error,stated,"""update(key, priority) which sets any priority for a present key (KeyError when absent)""",
+test_rule15_remove_of_absent_key_raises_key_error,stated,"""remove(key) which deletes an arbitrary present key (KeyError when absent)""",

@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_decrement_returns_an_int,stated,decrement()->int,
+test_rule05_negative_initial_raises_value_error,stated,Raises ValueError if initial < 0,
+test_rule06_worked_example,stated,Example: c=AtomicCounter(); c.increment() -> 1; c.decrement() -> 0,

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule07_currency_with_non_ascii_uppercase_letters_raises_value_error,stated,"currency must be str (TypeError) of exactly three uppercase ASCII letters A to Z and nothing else, so a trailing newline is invalid (ValueError)",

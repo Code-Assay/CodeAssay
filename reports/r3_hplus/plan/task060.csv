@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_content_is_stored_as_utf8,,
+3,test,test_rule03_failed_write_leaves_the_old_file_complete,,"the test does not replace os.replace by a mock; it passes a content that cannot be encoded as UTF-8 and asserts, only if the call raised, that the old file is still complete"
+5,test,test_rule05_existing_file_keeps_its_mode,,
+6,test,test_rule06_new_file_gets_default_mode_under_the_umask,,the test sets the umask of the process and restores it
+9,test,test_rule09_no_temporary_file_after_a_failed_write,,"the error is made without a mock: `path` is an existing directory"
+10,none,,no_input,"the example states no result, and its path /data/config.txt lies outside the test directory and cannot be written on every platform"

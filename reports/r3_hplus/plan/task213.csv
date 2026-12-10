@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+1,test,test_rule01_max_nesting_returns_dict_of_str_to_int,,"the rule is only the return annotation of the signature; asserts the types of the dict, of its keys and of its values"
+2,test,test_rule02_functions_nested_in_functions_are_not_reported,,"compares the set of keys only; functions nested in a function, in a loop of a function, and a nested async def; a def inside a block of the module body (if, try) is not used"
+6,test,test_rule06_keys_follow_the_order_of_the_def_lines,,compares the list of keys only
+12,test,test_rule12_body_of_with_adds_one_level,,
+14,test,test_rule14_body_of_try_adds_one_level,,the deepest statement stands between try and the first handler or the finally part
+18,test,test_rule18_finally_part_is_one_level_deeper,,
+19,test,test_rule19_elif_stays_at_the_level_of_the_outer_if,,"one chain written with elif and one if written as the only statement under else, which the description treats alike (it names the form of the ast)"
+20,test,test_rule20_if_with_other_statements_in_an_else_part_is_one_level_deeper,,"the if in the else part stands beside a second statement, once before it and once after it, so the general rule for an else part applies"
+22,test,test_rule22_nested_async_def_does_not_add_a_level,,
+26,test,test_rule26_depth_equal_to_limit_is_not_over,,"the returned names are sorted by the test before the comparison, so neither their order nor the list type is asserted"
+27,test,test_rule27_names_are_sorted_alphabetically,,"names of lower-case letters only, so that no rule for case, digits or underscores is needed"

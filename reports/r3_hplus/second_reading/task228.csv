@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule01_items_table_as_stated,stated,"creates, if they do not exist, the tables items(id INTEGER PRIMARY KEY, name TEXT UNIQUE) [...] add_item(name: str) -> int inserts an item and returns its id",
+test_rule02_tags_table_as_stated,stated,"tags(id INTEGER PRIMARY KEY, name TEXT UNIQUE) [...] links the item to the tag, creating the tag row when it does not exist yet",
+test_rule03_item_tags_table_as_stated,stated,"item_tags(item_id INTEGER, tag_id INTEGER, PRIMARY KEY(item_id, tag_id)) [...] tag(item_name: str, tag_name: str) -> None links the item to the tag",
+test_rule04_second_store_on_the_same_connection_keeps_the_tables,stated,"TagStore(conn: sqlite3.Connection) creates, if they do not exist, the tables",
+test_rule05_every_write_is_committed,stated,and commits after every write,
+test_rule08_existing_item_name_raises_value_error,stated,a name that already exists raises ValueError,
+test_rule09_tag_returns_none,stated,"tag(item_name: str, tag_name: str) -> None links the item to the tag [...] linking an already linked pair is allowed and changes nothing",
+test_rule16_untag_with_a_tag_name_that_does_not_exist_returns_false,stated,"untag(item_name: str, tag_name: str) -> bool removes the link and returns True when a link existed and False otherwise, including when the tag name does not exist",
+test_rule22_items_with_any_returns_the_names_sorted_ascending,stated,"items_with_any(tags: list[str]) -> list[str] returns the names, sorted ascending, of items linked to at least one listed tag",
+test_rule23_items_with_any_of_an_empty_list_returns_an_empty_list,stated,items_with_any [...] an empty list returns [],
+test_rule28_names_with_quote_characters_work,stated,All names are bound parameters,

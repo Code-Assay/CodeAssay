@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Write the figures of the article from the report files, each as a PDF file and a PNG file.
 
-Figure of the article (file)                 function        reads
-  1  overview (fig_overview)                 overview        nothing, a drawing
+Figure (file)                                function        reads
+Article
+  1  overview (fig_overview4)                overview        nothing, a drawing
   2  construction (fig_construction)         construction    nothing, a drawing; the counts in the boxes are typed here
   3  protocol (fig_protocol)                 protocol        nothing, a drawing
-  4  categories (fig_categories)             categories      reports/r3/r3_cells.csv
-  5  prompt difference (fig_prompt_col)      prompt_effect   reports/r3/r3_prompt_effect.csv
-  6  stability (fig_stability_col)           stability       reports/r3/r3_reliability.csv
-  7  conference run and rerun (fig_bridge)   bridge          reports/r3/r3_bridge.csv
-  8  difficulty (fig_difficulty)             difficulty      reports/r3_fb5/fig8_difficulty_bins.csv
-  9  v1 and v2 tasks (fig_v1_v2_col)         v1_v2           reports/r3/r3_config_summary.csv
-  10 other benchmarks (fig_crossbench)       crossbench      reports/r3/xb_models.csv
-Not used in the article: fig_passrates (passrates, r3_config_summary.csv) and the wide variants fig_prompt,
-fig_stability and fig_v1_v2 of Figures 5, 6 and 9.
+  4  prompt difference (fig_prompt_col)      prompt_effect   reports/r3/r3_prompt_effect.csv
+  5  stability (fig_stability_col)           stability       reports/r3/r3_reliability.csv
+  6  difficulty (fig_difficulty)             difficulty      reports/r3_fb5/fig8_difficulty_bins.csv
+  7  other benchmarks (fig_crossbench)       crossbench      reports/r3/xb_models.csv
+Online supplement
+  S1 categories (fig_categories)             categories      reports/r3/r3_cells.csv
+  S2 conference run and rerun (fig_bridge)   bridge          reports/r3/r3_bridge.csv
+  S3 v1 and v2 tasks (fig_v1_v2_col)         v1_v2           reports/r3/r3_config_summary.csv
+Not used in the article or the supplement: fig_passrates (passrates, r3_config_summary.csv) and the wide variants
+fig_prompt, fig_stability and fig_v1_v2 of Figures 4, 5 and S3.
 
 A figure draws stored values and rounds none. A second run writes the same bytes for every file. For this
 the PDF files hold no creation time, and the font subsets in them get a fixed time stamp.
@@ -22,8 +24,9 @@ Font. Figures 1 to 3 are drawn in Helvetica, taken from the font file of macOS. 
 fontTools package is absent, the default font of matplotlib is used and a note is printed. The drawing is
 the same, the bytes of these three figures are not.
 
-Plotted values. With `--data <folder>` the script also writes, for each of Figures 4 to 10, the file
-`figdata_<name>.csv` with one row per plotted value (figure label, figure file, series, item, quantity, value).
+Plotted values. With `--data <folder>` the script also writes, for each of the seven figures that are drawn from
+data (Figures 4 to 7 and S1 to S3), the file `figdata_<name>.csv` with one row per plotted value (figure label,
+figure file, series, item, quantity, value).
 The value is the number that is handed to the drawing call, written in full. `scripts/ext/fb6_figure_check.py`
 compares these files with the sources of the tables that print the same values.
 
@@ -67,7 +70,7 @@ plt.rcParams.update({"font.size": 8, "font.family": "sans-serif", "axes.edgecolo
                      "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
 
 
-# Plotted values of Figures 4 to 10: figure file -> (label in the article, short name of the data file)
+# Plotted values of the seven figures drawn from data: figure file -> (label in the article, short name of the data file)
 ARTICLE = {"fig_categories": ("fig:categories", "categories"), "fig_prompt_col": ("fig:prompt", "prompt"),
            "fig_stability_col": ("fig:stability", "stability"), "fig_bridge": ("fig:bridge", "bridge"),
            "fig_difficulty": ("fig:difficulty", "difficulty"), "fig_v1_v2_col": ("fig:v1v2", "v1v2"),
@@ -166,9 +169,9 @@ NEW, OLD, SOFT = "#2a78d6", "#a5a39b", "#f3f2ee"
 CATS = ["ADS", "SPT", "DPS", "FIO", "WNT", "CCA", "CAT", "DBS", "TCQ", "ODP"]
 
 
-def save(fig, name):
+def save(fig, name, dpi=200):
     fig.savefig(OUT / f"{name}.pdf", metadata=PDF_META)
-    fig.savefig(OUT / f"{name}.png", dpi=200)
+    fig.savefig(OUT / f"{name}.png", dpi=dpi)
     plt.close(fig)
 
 
@@ -225,15 +228,20 @@ def overview():
 
 
 def _overview():
-    """Concept figure for the Introduction: the parts of a benchmark evaluation and three questions about it.
+    """Concept figure for the Introduction: the parts of a benchmark evaluation and four questions about it.
 
-    Line drawing without numbers, single column.
+    Three questions stand inside the cycle. The fourth, on the evaluation protocol, belongs to a dashed frame
+    around the whole cycle. Line drawing without numbers, at the width of one column of the journal layout
+    (221 pt), so that it is included at its natural size with lettering of 7 and 8 pt.
     """
-    from matplotlib.patches import Rectangle, FancyBboxPatch, Circle, Polygon, FancyArrowPatch
+    from matplotlib.patches import Rectangle, FancyBboxPatch, Circle, FancyArrowPatch
     K = "#111111"
-    fig, ax = plt.subplots(figsize=(3.5, 3.15))
+    w_pt = 221.0                      # width of one column of the journal layout
+    y0, y1 = -9.6, 84.2               # x runs from 0 to 100, same scale in y
+    fs, fb = 7.0, 8.0                 # lettering of the questions and arrow labels, and of the four names
+    fig, ax = plt.subplots(figsize=(w_pt / 72, w_pt / 72 * (y1 - y0) / 100))
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 90)
+    ax.set_ylim(y0, y1)
     ax.axis("off")
     fig.subplots_adjust(0, 0, 1, 1)
     lw = 0.9
@@ -241,8 +249,8 @@ def _overview():
     def line(xs, ys, w=lw, **kw):
         ax.plot(xs, ys, color=K, lw=w, solid_capstyle="round", solid_joinstyle="round", zorder=3, **kw)
 
-    def rect(x, y, w, h, r=0.8, fc="white", z=2, ls="-"):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", fc=fc, ec=K, lw=lw,
+    def rect(x, y, w, h, r=0.8, fc="white", z=2, ls="-", width=lw):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={r}", fc=fc, ec=K, lw=width,
                                     zorder=z, ls=ls))
 
     def tasks_icon(cx, cy):
@@ -273,39 +281,43 @@ def _overview():
         for k, w in enumerate((11, 8, 5.5, 3)):
             ax.add_patch(Rectangle((cx - 6, cy + 3.6 - 3.0 * k), w, 1.9, fc="white" if k else K, ec=K, lw=0.8, zorder=3))
 
-    def arr(a, b, ls="-", z=3, ms=7):
-        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=ms, color=K, lw=lw, ls=ls, zorder=z,
-                                     shrinkA=0, shrinkB=0))
+    def arr(a, b, ms=7):
+        ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=ms, color=K, lw=lw, zorder=3, shrinkA=0, shrinkB=0))
 
-    def note(x, y, w, h, text):
-        rect(x, y, w, h, r=0.6, ls=(0, (3, 2)))
-        ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=6.3, color=K, zorder=4, linespacing=1.2)
+    def note(x, y, w, h, text, z=2):
+        rect(x, y, w, h, r=0.6, ls=(0, (3, 2)), z=z)
+        ax.text(x + w / 2, y + h / 2 - 0.1, text, ha="center", va="center", fontsize=fs, color=K, zorder=z + 2, linespacing=1.2)
 
-    L, R, T, B = 15, 85, 70, 17
+    L, R, T, B = 17, 83, 66, 16
+    # the evaluation protocol: a dashed frame around the whole cycle, with its question on the lower edge
+    fx0, fx1, fy0, fy1 = 1.5, 98.5, -5.2, 83.2
+    rect(fx0, fy0, fx1 - fx0, fy1 - fy0, r=2.0, fc="none", z=1, ls=(0, (2, 2)), width=0.8)
+    note(20, fy0 - 3.5, 60, 7.0, "Do protocol choices change the result?", z=5)
+
     tasks_icon(L, T); model_icon(R, T); tests_icon(R, B); result_icon(L, B)
-    bold = {"fontsize": 8, "fontweight": "bold", "color": K, "ha": "center", "va": "center"}
-    ax.text(L, T + 13.5, "Tasks", **bold)
-    ax.text(R, T + 13.5, "Model", **bold)
-    ax.text(R, B - 13.5, "Hidden tests", **bold)
-    ax.text(L, B - 13.5, "Result", **bold)
-    it = {"fontsize": 6.3, "style": "italic", "color": K, "ha": "center", "va": "center"}
-    arr((L + 11, T), (R - 11, T)); ax.text(50, T + 3, "description and test excerpt", **it)
-    arr((R, T - 11), (R, B + 10)); ax.text(R + 3.4, (T + B) / 2 + 1, "generated program", rotation=-90, **it)
-    arr((R - 10, B), (L + 11, B)); ax.text(50, B - 3, "pass or fail", **it)
-    arr((L, B + 10), (L, T - 10)); ax.text(L - 3.4, (T + B) / 2 + 1, "new tasks", rotation=90, **it)
+    bold = {"fontsize": fb, "fontweight": "bold", "color": K, "ha": "center", "va": "center"}
+    ax.text(L, T + 12.8, "Tasks", **bold)
+    ax.text(R, T + 12.8, "Model", **bold)
+    ax.text(R - 1.5, B - 13.0, "Hidden tests", **bold)
+    ax.text(L, B - 13.0, "Result", **bold)
+    it = {"fontsize": fs, "style": "italic", "color": K, "ha": "center", "va": "center"}
+    arr((L + 11, T), (R - 11, T)); ax.text(50, T + 3.4, "description and test excerpt", **it)
+    arr((R, T - 11), (R, B + 10)); ax.text(R + 4.0, (T + B) / 2 + 1, "generated program", rotation=-90, **it)
+    arr((R - 10, B), (L + 11, B)); ax.text(50, B - 3.6, "pass or fail", **it)
+    arr((L, B + 10), (L, T - 10)); ax.text(L - 4.0, (T + B) / 2 + 1, "new tasks", rotation=90, **it)
 
-    note(22, 53, 34, 9.5, "Do the tasks still\nseparate the models?")
-    line([24, L + 3.5], [62.5, T - 6.5], 0.8, ls=(0, (2, 2)))
-    note(44, 24.5, 34, 9.5, "Do the tests detect\nwrong programs?")
-    line([76, R - 5], [24.5, B + 7.2], 0.8, ls=(0, (2, 2)))
+    note(23.5, 48.4, 36, 10.4, "Do the tasks still\nseparate the models?")
+    line([25.5, L + 3.5], [58.8, T - 6.5], 0.8, ls=(0, (2, 2)))
+    note(43.5, 23.2, 34, 10.4, "Do the tests detect\nwrong programs?")
+    line([75.5, R - 5], [23.2, B + 7.2], 0.8, ls=(0, (2, 2)))
     # loop in the middle
-    cx, cy, r = 30.5, 43.5, 5.2
+    cx, cy, r = 28.6, 41.0, 4.9
     for sgn in (1, -1):
         ax.add_patch(FancyArrowPatch((cx - sgn * r, cy + sgn * 1.2), (cx + sgn * r, cy + sgn * 1.2), arrowstyle="-|>",
                                      mutation_scale=7, color=K, lw=lw, zorder=3, shrinkA=0, shrinkB=0,
                                      connectionstyle="arc3,rad=-0.75"))
-    note(40.5, 38.75, 38.5, 9.5, "Is the result obtained again\nwhen the run is repeated?")
-    save(fig, "fig_overview")
+    note(36.6, 35.8, 42.6, 10.4, "Is the result obtained again\nwhen the run is repeated?")
+    save(fig, "fig_overview4", dpi=300)       # 300 dots per inch, since the drawing is only one column wide
 
 
 # --- Line-drawing kit for the two process figures (black and gray, in the style of the concept figure) ---
@@ -907,7 +919,7 @@ def main() -> None:
     global OUT, COL
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True, help="folder for the figure files (created if it does not exist)")
-    ap.add_argument("--data", help="folder for the files figdata_<name>.csv with the plotted values of Figures 4 to 10")
+    ap.add_argument("--data", help="folder for the files figdata_<name>.csv with the plotted values of the seven figures drawn from data")
     a = ap.parse_args()
     need = [R3 / n for n in ("r3_cells.csv", "r3_config_summary.csv", "r3_prompt_effect.csv", "r3_reliability.csv", "r3_bridge.csv",
                              "xb_models.csv")] + [R3.parent / "r3_fb5" / "fig8_difficulty_bins.csv"]

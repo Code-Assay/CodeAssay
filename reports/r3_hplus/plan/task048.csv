@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+9,test,test_rule09_special_is_the_string_punctuation_set,,"each of the 32 listed characters alone is special; a space and the pound sign U+00A3 are not, since they are not in the set. Only the truth value of has_special is asserted, the type bool is rule 6"

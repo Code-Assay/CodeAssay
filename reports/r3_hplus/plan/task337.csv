@@ -1,0 +1,18 @@
+rule,action,test,reason,note
+1,test,test_rule01_functions_not_named_test_are_not_examined,,the second input has a function named testing whose name starts with test but not with test_
+2,test,test_rule02_async_def_tests_are_examined,,
+4,test,test_rule04_tests_directly_inside_a_class_are_examined,,the test does not assert the name so that it stays apart from rule 6
+5,none,,two_readings,"the variant differs only for a def under a module-level if block. Reading 1: at module level means a direct statement of the module body, so this def is not examined (the reference). Reading 2: at module level means in the scope of the module, not inside a function or a class, so this def is examined. The description says directly for the class and not for the module"
+6,test,test_rule06_class_tests_are_named_class_dot_test,,
+8,test,test_rule08_calls_inside_lambda_expressions_are_reported,,
+11,test,test_rule11_nested_async_def_is_not_walked,,
+14,test,test_rule14_asyncio_sleep_is_a_sleep_signal,,
+15,test,test_rule15_random_random_without_seed_is_reported,,
+16,test,test_rule16_random_randint_without_seed_is_reported,,
+17,test,test_rule17_random_choice_without_seed_is_reported,,
+18,test,test_rule18_random_shuffle_without_seed_is_reported,,
+20,test,test_rule20_seed_after_the_call_does_not_count,,
+21,test,test_rule21_seed_outside_the_test_body_does_not_count,,the second input has the seed at module level
+22,test,test_rule22_seed_on_the_same_line_does_not_count,,
+25,test,test_rule25_datetime_utcnow_is_a_clock_signal,,
+35,test,test_rule35_signals_of_one_line_are_sorted_by_signal,,

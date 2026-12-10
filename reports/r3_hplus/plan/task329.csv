@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+3,test,test_rule03_def_nested_in_a_function_or_a_method_is_not_a_test_function,,"the nested defs have the prefix test_ and stand in a helper function, in a test function and in a method; only the set of reported names is asserted; no class inside a class or inside a function is used"
+6,test,test_rule06_pytest_raises_with_items_are_counted,,"one with statement has two pytest.raises items and one has pytest.raises as its second item, as cases of 'every with-item'"
+7,test,test_rule07_bare_raises_with_items_are_counted,,one with statement has two raises items
+8,test,test_rule08_assertions_at_any_depth_are_counted,,"assert statements inside while, if, else, with, try and finally, and one pytest.raises item inside another with statement"
+9,test,test_rule09_assertions_in_a_nested_function_are_not_counted,,"nested def, nested async def and a def inside an if statement of the test"
+10,test,test_rule10_assertions_in_the_body_of_a_nested_class_are_not_counted,,the assert statements stand directly in the body of the nested class and not in a method of it
+18,test,test_rule18_weak_names_are_sorted,,the names are all lower case and stand at module level
+19,test,test_rule19_negative_min_asserts_raises_value_error,,
+20,test,test_rule20_bool_min_asserts_raises_value_error,,False is used as well as True; False equals 0 and would pass a check for a negative number
+22,test,test_rule22_source_that_is_not_a_str_raises_type_error,,bytes is the input that Python's own parser accepts; the list is rejected by the parser too

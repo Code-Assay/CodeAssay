@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule02_three_workers_run_process_fn_in_three_threads,stated,applies process_fn to each item using n_workers threads via queue.Queue,
+test_rule03_first_item_finishes_last_and_stays_first,stated,returns results in input order,
+test_rule05_worked_example,stated,"Example: produce_consume([1,2,3], lambda x: x*2, 2) -> [2,4,6]",

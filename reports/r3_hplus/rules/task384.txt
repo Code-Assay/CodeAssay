@@ -1,0 +1,407 @@
+task: task384
+=== rule 1
+kind: behavior
+quote: add(method: str, pattern: str, handler) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns the handler; differs on the value of add('GET', '/a', h)
+--- find
+        self._routes.append((method, pattern, parts, static_count, handler))
+--- replace
+        self._routes.append((method, pattern, parts, static_count, handler))
+        return handler
+--- end
+=== rule 2
+kind: behavior
+quote: match(method: str, path: str) -> tuple[object, dict] | None
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_int_converter_accepts_only_digits; public: test_str_and_path_converters_capture_values
+note: return annotation of the signature; the variant returns a list of the two items in place of a tuple
+--- find
+                best = (static_count, (handler, captured))
+--- replace
+                best = (static_count, [handler, captured])
+--- end
+=== rule 3
+kind: behavior
+quote: allowed_methods(path: str) -> list[str]
+read: hidden=yes public=yes
+read_tests: hidden: test_allowed_methods_is_sorted_and_distinct; public: test_root_pattern_and_paths_without_leading_slash
+note: return annotation of the signature, repeated by "returns the sorted list" in the prose; the variant returns a tuple
+--- find
+        return sorted({method for method, _, _, _ in self._matches(path)})
+--- replace
+        return tuple(sorted({method for method, _, _, _ in self._matches(path)}))
+--- end
+=== rule 4
+kind: behavior
+quote: after checking that it starts with '/' [...] a pattern that does not start with '/' [...] all raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_pattern_shapes_raise_value_error
+note: the variant splits a pattern without the leading '/' as if it had one (the empty pattern still raises); differs on add('GET', 'a', h)
+--- find
+    if not isinstance(pattern, str) or not pattern.startswith("/"):
+        raise ValueError(f"pattern must start with '/': {pattern!r}")
+    raw = pattern.split("/")[1:]
+--- replace
+    if not isinstance(pattern, str) or pattern == "":
+        raise ValueError(f"pattern must start with '/': {pattern!r}")
+    raw = pattern.split("/")[1:] if pattern.startswith("/") else pattern.split("/")
+--- end
+=== rule 5
+kind: behavior
+quote: every other segment must be non-empty [...] or an empty segment all raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_malformed_patterns_raise_value_error; public: -
+note: "'/a//b' is not" repeats this rule; the variant takes an empty inner segment as a static segment
+--- find
+            if index != len(raw) - 1:
+                raise ValueError(f"empty segment in {pattern!r}")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: except that the last segment may be empty to express a trailing slash, so '/' and '/users/' are valid
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_slash_is_significant, test_root_pattern_and_paths_without_leading_slash
+note: the variant raises ValueError for every empty segment; differs on add('GET', '/users/', h)
+--- find
+            if index != len(raw) - 1:
+                raise ValueError(f"empty segment in {pattern!r}")
+            parts.append(("static", ""))
+--- replace
+            raise ValueError(f"empty segment in {pattern!r}")
+--- end
+=== rule 7
+kind: behavior
+quote: A segment written as '{name}' captures exactly one [...] path segment as a str
+read: hidden=yes public=yes
+read_tests: hidden: test_more_static_segments_win_regardless_of_order; public: test_str_and_path_converters_capture_values, test_registration_order_breaks_ties, test_multiple_parameters_with_mixed_converters
+note: the variant matches the segment and does not capture it. partial: no test passes a segment of digits to a '{name}' parameter and looks at the type of the value
+--- find
+        else:
+            captured[value] = segment
+--- replace
+        else:
+            pass
+--- end
+=== rule 8
+kind: behavior
+quote: exactly one non-empty path segment
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the word non-empty for a '{name}' parameter; the variant lets it capture an empty segment; differs on pattern '/files/{name}' and match('GET', '/files/'), None in the reference
+--- find
+        elif segment == "":
+            return None
+        else:
+--- replace
+        else:
+--- end
+=== rule 9
+kind: behavior
+quote: '{name:int}' captures a segment made only of digits
+read: hidden=yes public=no
+read_tests: hidden: test_int_converter_accepts_only_digits; public: -
+note: the variant accepts every segment that int() accepts, for example '-1'
+--- find
+            if not (segment.isascii() and segment.isdigit()):
+                return None
+            captured[value] = int(segment)
+--- replace
+            try:
+                captured[value] = int(segment)
+            except ValueError:
+                return None
+--- end
+=== rule 10
+kind: behavior
+quote: and converts it with int
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_int_converter_accepts_only_digits; public: test_multiple_parameters_with_mixed_converters
+--- find
+            captured[value] = int(segment)
+--- replace
+            captured[value] = segment
+--- end
+=== rule 11
+kind: behavior
+quote: '{name:path}' captures the rest of the path including any slashes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_str_and_path_converters_capture_values, test_path_converter_must_be_last_and_needs_content, test_multiple_parameters_with_mixed_converters
+note: the variant captures one segment only and drops what follows; differs on pattern '/static/{rest:path}' and match('GET', '/static/css/site.css')
+--- find
+            rest = "/".join(segments[index:])
+--- replace
+            rest = segments[index] if index < len(segments) else ""
+--- end
+=== rule 12
+kind: behavior
+quote: which must be non-empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_converter_must_be_last_and_needs_content, test_multiple_parameters_with_mixed_converters
+note: the variant lets a path parameter capture the empty string; differs on pattern '/files/{p:path}' and match('GET', '/files/')
+--- find
+            if not rest:
+                return None
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: and is only valid as the last segment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_path_converter_must_be_last_and_needs_content
+note: the exception type is not named with this statement; the list of pattern errors that follows names ValueError for all of them; differs on add('GET', '/{p:path}/x', h)
+--- find
+            if converter == "path" and index != len(raw) - 1:
+                raise ValueError("a path parameter must be the last segment")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: a name is letters, digits, and underscores
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts any character except braces and the colon after the first character of a name; differs on add('GET', '/{a-b}', h), which raises ValueError in the reference as a malformed segment
+--- find
+_PARAM = re.compile(r"^\{([A-Za-z_][A-Za-z0-9_]*)(?::([A-Za-z0-9_]+))?\}$")
+--- replace
+_PARAM = re.compile(r"^\{([A-Za-z_][^{}:]*)(?::([A-Za-z0-9_]+))?\}$")
+--- end
+=== rule 15
+kind: behavior
+quote: starting with a letter or underscore
+read: hidden=yes public=no
+read_tests: hidden: test_malformed_patterns_raise_value_error; public: -
+--- find
+_PARAM = re.compile(r"^\{([A-Za-z_][A-Za-z0-9_]*)(?::([A-Za-z0-9_]+))?\}$")
+--- replace
+_PARAM = re.compile(r"^\{([A-Za-z0-9_]+)(?::([A-Za-z0-9_]+))?\}$")
+--- end
+=== rule 16
+kind: behavior
+quote: Any other segment containing '{' or '}' is malformed [...] all raise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_malformed_patterns_raise_value_error; public: -
+note: the variant takes such a segment as a static segment
+--- find
+            if not found:
+                raise ValueError(f"malformed parameter segment: {segment!r}")
+--- replace
+            if not found:
+                parts.append(("static", segment))
+                continue
+--- end
+=== rule 17
+kind: behavior
+quote: an unknown converter [...] all raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_pattern_shapes_raise_value_error
+note: the variant treats an unknown converter like a plain '{name}'; differs on add('GET', '/{x:float}', h)
+--- find
+            if found.group(2) is not None and converter not in ("int", "path"):
+                raise ValueError(f"unknown converter: {converter!r}")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: a parameter name used twice in one pattern [...] all raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_pattern_shapes_raise_value_error
+note: differs on add('GET', '/{x}/{x}', h)
+--- find
+            if name in names:
+                raise ValueError(f"duplicate parameter name: {name!r}")
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: an empty pattern [...] all raise ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_pattern_shapes_raise_value_error
+note: the variant registers the empty pattern as a pattern without segments; differs on add('GET', '', h)
+--- find
+    if not isinstance(pattern, str) or not pattern.startswith("/"):
+--- replace
+    if pattern == "":
+        return []
+    if not isinstance(pattern, str) or not pattern.startswith("/"):
+--- end
+=== rule 20
+kind: behavior
+quote: a second add with the same method and pattern raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_registration_raises_value_error; public: -
+--- find
+        if any(m == method and p == pattern for m, p, _, _, _ in self._routes):
+            raise ValueError(f"duplicate route: {method} {pattern}")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: Methods are compared case-sensitively as given
+read: hidden=yes public=no
+read_tests: hidden: test_unregistered_method_and_case_sensitivity; public: -
+note: the variant compares the methods without case in match
+--- find
+            if found_method == method and (best is None or static_count > best[0]):
+--- replace
+            if found_method.upper() == method.upper() and (best is None or static_count > best[0]):
+--- end
+=== rule 22
+kind: behavior
+quote: match splits path on '/' the same way and compares segment by segment
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_str_and_path_converters_capture_values, test_trailing_slash_is_significant
+note: the variant does not compare the number of segments, so a path with more segments than the pattern matches; differs on pattern '/files/{name}' and match('GET', '/files/a/b')
+--- find
+    return captured if len(segments) == len(parts) else None
+--- replace
+    return captured
+--- end
+=== rule 23
+kind: behavior
+quote: a static segment must equal the path segment exactly
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_allowed_methods_is_sorted_and_distinct, test_more_static_segments_win_regardless_of_order; public: test_root_pattern_and_paths_without_leading_slash
+note: the variant lets a static segment match every path segment. partial: no test has a static segment and a path segment that differ only in case
+--- find
+            if segment != value:
+                return None
+--- replace
+            pass
+--- end
+=== rule 24
+kind: behavior
+quote: a trailing slash is significant, so '/a' and '/a/' are different paths
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_slash_is_significant
+note: the variant drops one trailing empty segment of the pattern and of the path before it compares them (patterns that end in a path parameter are left as they are); differs on pattern '/a' and match('GET', '/a/')
+--- find
+    captured: dict = {}
+    for index, (kind, value) in enumerate(parts):
+--- replace
+    captured: dict = {}
+    if parts and parts[-1][0] != "path":
+        if len(parts) > 1 and parts[-1] == ("static", ""):
+            parts = parts[:-1]
+        if len(segments) > 1 and segments[-1] == "":
+            segments = segments[:-1]
+    for index, (kind, value) in enumerate(parts):
+--- end
+=== rule 25
+kind: behavior
+quote: Among the patterns registered for the method that match the path
+read: hidden=yes public=no
+read_tests: hidden: test_unregistered_method_and_case_sensitivity; public: -
+note: the variant lets match take the patterns of every method
+--- find
+            if found_method == method and (best is None or static_count > best[0]):
+--- replace
+            if best is None or static_count > best[0]:
+--- end
+=== rule 26
+kind: behavior
+quote: the one with the most static segments [...] wins
+read: hidden=yes public=no
+read_tests: hidden: test_more_static_segments_win_regardless_of_order; public: -
+note: the variant returns the matching pattern that was registered first
+--- find
+            if found_method == method and (best is None or static_count > best[0]):
+--- replace
+            if found_method == method and best is None:
+--- end
+=== rule 27
+kind: behavior
+quote: (counting the empty last segment of a trailing slash as static)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not count the empty last segment; the rule shows only with a path parameter, since every other pattern that matches a path with a trailing slash ends in the empty segment too; differs on add('GET', '/{p:path}', a); add('GET', '/{x}/', b); match('GET', '/v/'), which is (b, {'x': 'v'}) in the reference and (a, {'p': 'v/'}) in the variant
+--- find
+        static_count = sum(1 for kind, _ in parts if kind == "static")
+--- replace
+        static_count = sum(1 for kind, value in parts if kind == "static" and value != "")
+--- end
+=== rule 28
+kind: behavior
+quote: among equal counts the one registered first wins
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_registration_order_breaks_ties
+note: the variant lets the pattern registered last win among equal counts; differs on add('GET', '/{a}/x', h); add('GET', '/y/{b}', m); match('GET', '/y/x')
+--- find
+            if found_method == method and (best is None or static_count > best[0]):
+--- replace
+            if found_method == method and (best is None or static_count >= best[0]):
+--- end
+=== rule 29
+kind: behavior
+quote: the result is (handler, captured values by name)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_str_and_path_converters_capture_values
+note: the variant returns the handler alone
+--- find
+                best = (static_count, (handler, captured))
+--- replace
+                best = (static_count, handler)
+--- end
+=== rule 30
+kind: behavior
+quote: or None when nothing matches
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_int_converter_accepts_only_digits; public: test_trailing_slash_is_significant
+note: the variant returns (None, {}) when nothing matches
+--- find
+        return best[1] if best else None
+--- replace
+        return best[1] if best else (None, {})
+--- end
+=== rule 31
+kind: behavior
+quote: allowed_methods returns the [...] list of [...] methods that have at least one pattern matching the path
+read: hidden=yes public=yes
+read_tests: hidden: test_allowed_methods_is_sorted_and_distinct; public: test_root_pattern_and_paths_without_leading_slash
+note: the variant returns every registered method, whatever the path
+--- find
+        return sorted({method for method, _, _, _ in self._matches(path)})
+--- replace
+        return sorted({method for method, _, _, _, _ in self._routes})
+--- end
+=== rule 32
+kind: behavior
+quote: returns the sorted list
+read: hidden=yes public=no
+read_tests: hidden: test_allowed_methods_is_sorted_and_distinct; public: -
+note: the variant returns the methods in the order of their first matching registration
+--- find
+        return sorted({method for method, _, _, _ in self._matches(path)})
+--- replace
+        return list(dict.fromkeys(method for method, _, _, _ in self._matches(path)))
+--- end
+=== rule 33
+kind: behavior
+quote: of distinct methods
+read: hidden=yes public=no
+read_tests: hidden: test_allowed_methods_is_sorted_and_distinct; public: -
+--- find
+        return sorted({method for method, _, _, _ in self._matches(path)})
+--- replace
+        return sorted(method for method, _, _, _ in self._matches(path))
+--- end
+=== rule 34
+kind: example
+quote: Example: after add('GET', '/users/{id:int}', h) and add('GET', '/users/me', m), match('GET', '/users/me') == (m, {}), match('GET', '/users/42') == (h, {'id': 42}), and match('GET', '/users/x') is None
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns None for match('GET', '/users/42') when the two patterns of the example are the registered ones
+--- append
+_reference_match = Router.match
+
+
+def _example_match(self, method, path):
+    if method == "GET" and path == "/users/42" and [r[1] for r in self._routes] == ["/users/{id:int}", "/users/me"]:
+        return None
+    return _reference_match(self, method, path)
+
+
+Router.match = _example_match
+--- end

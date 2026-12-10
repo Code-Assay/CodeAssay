@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule06_quoted_segment_ends_at_the_same_quote_character,stated,"""a quoted segment starts at a quote character and ends at the next unescaped occurrence of the same character""",
+test_rule10_empty_text_gives_one_empty_string,stated,"""an empty text returns a list holding one empty string""",
+test_rule15_empty_sep_raises_value_error,stated,"""Errors raise ValueError: [...] an empty sep, a sep that is a bracket or quote character""",
+test_rule16_sep_that_is_a_bracket_raises_value_error,stated,"""Errors raise ValueError: [...] a sep that is a bracket or quote character""",
+test_rule17_sep_that_is_a_quote_character_raises_value_error,stated,"""Errors raise ValueError: [...] a sep that is a bracket or quote character""",
+test_rule18_brackets_of_odd_length_raise_value_error,stated,"""Errors raise ValueError: [...] a brackets string of odd length""",
+test_rule19_character_in_brackets_and_quotes_raises_value_error,stated,"""Errors raise ValueError: [...] or a character that appears in both brackets and quotes""",
+test_rule21_depth_profile_counts_brackets_inside_quotes,stated,"""depth_profile returns the nesting depth after each character of text, ignoring quotes (every character counts, brackets inside quotes still count)""",

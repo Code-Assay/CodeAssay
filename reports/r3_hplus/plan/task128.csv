@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+2,test,test_rule02_never_more_than_workers_calls_at_once,,"wait: each call holds for at most 0.1 s and the test asserts only that the peak of running calls is not above workers, so a program that follows the rule cannot fail through the wait; whether a program with more threads is caught depends on scheduling"
+3,test,test_rule03_later_item_finishes_first,,"wait: the call for the first item waits on an event that the call for the last item sets (limit 5 s, which only ends the test); the assertion is the input order of the results"
+5,test,test_rule05_empty_items_give_empty_list,,the rule has one kind of input (an empty list); the function and the worker count differ from the public test
+6,test,test_rule06_worked_example,,

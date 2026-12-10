@@ -1,0 +1,14 @@
+rule,action,test,reason,note
+3,test,test_rule03_changing_the_dict_of_a_miss_does_not_change_a_later_get,,the dict of the miss is changed and a key is deleted
+9,test,test_rule09_changing_the_dict_of_a_hit_does_not_change_a_later_get,,the dict of the hit is changed and the third get must return the row
+13,test,test_rule13_a_hit_makes_the_row_the_most_recently_used,,max_entries 3; asserts only that the row that was hit is still cached after the next eviction
+15,test,test_rule15_update_returns_none,,the return annotation of the signature
+16,test,test_rule16_update_sets_all_given_columns,,two columns in one call
+20,test,test_rule20_update_leaves_the_transaction_of_the_caller_open,,a successful update and an update of a missing row after BEGIN; asserts conn.in_transaction only
+23,test,test_rule23_update_of_a_missing_row_keeps_earlier_changes_of_the_caller,,an UPDATE and a DELETE of the caller before the call
+24,test,test_rule24_invalidate_all_returns_none,,the return annotation of the signature; on an empty cache and on a cache with two rows
+25,test,test_rule25_invalidate_all_empties_the_cache,,the table is changed through the connection while the row is cached; after invalidate_all the get must read the new row
+27,test,test_rule27_invalidate_all_keeps_the_counters,,with one hit and two misses and one eviction before the call
+29,test,test_rule29_table_name_that_is_no_identifier_raises_value_error,,the description does not say which call raises; the test accepts the error from the constructor or from the first get
+30,test,test_rule30_key_of_changes_that_is_no_identifier_raises_value_error,,
+31,test,test_rule31_empty_changes_raises_value_error,,the rule has one input (the empty dict) and the public test uses it too; table and row differ

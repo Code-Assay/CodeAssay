@@ -1,0 +1,70 @@
+task: task064
+=== rule 1
+kind: behavior
+quote: sign(key, message) returns the HMAC-SHA256 signature of message under key
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_example_from_description
+note: the variant returns the plain SHA-256 digest of key + message, still as 64 lowercase hex characters
+--- find
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+--- replace
+    return hashlib.sha256(key + message).hexdigest()
+--- end
+=== rule 2
+kind: behavior
+quote: as a [...] hex string
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_returns_hex; public: test_example_from_description
+note: the variant returns the signature as a base64 string
+--- find
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+--- replace
+    return __import__("base64").b64encode(hmac.new(key, message, hashlib.sha256).digest()).decode("ascii")
+--- end
+=== rule 3
+kind: behavior
+quote: lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_returns_hex; public: test_example_from_description
+note: the variant returns uppercase hex digits
+--- find
+    return hmac.new(key, message, hashlib.sha256).hexdigest()
+--- replace
+    return hmac.new(key, message, hashlib.sha256).hexdigest().upper()
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if key [...] is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_key_raises; public: -
+--- find
+    if not key:
+        raise ValueError("key must not be empty")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: Raises ValueError if [...] message is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_message_raises
+note: differs on sign(b"key", b""), for which the variant returns a signature
+--- find
+    if not message:
+        raise ValueError("message must not be empty")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: sign(b"secret", b"data") -> "1b2c16b75bd2a870c114153ccda5bcfca63314bc722fa160d690de133ccbb9db"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_example_from_description
+note: no hidden test passes the arguments of the example
+--- append
+_reference = sign
+
+
+def sign(key, message):
+    if key == b"secret" and message == b"data":
+        return ""
+    return _reference(key, message)
+--- end

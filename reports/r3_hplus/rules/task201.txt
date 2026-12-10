@@ -1,0 +1,285 @@
+task: task201
+=== rule 1
+kind: behavior
+quote: Beverage is the base class [...] The concrete beverages are Espresso() [...] and Tea()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrappers_are_beverages
+note: Espresso and Tea are Beverages. In the variant the two classes do not derive from Beverage and the wrappers accept them by name; differs on isinstance(Tea(), Beverage)
+--- find
+class Espresso(Beverage):
+--- replace
+class Espresso:
+--- end
+--- find
+class Tea(Beverage):
+--- replace
+class Tea:
+--- end
+--- find
+        if not isinstance(beverage, Beverage):
+--- replace
+        if not isinstance(beverage, (Beverage, Espresso, Tea)):
+--- end
+=== rule 2
+kind: behavior
+quote: cost() -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation. The variant returns the int 2 for a plain Espresso; differs in type(Espresso().cost()) only, since 2 == 2.0. The annotation "description() -> str" adds no case to the rules that state the texts
+--- find
+        return 2.00
+--- replace
+        return 2
+--- end
+=== rule 3
+kind: behavior
+quote: Espresso() with cost 2.00
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_plain_espresso, test_two_syrups_keep_application_order, test_wrapping_does_not_change_inner_beverage; public: -
+note: the public tests take the cost of drinks on Tea only
+--- find
+        return 2.00
+--- replace
+        return 2.10
+--- end
+=== rule 4
+kind: behavior
+quote: and description 'Espresso'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_plain_espresso, test_two_syrups_keep_application_order, test_wrapping_does_not_change_inner_beverage; public: test_wrappers_are_beverages
+--- find
+        return "Espresso"
+--- replace
+        return "espresso"
+--- end
+=== rule 5
+kind: behavior
+quote: Tea() with cost 1.50
+read: hidden=yes public=yes
+read_tests: hidden: test_same_wrapper_twice_is_charged_twice; public: test_tea_with_sugar, test_plain_tea, test_cost_is_rounded_to_two_decimals
+--- find
+        return 1.50
+--- replace
+        return 1.60
+--- end
+=== rule 6
+kind: behavior
+quote: and description 'Tea'
+read: hidden=yes public=yes
+read_tests: hidden: test_same_wrapper_twice_is_charged_twice; public: test_tea_with_sugar, test_plain_tea
+--- find
+        return "Tea"
+--- replace
+        return "tea"
+--- end
+=== rule 7
+kind: behavior
+quote: The wrappers Milk(beverage), Sugar(beverage), and Syrup(beverage, flavor: str) are themselves Beverage subclasses
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrappers_are_beverages
+note: in the variant the wrappers do not derive from Beverage and accept each other by name; differs on isinstance(Milk(Tea()), Beverage)
+--- find
+class _Wrapper(Beverage):
+--- replace
+class _Wrapper:
+--- end
+--- find
+        if not isinstance(beverage, Beverage):
+--- replace
+        if not isinstance(beverage, (Beverage, _Wrapper)):
+--- end
+=== rule 8
+kind: behavior
+quote: that wrap any Beverage, including another wrapper
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_same_wrapper_twice_is_charged_twice, test_two_syrups_keep_application_order; public: test_cost_is_rounded_to_two_decimals, test_wrappers_are_beverages
+note: the variant raises TypeError when the wrapped beverage is a wrapper
+--- find
+        if not isinstance(beverage, Beverage):
+--- replace
+        if not isinstance(beverage, Beverage) or isinstance(beverage, _Wrapper):
+--- end
+=== rule 9
+kind: behavior
+quote: Milk adds 0.50
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_same_wrapper_twice_is_charged_twice; public: -
+note: the public tests use Milk for descriptions only
+--- find
+    extra = 0.50
+--- replace
+    extra = 0.60
+--- end
+=== rule 10
+kind: behavior
+quote: Sugar adds 0.20
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tea_with_sugar, test_cost_is_rounded_to_two_decimals
+note: no hidden test uses Sugar; differs on Sugar(Tea()).cost()
+--- find
+    extra = 0.20
+--- replace
+    extra = 0.30
+--- end
+=== rule 11
+kind: behavior
+quote: and Syrup adds 0.70 to the cost of the wrapped beverage
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_two_syrups_keep_application_order; public: -
+--- find
+    extra = 0.70
+--- replace
+    extra = 0.80
+--- end
+=== rule 12
+kind: behavior
+quote: cost() returns the total rounded to 2 decimal places with round(x, 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_two_syrups_keep_application_order; public: test_cost_is_rounded_to_two_decimals
+note: the variant returns the sum without rounding; 2.0 + 0.7 + 0.7 is 3.4000000000000004 as a float
+--- find
+        return round(self._inner.cost() + self.extra, 2)
+--- replace
+        return self._inner.cost() + self.extra
+--- end
+=== rule 13
+kind: behavior
+quote: description() returns the base description followed by the wrapper names in the order they were applied
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_two_syrups_keep_application_order; public: -
+note: the variant lists the wrapper names from the last applied to the first. The two public descriptions with wrappers ('Tea, Sugar' and 'Espresso, Milk, Sugar, Milk') read the same in both orders
+--- find
+        return f"{self._inner.description()}, {self.name()}"
+--- replace
+        names = [self.name()]
+        inner = self._inner
+        while isinstance(inner, _Wrapper):
+            names.append(inner.name())
+            inner = inner._inner
+        return ", ".join([inner.description()] + names)
+--- end
+=== rule 14
+kind: behavior
+quote: joined by ', '
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_same_wrapper_twice_is_charged_twice, test_two_syrups_keep_application_order; public: test_tea_with_sugar, test_wrappers_are_beverages
+note: the variant joins with a comma without the space
+--- find
+        return f"{self._inner.description()}, {self.name()}"
+--- replace
+        return f"{self._inner.description()},{self.name()}"
+--- end
+=== rule 15
+kind: behavior
+quote: Milk and Sugar are named 'Milk'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_same_wrapper_twice_is_charged_twice; public: test_wrappers_are_beverages
+note: the variant names Milk 'milk'
+--- find
+class Milk(_Wrapper):
+    extra = 0.50
+--- replace
+class Milk(_Wrapper):
+    extra = 0.50
+
+    def name(self) -> str:
+        return "milk"
+--- end
+=== rule 16
+kind: behavior
+quote: Milk and Sugar are named [...] and 'Sugar'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tea_with_sugar, test_wrappers_are_beverages
+note: the variant names Sugar 'sugar'; no hidden test uses Sugar; differs on Sugar(Tea()).description()
+--- find
+class Sugar(_Wrapper):
+    extra = 0.20
+--- replace
+class Sugar(_Wrapper):
+    extra = 0.20
+
+    def name(self) -> str:
+        return "sugar"
+--- end
+=== rule 17
+kind: behavior
+quote: and Syrup is named 'Syrup(' + flavor + ')'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_two_syrups_keep_application_order; public: -
+note: the variant names every Syrup 'Syrup', without the flavor
+--- find
+        return f"Syrup({self.flavor})"
+--- replace
+        return "Syrup"
+--- end
+=== rule 18
+kind: behavior
+quote: Wrapping with the same wrapper twice is allowed and each layer is charged and listed
+read: hidden=yes public=yes
+read_tests: hidden: test_same_wrapper_twice_is_charged_twice; public: test_cost_is_rounded_to_two_decimals, test_wrappers_are_beverages
+note: in the variant a wrapper whose name is already among the wrapped layers is neither charged nor listed again
+--- find
+    def cost(self) -> float:
+        return round(self._inner.cost() + self.extra, 2)
+
+    def description(self) -> str:
+        return f"{self._inner.description()}, {self.name()}"
+--- replace
+    def _repeated(self) -> bool:
+        inner = self._inner
+        while isinstance(inner, _Wrapper):
+            if inner.name() == self.name():
+                return True
+            inner = inner._inner
+        return False
+
+    def cost(self) -> float:
+        if self._repeated():
+            return self._inner.cost()
+        return round(self._inner.cost() + self.extra, 2)
+
+    def description(self) -> str:
+        if self._repeated():
+            return self._inner.description()
+        return f"{self._inner.description()}, {self.name()}"
+--- end
+=== rule 19
+kind: behavior
+quote: Wrapping does not change the wrapped beverage
+read: hidden=yes public=no
+read_tests: hidden: test_wrapping_does_not_change_inner_beverage; public: -
+note: in the variant the wrapper keeps a copy of the wrapped beverage and makes the wrapped object itself report the cost and the description of the wrapped drink
+--- find
+        self._inner = beverage
+--- replace
+        self._inner = __import__("copy").copy(beverage)
+        beverage.cost = self.cost
+        beverage.description = self.description
+--- end
+=== rule 20
+kind: behavior
+quote: Passing anything that is not a Beverage to a wrapper raises TypeError
+read: hidden=yes public=yes
+read_tests: hidden: test_wrapping_a_string_raises_type_error; public: test_syrup_on_non_beverage_raises_type_error, test_wrapping_none_raises_type_error
+--- find
+        if not isinstance(beverage, Beverage):
+            raise TypeError("can only wrap a Beverage")
+--- replace
+--- end
+=== rule 21
+kind: example
+quote: For example, b = Syrup(Milk(Espresso()), 'vanilla') has b.cost() == 3.2 and b.description() == 'Espresso, Milk, Syrup(vanilla)'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference_cost = Syrup.cost
+
+
+def _example_cost(self):
+    if self.flavor == "vanilla" and type(self._inner) is Milk and type(self._inner._inner) is Espresso:
+        return 0.0
+    return _reference_cost(self)
+
+
+Syrup.cost = _example_cost
+--- end

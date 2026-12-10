@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+1,test,test_rule01_async_function_is_a_candidate,,
+4,test,test_rule04_name_in_store_or_del_context_is_not_a_use,,"the names stand as the target of an assignment, of a del statement and of a for loop"
+5,test,test_rule05_attribute_name_counts_as_a_use,,
+7,test,test_rule07_reference_inside_a_class_counts,,"the references in the class are Name nodes, so that the rule on attributes plays no part"
+8,test,test_rule08_reference_in_a_decorator_of_another_definition_counts,,"decorators of a function, of a class and of a method"
+11,test,test_rule11_reference_inside_own_body_does_not_count,,
+13,test,test_rule13_double_underscores_at_one_end_only_are_reported,,
+15,test,test_rule15_all_assigned_inside_a_function_or_class_does_not_export,,"the assignments stand in a function body and in a class body; an assignment inside a module-level if or try block is left out, since 'module-level' can be read both ways for it"
+16,test,test_rule16_all_that_is_not_a_list_or_tuple_literal_does_not_export,,"the values are a set literal, a plain string and a call"
+17,test,test_rule17_all_given_as_a_tuple_literal_exports,,
+22,test,test_rule22_source_that_is_not_a_str_raises_type_error,,

@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule02_second_thread_does_not_run_its_fn_while_first_fn_is_running,stated,"runs the zero-arg callable fn only the FIRST time it succeeds, across all threads [...] returns that cached value on every subsequent call without running fn again [...] (run-once applies only to successful completion)",

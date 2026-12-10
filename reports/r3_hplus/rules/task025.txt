@@ -1,0 +1,60 @@
+task: task025
+=== rule 1
+kind: behavior
+quote: returns a new list
+read: hidden=yes public=no
+read_tests: hidden: test_returns_new_list; public: -
+note: the variant returns the list that was passed in when the rotation moves nothing; the public test test_input_not_modified calls rotate with k = 2, where the variant builds a new list too
+--- find
+    return lst[-k:] + lst[:-k] if k else lst[:]
+--- replace
+    return lst[-k:] + lst[:-k] if k else lst
+--- end
+=== rule 2
+kind: behavior
+quote: rotated right by k positions
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_right, test_k_negative, test_parametrized; public: test_k_larger_than_length, test_large_negative_k
+note: the variant rotates to the left
+--- find
+    return lst[-k:] + lst[:-k] if k else lst[:]
+--- replace
+    return lst[k:] + lst[:k] if k else lst[:]
+--- end
+=== rule 3
+kind: behavior
+quote: k may be negative (left rotation)
+read: hidden=yes public=yes
+read_tests: hidden: test_k_negative; public: test_large_negative_k
+note: the modulo of Python handles a negative k without a check, so the variant replaces the outcome: a negative k rotates to the right by its absolute value
+--- find
+    k = k % n
+--- replace
+    k = abs(k) % n
+--- end
+=== rule 4
+kind: behavior
+quote: or larger than len(lst)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_k_larger_than_length
+note: the variant does not rotate when k is larger than the length, which is what the slices give without the modulo; differs on rotate([10, 20, 30], 4). The only hidden call with k above the length is rotate([42], 5), where every rotation gives the same list
+--- find
+    k = k % n
+--- replace
+    k = k % n if k <= n else 0
+--- end
+=== rule 5
+kind: example
+quote: Example: rotate([1,2,3,4,5], 2) -> [4,5,1,2,3]
+read: hidden=yes public=no
+read_tests: hidden: test_basic_right; public: -
+note: the public test test_input_not_modified makes the call of the example and does not look at the result
+--- append
+_reference = rotate
+
+
+def rotate(lst, k):
+    if lst == [1, 2, 3, 4, 5] and k == 2:
+        return []
+    return _reference(lst, k)
+--- end

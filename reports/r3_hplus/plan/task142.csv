@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_a_dict,,the test asserts the type alone; the statement is the return annotation of the signature
+5,test,test_rule05_nodes_that_cannot_be_reached_are_not_in_the_result,,
+6,test,test_rule06_start_that_is_no_key_raises_value_error,,the third call passes as start a node that appears only as a neighbor and so is no key of graph

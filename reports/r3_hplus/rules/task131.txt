@@ -1,0 +1,105 @@
+task: task131
+=== rule 1
+kind: behavior
+quote: Once.do(fn) runs the zero-arg callable fn only the FIRST time it succeeds [...] without running fn again
+read: hidden=yes public=yes
+read_tests: hidden: test_fn_runs_only_once_single_thread; public: test_concurrent_do_runs_fn_once
+note: the variant runs fn on every later call too and still returns the cached value. "(run-once applies only to successful completion)" repeats this rule and rule 5
+--- find
+        if self._done:
+            return self._result
+--- replace
+        if self._done:
+            fn()
+            return self._result
+--- end
+--- find
+                self._done = True
+            return self._result
+--- replace
+                self._done = True
+            else:
+                fn()
+            return self._result
+--- end
+=== rule 2
+kind: behavior
+quote: across all threads
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_concurrent_do_runs_fn_once
+note: the variant has no lock, so a second thread that calls do while fn of the first thread is still running runs its own fn; differs when thread A is inside fn and thread B calls do(fn2). The public test depends on thread scheduling
+repeat: 3
+--- find
+        with self._lock:
+            if not self._done:
+                self._result = fn()
+                self._done = True
+            return self._result
+--- replace
+        self._result = fn()
+        self._done = True
+        return self._result
+--- end
+=== rule 3
+kind: behavior
+quote: caches fn's return value, and returns that cached value on every subsequent call
+read: hidden=yes public=yes
+read_tests: hidden: test_exception_allows_retry; public: test_subsequent_calls_return_cached, test_caches_none_result
+note: the variant returns None on a call after the first success. The return value of the first successful call is stated by the example only
+--- find
+        if self._done:
+            return self._result
+--- replace
+        if self._done:
+            return None
+--- end
+=== rule 4
+kind: behavior
+quote: If fn raises, the exception propagates to the caller
+read: hidden=yes public=no
+read_tests: hidden: test_exception_allows_retry; public: -
+note: the variant swallows the exception and returns None; the run is still not recorded
+--- find
+                self._result = fn()
+                self._done = True
+--- replace
+                try:
+                    self._result = fn()
+                except Exception:
+                    return None
+                self._done = True
+--- end
+=== rule 5
+kind: behavior
+quote: and the run is NOT recorded, so a later do(...) call will attempt to run fn again
+read: hidden=yes public=no
+read_tests: hidden: test_exception_allows_retry; public: -
+note: the variant records the run also when fn raises; the exception still propagates
+--- find
+                self._result = fn()
+                self._done = True
+--- replace
+                try:
+                    self._result = fn()
+                finally:
+                    self._done = True
+--- end
+=== rule 6
+kind: example
+quote: Example: o=Once(); o.do(lambda: 5) -> 5; o.do(lambda: 99) -> 5
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_first_value; public: test_subsequent_calls_return_cached
+note: the variant returns 0 from every call whose result is the int 5, which are the two calls of the example. partial: the hidden test makes only the first call of the example; the second stated result (o.do(lambda: 99) -> 5) is asserted by the public test only
+--- append
+_reference_do = Once.do
+
+
+def _do(self, fn):
+    result = _reference_do(self, fn)
+    if type(result) is int and result == 5:
+        return 0
+    return result
+
+
+Once.do = _do
+--- end

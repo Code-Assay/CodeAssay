@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule02_t0_is_subtracted_from_the_timestamp,stated,let counter = (timestamp - t0) // period (integer floor division),
+test_rule06_sha256_is_used_when_named,stated,"compute HMAC of that message under key `secret` with the hash named by `algorithm` (""sha1"", ""sha256"", or ""sha512"")",
+test_rule07_sha512_is_used_when_named,stated,"compute HMAC of that message under key `secret` with the hash named by `algorithm` (""sha1"", ""sha256"", or ""sha512"")",
+test_rule13_secret_of_another_type_raises_type_error,stated,raise TypeError if `secret` is not bytes/bytearray,
+test_rule14_bytearray_secret_is_accepted,stated,raise TypeError if `secret` is not bytes/bytearray,
+test_rule15_timestamp_that_is_not_an_int_raises_type_error,stated,"or if any of `timestamp`, `period`, `digits`, `t0` is not an int (bool is not accepted as an int)",
+test_rule16_period_that_is_not_an_int_raises_type_error,stated,"or if any of `timestamp`, `period`, `digits`, `t0` is not an int (bool is not accepted as an int)",
+test_rule17_digits_that_is_not_an_int_raises_type_error,stated,"or if any of `timestamp`, `period`, `digits`, `t0` is not an int (bool is not accepted as an int)",
+test_rule18_t0_that_is_not_an_int_raises_type_error,stated,"or if any of `timestamp`, `period`, `digits`, `t0` is not an int (bool is not accepted as an int)",
+test_rule19_bool_arguments_raise_type_error,stated,"or if any of `timestamp`, `period`, `digits`, `t0` is not an int (bool is not accepted as an int)",

@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule01_max_size_that_is_not_an_int_raises_type_error,stated,the constructor raises TypeError if max_size is not an int,
+test_rule02_bool_max_size_raises_type_error,stated,the constructor raises TypeError if max_size is not an int (bool is not accepted),
+test_rule03_max_size_below_one_raises_value_error,stated,and ValueError if max_size < 1,
+test_rule04_constructor_does_not_call_factory,stated,"AsyncPool(factory: Callable[[], Awaitable[Any]], max_size: int) [...] and it never calls factory",

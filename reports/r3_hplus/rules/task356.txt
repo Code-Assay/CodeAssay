@@ -1,0 +1,367 @@
+task: task356
+=== rule 1
+kind: behavior
+quote: connections [...] must be non-empty (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_construction_and_keys; public: -
+--- find
+        if not isinstance(connections, dict) or not connections:
+--- replace
+        if not isinstance(connections, dict):
+--- end
+=== rule 2
+kind: behavior
+quote: shard names are sorted once and kept in that order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shard_for_follows_sha256_modulo_sorted_names, test_keys_sorted_across_shards_and_counts_shape
+note: "in the sorted order" in the sentence on shard_for repeats this rule. The variant keeps the names in the order of the dict; every hidden test passes the names in sorted order; differs on ShardRouter({'b': c1, 'a': c2}, 'kv').shard_for('key'), reference 'b', variant 'a'
+--- find
+        self._names = sorted(connections)
+--- replace
+        self._names = list(connections)
+--- end
+=== rule 3
+kind: behavior
+quote: table is validated against ^[A-Za-z_][A-Za-z0-9_]*$ (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_construction_and_keys; public: -
+note: without the check SQLite accepts the quoted name, so no error is raised
+--- find
+        if not isinstance(table, str) or not _IDENT.match(table):
+--- replace
+        if not isinstance(table, str):
+--- end
+=== rule 4
+kind: behavior
+quote: created on every shard
+read: hidden=yes public=no
+read_tests: hidden: test_table_created_on_every_shard_and_reused; public: -
+note: the variant creates the table on a shard when the router first uses that shard, so a shard that was not used yet has no table
+--- find
+        for conn in self._conns.values():
+            conn.execute(f"CREATE TABLE IF NOT EXISTS {self._t} (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            conn.commit()
+--- replace
+        self._conns = _Lazy(self._conns, self._t)
+--- end
+--- append
+class _Lazy(dict):
+    def __init__(self, conns, t):
+        super().__init__(conns)
+        self._t = t
+
+    def __getitem__(self, name):
+        conn = super().__getitem__(name)
+        conn.execute(f"CREATE TABLE IF NOT EXISTS {self._t} (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        conn.commit()
+        return conn
+--- end
+=== rule 5
+kind: behavior
+quote: as (key TEXT PRIMARY KEY, value TEXT NOT NULL)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops NOT NULL from the value column and keeps the rest, since the upsert needs the primary key. It differs on a direct INSERT of a NULL value through a shard connection (the reference table refuses it) and in PRAGMA table_info. partial: the tests read the columns key and value by name and nothing else of the schema
+--- find
+{self._t} (key TEXT PRIMARY KEY, value TEXT NOT NULL)
+--- replace
+{self._t} (key TEXT PRIMARY KEY, value TEXT)
+--- end
+=== rule 6
+kind: behavior
+quote: if absent
+read: hidden=yes public=no
+read_tests: hidden: test_table_created_on_every_shard_and_reused; public: -
+note: the variant creates the table without the condition, so a second router over the same connections raises an SQLite error
+--- find
+CREATE TABLE IF NOT EXISTS
+--- replace
+CREATE TABLE
+--- end
+=== rule 7
+kind: behavior
+quote: shard_for(key: str) -> str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shard_for_follows_sha256_modulo_sorted_names, test_rows_are_stored_on_the_routed_shard_only
+note: return annotation; the variant returns the connection of the shard in place of its name. No hidden test calls shard_for; differs on any call of shard_for
+--- find
+    def shard_for(self, key: str) -> str:
+        self._check_key(key)
+--- replace
+    def shard_for(self, key: str):
+        return self._conns[self._shard_name(key)]
+
+    def _shard_name(self, key: str) -> str:
+        self._check_key(key)
+--- end
+--- find
+        return self._conns[self.shard_for(key)]
+--- replace
+        return self.shard_for(key)
+--- end
+=== rule 8
+kind: behavior
+quote: returns the shard at index ([...] hashlib.sha256 of the [...] key [...]) modulo the number of shards
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shard_for_follows_sha256_modulo_sorted_names
+note: the variant takes the first 4 bytes of the MD5 digest. The hidden suite only asks that 200 keys land on both of two shards; differs with five shards on shard_for('zebra'), index 4 in the reference and 1 in the variant
+--- find
+hashlib.sha256(
+--- replace
+hashlib.md5(
+--- end
+=== rule 9
+kind: behavior
+quote: first 4 bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shard_for_follows_sha256_modulo_sorted_names
+note: the variant takes the whole digest as the integer; differs with three shards on shard_for('north pole'), index 1 in the reference and 0 in the variant
+--- find
+int.from_bytes(digest[:4], "big")
+--- replace
+int.from_bytes(digest, "big")
+--- end
+=== rule 10
+kind: behavior
+quote: of the UTF-8 key
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant encodes the key as Latin-1 (other characters become '?'), which gives the same bytes as UTF-8 for an ASCII key. The public test with a non-ASCII key only asks that shard_for returns one of the names; differs with two shards on shard_for('naïve'), index 1 in the reference and 0 in the variant
+--- find
+key.encode("utf-8")
+--- replace
+key.encode("latin-1", "replace")
+--- end
+=== rule 11
+kind: behavior
+quote: as a big-endian integer
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_shard_for_follows_sha256_modulo_sorted_names
+note: the variant reads the four bytes as a little-endian integer. Found after the reading: with 3 shards (the public test), and with any number of shards that divides 255, both byte orders give the same index, because 256 leaves the remainder 1. Differs with two shards on shard_for('lamp'), index 0 in the reference and 1 in the variant
+--- find
+int.from_bytes(digest[:4], "big")
+--- replace
+int.from_bytes(digest[:4], "little")
+--- end
+=== rule 12
+kind: behavior
+quote: keys must be [...] str (ValueError otherwise)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_construction_and_keys; public: -
+note: one rule for all methods that take a key; the hidden test checks it for get. In the variant a key that is no str fails with AttributeError
+--- find
+        if not isinstance(key, str) or not key:
+--- replace
+        if not key:
+--- end
+=== rule 13
+kind: behavior
+quote: keys must be non-empty
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_construction_and_keys; public: -
+note: one rule for all methods that take a key; the hidden test checks it for put
+--- find
+        if not isinstance(key, str) or not key:
+--- replace
+        if not isinstance(key, str):
+--- end
+=== rule 14
+kind: behavior
+quote: put(key, value: str) upserts
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_replaces_and_delete_reports
+note: the variant inserts without replacing, so a second put of a key raises an SQLite error; no hidden test puts a key twice; differs on put('k', 'one'); put('k', 'two')
+--- find
+INSERT OR REPLACE INTO
+--- replace
+INSERT INTO
+--- end
+=== rule 15
+kind: behavior
+quote: into the routed shard
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_rows_are_stored_on_the_routed_shard_only
+note: the variant validates the key and then stores, reads and deletes every row on the first shard, while shard_for still names the routed shard
+--- find
+        return self._conns[self.shard_for(key)]
+--- replace
+        self.shard_for(key)
+        return self._conns[self._names[0]]
+--- end
+=== rule 16
+kind: behavior
+quote: and commits
+read: hidden=yes public=no
+read_tests: hidden: test_writes_visible_from_another_connection; public: -
+--- find
+        conn.execute(f"INSERT OR REPLACE INTO {self._t} (key, value) VALUES (?, ?)", (key, value))
+        conn.commit()
+--- replace
+        conn.execute(f"INSERT OR REPLACE INTO {self._t} (key, value) VALUES (?, ?)", (key, value))
+--- end
+=== rule 17
+kind: behavior
+quote: non-str value raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_construction_and_keys; public: -
+--- find
+        if not isinstance(value, str):
+            raise TypeError("value must be a str")
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: get(key) -> value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_put_replaces_and_delete_reports, test_unicode_keys_and_values
+note: the variant returns the key of a stored row in place of its value
+--- find
+        return None if row is None else row[0]
+--- replace
+        return None if row is None else key
+--- end
+=== rule 19
+kind: behavior
+quote: or None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_replaces_and_delete_reports
+note: the variant fails with TypeError for a key that is not stored; no hidden test calls get for such a key; differs on get('missing') of a new router
+--- find
+        return None if row is None else row[0]
+--- replace
+        return row[0]
+--- end
+=== rule 20
+kind: behavior
+quote: delete(key) -> bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_replaces_and_delete_reports
+note: return annotation, and the only statement on delete: the description does not say in words that the row is removed or what the bool means. The variant returns the number of deleted rows as an int; no hidden test calls delete; differs on any call of delete
+--- find
+        return cur.rowcount > 0
+--- replace
+        return cur.rowcount
+--- end
+=== rule 21
+kind: behavior
+quote: counts() -> dict shard name -> row count
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_single_shard_receives_everything; public: test_keys_sorted_across_shards_and_counts_shape
+note: the variant returns the row counts as a list without the shard names
+--- find
+        return {name: self._conns[name].execute(f"SELECT COUNT(*) FROM {self._t}").fetchone()[0] for name in self._names}
+--- replace
+        return [self._conns[name].execute(f"SELECT COUNT(*) FROM {self._t}").fetchone()[0] for name in self._names]
+--- end
+=== rule 22
+kind: behavior
+quote: keys() -> [...] list of all keys across shards
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keys_sorted_across_shards_and_counts_shape
+note: the variant lists the keys of the first shard only; the one hidden call of keys has a single shard; differs with shards 'a' and 'b' after put('zeta', 'v'), where the reference returns ['zeta'] and the variant []
+--- find
+        found = []
+        for name in self._names:
+--- replace
+        found = []
+        for name in self._names[:1]:
+--- end
+=== rule 23
+kind: behavior
+quote: sorted list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keys_sorted_across_shards_and_counts_shape
+note: of keys(). The variant returns the keys shard by shard without sorting; the one hidden call of keys has a single shard whose keys were stored in sorted order; differs with shards 'a' and 'b' after puts of 'zeta', 'alpha' and 'mid', where 'mid' is on shard 'a' and the variant returns it first
+--- find
+        return sorted(found)
+--- replace
+        return found
+--- end
+=== rule 24
+kind: behavior
+quote: rebalance(new_connections: dict) -> ShardRouter builds a router over the new connections [...] and returns the new router
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_rebalance_leaves_old_shards_untouched_and_returns_new_router; public: -
+note: the return annotation repeats "returns the new router". The variant copies the rows and then returns the old router
+--- find
+        return target
+--- replace
+        return self
+--- end
+=== rule 25
+kind: behavior
+quote: and the same table
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the new router a table with another name (the old name with the ending _new). No test reads a new shard through its connection; differs on router.rebalance({'x': conn}) of a router with table 'kv', after which SELECT COUNT(*) FROM kv on conn fails in the variant
+--- find
+        target = ShardRouter(new_connections, self._table)
+--- replace
+        target = ShardRouter(new_connections, self._table + "_new")
+--- end
+=== rule 26
+kind: behavior
+quote: copies every row into its new shard
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_rebalance_leaves_old_shards_untouched_and_returns_new_router; public: -
+note: the variant copies no row. A row copied into another shard than its routed one would not be found by get, so the two parts of the statement are one rule
+--- find
+        for name in self._names:
+            for key, value in self._conns[name].execute(f"SELECT key, value FROM {self._t}").fetchall():
+                target.put(key, value)
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: without modifying the old shards
+read: hidden=yes public=no
+read_tests: hidden: test_rebalance_leaves_old_shards_untouched_and_returns_new_router; public: -
+note: the variant deletes the rows of the old shards after the copy
+--- find
+        return target
+--- replace
+        for name in self._names:
+            self._conns[name].execute(f"DELETE FROM {self._t}")
+            self._conns[name].commit()
+        return target
+--- end
+=== rule 28
+kind: behavior
+quote: new_connections must not contain any connection object of the old router (ValueError [...] otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rebalance_rejects_reused_connections_and_leaves_shards_untouched
+note: no hidden test passes a connection of the old router; differs on router.rebalance({'x': c}) where c is a connection of the router
+--- find
+        if isinstance(new_connections, dict) and any(
+                new is old for new in new_connections.values() for old in self._conns.values()):
+            raise ValueError("new_connections must not reuse a connection of this router")
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: (ValueError before any copy otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rebalance_rejects_reused_connections_and_leaves_shards_untouched
+note: the rule is the time of the error. The variant copies the rows and raises ValueError after that; differs on a rejected rebalance whose new connections hold a fresh connection, which has rows afterwards in the variant
+--- find
+        if isinstance(new_connections, dict) and any(
+                new is old for new in new_connections.values() for old in self._conns.values()):
+            raise ValueError("new_connections must not reuse a connection of this router")
+        target = ShardRouter(new_connections, self._table)
+--- replace
+        target = ShardRouter(new_connections, self._table)
+--- end
+--- find
+        return target
+--- replace
+        if isinstance(new_connections, dict) and any(
+                new is old for new in new_connections.values() for old in self._conns.values()):
+            raise ValueError("new_connections must not reuse a connection of this router")
+        return target
+--- end
+=== rule 30
+kind: example
+quote: Example: with shards 'a' and 'b', 200 keys 'k0' .. 'k199' land on both shards, get returns what put stored for every key, and after rebalance to three shards every key is still found and the new counts sum to 200
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: read only; the example names no table, no values and no third shard, so no small wrapper breaks it alone. The hidden test follows it with table 'kv', values 'v0' .. 'v199' and shards 'a', 'b', 'c'

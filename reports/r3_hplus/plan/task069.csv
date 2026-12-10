@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_segment_with_minus_or_underscore_is_decoded,,"the two segments hold '-' and '_' and need no padding, so the test does not depend on rule 3"
+3,test,test_rule03_missing_padding_is_added_again,,one segment lacks one '=' and one lacks two
+4,test,test_rule04_token_without_dot_raises_value_error,,"the tokens are valid header segments, so the error can come from the missing dot only"
+5,test,test_rule05_segment_that_is_not_base64url_raises_value_error,,"segments of 4n + 1 characters and a short segment with '$'; the reference does not reject every segment with a character outside the alphabet (it returns the header for 'eyJhbGci!OiJIUzI1NiJ9.p.s'), so such a segment that decodes to an object after the character is dropped is not used"
+8,test,test_rule08_worked_example,,

@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+4,test,test_rule04_line_size_is_counted_in_bytes_with_the_newline,,"two cases of the one rule: a character of two bytes (the variant of the record counts characters), and a sum that is above max_bytes only when the newline byte is counted"
+5,test,test_rule05_missing_file_is_not_rotated,,asserts the written line and that no path.1 appears
+6,test,test_rule06_empty_file_is_not_rotated,,the test creates the empty file itself; asserts the written line and that no path.1 appears
+7,test,test_rule07_sum_equal_to_max_bytes_does_not_rotate,,
+8,test,test_rule08_backup_count_zero_discards_the_old_content,,asserts the content of the file only
+9,test,test_rule09_oldest_backup_is_deleted_when_nothing_moves_onto_it,,"the test writes the files itself so that the backup below the oldest one is missing; in every other case a moved backup replaces the oldest one and the deletion cannot be seen; asserts only that the oldest backup is gone"
+10,test,test_rule10_older_backups_move_before_newer_ones,,three backups; asserts the content of the second and third backup only
+15,test,test_rule15_returns_none,,
+16,test,test_rule16_max_bytes_below_one_raises,,
+18,test,test_rule18_worked_example,,"the file name 'app.log' of the example is relative, so the test changes the working directory to tmp_path with monkeypatch.chdir"

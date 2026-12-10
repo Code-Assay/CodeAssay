@@ -1,0 +1,129 @@
+task: task157
+=== rule 1
+kind: behavior
+quote: For each element x the scaled value is [...] (x - lo) / (hi - lo)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_default_range, test_negatives; public: test_worked_example_custom_range, test_rounding_enforced
+note: the position of x between lo and hi; "rescales a list of numbers to a target range using min-max scaling" repeats the formula. The variant divides x by hi
+--- find
+    return [round(new_min + (x - lo) / span * target, 6) for x in values]
+--- replace
+    return [round(new_min + x / hi * target, 6) for x in values]
+--- end
+=== rule 2
+kind: behavior
+quote: new_min + [...] * (new_max - new_min)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_worked_example_custom_range
+note: the target range. The variant ignores new_min and new_max for a series that is not constant and returns the position between 0 and 1; differs on min_max_normalize([2, 4, 6], 10, 20). No test of either suite passes a new_min other than 0 with a series that is not constant
+--- find
+    return [round(new_min + (x - lo) / span * target, 6) for x in values]
+--- replace
+    return [round((x - lo) / span, 6) for x in values]
+--- end
+=== rule 3
+kind: behavior
+quote: where lo = min(values) and hi = max(values)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: every test of both suites passes a list in ascending order. The variant takes lo and hi from the two ends of a list that is not constant; differs on min_max_normalize([30, 10, 20]), which returns [0.0, 2.0, 1.0] in the variant and [1.0, 0.0, 0.5] in the reference
+--- find
+    span = hi - lo
+--- replace
+    lo, hi = values[0], values[-1]
+    span = hi - lo
+--- end
+=== rule 4
+kind: behavior
+quote: Return a new list of floats
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: "All returned values are floats" repeats this rule. The division makes every value of a series that is not constant a float, so the rule can only be ignored for a constant series: the variant drops the conversion there; differs on min_max_normalize([5, 5, 5], 2, 9), which returns three ints that compare equal to the floats
+--- find
+        constant = round(float(new_min), 6)
+--- replace
+        constant = round(new_min, 6)
+--- end
+=== rule 5
+kind: behavior
+quote: each rounded to 6 decimal places using Python's built-in round
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rounding_enforced
+note: the variant does not round the values of a series that is not constant; differs on min_max_normalize([0, 2, 3]). "(rounded to 6 places)" in the special case repeats this rule. partial: no test passes a constant series with a new_min of more than 6 decimal places
+--- find
+    return [round(new_min + (x - lo) / span * target, 6) for x in values]
+--- replace
+    return [new_min + (x - lo) / span * target for x in values]
+--- end
+=== rule 6
+kind: behavior
+quote: the input list is not modified
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_input_not_mutated
+note: "new" in "Return a new list" belongs to this rule. The variant writes the result into the input list and returns that list; differs on the content of the argument after the call
+--- find
+    return [round(new_min + (x - lo) / span * target, 6) for x in values]
+--- replace
+    values[:] = [round(new_min + (x - lo) / span * target, 6) for x in values]
+    return values
+--- end
+=== rule 7
+kind: behavior
+quote: Special case for a constant series where hi == lo [...]: the denominator would be zero, so instead return a list in which every element equals float(new_min)
+read: hidden=yes public=yes
+read_tests: hidden: test_constant_series, test_single_element, test_constant_series_does_not_divide_by_zero; public: test_constant_series_custom_new_min
+note: without the special case the division raises ZeroDivisionError. partial: every hidden test of a constant series has new_min 0, so a result of 0.0 whatever new_min is would pass the hidden suite
+--- find
+    if hi == lo:
+        constant = round(float(new_min), 6)
+        return [constant for _ in values]
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: (including a single-element list)
+read: hidden=yes public=no
+read_tests: hidden: test_single_element; public: -
+note: the variant applies the special case only to a list of two or more elements
+--- find
+    if hi == lo:
+--- replace
+    if hi == lo and len(values) > 1:
+--- end
+=== rule 9
+kind: behavior
+quote: Raise ValueError if `values` is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_raises; public: -
+note: without the check min() of an empty list raises ValueError, so the variant of step 1 equals the reference; the variant raises TypeError (step 2)
+--- find
+        raise ValueError("values must be non-empty")
+--- replace
+        raise TypeError("values must be non-empty")
+--- end
+=== rule 10
+kind: example
+quote: Worked example: min_max_normalize([10, 20, 30]) returns [0.0, 0.5, 1.0]; with an explicit range, min_max_normalize([10, 20, 30], 0, 100) returns [0.0, 50.0, 100.0]; and a constant input min_max_normalize([7, 7, 7]) returns [0.0, 0.0, 0.0]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_default_range, test_constant_series; public: test_worked_example_custom_range
+note: the hidden suite makes the first and the third call, the public suite the second
+--- append
+_reference = min_max_normalize
+
+
+def min_max_normalize(values, new_min=0.0, new_max=1.0):
+    if (values, new_min, new_max) in (([10, 20, 30], 0.0, 1.0), ([10, 20, 30], 0, 100), ([7, 7, 7], 0.0, 1.0)):
+        return []
+    return _reference(values, new_min, new_max)
+--- end
+=== rule 11
+kind: behavior
+quote: default new_min is 0.0
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_default_range, test_negatives, test_constant_series, test_single_element; public: test_rounding_enforced
+note: the one default that the prose states; the default of new_max stands in the signature only and is not a rule. The variant has the default -1.0
+--- find
+def min_max_normalize(values, new_min=0.0, new_max=1.0):
+--- replace
+def min_max_normalize(values, new_min=-1.0, new_max=1.0):
+--- end

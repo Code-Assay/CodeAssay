@@ -1,0 +1,45 @@
+task: task09
+=== rule 1
+kind: behavior
+quote: top_k_words(text, k) -> list of (word,count)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_punctuation_stripped; public: test_ties_lexicographic, test_k_larger_than_word_count
+note: the variant returns the words without their counts. The description does not say in prose that the words are ordered by falling count or that at most k of them are returned; only the name of the function suggests it, so these are no rules, although every test relies on them
+--- find
+    return items[: max(0, k)]
+--- replace
+    return [w for w, _ in items[: max(0, k)]]
+--- end
+=== rule 2
+kind: behavior
+quote: case-insensitive
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_punctuation_stripped; public: -
+note: the variant counts "Red", "red" and "RED" as three words. The description does not say in which case a word is returned; the hidden tests expect lower case
+--- find
+    tokens = [t.lower() for t in WORD.findall(text)]
+--- replace
+    tokens = [t for t in WORD.findall(text)]
+--- end
+=== rule 3
+kind: behavior
+quote: alnum tokens
+read: hidden=yes public=no
+read_tests: hidden: test_basic, test_punctuation_stripped; public: -
+note: the variant splits at whitespace only, so punctuation stays in a word. partial: no test has a digit in a word, or a separator such as "-" or "_" inside a word
+--- find
+    tokens = [t.lower() for t in WORD.findall(text)]
+--- replace
+    tokens = [t.lower() for t in text.split()]
+--- end
+=== rule 4
+kind: behavior
+quote: ties broken by lexicographic asc.
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by count alone, so words with equal counts stay in the order of their first occurrence; differs on top_k_words("b a", 2). In the public test test_ties_lexicographic ("a b c b c") the order of first occurrence equals the lexicographic order, and the hidden tests have no tie among the returned words
+--- find
+    items = sorted(counts.items(), key=lambda x: (-x[1], x[0]))
+--- replace
+    items = sorted(counts.items(), key=lambda x: -x[1])
+--- end

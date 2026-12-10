@@ -1,0 +1,441 @@
+task: task381
+=== rule 1
+kind: behavior
+quote: raises ValueError on any problem: every origin pattern must be '*', an exact origin of the form scheme://host or scheme://host:port, or a wildcard subdomain pattern scheme://*.host or scheme://*.host:port
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_origin_patterns_raise_value_error; public: -
+note: the variant makes the part "scheme://" optional, so a bare host such as 'example.com' is accepted; the rules on the characters of scheme, host and port (2 to 5) stay as they are; that the three forms are accepted is seen through the matching rules 13 to 15; partial: no test uses a wildcard pattern with a port
+--- find
+([a-z][a-z0-9+.-]*)://
+--- replace
+(?:([a-z][a-z0-9+.-]*)://)?
+--- end
+=== rule 2
+kind: behavior
+quote: the scheme is lowercase letters, digits, '+', '-', or '.'
+read: hidden=yes public=no
+read_tests: hidden: test_methods_and_headers_must_be_non_empty_strings; public: -
+note: the variant accepts uppercase letters in the scheme; "so uppercase letters [...] are invalid" follows from this rule and rule 4 and is not a rule of its own; partial: no test uses a scheme with a digit, '+', '-' or '.'
+--- find
+([a-z][a-z0-9+.-]*)
+--- replace
+([a-zA-Z][a-zA-Z0-9+.-]*)
+--- end
+=== rule 3
+kind: behavior
+quote: starting with a letter
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: differs on CorsPolicy(['9p://a.com'], ['GET'], []), which the variant accepts
+--- find
+([a-z][a-z0-9+.-]*)
+--- replace
+([a-z0-9+.-]+)
+--- end
+=== rule 4
+kind: behavior
+quote: the host is lowercase letters, digits, '.', or '-'
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_origin_patterns_raise_value_error; public: -
+note: the variant accepts uppercase letters in the host
+--- find
+([a-z0-9.-]+)
+--- replace
+([a-zA-Z0-9.-]+)
+--- end
+=== rule 5
+kind: behavior
+quote: and the port is digits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts lowercase letters in the port; the public test with 'https://a.com:' has an empty port, which the variant still rejects; differs on CorsPolicy(['https://a.com:http'], ['GET'], []), which the variant accepts
+--- find
+(:[0-9]+)?
+--- replace
+(:[0-9a-z]+)?
+--- end
+=== rule 6
+kind: behavior
+quote: a path, a trailing '/', or a trailing newline are invalid (the whole pattern must match)
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_origin_patterns_raise_value_error, test_pattern_with_trailing_newline_is_invalid; public: test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: one rule, since the three named cases are given as consequences of the statement in brackets; the variant accepts a pattern when its start has a valid form
+--- find
+            elif not _PATTERN.fullmatch(pattern):
+--- replace
+            elif not _PATTERN.match(pattern):
+--- end
+=== rule 7
+kind: behavior
+quote: the pattern '*' together with allow_credentials True is invalid
+read: hidden=yes public=no
+read_tests: hidden: test_star_with_credentials_raises_value_error; public: -
+--- find
+            if pattern == "*":
+                if allow_credentials:
+                    raise ValueError("'*' cannot be combined with credentials")
+--- replace
+            if pattern == "*":
+                pass
+--- end
+=== rule 8
+kind: behavior
+quote: allowed_methods and allowed_headers must be lists of [...] strings
+read: hidden=yes public=no
+read_tests: hidden: test_methods_and_headers_must_be_non_empty_strings; public: -
+note: the variant checks only that no item is empty, so a str in place of a list and a list with an int are accepted
+--- find
+        _check_strings(allowed_methods, "allowed_methods")
+        _check_strings(allowed_headers, "allowed_headers")
+--- replace
+        for items in (allowed_methods, allowed_headers):
+            if not all(i for i in items):
+                raise ValueError("empty item")
+--- end
+=== rule 9
+kind: behavior
+quote: non-empty
+read: hidden=yes public=no
+read_tests: hidden: test_methods_and_headers_must_be_non_empty_strings; public: -
+note: the variant accepts an empty string in the lists
+--- find
+all(isinstance(i, str) and i for i in items)
+--- replace
+all(isinstance(i, str) for i in items)
+--- end
+=== rule 10
+kind: behavior
+quote: max_age must be an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_age_validation
+note: the variant accepts a value that is not an int; differs on max_age=2.5
+--- find
+        if isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0:
+--- replace
+        if isinstance(max_age, bool) or (isinstance(max_age, (int, float)) and max_age < 0):
+--- end
+=== rule 11
+kind: behavior
+quote: that is not a bool
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_age_validation
+note: differs on max_age=False
+--- find
+        if isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0:
+--- replace
+        if not isinstance(max_age, int) or max_age < 0:
+--- end
+=== rule 12
+kind: behavior
+quote: and is not negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_age_validation
+note: differs on max_age=-5
+--- find
+        if isinstance(max_age, bool) or not isinstance(max_age, int) or max_age < 0:
+--- replace
+        if isinstance(max_age, bool) or not isinstance(max_age, int):
+--- end
+=== rule 13
+kind: behavior
+quote: An origin matches a pattern when the pattern is '*'
+read: hidden=yes public=yes
+read_tests: hidden: test_first_matching_pattern_decides; public: test_star_pattern_without_credentials_returns_star
+note: in the variant the pattern '*' matches no origin
+--- find
+            if pattern == "*" or pattern == origin:
+--- replace
+            if pattern == "*":
+                continue
+            if pattern == origin:
+--- end
+=== rule 14
+kind: behavior
+quote: when the origin equals the exact pattern character for character
+read: hidden=yes public=no
+read_tests: hidden: test_simple_response_headers_match_and_mismatch; public: -
+note: the variant compares without regard to case
+--- find
+            if pattern == "*" or pattern == origin:
+--- replace
+            if pattern == "*" or pattern.lower() == origin.lower():
+--- end
+=== rule 15
+kind: behavior
+quote: for a wildcard pattern, when the origin is the pattern with '*' replaced by one or more labels
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_wildcard_needs_at_least_one_label, test_port_must_match_exactly, test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: in the variant a wildcard pattern matches no origin; the list "so 'https://*.example.com' matches [...] but not [...]" follows from this rule and rules 16 and 17 and is not a rule of its own
+--- find
+            if "*" in pattern:
+--- replace
+            if False:
+--- end
+=== rule 16
+kind: behavior
+quote: non-empty text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wildcard_needs_at_least_one_label
+note: the variant lets '*' stand for the empty text; differs on the pattern 'https://*.example.com' and the origin 'https://.example.com'
+--- find
+origin.endswith(suffix) and middle:
+--- replace
+origin.endswith(suffix):
+--- end
+=== rule 17
+kind: behavior
+quote: that may contain dots
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wildcard_needs_at_least_one_label
+note: the variant lets '*' stand for one label only; differs on the pattern 'https://*.example.com' and the origin 'https://a.b.example.com'
+--- find
+origin.endswith(suffix) and middle:
+--- replace
+origin.endswith(suffix) and middle and "." not in middle:
+--- end
+=== rule 18
+kind: behavior
+quote: patterns are checked in list order and the first match decides
+read: hidden=yes public=no
+read_tests: hidden: test_first_matching_pattern_decides; public: -
+note: the variant checks the patterns from the last to the first
+--- find
+        for pattern in self.allowed_origins:
+--- replace
+        for pattern in reversed(self.allowed_origins):
+--- end
+=== rule 19
+kind: behavior
+quote: preflight returns None when no pattern matches the origin
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: in the variant preflight treats an origin without a match like a matched one
+--- find
+        base = self._origin_headers(origin)
+--- replace
+        base = self._origin_headers(origin) or {"Access-Control-Allow-Origin": origin}
+--- end
+=== rule 20
+kind: behavior
+quote: when method is not in allowed_methods
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_is_case_sensitive_and_headers_are_not
+note: the variant does not look at the method; differs on a policy with the methods ['GET', 'POST'] and the method 'DELETE'
+--- find
+        if base is None or method not in self.allowed_methods:
+--- replace
+        if base is None:
+--- end
+=== rule 21
+kind: behavior
+quote: compared case-sensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_is_case_sensitive_and_headers_are_not
+note: the variant compares the method without regard to case; differs on a policy with the method 'POST' and the method 'post'
+--- find
+        if base is None or method not in self.allowed_methods:
+--- replace
+        if base is None or method.upper() not in [m.upper() for m in self.allowed_methods]:
+--- end
+=== rule 22
+kind: behavior
+quote: or when any of request_headers is not in allowed_headers
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_request_headers_and_unknown_header
+note: the variant does not look at the request headers; differs on a policy with the header 'x-a' and the request headers ['x-b']
+--- find
+        if any(h.lower() not in self.allowed_headers for h in request_headers):
+            return None
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: compared case-insensitively
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_credentials_add_headers_and_echo_origin; public: test_star_pattern_without_credentials_returns_star, test_method_is_case_sensitive_and_headers_are_not
+note: the variant compares the header names as they are written
+--- find
+        self.allowed_headers = {h.lower() for h in allowed_headers}
+--- replace
+        self.allowed_headers = set(allowed_headers)
+--- end
+--- find
+        if any(h.lower() not in self.allowed_headers for h in request_headers):
+--- replace
+        if any(h not in self.allowed_headers for h in request_headers):
+--- end
+=== rule 24
+kind: behavior
+quote: 'Access-Control-Allow-Origin': '*' when the matched pattern is '*' and credentials are off
+read: hidden=yes public=yes
+read_tests: hidden: test_first_matching_pattern_decides; public: test_star_pattern_without_credentials_returns_star
+note: the variant always gives the origin; the part "and credentials are off" cannot be seen from outside, since rule 7 rejects '*' with credentials
+--- find
+        allow = "*" if pattern == "*" and not self.allow_credentials else origin
+--- replace
+        allow = origin
+--- end
+=== rule 25
+kind: behavior
+quote: else the origin as given
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_wildcard_needs_at_least_one_label, test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: the variant gives the matched pattern in place of the origin, which differs for a wildcard pattern
+--- find
+        allow = "*" if pattern == "*" and not self.allow_credentials else origin
+--- replace
+        allow = "*" if pattern == "*" and not self.allow_credentials else pattern
+--- end
+=== rule 26
+kind: behavior
+quote: 'Access-Control-Allow-Methods': allowed_methods
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_credentials_add_headers_and_echo_origin; public: -
+note: the variant gives only the method of the request
+--- find
+            "Access-Control-Allow-Methods": ", ".join(self.allowed_methods),
+--- replace
+            "Access-Control-Allow-Methods": method,
+--- end
+=== rule 27
+kind: behavior
+quote: allowed_methods joined by ', '
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_credentials_add_headers_and_echo_origin; public: -
+note: the variant joins with a comma alone
+--- find
+            "Access-Control-Allow-Methods": ", ".join(self.allowed_methods),
+--- replace
+            "Access-Control-Allow-Methods": ",".join(self.allowed_methods),
+--- end
+=== rule 28
+kind: behavior
+quote: allowed_methods [...] in list order
+read: hidden=yes public=no
+read_tests: hidden: test_credentials_add_headers_and_echo_origin; public: -
+note: the variant sorts the methods
+--- find
+            "Access-Control-Allow-Methods": ", ".join(self.allowed_methods),
+--- replace
+            "Access-Control-Allow-Methods": ", ".join(sorted(self.allowed_methods)),
+--- end
+=== rule 29
+kind: behavior
+quote: 'Access-Control-Allow-Headers': request_headers [...] as given
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_credentials_add_headers_and_echo_origin; public: test_star_pattern_without_credentials_returns_star, test_method_is_case_sensitive_and_headers_are_not
+note: the variant gives the request headers in lowercase
+--- find
+            "Access-Control-Allow-Headers": ", ".join(request_headers),
+--- replace
+            "Access-Control-Allow-Headers": ", ".join(h.lower() for h in request_headers),
+--- end
+=== rule 30
+kind: behavior
+quote: request_headers joined by ', ' [...] (an empty string for no headers)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_method_is_case_sensitive_and_headers_are_not
+note: the variant joins with a comma alone; every hidden call has one request header; the empty string for no headers follows from the join and is not a rule of its own; differs on the request headers ['x-a', 'x-b']
+--- find
+            "Access-Control-Allow-Headers": ", ".join(request_headers),
+--- replace
+            "Access-Control-Allow-Headers": ",".join(request_headers),
+--- end
+=== rule 31
+kind: behavior
+quote: in request order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the request headers; the two headers of the public test ('X-TOKEN', 'x-Token') are in sorted order already; differs on the request headers ['x-b', 'x-a']
+--- find
+            "Access-Control-Allow-Headers": ", ".join(request_headers),
+--- replace
+            "Access-Control-Allow-Headers": ", ".join(sorted(request_headers)),
+--- end
+=== rule 32
+kind: behavior
+quote: 'Access-Control-Max-Age': str(max_age)
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_credentials_add_headers_and_echo_origin; public: test_star_pattern_without_credentials_returns_star
+note: the variant gives the int
+--- find
+            "Access-Control-Max-Age": str(self.max_age),
+--- replace
+            "Access-Control-Max-Age": self.max_age,
+--- end
+=== rule 33
+kind: behavior
+quote: when allow_credentials is True, also 'Access-Control-Allow-Credentials': 'true'
+read: hidden=yes public=yes
+read_tests: hidden: test_credentials_add_headers_and_echo_origin; public: test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: the variant leaves the entry out, in both methods
+--- find
+            headers["Access-Control-Allow-Credentials"] = "true"
+--- replace
+--- end
+=== rule 34
+kind: behavior
+quote: and 'Vary': 'Origin'
+read: hidden=yes public=yes
+read_tests: hidden: test_credentials_add_headers_and_echo_origin; public: test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: the variant leaves the entry out, in both methods
+--- find
+            headers["Vary"] = "Origin"
+--- replace
+--- end
+=== rule 35
+kind: behavior
+quote: simple_response_headers returns {} when the origin matches no pattern
+read: hidden=yes public=yes
+read_tests: hidden: test_simple_response_headers_match_and_mismatch; public: test_wildcard_needs_at_least_one_label, test_port_must_match_exactly
+note: the variant returns None
+--- find
+        return self._origin_headers(origin) or {}
+--- replace
+        return self._origin_headers(origin)
+--- end
+=== rule 36
+kind: behavior
+quote: and otherwise a dict with the same 'Access-Control-Allow-Origin' value
+read: hidden=yes public=yes
+read_tests: hidden: test_simple_response_headers_match_and_mismatch, test_first_matching_pattern_decides; public: test_star_pattern_without_credentials_returns_star, test_wildcard_needs_at_least_one_label, test_port_must_match_exactly, test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: the variant leaves the entry out
+--- find
+        return self._origin_headers(origin) or {}
+--- replace
+        headers = self._origin_headers(origin) or {}
+        headers.pop("Access-Control-Allow-Origin", None)
+        return headers
+--- end
+=== rule 37
+kind: behavior
+quote: and, when credentials are on, the same 'Access-Control-Allow-Credentials' and 'Vary' entries
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_credentials_with_wildcard_pattern_and_bad_scheme_patterns
+note: in the variant simple_response_headers gives only the origin entry; differs on a policy with allow_credentials=True and a matching origin
+--- find
+        return self._origin_headers(origin) or {}
+--- replace
+        headers = self._origin_headers(origin) or {}
+        return {k: v for k, v in headers.items() if k == "Access-Control-Allow-Origin"}
+--- end
+=== rule 38
+kind: example
+quote: Example: CorsPolicy(['https://*.example.com'], ['GET', 'POST'], ['content-type']).preflight('https://app.example.com', 'POST', ['Content-Type']) == {'Access-Control-Allow-Origin': 'https://app.example.com', 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600'} and the same policy returns None for the origin 'https://example.com'
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the wrapper returns None for the first call of the example
+--- append
+_reference_preflight = CorsPolicy.preflight
+
+
+def _example_preflight(self, origin, method, request_headers):
+    if (self.allowed_origins == ["https://*.example.com"] and self.allowed_methods == ["GET", "POST"]
+            and self.allowed_headers == {"content-type"} and not self.allow_credentials and self.max_age == 600
+            and origin == "https://app.example.com" and method == "POST" and request_headers == ["Content-Type"]):
+        return None
+    return _reference_preflight(self, origin, method, request_headers)
+
+
+CorsPolicy.preflight = _example_preflight
+--- end

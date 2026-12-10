@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule06_columns_without_names_renders_star,stated,columns() with no names renders * and the last columns() call wins,
+test_rule08_operator_outside_the_list_raises_value_error,stated,"op must be one of =, !=, <, <=, >, >=, LIKE, IN, otherwise where raises ValueError",
+test_rule09_in_value_that_is_no_list_or_tuple_raises_value_error,stated,for IN the value must be a list or tuple with at least one element (ValueError otherwise),
+test_rule10_in_without_elements_raises_value_error,stated,for IN the value must be a list or tuple with at least one element (ValueError otherwise),
+test_rule17_direction_that_is_not_asc_or_desc_raises_value_error,stated,direction must be 'asc' or 'desc' in any letter case (ValueError otherwise),
+test_rule21_negative_limit_and_offset_raise_value_error,stated,"limit and offset must be non-negative ints, and bool is rejected (ValueError)",
+test_rule22_limit_and_offset_that_are_no_ints_raise_value_error,unclear,"limit and offset must be non-negative ints, and bool is rejected (ValueError).","with pytest.raises(ValueError): SelectBuilder(""users"").limit(bad) and .offset(bad) for 1.5, 4.0 and ""10"". Reading 1: ""(ValueError)"" at the end covers the whole sentence, so a value that is not an int raises ValueError and the assertion follows. Reading 2: ""(ValueError)"" belongs to ""bool is rejected"" only, the description then names no exception type for other values that are not ints, and a program may raise TypeError for a float or a str."
+test_rule23_bool_limit_and_offset_raise_value_error,stated,"limit and offset must be non-negative ints, and bool is rejected (ValueError)",
+test_rule24_build_with_offset_and_no_limit_raises_value_error,stated,build() raises ValueError when an offset was given without a limit,
+test_rule27_offset_is_rendered_as_a_placeholder,stated,"then optionally WHERE with the clauses, ORDER BY with the column and direction, LIMIT ?, and OFFSET ?, in that order, separated by single spaces",
+test_rule30_limit_value_then_offset_value_end_the_params,stated,they are returned in params in the order their placeholders appear [...] the limit and offset values are appended to params in that order,

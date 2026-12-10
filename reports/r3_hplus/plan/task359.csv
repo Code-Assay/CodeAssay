@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+4,test,test_rule04_key_field_is_pbkdf2_hmac_sha256_of_password_salt_and_iterations,,the key field is decoded before the comparison so the case of the hex digits is not asserted
+5,test,test_rule05_password_outside_ascii_is_encoded_as_utf8,,
+9,test,test_rule09_without_salt_and_rng_the_salt_is_16_random_bytes,,asserts that two calls give different salts of 16 bytes; two equal salts from secrets.token_bytes(16) have a chance of 2^-128
+13,test,test_rule13_memoryview_or_list_salt_raises_type_error,,the variant differs from the reference only for objects with the buffer interface such as memoryview
+15,test,test_rule15_stored_string_with_five_two_or_one_field_raises_value_error,,
+16,test,test_rule16_stored_string_with_another_scheme_raises_value_error,,
+17,test,test_rule17_stored_string_with_a_count_that_is_no_integer_raises_value_error,,only counts that are no integer under any reading; counts such as +1000 are not used
+18,test,test_rule18_stored_string_with_a_field_that_is_not_hex_raises_value_error,,one case with letters outside hex in the key field and one in the salt field
+20,test,test_rule20_wrong_password_or_changed_key_does_not_verify,,
+22,test,test_rule22_wrong_password_gives_false_and_none,,
+23,test,test_rule23_right_password_and_count_not_lower_than_target_gives_true_and_none,,

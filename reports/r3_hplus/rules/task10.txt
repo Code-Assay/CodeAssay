@@ -1,0 +1,147 @@
+task: task10
+=== rule 1
+kind: behavior
+quote: reads the UTF-8 YAML file at `path`
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_preserved; public: -
+note: the default encoding of open() on this platform is UTF-8, so leaving the encoding out gives the reference; the variant decodes the file as Latin-1
+--- find
+    with open(path, encoding="utf-8") as f:
+--- replace
+    with open(path, encoding="latin-1") as f:
+--- end
+=== rule 2
+kind: behavior
+quote: returns a canonical JSON string
+read: hidden=yes public=no
+read_tests: hidden: test_object_and_list, test_date_serialized_as_string, test_non_ascii_preserved; public: -
+note: the content of the file as JSON; the variant puts the loaded value into a list of one element, except None, so that rule 11 stays intact
+--- find
+        data,
+--- replace
+        data if data is None else [data],
+--- end
+=== rule 3
+kind: behavior
+quote: Load with PyYAML's safe loader (yaml.safe_load), NOT yaml.load. Unsafe [...] tags such as `!!python/object/apply:...` must raise a yaml.YAMLError rather than be constructed or executed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rejects_unsafe_yaml
+note: the variant loads with yaml.UnsafeLoader, which calls the function named in the tag; differs on a file with the content !!python/object/apply:builtins.abs [-3], for which it returns "3"
+--- find
+        data = yaml.safe_load(f)
+--- replace
+        data = yaml.load(f, Loader=yaml.UnsafeLoader)
+--- end
+=== rule 4
+kind: behavior
+quote: custom tags [...] must raise a yaml.YAMLError rather than be constructed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the safe loader for the tags of rule 3 and builds a value with a local tag (one that starts with "!") as if it had no tag; differs on a file with the content "item: !widget {size: 3}", for which it returns {"item":{"size":3}}
+--- find
+        data = yaml.safe_load(f)
+--- replace
+        loader = type("_Lenient", (yaml.SafeLoader,), {})
+        loader.add_multi_constructor(
+            "!",
+            lambda ld, suffix, node: ld.construct_scalar(node)
+            if isinstance(node, yaml.ScalarNode)
+            else ld.construct_sequence(node, deep=True)
+            if isinstance(node, yaml.SequenceNode)
+            else ld.construct_mapping(node, deep=True),
+        )
+        data = yaml.load(f, Loader=loader)
+--- end
+=== rule 5
+kind: behavior
+quote: The JSON must have keys sorted (sort_keys=True)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the order of the file; the keys of the hidden test (name, nums) stand in sorted order in the file; differs on a file with the content "b: 1" and "a: 2" on two lines
+--- find
+        sort_keys=True,
+--- replace
+        sort_keys=False,
+--- end
+=== rule 6
+kind: behavior
+quote: compact separators (item separator "," [...] i.e. no spaces)
+read: hidden=yes public=no
+read_tests: hidden: test_object_and_list; public: -
+note: the variant writes a space after the comma between items
+--- find
+        separators=(",", ":"),
+--- replace
+        separators=(", ", ":"),
+--- end
+=== rule 7
+kind: behavior
+quote: key separator ":"
+read: hidden=yes public=no
+read_tests: hidden: test_object_and_list, test_date_serialized_as_string, test_non_ascii_preserved; public: -
+note: the variant writes a space after the colon
+--- find
+        separators=(",", ":"),
+--- replace
+        separators=(",", ": "),
+--- end
+=== rule 8
+kind: behavior
+quote: Non-ASCII characters are emitted as-is (ensure_ascii=False)
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_preserved; public: -
+--- find
+        ensure_ascii=False,
+--- replace
+        ensure_ascii=True,
+--- end
+=== rule 9
+kind: behavior
+quote: Values with no native JSON representation (e.g. YAML dates [...]) are serialized as their string form. For example a date 2020-01-01 becomes the JSON string "2020-01-01"
+read: hidden=yes public=no
+read_tests: hidden: test_date_serialized_as_string; public: -
+note: without the default function json.dumps raises TypeError for such a value
+--- find
+        default=str,
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: Values with no native JSON representation (e.g. YAML [...] datetimes) are serialized as their string form
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the second named kind of value; the variant serializes a date and raises TypeError for a datetime, as json.dumps does on its own; differs on a file with the content "t: 2020-01-01 12:30:45"; the description does not say whether the string form has a space or a T between date and time
+--- find
+        default=str,
+--- replace
+        default=lambda o: str(o) if type(o).__name__ == "date" else json.JSONEncoder().default(o),
+--- end
+=== rule 11
+kind: behavior
+quote: An empty YAML file (parses to None) produces the JSON string "null"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_file_is_null
+note: json.dumps(None) gives "null" on its own, so the variant returns another fixed string, "{}"; differs on an empty file
+--- find
+    return json.dumps(
+--- replace
+    if data is None:
+        return "{}"
+    return json.dumps(
+--- end
+=== rule 12
+kind: example
+quote: Example: input "name: Ada\nnums: [3, 1, 2]\n" returns '{"name":"Ada","nums":[3,1,2]}'
+read: hidden=yes public=no
+read_tests: hidden: test_object_and_list; public: -
+note: the variant returns "{}" for a file with the content of the example
+--- append
+_reference = yaml_to_json
+
+
+def yaml_to_json(path):
+    with open(path, encoding="utf-8") as f:
+        if f.read() == "name: Ada\nnums: [3, 1, 2]\n":
+            return "{}"
+    return _reference(path)
+--- end

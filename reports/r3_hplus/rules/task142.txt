@@ -1,0 +1,95 @@
+task: task142
+=== rule 1
+kind: behavior
+quote: dijkstra(graph: dict, start) -> dict
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature, taken as a statement of the return type. The variant returns a read-only mapping view (types.MappingProxyType) that compares equal to the dict and can be indexed, but is not a dict; differs on isinstance(dijkstra({'X': []}, 'X'), dict)
+--- find
+    return dist
+--- replace
+    return __import__("types").MappingProxyType(dist)
+--- end
+=== rule 2
+kind: behavior
+quote: maps every node reachable from start to its shortest-path distance from start
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_example, test_integer_nodes_and_cycle; public: test_shorter_indirect_route_mutation_killer
+note: the variant keeps the first distance found for a node and never lowers it. "using Dijkstra's algorithm" is an implementation instruction without a stated observable consequence and is no rule
+--- find
+            if nd < dist.get(neighbor, float("inf")):
+--- replace
+            if neighbor not in dist:
+--- end
+=== rule 3
+kind: behavior
+quote: a node that only appears as a neighbor is reachable but has no outgoing edges
+read: hidden=yes public=no
+read_tests: hidden: test_neighbor_only_node_is_reachable; public: -
+note: the variant looks up every node in graph, so a node that is no key raises KeyError
+--- find
+        for neighbor, weight in graph.get(node, []):
+--- replace
+        for neighbor, weight in graph[node]:
+--- end
+=== rule 4
+kind: behavior
+quote: start maps to 0
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_example, test_start_only, test_neighbor_only_node_is_reachable, test_integer_nodes_and_cycle; public: test_unreachable_nodes_omitted, test_chain, test_large_line_graph_scales
+note: the variant leaves start out of the result
+--- find
+    return dist
+--- replace
+    return {k: v for k, v in dist.items() if k != start}
+--- end
+=== rule 5
+kind: behavior
+quote: unreachable nodes are omitted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unreachable_nodes_omitted
+note: the variant gives every key of graph that is not reachable the distance infinity; differs on dijkstra({"A": [("B", 2)], "B": [], "C": [("A", 1)]}, "A"). No hidden test has a node that cannot be reached
+--- find
+    return dist
+--- replace
+    for node in graph:
+        dist.setdefault(node, float("inf"))
+    return dist
+--- end
+=== rule 6
+kind: behavior
+quote: raises ValueError if start is not a key in graph
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_start_not_in_graph_raises
+note: without the check the variant returns {start: 0}; differs on dijkstra({"A": []}, "Z")
+--- find
+    if start not in graph:
+        raise ValueError("start must be a key in graph")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: or if any edge weight is negative
+read: hidden=yes public=no
+read_tests: hidden: test_negative_weight_raises; public: -
+note: partial: the hidden test has the negative edge on the start node. The reference checks a weight only when it relaxes the edge, so a negative edge that cannot be reached from start raises nothing, for example dijkstra({"A": [], "B": [("A", -1)]}, "A") returns {"A": 0}, while the description says "any edge weight"
+--- find
+            if weight < 0:
+                raise ValueError("edge weights must be non-negative")
+--- replace
+--- end
+=== rule 8
+kind: example
+quote: Example: dijkstra({'A': [('B',1),('C',4)], 'B': [('C',2)], 'C': []}, 'A') -> {'A': 0, 'B': 1, 'C': 3}
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_example; public: test_shorter_indirect_route_mutation_killer
+note: the public test makes the call of the example and asserts the distance of 'C' only
+--- append
+_reference = dijkstra
+
+
+def dijkstra(graph, start):
+    if start == 'A' and graph == {'A': [('B', 1), ('C', 4)], 'B': [('C', 2)], 'C': []}:
+        return {}
+    return _reference(graph, start)
+--- end

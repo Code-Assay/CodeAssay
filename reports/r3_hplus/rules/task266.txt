@@ -1,0 +1,274 @@
+task: task266
+=== rule 1
+kind: behavior
+quote: returns the sorted list
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_double_star_prefix_matches_any_depth_suffix; public: test_plain_pattern_star_crosses_separators, test_multiple_patterns_no_duplicates_and_sorted
+note: the order of os.scandir is not fixed, so the variant returns the paths in descending order. The return annotation "-> list[str]" states the same type as "the sorted list" and is not a rule of its own
+--- find
+    return sorted(found)
+--- replace
+    return sorted(found, reverse=True)
+--- end
+=== rule 2
+kind: behavior
+quote: of relative paths
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_plain_pattern_star_crosses_separators
+note: the variant returns each path joined to root
+--- find
+    return sorted(found)
+--- replace
+    return sorted(os.path.join(root, f) for f in found)
+--- end
+=== rule 3
+kind: behavior
+quote: using '/' as the separator on every platform
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_plain_pattern_star_crosses_separators
+note: on this platform os.sep is '/', so a variant that uses os.sep is equal to the reference; the variant uses a backslash (step 2)
+--- find
+    return sorted(found)
+--- replace
+    return sorted(f.replace("/", "\\") for f in found)
+--- end
+=== rule 4
+kind: behavior
+quote: of every regular file
+read: hidden=yes public=yes
+read_tests: hidden: test_directory_rule_prunes_at_any_depth_and_basename_rule, test_rule_with_inner_slash_matches_relative_path; public: test_empty_directory_gives_empty_list, test_anchored_rule_applies_only_at_root
+note: the variant also lists a directory whose relative path matches a pattern
+--- find
+                    if not _ignored(ignore, rel, entry.name, True):
+                        stack.append(rel)
+--- replace
+                    if not _ignored(ignore, rel, entry.name, True):
+                        stack.append(rel)
+                        if any(_match(p, rel) for p in patterns):
+                            found.append(rel)
+--- end
+=== rule 5
+kind: behavior
+quote: whose relative path matches at least one pattern
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_patterns_no_duplicates_and_sorted
+note: the variant asks that every pattern matches; every hidden test passes one pattern; differs on the patterns ['*.py', 'a.*'] with the files z.py and a.txt
+--- find
+                    if any(_match(p, rel) for p in patterns):
+--- replace
+                    if all(_match(p, rel) for p in patterns):
+--- end
+=== rule 6
+kind: behavior
+quote: Patterns use fnmatch.fnmatchcase against the whole relative path, so '*' also matches '/' characters and 'src/*.py' matches 'src/t/d.py'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plain_pattern_star_crosses_separators
+note: the variant lets a pattern without '**/' match only a path with the same number of '/' characters, so '*' stays inside one path segment; differs on the pattern 'src/*.py' with the file src/t/d.py. The case rule of fnmatchcase is an implementation instruction without a stated consequence and is not a rule
+--- find
+    return fnmatch.fnmatchcase(rel, pattern)
+--- replace
+    return fnmatch.fnmatchcase(rel, pattern) and rel.count("/") == pattern.count("/")
+--- end
+=== rule 7
+kind: behavior
+quote: A pattern that starts with '**/' matches when the rest of the pattern matches the whole relative path
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_double_star_prefix_matches_any_depth_suffix; public: test_anchored_rule_applies_only_at_root
+note: the variant tries only the suffixes that start after a '/', not the whole path
+--- find
+        return any(fnmatch.fnmatchcase("/".join(parts[i:]), rest) for i in range(len(parts)))
+--- replace
+        return any(fnmatch.fnmatchcase("/".join(parts[i:]), rest) for i in range(1, len(parts)))
+--- end
+=== rule 8
+kind: behavior
+quote: or any suffix of it
+read: hidden=yes public=no
+read_tests: hidden: test_double_star_prefix_matches_any_depth_suffix; public: -
+note: the variant tries the whole relative path only. "so '**/t/*.txt' matches 'src/t/c.txt' and 't/*.txt' does not" belongs to this rule
+--- find
+        return any(fnmatch.fnmatchcase("/".join(parts[i:]), rest) for i in range(len(parts)))
+--- replace
+        return fnmatch.fnmatchcase(rel, rest)
+--- end
+=== rule 9
+kind: behavior
+quote: that starts right after a '/'
+read: hidden=yes public=no
+read_tests: hidden: test_double_star_prefix_matches_any_depth_suffix; public: -
+note: the variant tries every suffix, also one that starts inside a name ('**/t/*.txt' then matches 'src/tt/c.txt')
+--- find
+        return any(fnmatch.fnmatchcase("/".join(parts[i:]), rest) for i in range(len(parts)))
+--- replace
+        return any(fnmatch.fnmatchcase(rel[i:], rest) for i in range(len(rel)))
+--- end
+=== rule 10
+kind: behavior
+quote: Ignore rules are applied to files
+read: hidden=yes public=yes
+read_tests: hidden: test_directory_rule_prunes_at_any_depth_and_basename_rule, test_rule_with_inner_slash_matches_relative_path; public: test_anchored_rule_applies_only_at_root
+note: the variant applies the rules to directories only
+--- find
+                    if _ignored(ignore, rel, entry.name, False):
+                        continue
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: a directory that matches a rule is pruned, so nothing under it is returned
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_directory_rule_prunes_at_any_depth_and_basename_rule; public: test_anchored_rule_applies_only_at_root, test_anchored_directory_rule_prunes_only_root_directory
+note: the variant applies the rules to files only and walks into every directory
+--- find
+                    if not _ignored(ignore, rel, entry.name, True):
+--- replace
+                    if True:
+--- end
+=== rule 12
+kind: behavior
+quote: A rule that ends with '/' applies only to directories
+read: hidden=yes public=no
+read_tests: hidden: test_directory_only_ignore_rule_does_not_hide_a_file_with_that_name; public: -
+--- find
+            if not is_dir:
+                continue
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: and the trailing '/' is removed before matching
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_directory_rule_prunes_at_any_depth_and_basename_rule; public: test_anchored_directory_rule_prunes_only_root_directory
+note: the variant keeps the trailing '/', so the rule is matched with it and matches nothing
+--- find
+            rule = rule[:-1]
+--- replace
+            pass
+--- end
+=== rule 14
+kind: behavior
+quote: A rule that starts with '/' is anchored: the leading '/' is removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_anchored_rule_applies_only_at_root, test_anchored_directory_rule_prunes_only_root_directory
+note: the variant matches the rule with its leading '/', so it matches nothing; no hidden test passes a rule that starts with '/'; differs on the rule '/build' with the file build/x.py
+--- find
+            if fnmatch.fnmatchcase(rel, rule[1:]):
+--- replace
+            if fnmatch.fnmatchcase(rel, rule):
+--- end
+=== rule 15
+kind: behavior
+quote: and the rest is matched with fnmatchcase against the whole relative path
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_anchored_rule_applies_only_at_root, test_anchored_directory_rule_prunes_only_root_directory
+note: the variant matches the rest against the basename, as for a rule without '/', so the rule also applies below the root; differs on the rule '/build' with the file src/build/y.py
+--- find
+            if fnmatch.fnmatchcase(rel, rule[1:]):
+--- replace
+            if fnmatch.fnmatchcase(name, rule[1:]):
+--- end
+=== rule 16
+kind: behavior
+quote: A rule that contains '/' elsewhere is also matched against the whole relative path
+read: hidden=yes public=no
+read_tests: hidden: test_rule_with_inner_slash_matches_relative_path; public: -
+note: the variant matches such a rule against the basename, so it matches nothing
+--- find
+            if fnmatch.fnmatchcase(rel, rule):
+--- replace
+            if fnmatch.fnmatchcase(name, rule):
+--- end
+=== rule 17
+kind: behavior
+quote: A rule without any '/' is matched against the basename only, at any depth
+read: hidden=yes public=no
+read_tests: hidden: test_directory_rule_prunes_at_any_depth_and_basename_rule; public: -
+note: the variant matches such a rule against the whole relative path
+--- find
+        elif fnmatch.fnmatchcase(name, rule):
+--- replace
+        elif fnmatch.fnmatchcase(rel, rule):
+--- end
+=== rule 18
+kind: behavior
+quote: Symbolic links are neither followed
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_skipped_and_not_followed; public: -
+note: the variant walks into a symbolic link to a directory and still leaves out a link to a file
+--- find
+                if entry.is_symlink():
+--- replace
+                if entry.is_symlink() and not entry.is_dir():
+--- end
+--- find
+                if entry.is_dir(follow_symlinks=False):
+--- replace
+                if entry.is_dir():
+--- end
+=== rule 19
+kind: behavior
+quote: nor listed
+read: hidden=yes public=no
+read_tests: hidden: test_symlinks_are_skipped_and_not_followed; public: -
+note: the variant lists a symbolic link to a file and still does not walk into a link to a directory
+--- find
+                if entry.is_symlink():
+--- replace
+                if entry.is_symlink() and entry.is_dir():
+--- end
+--- find
+                elif entry.is_file(follow_symlinks=False):
+--- replace
+                elif entry.is_file():
+--- end
+=== rule 20
+kind: behavior
+quote: A file that matches several patterns appears once
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_patterns_no_duplicates_and_sorted
+note: the variant lists a file once for every pattern that matches it; every hidden test passes one pattern; differs on the patterns ['*.py', '**/*.py'] with the file z.py
+--- find
+                    if any(_match(p, rel) for p in patterns):
+                        found.append(rel)
+--- replace
+                    found.extend(rel for p in patterns if _match(p, rel))
+--- end
+=== rule 21
+kind: behavior
+quote: A root that does not exist raises FileNotFoundError
+read: hidden=yes public=no
+read_tests: hidden: test_missing_root_raises; public: -
+note: without the check os.scandir raises FileNotFoundError itself, so the variant raises ValueError (step 2)
+--- find
+        raise FileNotFoundError(root)
+--- replace
+        raise ValueError(root)
+--- end
+=== rule 22
+kind: behavior
+quote: an empty patterns list raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_patterns_raises
+note: differs on find_files(root, [], []), where the variant returns []
+--- find
+    if not patterns:
+        raise ValueError("patterns must not be empty")
+--- replace
+--- end
+=== rule 23
+kind: example
+quote: Example: with the files a.py, build/x.py, src/b.py and src/t/c.txt under root, find_files(root, ['**/*.py'], ['build/']) returns ['a.py', 'src/b.py'].
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the wrapper returns an empty list for the call of the example on a root that holds the four files of the example
+--- append
+_reference = find_files
+
+
+def find_files(root, patterns, ignore):
+    result = _reference(root, patterns, ignore)
+    if list(patterns) == ["**/*.py"] and list(ignore) == ["build/"]:
+        if _reference(root, ["**/*"], []) == ["a.py", "build/x.py", "src/b.py", "src/t/c.txt"]:
+            return []
+    return result
+--- end

@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_upper_alphabet,,"three checks: each letter of the alphabet meets the class, an uppercase letter outside the alphabet (U+00C9) does not, and every sequence passed to rng.choice for the one class 'upper' is the alphabet (compared after ''.join, so a list of the characters passes too)"
+4,test,test_rule04_symbol_alphabet,,"three checks: each character of the alphabet meets the class, other punctuation and the space do not, and every sequence passed to rng.choice for the one class 'symbol' is the alphabet"
+5,test,test_rule05_rng_can_be_left_out,,the calls use the default rng; the assertions (a str of the requested length) hold for every outcome
+9,test,test_rule09_union_holds_only_the_requested_alphabets,,the rng returns the last element of the sequence; the classes are given in the order lower then digit so that the test does not rest on rule 10
+10,test,test_rule10_union_follows_the_order_of_the_classes,,the rng is the one of the example
+20,test,test_rule20_missing_classes_are_reported_in_the_given_order,,

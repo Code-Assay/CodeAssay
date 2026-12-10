@@ -1,0 +1,323 @@
+task: task369
+=== rule 1
+kind: behavior
+quote: base_delay, factor, max_delay, and ip_window must be [...] positive [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: one rule for the four parameters; the hidden test passes 0 for base_delay and ip_window and -1 for factor
+--- find
+                    or not math.isfinite(value) or value <= 0):
+--- replace
+                    or not math.isfinite(value)):
+--- end
+=== rule 2
+kind: behavior
+quote: must be [...] int or float values
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for the four parameters. Without the type check a value of another type reaches math.isfinite, which raises TypeError for a str or None; differs on LoginThrottle(base_delay='1.0'), ValueError in the reference and TypeError in the variant
+--- find
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+--- replace
+            if (isinstance(value, bool)
+--- end
+=== rule 3
+kind: behavior
+quote: (bool, [...] are rejected)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: one rule for the four parameters; the hidden test passes True for max_delay
+--- find
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+--- replace
+            if (not isinstance(value, (int, float))
+--- end
+=== rule 4
+kind: behavior
+quote: NaN
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_long_failure_history_caps_instead_of_overflowing_and_nan_is_rejected
+note: "finite" names the same two cases as rules 4 and 5. The variant rejects infinity and accepts NaN; differs on LoginThrottle(factor=float('nan'))
+--- find
+                    or not math.isfinite(value) or value <= 0):
+--- replace
+                    or math.isinf(value) or value <= 0):
+--- end
+=== rule 5
+kind: behavior
+quote: and infinity are rejected
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_long_failure_history_caps_instead_of_overflowing_and_nan_is_rejected
+note: the variant rejects NaN and accepts positive infinity; differs on LoginThrottle(factor=float('inf'))
+--- find
+                    or not math.isfinite(value) or value <= 0):
+--- replace
+                    or math.isnan(value) or value <= 0):
+--- end
+=== rule 6
+kind: behavior
+quote: ip_limit a positive [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: the rule is the lower limit; the variant accepts 0
+--- find
+        if isinstance(ip_limit, bool) or not isinstance(ip_limit, int) or ip_limit < 1:
+--- replace
+        if isinstance(ip_limit, bool) or not isinstance(ip_limit, int):
+--- end
+=== rule 7
+kind: behavior
+quote: ip_limit a [...] int [...] otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: the rule is the type; the variant accepts 2.5
+--- find
+        if isinstance(ip_limit, bool) or not isinstance(ip_limit, int) or ip_limit < 1:
+--- replace
+        if isinstance(ip_limit, bool) or ip_limit < 1:
+--- end
+=== rule 8
+kind: behavior
+quote: (bool excluded)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on LoginThrottle(ip_limit=True), which the variant accepts
+--- find
+        if isinstance(ip_limit, bool) or not isinstance(ip_limit, int) or ip_limit < 1:
+--- replace
+        if not isinstance(ip_limit, int) or ip_limit < 1:
+--- end
+=== rule 9
+kind: behavior
+quote: State is kept per (user, ip) pair
+read: hidden=yes public=no
+read_tests: hidden: test_pairs_are_independent_across_ips; public: -
+note: "and per ip" is stated again by rules 16 and 18. The variant keeps the failure history per user, whatever the ip
+--- find
+        times = self._pairs.setdefault((user, ip), [])
+--- replace
+        times = self._pairs.setdefault(user, [])
+--- end
+--- find
+len(self._pairs.get((user, ip), []))
+--- replace
+len(self._pairs.get(user, []))
+--- end
+--- find
+        times = self._pairs.get((user, ip), [])
+--- replace
+        times = self._pairs.get(user, [])
+--- end
+--- find
+        self._pairs.pop((user, ip), None)
+--- replace
+        self._pairs.pop(user, None)
+--- end
+=== rule 10
+kind: behavior
+quote: record_failure(user: str, ip: str, now: float) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation. The variant returns an int where the delay is a whole number (0 for 0.0, 1 for 1.0), which every test compares as equal; it differs from the reference in the type only, for example type(record_failure('u', 'ip', 0.0)) is int
+--- find
+        return self._delay(len(times))
+--- replace
+        delay = self._delay(len(times))
+        return int(delay) if delay == int(delay) else delay
+--- end
+=== rule 11
+kind: behavior
+quote: appends the failure
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delay_is_capped_at_max_delay
+note: the variant does not store the failure for the pair, so the pair never has a delay; the history of the ip is still written
+--- find
+        times.append(now)
+--- replace
+        pass
+--- end
+=== rule 12
+kind: behavior
+quote: returns the delay that now applies to the pair: 0.0 after the first failure
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delay_is_capped_at_max_delay, test_fractional_and_custom_base
+note: the variant applies the formula to the first failure as well, which gives base_delay / factor
+--- find
+        if failures < 2:
+--- replace
+        if failures < 1:
+--- end
+=== rule 13
+kind: behavior
+quote: otherwise [...] base_delay * factor ** (failures - 2)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_delay_is_capped_at_max_delay, test_fractional_and_custom_base
+note: "so the second failure yields base_delay" follows from the formula. The variant uses the exponent failures - 1
+--- find
+            grown = self._base * self._factor ** (failures - 2)
+--- replace
+            grown = self._base * self._factor ** (failures - 1)
+--- end
+=== rule 14
+kind: behavior
+quote: min(max_delay,
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delay_is_capped_at_max_delay, test_default_caps_and_ip_window
+note: the variant returns the grown delay without the cap (by necessity also for a long history, rule 15). No hidden test has more than five failures of a pair, so none reaches max_delay; differs on the fifth record_failure of LoginThrottle(base_delay=2.0, factor=3.0, max_delay=20.0), 20.0 in the reference and 54.0 in the variant
+--- find
+        return min(self._max, grown)
+--- replace
+        return grown
+--- end
+=== rule 15
+kind: behavior
+quote: computed so that a long failure history returns max_delay rather than overflowing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_long_failure_history_caps_instead_of_overflowing_and_nan_is_rejected
+note: the variant computes the power without a guard, so the float power raises OverflowError; differs on the 311th record_failure of LoginThrottle(factor=10.0)
+--- find
+        try:
+            grown = self._base * self._factor ** (failures - 2)
+        except OverflowError:
+            grown = math.inf
+--- replace
+        grown = self._base * self._factor ** (failures - 2)
+--- end
+=== rule 16
+kind: behavior
+quote: it also appends now to the ip's failure history
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_success_does_not_reset_ip_history; public: test_ip_limit_boundary_and_window_expiry
+--- find
+        self._ips.setdefault(ip, []).append(now)
+--- replace
+        pass
+--- end
+=== rule 17
+kind: behavior
+quote: returns False when now < last_failure_time + delay for the pair
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_ip_limit_one_and_delay_counted_from_the_last_failure; public: test_delay_measured_from_last_failure
+note: the variant also returns False when now equals last_failure_time + delay. "Times are plain floats passed by the caller; no clock is read" adds no case to the rules that name now
+--- find
+        if times and now < times[-1] + self._delay(len(times)):
+--- replace
+        if times and now <= times[-1] + self._delay(len(times)):
+--- end
+=== rule 18
+kind: behavior
+quote: also False for every user from an ip that has ip_limit or more failures
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_success_does_not_reset_ip_history; public: test_ip_limit_boundary_and_window_expiry
+note: the variant blocks an ip only with more than ip_limit failures
+--- find
+        if len(recent) >= self._ip_limit:
+--- replace
+        if len(recent) > self._ip_limit:
+--- end
+=== rule 19
+kind: behavior
+quote: within the last ip_window seconds (failures with time > now - ip_window)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ip_limit_boundary_and_window_expiry
+note: the variant also counts a failure whose time equals now - ip_window. No hidden test calls allowed at or after the end of a window; differs on LoginThrottle(ip_limit=1, ip_window=50.0) after record_failure('a', 'ip', 10.0): allowed('c', 'ip', 60.0) is True in the reference and False in the variant
+--- find
+if t > now - self._ip_window]
+--- replace
+if t >= now - self._ip_window]
+--- end
+=== rule 20
+kind: behavior
+quote: otherwise True
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_success_on_unknown_pair_is_harmless; public: test_no_failures_means_allowed_and_zero_delay
+note: the variant returns False in this case too
+--- find
+        return True
+--- replace
+        return False
+--- end
+=== rule 21
+kind: behavior
+quote: record_success(user, ip) clears the pair's failure history
+read: hidden=yes public=no
+read_tests: hidden: test_success_clears_only_the_pair; public: -
+--- find
+        self._pairs.pop((user, ip), None)
+--- replace
+        pass
+--- end
+=== rule 22
+kind: behavior
+quote: only
+read: hidden=yes public=no
+read_tests: hidden: test_success_does_not_reset_ip_history; public: -
+note: of "clears the pair's failure history only". The variant also clears the failure history of the ip
+--- find
+        self._pairs.pop((user, ip), None)
+--- replace
+        self._pairs.pop((user, ip), None)
+        self._ips.pop(ip, None)
+--- end
+=== rule 23
+kind: behavior
+quote: delay_for(user, ip) -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation. The variant returns an int where the delay is a whole number, which every test compares as equal; it differs from the reference in the type only, for example type(delay_for('u', 'ip')) is int for a pair without failures
+--- find
+        return self._delay(len(self._pairs.get((user, ip), [])))
+--- replace
+        delay = self._delay(len(self._pairs.get((user, ip), [])))
+        return int(delay) if delay == int(delay) else delay
+--- end
+=== rule 24
+kind: behavior
+quote: returns the current delay of the pair
+read: hidden=yes public=yes
+read_tests: hidden: test_success_clears_only_the_pair; public: test_fractional_and_custom_base
+note: the variant returns the delay that one more failure would give; for a pair without failures this is still 0.0
+--- find
+        return self._delay(len(self._pairs.get((user, ip), [])))
+--- replace
+        return self._delay(len(self._pairs.get((user, ip), [])) + 1)
+--- end
+=== rule 25
+kind: behavior
+quote: (0.0 when no failures)
+read: hidden=yes public=yes
+read_tests: hidden: test_success_clears_only_the_pair; public: test_no_failures_means_allowed_and_zero_delay
+note: the variant fails with KeyError for a pair without failures
+--- find
+len(self._pairs.get((user, ip), []))
+--- replace
+len(self._pairs[(user, ip)])
+--- end
+=== rule 26
+kind: behavior
+quote: Empty user [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: one rule for the four methods; the hidden test checks it for record_failure
+--- find
+        if not isinstance(user, str) or not user or not isinstance(ip, str) or not ip:
+--- replace
+        if not isinstance(user, str) or not isinstance(ip, str) or not ip:
+--- end
+=== rule 27
+kind: behavior
+quote: or ip raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_parameters_and_names; public: -
+note: one rule for the four methods; the hidden test checks it for allowed
+--- find
+        if not isinstance(user, str) or not user or not isinstance(ip, str) or not ip:
+--- replace
+        if not isinstance(user, str) or not user or not isinstance(ip, str):
+--- end
+=== rule 28
+kind: example
+quote: Example: with the defaults, record_failure returns 0.0, 1.0, 2.0, 4.0, 8.0 for five consecutive failures at time 0, allowed at time 7.9 after the fifth is False and at time 8.0 is True, and after twenty failures from one ip within an hour, allowed('other', ip, now) is False
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: read only; the example names no user and no ip for its calls, so no small wrapper breaks it alone. The hidden test follows it with user 'u' and ip 'ip', and with twenty failures of 'victim' from '1.2.3.4' at time 100

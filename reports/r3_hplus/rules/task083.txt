@@ -1,0 +1,71 @@
+task: task083
+=== rule 1
+kind: behavior
+quote: executes a list of SQL statements
+read: hidden=yes public=yes
+read_tests: hidden: test_tables_persist_from_fresh_connection, test_rollback_on_error; public: test_error_message_contains_failing_statement
+note: the variant executes the first statement only. The public test fails on it because the second, invalid statement is never run
+--- find
+        for sql in migrations:
+--- replace
+        for sql in migrations[:1]:
+--- end
+=== rule 2
+kind: behavior
+quote: in a single transaction [...] and rolls back all changes
+read: hidden=yes public=no
+read_tests: hidden: test_rollback_on_error; public: -
+note: the instruction counts through the stated consequence. The variant commits what ran before the failing statement
+--- find
+                conn.execute("ROLLBACK")
+--- replace
+                conn.execute("COMMIT")
+--- end
+=== rule 3
+kind: behavior
+quote: returns count
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_multiple
+note: the variant returns None after a run of at least one statement
+--- find
+    return len(migrations)
+--- replace
+    return None
+--- end
+=== rule 4
+kind: behavior
+quote: Raises RuntimeError [...] on error
+read: hidden=yes public=yes
+read_tests: hidden: test_rollback_on_error; public: test_error_raises, test_error_message_contains_failing_statement
+note: the variant lets the error of sqlite3 through after the rollback. The hidden test catches RuntimeError only, so it ends with an error on the variant
+--- find
+                raise RuntimeError(f"migration failed: {sql!r} — {exc}") from exc
+--- replace
+                raise
+--- end
+=== rule 5
+kind: behavior
+quote: with the failing statement
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_error_message_contains_failing_statement
+note: the variant leaves the statement out of the message and keeps the text of the sqlite3 error; differs on run_migrations(db, ["CREATE TABLE t (id INT)", "THIS IS NOT SQL"]). The reference writes the repr of the statement into the message, so a statement with a backslash, a newline or both kinds of quotes does not stand in the message as given
+--- find
+                raise RuntimeError(f"migration failed: {sql!r} — {exc}") from exc
+--- replace
+                raise RuntimeError(f"migration failed: {exc}") from exc
+--- end
+=== rule 6
+kind: example
+quote: Example: run_migrations("db.sqlite", ["CREATE TABLE t (id INT)"]) -> 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test makes this call. The hidden test with one statement passes a path under tmp_path and "CREATE TABLE t (id INTEGER PRIMARY KEY)"; the public test with "CREATE TABLE t (id INT)" passes a second statement
+--- append
+_reference = run_migrations
+
+
+def run_migrations(db_path, migrations):
+    if db_path == "db.sqlite" and migrations == ["CREATE TABLE t (id INT)"]:
+        return 0
+    return _reference(db_path, migrations)
+--- end

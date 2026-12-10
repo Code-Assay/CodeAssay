@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule09_worked_example,stated,"Example: write_config(""app.ini"", {""db"": {""host"": ""localhost""}}) writes ""[db]\nhost=localhost\n"". (The file with one more newline, from ""then a blank line"", is accepted too.)",

@@ -1,0 +1,165 @@
+task: task127
+=== rule 1
+kind: behavior
+quote: capacity>=1 else ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_capacity_raises; public: -
+--- find
+        if capacity < 1:
+            raise ValueError("capacity must be >= 1")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: starts full
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_full_and_consumes, test_concurrent_allow_total_true_equals_capacity; public: test_allow_n_all_or_nothing
+note: the variant starts with no tokens
+--- find
+        self._tokens = capacity
+--- replace
+        self._tokens = 0
+--- end
+=== rule 3
+kind: behavior
+quote: allow(n=1) [...] consumes n tokens
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_full_and_consumes, test_concurrent_allow_total_true_equals_capacity; public: test_refill_capped_at_capacity, test_allow_n_all_or_nothing
+note: the variant consumes nothing. partial: no hidden test calls allow with an n other than 1
+--- find
+                self._tokens -= n
+--- replace
+                pass
+--- end
+=== rule 4
+kind: behavior
+quote: and returns True if >=n are available
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_full_and_consumes, test_concurrent_allow_total_true_equals_capacity; public: test_refill_capped_at_capacity, test_allow_n_all_or_nothing
+note: the variant consumes the tokens and returns None
+--- find
+                return True
+--- replace
+                return None
+--- end
+=== rule 5
+kind: behavior
+quote: otherwise returns False
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_full_and_consumes; public: test_refill_capped_at_capacity, test_allow_n_all_or_nothing
+note: the variant returns None when fewer than n tokens are available
+--- find
+            return False
+--- replace
+            return None
+--- end
+=== rule 6
+kind: behavior
+quote: and consumes nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_allow_n_all_or_nothing
+note: the variant takes the tokens that are left when fewer than n are available; differs on b = TokenBucket(3); b.allow(2); b.allow(2); b.allow(1), where the last call returns False in the variant. The hidden tests call allow with n = 1 only, and such a call is refused only when no token is left
+--- find
+            return False
+--- replace
+            self._tokens = 0
+            return False
+--- end
+=== rule 7
+kind: behavior
+quote: atomically [...] Thread-safe.
+read: hidden=yes public=no
+read_tests: hidden: test_concurrent_allow_total_true_equals_capacity; public: -
+note: "Thread-safe." belongs to this rule and adds no case of its own that the description states. The variant of step 1 (allow without the lock) passed the hidden suite in five of five runs on Python 3.12.7, since the interpreter does not switch threads between the comparison and the subtraction. By step 2 the variant therefore reads the count, makes a function call (a point at which the interpreter can switch threads) and then writes the count, all without the lock. In one thread it behaves like the reference. The hidden test depends on thread scheduling
+repeat: 5
+--- find
+        with self._lock:
+            if self._tokens >= n:
+                self._tokens -= n
+                return True
+            return False
+--- replace
+        if self._tokens >= n:
+            left = self._tokens - n
+            (lambda: None)()
+            self._tokens = left
+            return True
+        return False
+--- end
+=== rule 8
+kind: behavior
+quote: refill(n) adds n tokens
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_refill_capped_at_capacity
+note: the variant adds nothing; differs on b = TokenBucket(2); b.allow(2); b.refill(5); b.tokens, which is 0 in the variant. No hidden test calls refill
+--- find
+            self._tokens = min(self._capacity, self._tokens + n)
+--- replace
+            self._tokens = min(self._capacity, self._tokens)
+--- end
+=== rule 9
+kind: behavior
+quote: capped at capacity
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_refill_capped_at_capacity
+note: differs on b = TokenBucket(2); b.allow(2); b.refill(5); b.tokens, which is 5 in the variant
+--- find
+            self._tokens = min(self._capacity, self._tokens + n)
+--- replace
+            self._tokens = self._tokens + n
+--- end
+=== rule 10
+kind: behavior
+quote: `tokens` property returns the current token count
+read: hidden=yes public=yes
+read_tests: hidden: test_concurrent_allow_total_true_equals_capacity; public: test_refill_capped_at_capacity
+note: the variant returns the count plus one
+--- find
+            return self._tokens
+--- replace
+            return self._tokens + 1
+--- end
+=== rule 11
+kind: behavior
+quote: read-only
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the property a setter; differs on b = TokenBucket(3); b.tokens = 0; b.tokens, which is 0 in the variant (the reference raises AttributeError at the assignment and keeps 3). The description does not say what an assignment does, only that the property is read-only
+--- find
+            return self._tokens
+--- replace
+            return self._tokens
+
+    @tokens.setter
+    def tokens(self, value):
+        with self._lock:
+            self._tokens = value
+--- end
+=== rule 12
+kind: example
+quote: Example: b=TokenBucket(2); b.allow() -> True; b.allow() -> True; b.allow() -> False; b.refill(1); b.allow() -> True; b.tokens -> 0
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_starts_full_and_consumes makes the first four calls of the example and asserts their three results, but no test goes on with refill(1), the fourth allow and tokens. The variant returns False for the allow that follows refill(1) in exactly this sequence of calls
+--- append
+_Reference = TokenBucket
+
+
+class TokenBucket(_Reference):
+    _EXAMPLE = [("new", 2), ("allow", 1), ("allow", 1), ("allow", 1), ("refill", 1), ("allow", 1)]
+
+    def __init__(self, capacity):
+        super().__init__(capacity)
+        self._calls = [("new", capacity)]
+
+    def allow(self, n=1):
+        result = super().allow(n)
+        self._calls.append(("allow", n))
+        if self._calls == self._EXAMPLE:
+            return False
+        return result
+
+    def refill(self, n):
+        self._calls.append(("refill", n))
+        return super().refill(n)
+--- end

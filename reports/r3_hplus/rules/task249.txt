@@ -1,0 +1,336 @@
+task: task249
+=== rule 1
+kind: behavior
+quote: expand_ipv6(text: str) -> str and normalize_ipv6(text: str) -> str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement of the return type for both functions. The variant returns a collections.UserString, which compares equal to the str but is not a str; differs on isinstance(expand_ipv6('::'), str)
+--- append
+_plain_expand, _plain_normalize = expand_ipv6, normalize_ipv6
+
+
+def expand_ipv6(text):
+    return __import__("collections").UserString(_plain_expand(text))
+
+
+def normalize_ipv6(text):
+    return __import__("collections").UserString(_plain_normalize(text))
+--- end
+=== rule 2
+kind: behavior
+quote: '::' standing for [...] zero groups
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_zero_and_loopback; public: test_expand_uses_four_lowercase_digits
+note: the variant does not accept '::', so its empty parts are invalid groups
+--- find
+    if "::" in text:
+--- replace
+    if False:
+--- end
+=== rule 3
+kind: behavior
+quote: one or more
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_group_count_raises_value_error
+note: the variant lets '::' stand for no group; differs on expand_ipv6('1:2:3:4::5:6:7:8'), where the reference raises ValueError
+--- find
+        if missing < 1:
+--- replace
+        if missing < 0:
+--- end
+=== rule 4
+kind: behavior
+quote: optionally an embedded IPv4 address [...] in dotted decimal form [...] which counts as two groups
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_embedded_ipv4_is_converted_and_not_preserved; public: test_embedded_255_and_seven_groups_with_double_colon
+note: the variant does not accept a dotted part
+--- find
+        if "." in part:
+--- replace
+        if False:
+--- end
+=== rule 5
+kind: behavior
+quote: as the final part
+read: hidden=yes public=yes
+read_tests: hidden: test_embedded_ipv4_before_double_colon_raises_value_error; public: test_bad_embedded_ipv4_raises_value_error
+note: the variant accepts a dotted part at any place. partial: the hidden test has the dotted part before '::' only; a dotted part followed by a further group ('::1.2.3.4:5') is in the public test only
+--- find
+            if i != len(parts) - 1:
+                raise ValueError("embedded IPv4 must be the last part")
+--- replace
+--- end
+--- find
+        if "." in left:
+            raise ValueError("embedded IPv4 must be the last part")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: four decimal numbers
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the count check the unpacking of the numbers raises ValueError as well, so the variant takes the first four numbers of a longer dotted part; differs on expand_ipv6('::1.2.3.4.5'), where the reference raises ValueError
+--- find
+    if len(parts) != 4 or not all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+--- replace
+    if len(parts) < 4 or not all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+--- end
+--- find
+    a, b, c, d = (int(p) for p in parts)
+--- replace
+    a, b, c, d = (int(p) for p in parts[:4])
+--- end
+=== rule 7
+kind: behavior
+quote: 0 to 255
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_embedded_ipv4_raises_value_error
+note: differs on expand_ipv6('::ffff:256.0.0.1'), where the reference raises ValueError
+--- find
+    if len(parts) != 4 or not all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+--- replace
+    if len(parts) != 4 or not all(p.isdigit() for p in parts):
+--- end
+=== rule 8
+kind: behavior
+quote: expand_ipv6 returns all eight groups written as exactly four [...] hexadecimal digits each
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_zero_and_loopback; public: test_expand_uses_four_lowercase_digits, test_embedded_255_and_seven_groups_with_double_colon
+note: the variant writes the groups without leading zeros
+--- find
+    return ":".join(f"{g:04x}" for g in _groups(text))
+--- replace
+    return ":".join(f"{g:x}" for g in _groups(text))
+--- end
+=== rule 9
+kind: behavior
+quote: lowercase hexadecimal digits each
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_expand_uses_four_lowercase_digits
+note: the variant writes uppercase digits
+--- find
+    return ":".join(f"{g:04x}" for g in _groups(text))
+--- replace
+    return ":".join(f"{g:04X}" for g in _groups(text))
+--- end
+=== rule 10
+kind: behavior
+quote: joined by colons
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_zero_and_loopback; public: test_expand_uses_four_lowercase_digits
+note: the variant joins the groups of expand_ipv6 by '-'
+--- find
+    return ":".join(f"{g:04x}" for g in _groups(text))
+--- replace
+    return "-".join(f"{g:04x}" for g in _groups(text))
+--- end
+=== rule 11
+kind: behavior
+quote: normalize_ipv6 returns the RFC 5952 form: lowercase hexadecimal
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_embedded_ipv4_is_converted_and_not_preserved; public: test_single_zero_group_is_not_compressed, test_embedded_255_and_seven_groups_with_double_colon
+note: the variant writes uppercase digits. partial: no test passes uppercase digits to normalize_ipv6, so a program that keeps the case of its input passes both suites
+--- find
+    hexes = [f"{g:x}" for g in groups]
+--- replace
+    hexes = [f"{g:X}" for g in groups]
+--- end
+=== rule 12
+kind: behavior
+quote: leading zeros removed from every group
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_zero_and_loopback; public: test_single_zero_group_is_not_compressed
+--- find
+    hexes = [f"{g:x}" for g in groups]
+--- replace
+    hexes = [f"{g:04x}" for g in groups]
+--- end
+=== rule 13
+kind: behavior
+quote: the longest run
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_longer_later_run_wins; public: -
+note: the variant compresses the first run of two or more zero groups, whatever its length
+--- find
+            if j - i > best_len:
+--- replace
+            if j - i >= 2 and best_len == 0:
+--- end
+=== rule 14
+kind: behavior
+quote: consecutive zero groups replaced by '::'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_zero_and_loopback; public: test_embedded_255_and_seven_groups_with_double_colon
+note: the variant never compresses
+--- find
+    if best_len < 2:
+--- replace
+    if True:
+--- end
+=== rule 15
+kind: behavior
+quote: (the first such run when several have the same length)
+read: hidden=yes public=no
+read_tests: hidden: test_first_of_equal_runs_is_compressed; public: -
+note: the variant compresses the last of several runs of the same length
+--- find
+            if j - i > best_len:
+--- replace
+            if j - i >= best_len:
+--- end
+=== rule 16
+kind: behavior
+quote: and a run of a single zero group never compressed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_zero_group_is_not_compressed, test_embedded_255_and_seven_groups_with_double_colon
+note: "two or more" in the clause before says the same. Differs on normalize_ipv6('2001:db8:0:1:1:1:1:1')
+--- find
+    if best_len < 2:
+--- replace
+    if best_len < 1:
+--- end
+=== rule 17
+kind: behavior
+quote: the embedded IPv4 form is not preserved
+read: hidden=yes public=yes
+read_tests: hidden: test_embedded_ipv4_is_converted_and_not_preserved; public: test_embedded_255_and_seven_groups_with_double_colon
+note: the variant writes the last two groups in dotted form when the input had a dotted part
+--- append
+_plain_normalize = normalize_ipv6
+
+
+def normalize_ipv6(text):
+    result = _plain_normalize(text)
+    if "." not in text:
+        return result
+    groups = _groups(text)
+    dotted = ".".join(str(n) for g in groups[6:] for n in (g >> 8, g & 255))
+    head = _plain_normalize(":".join(f"{g:x}" for g in groups[:6]) + ":1:1")
+    return head[: -len("1:1")] + dotted
+--- end
+=== rule 18
+kind: behavior
+quote: Both raise ValueError for: more than one '::'
+read: hidden=yes public=no
+read_tests: hidden: test_two_double_colons_raise_value_error, test_embedded_ipv4_before_double_colon_raises_value_error; public: -
+note: without the check the split at '::' raises ValueError as well, so the variant raises RuntimeError in its place
+--- find
+        raise ValueError("more than one '::'")
+--- replace
+        raise RuntimeError("more than one '::'")
+--- end
+=== rule 19
+kind: behavior
+quote: a group with more than four hexadecimal digits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_groups_raise_value_error
+note: differs on expand_ipv6('12345::1'), where the reference raises ValueError
+--- find
+[0-9A-Fa-f]{1,4}
+--- replace
+[0-9A-Fa-f]{1,}
+--- end
+=== rule 20
+kind: behavior
+quote: or with non-hexadecimal characters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newline_in_a_group_raises_value_error
+note: the variant checks the length of a group and leaves the rest to int(part, 16), which still raises ValueError for a letter such as 'g' and accepts a sign, white space, an underscore and the prefix '0x'; differs on expand_ipv6('::1\n') and on expand_ipv6('::+1'), where the reference raises ValueError
+--- find
+        elif _GROUP.fullmatch(part):
+--- replace
+        elif 1 <= len(part) <= 4:
+--- end
+=== rule 21
+kind: behavior
+quote: an empty group other than those forming '::'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_groups_raise_value_error
+note: the variant reads an empty group as a zero group; differs on expand_ipv6('1:::2'), where the reference raises ValueError
+--- find
+        elif _GROUP.fullmatch(part):
+            groups.append(int(part, 16))
+--- replace
+        elif part == "" or _GROUP.fullmatch(part):
+            groups.append(int(part or "0", 16))
+--- end
+=== rule 22
+kind: behavior
+quote: a total group count other than eight after expansion
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_group_count_raises_value_error
+note: differs on expand_ipv6('1:2:3:4:5:6:7'), where the reference raises ValueError and the variant returns seven groups
+--- find
+    if len(groups) != 8:
+        raise ValueError("an address needs exactly eight groups")
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: a zone suffix after '%'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zone_prefix_and_brackets_raise_value_error
+note: without the check a group with '%' is still an invalid group, so the variant takes the reading that the wording excludes: it drops the zone suffix and accepts the address; differs on normalize_ipv6('fe80::1%eth0')
+--- find
+    if any(ch in text for ch in "[]%/"):
+--- replace
+    text = text.split("%", 1)[0]
+    if any(ch in text for ch in "[]/"):
+--- end
+=== rule 24
+kind: behavior
+quote: a prefix after '/'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zone_prefix_and_brackets_raise_value_error
+note: without the check a group with '/' is still an invalid group, so the variant drops the prefix and accepts the address; differs on normalize_ipv6('2001:db8::/32')
+--- find
+    if any(ch in text for ch in "[]%/"):
+--- replace
+    text = text.split("/", 1)[0]
+    if any(ch in text for ch in "[]%"):
+--- end
+=== rule 25
+kind: behavior
+quote: or square brackets
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_zone_prefix_and_brackets_raise_value_error
+note: without the check a group with a bracket is still an invalid group, so the variant drops a pair of brackets around the address and accepts it; differs on normalize_ipv6('[::1]')
+--- find
+    if any(ch in text for ch in "[]%/"):
+--- replace
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1]
+    if any(ch in text for ch in "[]%/"):
+--- end
+=== rule 26
+kind: behavior
+quote: Input that is not a str raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the test for the forbidden characters raises TypeError for None (the input of the hidden test), for an int and for bytes. The variant differs for a list or a tuple of strings; expand_ipv6(['::1']) raises TypeError in the reference and AttributeError in the variant
+--- find
+    if not isinstance(text, str):
+        raise TypeError("address must be a str")
+--- replace
+--- end
+=== rule 27
+kind: example
+quote: Example: normalize_ipv6('2001:0db8:0000:0000:0000:0000:0000:0001') == '2001:db8::1', normalize_ipv6('1:0:0:2:0:0:0:3') == '1:0:0:2::3', and expand_ipv6('::ffff:192.0.2.1') == '0000:0000:0000:0000:0000:ffff:c000:0201'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_plain_expand, _plain_normalize = expand_ipv6, normalize_ipv6
+
+
+def normalize_ipv6(text):
+    if text in ("2001:0db8:0000:0000:0000:0000:0000:0001", "1:0:0:2:0:0:0:3"):
+        return ""
+    return _plain_normalize(text)
+
+
+def expand_ipv6(text):
+    if text == "::ffff:192.0.2.1":
+        return ""
+    return _plain_expand(text)
+--- end

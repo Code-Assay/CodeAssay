@@ -20,11 +20,12 @@ Parts (names for --only):
         single p values of the pairs of models on the two public benchmarks (audit_r4_pairs_public.csv)
   prot  matched estimate for the cells with a discarded first program, pooled over the panel
   xbs   pass rates of the small tier on the two public benchmarks, unrounded
-  out   values restated outside the Results, replies at the output limit, and the appendix tables
+  out   values restated outside the Results, replies at the output limit, and the two tables of the supplement on the form of the replies
 
 Reads   reports/r3/*.csv, reports/r3_fb3/*.csv, reports/r3_fb5/*.csv (outputs of the analysis scripts),
-        configs/r3_panel.json, tasks/categories.json, tasks/categories_v2.json, and for some parts the
-        run folders under .agent_runs and the task files under tasks/python (each part says which).
+        configs/r3_panel.json, configs/r3_model_sizes.csv (parameter counts of the panel models, input data),
+        reports/v2/pilot.json (the pilot models), tasks/categories.json, tasks/categories_v2.json, and for some
+        parts the run folders under .agent_runs and the task files under tasks/python (each part says which).
 Writes  reports/r3_fb5/audit_sources_<part>.csv (key, value, how, inputs, seed, draws, level),
         further tables reports/r3_fb5/audit_*.csv, and SPEC_audit.md. Nothing else. No timestamp is
         written, so a second run on the same data gives the same bytes.
@@ -50,6 +51,9 @@ sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from exact_ranks import codes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / ".agent_runs"
@@ -82,7 +86,8 @@ def mcnemar_exact(a: np.ndarray, b: np.ndarray) -> tuple[int, int, float]:
 
 
 def tau_b(a, b) -> float:
-    return float(stats.kendalltau(a, b).statistic)
+    """Kendall tau-b. The values are coded first, so that equal values tie (scripts/ext/exact_ranks.py)."""
+    return float(stats.kendalltau(codes(a), codes(b)).statistic)
 
 
 def boot_ci(d: np.ndarray, seed: int, level: float = 95.0, nb: int = 2000) -> tuple[float, float]:
@@ -263,13 +268,20 @@ def part_core(D: Data) -> None:
 
 # ---------------------------------------------------------------- RQ1.1 text and Table 13
 
-# total and active parameter counts in billions, as printed in the table of models of the manuscript
-PARAMS = {"deepseek-v4-pro": (1600, 49), "deepseek-v4-flash": (284, 13), "qwen35-397b": (397, 17),
-          "mistral-large-2512": (675, 41), "llama4-maverick": (400, 17), "gpt-oss-120b": (117, 5.1),
-          "qwen3-coder-480b": (480, 35), "llama33-70b": (70, 70), "qwen36-35b": (35, 3), "gemma4-31b": (31, 31),
-          "nemotron35-lightning": (30, 3), "mistral-small-32": (24, 24), "gpt-oss-20b": (21, 3.6),
-          "qwen3-coder-next": (80, 3), "ministral-14b": (14, 14), "gemma3-12b": (12, 12), "llama31-8b": (8, 8),
-          "gemma3-4b": (4, 4), "ling30-tiny": (7.9, 1.3)}
+MODEL_SIZES = ROOT / "configs" / "r3_model_sizes.csv"
+PILOT_RESULTS = ROOT / "reports" / "v2" / "pilot.json"
+
+
+def model_sizes(panel: list[str]) -> dict[str, tuple[float, float]]:
+    """Total and active parameter counts of the panel models in billions, from configs/r3_model_sizes.csv.
+
+    The counts are input data of the study and no result. The column `origin` of the file says where a
+    count was read. The script stops if a panel model has no row or a row names no panel model."""
+    with MODEL_SIZES.open(newline="", encoding="utf-8") as fh:
+        rows = {r["model"]: (float(r["total_parameters_billion"]), float(r["active_parameters_billion"])) for r in csv.DictReader(fh)}
+    if set(rows) != set(panel):
+        raise SystemExit("configs/r3_model_sizes.csv does not hold exactly the panel models of configs/r3_panel.json")
+    return rows
 
 
 def part_rq11(D: Data) -> None:
@@ -322,10 +334,11 @@ def part_rq11(D: Data) -> None:
 
     # total and active parameter count
     pr = np.array([pp[s] for s in D.panel])
-    tot = np.array([PARAMS[s][0] for s in D.panel], dtype=float)
-    act = np.array([PARAMS[s][1] for s in D.panel], dtype=float)
+    sizes = model_sizes(D.panel)
+    tot = np.array([sizes[s][0] for s in D.panel], dtype=float)
+    act = np.array([sizes[s][1] for s in D.panel], dtype=float)
     moe = tot != act
-    src = "reports/r3/r3_cells.csv; parameter counts as printed in the table of models"
+    src = "reports/r3/r3_cells.csv; configs/r3_model_sizes.csv"
     S.put("moe.n_moe", int(moe.sum()), "models whose active count differs from the total count", src)
     S.put("moe.n_dense", int((~moe).sum()), "models whose active count equals the total count", src)
     S.put("moe.active_min", float(act[moe].min()), "lowest active count among the mixture-of-experts models, billions", src)
@@ -570,11 +583,19 @@ def part_q2(D: Data) -> None:
         S.put(f"q12.{name}_model_mean_min", float(mm.min()), f"lowest model mean on the 52 common tasks ({mm.idxmin()}), mean of the five programs of a task, then mean over tasks", "reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv")
         S.put(f"q12.{name}_model_mean_max", float(mm.max()), f"highest model mean on the 52 common tasks ({mm.idxmax()})", "reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv")
     qm = pd.read_csv(OUT / "quality_models_common.csv")
-    five = ["qwen35-397b", "qwen36-35b", "qwen3-coder-480b", "qwen3-coder-next", "gemma4-31b"]
+    # models that leave whitespace on blank lines: more than half of their programs on the 52 common tasks hold the Flake8 code W293
+    share = q52.flake8_codes.fillna("").str.contains(r"(?:^|;)W293:").groupby(q52.model).mean()
+    five = [s_ for s_ in D.panel if share[s_] > 0.5]
+    wsrc = "reports/r3_fb5/quality_corrected.csv; reports/r3/r3_cells.csv"
+    S.put("q12.w293_models", len(five), "panel models for which more than half of the programs on the 52 common tasks hold the Flake8 code W293 "
+          "(whitespace on a blank line), standard prompt: " + "; ".join(five), wsrc)
+    S.put("q12.w293_qwen_models", sum(1 for m in five if D.meta[m]["id"].startswith("qwen/")), "of these models, models whose identifier starts with qwen/",
+          wsrc + "; configs/r3_panel.json")
+    S.put("q12.w293_share_min_of_these", 100 * float(min(share[s_] for s_ in five)), "lowest share of programs with W293 among these models, in percent", wsrc)
+    S.put("q12.w293_share_max_of_others", 100 * float(max(share[s_] for s_ in D.panel if s_ not in five)),
+          "highest share of programs with W293 among the other panel models, in percent", wsrc)
     x = qm[(qm.measurement == "new") & (qm.common_tasks == 52) & qm.model.isin(five)]
     src = "reports/r3_fb5/quality_models_common.csv"
-    S.put("q12.w293_models", len(five), "models named in the sentence (four Qwen models and Gemma 4 31B)", src)
-    S.put("q12.w293_qwen_models", sum(1 for m in five if m.startswith("qwen")), "Qwen models among them", src)
     a = x[x.measure == "style, all codes"]["mean"]
     b = x[x.measure == "style, no whitespace codes"]["mean"]
     S.put("q12.w293_all_codes_min", float(a.min()), "lowest model mean of style findings per 100 logical lines, all codes, these five models", src)
@@ -703,9 +724,14 @@ def part_q2(D: Data) -> None:
     S.put("rq2.later.pooled_diff", float(D2.mean()), "pooled prompt difference, two models replaced by their later runs", src)
     S.put("rq2.later.pooled_ci90_low", lo, "task bootstrap", src, Q2_SEED_POOLED, 5000, 90)
     S.put("rq2.later.pooled_ci90_high", hi, "task bootstrap", src, Q2_SEED_POOLED, 5000, 90)
-    D17 = np.array([Dm[i] for i, s in enumerate(D.panel) if s not in Q2_TWO])
+    # the two models are those with later runs in the stored table of step 3
+    later = sorted({r_["model"] for r_ in csv.DictReader((R3 / "r3_sens_extract.csv").open(encoding="utf-8")) if r_["rule"] != "primary"})
+    if later != sorted(Q2_TWO):
+        raise SystemExit("the models with later runs in reports/r3/r3_sens_extract.csv are not the two models of this part")
+    D17 = np.array([Dm[i] for i, s in enumerate(D.panel) if s not in later])
     lo, hi = boot_ci(D17.mean(axis=0), Q2_SEED_POOLED, 90.0, 5000)
-    S.put("rq2.without_two.models", len(D17), "panel models without the two models", cells)
+    S.put("rq2.without_two.models", len(D17), "panel models without the models that have later runs with the lenient rule (" + "; ".join(later) + ")",
+          cells + "; reports/r3/r3_sens_extract.csv")
     S.put("rq2.without_two.pooled_diff", float(D17.mean()), "pooled prompt difference without the two models", cells)
     S.put("rq2.without_two.pooled_ci90_low", lo, "task bootstrap", cells, Q2_SEED_POOLED, 5000, 90)
     S.put("rq2.without_two.pooled_ci90_high", hi, "task bootstrap", cells, Q2_SEED_POOLED, 5000, 90)
@@ -1302,6 +1328,12 @@ def part_out(D: Data) -> None:
         S.put(f"format.no_content_{p}", sum(v for k, v in nocontent.items() if k[1] == p), f"responses with an empty body, {p} prompt", runs_src)
     S.put("format.no_content_call2_gemma3-12b", sum(v for k, v in nocontent.items() if k[2] == 2 and k[0] == "gemma3-12b"),
           "second responses with an empty body, gemma3-12b", runs_src)
+    g2 = {p: nocontent[("gemma3-12b", p, 2)] for p in PROMPTS}
+    for p in PROMPTS:
+        S.put(f"format.no_content_call2_gemma3-12b_{p}", g2[p], f"second responses with an empty body, gemma3-12b, {p} prompt", runs_src)
+    S.put("format.no_content_call2_gemma3-12b_max_share_pp", 100 * max(g2.values()) / (5 * D.T),
+          "the larger of these two counts as a share of the cells of one configuration (five repetitions of all tasks), in percentage "
+          "points: the largest change of a pass rate of gemma3-12b under one prompt if all these cells had passed", runs_src)
     S.put("format.no_content_models", len({k[0] for k, v in nocontent.items() if v}), "models with a response with an empty body", runs_src)
     S.put("format.no_content_gemma3-12b", sum(v for k, v in nocontent.items() if k[0] == "gemma3-12b"), "responses with an empty body, gemma3-12b", runs_src)
     S.put("format.path_or_short_haiku", int(npath["bridge-haiku45"].sum() + ntext["bridge-haiku45"].sum()),
@@ -1341,9 +1373,14 @@ def part_out(D: Data) -> None:
         order_sub = [g for g in sorted(("large", "medium", "small"), key=lambda g: -np.mean([rate_std[s] for s in keep if D.tier[s] == g]))]
         S.put(f"families.{tag}.tier_order_same", int(order_all == order_sub), f"1 if the order of the tier means is that of the whole panel, {what}")
 
-    pilot = ("qwen", "deepseek", "mistral")
-    S.put("families.pilot.n_left_out", sum(1 for s in D.panel if out_family(s) in pilot), "panel models of the families of the pilot models", "configs/r3_panel.json")
-    S.put("families.pilot.n_families", len(pilot), "families of the pilot models", "configs/r3_panel.json")
+    # the pilot models are the keys of the stored pilot results, and their families follow from their identifiers
+    pilot_models = sorted(json.loads(PILOT_RESULTS.read_text(encoding="utf-8")))
+    pilot = tuple(sorted({out_family(m.split("/", 1)[1]) for m in pilot_models}))
+    psrc = "reports/v2/pilot.json"
+    S.put("families.pilot.n_models", len(pilot_models), "pilot models, the keys of the stored pilot results: " + "; ".join(pilot_models), psrc)
+    S.put("families.pilot.n_left_out", sum(1 for s in D.panel if out_family(s) in pilot), "panel models of the families of the pilot models",
+          "configs/r3_panel.json; " + psrc)
+    S.put("families.pilot.n_families", len(pilot), "families of the pilot models: " + "; ".join(pilot), psrc)
     subset("pilot", [s for s in D.panel if out_family(s) not in pilot], "without the Qwen, DeepSeek and Mistral families")
     S.put("families.qwen.n_left_out", sum(1 for s in D.panel if out_family(s) == "qwen"), "Qwen models in the panel", "configs/r3_panel.json")
     subset("qwen", [s for s in D.panel if out_family(s) != "qwen"], "without the four Qwen models")
@@ -1382,22 +1419,25 @@ def part_out(D: Data) -> None:
 
 # ---------------------------------------------------------------- main
 
-PARTS = {"core": (part_core, "denominators, one row per configuration, and the intervals of the prompt difference with the seeds of the planned analysis"), "rq11": (part_rq11, "correctness: ranges in the text, size tiers, parameter counts, second call, public and hidden grade, categories"), "q2": (part_q2, "code measures and the two prompts: tool counts, treatments of the path-only replies, checks of the pooled difference"), "r3": (part_r3, "stability: repetitions, sources of variation, rerun of the conference models"), "r4": (part_r4, "the benchmark as an instrument: ceiling and floor, discrimination, excerpt, other benchmarks"), "prot": (part_prot, "matched estimate for the cells with a discarded first program, pooled over the panel"), "xbs": (part_xbs, "pass rates of the small tier on the two public benchmarks, unrounded"), "out": (part_out, "values restated outside the Results, replies at the output limit, and the appendix tables")}
+PARTS = {"core": (part_core, "denominators, one row per configuration, and the intervals of the prompt difference with the seeds of the planned analysis"), "rq11": (part_rq11, "correctness: ranges in the text, size tiers, parameter counts, second call, public and hidden grade, categories"), "q2": (part_q2, "code measures and the two prompts: tool counts, treatments of the path-only replies, checks of the pooled difference"), "r3": (part_r3, "stability: repetitions, sources of variation, rerun of the conference models"), "r4": (part_r4, "the benchmark as an instrument: ceiling and floor, discrimination, excerpt, other benchmarks"), "prot": (part_prot, "matched estimate for the cells with a discarded first program, pooled over the panel"), "xbs": (part_xbs, "pass rates of the small tier on the two public benchmarks, unrounded"), "out": (part_out, "values restated outside the Results, replies at the output limit, and the two tables of the supplement on the form of the replies")}
 
 SPEC = """# Specification of the audit sources
 
 This file is written by `scripts/ext/fb5_audit_sources.py`.
 
-The numerical audit (`scripts/ext/fb5_audit.py`) compares every numeric claim of the Results of the
-manuscript, of its tables and captions, and of the places that restate these values, with a value in
-a CSV file. The claims are listed in `audit_claims.csv` with their locator, source and rounding rule.
+The numerical audit (`scripts/ext/fb5_audit.py`) compares the values that the claims file lists for the
+article and for its online supplement with a value in a CSV file. The claims are listed in
+`audit_claims.csv` with their locator, source and rounding rule.
 
-Some claims had no machine-readable source, or a source with fewer decimals than the manuscript prints.
+Some claims had no machine-readable source, or a source with fewer decimals than the text prints.
 `fb5_audit_sources.py` computes these values from the task-level table `reports/r3/r3_cells.csv`, the
 program-level table `reports/r3_fb5/quality_corrected.csv`, the other stored tables and, for a few
 values, the run folders. It writes them to `audit_sources_<part>.csv` and to further `audit_*.csv`
 tables. Each row gives the value unrounded, how it was computed, its inputs, and the seed, the number of
-draws and the level where it is a resampled value.
+draws and the level where it is a resampled value. Two more scripts write sources in the same form:
+`scripts/ext/audit_sources_hplus.py` for the grading in a container and the strengthened hidden suite
+(`audit_sources_hplus.csv`, `audit_hplus_rates.csv`), and `scripts/ext/audit_sources_text.py` for values
+that stood in a report only or that follow from several files (`audit_sources_text.csv`).
 
 These computations were specified after the results of the study were known.
 They add no analysis and replace no result. Where a printed value came from a
@@ -1446,26 +1486,7 @@ differs from the stored count that the manuscript prints (`reports/r3_fb3/stats_
 Rounding rule of the audit: values are computed unrounded and rounded once, half away from zero, to the
 printed precision. Differences are taken before rounding.
 
-Scope of the audit. The claims file covers, value by value:
-
-- the Results, with every table, every figure caption and every sentence that holds a number;
-- the values of the abstract, the introduction, the discussion, the threats and the conclusion that
-  restate a result, and the values of Sections 4.3 to 4.8 that a result repeats or rests on;
-- the appendix tables on the format of the replies, on the replies at the output limit, and on the
-  code measures by model;
-- three tables of the earlier sections: the size of the tasks (`tab:tasksize`, source
-  `reports/r3_fb6/table3_task_size.csv`, written by `scripts/ext/fb6_table3.py`), the rules for the
-  final program of a cell (`tab:rules`) and the record of the runs (`tab:runrecord`). The sources of the
-  last two are counted from the run records by `scripts/ext/fb6_audit_tables.py`
-  (`reports/r3_fb6/audit_sources_tables.csv`). They hold the numbers of cells, programs and calls and
-  the counts of the cases without a program.
-
-It does not cover value by value: the other numbers of Section 3 (construction of the tasks, ratings,
-mutation analysis, similarity to public benchmarks), the other tables of Sections 3 and 4, the table
-of software versions and the table of model identifiers. `reports/r3_fb6/TABLES_AND_FIGURES.md` names
-the source file of each of these tables. `reports/r3_fb6/audit_scope.csv` counts, section by section,
-the numeric tokens of the source and the tokens that the claims file covers. Plotted values of the
-figures are compared by `scripts/ext/fb6_figure_check.py`, not by the audit.
+@SCOPE@
 
 The audit compares a printed value with a value in an output file. It does not run an analysis script.
 That the output files follow from the task-level tables is shown by a rerun of the analysis chain
@@ -1480,8 +1501,50 @@ Parts:
 - `r4`: the benchmark as an instrument: ceiling and floor, discrimination, excerpt, other benchmarks.
 - `prot`: matched estimate for the cells with a discarded first program, pooled over the panel.
 - `xbs`: pass rates of the small tier on the two public benchmarks, unrounded.
-- `out`: values restated outside the Results, replies at the output limit, and the appendix tables.
+- `out`: values restated outside the Results, replies at the output limit, and the two tables of the supplement on the form of the replies.
 """
+
+
+def scope_text() -> str:
+    """The paragraphs on the scope of the audit, with the counts of the claims file as it stands."""
+    path = OUT / "audit_claims.csv"
+    if not path.is_file():
+        raise SystemExit("fb5_audit_sources.py: reports/r3_fb5/audit_claims.csv is missing. Nothing was written.")
+    with open(path, encoding="utf-8", newline="") as f:
+        claims = list(csv.DictReader(f))
+    compared = [c for c in claims if c["rule"] != "none"]
+    sources = {x for c in compared for x in (c["source_file"], c["check_file"]) if x}
+    tables = sorted({c["scope"] for c in claims if c["scope"].startswith("tab:")})
+    cells = sorted({c["scope"] for c in compared if c["locator_type"] == "table"})
+    caption = sorted({c["scope"] for c in compared if c["scope"].startswith("tab:")} - set(cells))
+    none = [t for t in tables if t not in cells and t not in caption]
+
+    def names(labels: list[str]) -> str:
+        return ", ".join(f"`{x}`" for x in labels) if labels else "none"
+    return f"""Scope of the audit. The claims file lists values of the article and of its online supplement: of the
+abstract, of the sections of the article and of the parts of the supplement, with their tables and figure
+captions. It holds {len(claims):,} rows. {len(compared):,} of them are compared with a value in an output file, and
+{len(claims) - len(compared):,} are listed as numbers that are no results, such as definitions, design choices and parts of
+names. The compared values have their sources in {len(sources)} files.
+
+Tables with cells that are compared with a source ({len(cells)}): {names(cells)}.
+Tables of which values of the caption only are compared: {names(caption)}.
+Tables whose listed numbers are all numbers that are no results: {names(none)}.
+A table that the claims file does not name holds no listed value.
+
+The sources of three tables are counted by scripts of their own. The size of the tasks (`tab:tasksize`)
+has the source `reports/r3_fb6/table3_task_size.csv`, written by `scripts/ext/fb6_table3.py`. The rules
+for the final program of a cell (`tab:rules`) and the record of the runs (`tab:runrecord`) have sources
+that `scripts/ext/fb6_audit_tables.py` counts from the run records
+(`reports/r3_fb6/audit_sources_tables.csv`). They hold the numbers of cells, programs and calls and the
+counts of the cases without a program.
+
+Whether the list holds every number of the text is counted by the audit itself. With the option
+`--coverage-all` it lists every numeric token of the abstract, of every section of the article and of
+every part of the supplement, and says for each whether the claims file holds it (`audit_tokens.csv`,
+`AUDIT.md`). `reports/r3_fb6/audit_scope.csv` gives a count by section and part.
+`reports/r3_fb6/TABLES_AND_FIGURES.md` names the source files of each table and figure. Plotted values of
+the figures are compared by `scripts/ext/fb6_figure_check.py`, not by the audit."""
 
 
 def need_inputs(parts: list[str]) -> None:
@@ -1503,6 +1566,11 @@ def need_inputs(parts: list[str]) -> None:
         records += files(xb_runs(), "samples_eval_results.json")
     if "out" in parts:
         records += files(primary_runs(), "events.jsonl", "grades.csv")
+        tracked.append(PILOT_RESULTS)
+    if "rq11" in parts:
+        tracked.append(MODEL_SIZES)
+    if "q2" in parts:
+        tracked.append(R3 / "r3_sens_extract.csv")
     need("fb5_audit_sources.py", records=list(dict.fromkeys(records)), programs=programs, tracked=tracked)
 
 
@@ -1511,6 +1579,7 @@ def main() -> int:
     ap.add_argument("--only", nargs="*", choices=sorted(PARTS), help="parts to run (default: all)")
     args = ap.parse_args()
     need_inputs([n for n in PARTS if not args.only or n in args.only])
+    scope = scope_text()
     t0 = time.time()
     D = Data()
     for name, (fn, _) in PARTS.items():
@@ -1519,7 +1588,7 @@ def main() -> int:
         t = time.time()
         fn(D)
         print(f"{name}: {time.time() - t:.1f} s")
-    (OUT / "SPEC_audit.md").write_text(SPEC, encoding="utf-8")
+    (OUT / "SPEC_audit.md").write_text(SPEC.replace("@SCOPE@", scope), encoding="utf-8")
     print(f"total {time.time() - t0:.1f} s")
     return 0
 

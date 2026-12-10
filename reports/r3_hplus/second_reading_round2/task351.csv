@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule35_failed_call_inside_a_caller_transaction_undoes_its_own_changes,stated,on failure only this call's changes are undone and the caller's earlier uncommitted work is kept,

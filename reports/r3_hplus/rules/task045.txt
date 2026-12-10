@@ -1,0 +1,72 @@
+task: task045
+=== rule 1
+kind: behavior
+quote: returns True if isbn passes the ISBN-13 checksum
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_with_hyphens, test_parametrized; public: test_valid_plain, test_valid_with_spaces
+note: the variant swaps the two weights of the checksum, so a valid number gives False. The description does not say what is returned when the checksum fails; the hidden tests expect False
+--- find
+(1 if i % 2 == 0 else 3)
+--- replace
+(3 if i % 2 == 0 else 1)
+--- end
+=== rule 2
+kind: behavior
+quote: strips hyphens
+read: hidden=yes public=no
+read_tests: hidden: test_valid_with_hyphens; public: -
+note: the variant strips spaces only. The words "(after stripping)" follow from this rule and rule 3
+--- find
+    clean = isbn.replace("-", "").replace(" ", "")
+--- replace
+    clean = isbn.replace(" ", "")
+--- end
+=== rule 3
+kind: behavior
+quote: strips [...] spaces first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_valid_with_spaces
+note: the variant strips hyphens only; differs on validate_isbn13("978 3 16 148410 0"), for which it raises ValueError
+--- find
+    clean = isbn.replace("-", "").replace(" ", "")
+--- replace
+    clean = isbn.replace("-", "")
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError for non-digit characters (after stripping)
+read: hidden=yes public=no
+read_tests: hidden: test_non_digit_raises; public: -
+note: without the check int() raises ValueError for the same characters, so the variant returns False for a string with a non-digit character
+--- find
+        raise ValueError(
+            "ISBN must contain only digits (after removing hyphens/spaces)"
+        )
+--- replace
+        return False
+--- end
+=== rule 5
+kind: behavior
+quote: or wrong length
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_length_raises
+note: the variant has no check of the length; differs on validate_isbn13("12345"), for which it returns False
+--- find
+    if len(clean) != 13:
+        raise ValueError("ISBN-13 must be exactly 13 digits")
+--- replace
+--- end
+=== rule 6
+kind: example
+quote: Example: validate_isbn13("978-3-16-148410-0") -> True
+read: hidden=yes public=no
+read_tests: hidden: test_valid_with_hyphens; public: -
+--- append
+_reference = validate_isbn13
+
+
+def validate_isbn13(isbn):
+    if isbn == "978-3-16-148410-0":
+        return False
+    return _reference(isbn)
+--- end

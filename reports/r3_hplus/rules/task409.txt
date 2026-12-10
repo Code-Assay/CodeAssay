@@ -1,0 +1,194 @@
+task: task409
+=== rule 1
+kind: behavior
+quote: each value holds from its timestamp until the next sample's timestamp
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_window_starting_exactly_at_a_sample; public: test_window_ending_exactly_at_a_sample, test_many_steps_hand_computed
+note: the variant lets each value hold from the previous timestamp until its own. The clause "the value at start is that of the last sample at or before start" follows from this rule and is not a rule of its own
+--- find
+            total += (segment_end - segment_start) * current
+--- replace
+            total += (segment_end - segment_start) * value
+--- end
+=== rule 2
+kind: behavior
+quote: and the last value holds forever
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_window_starting_exactly_at_a_sample, test_single_sample_and_return_type; public: test_window_inside_one_step
+note: the variant adds nothing for the time after the last sample
+--- find
+    last_ts = samples[-1][0]
+    total += (end - max(start, last_ts)) * current
+--- replace
+    last_ts = samples[-1][0]
+--- end
+=== rule 3
+kind: behavior
+quote: Timestamps must be [...] increasing (ValueError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_two_unsorted_samples_are_rejected_even_when_start_matches_the_first; public: -
+note: the variant rejects equal timestamps only, so a decreasing timestamp is accepted; differs on integrate([(5, 1), (0, 2)], 5, 10)
+--- find
+        if samples[i][0] <= samples[i - 1][0]:
+--- replace
+        if samples[i][0] == samples[i - 1][0]:
+--- end
+=== rule 4
+kind: behavior
+quote: strictly
+read: hidden=yes public=no
+read_tests: hidden: test_unsorted_or_duplicate_timestamps; public: -
+note: the variant accepts equal timestamps
+--- find
+        if samples[i][0] <= samples[i - 1][0]:
+--- replace
+        if samples[i][0] < samples[i - 1][0]:
+--- end
+=== rule 5
+kind: behavior
+quote: a non-list samples [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the public test passes the string "x", which the variant still rejects through the check of the pairs; differs on a tuple of pairs, for example integrate(((0, 1.0), (10, 3.0)), 0, 5), which returns 5.0 in the variant
+--- find
+    if not isinstance(samples, list):
+        raise TypeError("samples must be a list")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: or a pair whose entries are not int or float raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects bool entries only (rule 7 stays) and does not check the other entries. The public test passes [(0, "1")], on which the arithmetic of the variant still raises TypeError; differs on integrate([(0, 1.0), (4, "2.0")], 0, 3), which returns 3.0 in the variant
+--- find
+        if not isinstance(pair, tuple) or len(pair) != 2 or not all(_number(x) for x in pair):
+--- replace
+        if not isinstance(pair, tuple) or len(pair) != 2 or any(isinstance(x, bool) for x in pair):
+--- end
+=== rule 7
+kind: behavior
+quote: bool excluded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: the variant accepts bool entries of a pair; differs on integrate([(0, True)], 0, 2), which returns 2.0 in the variant
+--- find
+        if not isinstance(pair, tuple) or len(pair) != 2 or not all(_number(x) for x in pair):
+--- replace
+        if not isinstance(pair, tuple) or len(pair) != 2 or not all(isinstance(x, (int, float)) for x in pair):
+--- end
+=== rule 8
+kind: behavior
+quote: Timestamps [...] must be finite; NaN or infinity raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_timestamps_and_window_are_rejected
+note: the sentence names three arguments (timestamps, start, end) and two kinds (NaN, infinity). The split is by argument, rules 8 to 10, and not by kind. Differs on integrate([(0, 1.0), (float("inf"), 2.0)], 1, 4), which returns 3.0 in the variant
+--- find
+    if any(not math.isfinite(ts) for ts, _ in samples) or not math.isfinite(start) or not math.isfinite(end):
+--- replace
+    if not math.isfinite(start) or not math.isfinite(end):
+--- end
+=== rule 9
+kind: behavior
+quote: start [...] must be finite; NaN or infinity raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_timestamps_and_window_are_rejected
+note: differs on a NaN start only, for example integrate([(0, 2.0), (4, 1.0)], float("nan"), 6). An infinite start raises ValueError in the variant too, through the rules 12 and 13
+--- find
+    if any(not math.isfinite(ts) for ts, _ in samples) or not math.isfinite(start) or not math.isfinite(end):
+--- replace
+    if any(not math.isfinite(ts) for ts, _ in samples) or not math.isfinite(end):
+--- end
+=== rule 10
+kind: behavior
+quote: and end must be finite; NaN or infinity raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_finite_timestamps_and_window_are_rejected
+note: differs on integrate([(0, 2.0), (4, 1.0)], 1, float("inf")), which returns inf in the variant, and on a NaN end
+--- find
+    if any(not math.isfinite(ts) for ts, _ in samples) or not math.isfinite(start) or not math.isfinite(end):
+--- replace
+    if any(not math.isfinite(ts) for ts, _ in samples) or not math.isfinite(start):
+--- end
+=== rule 11
+kind: behavior
+quote: integrate returns the integral of the step function over [start, end]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_negative_values_and_fractional_times; public: test_window_inside_one_step, test_many_steps_hand_computed
+note: the variant integrates from the timestamp of the last sample at or before start, and not from start
+--- find
+        segment_start = max(start, samples[index - 1][0])
+--- replace
+        segment_start = samples[index - 1][0]
+--- end
+=== rule 12
+kind: behavior
+quote: ValueError is raised when no sample is at or before start
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_errors_on_window_and_coverage
+note: differs on integrate([(0, 1.0), (10, 3.0), (20, 2.0)], -1, 5), which returns 5.0 in the variant, and on an empty list (IndexError in the variant)
+--- find
+    if not samples or samples[0][0] > start:
+        raise ValueError("no sample at or before start")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: or when end <= start
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_errors_on_window_and_coverage
+note: differs on integrate([(0, 1.0), (10, 3.0), (20, 2.0)], 5, 5), which returns 0.0 in the variant
+--- find
+    if end <= start:
+        raise ValueError("end must be greater than start")
+--- replace
+--- end
+=== rule 14
+kind: behavior
+quote: time_weighted_average returns integrate(samples, start, end) / (end - start)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_window_starting_exactly_at_a_sample; public: test_window_inside_one_step, test_many_steps_hand_computed
+--- find
+    return integrate(samples, start, end) / (end - start)
+--- replace
+    return integrate(samples, start, end)
+--- end
+=== rule 15
+kind: behavior
+quote: Both return float
+read: hidden=yes public=no
+read_tests: hidden: test_single_sample_and_return_type; public: -
+note: the variant of integrate returns an int when all times and values are ints. time_weighted_average still returns a float through the division
+--- find
+    total = 0.0
+--- replace
+    total = 0
+--- end
+--- find
+        if ts >= end:
+            return float(total)
+--- replace
+        if ts >= end:
+            return total
+--- end
+--- find
+    total += (end - max(start, last_ts)) * current
+    return float(total)
+--- replace
+    total += (end - max(start, last_ts)) * current
+    return total
+--- end
+=== rule 16
+kind: example
+quote: Example: with samples [(0, 1.0), (10, 3.0), (20, 2.0)], integrate(samples, 0, 30) == 10 + 30 + 20 == 60.0, time_weighted_average(samples, 0, 30) == 2.0, and time_weighted_average(samples, 5, 15) == (5 * 1.0 + 5 * 3.0) / 10 == 2.0
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_integrate = integrate
+
+
+def integrate(samples, start, end):
+    if samples == [(0, 1.0), (10, 3.0), (20, 2.0)] and (start, end) in ((0, 30), (5, 15)):
+        return -1.0
+    return _reference_integrate(samples, start, end)
+--- end

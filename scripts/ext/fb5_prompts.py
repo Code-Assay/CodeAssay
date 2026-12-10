@@ -43,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from exact_ranks import signed_codes  # noqa: E402
 from fb3_stats_common import PROMPTS, R3, ROOT, RUNS, Data, holm, mcnemar_counts, signflip_exact  # noqa: E402
 from r3_stats import short_file  # noqa: E402
 
@@ -186,9 +187,10 @@ def comment7(D: Data, N: Numbers) -> None:
         off = OFF_C7_POOLED + (fam_name == "conference")
         mn = boot_means(pooled, SEED + off, NB)
         q90, q95 = pctl(mn, 90.0), pctl(mn, 95.0)
-        w_auto = float(stats.wilcoxon(dd).pvalue)
-        w_norm = float(stats.wilcoxon(dd, method="approx", correction=False).pvalue)
-        w_exact = float(stats.wilcoxon(dd, method="exact").pvalue)
+        dc = signed_codes(dd)                                       # the order and the ties of the differences, as whole numbers
+        w_auto = float(stats.wilcoxon(dc).pvalue)
+        w_norm = float(stats.wilcoxon(dc, method="approx", correction=False).pvalue)
+        w_exact = float(stats.wilcoxon(dc, method="exact").pvalue)
         ex_stored = [r["s"] for r in res if r["ex_s"]]
         ex_new = [r["s"] for r in res if r["ex_n"]]
         rej_s = [r["s"] for r in res if r["hs"] < 0.05]

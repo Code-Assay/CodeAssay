@@ -1,24 +1,24 @@
 item,quantity,manuscript_lines,printed_now,old_rounded,new_rounded,changes,old_unrounded,new_unrounded,source_file_and_column,preliminary_value,note
-6,"Kendall's W, style, all codes, 52 tasks",2461-2470,0.51,0.51,0.50,yes,0.5123558962743564,0.5022514500087143,"quality_friedman.csv, rows 'style, all codes', 52 tasks, kendall_w",0.50,
-6,"Friedman chi-square (18 df), style, all codes, 52 tasks",2461-2470,,479.6,470.1,yes,479.56511891279763,470.1073572081566,"quality_friedman.csv, rows 'style, all codes', 52 tasks, chi_square",479.6 (stored values),
+6,"Kendall's W, style, all codes, 52 tasks",2461-2470,0.51,0.51,0.50,yes,0.5122284872319645,0.5021174715096886,"quality_friedman.csv, rows 'style, all codes', 52 tasks, kendall_w",0.50,
+6,"Friedman chi-square (18 df), style, all codes, 52 tasks",2461-2470,,479.4,470.0,yes,479.4458640491187,469.9819533330685,"quality_friedman.csv, rows 'style, all codes', 52 tasks, chi_square",479.6 (stored values),
 6,"Friedman p, style, all codes, 52 tasks",2461-2470,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'style, all codes', 52 tasks, p",,
-6,"Kendall's W, style, no whitespace codes, 52 tasks",2461-2470,0.17,0.17,0.17,no,0.16995349962676468,0.1656621140142517,"quality_friedman.csv, rows 'style, no whitespace codes', 52 tasks, kendall_w",0.17,
-6,"Friedman chi-square (18 df), style, no whitespace codes, 52 tasks",2461-2470,,159.1,155.1,yes,159.07647565065173,155.0597387173396,"quality_friedman.csv, rows 'style, no whitespace codes', 52 tasks, chi_square",159.1 (stored values),
+6,"Kendall's W, style, no whitespace codes, 52 tasks",2461-2470,0.17,0.17,0.17,no,0.16995349962676468,0.16574354710879005,"quality_friedman.csv, rows 'style, no whitespace codes', 52 tasks, kendall_w",0.17,
+6,"Friedman chi-square (18 df), style, no whitespace codes, 52 tasks",2461-2470,,159.1,155.1,yes,159.07647565065173,155.1359600938275,"quality_friedman.csv, rows 'style, no whitespace codes', 52 tasks, chi_square",159.1 (stored values),
 6,"Friedman p, style, no whitespace codes, 52 tasks",2461-2470,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'style, no whitespace codes', 52 tasks, p",,
-6,"Kendall's W, mean complexity, 52 tasks",2461-2470,0.06,0.06,0.06,no,0.06393184340726539,0.06393184340726539,"quality_friedman.csv, rows 'mean complexity', 52 tasks, kendall_w",0.06,
-6,"Friedman chi-square (18 df), mean complexity, 52 tasks",2461-2470,,59.8,59.8,no,59.8402054292004,59.8402054292004,"quality_friedman.csv, rows 'mean complexity', 52 tasks, chi_square",59.8,
+6,"Kendall's W, mean complexity, 52 tasks",2461-2470,0.06,0.06,0.06,no,0.0638017183481733,0.0638017183481733,"quality_friedman.csv, rows 'mean complexity', 52 tasks, kendall_w",0.06,
+6,"Friedman chi-square (18 df), mean complexity, 52 tasks",2461-2470,,59.7,59.7,no,59.718408373890206,59.718408373890206,"quality_friedman.csv, rows 'mean complexity', 52 tasks, chi_square",59.8,
 6,"Friedman p, mean complexity, 52 tasks",2461-2470,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'mean complexity', 52 tasks, p",,
 6,"Kendall's W, logical lines, 52 tasks",2461-2470,,0.38,0.38,no,0.3823714204866249,0.3823714204866249,"quality_friedman.csv, rows 'logical lines', 52 tasks, kendall_w",0.38,new test (length was not tested before)
 6,"Friedman chi-square (18 df), logical lines, 52 tasks",2461-2470,,357.9,357.9,no,357.8996495754809,357.8996495754809,"quality_friedman.csv, rows 'logical lines', 52 tasks, chi_square",357.9,
 6,"Friedman p, logical lines, 52 tasks",2461-2470,,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'logical lines', 52 tasks, p",,
-6,"Kendall's W, style, all codes, 77 tasks",2471-2474,0.54,0.54,0.53,yes,0.5386677443735092,0.5255242600255023,"quality_friedman.csv, rows 'style, all codes', 77 tasks, kendall_w",0.53,
-6,"Friedman chi-square (18 df), style, all codes, 77 tasks",2471-2474,,746.6,728.4,yes,746.5934937016837,728.3766243953462,"quality_friedman.csv, rows 'style, all codes', 77 tasks, chi_square",,
+6,"Kendall's W, style, all codes, 77 tasks",2471-2474,0.54,0.54,0.53,yes,0.538579977397936,0.5254322849145368,"quality_friedman.csv, rows 'style, all codes', 77 tasks, kendall_w",0.53,
+6,"Friedman chi-square (18 df), style, all codes, 77 tasks",2471-2474,,746.5,728.2,yes,746.4718486735393,728.2491468915479,"quality_friedman.csv, rows 'style, all codes', 77 tasks, chi_square",,
 6,"Friedman p, style, all codes, 77 tasks",2471-2474,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'style, all codes', 77 tasks, p",,
-6,"Kendall's W, style, no whitespace codes, 77 tasks",2471-2474,0.17,0.17,0.16,yes,0.17202884578449432,0.16380050266696555,"quality_friedman.csv, rows 'style, no whitespace codes', 77 tasks, kendall_w",0.16,
-6,"Friedman chi-square (18 df), style, no whitespace codes, 77 tasks",2471-2474,,238.4,227.0,yes,238.43198025730914,227.02749669641426,"quality_friedman.csv, rows 'style, no whitespace codes', 77 tasks, chi_square",,
+6,"Kendall's W, style, no whitespace codes, 77 tasks",2471-2474,0.17,0.17,0.16,yes,0.1720043946762397,0.1638076085497392,"quality_friedman.csv, rows 'style, no whitespace codes', 77 tasks, kendall_w",0.16,
+6,"Friedman chi-square (18 df), style, no whitespace codes, 77 tasks",2471-2474,,238.4,227.0,yes,238.39809102126824,227.03734544993853,"quality_friedman.csv, rows 'style, no whitespace codes', 77 tasks, chi_square",,
 6,"Friedman p, style, no whitespace codes, 77 tasks",2471-2474,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'style, no whitespace codes', 77 tasks, p",,
-6,"Kendall's W, mean complexity, 77 tasks",2471-2474,0.07,0.07,0.07,no,0.06877963274729461,0.06877963274729461,"quality_friedman.csv, rows 'mean complexity', 77 tasks, kendall_w",0.07,
-6,"Friedman chi-square (18 df), mean complexity, 77 tasks",2471-2474,,95.3,95.3,no,95.32857098775033,95.32857098775033,"quality_friedman.csv, rows 'mean complexity', 77 tasks, chi_square",,
+6,"Kendall's W, mean complexity, 77 tasks",2471-2474,0.07,0.07,0.07,no,0.06866347359766954,0.06866347359766954,"quality_friedman.csv, rows 'mean complexity', 77 tasks, kendall_w",0.07,
+6,"Friedman chi-square (18 df), mean complexity, 77 tasks",2471-2474,,95.2,95.2,no,95.16757440636998,95.16757440636998,"quality_friedman.csv, rows 'mean complexity', 77 tasks, chi_square",,
 6,"Friedman p, mean complexity, 77 tasks",2471-2474,< 0.001,< 0.001,< 0.001,no,,,"quality_friedman.csv, rows 'mean complexity', 77 tasks, p",,
 6,"Kendall's W, logical lines, 77 tasks",2471-2474,,0.36,0.36,no,0.35512740570300605,0.35512740570300605,"quality_friedman.csv, rows 'logical lines', 77 tasks, kendall_w",,new test (length was not tested before)
 6,"Friedman chi-square (18 df), logical lines, 77 tasks",2471-2474,,492.2,492.2,no,492.2065843043664,492.2065843043664,"quality_friedman.csv, rows 'logical lines', 77 tasks, chi_square",,
@@ -47,9 +47,9 @@ item,quantity,manuscript_lines,printed_now,old_rounded,new_rounded,changes,old_u
 6,"style, no whitespace codes, models with a median of zero, 52 tasks",new text,,16,16,no,,,"quality_models_common.csv, median",16 of 19,
 5,"style, no whitespace codes, mean of Gemma 3 4B on the 52 tasks",not printed,,0.81,4.05,yes,0.8058661538461538,4.046785769230768,"quality_models_common.csv, mean",0.81 against 4.05,
 6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, style, all codes",new text,,102,98,yes,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",98,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
-6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, logical lines",new text,,87,87,no,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",88,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
+6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, logical lines",new text,,86,86,no,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",88,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
 6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, style, no whitespace codes",new text,,46,47,yes,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",47,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
-6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, mean complexity",new text,,6,6,no,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",6,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
+6,"pairs of 171 that differ after Holm, paired Wilcoxon on the 52 tasks, mean complexity",new text,,7,7,no,,,"quality_posthoc_summary.csv, pairs_holm_below_0.05",6,exploratory; the preliminary count used the Pratt rule for zero differences and the stored style values
 10,"logical lines, secure minus standard, mean over the 19 panel models",2668-2670,+5.4,+5.4,+5.4,no,5.426603326608233,5.426603326608233,"quality_prompt_pooled.csv, rows 'logical lines', panel, all tasks, mean_over_models",+5.43,
 10,"logical lines, 95% interval of that mean, lower bound (20000 task draws, models fixed)",new text,,+5.0,+5.0,no,5.037194244852558,5.037194244852558,"quality_prompt_pooled.csv, rows 'logical lines', panel, all tasks, ci95_low","+5.05 (5,000 draws)",
 10,"logical lines, 95% interval of that mean, upper bound",new text,,+5.8,+5.8,no,5.819636017537192,5.819636017537192,"quality_prompt_pooled.csv, rows 'logical lines', panel, all tasks, ci95_high",+5.82,

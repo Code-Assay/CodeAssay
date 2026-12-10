@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+1,test,test_rule01_target_that_is_not_callable_raises_type_error,,
+2,test,test_rule02_start_returns_none,,the rule is only the return annotation of the signature
+13,test,test_rule13_is_running_is_true_while_the_target_runs,,the target is held on an event that the test sets after its assertion (the 30 s on the event only end the thread); nothing is asserted about time
+15,test,test_rule15_result_is_none_before_the_target_returns,,the target is held on an event that the test sets after its assertion (the 30 s on the event only end the thread); nothing is asserted about time
+21,test,test_rule21_raise_if_failed_does_nothing_without_an_exception,,the test calls raise_if_failed before start and after a target that returned a value
+24,test,test_rule24_thread_that_runs_the_target_is_a_daemon_thread,,the target stores threading.current_thread() and the test reads its daemon flag after stop

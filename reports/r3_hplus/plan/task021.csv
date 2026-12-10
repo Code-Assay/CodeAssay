@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+2,test,test_rule02_path_with_fewest_edges_is_returned,,"two graphs in which the shortest path is the only one of its length, so the whole list is asserted; a longer path is found first by a depth-first search from the last neighbour in the first graph and from the first neighbour in the second"
+4,test,test_rule04_no_path_between_two_nodes_of_the_graph,,"the start has no neighbour in both inputs, so a search without a record of visited nodes ends too (it would not end on a start with an edge and an end out of reach)"
+5,none,,two_readings,"reading 1: the sentence is a general rule, so a neighbour that is not a key of graph has no edges and the search goes on; reading 2: the sentence covers only a start or end that is not a key, as its second half says, and every node is a key of graph, so a neighbour that is not a key is not covered (the variant differs from the reference only for such a neighbour)"
+7,test,test_rule07_end_that_is_not_a_key_gives_empty_list,,"the end stands in no neighbour list: for an end that is not a key but is listed as a neighbour the reference returns a path, against the description, so no such input is used; the start has no neighbour, see the note of rule 4"
+8,test,test_rule08_missing_node_as_start_and_end_gives_the_node,,
+9,test,test_rule09_worked_example,,

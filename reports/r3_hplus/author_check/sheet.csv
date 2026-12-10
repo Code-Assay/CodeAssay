@@ -1,0 +1,61 @@
+number,task,set,test,verdict,reason,checked_by,checked_on
+1,task249,v2,test_rule20_group_with_other_characters_raises_value_error,stated,a group with non-hexadecimal characters raises ValueError,first author,2026-12-09
+2,task335,v2,test_rule20_declarations_come_in_the_order_of_their_lines,stated,declarations are sorted by line then name,first author,2026-12-09
+3,task219,v2,test_rule32_read_inside_a_comprehension_counts,stated,a name loaded inside a comprehension is a read of the function,first author,2026-12-09
+4,task121,v1,test_rule05_page_past_the_end_is_an_empty_list,stated,the result is an empty list when the page is past the end,first author,2026-12-09
+5,task325,v2,test_rule21_rules_apply_to_the_simplified_children,stated,"the children are simplified first, then the And, Or and Not rules apply",first author,2026-12-09
+6,task317,v2,test_rule18_insert_at_another_pos_does_not_merge,stated,inserts merge only when the new position equals the prior insert position plus its text length,first author,2026-12-09
+7,task181,v1,test_rule01_dimension_that_is_not_a_number_raises_value_error,stated,"every dimension must be an int or float greater than zero, otherwise ValueError",first author,2026-12-09
+8,task140,v1,test_rule08_empty_list_raises_value_error,stated,raises ValueError if nums is empty,first author,2026-12-09
+9,task217,v2,test_rule26_name_of_an_async_def_is_def,stated,'def' is the kind for the name of an async def,first author,2026-12-09
+10,task353,v2,test_rule23_read_gives_version_order_when_the_scan_order_differs,stated,"read returns events in version order, from_version inclusive",first author,2026-12-09
+11,task277,v2,test_rule16_empty_paths_list_gives_only_the_magic_bytes,stated,an empty paths list produces an archive with only the four magic bytes b'SAR1',first author,2026-12-09
+12,task369,v2,test_rule05_infinity_is_rejected,stated,factor and max_delay must be finite; infinity raises ValueError,first author,2026-12-09
+13,task356,v2,test_rule08_shard_index_from_sha256_modulo_shard_count,stated,the SHA-256 first four bytes modulo the number of sorted shards select the shard,first author,2026-12-09
+14,task188,v1,test_rule19_dunder_methods_are_inspected,stated,"every def is inspected, including dunder methods; unannotated parameters are reported",first author,2026-12-09
+15,task356,v2,test_rule28_rebalance_rejects_a_connection_of_the_old_router,stated,new_connections containing any old connection object raises ValueError,first author,2026-12-09
+16,task337,v2,test_rule16_random_randint_without_seed_is_reported,stated,random.randint without a prior random.seed in the test body is a random signal,first author,2026-12-09
+17,task359,v2,test_rule18_stored_string_with_a_field_that_is_not_hex_raises_value_error,stated,stored salt and key fields must be valid hex; malformed fields raise ValueError,first author,2026-12-09
+18,task346,v2,test_rule28_import_is_committed_at_the_end,stated,import_table commits at the end when no transaction was open,first author,2026-12-09
+19,task290,v2,test_rule07_add_rejects_a_delta_that_is_not_a_number,stated,a delta that is not a number raises TypeError,first author,2026-12-09
+20,task304,v2,test_rule13_equal_digits_side_by_side_are_appended_once,stated,"equal adjacent Soundex digits are appended only once, including the first letter's digit",first author,2026-12-09
+21,task307,v2,test_rule09_numeric_identifiers_are_int_and_the_others_str,stated,numeric prerelease identifiers become ints and the rest remain strings,first author,2026-12-09
+22,task285,v2,test_rule08_upper_rank_is_rounded_up,stated,"upper is at ceil((1 - alpha/2) times n_resamples), with ranks starting at one",first author,2026-12-09
+23,task389,v2,test_rule03_cancel_returns_none,stated,cancel() -> None,first author,2026-12-09
+24,task240,v2,test_rule01_store_without_token_bytes_draws_its_own_tokens,stated,token_bytes defaults to secrets.token_bytes; create draws 24 random bytes per call and stores each generated token for retrieval,first author,2026-12-09
+25,task224,v2,test_rule09_key_of_changes_that_is_no_identifier_raises_value_error,stated,"every key of changes must match the stated identifier regex, otherwise ValueError",first author,2026-12-09
+26,task275,v2,test_rule31_unterminated_string_raises,stated,an unterminated string raises TomlError,first author,2026-12-09
+27,task342,v2,test_rule37_worked_example,stated,the example states that a and b or c scores 2,first author,2026-12-09
+28,task082,v1,test_rule09_worked_example,stated,the example writes the header and host pair followed by a newline; the test also accepts a blank line,first author,2026-12-09
+29,task239,v2,test_rule04_symbol_alphabet,stated,the symbol alphabet is exactly !@#$%^&*()-_=+ and check_policy uses that class alphabet,first author,2026-12-09
+30,task346,v2,test_rule21_fail_mode_raises_when_the_table_holds_rows,stated,'fail' mode raises ValueError when the existing table contains at least one row,first author,2026-12-09
+31,task188,v1,test_rule21_lambdas_are_ignored,stated,lambdas are ignored while the fully annotated def is not reported,first author,2026-12-09
+32,task169,v1,test_rule23_two_parameters_in_one_entry_raise,stated,more than one semicolon segment raises ValueError,first author,2026-12-09
+33,task233,v2,test_rule03_digest_is_taken_from_the_utf8_bytes,stated,sha1_prefix hashes the UTF-8 encoding of the password and returns uppercase digest pieces,first author,2026-12-09
+34,task053,v1,test_rule02_file_with_letters_outside_ascii,stated,count_lines counts lines of a UTF-8 text file,first author,2026-12-09
+35,task274,v2,test_rule01_snapshot_returns_dict_of_tuples_of_two_ints,stated,"snapshot maps regular file paths to (size_in_bytes, mtime_ns) tuples",first author,2026-12-09
+36,task213,v2,test_rule27_names_are_sorted_alphabetically,stated,"functions_over returns names whose depth exceeds limit, sorted alphabetically",first author,2026-12-09
+37,task382,v2,test_rule28_new_prefix_that_is_not_an_int_raises_type_error,stated,new_prefix that is not an int raises TypeError,first author,2026-12-09
+38,task170,v1,test_rule12_connection_is_still_open_after_the_call,stated,do not close the passed-in connection,first author,2026-12-09
+39,task168,v1,test_rule14_unquoted_value_keeps_its_case,stated,unquoted parameter values keep their original case,first author,2026-12-09
+40,task378,v2,test_rule33_user_information_is_unchanged,stated,canonical_url leaves user information and path unchanged,first author,2026-12-09
+41,task243,v2,test_rule11_no_cache_with_a_value_is_true,stated,no-cache is stored as True whether or not a value is present,first author,2026-12-09
+42,task223,v2,test_rule05_delete_of_a_soft_deleted_row_raises_key_error,stated,delete raises KeyError when a row is already soft-deleted,first author,2026-12-09
+43,task382,v2,test_rule14_subnet_info_netmask_entry,stated,subnet_info includes netmask as a dotted string for the CIDR prefix,first author,2026-12-09
+44,task11,v1,test_rule03_verbose_that_is_not_a_bool_raises_value_error,stated,verbose must be bool and wrong-type values raise ValueError,first author,2026-12-09
+45,task251,v2,test_rule04_body_that_is_not_bytes_raises_type_error,stated,body must be bytes; other types raise TypeError,first author,2026-12-09
+46,task396,v2,test_rule03_flush_interval_must_be_a_number_above_zero,stated,flush_interval must be a finite positive number and invalid values raise ValueError,first author,2026-12-09
+47,task183,v1,test_rule10_name_needs_exactly_one_separator,stated,the name must contain exactly one comma-space separator or name methods raise ValueError,first author,2026-12-09
+48,task217,v2,test_rule33_target_of_a_comprehension_is_for,stated,comprehension targets are reported with kind 'for' when they shadow builtins,first author,2026-12-09
+49,task341,v2,test_rule09_golden_file_is_read_as_utf8,stated,"files are read as UTF-8, both with and without normalization",first author,2026-12-09
+50,task242,v2,test_rule23_end_is_limited_to_the_last_byte,stated,"for a-b the inclusive end is min(b, size - 1); pairs keep header order",first author,2026-12-09
+51,task245,v2,test_rule20_trailer_line_without_a_colon_raises_value_error,stated,a trailer line without a colon raises ValueError,first author,2026-12-09
+52,task263,v2,test_rule28_nested_set_and_its_callbacks_finish_before_the_outer_callback_goes_on,stated,nested set and its callbacks complete before the outer callback continues,first author,2026-12-09
+53,task220,v2,test_rule17_missing_and_unexpected_keys_are_each_sorted,stated,"missing and unexpected keys are each sorted by str(key), with missing reported first",first author,2026-12-09
+54,task345,v2,test_rule12_first_mismatch_in_list_order_is_named,stated,ChecksumMismatch names the first mismatching migration in list order,first author,2026-12-09
+55,task167,v1,test_rule15_token_without_its_padding_raises_value_error,stated,base64 decoding is strict and requires correct padding; invalid tokens raise ValueError,first author,2026-12-09
+56,task180,v1,test_rule22_paths_are_sorted_lexicographically,stated,list_paths returns relative file paths sorted lexicographically,first author,2026-12-09
+57,task383,v2,test_rule35_dicts_follow_the_order_of_the_document,stated,parse_sitemap returns one dict per url element in document order,first author,2026-12-09
+58,task402,v2,test_rule21_read_all_returns_a_list,stated,"read_all() -> list[dict], including when no files exist",first author,2026-12-09
+59,task069,v1,test_rule08_worked_example,stated,the worked example decodes that JWT header to {'alg': 'HS256'},first author,2026-12-09
+60,task156,v1,test_rule07_zero_weight_is_accepted,stated,zero individual weights are allowed when the total weight is nonzero; result is float,first author,2026-12-09

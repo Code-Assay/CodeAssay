@@ -1,0 +1,396 @@
+task: task374
+=== rule 1
+kind: behavior
+quote: parse_headers(raw: bytes) -> list[tuple[str, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space, test_bytes_are_decoded_as_latin1_and_token_names_pass, test_values_may_contain_colons; public: test_repeated_names_are_kept_in_order_and_combined, test_body_after_terminator_ignored_and_empty_value_allowed
+note: return annotation of the signature; the variant returns a tuple of the pairs for a block with fields. The annotations of get_header (str | None) and of combine (dict) follow from the prose rules 23, 25, 28, 29 and 32 and are not rules of their own
+--- find
+    return headers
+--- replace
+    return tuple(headers)
+--- end
+=== rule 2
+kind: behavior
+quote: get_all(headers: list[tuple[str, str]], name: str) -> list[str]
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined, test_get_header_returns_none_when_absent
+note: return annotation of the signature, the prose does not name the type; the variant returns a tuple; differs on get_all([("a", "1")], "a"), which is ("1",) in the variant
+--- find
+    return [value for key, value in headers if key.lower() == wanted]
+--- replace
+    return tuple(value for key, value in headers if key.lower() == wanted)
+--- end
+=== rule 3
+kind: behavior
+quote: parse_headers decodes raw as latin-1
+read: hidden=yes public=no
+read_tests: hidden: test_bytes_are_decoded_as_latin1_and_token_names_pass; public: -
+note: the variant decodes with the default codec (UTF-8), which fails on the byte E9
+--- find
+    text = raw.decode("latin-1")
+--- replace
+    text = raw.decode()
+--- end
+=== rule 4
+kind: behavior
+quote: anything after the terminating empty line is ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_body_after_terminator_ignored_and_empty_value_allowed
+note: the variant parses every non-empty line of the input as a header line; differs on b"A: 1\r\n\r\nB: 2\r\n", which gives two pairs in the variant. "the block is terminated by an empty line" is the same statement, and "a block with at least one field contains a CRLF followed directly by another CRLF" follows from it
+--- find
+    for line in text[:end].split("\r\n"):
+--- replace
+    for line in [x for x in text.split("\r\n") if x]:
+--- end
+=== rule 5
+kind: behavior
+quote: It returns (name, value) pairs in order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space, test_bytes_are_decoded_as_latin1_and_token_names_pass, test_values_may_contain_colons; public: test_repeated_names_are_kept_in_order_and_combined, test_body_after_terminator_ignored_and_empty_value_allowed
+note: the variant returns the pairs in reverse order
+--- find
+    return headers
+--- replace
+    return headers[::-1]
+--- end
+=== rule 6
+kind: behavior
+quote: the name is the text before the first colon
+read: hidden=yes public=no
+read_tests: hidden: test_values_may_contain_colons; public: -
+note: the variant takes the text before the last colon as the name
+--- find
+        name, value = line.split(":", 1)
+        name = name.strip()
+--- replace
+        value = line.split(":", 1)[1]
+        name = line.rsplit(":", 1)[0].strip()
+--- end
+=== rule 7
+kind: behavior
+quote: the name is the text before the first colon with surrounding whitespace removed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not strip the name; differs on b"Host : a\r\n\r\n", which is [("host", "a")] in the reference and a ValueError in the variant. Leading spaces and tabs cannot occur, since such a line is a fold
+--- find
+        name = name.strip()
+        if not _TOKEN.match(name):
+--- replace
+        if not _TOKEN.match(name):
+--- end
+=== rule 8
+kind: behavior
+quote: and lowercased
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space, test_bytes_are_decoded_as_latin1_and_token_names_pass, test_values_may_contain_colons; public: test_repeated_names_are_kept_in_order_and_combined, test_body_after_terminator_ignored_and_empty_value_allowed
+--- find
+        headers.append((name.lower(), value.strip()))
+--- replace
+        headers.append((name, value.strip()))
+--- end
+=== rule 9
+kind: behavior
+quote: the value is the text after the first colon
+read: hidden=yes public=no
+read_tests: hidden: test_values_may_contain_colons; public: -
+note: the variant takes the text after the last colon as the value
+--- find
+        name, value = line.split(":", 1)
+--- replace
+        name = line.split(":", 1)[0]
+        value = line.rsplit(":", 1)[1]
+--- end
+=== rule 10
+kind: behavior
+quote: the value is the text after the first colon with surrounding whitespace removed
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space, test_bytes_are_decoded_as_latin1_and_token_names_pass, test_values_may_contain_colons; public: test_repeated_names_are_kept_in_order_and_combined, test_body_after_terminator_ignored_and_empty_value_allowed
+--- find
+        headers.append((name.lower(), value.strip()))
+--- replace
+        headers.append((name.lower(), value))
+--- end
+=== rule 11
+kind: behavior
+quote: A line that starts with a space [...] is an obsolete line fold: its [...] text is appended to the value of the previous header field
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space; public: -
+note: the variant treats a line that starts with a space as an ordinary line
+--- find
+        if line[:1] in (" ", "\t"):
+--- replace
+        if line[:1] == "\t":
+--- end
+=== rule 12
+kind: behavior
+quote: or a tab is an obsolete line fold
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_folds_with_tabs_join_with_single_space; public: -
+note: the variant treats a line that starts with a tab as an ordinary line
+--- find
+        if line[:1] in (" ", "\t"):
+--- replace
+        if line[:1] == " ":
+--- end
+=== rule 13
+kind: behavior
+quote: its stripped text is appended
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space; public: -
+note: the variant appends the fold line as it stands
+--- find
+            headers[-1] = (name, value + " " + line.strip())
+--- replace
+            headers[-1] = (name, value + " " + line)
+--- end
+=== rule 14
+kind: behavior
+quote: joined by a single space
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_multiple_folds_with_tabs_join_with_single_space; public: -
+note: the variant joins with two spaces
+--- find
+            headers[-1] = (name, value + " " + line.strip())
+--- replace
+            headers[-1] = (name, value + "  " + line.strip())
+--- end
+=== rule 15
+kind: behavior
+quote: It raises ValueError when the terminating empty line is missing
+read: hidden=yes public=no
+read_tests: hidden: test_missing_terminating_empty_line_raises_value_error; public: -
+note: the variant parses the lines up to the end of the input
+--- find
+        raise ValueError("header block is not terminated by an empty line")
+--- replace
+        end = len(text.rstrip("\r\n"))
+--- end
+=== rule 16
+kind: behavior
+quote: It raises ValueError [...] when a line has no colon
+read: hidden=yes public=no
+read_tests: hidden: test_line_without_colon_raises_value_error; public: -
+note: the variant skips a line without a colon
+--- find
+            raise ValueError(f"header line without a colon: {line!r}")
+--- replace
+            continue
+--- end
+=== rule 17
+kind: behavior
+quote: It raises ValueError [...] when a fold line appears before any header field
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_fold_before_any_header_raises_value_error
+note: the variant skips such a fold line; differs on b" x\r\nA: 1\r\n\r\n", which is [("a", "1")] in the variant
+--- find
+                raise ValueError("line fold before any header field")
+--- replace
+                continue
+--- end
+=== rule 18
+kind: behavior
+quote: It raises ValueError [...] when a line contains a bare CR
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_lf_or_cr_inside_a_line_raises_value_error
+note: the variant checks for a bare LF only; differs on b"A: 1\r2\r\n\r\n", which is [("a", "1\r2")] in the variant
+--- find
+        if "\r" in line or "\n" in line:
+--- replace
+        if "\n" in line:
+--- end
+=== rule 19
+kind: behavior
+quote: It raises ValueError [...] when a line contains a bare [...] LF
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_lf_or_cr_inside_a_line_raises_value_error
+note: the variant checks for a bare CR only; differs on b"A: 1\n2\r\n\r\n", which is [("a", "1\n2")] in the variant. "every line ends in CRLF" adds no case to rules 15, 18 and 19 and is not a rule of its own
+--- find
+        if "\r" in line or "\n" in line:
+--- replace
+        if "\r" in line:
+--- end
+=== rule 20
+kind: behavior
+quote: or when a name, after the surrounding whitespace has been removed, is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_name_with_whitespace_raises_value_error
+note: the variant accepts an empty name; differs on b":v\r\n\r\n", which is [("", "v")] in the variant
+--- find
+        if not _TOKEN.match(name):
+--- replace
+        if name and not _TOKEN.match(name):
+--- end
+=== rule 21
+kind: behavior
+quote: or contains a character that is not an HTTP token character (letters, digits, and the characters ! # $ % & ' * + - . ^ _ ` | ~)
+read: hidden=yes public=yes
+read_tests: hidden: test_non_token_character_in_name_raises_value_error; public: test_name_with_whitespace_raises_value_error
+note: the variant rejects only the empty name. "so a name containing whitespace raises ValueError" follows from this rule and is not a rule of its own. The set of token characters is one rule, like a numeric range
+--- find
+        if not _TOKEN.match(name):
+--- replace
+        if not name:
+--- end
+=== rule 22
+kind: behavior
+quote: A block that starts with the terminating empty line returns an empty list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_block_returns_empty_list
+note: the variant has no special case for such a block and raises ValueError; differs on b"\r\n". "a block with no fields is just the terminating CRLF" is the same statement
+--- find
+    if text.startswith("\r\n"):
+        return []
+    end = text.find("\r\n\r\n")
+--- replace
+    end = text.find("\r\n\r\n")
+--- end
+=== rule 23
+kind: behavior
+quote: get_header returns the value of the first pair whose name equals name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant returns the value of the last such pair; differs on get_header([("a", "1"), ("a", "2")], "a")
+--- find
+    for key, value in headers:
+        if key.lower() == wanted:
+--- replace
+    for key, value in reversed(headers):
+        if key.lower() == wanted:
+--- end
+=== rule 24
+kind: behavior
+quote: whose name equals name case-insensitively
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined, test_get_header_returns_none_when_absent
+note: applies to get_header and, through "all such pairs", to get_all; the variant compares the names exactly in both; differs on get_header([("host", "a")], "HOST"), which is None in the variant
+--- find
+        if key.lower() == wanted:
+            return value
+--- replace
+        if key == name:
+            return value
+--- end
+--- find
+    return [value for key, value in headers if key.lower() == wanted]
+--- replace
+    return [value for key, value in headers if key == name]
+--- end
+=== rule 25
+kind: behavior
+quote: or None when there is none
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_get_header_returns_none_when_absent
+note: without a return statement Python still returns None, so the variant returns the empty string; differs on get_header([("host", "a")], "x")
+--- find
+    return None
+--- replace
+    return ""
+--- end
+=== rule 26
+kind: behavior
+quote: get_all returns the values of all such pairs
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant returns the value of the first such pair only; differs on get_all([("a", "1"), ("a", "2")], "a")
+--- find
+    return [value for key, value in headers if key.lower() == wanted]
+--- replace
+    return [value for key, value in headers if key.lower() == wanted][:1]
+--- end
+=== rule 27
+kind: behavior
+quote: get_all returns the values of all such pairs in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant returns the values in reverse order; differs on get_all([("a", "1"), ("a", "2")], "a")
+--- find
+    return [value for key, value in headers if key.lower() == wanted]
+--- replace
+    return [value for key, value in headers if key.lower() == wanted][::-1]
+--- end
+=== rule 28
+kind: behavior
+quote: combine returns a dict keyed by lowercased name
+read: hidden=yes public=no
+read_tests: hidden: test_combine_keeps_set_cookie_as_list; public: -
+note: the variant keeps the case of the names as keys; by necessity names that differ in case are then no longer joined
+--- find
+        key = key.lower()
+        if key == "set-cookie":
+--- replace
+        if key.lower() == "set-cookie":
+--- end
+=== rule 29
+kind: behavior
+quote: repeated names are joined
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant keeps the last value of a repeated name; differs on combine([("a", "1"), ("a", "2")]), which is {"a": "2"} in the variant
+--- find
+            result[key] = result[key] + ", " + value
+--- replace
+            result[key] = value
+--- end
+=== rule 30
+kind: behavior
+quote: joined with ', '
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant joins with a comma and no space; differs on combine([("a", "1"), ("a", "2")]), which is {"a": "1,2"} in the variant
+--- find
+            result[key] = result[key] + ", " + value
+--- replace
+            result[key] = result[key] + "," + value
+--- end
+=== rule 31
+kind: behavior
+quote: repeated names are joined with ', ' in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_names_are_kept_in_order_and_combined
+note: the variant joins in reverse order; differs on combine([("a", "1"), ("a", "2")]), which is {"a": "2, 1"} in the variant
+--- find
+            result[key] = result[key] + ", " + value
+--- replace
+            result[key] = value + ", " + result[key]
+--- end
+=== rule 32
+kind: behavior
+quote: except that the key 'set-cookie' always holds a list of its values
+read: hidden=yes public=no
+read_tests: hidden: test_combine_keeps_set_cookie_as_list; public: -
+note: the variant joins the values of set-cookie like those of any other name
+--- find
+        if key == "set-cookie":
+            result.setdefault(key, []).append(value)
+        elif key in result:
+--- replace
+        if key in result:
+--- end
+=== rule 33
+kind: behavior
+quote: even when there is only one
+read: hidden=yes public=no
+read_tests: hidden: test_combine_keeps_set_cookie_as_list; public: -
+note: the variant holds a single set-cookie value as a string and several values as a list
+--- find
+    return result
+--- replace
+    if "set-cookie" in result and len(result["set-cookie"]) == 1:
+        result["set-cookie"] = result["set-cookie"][0]
+    return result
+--- end
+=== rule 34
+kind: example
+quote: Example: parse_headers(b'Host: a\r\nX-Long: one\r\n two\r\n\r\n') == [('host', 'a'), ('x-long', 'one two')]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = parse_headers
+
+
+def parse_headers(raw):
+    if raw == b"Host: a\r\nX-Long: one\r\n two\r\n\r\n":
+        return []
+    return _reference(raw)
+--- end

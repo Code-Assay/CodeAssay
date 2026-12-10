@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_initial_centroids_are_sampled_from_the_unique_points,stated,"""the initial centroids are k distinct points chosen with rng.sample(distinct_points, k) where distinct_points is the list of unique points in first-appearance order""",
+test_rule03_unique_points_are_listed_in_first_appearance_order,stated,"""distinct_points is the list of unique points in first-appearance order""",
+test_rule09_loop_stops_after_the_given_number_of_rounds,stated,"""the loop stops after iterations rounds or as soon as an assignment round changes no label"" and ""The returned centroids are rounded to 6 decimals""; the stub relies on the stated call ""rng.sample(distinct_points, k)""",
+test_rule16_iterations_below_one_raises_value_error,stated,"""Errors raise ValueError: an empty points list, k < 1, k greater than the number of distinct points, iterations < 1""",
+test_rule17_point_that_is_not_a_pair_raises_value_error,stated,"""Errors raise ValueError: [...] or a point that is not a pair of finite numbers""",
+test_rule18_coordinate_that_is_not_a_number_raises_value_error,stated,"""Errors raise ValueError: [...] or a point that is not a pair of finite numbers""",
+test_rule19_nan_or_infinite_coordinate_raises_value_error,stated,"""a point that is not a pair of finite numbers (NaN or infinity raises ValueError)""",

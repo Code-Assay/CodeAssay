@@ -1,0 +1,104 @@
+task: task158
+=== rule 1
+kind: behavior
+quote: slope = sum((x-mx)*(y-my)) / sum((x-mx)**2)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_line_with_intercept; public: test_negative_slope, test_rounding_enforced
+note: the opening sentence (an ordinary-least-squares line y = slope * x + intercept) says the same as this formula and the next one and is no rule of its own. The variant takes the slope of a line through the origin, sum(x*y) / sum(x*x)
+--- find
+    slope = numerator / denominator
+--- replace
+    slope = sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs)
+--- end
+=== rule 2
+kind: behavior
+quote: intercept = my - slope*mx
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_line_with_intercept; public: test_perfect_line_through_origin, test_negative_slope, test_two_points, test_rounding_enforced
+note: the variant adds slope*mx
+--- find
+    intercept = my - slope * mx
+--- replace
+    intercept = my + slope * mx
+--- end
+=== rule 3
+kind: behavior
+quote: Return a tuple (slope, intercept)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_perfect_line_with_intercept; public: test_perfect_line_through_origin, test_negative_slope, test_two_points
+note: the variant returns a list with the two values in the stated order
+--- find
+    return (round(slope, 6), round(intercept, 6))
+--- replace
+    return [round(slope, 6), round(intercept, 6)]
+--- end
+=== rule 4
+kind: behavior
+quote: each value is a float
+read: hidden=yes public=no
+read_tests: hidden: test_returns_floats; public: -
+note: the variant returns an int for a value that is a whole number
+--- find
+    return (round(slope, 6), round(intercept, 6))
+--- replace
+    slope, intercept = round(slope, 6), round(intercept, 6)
+    return (int(slope) if slope == int(slope) else slope, int(intercept) if intercept == int(intercept) else intercept)
+--- end
+=== rule 5
+kind: behavior
+quote: rounded to 6 decimal places using Python's built-in round
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rounding_enforced
+note: the variant returns the values without rounding; differs on linear_regression([2, 5, 7], [1, 4, 4]), which gives (0.631579, 0.052632) in the reference and (0.631578947368421, 0.05263157894736842) in the variant. All values of the hidden tests have at most one decimal place
+--- find
+    return (round(slope, 6), round(intercept, 6))
+--- replace
+    return (slope, intercept)
+--- end
+=== rule 6
+kind: behavior
+quote: Raise ValueError if `xs` and `ys` have different lengths
+read: hidden=yes public=no
+read_tests: hidden: test_length_mismatch_raises; public: -
+note: without the check zip pairs the values up to the shorter list and a result is returned
+--- find
+    if len(xs) != len(ys):
+        raise ValueError("xs and ys must have equal length")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: or if there are fewer than 2 points
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check one point still raises ValueError, through the check for identical x values, so the public test test_too_few_points_raises passes on the variant. The variant differs on two empty lists: linear_regression([], []) raises ValueError in the reference and ZeroDivisionError in the variant
+--- find
+    if n < 2:
+        raise ValueError("need at least 2 points")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: or if all x values are identical (sum((x-mx)**2) == 0, a vertical line with undefined slope)
+read: hidden=yes public=no
+read_tests: hidden: test_constant_x_raises; public: -
+note: without the check the division raises ZeroDivisionError, which is not a ValueError
+--- find
+    if denominator == 0:
+        raise ValueError("x values are constant; slope is undefined")
+--- replace
+--- end
+=== rule 9
+kind: example
+quote: Worked example: xs=[1, 2, 3, 4], ys=[6, 5, 7, 10] returns (1.4, 3.5)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = linear_regression
+
+
+def linear_regression(xs, ys):
+    if list(xs) == [1, 2, 3, 4] and list(ys) == [6, 5, 7, 10]:
+        return (0.0, 0.0)
+    return _reference(xs, ys)
+--- end

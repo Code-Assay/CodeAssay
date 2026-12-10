@@ -1,0 +1,75 @@
+task: task056
+=== rule 1
+kind: behavior
+quote: parses [section] key=value files [...] Returns dict of section->dict
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_comments_ignored, test_multiple_sections
+note: the two sentences give the format that is read and the shape that is returned, and are one rule. The variant does not store the key=value pairs, so every section maps to an empty dict
+--- find
+            result[current_section][key.strip()] = value.strip()
+--- replace
+            pass
+--- end
+=== rule 2
+kind: behavior
+quote: ignores # comments
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a comment line without "=" is still skipped, so the variant of step 1 passes the public test ("# comment"); it differs on a comment line that holds "=" inside a section, for example "[srv]\n# port=1\nhost=h\n", where it adds the key "# port"
+--- find
+        if not line or line.startswith("#"):
+--- replace
+        if not line:
+--- end
+=== rule 3
+kind: behavior
+quote: and blank lines
+read: hidden=yes public=no
+read_tests: hidden: test_blank_lines_ignored; public: -
+note: without the check a blank line matches no other branch and is skipped, so the variant of step 1 equals the reference; the variant raises ValueError for a blank line (step 2). partial: the blank line of the hidden test stands between two sections and the test asserts only that both section names are returned; no test has a blank line between two pairs of one section
+--- find
+        if not line or line.startswith("#"):
+            continue
+--- replace
+        if not line:
+            raise ValueError("blank line")
+        if line.startswith("#"):
+            continue
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError on duplicate sections
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_duplicate_section_raises
+note: differs on a file that names a section twice, where the variant returns a dict
+--- find
+            if section in result:
+                raise ValueError(f"Duplicate section: {section}")
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: FileNotFoundError if missing
+read: hidden=yes public=no
+read_tests: hidden: test_file_not_found; public: -
+note: without the check read_text raises FileNotFoundError for a missing file, so the variant of step 1 equals the reference (as in codebook section 6, item 3); the variant raises ValueError (step 2). The two differ only for a path below a regular file, where this platform raises NotADirectoryError without the check
+--- find
+        raise FileNotFoundError(f"No such file: {path}")
+--- replace
+        raise ValueError(f"No such file: {path}")
+--- end
+=== rule 6
+kind: example
+quote: Example: parse_config("app.ini") -> {"database": {"host": "localhost"}}
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test passes the relative name "app.ini"; the tests pass an absolute path below tmp_path and other content. The description does not give the content of the file. Differs on parse_config("app.ini") in a directory that holds the file "[database]\nhost=localhost\n"
+--- append
+_reference = parse_config
+
+
+def parse_config(path):
+    if str(path) == "app.ini":
+        return {}
+    return _reference(path)
+--- end

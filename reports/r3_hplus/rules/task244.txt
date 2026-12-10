@@ -1,0 +1,312 @@
+task: task244
+=== rule 1
+kind: behavior
+quote: parse_etags(header: str) -> list[tuple[bool, str]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_opaque_tag_is_valid; public: test_comma_inside_quotes_is_part_of_the_tag
+note: the return annotation states the type; the variant returns each pair as a list of two elements
+--- find
+    return weak, text[1:-1]
+--- replace
+    return [weak, text[1:-1]]
+--- end
+=== rule 2
+kind: behavior
+quote: matches(header: str, current_etag: str | None, strong: bool) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_star_never_matches_missing_representation; public: test_strong_comparison_requires_both_strong
+note: the return annotation states the type, and the prose says only when tags match; the variant returns 1 or 0. should_send_304 returns the value of matches, so its result is 1 or 0 too
+--- append
+_reference_matches = matches
+
+
+def matches(header, current_etag, strong):
+    return int(_reference_matches(header, current_etag, strong))
+--- end
+=== rule 3
+kind: behavior
+quote: or a comma-separated list of entity tags
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_list_matches_any_member; public: test_comma_inside_quotes_is_part_of_the_tag
+note: the variant does not split the header and reads it as one tag, so a list of two tags raises ValueError
+--- find
+    for part in _split_tags(header):
+--- replace
+    for part in [header]:
+--- end
+=== rule 4
+kind: behavior
+quote: optionally prefixed with 'W/' to mark it weak
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_comma_inside_quotes_is_part_of_the_tag, test_strong_comparison_requires_both_strong
+note: the variant accepts the prefix and reports the tag as strong
+--- find
+        weak = True
+--- replace
+        weak = False
+--- end
+=== rule 5
+kind: behavior
+quote: parse_etags returns (weak, opaque) pairs
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_opaque_tag_is_valid; public: test_star_parses_to_single_marker, test_comma_inside_quotes_is_part_of_the_tag
+note: the variant returns (opaque, weak) pairs from parse_etags; matches turns them back for its own use
+--- find
+    tags = parse_etags(header)
+--- replace
+    tags = [(weak, opaque) for opaque, weak in parse_etags(header)]
+--- end
+--- append
+_reference_parse_etags = parse_etags
+
+
+def parse_etags(header):
+    return [(opaque, weak) for weak, opaque in _reference_parse_etags(header)]
+--- end
+=== rule 6
+kind: behavior
+quote: in order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_comma_inside_quotes_is_part_of_the_tag
+note: the variant returns the pairs in reverse order
+--- find
+    return tags
+--- replace
+    return tags[::-1]
+--- end
+=== rule 7
+kind: behavior
+quote: where opaque is the text inside the quotes without the quotes
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_opaque_tag_is_valid; public: test_comma_inside_quotes_is_part_of_the_tag
+note: the variant keeps the quotes
+--- find
+    return weak, text[1:-1]
+--- replace
+    return weak, text
+--- end
+=== rule 8
+kind: behavior
+quote: and returns [(False, '*')] for '*'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_star_parses_to_single_marker
+note: no hidden test passes '*' to parse_etags, and matches looks at the header itself; the variant returns an empty list; differs on parse_etags("*")
+--- find
+        return [(False, "*")]
+--- replace
+        return []
+--- end
+=== rule 9
+kind: behavior
+quote: A comma inside the quotes is part of the opaque text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comma_inside_quotes_is_part_of_the_tag
+note: the variant splits at every comma; differs on parse_etags('"a,b"'), which raises ValueError in the variant
+--- find
+        if ch == "," and not quoted:
+--- replace
+        if ch == ",":
+--- end
+=== rule 10
+kind: behavior
+quote: the quoted tag '"*"' is an ordinary tag, not the wildcard
+read: hidden=yes public=no
+read_tests: hidden: test_quoted_star_is_an_ordinary_tag_not_the_wildcard; public: -
+note: parse_etags returns the same pair for '*' and for '"*"', so the rule shows in matches only; the variant lets matches take '"*"' as the wildcard
+--- find
+    if header.strip() == "*":
+        return True
+--- replace
+    if header.strip() in ("*", '"*"'):
+        return True
+--- end
+=== rule 11
+kind: behavior
+quote: It raises ValueError for an empty header
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_header_raises_value_error
+note: without the check an empty header still raises ValueError as a malformed tag, so the variant returns an empty list; differs on parse_etags("")
+--- find
+    if not isinstance(header, str) or not header.strip():
+        raise ValueError("empty header")
+--- replace
+    if not isinstance(header, str):
+        raise ValueError("empty header")
+    if not header.strip():
+        return []
+--- end
+=== rule 12
+kind: behavior
+quote: It raises ValueError for [...] a tag that is not double-quoted
+read: hidden=yes public=no
+read_tests: hidden: test_unquoted_tag_raises_value_error; public: -
+note: the variant accepts a tag without any quote and takes its text as the opaque part
+--- find
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- replace
+    if text and '"' not in text:
+        return weak, text
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- end
+=== rule 13
+kind: behavior
+quote: It raises ValueError for [...] an unbalanced quote
+read: hidden=yes public=yes
+read_tests: hidden: test_unquoted_tag_raises_value_error; public: test_stray_quotes_inside_or_around_a_tag_are_malformed
+note: the variant accepts a tag with an opening quote and no closing quote
+--- find
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- replace
+    if text.count('"') == 1 and text.startswith('"'):
+        return weak, text[1:]
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- end
+=== rule 14
+kind: behavior
+quote: It raises ValueError for [...] a prefix other than 'W/'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_prefix_and_inner_quote_raise_value_error
+note: the variant drops any text that stands before the opening quote; differs on parse_etags('w/"a"'), which returns [(False, 'a')] in the variant
+--- find
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- replace
+    if '"' in text:
+        text = text[text.index('"'):]
+    if len(text) < 2 or text[0] != '"' or text[-1] != '"' or '"' in text[1:-1]:
+--- end
+=== rule 15
+kind: behavior
+quote: It raises ValueError for [...] or '*' mixed with tags
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_star_mixed_with_tags_raises_value_error
+note: without the check a '*' in a list still raises ValueError as a tag without quotes, so the variant takes it as the wildcard pair; differs on parse_etags('*, "a"')
+--- find
+        if part.strip() == "*":
+            raise ValueError("'*' cannot be mixed with entity tags")
+--- replace
+        if part.strip() == "*":
+            tags.append((False, "*"))
+            continue
+--- end
+=== rule 16
+kind: behavior
+quote: With strong False, weak comparison is used: two tags match when their opaque parts are equal
+read: hidden=yes public=yes
+read_tests: hidden: test_list_matches_any_member, test_should_send_304_without_header_is_false; public: test_opaque_comparison_is_case_sensitive
+note: the variant does not compare the opaque parts when strong is False. The description does not say in words that a list matches when one of its tags matches; the hidden test test_list_matches_any_member asserts it
+--- find
+        if opaque != cur_opaque:
+--- replace
+        if strong and opaque != cur_opaque:
+--- end
+=== rule 17
+kind: behavior
+quote: ignoring weakness
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_weak_comparison_ignores_weakness_on_both_sides; public: -
+note: the variant refuses a weak tag in both modes
+--- find
+        if strong and (weak or cur_weak):
+--- replace
+        if weak or cur_weak:
+--- end
+=== rule 18
+kind: behavior
+quote: With strong True, two tags match only when both are strong
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_weak_comparison_ignores_weakness_on_both_sides; public: test_strong_comparison_requires_both_strong
+note: one rule for the two tags. partial: every hidden case with strong True and a weak tag has the weak tag in the header; a strong tag in the header with a weak current_etag is in the public test only
+--- find
+        if strong and (weak or cur_weak):
+            continue
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: With strong True, two tags match only when [...] their opaque parts are equal
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test with strong True compares two strong tags with different opaque parts; the variant does not compare the opaque parts when strong is True; differs on matches('"a"', '"b"', strong=True), which is True in the variant
+--- find
+        if opaque != cur_opaque:
+--- replace
+        if not strong and opaque != cur_opaque:
+--- end
+=== rule 20
+kind: behavior
+quote: A header of '*' matches whenever current_etag is not None
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the variant compares '*' like the opaque part of a tag
+--- find
+    if header.strip() == "*":
+        return True
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: and never matches when it is None
+read: hidden=yes public=no
+read_tests: hidden: test_star_never_matches_missing_representation; public: -
+--- find
+    if current_etag is None:
+        return False
+    if header.strip() == "*":
+        return True
+--- replace
+    if header.strip() == "*":
+        return True
+    if current_etag is None:
+        return False
+--- end
+=== rule 22
+kind: behavior
+quote: a list never matches when current_etag is None
+read: hidden=yes public=no
+read_tests: hidden: test_star_never_matches_missing_representation; public: -
+note: without the check for a list the variant raises AttributeError when it parses None
+--- find
+    if current_etag is None:
+        return False
+    if header.strip() == "*":
+        return True
+--- replace
+    if header.strip() == "*":
+        return current_etag is not None
+--- end
+=== rule 23
+kind: behavior
+quote: should_send_304 returns False when if_none_match is None
+read: hidden=yes public=no
+read_tests: hidden: test_should_send_304_without_header_is_false; public: -
+note: the return annotation "-> bool" of should_send_304 repeats this rule and rule 24; without the check the variant raises ValueError
+--- find
+    if if_none_match is None:
+        return False
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: and otherwise returns matches(if_none_match, current_etag, strong=False)
+read: hidden=yes public=no
+read_tests: hidden: test_strong_match_found_after_a_weak_tag_with_same_opaque; public: -
+note: the variant passes strong=True
+--- find
+    return matches(if_none_match, current_etag, strong=False)
+--- replace
+    return matches(if_none_match, current_etag, strong=True)
+--- end
+=== rule 25
+kind: example
+quote: Example: parse_etags('W/"a", "b"') == [(True, 'a'), (False, 'b')]; matches('W/"a"', '"a"', strong=False) is True; matches('W/"a"', '"a"', strong=True) is False; should_send_304('*', '"x"') is True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+--- append
+_reference_parse_etags = parse_etags
+
+
+def parse_etags(header):
+    if header == 'W/"a", "b"':
+        return []
+    return _reference_parse_etags(header)
+--- end

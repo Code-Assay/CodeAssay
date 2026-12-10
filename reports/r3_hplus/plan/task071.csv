@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+6,test,test_rule06_address_with_prefix_length_is_not_valid,,only the key valid is asserted
+7,test,test_rule07_address_with_port_is_not_valid,,only the key valid is asserted; an IPv4 address with a port and an IPv6 address in brackets with a port
+8,test,test_rule08_invalid_input_gives_the_stated_dict,,"the whole stated dict is compared; strings that are invalid without doubt (an octet of 256, plain words, five octets)"
+9,test,test_rule09_special_purpose_ranges_that_are_not_named_are_private,,"three addresses of special-purpose ranges that the description does not name (198.51.100.0/24, 203.0.113.0/24, 240.0.0.0/4); the test rests on the general statement and on the reference to ipaddress.is_private, which is True for them in Python 3.12"
+10,test,test_rule10_addresses_of_10_0_0_0_8_are_private,,
+12,test,test_rule12_addresses_of_192_168_0_0_16_are_private,,
+13,test,test_rule13_loopback_addresses_are_private,,
+14,test,test_rule14_link_local_addresses_are_private,,
+17,test,test_rule17_cgnat_addresses_are_not_private,,the first and the last address of the range and one in between
+18,test,test_rule18_ipv6_loopback_is_private,,"the rule has one address; the hidden test passes it too, but does not assert the key private"
+19,test,test_rule19_unique_local_addresses_are_private,,
+24,test,test_rule24_worked_example,,

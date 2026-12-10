@@ -1,0 +1,499 @@
+task: task378
+=== rule 1
+kind: behavior
+quote: pairs are separated by '&'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_blacklist_and_unsorted_order, test_sort_by_key_then_value_and_stable_when_unsorted; public: test_pair_without_equals_and_drop_empty, test_doubled_ampersand_and_empty_key
+note: the variant separates the pairs at ';'
+--- find
+    for piece in query.split("&"):
+--- replace
+    for piece in query.split(";"):
+--- end
+=== rule 2
+kind: behavior
+quote: pieces that are empty (from a leading [...] '&') are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_query_and_url_without_query
+note: the variant keeps the empty piece before a leading '&' as a pair with an empty key and an empty value; differs on "&a=1". The empty query has one empty piece and no '&', and stays empty in the variant
+--- find
+    for piece in query.split("&"):
+        if piece == "":
+            continue
+--- replace
+    pieces = query.split("&")
+    for index, piece in enumerate(pieces):
+        if piece == "" and not (index == 0 and len(pieces) > 1):
+            continue
+--- end
+=== rule 3
+kind: behavior
+quote: pieces that are empty (from a [...] trailing [...] '&') are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_query_and_url_without_query, test_doubled_ampersand_and_empty_key
+note: the variant keeps the empty piece after a trailing '&'; differs on "a=1&"
+--- find
+    for piece in query.split("&"):
+        if piece == "":
+            continue
+--- replace
+    pieces = query.split("&")
+    for index, piece in enumerate(pieces):
+        if piece == "" and not (index == len(pieces) - 1 and len(pieces) > 1):
+            continue
+--- end
+=== rule 4
+kind: behavior
+quote: pieces that are empty (from a [...] doubled '&') are skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_query_and_url_without_query, test_doubled_ampersand_and_empty_key
+note: the variant keeps an empty piece that stands between two '&'; differs on "a=1&&b=2"
+--- find
+    for piece in query.split("&"):
+        if piece == "":
+            continue
+--- replace
+    pieces = query.split("&")
+    for index, piece in enumerate(pieces):
+        if piece == "" and not 0 < index < len(pieces) - 1:
+            continue
+--- end
+=== rule 5
+kind: behavior
+quote: each pair is split at its first '='
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant splits at the last '='; differs on "a=b=c", where the reference returns "a=b%3Dc" and the variant "a%3Db=c". No test has a pair with two '='
+--- find
+        raw_key, _, raw_value = piece.partition("=")
+--- replace
+        raw_key, _, raw_value = piece.rpartition("=") if "=" in piece else (piece, "", "")
+--- end
+=== rule 6
+kind: behavior
+quote: a pair without '=' has an empty value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pair_without_equals_and_drop_empty
+note: the variant leaves out a pair without '='; differs on "flag&a=1"
+--- find
+        raw_key, _, raw_value = piece.partition("=")
+--- replace
+        if "=" not in piece:
+            continue
+        raw_key, _, raw_value = piece.partition("=")
+--- end
+=== rule 7
+kind: behavior
+quote: in every key and value '+' becomes a space
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plus_becomes_space_and_unreserved_stay_plain
+note: the variant keeps '+' as a plus sign, which is then written as %2B; differs on "q=a+b". The public test has '+' in a value only
+--- find
+    text = text.replace("+", " ")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: percent escapes are decoded
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_blacklist_and_unsorted_order, test_sort_by_key_then_value_and_stable_when_unsorted; public: test_plus_becomes_space_and_unreserved_stay_plain, test_unicode_is_encoded_as_uppercase_utf8_escapes
+note: the variant checks the escapes as the reference does and returns the text without decoding it
+--- find
+        return unquote(text, encoding="utf-8", errors="strict")
+--- replace
+        unquote(text, encoding="utf-8", errors="strict")
+        return text
+--- end
+=== rule 9
+kind: behavior
+quote: decoded as UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_is_encoded_as_uppercase_utf8_escapes
+note: the variant still raises ValueError for bytes that are not valid UTF-8 (rule 11) and decodes each byte as one Latin-1 character; differs on "n=caf%C3%A9". The hidden tests have escapes above %7F only in the two inputs that must raise
+--- find
+        return unquote(text, encoding="utf-8", errors="strict")
+--- replace
+        unquote(text, encoding="utf-8", errors="strict")
+        return unquote(text, encoding="latin-1")
+--- end
+=== rule 10
+kind: behavior
+quote: a '%' that is not followed by two hexadecimal digits [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_percent_escape_raises_value_error; public: -
+note: without the check unquote keeps such a '%' as it is and no exception is raised
+--- find
+    if _BAD_ESCAPE.search(text):
+        raise ValueError(f"invalid percent escape in {text!r}")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: or a decoded byte sequence that is not valid UTF-8, raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_utf8_raises_value_error; public: -
+note: the variant puts the replacement character in place of invalid bytes
+--- find
+        return unquote(text, encoding="utf-8", errors="strict")
+--- replace
+        return unquote(text, encoding="utf-8", errors="replace")
+--- end
+=== rule 12
+kind: behavior
+quote: Pairs whose decoded key is in blacklist are removed
+read: hidden=yes public=yes
+read_tests: hidden: test_blacklist_and_unsorted_order; public: test_empty_query_and_url_without_query
+--- find
+        if key in blacklist:
+            continue
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: whose decoded key is in blacklist
+read: hidden=yes public=no
+read_tests: hidden: test_blacklist_and_unsorted_order; public: -
+note: the qualifier "decoded". The variant compares the key as it stands in the query with the blacklist; differs on "u%74m=x&a=2" with blacklist ("utm",)
+--- find
+        if key in blacklist:
+--- replace
+        if raw_key in blacklist:
+--- end
+=== rule 14
+kind: behavior
+quote: pairs whose decoded value is empty are removed when drop_empty is True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pair_without_equals_and_drop_empty, test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant never removes a pair for its empty value; differs on "a=1&b=" with drop_empty=True. No hidden test passes drop_empty or has an empty value. The word "decoded" adds no case here, since no escape decodes to an empty text
+--- find
+        if drop_empty and value == "":
+            continue
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: when sort is True the pairs are sorted by decoded key
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_blacklist_and_unsorted_order; public: test_pair_without_equals_and_drop_empty, test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant keeps the input order
+--- find
+    if sort:
+        pairs.sort(key=lambda kv: (kv[0], kv[1]))
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: then decoded value
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_sort_by_key_then_value_and_stable_when_unsorted; public: -
+note: the variant sorts by the key alone and keeps the input order of equal keys. The statement "the sort is stable" that follows is no rule of its own, since two pairs that are equal in key and value are written alike, so no input shows whether the sort is stable
+--- find
+        pairs.sort(key=lambda kv: (kv[0], kv[1]))
+--- replace
+        pairs.sort(key=lambda kv: kv[0])
+--- end
+=== rule 17
+kind: behavior
+quote: sorted by decoded key then decoded value
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier "decoded". The variant sorts by the key and the value as they stand in the query; differs on "a=%7A&a=b", where the reference returns "a=b&a=z" and the variant "a=z&a=b". In every test the order of the decoded texts and the order of the texts in the query are the same
+--- find
+        pairs.append((key, value))
+--- replace
+        pairs.append((key, value, raw_key, raw_value))
+--- end
+--- find
+        pairs.sort(key=lambda kv: (kv[0], kv[1]))
+--- replace
+        pairs.sort(key=lambda kv: (kv[2], kv[3]))
+--- end
+--- find
+ for k, v in pairs)
+--- replace
+ for k, v, _, _ in pairs)
+--- end
+=== rule 18
+kind: behavior
+quote: when sort is False the input order is kept
+read: hidden=yes public=yes
+read_tests: hidden: test_blacklist_and_unsorted_order, test_sort_by_key_then_value_and_stable_when_unsorted; public: test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant sorts in every case
+--- find
+    if sort:
+--- replace
+    if True:
+--- end
+=== rule 19
+kind: behavior
+quote: leaves only the unreserved characters (letters, digits, '-', '.', '_', '~') unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plus_becomes_space_and_unreserved_stay_plain
+note: one rule for the set of characters. The variant leaves letters and digits unchanged and encodes the four other unreserved characters; differs on "y=A-b.c_d~". The keys and values of the hidden tests hold letters, digits and spaces only
+--- find
+    return "&".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- replace
+    return "&".join(f"{_encode(k)}={_encode(v)}" for k, v in pairs)
+--- end
+--- append
+def _encode(text):
+    out = quote(text, safe="")
+    for ch in "-._~":
+        out = out.replace(ch, "%%%02X" % ord(ch))
+    return out
+--- end
+=== rule 20
+kind: behavior
+quote: encodes every other character
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plus_becomes_space_and_unreserved_stay_plain
+note: the variant leaves the default of urllib.parse.quote in place, which does not encode '/'; differs on "a=%2f", where the reference returns "a=%2F" and the variant "a=/". The stated consequence "so a space becomes %20" is no rule of its own; the hidden example shows it. The only character outside the unreserved set in the keys and values of the hidden tests is the space
+--- find
+    return "&".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- replace
+    return "&".join(f"{quote(k)}={quote(v)}" for k, v in pairs)
+--- end
+=== rule 21
+kind: behavior
+quote: as its UTF-8 bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_is_encoded_as_uppercase_utf8_escapes
+note: the variant encodes a character as its Latin-1 byte where it has one; differs on "n=café", where the reference returns "n=caf%C3%A9" and the variant "n=caf%E9"
+--- find
+    return "&".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- replace
+    return "&".join(f"{quote(k, safe='', encoding='latin-1', errors='xmlcharrefreplace')}={quote(v, safe='', encoding='latin-1', errors='xmlcharrefreplace')}" for k, v in pairs)
+--- end
+=== rule 22
+kind: behavior
+quote: in uppercase %XX form
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_plus_becomes_space_and_unreserved_stay_plain, test_unicode_is_encoded_as_uppercase_utf8_escapes
+note: the variant writes the hexadecimal digits of an escape in lowercase; differs on "a=%2f". The only escape in the expected values of the hidden tests is %20, which has no letter
+--- find
+    return "&".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- replace
+    return "&".join(f"{_encode(k)}={_encode(v)}" for k, v in pairs)
+--- end
+--- append
+def _encode(text):
+    return re.sub(r"%[0-9A-F]{2}", lambda m: m.group(0).lower(), quote(text, safe=""))
+--- end
+=== rule 23
+kind: behavior
+quote: the pairs are joined as key=value with '&'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_blacklist_and_unsorted_order, test_sort_by_key_then_value_and_stable_when_unsorted; public: test_pair_without_equals_and_drop_empty, test_doubled_ampersand_and_empty_key
+note: the variant joins the pairs with ';'
+--- find
+    return "&".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- replace
+    return ";".join(f"{quote(k, safe='')}={quote(v, safe='')}" for k, v in pairs)
+--- end
+=== rule 24
+kind: behavior
+quote: An empty key is kept
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_doubled_ampersand_and_empty_key
+note: the variant leaves out a pair with an empty key; differs on "=v&a=1"
+--- find
+        if key in blacklist:
+--- replace
+        if key == "" or key in blacklist:
+--- end
+=== rule 25
+kind: behavior
+quote: lowercases the scheme
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_ipv6_host_keeps_its_brackets; public: test_canonical_url_keeps_path_userinfo_and_fragment
+note: urlsplit returns the scheme in lowercase, so the variant writes the scheme as it stands in the url and uses the lowercase form only for the port rule
+--- find
+    return urlunsplit((scheme, netloc, parts.path, query, parts.fragment))
+--- replace
+    return urlunsplit((url[:len(scheme)], netloc, parts.path, query, parts.fragment))
+--- end
+=== rule 26
+kind: behavior
+quote: and host
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_ipv6_host_keeps_its_brackets; public: test_empty_query_and_url_without_query, test_canonical_url_keeps_path_userinfo_and_fragment, test_empty_userinfo_is_preserved
+note: the attribute hostname of urlsplit is in lowercase, so the variant takes the host in its own case from the url
+--- find
+    host = parts.hostname
+--- replace
+    host = parts.hostname
+    if host:
+        raw_host = parts.netloc.rpartition("@")[2]
+        start = raw_host.lower().find(host)
+        host = raw_host[start:start + len(host)]
+--- end
+=== rule 27
+kind: behavior
+quote: drops the port when it is 80 for http
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_ipv6_host_keeps_its_brackets; public: test_empty_userinfo_is_preserved
+--- find
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+--- replace
+_DEFAULT_PORTS = {"https": 443}
+--- end
+=== rule 28
+kind: behavior
+quote: or 443 for https
+read: hidden=yes public=yes
+read_tests: hidden: test_default_ports_are_removed_only_for_matching_scheme; public: test_canonical_url_keeps_path_userinfo_and_fragment
+--- find
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+--- replace
+_DEFAULT_PORTS = {"http": 80}
+--- end
+=== rule 29
+kind: behavior
+quote: 80 for http or 443 for https
+read: hidden=yes public=no
+read_tests: hidden: test_default_ports_are_removed_only_for_matching_scheme; public: -
+note: the pairing of port and scheme. The variant drops port 80 and port 443 for both schemes; differs on "https://a.com:80/p"
+--- find
+    if port is not None and _DEFAULT_PORTS.get(scheme) != port:
+--- replace
+    if port is not None and not (scheme in _DEFAULT_PORTS and port in _DEFAULT_PORTS.values()):
+--- end
+=== rule 30
+kind: behavior
+quote: applies normalize_query [...] to the query part
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_empty_userinfo_is_preserved, test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant writes the query part as it stands in the url
+--- find
+    query = normalize_query(parts.query, **kwargs)
+--- replace
+    query = parts.query
+--- end
+=== rule 31
+kind: behavior
+quote: with the same keyword arguments
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_query_and_url_without_query, test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant calls normalize_query without the keyword arguments; differs on canonical_url("https://x.com/p?a=1", blacklist=("a",)). No hidden test passes a keyword argument to canonical_url
+--- find
+    query = normalize_query(parts.query, **kwargs)
+--- replace
+    query = normalize_query(parts.query)
+--- end
+=== rule 32
+kind: behavior
+quote: rebuilds the URL with the path [...] unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant lowercases the path as it does the scheme and the host; differs on "https://example.com/A/B". Every path of the hidden tests is "/p"
+--- find
+    return urlunsplit((scheme, netloc, parts.path, query, parts.fragment))
+--- replace
+    return urlunsplit((scheme, netloc, parts.path.lower(), query, parts.fragment))
+--- end
+=== rule 33
+kind: behavior
+quote: rebuilds the URL with the [...] user information [...] unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant lowercases the user information; differs on "https://User:Pw@example.com/A". No url of the hidden tests has user information
+--- find
+        netloc = f"{userinfo}@{netloc}"
+--- replace
+        netloc = f"{userinfo.lower()}@{netloc}"
+--- end
+=== rule 34
+kind: behavior
+quote: (an empty user information part before '@' included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_userinfo_is_preserved
+note: the variant writes the '@' only when the user information is not empty; differs on "http://@example.com/p"
+--- find
+    if "@" in parts.netloc:
+--- replace
+    if parts.netloc.rpartition("@")[0]:
+--- end
+=== rule 35
+kind: behavior
+quote: rebuilds the URL with the [...] fragment unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_canonical_url_keeps_path_userinfo_and_fragment
+note: the variant lowercases the fragment; differs on "https://example.com/p#Frag". No url of the hidden tests has a fragment
+--- find
+    return urlunsplit((scheme, netloc, parts.path, query, parts.fragment))
+--- replace
+    return urlunsplit((scheme, netloc, parts.path, query, parts.fragment.lower()))
+--- end
+=== rule 36
+kind: behavior
+quote: when the normalized query is empty no '?' is emitted
+read: hidden=yes public=yes
+read_tests: hidden: test_default_ports_are_removed_only_for_matching_scheme, test_invalid_port_raises_value_error, test_ipv6_host_keeps_its_brackets; public: test_empty_query_and_url_without_query, test_empty_userinfo_is_preserved
+note: urlunsplit writes no '?' for an empty query, so the variant writes a '?' whenever the normalized query is empty. partial: every url of the hidden tests with an empty normalized query has no '?' at all; no hidden test has a url that ends its path with '?' or a query that normalization empties
+--- find
+    return urlunsplit((scheme, netloc, parts.path, query, parts.fragment))
+--- replace
+    return urlunsplit((scheme, netloc, parts.path, query or "\x00", parts.fragment)).replace("\x00", "")
+--- end
+=== rule 37
+kind: behavior
+quote: A url without a scheme [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks the host only; differs on "//example.com/p", which has a host and no scheme. The public inputs without a scheme ("example.com/p?a=1", "/p?a=1") have no host either under urlsplit, so they raise in the variant too
+--- find
+    if not scheme or not host:
+--- replace
+    if not host:
+--- end
+=== rule 38
+kind: behavior
+quote: or without a host raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_url_without_scheme_or_host_raises_value_error
+note: the variant checks the scheme only and writes an empty host; differs on "http:///p?a=1"
+--- find
+    host = parts.hostname
+--- replace
+    host = parts.hostname or ""
+--- end
+--- find
+    if not scheme or not host:
+--- replace
+    if not scheme:
+--- end
+=== rule 39
+kind: behavior
+quote: an invalid port raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_port_raises_value_error; public: -
+note: the attribute port of urlsplit raises ValueError by itself, so the variant raises TypeError in its place
+--- find
+    port = parts.port
+--- replace
+    try:
+        port = parts.port
+    except ValueError:
+        raise TypeError("invalid port") from None
+--- end
+=== rule 40
+kind: example
+quote: Example: normalize_query('b=2&a=1&a=%20x') == 'a=%20x&a=1&b=2' and canonical_url('HTTP://Example.COM:80/p?z=1&y=2') == 'http://example.com/p?y=2&z=1'
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference_query = normalize_query
+_reference_url = canonical_url
+
+
+def normalize_query(query, *args, **kwargs):
+    if query == "b=2&a=1&a=%20x" and not args and not kwargs:
+        return ""
+    return _reference_query(query, *args, **kwargs)
+
+
+def canonical_url(url, **kwargs):
+    if url == "HTTP://Example.COM:80/p?z=1&y=2" and not kwargs:
+        return ""
+    return _reference_url(url, **kwargs)
+--- end

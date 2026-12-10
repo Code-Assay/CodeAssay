@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+2,test,test_rule02_nested_name_comes_before_a_later_top_level_name,,the order is tested by line only; two function definitions cannot start on one line so the column never decides

@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule06_empty_segments_are_skipped,stated,Empty segments produced by leading/trailing/doubled '&' (e.g. '&&' or a trailing '&') are skipped entirely,
+test_rule08_plus_is_decoded_to_a_space,stated,'+' is decoded to a space,
+test_rule11_keys_keep_their_case,stated,Keys are kept case-sensitive (verbatim after decoding),
+test_rule13_malformed_percent_escapes_are_left_as_is,stated,Malformed percent escapes are left as-is by unquote_plus and never raise,

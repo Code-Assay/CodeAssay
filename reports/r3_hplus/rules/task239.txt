@@ -1,0 +1,291 @@
+task: task239
+=== rule 1
+kind: behavior
+quote: lower = 'abcdefghijklmnopqrstuvwxyz'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws
+note: the variant leaves out the first character of the alphabet (the same choice for rules 1 to 4); partial: the tests see only the first character of this alphabet
+--- find
+    "lower": "abcdefghijklmnopqrstuvwxyz",
+--- replace
+    "lower": "bcdefghijklmnopqrstuvwxyz",
+--- end
+=== rule 2
+kind: behavior
+quote: upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out the first character of the alphabet; no test draws from this alphabet with a fixed rng or passes an uppercase letter to check_policy; differs on check_policy('A', ('upper',)), where the reference returns [] and the variant ['upper']
+--- find
+    "upper": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+--- replace
+    "upper": "BCDEFGHIJKLMNOPQRSTUVWXYZ",
+--- end
+=== rule 3
+kind: behavior
+quote: digit = '0123456789'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws
+note: the variant leaves out the first character of the alphabet; partial: the tests see only the first character of this alphabet
+--- find
+    "digit": "0123456789",
+--- replace
+    "digit": "123456789",
+--- end
+=== rule 4
+kind: behavior
+quote: symbol = '!@#$%^&*()-_=+'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves out the first character of the alphabet; the public test with the default rng only asserts that every character is in the stated alphabets, which a smaller alphabet meets; differs on check_policy('!', ('symbol',)), where the reference returns [] and the variant ['symbol']
+--- find
+    "symbol": "!@#$%^&*()-_=+",
+--- replace
+    "symbol": "@#$%^&*()-_=+",
+--- end
+=== rule 5
+kind: behavior
+quote: rng defaults to secrets.SystemRandom()
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_default_rng_produces_only_alphabet_characters
+note: the variant has no default, so a call without rng fails; which generator the default is cannot be seen from outside; the statement that rng "must provide choice(sequence) and shuffle(list)" names the interface that rules 6, 8 and 11 use and is not a rule of its own; differs on generate_password(9, ('digit', 'upper'))
+--- find
+    if rng is None:
+        rng = secrets.SystemRandom()
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: first one character per requested class [...] each drawn with rng.choice(alphabet_of_that_class)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws, test_length_equal_to_class_count_is_allowed
+note: the variant draws these characters from the union too
+--- find
+    chars = [rng.choice(ALPHABETS[name]) for name in classes]
+--- replace
+    chars = [rng.choice(union) for name in classes]
+--- end
+=== rule 7
+kind: behavior
+quote: in the order the classes are given
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws
+note: the variant draws the first characters in the reverse order of the classes
+--- find
+    chars = [rng.choice(ALPHABETS[name]) for name in classes]
+--- replace
+    chars = [rng.choice(ALPHABETS[name]) for name in reversed(classes)]
+--- end
+=== rule 8
+kind: behavior
+quote: then length - len(classes) characters each drawn with rng.choice(union)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_every_requested_class_is_present, test_default_rng_produces_only_alphabet_characters
+note: the variant draws no further characters, so the password has one character per class
+--- find
+    chars.extend(rng.choice(union) for _ in range(length - len(classes)))
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: union is the concatenation of the requested class alphabets
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_default_rng_produces_only_alphabet_characters
+note: the variant takes the union of all four alphabets; the public test sees it only through random draws of the default rng (18 draws, each outside the two requested alphabets with probability 36/76); differs on generate_password(5, ('lower', 'digit'), rng) with an rng whose choice returns the last element
+--- find
+    union = "".join(ALPHABETS[name] for name in classes)
+--- replace
+    union = "".join(ALPHABETS.values())
+--- end
+=== rule 10
+kind: behavior
+quote: the concatenation of the requested class alphabets in the given order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant joins the requested alphabets in the fixed order lower, upper, digit, symbol; the example gives its classes in that order, and the public test with the other order draws no character from the union; differs on generate_password(4, ('digit', 'lower'), rng) with the rng of the example (reference '00a0', variant 'aaa0')
+--- find
+    union = "".join(ALPHABETS[name] for name in classes)
+--- replace
+    union = "".join(ALPHABETS[name] for name in ALPHABETS if name in classes)
+--- end
+=== rule 11
+kind: behavior
+quote: then rng.shuffle on the list of characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws
+--- find
+    rng.shuffle(chars)
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: the result is the joined string
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_class_order_controls_the_first_draws
+note: the return annotation of the signature (str) states the same and is not a rule of its own; the variant returns the list of characters
+--- find
+    return "".join(chars)
+--- replace
+    return chars
+--- end
+=== rule 13
+kind: behavior
+quote: length that is not an int [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bool_or_non_int_length_raises_value_error; public: -
+note: without the check a str as length raises TypeError
+--- find
+    if not isinstance(length, int) or isinstance(length, bool) or length < len(classes):
+--- replace
+    if isinstance(length, bool) or length < len(classes):
+--- end
+=== rule 14
+kind: behavior
+quote: (bool excluded)
+read: hidden=yes public=no
+read_tests: hidden: test_bool_or_non_int_length_raises_value_error; public: -
+--- find
+    if not isinstance(length, int) or isinstance(length, bool) or length < len(classes):
+--- replace
+    if not isinstance(length, int) or length < len(classes):
+--- end
+=== rule 15
+kind: behavior
+quote: or is smaller than len(classes) raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_length_below_class_count_raises_value_error; public: -
+note: partial: a length equal to len(classes), which is allowed, is used by public tests only
+--- find
+    if not isinstance(length, int) or isinstance(length, bool) or length < len(classes):
+--- replace
+    if not isinstance(length, int) or isinstance(length, bool):
+--- end
+=== rule 16
+kind: behavior
+quote: an empty classes tuple raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_empty_classes_raises_value_error; public: -
+note: the variant drops the check in generate_password only; the draw from the empty union then raises IndexError
+--- find
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    classes = _check_classes(classes)
+--- replace
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    classes = _check_classes(classes) if tuple(classes) else ()
+--- end
+=== rule 17
+kind: behavior
+quote: a class name outside the four raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_class_raises_value_error; public: -
+note: the variant drops the check in generate_password only; an unknown name then raises KeyError
+--- find
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    classes = _check_classes(classes)
+--- replace
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    classes = tuple(classes)
+    if not classes or len(set(classes)) != len(classes):
+        raise ValueError("bad classes")
+--- end
+=== rule 18
+kind: behavior
+quote: a duplicated class name raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_duplicate_class_raises_value_error; public: -
+note: the variant drops the check in generate_password only
+--- find
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    classes = _check_classes(classes)
+--- replace
+def generate_password(length: int, classes=DEFAULT_CLASSES, rng=None) -> str:
+    _check_classes(dict.fromkeys(classes))
+    classes = tuple(classes)
+--- end
+=== rule 19
+kind: behavior
+quote: check_policy returns the names of the requested classes [...] that have no character in password
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_with_stub_rng; public: test_every_requested_class_is_present, test_length_equal_to_class_count_is_allowed, test_check_policy_reports_missing_in_given_order
+note: the variant returns the classes that do have a character in the password; "so [] means the policy is satisfied" and the return annotation list[str] state the type of the result and are not rules of their own
+--- find
+    return [name for name in classes if not any(ch in ALPHABETS[name] for ch in password)]
+--- replace
+    return [name for name in classes if any(ch in ALPHABETS[name] for ch in password)]
+--- end
+=== rule 20
+kind: behavior
+quote: the names of the requested classes, in the given order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_check_policy_reports_missing_in_given_order
+note: the variant returns the names in sorted order; the hidden calls have at most one missing class; differs on check_policy('7', ('upper', 'symbol', 'digit', 'lower'))
+--- find
+    return [name for name in classes if not any(ch in ALPHABETS[name] for ch in password)]
+--- replace
+    return [name for name in sorted(classes) if not any(ch in ALPHABETS[name] for ch in password)]
+--- end
+=== rule 21
+kind: behavior
+quote: it raises ValueError for an unknown class name
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_class_raises_value_error; public: -
+note: the variant drops the check in check_policy only; an unknown name then raises KeyError
+--- find
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    classes = _check_classes(classes)
+--- replace
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    classes = tuple(classes)
+    if not classes or len(set(classes)) != len(classes):
+        raise ValueError("bad classes")
+--- end
+=== rule 22
+kind: behavior
+quote: it raises ValueError [...] for an empty classes tuple
+read: hidden=yes public=no
+read_tests: hidden: test_check_policy_rejects_empty_and_duplicate_classes; public: -
+note: the variant drops the check in check_policy only and returns []
+--- find
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    classes = _check_classes(classes)
+--- replace
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    classes = _check_classes(classes) if tuple(classes) else ()
+--- end
+=== rule 23
+kind: behavior
+quote: it raises ValueError [...] and for a duplicated class name
+read: hidden=yes public=no
+read_tests: hidden: test_check_policy_rejects_empty_and_duplicate_classes; public: -
+note: the variant drops the check in check_policy only
+--- find
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    classes = _check_classes(classes)
+--- replace
+def check_policy(password: str, classes=DEFAULT_CLASSES) -> list[str]:
+    _check_classes(dict.fromkeys(classes))
+    classes = tuple(classes)
+--- end
+=== rule 24
+kind: example
+quote: Example: with an rng whose choice always returns the first element and whose shuffle reverses the list, generate_password(6, ('lower', 'digit'), rng) returns 'aaaa0a', and check_policy('aaaa0a', ('lower', 'digit', 'upper')) returns ['upper']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_with_stub_rng; public: -
+note: the wrappers change the result of the two calls of the example
+--- append
+_reference_generate = generate_password
+_reference_check = check_policy
+
+
+def generate_password(length, classes=DEFAULT_CLASSES, rng=None):
+    result = _reference_generate(length, classes, rng)
+    if length == 6 and tuple(classes) == ("lower", "digit") and result == "aaaa0a":
+        return "0aaaaa"
+    return result
+
+
+def check_policy(password, classes=DEFAULT_CLASSES):
+    if password == "aaaa0a" and tuple(classes) == ("lower", "digit", "upper"):
+        return []
+    return _reference_check(password, classes)
+--- end

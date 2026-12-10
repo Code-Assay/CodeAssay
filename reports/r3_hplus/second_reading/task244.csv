@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule08_star_header_parses_to_the_wildcard_pair,stated,"returns [(False, '*')] for '*'",
+test_rule09_comma_inside_the_quotes_belongs_to_the_tag,stated,A comma inside the quotes is part of the opaque text,
+test_rule11_empty_header_raises_value_error,stated,It raises ValueError for an empty header,
+test_rule14_prefix_other_than_the_weak_marker_raises_value_error,stated,a prefix other than 'W/',
+test_rule15_star_among_tags_raises_value_error,stated,or '*' mixed with tags,
+test_rule19_strong_comparison_needs_equal_opaque_parts,stated,"With strong True, two tags match only when both are strong and their opaque parts are equal",

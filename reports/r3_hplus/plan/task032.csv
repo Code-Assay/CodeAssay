@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+3,test,test_rule03_k_larger_than_length_raises_value_error,,the third input is an empty list with k = 1 which is a case of k>len(nums)

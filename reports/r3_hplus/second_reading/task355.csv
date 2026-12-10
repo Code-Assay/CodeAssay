@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_second_outbox_on_a_database_that_has_the_table,stated,"Implement class Outbox(conn, max_attempts: int = 5) that creates, if absent, the table outbox(...)",
+test_rule06_enqueue_returns_the_id_of_the_inserted_row,stated,"enqueue(topic: str, payload: dict, now: int) -> int inserts a row ... and returns its id",
+test_rule07_enqueue_shares_the_transaction_of_the_caller,stated,"returns its id without committing, so a caller that wraps its own work and the enqueue in one transaction gets both or neither",
+test_rule15_sent_at_holds_the_now_of_the_drain_that_sent_the_row,stated,"for each calls sender(topic, payload dict): on success sets sent_at = now",
+test_rule25_sent_row_is_not_a_dead_letter,stated,"dead_letters() -> list of (id, topic, attempts) for unsent rows whose attempts reached max_attempts",
+test_rule26_unsent_row_below_max_attempts_is_not_a_dead_letter,stated,"on any exception increments attempts ... dead_letters() -> list of (id, topic, attempts) for unsent rows whose attempts reached max_attempts",
+test_rule27_dead_letters_are_listed_in_id_order,stated,"dead_letters() -> list of (id, topic, attempts) for unsent rows whose attempts reached max_attempts, in id order",
+test_rule28_sent_lists_only_rows_that_were_sent,stated,"sent() -> list of ids sent, in id order",
+test_rule29_sent_is_in_id_order_when_a_low_id_was_sent_last,stated,"sent() -> list of ids sent, in id order",

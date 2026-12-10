@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+1,test,test_rule01_result_is_an_int,,the return annotation of the signature; the test asserts isinstance of int and no value
+2,test,test_rule02_every_column_in_changes_is_set,,three columns in one call
+4,test,test_rule04_other_rows_with_the_expected_version_are_not_updated,,asserts only that the rows with another id keep their values
+5,test,test_rule05_successful_call_commits,,a rollback after the call must not undo the update
+9,test,test_rule09_key_of_changes_that_is_no_identifier_raises_value_error,,
+10,test,test_rule10_empty_changes_raises_value_error,,the rule has one input (the empty dict) and the public test uses it too; table and row differ
+12,test,test_rule12_version_key_in_changes_raises_value_error,,
+14,test,test_rule14_stale_version_error_is_a_subclass_of_runtime_error,,
+19,test,test_rule19_sql_error_leaves_no_open_transaction,,two SQL errors of the UPDATE on a connection without an open transaction: an unknown column and a NOT NULL violation

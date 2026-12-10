@@ -1,22 +1,35 @@
-region,name,part,numeric_tokens,tokens_that_are_claims,tokens_listed_as_no_result,tokens_not_in_the_claims_file,values_compared_with_a_source,of_them_agree
-abstract,Abstract,abstract,23,19,2,2,19,19
-sec:intro,Introduction,introduction,67,16,2,49,16,16
-sec:background,Background and related work,background,146,0,0,146,0,0
-sec:benchmark,The extended benchmark (Section 3),methods,546,36,0,510,38,38
-sec:rqs,Research questions,methods,8,0,0,8,0,0
-sec:models,Models,methods,115,5,0,110,5,5
-sec:protocol,Prompts and generation protocol,methods,174,65,1,108,65,65
-sec:grading,Grading,methods,70,8,0,62,8,8
-sec:runs,Record of the runs,methods,55,26,0,29,26,26
-sec:analysis,Analysis,methods,228,22,4,202,22,22
-sec:deviations,Deviations from the analysis plan,methods,39,13,3,23,13,13
-sec:reporting,Reporting,methods,15,0,1,14,0,0
-sec:results,Results,results,2352,2051,301,0,2054,2054
-sec:discussion,Discussion,discussion,111,43,24,44,43,43
-sec:threats,Threats to validity,threats,165,72,12,81,72,72
-sec:conclusion,Conclusion,conclusion,37,21,13,3,21,21
-app:prompts,"Appendix, prompt text",appendix,36,0,0,36,0,0
-app:versions,"Appendix, software versions",appendix,14,0,0,14,0,0
-app:format,"Appendix, format of the replies",appendix,470,459,5,6,459,459
-app:modelids,"Appendix, model identifiers",appendix,32,0,0,32,0,0
-app:permodel,"Appendix, code measures by model",appendix,238,234,3,1,234,234
+document,region,name,part,numeric_tokens,tokens_that_are_claims,tokens_listed_as_no_result,tokens_not_in_the_claims_file,values_compared_with_a_source,of_them_agree
+article,abstract,Abstract,abstract,25,21,4,0,21,21
+article,sec:intro,Introduction,introduction,61,24,37,0,24,24
+article,sec:background,Background and related work,background,131,0,131,0,0,0
+article,sec:benchmark,The extended benchmark (Section 3),methods,388,309,75,4,311,311
+article,sec:rqs,Research questions,methods,6,4,2,0,4,4
+article,sec:models,Models,methods,70,12,58,0,12,12
+article,sec:protocol,Prompts and generation protocol,methods,108,77,31,0,77,77
+article,sec:grading,Grading,methods,26,16,10,0,16,16
+article,sec:runs,Record of the runs,methods,11,2,9,0,2,2
+article,sec:analysis,Analysis,methods,100,46,54,0,46,46
+article,sec:deviations,"Deviations from the plan, checks, reporting",methods,20,8,10,2,8,8
+article,sec:results,Results,results,1611,1457,154,0,1459,1459
+article,sec:discussion,Discussion,discussion,122,74,48,0,74,74
+article,sec:threats,Threats to validity,threats,83,46,37,0,46,46
+article,sec:conclusion,Conclusion,conclusion,28,20,8,0,20,20
+supplement,part:S3.2,"Supplement, S3.2 Construction","supplement, methods",148,91,49,8,91,91
+supplement,part:S3.4,"Supplement, S3.4 Strength of the Test Suites","supplement, methods",153,123,30,0,123,123
+supplement,part:S4.2,"Supplement, S4.2 Models","supplement, methods",78,15,55,8,15,15
+supplement,part:S4.3,"Supplement, S4.3 Prompts and Generation Protocol","supplement, methods",209,169,34,6,169,169
+supplement,part:S4.4,"Supplement, S4.4 Grading","supplement, methods",42,22,16,4,22,22
+supplement,part:S4.5,"Supplement, S4.5 Record of the Runs","supplement, methods",56,34,18,4,34,34
+supplement,part:S4.6,"Supplement, S4.6 Analysis","supplement, methods",169,50,119,0,50,50
+supplement,part:S4.7,"Supplement, S4.7 Deviations from the Plan, Checks, Reporting","supplement, methods",75,27,38,10,27,27
+supplement,part:S5.1,"Supplement, S5.1 RQ1: Performance of the Models","supplement, results",291,230,61,0,230,230
+supplement,part:S5.2,"Supplement, S5.2 RQ2: Standard and Secure Prompt","supplement, results",288,239,49,0,240,240
+supplement,part:S5.3,"Supplement, S5.3 RQ3: Stability of the Results","supplement, results",210,145,65,0,145,145
+supplement,part:S5.4,"Supplement, S5.4 RQ4: The Benchmark as a Measuring Instrument","supplement, results",244,199,45,0,199,199
+supplement,part:S7,"Supplement, S7 Threats to Validity","supplement, threats",10,3,7,0,3,3
+supplement,part:SA,"Supplement, SA Prompt Text","supplement, appendix",36,0,36,0,0,0
+supplement,part:SB,"Supplement, SB Software Versions","supplement, appendix",13,0,13,0,0,0
+supplement,part:SC,"Supplement, SC Format of the Replies","supplement, appendix",470,459,11,0,459,459
+supplement,part:SD,"Supplement, SD Model Identifiers","supplement, appendix",31,0,31,0,0,0
+supplement,part:SE,"Supplement, SE Code Measures by Model","supplement, appendix",238,234,4,0,234,234
+supplement,part:SF,"Supplement, SF Sensitivity Analyses Added after the Primary Analysis","supplement, appendix",432,392,40,0,392,392

@@ -1,0 +1,283 @@
+task: task297
+=== rule 1
+kind: behavior
+quote: over closed intervals [start, end]
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_index_and_point_intervals, test_negative_and_integer_bounds; public: test_endpoints_are_inclusive
+note: the variant lets stab leave out an interval whose start or end equals the point; overlapping keeps its own rule on endpoints (rule 14)
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return [i for i in self.overlapping(point, point) if self._intervals[i][0] < point < self._intervals[i][1]]
+--- end
+=== rule 2
+kind: behavior
+quote: an entry that is not a tuple or list [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the type check the entries of the hidden test still raise TypeError (len(5) fails, and the two characters of "ab" are not numbers); the variant differs on IntervalIndex([range(1, 3)]), which it accepts
+--- find
+    if not isinstance(item, (tuple, list)) or len(item) != 2:
+--- replace
+    if len(item) != 2:
+--- end
+=== rule 3
+kind: behavior
+quote: of exactly two items raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_bounds_and_malformed_entries_are_rejected; public: -
+--- find
+    if not isinstance(item, (tuple, list)) or len(item) != 2:
+--- replace
+    if not isinstance(item, (tuple, list)):
+--- end
+=== rule 4
+kind: behavior
+quote: a bound that is not an int or float raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a bound of another type such as str still raises TypeError, from the comparison start > end (the entry ("1", 2) of the hidden test) or from the comparison with the running maximum of ends; the variant differs on bounds of a numeric type that is not int or float, for example IntervalIndex([(Fraction(1, 2), Fraction(3, 2))]), which it accepts
+--- find
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+--- replace
+        if isinstance(v, bool):
+--- end
+=== rule 5
+kind: behavior
+quote: (bool is not a number)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_intervals_raise; public: -
+--- find
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+--- replace
+        if not isinstance(v, (int, float)):
+--- end
+=== rule 6
+kind: behavior
+quote: a NaN [...] bound raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_bounds_and_malformed_entries_are_rejected; public: -
+--- find
+        if isinstance(v, float) and not math.isfinite(v):
+--- replace
+        if isinstance(v, float) and math.isinf(v):
+--- end
+=== rule 7
+kind: behavior
+quote: or infinite bound raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_bounds_and_malformed_entries_are_rejected; public: -
+note: partial: no test passes a negative infinite bound
+--- find
+        if isinstance(v, float) and not math.isfinite(v):
+--- replace
+        if isinstance(v, float) and math.isnan(v):
+--- end
+=== rule 8
+kind: behavior
+quote: start > end raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_intervals_raise; public: test_add_invalid_interval_does_not_change_index
+note: the check is shared by the constructor and add, so the variant also drops it in add
+--- find
+    if start > end:
+        raise ValueError("start must not exceed end")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: stab(point) -> list[int] [...] overlapping(lo, hi) -> list[int]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_stab_returns_input_indices_not_sorted_positions; public: test_endpoints_are_inclusive
+note: return annotation, stated for both query methods and taken as one rule; the variant returns a tuple from stab
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return tuple(self.overlapping(point, point))
+--- end
+=== rule 10
+kind: behavior
+quote: returns the [...] indices of all intervals containing the point
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_matches_brute_force_on_random_data; public: test_endpoints_are_inclusive
+note: the variant returns only the first of the intervals that contain the point
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return self.overlapping(point, point)[:1]
+--- end
+=== rule 11
+kind: behavior
+quote: the input indices
+read: hidden=yes public=yes
+read_tests: hidden: test_stab_returns_input_indices_not_sorted_positions, test_matches_brute_force_on_random_data; public: test_add_returns_index_and_is_queryable
+note: the variant lets stab return the positions in the order sorted by start
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return sorted(self._order.index(i) for i in self.overlapping(point, point))
+--- end
+=== rule 12
+kind: behavior
+quote: containing the point, ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_endpoints_are_inclusive
+note: the variant lets stab return the indices in descending order
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return self.overlapping(point, point)[::-1]
+--- end
+=== rule 13
+kind: behavior
+quote: overlapping(lo, hi) [...] returns the indices of intervals that intersect the closed range [lo, hi]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_matches_brute_force_on_random_data; public: test_endpoints_are_inclusive
+note: the variant lets overlapping return only the intervals that lie inside the range; stab keeps the reference behavior
+--- append
+_reference_overlapping = IntervalIndex.overlapping
+
+
+def _inside_only(self, lo, hi):
+    return [i for i in _reference_overlapping(self, lo, hi) if lo <= self._intervals[i][0] and self._intervals[i][1] <= hi]
+
+
+IntervalIndex.overlapping = _inside_only
+IntervalIndex.stab = lambda self, point: _reference_overlapping(self, point, point)
+--- end
+=== rule 14
+kind: behavior
+quote: (touching at an endpoint counts)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_endpoints_are_inclusive
+note: the variant lets overlapping leave out an interval that only touches the range at lo or hi; stab keeps the reference behavior
+--- append
+_reference_overlapping = IntervalIndex.overlapping
+
+
+def _without_touching(self, lo, hi):
+    return [i for i in _reference_overlapping(self, lo, hi) if self._intervals[i][0] < hi and self._intervals[i][1] > lo]
+
+
+IntervalIndex.overlapping = _without_touching
+IntervalIndex.stab = lambda self, point: _reference_overlapping(self, point, point)
+--- end
+=== rule 15
+kind: behavior
+quote: overlapping(lo, hi) [...] ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_endpoints_are_inclusive
+note: the variant lets overlapping return the indices in descending order; stab stays ascending
+--- find
+        return sorted(found)
+--- replace
+        return sorted(found, reverse=True)
+--- find
+        return self.overlapping(point, point)
+--- replace
+        return self.overlapping(point, point)[::-1]
+--- end
+=== rule 16
+kind: behavior
+quote: lo > hi raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_intervals_raise; public: -
+--- find
+        if lo > hi:
+            raise ValueError("lo must not exceed hi")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: add(start, end) -> int appends an interval
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_add_returns_index_and_is_queryable, test_covered_length_sums_three_disjoint_groups
+note: the variant stores the interval and returns its index, and the queries do not see it; differs on IntervalIndex([(0, 2)]) with add(5, 9) and stab(7). The only add of the hidden suite is one that raises
+--- find
+        self._intervals.append((start, end))
+        self._rebuild()
+        return len(self._intervals) - 1
+--- replace
+        self._intervals.append((start, end))
+        return len(self._intervals) - 1
+--- end
+=== rule 18
+kind: behavior
+quote: validates it
+read: hidden=yes public=yes
+read_tests: hidden: test_non_finite_bounds_and_malformed_entries_are_rejected; public: test_add_invalid_interval_does_not_change_index
+note: partial: the tests pass a NaN bound and start > end to add, no bound of a wrong type
+--- find
+    def add(self, start, end) -> int:
+        _check(start, end)
+--- replace
+    def add(self, start, end) -> int:
+--- end
+=== rule 19
+kind: behavior
+quote: and returns its index
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_add_returns_index_and_is_queryable
+note: the variant returns None; differs on IntervalIndex([(0, 1)]).add(4, 6)
+--- find
+        return len(self._intervals) - 1
+--- replace
+        return None
+--- end
+=== rule 20
+kind: behavior
+quote: covered_length() -> float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation; the variant returns an int when the length is a whole number; differs on the type of IntervalIndex([(0, 3)]).covered_length(), and the tests compare with == only
+--- find
+        return float(total)
+--- replace
+        return int(total) if total == int(total) else total
+--- end
+=== rule 21
+kind: behavior
+quote: returns the total length of the union of all intervals
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_covered_length_merges_nested_and_touching_intervals
+note: the variant adds up the lengths of all intervals, so an overlap is counted twice
+--- find
+            if current_end is None or start > current_end:
+--- replace
+            if True:
+--- end
+=== rule 22
+kind: behavior
+quote: Both query methods must avoid scanning intervals that cannot match [...] a test with 50,000 intervals and 1,000 stab queries must finish within 2 seconds
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_large_index_is_fast
+note: the variant scans every interval in each query; it gives the same results and differs only in time (50,000 intervals and 1,000 stab queries). The hidden suite has no test with a time limit
+--- find
+        pos = self._candidates(hi) - 1
+        while pos >= 0 and self._prefix_max[pos] >= lo:
+--- replace
+        pos = len(self._order) - 1
+        while pos >= 0:
+--- find
+            if self._intervals[i][1] >= lo:
+--- replace
+            if self._intervals[i][0] <= hi and self._intervals[i][1] >= lo:
+--- end
+=== rule 23
+kind: example
+quote: Example: idx = IntervalIndex([(1, 5), (4, 8), (10, 12)]); idx.stab(4.5) == [0, 1]; idx.stab(9) == []; idx.overlapping(9, 11) == [2]; idx.overlapping(5, 10) == [0, 1, 2]; idx.covered_length() == 9
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant changes the result of stab(9) on the three intervals of the example only
+--- append
+_reference_stab = IntervalIndex.stab
+
+
+def _stab(self, point):
+    if self._intervals == [(1, 5), (4, 8), (10, 12)] and point == 9:
+        return [0]
+    return _reference_stab(self, point)
+
+
+IntervalIndex.stab = _stab
+--- end

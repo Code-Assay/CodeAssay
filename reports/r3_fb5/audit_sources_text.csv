@@ -1,0 +1,241 @@
+key,value,how,inputs
+construction.survivors_detected_on_direct_run,133,"construction-stage survivors of the full suites that failed the suite when applied directly, sum of the column of the record",reports/v2/survivors.md
+construction.rerun_not_passing,133,"rerun of the stored code-changing diffs of the tasks with such a survivor, diffs that apply and do not pass: all",reports/r3_fb3/mutation_construction_rerun.csv; reports/v2/survivors.md
+construction.rerun_import_failure,31,"rerun of the stored code-changing diffs of the tasks with such a survivor, diffs that apply and do not pass: exit code 2, a failure at import",reports/r3_fb3/mutation_construction_rerun.csv; reports/v2/survivors.md
+construction.rerun_failing_test,101,"rerun of the stored code-changing diffs of the tasks with such a survivor, diffs that apply and do not pass: exit code 1, a failing test",reports/r3_fb3/mutation_construction_rerun.csv; reports/v2/survivors.md
+construction.rerun_signal,1,"rerun of the stored code-changing diffs of the tasks with such a survivor, diffs that apply and do not pass: ended by a signal",reports/r3_fb3/mutation_construction_rerun.csv; reports/v2/survivors.md
+excerpt_runs.calls_with_reply,19969,calls with a reply in the two arms of the rerun on the test excerpt (api_call events),.agent_runs/sens_excerpt80/*/events.jsonl; .agent_runs/sens_excerptfull/*/events.jsonl
+excerpt_runs.cost_usd,21.964771715999944,"cost of these calls in USD, sum of the per-call records",.agent_runs/sens_excerpt80/*/events.jsonl; .agent_runs/sens_excerptfull/*/events.jsonl
+excerpt_runs.failed_calls,6333,calls that failed at the provider or the network in the two arms (api_error events),.agent_runs/sens_excerpt80/*/events.jsonl; .agent_runs/sens_excerptfull/*/events.jsonl
+excerpt_runs.failed_calls_gpt-oss-120b,4277,"of them, calls of gpt-oss-120b",.agent_runs/sens_excerpt80/*/events.jsonl; .agent_runs/sens_excerptfull/*/events.jsonl
+public_benchmarks.calls_with_reply,10298,calls of the runs on HumanEval and MBPP that returned a reply (api_call events with a finish reason),.agent_runs/xb/*/*/events.jsonl
+public_benchmarks.calls_without_reply,12,"calls of these runs that are recorded without a finish reason, which ended at the time limit of the client",.agent_runs/xb/*/*/events.jsonl
+public_benchmarks.calls_without_reply_ling30-tiny,12,"of them, calls of Ling 3.0 Tiny",.agent_runs/xb/*/*/events.jsonl
+publiccheck.differs_largest_task,18,"cells whose public check during generation differs from the public result in the grading: largest number on one task, from the detail column",reports/r3_fb3/protocol_c16_publiccheck.csv
+discarded.mistral_small_std_pct,5.284974093264249,"cells of Mistral Small 3.2 under the standard prompt with a discarded first program, as a share of its cells",reports/r3_fb3/protocol_c14_models.csv; reports/r3_fb5/audit_sources_core.csv
+sample.settled_private_attribute,6,settled differences in which only the value of a private attribute differs,reports/r3_fb3/mutant_sample/final_classes.json
+sample.settled_other,1,other settled differences,reports/r3_fb3/mutant_sample/final_classes.json
+reasoning.per_task_min,837.3461139896374,"reasoning tokens per task, lowest mean over the runs of a model and prompt, GPT-5.6-sol and Claude Sonnet 5",reports/r3/r3_runs.csv
+reasoning.per_task_max,2041.310415803288,"the same, highest mean",reports/r3/r3_runs.csv
+reasoning.runs,20,runs of the two models,reports/r3/r3_runs.csv
+pilot.ceiling_not_repeated_changed,19,ceiling tasks of the pilot that not all three models pass in the repeated run and whose files changed after the rating,reports/r3_fb3/mutation_version_facts.csv; pilot_repeat.csv
+pilot.ceiling_changed,26,kept ceiling tasks of the pilot whose files changed after the rating,reports/r3_fb3/mutation_version_facts.csv; pilot_repeat.csv
+pilot.unchanged_hidden_differs,17,kept tasks without a changed file whose hidden suite in the pilot differs from the frozen one for a pilot model,reports/r3_fb3/mutation_version_facts.csv; pilot_repeat.csv
+pilot.quota_odp,6,"quota of ceiling tasks of the category ODP, one quarter of its drafted tasks, rounded down",reports/r3_fb3/mutation_version_facts.csv; pilot_repeat.csv
+pilot.panel_trio_min,26,"v2 tasks that DeepSeek V4 Flash, Mistral Small 3.2 and Qwen3 Coder Next all pass in one repetition, standard prompt, final program: lowest count over the five repetitions",stored grades of the primary runs
+pilot.panel_trio_max,31,"v2 tasks that DeepSeek V4 Flash, Mistral Small 3.2 and Qwen3 Coder Next all pass in one repetition, standard prompt, final program: highest count",stored grades of the primary runs
+pilot.panel_trio_min_pct,12.935323383084578,"v2 tasks that DeepSeek V4 Flash, Mistral Small 3.2 and Qwen3 Coder Next all pass in one repetition, standard prompt, final program: lowest share in percent",stored grades of the primary runs
+pilot.panel_trio_max_pct,15.422885572139304,"v2 tasks that DeepSeek V4 Flash, Mistral Small 3.2 and Qwen3 Coder Next all pass in one repetition, standard prompt, final program: highest share in percent",stored grades of the primary runs
+mut.v2.hidden.score_with_rerun_failures,0.787068749477905,"score with the suspicious mutants, the survivors with an execution problem and the stored survivors that fail a test in the rerun counted as detected",reports/r3_fb3/mutation_scores.csv; mutation_import_check.csv
+mut.v2.full.score_with_rerun_failures,0.8858909030156211,"score with the suspicious mutants, the survivors with an execution problem and the stored survivors that fail a test in the rerun counted as detected",reports/r3_fb3/mutation_scores.csv; mutation_import_check.csv
+excerpt.public_test_functions_v2,1342,public test functions of the v2 tasks,tasks/python/<task>/tests_public/*.py of the v2 tasks
+excerpt.public_test_functions_v2_in_full,1208,"of them, functions that end within the first 80 lines of their file",tasks/python/<task>/tests_public/*.py of the v2 tasks
+regrade.programs,18982,stored final programs graded again one at a time,reports/r3_fb3/regrade_idle_results.csv
+regrade.differs_first,5,"of them, programs whose serial result differs from the one stored first grading",reports/r3_fb3/regrade_idle_results.csv
+regrade.two_first_results,3,"of them, programs with two stored first results",reports/r3_fb3/regrade_idle_results.csv
+programs.distinct,76130,distinct final programs of the primary runs (task and hash),stored grades of the primary runs
+regrade.programs_outside_block1,62148,distinct final programs outside the first block of the serial regrade,stored grades of the primary runs; reports/r3_fb3/regrade_idle_results.csv
+programs.in_several_runs,11624,distinct final programs that occur in more than one run,stored grades of the primary runs
+programs.further_gradings,24172,gradings of these programs beyond the first one of each,stored grades of the primary runs
+programs.in_several_runs_two_results,3,"of these programs, programs with different results",stored grades of the primary runs
+mixed.combinations_with_five_programs,3034,"combinations of model, prompt and task with mixed outcomes that hold five stored programs",stored grades of the primary runs
+regrade.cells_graded_again,22046,cells whose final program was graded again,reports/r3_fb3/regrade_idle_results.csv; stored grades of the primary runs
+regrade.cells_differ,8,"of them, cells whose outcome differs from the first grading",reports/r3_fb3/regrade_idle_results.csv; stored grades of the primary runs
+regrade.max_change_pp,0.05181347150259086,largest absolute change of a pass rate of one model under one prompt when the serial result replaces the first grading,reports/r3_fb3/regrade_idle_results.csv; stored grades of the primary runs
+empty.second_gemma3_12b_max_pp,1.1398963730569949,"empty second responses of Gemma 3 12B as a share of the cells of one configuration, in percent: the change of its pass rate if all of them fell under one prompt and all had passed",reports/r3_fb5/audit_sources_out.csv; audit_sources_core.csv
+second.no_text_at_limit_cells,6,cells with a second response without text minus the cells with an empty second response: second replies that ended at the output limit without text,reports/r3_fb6/audit_sources_tables.csv; reports/r3_fb5/audit_sources_out.csv
+restart.first_no_text_events,85,"restart events after a first response without text: empty body, output limit without text, and a body without text (two finish reasons)",reports/r3_fb3/protocol_c14_reissue_classes.csv
+io.tasks,45,tasks that need files or a database and carry the instruction to avoid I/O,reports/r3_fb3/protocol_c13_rates.csv
+io.cells,4275,cells of these tasks for the panel under the standard prompt (tasks x 19 models x 5 repetitions),reports/r3_fb3/protocol_c13_rates.csv; reports/r3_fb5/audit_sources_core.csv
+io.programs_without_call,19,final programs of these cells that call no such function,reports/r3_fb3/protocol_c13_programs_without_call.csv
+io.programs_with_call,4256,final programs of these cells that call such a function,reports/r3_fb3/protocol_c13_rates.csv; protocol_c13_programs_without_call.csv
+ranks.gaps,18,"gaps between adjacent ranks of the panel, standard prompt, final pass rate",reports/r3/r3_config_summary.csv
+ranks.gap_median,2.0699999999999967,median of these gaps in points (pass rates stored with two decimals),reports/r3/r3_config_summary.csv
+ranks.gaps_below_2,8,gaps below 2.0 points,reports/r3/r3_config_summary.csv
+runs.std.largest_deviation_from_other_four,3.1088082901554372,"largest absolute difference between the pass rate of one run and the mean of the other four runs of the same panel model, prompt std, final program",reports/r3/r3_runs.csv
+runs.sec.largest_deviation_from_other_four,5.375647668393789,"largest absolute difference between the pass rate of one run and the mean of the other four runs of the same panel model, prompt sec, final program",reports/r3/r3_runs.csv
+itemvar.large_ratio_v2_v1,3.7317564225655344,"mean item variance of the v2 tasks divided by that of the v1 tasks, large tier",reports/r3_itemvar/item_variance.csv
+rating.tasks,201,tasks with a second rating,reports/v2/second_rater_ratings.csv
+rating.tasks_with_revise,135,tasks with the answer revise to at least one of the five questions,reports/v2/second_rater_ratings.csv
+sample.mutants,100,sampled surviving mutants with two classifications,reports/r3_fb3/mutant_sample/final_classes.json
+sample.readings_agree,93,"of them, mutants with the same class in both classifications",reports/r3_fb3/mutant_sample/final_classes.json
+sample.readings_differ,7,"of them, mutants with two different classes",reports/r3_fb3/mutant_sample/final_classes.json
+sample.import_failures,3,"of them, mutants in the class of those that fail at import",reports/r3_fb3/mutant_sample/final_classes.json
+sample.stated_behavior,76,"of them, mutants that change stated behavior",reports/r3_fb3/mutant_sample/final_classes.json
+check.mutants.items,40,sampled mutants classified again with the classes hidden,reports/r3_fb3/mutation_sample_check40_key.csv; mutation_sample_check40-fchecked.csv
+check.mutants.same_class,40,"of them, mutants with the same class",reports/r3_fb3/mutation_sample_check40_key.csv; mutation_sample_check40-fchecked.csv
+check.strings.items,40,string-only survivors classified again with the classes hidden,reports/r3_fb3/reading_c8_check40_key.csv; reading_c8_check40_checked.csv
+check.strings.same_class,40,"of them, mutants with the same class",reports/r3_fb3/reading_c8_check40_key.csv; reading_c8_check40_checked.csv
+check.strings.without_difference,15,"of them, mutants of the class without a difference",reports/r3_fb3/reading_c8_check40_key.csv; reading_c8_check40_checked.csv
+check.strings.others,25,"of them, mutants of the other classes",reports/r3_fb3/reading_c8_check40_key.csv; reading_c8_check40_checked.csv
+reqmap.v1.rules,121,rules of the sampled v1 tasks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.hidden_pct,62.8099173553719,"share of these rules that a hidden test checks, v1",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.public_only_pct,23.140495867768596,"share of these rules that only a public test checks, v1",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.no_test_pct,14.049586776859504,"share of these rules that no test checks, v1",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.rules,690,rules of the sampled v2 tasks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.hidden_pct,64.92753623188406,"share of these rules that a hidden test checks, v2",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.public_only_pct,28.405797101449274,"share of these rules that only a public test checks, v2",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.no_test_pct,6.666666666666667,"share of these rules that no test checks, v2",reports/r3_fb3/reqmap_rules.csv
+check.rules.items,40,rules checked again with the result hidden,reports/r3_fb3/reqmap_check_key.csv; reqmap_check_done.csv
+check.rules.same_answer,40,"of them, rules with the same answer for both suites",reports/r3_fb3/reqmap_check_key.csv; reqmap_check_done.csv
+check.rules.no_test,15,"of them, rules that no test checks",reports/r3_fb3/reqmap_check_key.csv; reqmap_check_done.csv
+check.rules.others,25,"of them, other rules",reports/r3_fb3/reqmap_check_key.csv; reqmap_check_done.csv
+mut.v2.hidden.score_reported,0.7803023974605297,"the score of the column score_reported, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v2.hidden.score_time_limit_undetected,0.7674379751065074,"the score of the column score_time_limit_undetected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v2.hidden.score_suspicious_and_all_exit_code_problems_detected,0.7858992565366302,"the score of the column score_suspicious_and_all_exit_code_problems_detected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v2.full.score_reported,0.8805446495697936,"the score of the column score_reported, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v2.full.score_time_limit_undetected,0.8665107342744967,"the score of the column score_time_limit_undetected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v2.full.score_suspicious_and_all_exit_code_problems_detected,0.8851390861248016,"the score of the column score_suspicious_and_all_exit_code_problems_detected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v1.hidden.score_reported,0.748253493013972,"the score of the column score_reported, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v1.hidden.score_time_limit_undetected,0.7362774451097804,"the score of the column score_time_limit_undetected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v1.full.score_reported,0.8260978043912176,"the score of the column score_reported, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+mut.v1.full.score_time_limit_undetected,0.812375249500998,"the score of the column score_time_limit_undetected, computed from the counts of the same row and not rounded",reports/r3_fb3/mutation_scores.csv
+reqmap.v1.tasks,15,sampled v1 tasks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.tasks_public_only,12,sampled v1 tasks with a rule that only a public test checks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.hidden_ci95_low,52.58511104617183,"lower limit of the 95% interval of the share, v1, hidden; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.hidden_ci95_high,73.10924369747899,"upper limit of the 95% interval of the share, v1, hidden; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.public_only_ci95_low,15.747849227179936,"lower limit of the 95% interval of the share, v1, public_only; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.public_only_ci95_high,30.83352803738318,"upper limit of the 95% interval of the share, v1, public_only; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.no_test_ci95_low,7.894736842105263,"lower limit of the 95% interval of the share, v1, no_test; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v1.no_test_ci95_high,20.968758471130375,"upper limit of the 95% interval of the share, v1, no_test; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.tasks,30,sampled v2 tasks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.tasks_public_only,30,sampled v2 tasks with a rule that only a public test checks,reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.hidden_ci95_low,60.78970657374375,"lower limit of the 95% interval of the share, v2, hidden; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.hidden_ci95_high,69.17456642647744,"upper limit of the 95% interval of the share, v2, hidden; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.public_only_ci95_low,24.631045638050423,"lower limit of the 95% interval of the share, v2, public_only; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.public_only_ci95_high,32.11898836102774,"upper limit of the 95% interval of the share, v2, public_only; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.no_test_ci95_low,4.148092868988392,"lower limit of the 95% interval of the share, v2, no_test; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+reqmap.v2.no_test_ci95_high,9.148729014927586,"upper limit of the 95% interval of the share, v2, no_test; percentile interval of a task bootstrap, 5000 draws, seeds as in scripts/ext/fb3_reqmap.py",reports/r3_fb3/reqmap_rules.csv
+sample.estimate_pct,75.98170706176853,"stratified estimate of the share of mutants that change stated behavior, in percent",reports/r3_fb3/mutation_sample_strata.csv
+sample.ci95_low,67.39469488243668,"lower limit of the 95% interval, Wilson form with the effective sample size of the stratified design",reports/r3_fb3/mutation_sample_strata.csv
+sample.ci95_high,82.88164636557896,upper limit of the same interval,reports/r3_fb3/mutation_sample_strata.csv
+sample.boot_ci95_low,67.0103092783505,"lower limit; 95% percentile interval of a task bootstrap, 20000 draws, seed 20261119, as in scripts/ext/fb3_mutation.py",reports/r3_fb3/mutant_sample/final_classes.json
+sample.boot_ci95_high,84.5360824742268,"upper limit; 95% percentile interval of a task bootstrap, 20000 draws, seed 20261119, as in scripts/ext/fb3_mutation.py",reports/r3_fb3/mutant_sample/final_classes.json
+sample.kappa,0.8010798522307475,Cohen's kappa of the two classifications,reports/r3_fb3/mutant_sample/final_classes.json
+sample.both_stated,79,mutants that both classifications give as changes of stated behavior,reports/r3_fb3/mutant_sample/final_classes.json
+sample.other_classes,21,mutants whose final class is one of the two other classes (E or U),reports/r3_fb3/mutant_sample/final_classes.json
+sample.other_classes_agree,14,"of them, mutants with the same class in both classifications",reports/r3_fb3/mutant_sample/final_classes.json
+sample.final_leaves_open,4,"mutants of the final class U, a change that the description leaves open",reports/r3_fb3/mutant_sample/final_classes.json
+sample.final_no_difference,17,"mutants of the final class E, no difference through the public interface",reports/r3_fb3/mutant_sample/final_classes.json
+sample.tasks,68,tasks of the sampled mutants,reports/r3_fb3/mutant_sample/final_classes.json
+sample.max_per_task,3,largest number of sampled mutants of one task,reports/r3_fb3/mutant_sample/final_classes.json
+sample.stated_detected_by_full_suite,70,sampled mutants that change stated behavior and that the full suite detects,reports/r3_fb3/mutant_sample/final_classes.json
+diff.hidden.with_diff,2515,survivors of the hidden suites with a stored diff,stored diff files of the final mutation run under reports/v2/mutation_final/mutants
+diff.hidden.string_only_pct,49.78131212723658,share of them that change only string text,stored diff files of the final mutation run under reports/v2/mutation_final/mutants; reports/r3_fb3/mutation_string_position.csv
+diff.full.with_diff,1407,survivors of the full suites with a stored diff,stored diff files of the final mutation run under reports/v2/mutation_final/mutants
+diff.hidden.without_diff,81,survivors of the hidden suites without a stored diff,stored diff files of the final mutation run under reports/v2/mutation_final/mutants; reports/r3_fb3/mutation_scores.csv
+diff.full.without_diff,1,survivors of the full suites without a stored diff,stored diff files of the final mutation run under reports/v2/mutation_final/mutants; reports/r3_fb3/mutation_scores.csv
+strings.stated_tasks,43,tasks of the string-only survivors that change stated behavior,reports/r3_fb3/reading_c8_strings.csv
+diff.full.string_only_pct,72.28144989339019,share of them that change only string text,stored diff files of the final mutation run under reports/v2/mutation_final/mutants; reports/r3_fb3/mutation_string_position.csv
+diff.full.code_changing,390,survivors of the full suites with a stored diff that change code,stored diff files of the final mutation run under reports/v2/mutation_final/mutants; reports/r3_fb3/mutation_string_position.csv
+coverage.v2.combined_min,95.1,"lowest value over the v2 tasks, field stmt of the coverage record (the field stmt holds the combined figure of the coverage tool)",reports/v2/validation.json
+coverage.v2.combined_mean,99.42537313432835,"mean over the v2 tasks, field stmt of the coverage record",reports/v2/validation.json
+coverage.v2.branch_min,90.0,"lowest value over the v2 tasks, field branch of the coverage record (the field stmt holds the combined figure of the coverage tool)",reports/v2/validation.json
+coverage.v2.branch_mean,99.02139303482586,"mean over the v2 tasks, field branch of the coverage record",reports/v2/validation.json
+pilot.dropped_categories,4,categories of the drafted tasks that were dropped,reports/r3_fb3/mutation_version_facts.csv
+pilot.repeat_ceiling_pct,12.935323383084578,"share of the v2 tasks that all three pilot models pass in the repeated run, in percent",reports/r3_fb3/pilot_repeat.csv
+categories.total_min,31,smallest number of tasks of a category over both task sets,reports/r3_fb5/audit_table13.csv
+categories.total_max,41,largest number of tasks of a category over both task sets,reports/r3_fb5/audit_table13.csv
+similarity.v2.within_description_max,0.234,"highest similarity of a description of a v2 task to that of another task, field sim_desc",reports/v2/validation.json
+similarity.v2.within_solution_max,0.436,"highest similarity of a reference solution of a v2 task to that of another task, field sim_sol",reports/v2/validation.json
+size.words_ratio_v2_v1,3.3766233766233764,median number of words of a v2 description divided by that of a v1 description,reports/r3_fb6/table3_task_size.csv
+conference.runs,14,runs of the conference study (model and prompt),reports/r2_repair_audit.csv
+conference.tasks,185,tasks of the conference study,reports/r2_repair_audit.csv
+conference.tasks_solved_in_all_runs,120,tasks whose final program passes the hidden tests in every run of the conference study,reports/r2_repair_audit.csv
+rating.log.tasks,135,tasks with claims of the second rater in the defect log,audit/v2/defect_log.csv
+rating.log.claims_refused_tasks,17,"of them, tasks with a resolution that refuses a claim in whole or in part",audit/v2/defect_log.csv
+rating.log.refusals_withdrawn,3,refusals withdrawn after the further reviews,audit/v2/defect_log.csv
+rating.log.all_claims_held,121,"tasks in which every claim was accepted, at once or after a refusal was withdrawn",audit/v2/defect_log.csv
+rating.log.accepted_at_once,118,tasks whose claims were all accepted in the adjudication,audit/v2/defect_log.csv
+rating.log.accepted_in_part,15,tasks with some claims accepted in the adjudication,audit/v2/defect_log.csv
+rating.log.not_accepted,2,tasks with no claim accepted,audit/v2/defect_log.csv
+rating.log.accepted_in_part_final,12,tasks with some claims accepted after the refusals that were withdrawn,audit/v2/defect_log.csv
+log.gate_entries,7,entries of the defect log from the automated gates,audit/v2/defect_log.csv
+log.mutation_rerun_tasks_with_test,14,tasks with an entry from the repeated mutation analysis of the changed solutions whose resolution is an added test,audit/v2/defect_log.csv
+rating.category_differ,2,tasks whose category the two raters gave differently,audit/v2/defect_log.csv
+rating.category_kappa,0.9888753597520479,Cohen's kappa of the categories of the two raters; the category of the first author is that of the second rater except in the entries of the defect log that name both,audit/v2/defect_log.csv; reports/v2/second_rater_ratings.csv
+rating.category_agree,199,tasks with the same category from both raters,audit/v2/defect_log.csv; reports/v2/second_rater_ratings.csv
+reasoning.per_task_min_nearest_hundred,800,"the value of the key reasoning.per_task_min at the nearest hundred, for a number that the text gives as approximate",reports/r3/r3_runs.csv
+reasoning.per_task_max_nearest_hundred,2000,"the value of the key reasoning.per_task_max at the nearest hundred, for a number that the text gives as approximate",reports/r3/r3_runs.csv
+pubfail.weights_max_diff_bound,0.03,"smallest number with two decimals that is larger than the largest difference between the shares with weights 1/pi and with one common weight (key weights_max_diff), in points",reports/r3_fb6/pubfail_numbers.csv
+second.other_rules_pooled_change_max,0.04,"largest absolute change of the pass rate of the panel under the rules R2 and R3 for the second program, standard prompt, in points",reports/r3_fb3/protocol_c15_summary.csv
+second.other_rules_pooled_change_bound,0.1,smallest number with one decimal that is larger than that change,reports/r3_fb3/protocol_c15_summary.csv
+itemvar.large_ratio_v2_v1_whole_below,3,"largest whole number below the ratio of the key itemvar.large_ratio_v2_v1, for a text that says more than",reports/r3_itemvar/item_variance.csv
+conference.tasks_solved_in_all_runs_in_thirds,1.945945945945946,three times the share of the tasks whose final program passes the hidden tests in every run of the conference study,reports/r2_repair_audit.csv
+reqmap.all.rules,811,rules of the sampled tasks of both sets,reports/r3_fb3/reqmap_rules.csv
+reqmap.all.hidden_pct,64.61159062885326,"share of these rules that a hidden test checks, both sets pooled",reports/r3_fb3/reqmap_rules.csv
+reqmap.all.hidden_in_thirds,1.938347718865598,three times that share,reports/r3_fb3/reqmap_rules.csv
+rq2.rules.models_with_changed_decision.logical_lines,0,"panel models whose Holm decision at 0.05 under rule B or under rule C differs from that under rule A, logical lines, corrected measurement: none",reports/r3_fb5/quality_values.csv
+rq2.rules.models_with_changed_decision.mean_complexity,1,"panel models whose Holm decision at 0.05 under rule B or under rule C differs from that under rule A, mean complexity, corrected measurement: qwen3-coder-next",reports/r3_fb5/quality_values.csv
+rq2.rules.models_with_changed_decision.style_no_whitespace_codes,2,"panel models whose Holm decision at 0.05 under rule B or under rule C differs from that under rule A, style, no whitespace codes, corrected measurement: deepseek-v4-flash; qwen3-coder-next",reports/r3_fb5/quality_values.csv
+scan.semgrep_error_findings_panel_std,182,"Semgrep findings of the highest severity, panel, standard prompt, programs that parse and hold code",reports/r3_fb5/quality_corrected.csv
+scan.semgrep_error_tasks_panel_std,1,tasks on which these findings fall: task383,reports/r3_fb5/quality_corrected.csv
+review.third_pass_tasks,39,"kept v2 tasks of the categories CAT, DBS and CCA whose reference solution differs between the rated and the frozen version",reports/r3_fb3/mutation_version_facts.csv
+conference.calls_without_reply,2,calls of the conference study that failed at the provider or on the network without a reply (api_error events of its runs),reports/r3_fb8/call_failures_other_runs.csv
+tasks.v1.reference_imports_outside_standard_library,1,v1 tasks whose reference solution imports a module that is not part of the standard library of the Python version in use: task10 (yaml),tasks/python/<task>/src/*.py of the v1 tasks
+desc_sent.all.tasks,386,"tasks, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.with_escape,62,"tasks whose raw description is a quoted scalar with an escape sequence that a YAML reader decodes, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.with_escape.double_quoted,62,"of them, double-quoted scalars with a backslash sequence, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.with_escape.single_quoted,0,"of them, single-quoted scalars with a doubled single quote, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.with_following_field,5,"tasks in which a further field of the file follows the description and is sent with it, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.invalid_yaml,85,"tasks whose task.yaml is not valid YAML (yaml.safe_load fails or returns no mapping), all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.style.double_quoted,224,"tasks whose description is written as a double-quoted scalar, so the quotes are sent, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.style.single_quoted,5,"tasks whose description is written as a single-quoted scalar, so the quotes are sent, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.style.block_scalar,65,"tasks whose description is written as a block scalar, so its indicator and its indentation are sent, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.style.plain,92,"tasks whose description is written as a plain scalar, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.all.following_field.title,5,"tasks in which the field `title` follows the description, all tasks",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.tasks,185,"tasks, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.with_escape,11,"tasks whose raw description is a quoted scalar with an escape sequence that a YAML reader decodes, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.with_escape.double_quoted,11,"of them, double-quoted scalars with a backslash sequence, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.with_escape.single_quoted,0,"of them, single-quoted scalars with a doubled single quote, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.with_following_field,5,"tasks in which a further field of the file follows the description and is sent with it, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.invalid_yaml,85,"tasks whose task.yaml is not valid YAML (yaml.safe_load fails or returns no mapping), tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.style.double_quoted,35,"tasks whose description is written as a double-quoted scalar, so the quotes are sent, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.style.single_quoted,5,"tasks whose description is written as a single-quoted scalar, so the quotes are sent, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.style.block_scalar,53,"tasks whose description is written as a block scalar, so its indicator and its indentation are sent, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.style.plain,92,"tasks whose description is written as a plain scalar, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.below_200.following_field.title,5,"tasks in which the field `title` follows the description, tasks with a number below 200",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.tasks,201,"tasks, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.with_escape,51,"tasks whose raw description is a quoted scalar with an escape sequence that a YAML reader decodes, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.with_escape.double_quoted,51,"of them, double-quoted scalars with a backslash sequence, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.with_escape.single_quoted,0,"of them, single-quoted scalars with a doubled single quote, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.with_following_field,0,"tasks in which a further field of the file follows the description and is sent with it, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.invalid_yaml,0,"tasks whose task.yaml is not valid YAML (yaml.safe_load fails or returns no mapping), tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.style.double_quoted,189,"tasks whose description is written as a double-quoted scalar, so the quotes are sent, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.style.single_quoted,0,"tasks whose description is written as a single-quoted scalar, so the quotes are sent, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.style.block_scalar,12,"tasks whose description is written as a block scalar, so its indicator and its indentation are sent, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.style.plain,0,"tasks whose description is written as a plain scalar, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+desc_sent.from_200.following_field.title,0,"tasks in which the field `title` follows the description, tasks with a number from 200 on",tasks/python/<task>/task.yaml; read_task of scripts/agents/openrouter_agent.py
+pilot.rerun.tasks,39,tasks of the pilot whose first call failed without a reply and that were run again: all,reports/r3_fb8/call_failures_other_runs.csv; reports/v2/pilot.json
+pilot.rerun.models,1,pilot models with such a task,reports/r3_fb8/call_failures_other_runs.csv; reports/v2/pilot.json
+pilot.rerun.first_run_connection_error,38,tasks of the pilot whose first call failed without a reply and that were run again: first call ended with a connection error (APIConnectionError),reports/r3_fb8/call_failures_other_runs.csv; reports/v2/pilot.json
+pilot.rerun.first_run_timeout,1,tasks of the pilot whose first call failed without a reply and that were run again: first call ended at the time limit of the client (APITimeoutError),reports/r3_fb8/call_failures_other_runs.csv; reports/v2/pilot.json
+pilot.rerun.first_run_other_error,0,tasks of the pilot whose first call failed without a reply and that were run again: first call ended with another error,reports/r3_fb8/call_failures_other_runs.csv; reports/v2/pilot.json
+bridge.pairs_of_repetitions,140,"pairs of repetitions of one configuration, conference models (ten per model and prompt)",reports/r3_fb5/stability_c14_timing.csv
+bridge.pairs_less_than_24_hours_apart.first_call,116,"of them, pairs whose two repetitions lie less than 24 hours apart, by the first call of a repetition",reports/r3_fb5/stability_c14_timing.csv
+bridge.pairs_less_than_24_hours_apart.median_call,117,"of them, pairs whose two repetitions lie less than 24 hours apart, by the median call of a repetition",reports/r3_fb5/stability_c14_timing.csv
+bridge.pairs_less_than_24_hours_apart.last_call,118,"of them, pairs whose two repetitions lie less than 24 hours apart, by the last call of a repetition",reports/r3_fb5/stability_c14_timing.csv
+runs.answered_calls,134982,answered calls of the primary runs (api_call events),.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.longest_span_without_answered_call_hours,3.231105277803209,"longest time between two consecutive answered calls of the primary runs, in hours",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.longest_span_start_hours_since_first_call,61.686225833363004,"start of that span, in hours since the first answered call",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day1.hours_with_runs,22.745600000023842,"day 1 of the primary runs (UTC date), hours of the day between the first and the last answered call of the runs",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day1.answered_calls,40053,answered calls on day 1,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day1.longest_span_without_answered_call_hours,1.7398033333486982,"longest span without an answered call on day 1, in hours",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day1.longest_span_without_answered_call_minutes,104.38820000092188,the same span in minutes,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day1.longest_span_start_hour_of_day_utc,6.109272500011656,"start of that span, in hours since the start of day 1 (UTC)",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day2.hours_with_runs,24.0,"day 2 of the primary runs (UTC date), hours of the day between the first and the last answered call of the runs",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day2.answered_calls,52892,answered calls on day 2,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day2.longest_span_without_answered_call_hours,1.5681533333328035,"longest span without an answered call on day 2, in hours",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day2.longest_span_without_answered_call_minutes,94.08919999996822,the same span in minutes,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day2.longest_span_start_hour_of_day_utc,16.742336666650242,"start of that span, in hours since the start of day 2 (UTC)",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day3.hours_with_runs,24.0,"day 3 of the primary runs (UTC date), hours of the day between the first and the last answered call of the runs",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day3.answered_calls,28887,answered calls on day 3,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day3.longest_span_without_answered_call_hours,3.231105277803209,"longest span without an answered call on day 3, in hours",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day3.longest_span_without_answered_call_minutes,193.86631666819255,the same span in minutes,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day3.longest_span_start_hour_of_day_utc,14.940625833339162,"start of that span, in hours since the start of day 3 (UTC)",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day4.hours_with_runs,20.66791916668415,"day 4 of the primary runs (UTC date), hours of the day between the first and the last answered call of the runs",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day4.answered_calls,13150,answered calls on day 4,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day4.longest_span_without_answered_call_hours,1.8456825000047683,"longest span without an answered call on day 4, in hours",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day4.longest_span_without_answered_call_minutes,110.7409500002861,the same span in minutes,.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.day4.longest_span_start_hour_of_day_utc,12.309522222214275,"start of that span, in hours since the start of day 4 (UTC)",.agent_runs/r3-*/events.jsonl of the 260 primary runs
+runs.days,4,UTC dates from the first to the last answered call of the primary runs,.agent_runs/r3-*/events.jsonl of the 260 primary runs

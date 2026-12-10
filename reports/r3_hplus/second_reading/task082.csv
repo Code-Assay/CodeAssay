@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule02_each_pair_has_a_line_of_its_own,stated,"followed by one ""key=value"" line per pair (exactly that format, no spaces around '=')",
+test_rule04_blank_line_stands_before_the_next_section,stated,"Each section is written as a ""[section]"" header line followed by one ""key=value"" line per pair [...], then a blank line.",
+test_rule05_sections_keep_their_insertion_order,stated,Sections are written in insertion order.,
+test_rule07_carriage_return_in_a_value_raises_value_error,stated,Raises ValueError if any value contains a line break (either '\n' or '\r').,
+test_rule08_file_is_utf8_encoded,stated,The file is UTF-8 encoded.,
+test_rule09_worked_example,unclear,"Example: write_config(""app.ini"", {""db"": {""host"": ""localhost""}}) writes ""[db]\nhost=localhost\n"".","`assert (tmp_path / ""app.ini"").read_text(encoding=""utf-8"") == ""[db]\nhost=localhost\n""`. Two sentences of the description give different files for this input. Reading 1 follows the example: the blank line only separates sections, so the file of one section ends after ""host=localhost\n"". Reading 2 follows the rule ""Each section is written as a [section] header line followed by one key=value line per pair [...], then a blank line"" for every section, also the last one, so the file is ""[db]\nhost=localhost\n\n"". The test asks for exact equality and holds under reading 1 only."

@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+4,test,test_rule04_add_of_a_bool_raises_type_error,,the rule has two inputs (True and False); the public test uses True
+5,test,test_rule05_add_of_another_type_raises_type_error,,complex and Fraction are the inputs that the variant accepts; the count after the error is not asserted because the description does not state it
+17,test,test_rule17_merge_equals_one_accumulator_with_both_sample_sets,,compared with pytest.approx against the statistics module; the second input merges two accumulators of one sample each
+18,test,test_rule18_merge_takes_min_and_max_over_both_operands,,
+21,test,test_rule21_merge_with_another_type_raises_type_error,,the last call is on an empty accumulator

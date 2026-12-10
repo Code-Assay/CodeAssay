@@ -1,0 +1,337 @@
+task: task394
+=== rule 1
+kind: behavior
+quote: loader must be callable [...] otherwise TypeError for the loader
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: the variant accepts any loader; differs on AsyncCache('nope', 1, clock). No hidden test passes a bad argument to the constructor
+--- find
+        if not callable(loader):
+            raise TypeError("loader must be callable")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: ttl a [...] positive [...] otherwise [...] ValueError for ttl
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: the variant accepts zero and negative numbers; differs on ttl 0 and ttl -1
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl):
+--- end
+=== rule 3
+kind: behavior
+quote: ttl a [...] int or float [...] otherwise [...] ValueError for ttl
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: without the type check math.isfinite raises TypeError for a value that is not a number; differs on ttl '1' (TypeError in the variant, ValueError in the reference)
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not math.isfinite(ttl) or ttl <= 0:
+--- end
+=== rule 4
+kind: behavior
+quote: (bool [...] excluded) [...] ValueError for ttl
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_constructor_validation
+note: the variant accepts True as 1; differs on ttl True
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- end
+=== rule 5
+kind: behavior
+quote: NaN [...] excluded) [...] ValueError for ttl
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits
+note: the variant rejects infinity and accepts NaN; differs on ttl float('nan')
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or math.isinf(ttl) or ttl <= 0:
+--- end
+=== rule 6
+kind: behavior
+quote: and infinity excluded) [...] ValueError for ttl
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rejects NaN and accepts infinity; differs on ttl float('inf'). No test of either suite passes infinity
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or math.isnan(ttl) or ttl <= 0:
+--- end
+=== rule 7
+kind: behavior
+quote: returns the cached value when one was stored less than ttl seconds ago according to clock
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_fresh_entry_is_a_hit_until_ttl_boundary, test_stats_start_at_zero_and_count_hits; public: test_second_wave_after_load_shares_the_cached_value, test_stored_time_is_read_after_the_load_completes
+note: the variant never serves a get from a stored entry and loads every time
+--- find
+        if entry is not None and self._clock() - entry[1] < self._ttl:
+--- replace
+        if False and entry is not None and self._clock() - entry[1] < self._ttl:
+--- end
+=== rule 8
+kind: behavior
+quote: an entry stored at time t is fresh while clock() - t < ttl
+read: hidden=yes public=yes
+read_tests: hidden: test_fresh_entry_is_a_hit_until_ttl_boundary, test_worked_example, test_small_ttl_values_are_accepted; public: test_stored_time_is_read_after_the_load_completes
+note: the boundary; the variant takes an entry as fresh while clock() - t <= ttl
+--- find
+        if entry is not None and self._clock() - entry[1] < self._ttl:
+--- replace
+        if entry is not None and self._clock() - entry[1] <= self._ttl:
+--- end
+=== rule 9
+kind: behavior
+quote: otherwise it awaits loader(key) and stores the result
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_stats_start_at_zero_and_count_hits, test_invalidate_does_not_cancel_an_inflight_load; public: test_different_keys_load_separately, test_second_wave_after_load_shares_the_cached_value
+note: the variant returns the loaded value and does not store it
+--- find
+            self._entries[key] = (value, self._clock())
+--- replace
+            pass
+--- end
+=== rule 10
+kind: behavior
+quote: with the time read from clock after the load completes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stored_time_is_read_after_the_load_completes
+note: the variant stores the time read before the load starts; differs when the clock moves while the loader runs (ttl 5, clock 0, the loader moves the clock to 3, a get at clock 7 is a hit in the reference and a miss in the variant). The clock of the hidden tests does not move during a load
+--- find
+            self._loads += 1
+--- replace
+            self._loads += 1
+            started_at = self._clock()
+--- end
+--- find
+            self._entries[key] = (value, self._clock())
+--- replace
+            self._entries[key] = (value, started_at)
+--- end
+=== rule 11
+kind: behavior
+quote: While a load for a key is in flight, every other get for that key awaits the same load instead of calling loader again
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_loader_failure_reaches_every_waiter_and_stores_nothing; public: test_different_keys_load_separately, test_second_wave_after_load_shares_the_cached_value
+note: the variant lets every get that finds no fresh entry call the loader itself. "so concurrent callers share one loader call per key" restates this rule
+--- find
+        future = self._inflight.get(key)
+--- replace
+        future = None
+--- end
+=== rule 12
+kind: behavior
+quote: a loader that returns without awaiting finishes before any other caller runs, so those callers are hits
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_ttl_is_rejected_and_a_non_suspending_loader_gives_hits
+note: the variant gives up control once before it calls the loader, so the other callers run first and wait for the load; differs on five get('a') started with asyncio.gather and a loader without an await (reference hits 4 and misses 1, variant hits 0 and misses 5). Every hidden test with concurrent gets has a loader that sleeps
+--- find
+                value = await self._loader(key)
+--- replace
+                await asyncio.sleep(0)
+                value = await self._loader(key)
+--- end
+=== rule 13
+kind: behavior
+quote: cancelling a follower does not affect the load
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_waiter_cancellation_does_not_break_the_shared_load
+note: the variant lets a follower await the shared future without a shield, so cancelling the follower cancels the future and the leader fails when it sets the result; differs when a second get for the key is cancelled while the load runs. No hidden test cancels a task
+--- find
+        return await asyncio.shield(future)
+--- replace
+        return await future
+--- end
+=== rule 14
+kind: behavior
+quote: cancelling the leader cancels the load
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: with a direct await the cancellation always reaches the loader, so the variant runs the loader in a shielded task that goes on after the leader was cancelled (codebook section 3, step 2); differs when the task of the first get is cancelled while the loader waits (reference: the loader is cancelled; variant: the loader runs to its end). The task makes the variant break rule 12 as well, by necessity, and the public test that fails on the variant is the test of rule 12. No test of either suite cancels a leader
+--- find
+                value = await self._loader(key)
+--- replace
+                value = await asyncio.shield(asyncio.ensure_future(self._loader(key)))
+--- end
+=== rule 15
+kind: behavior
+quote: and the followers receive that cancellation
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the followers a RuntimeError when the leader was cancelled; differs when the task of the first get is cancelled while a second get for the key waits (reference: the second get is cancelled; variant: it raises RuntimeError)
+--- find
+                future.set_exception(exc)
+--- replace
+                future.set_exception(RuntimeError("load cancelled") if isinstance(exc, asyncio.CancelledError) else exc)
+--- end
+=== rule 16
+kind: behavior
+quote: When the loader raises, the exception propagates to every waiter of that load
+read: hidden=yes public=no
+read_tests: hidden: test_loader_failure_reaches_every_waiter_and_stores_nothing; public: -
+note: the variant raises the exception in the leader only; the followers of the load receive None
+--- find
+                future.set_exception(exc)
+                future.exception()  # mark it retrieved even when no follower awaits it
+--- replace
+                if isinstance(exc, asyncio.CancelledError):
+                    future.set_exception(exc)
+                    future.exception()
+                else:
+                    future.set_result(None)
+--- end
+=== rule 17
+kind: behavior
+quote: nothing is stored, and a later get calls the loader again
+read: hidden=yes public=no
+read_tests: hidden: test_loader_failure_reaches_every_waiter_and_stores_nothing; public: -
+note: the variant stores None for the key when the loader raised, so size counts it and a later get is a hit. The second half of the quote follows from the first
+--- find
+                self._inflight.pop(key, None)
+                future.set_exception(exc)
+--- replace
+                if isinstance(exc, Exception):
+                    self._entries[key] = (None, self._clock())
+                self._inflight.pop(key, None)
+                future.set_exception(exc)
+--- end
+=== rule 18
+kind: behavior
+quote: drops a stored entry
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalidate_and_clear
+note: invalidate. The variant reports whether an entry exists and leaves it stored; differs on get('a'), invalidate('a'), get('a') (reference loads twice, variant once). The one hidden call of invalidate is made while no entry is stored
+--- find
+        return self._entries.pop(key, None) is not None
+--- replace
+        return key in self._entries
+--- end
+=== rule 19
+kind: behavior
+quote: and returns whether one existed
+read: hidden=yes public=yes
+read_tests: hidden: test_invalidate_does_not_cancel_an_inflight_load; public: test_invalidate_and_clear
+note: the variant drops the entry and returns None. The "-> bool" of the signature repeats this statement. partial: the hidden test reads the value False only (no entry stored); True for a stored entry is read by the public test alone
+--- find
+        return self._entries.pop(key, None) is not None
+--- replace
+        self._entries.pop(key, None)
+        return None
+--- end
+=== rule 20
+kind: behavior
+quote: it does not cancel an in-flight load
+read: hidden=yes public=no
+read_tests: hidden: test_invalidate_does_not_cancel_an_inflight_load; public: -
+note: the variant cancels the shared future of a load in flight for the key, so the followers are cancelled and the leader fails when it sets the result
+--- find
+        return self._entries.pop(key, None) is not None
+--- replace
+        future = self._inflight.pop(key, None)
+        if future is not None:
+            future.cancel()
+        return self._entries.pop(key, None) is not None
+--- end
+=== rule 21
+kind: behavior
+quote: drops every stored entry
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalidate_and_clear
+note: clear. The variant does nothing; differs on get('a'), clear(), size (reference 0, variant 1). No hidden test calls clear
+--- find
+        self._entries.clear()
+--- replace
+        pass
+--- end
+=== rule 22
+kind: behavior
+quote: clear() -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation only. The variant returns the number of dropped entries; differs on AsyncCache(...).clear(), which returns 0 in the variant
+--- find
+        self._entries.clear()
+--- replace
+        dropped = len(self._entries)
+        self._entries.clear()
+        return dropped
+--- end
+=== rule 23
+kind: behavior
+quote: a hit is a get served from a fresh entry
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_stats_start_at_zero_and_count_hits, test_cached_value_can_be_none; public: test_second_wave_after_load_shares_the_cached_value
+note: the variant never counts a hit. The shape of the stats dict is read by every test of the three counters and is no rule of its own
+--- find
+            self._hits += 1
+--- replace
+            self._hits += 0
+--- end
+=== rule 24
+kind: behavior
+quote: a miss is any other get
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_loader_failure_reaches_every_waiter_and_stores_nothing; public: test_different_keys_load_separately, test_second_wave_after_load_shares_the_cached_value
+note: the variant counts a miss only for the get that starts a load, not for the gets that wait for a load in flight
+--- find
+        self._misses += 1
+        future = self._inflight.get(key)
+        if future is None:
+--- replace
+        future = self._inflight.get(key)
+        if future is None:
+            self._misses += 1
+--- end
+=== rule 25
+kind: behavior
+quote: loads counts loader calls that were started
+read: hidden=yes public=no
+read_tests: hidden: test_loader_failure_reaches_every_waiter_and_stores_nothing; public: -
+note: the variant counts a load when the loader has returned a value, so a load that raises is not counted; every load of the public tests returns a value
+--- find
+            self._loads += 1
+--- replace
+            pass
+--- end
+--- find
+            self._entries[key] = (value, self._clock())
+--- replace
+            self._loads += 1
+            self._entries[key] = (value, self._clock())
+--- end
+=== rule 26
+kind: behavior
+quote: size [...] is the number of stored entries
+read: hidden=yes public=yes
+read_tests: hidden: test_loader_failure_reaches_every_waiter_and_stores_nothing, test_stats_start_at_zero_and_count_hits, test_invalidate_does_not_cancel_an_inflight_load; public: test_different_keys_load_separately, test_invalidate_and_clear
+note: the variant returns the number plus one
+--- find
+        return len(self._entries)
+--- replace
+        return len(self._entries) + 1
+--- end
+=== rule 27
+kind: example
+quote: Example: with ttl 10 and a clock stuck at 0, twenty concurrent get('a') calls started with asyncio.gather produce one loader call, stats == {'hits': 0, 'misses': 20, 'loads': 1}, and a following get('a') is a hit; moving the clock to 10 makes the next get('a') a miss that loads again
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant reports loads 2 when a cache with ttl 10 has the counts that the example states after the twenty calls
+--- append
+_Reference = AsyncCache
+
+
+class AsyncCache(_Reference):
+    @property
+    def stats(self):
+        result = _Reference.stats.fget(self)
+        if self._ttl == 10 and result == {"hits": 0, "misses": 20, "loads": 1}:
+            result["loads"] = 2
+        return result
+--- end

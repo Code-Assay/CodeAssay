@@ -1,0 +1,119 @@
+task: task060
+=== rule 1
+kind: behavior
+quote: atomic_write(path, content) writes `content` [...] to `path`
+read: hidden=yes public=yes
+read_tests: hidden: test_creates_file, test_parent_dirs_created, test_fsyncs_before_replace; public: test_overwrites, test_content_correct, test_preserves_existing_mode
+note: the variant writes an empty file
+--- find
+            f.write(content)
+--- replace
+            f.write("")
+--- end
+=== rule 2
+kind: behavior
+quote: (UTF-8)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the encoding argument the default encoding of this platform is UTF-8 too, so the variant writes Latin-1 (codebook section 3, step 2); every test writes ASCII text only; differs on atomic_write(p, "é"), which gives the byte e9 in place of c3 a9
+--- find
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+--- replace
+        with os.fdopen(fd, "w", encoding="latin-1") as f:
+--- end
+=== rule 3
+kind: behavior
+quote: atomically: write to a temporary file in the same directory, then os.replace it onto `path` so a reader never sees a partial file
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_temp_left_on_error
+note: the variant opens `path` itself for writing and uses no temporary file; the public test fails on it only because os.replace is never called, so the error of the mock is not raised; differs on an existing file and a content that cannot be encoded ("x\ud800"), where the variant leaves the file empty and the reference leaves the old content
+--- find
+    fd, tmp = tempfile.mkstemp(dir=p.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp, target_mode)
+        os.replace(tmp, path)
+    except Exception:
+        os.unlink(tmp)
+        raise
+--- replace
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+        f.flush()
+        os.fsync(f.fileno())
+    os.chmod(path, target_mode)
+--- end
+=== rule 4
+kind: behavior
+quote: Creates parent directories if needed
+read: hidden=yes public=no
+read_tests: hidden: test_parent_dirs_created; public: -
+--- find
+    p.parent.mkdir(parents=True, exist_ok=True)
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: When `path` already exists, the new file must keep the same permission mode as the file it replaces (do not tighten it to the temp file's private 0600)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_preserves_existing_mode
+note: the variant leaves the mode 0600 of the temporary file when `path` exists; differs on an existing file of mode 0644
+--- find
+        target_mode = stat.S_IMODE(os.stat(path).st_mode)
+--- replace
+        os.stat(path)
+        target_mode = 0o600
+--- end
+=== rule 6
+kind: behavior
+quote: For a new file use the normal default mode (0666 masked by the process umask)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant leaves the mode 0600 of the temporary file for a new file; no test reads the mode of a new file; differs on a new file under umask 022 (0600 in place of 0644)
+--- find
+        target_mode = 0o666 & ~umask
+--- replace
+        target_mode = 0o600
+--- end
+=== rule 7
+kind: behavior
+quote: the temporary file's data must be flushed and fsync'd before the rename
+read: hidden=yes public=no
+read_tests: hidden: test_fsyncs_before_replace; public: -
+note: the hidden test counts the calls of os.fsync through a mock; partial: no test checks that the call comes before the rename
+--- find
+            os.fsync(f.fileno())
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: and the containing directory fsync'd after it
+read: hidden=yes public=no
+read_tests: hidden: test_fsyncs_before_replace; public: -
+note: partial: no test checks that the call comes after the rename or that it is made on the directory
+--- find
+        os.fsync(dir_fd)
+--- replace
+        pass
+--- end
+=== rule 9
+kind: behavior
+quote: On any error no temporary file is left behind
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_temp_left_on_error
+note: the hidden test test_no_temp_files_left checks only a call without an error; differs when `path` is an existing directory, where os.replace fails and the variant leaves the temporary file
+--- find
+        os.unlink(tmp)
+        raise
+--- replace
+        raise
+--- end
+=== rule 10
+kind: example
+quote: Example: atomic_write("/data/config.txt", "key=value")
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: read only; the example states no result, and no test calls atomic_write with these arguments

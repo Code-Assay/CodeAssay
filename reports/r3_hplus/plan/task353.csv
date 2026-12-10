@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+1,test,test_rule01_version_conflict_is_a_runtime_error,,
+3,test,test_rule03_second_store_keeps_the_existing_table,,
+4,test,test_rule04_seq_is_an_autoincrement_primary_key,,the test reads PRAGMA table_info and the stored CREATE TABLE statement
+5,test,test_rule05_the_five_other_columns_are_not_null,,the test reads PRAGMA table_info
+6,test,test_rule06_stream_and_version_are_unique_together,,the test inserts rows through the connection; sqlite3.IntegrityError comes from sqlite3 and not from the program
+9,test,test_rule09_conflict_writes_no_event,,
+12,none,,two_readings,"reading 1: not JSON-serializable means every payload that json.dumps cannot encode, so the ValueError that json.dumps raises for a payload that holds itself must become TypeError; reading 2: the phrase names the case in which json.dumps itself raises TypeError, and a payload that holds itself is not covered; the two differ only on such a payload"
+14,test,test_rule14_append_commits_the_event,,a second connection to the same database file reads the events
+16,test,test_rule16_append_inside_a_caller_transaction_does_not_commit,,
+17,test,test_rule17_conflict_inside_a_caller_transaction_keeps_the_earlier_work,,
+18,test,test_rule18_failure_inside_a_caller_transaction_keeps_the_earlier_work,,the failure is an append with now=None (NOT NULL of recorded_at) or with an object that sqlite3 cannot store; the test does not assert that the call raises
+22,test,test_rule22_read_starts_at_from_version,,
+23,test,test_rule23_read_gives_version_order_when_the_scan_order_differs,,the test sets PRAGMA reverse_unordered_selects = ON on its connection; without it a SELECT without ORDER BY walks the unique index and gives version order by itself
+31,test,test_rule31_constructor_inside_a_caller_transaction_leaves_it_open,,

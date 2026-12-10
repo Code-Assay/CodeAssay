@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule07_lower_rank_is_rounded_up,stated,"each produced by one call rng.choices(sample, k=len(sample)) in order [...] lower is the value at nearest rank ceil(alpha / 2 * n_resamples) [...] with alpha = 1 - confidence and ranks counted from 1 (rank r is index r - 1)",
+test_rule14_empty_sample_raises_value_error,stated,"sample must be a list, so an empty sample or a tuple or other non-list raises ValueError",

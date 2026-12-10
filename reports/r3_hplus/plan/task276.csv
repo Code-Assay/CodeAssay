@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+2,test,test_rule02_trailing_crlf_is_stripped,,
+3,test,test_rule03_lines_are_compared_after_the_strip,,
+11,test,test_rule11_newlines_inside_a_line_are_preserved,,
+15,test,test_rule15_line_that_is_not_a_str_raises_type_error,,
+16,test,test_rule16_src_is_read_as_utf8,,"the test records the lines that key receives and does not read dst, since the description names no encoding for dst; the recorded lines are compared without a trailing newline, so the test holds whether key receives the line before or after the strip"
+17,test,test_rule17_collapse_file_passes_threshold_and_key,,one call with threshold and one with key
+19,test,test_rule19_empty_result_gives_an_empty_file,,"the rule has one input (an empty src file), which the public test uses too; here with threshold=3"

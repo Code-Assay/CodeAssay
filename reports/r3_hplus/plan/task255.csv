@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+3,test,test_rule03_results_keep_input_order_when_later_inputs_finish_first,,"the awaitables differ in their number of asyncio.sleep(0) steps, no real delay"
+5,test,test_rule05_task_element_is_awaited_for_its_result,,a list of Tasks with limit 2 and one Task between two coroutine objects
+6,test,test_rule06_negative_limit_raises_value_error,,"negative limits only: with limit 0 a program without the check would wait forever on a semaphore of size 0, so that input is left out"
+7,test,test_rule07_nothing_is_started_when_limit_is_below_one,,negative limit only (see rule 6)
+11,test,test_rule11_cancelled_awaitable_has_finished_when_the_exception_arrives,,"the caller catches the exception inside the running loop and looks at once whether the cancelled awaitable has reached its except block; that awaitable ends by itself after 1000 steps if a program does not cancel it"
+13,test,test_rule13_exception_that_happened_first_is_raised,,"the second exception comes from an awaitable that raises RuntimeError when it is cancelled, the only way to get two exceptions with a fixed order of completion"

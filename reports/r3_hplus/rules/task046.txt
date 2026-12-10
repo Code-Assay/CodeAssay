@@ -1,0 +1,100 @@
+task: task046
+=== rule 1
+kind: behavior
+quote: to_morse(text) encodes A-Z [...] to Morse code
+read: hidden=yes public=yes
+read_tests: hidden: test_every_symbol; public: test_whole_alphabet_in_order
+note: a variant without any letter would break every other rule, so the variant leaves out one letter (Q)
+--- find
+    "Q": "--.-",
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: encodes [...] 0-9 to Morse code
+read: hidden=yes public=yes
+read_tests: hidden: test_every_symbol, test_all_digits; public: test_digit, test_single_digit_word
+note: the variant has no digits in its table and raises ValueError for them
+--- find
+    "0": "-----",
+    "1": ".----",
+    "2": "..---",
+    "3": "...--",
+    "4": "....-",
+    "5": ".....",
+    "6": "-....",
+    "7": "--...",
+    "8": "---..",
+    "9": "----.",
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: input is case-insensitive (lowercase letters encode the same as uppercase)
+read: hidden=yes public=no
+read_tests: hidden: test_lowercase_same; public: -
+note: the variant raises ValueError for a lowercase letter
+--- find
+    words = text.upper().split()
+--- replace
+    words = text.split()
+--- end
+=== rule 4
+kind: behavior
+quote: Letters within a word are separated by a single space
+read: hidden=yes public=yes
+read_tests: hidden: test_word, test_all_digits; public: test_sos, test_two_words, test_whole_alphabet_in_order
+note: the variant joins with two spaces
+--- find
+        encoded_words.append(" ".join(letters))
+--- replace
+        encoded_words.append("  ".join(letters))
+--- end
+=== rule 5
+kind: behavior
+quote: and words by " / "
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_words
+note: the variant separates words by a single space, like letters; no hidden test has more than one word; differs on to_morse("HELLO WORLD")
+--- find
+    return " / ".join(encoded_words)
+--- replace
+    return " ".join(encoded_words)
+--- end
+=== rule 6
+kind: behavior
+quote: (splitting on whitespace)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant splits at the space character only; differs on to_morse("AB\tCD"), for which the variant raises ValueError, and on a run of two spaces, for which it returns an empty word
+--- find
+    words = text.upper().split()
+--- replace
+    words = text.upper().split(" ")
+--- end
+=== rule 7
+kind: behavior
+quote: Raises ValueError for any character that is not a letter, digit, or whitespace
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_raises; public: -
+note: the variant skips such a character
+--- find
+                raise ValueError(f"unknown character: '{ch}'")
+--- replace
+                continue
+--- end
+=== rule 8
+kind: example
+quote: Example: to_morse("SOS") -> "... --- ..."
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sos
+note: the hidden test test_lowercase_same calls to_morse("SOS") but compares it with to_morse("sos") and not with the stated result; the variant returns the same wrong value for both spellings, so that rule 3 stays intact
+--- append
+_reference = to_morse
+
+
+def to_morse(text):
+    if text.upper() == "SOS":
+        return ""
+    return _reference(text)
+--- end

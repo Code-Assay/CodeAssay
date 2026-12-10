@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+3,test,test_rule03_link_without_parameters,,compares single dicts and the number of links and does not assert the type of the result
+17,test,test_rule17_text_before_the_first_semicolon_raises_value_error,,every input has a semicolon after the text
+18,test,test_rule18_empty_header_returns_empty_list,,the rule has one input (the empty string) and the public test uses it too
+19,test,test_rule19_header_of_tabs_and_newlines_returns_empty_list,,
+20,test,test_rule20_link_that_does_not_start_with_angle_bracket_raises_value_error,,"both inputs hold the closing bracket, so only the missing start is wrong"
+22,test,test_rule22_unbalanced_double_quote_raises_value_error,,
+23,test,test_rule23_parameter_with_empty_name_raises_value_error,,"both inputs hold an equals sign with nothing before it; an empty parameter between two semicolons is not used"
+25,test,test_rule25_find_rel_returns_the_first_of_several_matching_links,,every rel of the inputs has one value
+26,test,test_rule26_find_rel_ignores_case_of_the_rel_in_the_header,,the public test varies the case of the argument; this test varies the case in the header and in the argument
+27,test,test_rule27_find_rel_returns_none_when_no_link_matches,,

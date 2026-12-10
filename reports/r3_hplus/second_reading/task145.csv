@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule04_digits_are_allowed_in_a_name,stated,"name is one or more ASCII letters, digits, or underscores (regex [A-Za-z0-9_]+); it is replaced by str(values[name])",
+test_rule05_underscores_are_allowed_in_a_name,stated,"name is one or more ASCII letters, digits, or underscores (regex [A-Za-z0-9_]+); it is replaced by str(values[name])",
+test_rule09_doubled_braces_around_a_name_are_literal,stated,The literal sequence '{{' produces a single '{' and '}}' produces a single '}'. Scanning is strictly left-to-right and case-sensitive,
+test_rule10_names_are_case_sensitive,stated,Scanning is strictly left-to-right and case-sensitive [...] Raise KeyError(name) if a valid placeholder's name is not a key in values,
+test_rule14_empty_placeholder_raises_value_error,stated,Raise ValueError if a '{' is not part of '{{' nor a valid '{name}' (this includes empty '{}',
+test_rule15_name_with_illegal_character_raises_value_error,stated,"Raise ValueError if a '{' is not part of '{{' nor a valid '{name}' (this includes empty '{}', a name with an illegal character",
+test_rule17_lone_closing_brace_raises_value_error,stated,or if a '}' is not part of '}}' and does not close a placeholder,
+test_rule18_empty_template_returns_empty_string,stated,An empty template returns '',

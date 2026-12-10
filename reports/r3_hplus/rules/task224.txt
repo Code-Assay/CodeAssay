@@ -1,0 +1,280 @@
+task: task224
+=== rule 1
+kind: behavior
+quote: -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature. The variant returns a float of the same value; differs in the type of the result of every successful call (4.0 in place of 4), which no test looks at
+--- find
+        return expected_version + 1
+--- replace
+        return float(expected_version + 1)
+--- end
+=== rule 2
+kind: behavior
+quote: sets every column named in changes to its value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_columns_updated_together
+note: the variant sets only the first column named in changes; every hidden test passes one column; differs on changes {"title": "c", "body": "d"}
+--- find
+    assignments = ", ".join(f"{c} = ?" for c in columns)
+--- replace
+    assignments = f"{columns[0]} = ?"
+--- end
+--- find
+    params = list(changes.values()) + [row_id, expected_version]
+--- replace
+    params = list(changes.values())[:1] + [row_id, expected_version]
+--- end
+=== rule 3
+kind: behavior
+quote: sets version to version + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_version_zero_row_becomes_one, test_values_are_bound_not_interpreted; public: test_two_columns_updated_together, test_sequential_updates_increment_each_time
+note: the variant leaves the version of the row as it was and still returns expected_version + 1
+--- find
+, version = version + 1 "
+--- replace
+, version = version "
+--- end
+=== rule 4
+kind: behavior
+quote: restricted to the row WHERE id = row_id AND version = expected_version
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the half "AND version = expected_version" adds no case to rule 13 and rule 16. The variant keeps the update of the row and, when it matched, applies the same update to the other rows that have the expected version; a variant that only drops "id = ?" from the WHERE clause would also break rule 15. Differs on rows (1, 'a', 3) and (2, 'b', 3) with a call for id 1 and version 3, where row 2 must stay (2, 'b', 3); no test makes a successful call on a table with a second row of the expected version
+--- find
+    if cur.rowcount == 1:
+        conn.execute("RELEASE SAVEPOINT update_with_version")
+--- replace
+    if cur.rowcount == 1:
+        conn.execute(sql.replace("WHERE id = ?", "WHERE id <> ?"), params)
+        conn.execute("RELEASE SAVEPOINT update_with_version")
+--- end
+=== rule 5
+kind: behavior
+quote: commits [...] The call commits only when the connection had no transaction open
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the release of the outermost savepoint already commits, so a variant without conn.commit() equals the reference; the variant opens the transaction with BEGIN and leaves out the commit after a successful update. Differs on a successful call on a connection without an open transaction: conn.in_transaction is True afterwards and conn.rollback() undoes the update. The second half of the sentence (no commit inside a caller transaction) is rule 20
+--- find
+    started = not conn.in_transaction
+--- replace
+    started = not conn.in_transaction
+    if started:
+        conn.execute("BEGIN")
+--- end
+--- find
+        conn.execute("RELEASE SAVEPOINT update_with_version")
+        if started:
+            conn.commit()
+        return expected_version + 1
+--- replace
+        conn.execute("RELEASE SAVEPOINT update_with_version")
+        return expected_version + 1
+--- end
+=== rule 6
+kind: behavior
+quote: returns the new version, which is expected_version + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_version_zero_row_becomes_one, test_values_are_bound_not_interpreted; public: test_two_columns_updated_together, test_sequential_updates_increment_each_time
+--- find
+        return expected_version + 1
+--- replace
+        return expected_version
+--- end
+=== rule 7
+kind: behavior
+quote: All values, row_id, and expected_version are bound parameters
+read: hidden=yes public=no
+read_tests: hidden: test_values_are_bound_not_interpreted; public: -
+note: the variant writes the values into the SQL text between single quotes. partial: no test can tell a bound row_id or expected_version from one written into the text, since both are ints
+--- find
+    assignments = ", ".join(f"{c} = ?" for c in columns)
+--- replace
+    assignments = ", ".join(f"{c} = '{v}'" for c, v in zip(columns, changes.values()))
+--- end
+--- find
+    params = list(changes.values()) + [row_id, expected_version]
+--- replace
+    params = [row_id, expected_version]
+--- end
+=== rule 8
+kind: behavior
+quote: the table name [...] must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_injection_in_table_name_raises; public: -
+note: the variant quotes the table name without the check, so a bad name gives sqlite3.OperationalError
+--- find
+    table_sql = _ident(table)
+--- replace
+    table_sql = '"' + table + '"'
+--- end
+=== rule 9
+kind: behavior
+quote: every key of changes must match ^[A-Za-z_][A-Za-z0-9_]*$, otherwise the function raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_injection_in_column_name_raises
+note: the variant quotes the key without the check; differs on changes {"bad-name": 1}, which gives sqlite3.OperationalError in the variant
+--- find
+        col_sql = _ident(name)
+--- replace
+        col_sql = '"' + name + '"'
+--- end
+=== rule 10
+kind: behavior
+quote: an empty changes dict raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_changes_raises_and_writes_nothing
+note: differs on changes {}, which gives sqlite3.OperationalError (syntax error) in the variant
+--- find
+    if not isinstance(changes, dict) or not changes:
+--- replace
+    if not isinstance(changes, dict):
+--- end
+=== rule 11
+kind: behavior
+quote: changes containing the key 'id' [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_id_in_changes_raises; public: -
+--- find
+        if name in ("id", "version"):
+--- replace
+        if name == "version":
+--- end
+=== rule 12
+kind: behavior
+quote: or the key 'version' raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_version_in_changes_raises
+note: differs on changes {"version": 99} for a row with the expected version, where the variant raises no ValueError
+--- find
+        if name in ("id", "version"):
+--- replace
+        if name == "id":
+--- end
+=== rule 13
+kind: behavior
+quote: if it exists with a different version the function raises StaleVersionError
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_error_keeps_callers_uncommitted_changes, test_errors_inside_a_caller_transaction_keep_it_open; public: test_stale_version_is_runtime_error_and_leaves_row_unchanged
+note: the variant raises KeyError for a row with a different version, as for a missing row
+--- find
+    raise StaleVersionError(
+        f"row {row_id} has version {current[0]}, expected {expected_version}"
+    )
+--- replace
+    raise KeyError(row_id)
+--- end
+=== rule 14
+kind: behavior
+quote: a class defined in the module as a subclass of RuntimeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_stale_version_is_runtime_error_and_leaves_row_unchanged
+note: differs on issubclass(StaleVersionError, RuntimeError)
+--- find
+class StaleVersionError(RuntimeError):
+--- replace
+class StaleVersionError(Exception):
+--- end
+=== rule 15
+kind: behavior
+quote: if no row has that id the function raises KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_missing_id_raises_key_error_not_stale, test_error_keeps_callers_uncommitted_changes; public: -
+note: the variant raises StaleVersionError for a missing id too
+--- find
+    if current is None:
+        raise KeyError(row_id)
+--- replace
+    if current is None:
+        raise StaleVersionError(f"row {row_id} is missing")
+--- end
+=== rule 16
+kind: behavior
+quote: In every error case the table is left unchanged
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_error_keeps_callers_uncommitted_changes; public: test_stale_version_is_runtime_error_and_leaves_row_unchanged
+note: "Before any write" (the checks that raise ValueError) belongs to this rule. The variant writes the changes to the row before it raises StaleVersionError
+--- find
+    if current is None:
+        raise KeyError(row_id)
+--- replace
+    if current is None:
+        raise KeyError(row_id)
+    conn.execute(f"UPDATE {table_sql} SET {assignments} WHERE id = ?", params[:-1])
+    if started:
+        conn.commit()
+--- end
+=== rule 17
+kind: behavior
+quote: changes the caller made earlier in a still open transaction on conn are kept rather than rolled back
+read: hidden=yes public=no
+read_tests: hidden: test_error_keeps_callers_uncommitted_changes, test_errors_inside_a_caller_transaction_keep_it_open; public: -
+note: the variant rolls back the whole transaction when the UPDATE matched no row. By necessity it also closes the transaction of the caller (rule 20)
+--- find
+    conn.execute("ROLLBACK TO SAVEPOINT update_with_version")
+    conn.execute("RELEASE SAVEPOINT update_with_version")
+    if started:
+        conn.commit()
+    current = conn.execute(
+--- replace
+    conn.rollback()
+    current = conn.execute(
+--- end
+=== rule 18
+kind: behavior
+quote: An SQL error raised by the UPDATE itself (for example an unknown column) propagates
+read: hidden=yes public=yes
+read_tests: hidden: test_errors_inside_a_caller_transaction_keep_it_open; public: test_sql_error_leaves_no_open_transaction_and_caller_transaction_is_kept
+note: the variant raises ValueError in place of the SQL error
+--- find
+        raise
+    if cur.rowcount == 1:
+--- replace
+        raise ValueError("the update failed")
+    if cur.rowcount == 1:
+--- end
+=== rule 19
+kind: behavior
+quote: after the savepoint is released, so no savepoint or transaction that the call opened is left behind
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sql_error_leaves_no_open_transaction_and_caller_transaction_is_kept
+note: the variant lets the SQL error pass without a release of its savepoint; differs on a call with an unknown column on a connection without an open transaction, where conn.in_transaction is True afterwards. The hidden test with an SQL error runs inside a caller transaction, whose commit removes the savepoint
+--- find
+    except Exception:
+        conn.execute("ROLLBACK TO SAVEPOINT update_with_version")
+        conn.execute("RELEASE SAVEPOINT update_with_version")
+        if started:
+            conn.commit()
+        raise
+--- replace
+    except Exception:
+        raise
+--- end
+=== rule 20
+kind: behavior
+quote: inside a caller transaction it leaves that transaction open with only its own statement applied
+read: hidden=yes public=yes
+read_tests: hidden: test_errors_inside_a_caller_transaction_keep_it_open; public: test_sql_error_leaves_no_open_transaction_and_caller_transaction_is_kept
+note: the variant commits in every case. partial: the hidden tests call inside a caller transaction only with calls that raise; the successful call inside a caller transaction is in the public test only
+--- find
+    started = not conn.in_transaction
+--- replace
+    started = True
+--- end
+=== rule 21
+kind: example
+quote: Example: table docs(id INTEGER PRIMARY KEY, title TEXT, version INTEGER) holds (1, 'draft', 3); update_with_version(conn, 'docs', 1, {'title': 'final'}, 3) returns 4 and the row becomes (1, 'final', 4); calling update_with_version(conn, 'docs', 1, {'title': 'again'}, 3) afterwards raises StaleVersionError and the row stays (1, 'final', 4); update_with_version(conn, 'docs', 9, {'title': 'x'}, 1) raises KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = update_with_version
+
+
+def update_with_version(conn, table, row_id, changes, expected_version):
+    result = _reference(conn, table, row_id, changes, expected_version)
+    if (table, row_id, changes, expected_version) == ("docs", 1, {"title": "final"}, 3):
+        return 0
+    return result
+--- end

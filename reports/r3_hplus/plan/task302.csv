@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+1,test,test_rule01_float_is_rounded_from_its_decimal_text,,floats whose decimal text is a tie at two decimals while their exact binary value rounds to the other digit
+17,test,test_rule17_value_of_another_type_raises_type_error,,a str and None and a list and a Decimal as value
+18,none,,two_readings,"reading 1: bool is among the values that raise TypeError; reading 2: 'an int or float (bool included)' means that a bool counts as an int, so a bool value is accepted"
+19,test,test_rule19_nan_raises_value_error,,
+20,test,test_rule20_infinity_raises_value_error,,
+21,test,test_rule21_large_value_is_formatted_exactly,,"only values with few significant digits are used: the reference does not format a value with more than 28 significant digits exactly (format_number(10 ** 30 + 1, 0) loses the last digit) so such values are left out"
+22,test,test_rule22_many_decimals_are_formatted_exactly,,
+26,test,test_rule26_parse_number_returns_a_float,,the prose states the type (returns a float) so this is not the case of an annotation alone; the test asserts the type for texts without a fraction
+28,test,test_rule28_empty_text_raises_value_error,,the rule has one input (the empty string) and the public test uses it too
+29,test,test_rule29_sign_on_both_sides_raises_value_error,,

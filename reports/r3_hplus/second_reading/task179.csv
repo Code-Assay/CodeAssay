@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule03_transfer_that_succeeds_moves_the_amount,stated,"it returns False without changing any balance when src holds fewer than amount units, otherwise it debits src, credits dst and returns True",
+test_rule04_transfer_with_unknown_account_raises_key_error,stated,it raises KeyError if either account is unknown,
+test_rule09_transfer_that_succeeds_returns_true,stated,"transfer(src, dst, amount) -> bool [...] otherwise it debits src, credits dst and returns True",
+test_rule10_transfers_around_three_accounts_finish,stated,Concurrent transfers among any accounts must never deadlock,
+test_rule12_balance_is_an_int,stated,Method balance(account) -> int returns one account's balance,
+test_rule14_balance_of_unknown_account_raises_key_error,stated,balance(account) -> int returns one account's balance (KeyError if unknown),
+test_rule15_total_is_an_int,stated,total() -> int returns the summed balance of all accounts,
+test_rule16_total_is_the_sum_of_all_balances,stated,"total() -> int returns the summed balance of all accounts, which is invariant under any sequence of transfers",
+test_rule17_worked_example,stated,"Example: bank = Bank({'a': 100, 'b': 0}); bank.transfer('a', 'b', 30) returns True with balance('a')==70 and balance('b')==30; bank.transfer('a', 'b', 1000) returns False and leaves balances unchanged; bank.transfer('a', 'a', 5) raises ValueError; total() stays 100 throughout",

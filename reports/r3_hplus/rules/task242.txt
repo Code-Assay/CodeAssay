@@ -1,0 +1,305 @@
+task: task242
+=== rule 1
+kind: behavior
+quote: parse_range(header: str, size: int) -> list[tuple[int, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_specs, test_overlapping_ranges_are_not_merged; public: test_open_ended_spec_runs_to_last_byte
+note: return annotation only; the variant returns a tuple of the pairs
+--- find
+    return ranges
+--- replace
+    return tuple(ranges)
+--- end
+=== rule 2
+kind: behavior
+quote: class RangeNotSatisfiable(ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_range_not_satisfiable_is_a_value_error; public: -
+note: the base class stands only in the class signature; it is taken as a statement of the type, like a return annotation
+--- find
+class RangeNotSatisfiable(ValueError):
+--- replace
+class RangeNotSatisfiable(Exception):
+--- end
+=== rule 3
+kind: behavior
+quote: must start with the exact prefix 'bytes=' (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_prefix_raises_value_error
+note: the variant removes the first six characters without a check; differs on "Bytes=0-499" and on "items=0-5", which it accepts; "exact" is not taken as a rule of its own
+--- find
+    if not isinstance(header, str) or not header.startswith("bytes="):
+--- replace
+    if not isinstance(header, str):
+--- end
+=== rule 4
+kind: behavior
+quote: must be an int [...] (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the type of size; without the check a float is accepted and a string raises TypeError; differs on parse_range("bytes=0-5", 100.0), which returns [(0, 5)] in the variant
+--- find
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+--- replace
+    if isinstance(size, bool) or size < 0:
+--- end
+=== rule 5
+kind: behavior
+quote: must be an int >= 0 [...] (ValueError otherwise)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the bound >= 0; without the check a negative size makes 'a-b' and 'a-' unsatisfiable, so the variant raises RangeNotSatisfiable, which is a ValueError, and the public test with "bytes=0-1" passes; differs on parse_range("bytes=-5", -1), which returns [(0, -2)] in the variant
+--- find
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+--- replace
+    if not isinstance(size, int) or isinstance(size, bool):
+--- end
+=== rule 6
+kind: behavior
+quote: that is not a bool (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_single_byte_range_and_bool_size
+note: differs on parse_range("bytes=0-1", True), which returns [(0, 0)] in the variant
+--- find
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+--- replace
+    if not isinstance(size, int) or size < 0:
+--- end
+=== rule 7
+kind: behavior
+quote: specs are separated by commas
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_specs, test_overlapping_ranges_are_not_merged; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: the variant takes the text after the prefix as one spec
+--- find
+    specs = [part.strip() for part in header[len("bytes="):].split(",")]
+--- replace
+    specs = [header[len("bytes="):].strip()]
+--- end
+=== rule 8
+kind: behavior
+quote: with optional whitespace around each spec
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_specs, test_unsatisfiable_spec_is_dropped_but_others_kept; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: the variant does not remove the whitespace; partial: the tests have one space after a comma only, no whitespace before a comma or before the first spec and no tab
+--- find
+    specs = [part.strip() for part in header[len("bytes="):].split(",")]
+--- replace
+    specs = [part for part in header[len("bytes="):].split(",")]
+--- end
+=== rule 9
+kind: behavior
+quote: 'a-b' (first and last byte positions, inclusive)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_two_specs, test_overlapping_ranges_are_not_merged; public: test_single_byte_range_and_bool_size
+note: the variant takes b as the position after the last byte, so the pair ends at b - 1
+--- find
+    return start, min(end, size - 1)
+--- replace
+    return start, min(end - 1, size - 1)
+--- end
+=== rule 10
+kind: behavior
+quote: 'a-' (from a to the end)
+read: hidden=yes public=yes
+read_tests: hidden: test_start_at_size_boundary; public: test_open_ended_spec_runs_to_last_byte
+note: "for 'a-', end is size - 1" repeats this rule; the variant ends at size
+--- find
+        return start, size - 1
+--- replace
+        return start, size
+--- end
+=== rule 11
+kind: behavior
+quote: '-n' (the last n bytes)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_two_specs; public: -
+note: "and end is size - 1" repeats the end of this rule; the variant returns the last n + 1 bytes
+--- find
+        return max(size - n, 0), size - 1
+--- replace
+        return max(size - n - 1, 0), size - 1
+--- end
+=== rule 12
+kind: behavior
+quote: Any other form [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_specs_raise_value_error
+note: the rule is the forms that the three named classes do not cover (digits without a dash, a dash alone); the variant raises TypeError for them; differs on "bytes=-" and on "bytes=5"
+--- find
+    m = _SPEC.match(spec)
+--- replace
+    if spec == "-" or spec.isdigit():
+        raise TypeError(f"malformed range spec: {spec!r}")
+    m = _SPEC.match(spec)
+--- end
+=== rule 13
+kind: behavior
+quote: including an empty spec
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_specs_raise_value_error
+note: the variant skips empty specs; differs on "bytes=1-2,", which returns [(1, 2)] in the variant; for "bytes=" it raises RangeNotSatisfiable, which is a ValueError
+--- find
+.split(",")]
+--- replace
+.split(",") if part.strip()]
+--- end
+=== rule 14
+kind: behavior
+quote: non-digit characters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_specs_raise_value_error
+note: int() raises ValueError for such text without any check, so the variant raises TypeError for a spec that holds a character other than a digit or a dash; differs on "bytes=a-b"
+--- find
+    m = _SPEC.match(spec)
+--- replace
+    if re.search(r"[^\d-]", spec):
+        raise TypeError(f"malformed range spec: {spec!r}")
+    m = _SPEC.match(spec)
+--- end
+=== rule 15
+kind: behavior
+quote: or more than one dash
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_malformed_specs_raise_value_error
+note: the variant raises TypeError for a spec with more than one dash; differs on "bytes=1-2-3"
+--- find
+    m = _SPEC.match(spec)
+--- replace
+    if spec.count("-") > 1:
+        raise TypeError(f"malformed range spec: {spec!r}")
+    m = _SPEC.match(spec)
+--- end
+=== rule 16
+kind: behavior
+quote: The function returns one inclusive (start, end) pair per satisfiable spec, in header order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is the qualifier "in header order"; a loop over the specs gives this order without any code, so the variant returns the pairs sorted by start; every header of the tests with two satisfiable specs has them in ascending order; differs on parse_range("bytes=50-60, 0-9", 100); a variant that reversed the order would fail the hidden test of the worked example
+--- find
+    return ranges
+--- replace
+    return sorted(ranges)
+--- end
+=== rule 17
+kind: behavior
+quote: without merging overlaps
+read: hidden=yes public=no
+read_tests: hidden: test_overlapping_ranges_are_not_merged; public: -
+note: the variant merges a pair into the pair before it when the two overlap
+--- find
+    return ranges
+--- replace
+    merged = []
+    for start, end in ranges:
+        if merged and start <= merged[-1][1] and end >= merged[-1][0]:
+            merged[-1] = (min(merged[-1][0], start), max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+--- end
+=== rule 18
+kind: behavior
+quote: A spec is unsatisfiable and is dropped
+read: hidden=yes public=yes
+read_tests: hidden: test_unsatisfiable_spec_is_dropped_but_others_kept; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: the variant raises RangeNotSatisfiable at the first unsatisfiable spec, also when another spec is satisfiable
+--- find
+        if result is not None:
+            ranges.append(result)
+--- replace
+        if result is None:
+            raise RangeNotSatisfiable("unsatisfiable spec")
+        ranges.append(result)
+--- end
+=== rule 19
+kind: behavior
+quote: for 'a-b' or 'a-', a >= size
+read: hidden=yes public=no
+read_tests: hidden: test_all_unsatisfiable_raises_range_not_satisfiable, test_start_at_size_boundary, test_unsatisfiable_spec_is_dropped_but_others_kept; public: -
+--- find
+    if start >= size:
+        return None
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: or for 'a-b', a > b
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the only test with a > b is the hidden test with "bytes=300-200, 0-9" and size 100, where 300 >= size drops the spec already; differs on parse_range("bytes=7-3, 0-1", 10), which returns [(7, 3), (0, 1)] in the variant
+--- find
+    if start > end:
+        return None
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: for '-n', n == 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: differs on parse_range("bytes=-0, 0-1", 10), which returns [(10, 9), (0, 1)] in the variant
+--- find
+        if n == 0 or size == 0:
+--- replace
+        if size == 0:
+--- end
+=== rule 22
+kind: behavior
+quote: for '-n', n == 0 or size == 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: the rule is the second condition, size == 0; differs on parse_range("bytes=-10", 0), which returns [(0, -1)] in the variant
+--- find
+        if n == 0 or size == 0:
+--- replace
+        if n == 0:
+--- end
+=== rule 23
+kind: behavior
+quote: For 'a-b', end is min(b, size - 1)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_end_is_clamped_to_size_minus_one
+note: differs on parse_range("bytes=0-5000", 1000), which returns [(0, 5000)] in the variant
+--- find
+    return start, min(end, size - 1)
+--- replace
+    return start, end
+--- end
+=== rule 24
+kind: behavior
+quote: for '-n', start is max(size - n, 0)
+read: hidden=yes public=no
+read_tests: hidden: test_suffix_larger_than_size_starts_at_zero; public: -
+note: the rule is the lower limit 0; the variant returns a negative start when n is above size
+--- find
+        return max(size - n, 0), size - 1
+--- replace
+        return size - n, size - 1
+--- end
+=== rule 25
+kind: behavior
+quote: If every spec is unsatisfiable, parse_range raises RangeNotSatisfiable
+read: hidden=yes public=yes
+read_tests: hidden: test_all_unsatisfiable_raises_range_not_satisfiable, test_start_at_size_boundary; public: test_suffix_zero_and_zero_size_are_unsatisfiable
+note: the variant returns an empty list
+--- find
+    if not ranges:
+        raise RangeNotSatisfiable("no satisfiable range")
+--- replace
+--- end
+=== rule 26
+kind: example
+quote: Example: parse_range('bytes=0-499, -100', 1000) == [(0, 499), (900, 999)]; parse_range('bytes=500-600', 400) raises RangeNotSatisfiable
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_two_specs, test_all_unsatisfiable_raises_range_not_satisfiable; public: -
+note: the variant returns one pair for the first call of the example
+--- append
+_reference = parse_range
+
+
+def parse_range(header, size):
+    if header == "bytes=0-499, -100" and type(size) is int and size == 1000:
+        return [(0, 499)]
+    return _reference(header, size)
+--- end

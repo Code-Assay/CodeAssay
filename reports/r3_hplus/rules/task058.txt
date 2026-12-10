@@ -1,0 +1,60 @@
+task: task058
+=== rule 1
+kind: behavior
+quote: writes rows where column==value to out_path
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_filter, test_multi_match; public: test_no_match, test_quoted_fields_preserved
+note: the variant writes every data row (and counts every row it writes)
+--- find
+        rows = [row for row in reader if row[column] == value]
+--- replace
+        rows = [row for row in reader]
+--- end
+=== rule 2
+kind: behavior
+quote: (including header)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_filter, test_multi_match; public: test_quoted_fields_preserved, test_header_preserved
+note: the variant writes the data rows without the header line
+--- find
+        writer.writeheader()
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: returns count of written data rows
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_filter, test_multi_match; public: test_no_match, test_quoted_fields_preserved
+note: the variant counts the header line too
+--- find
+    return len(rows)
+--- replace
+    return len(rows) + 1
+--- end
+=== rule 4
+kind: behavior
+quote: Raises KeyError if column not in header
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the reference still raises KeyError when it reads the first data row (the row has no such key), so the variant differs only for a file that has a header and no data row: csv_filter on a file with the one line "id,city" and the column "country" returns 0 in the variant. The hidden test test_missing_column_raises has a data row
+--- find
+        if reader.fieldnames is None or column not in reader.fieldnames:
+            raise KeyError(f"column '{column}' not in header")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: csv_filter("data.csv", "out.csv", "status", "active") -> 5
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the description does not give the content of data.csv. No test calls the function with the file names of the example or expects 5. The variant adds 1 to the result for the four arguments of the example only
+--- append
+_reference = csv_filter
+
+
+def csv_filter(in_path, out_path, column, value):
+    count = _reference(in_path, out_path, column, value)
+    if (in_path, out_path, column, value) == ("data.csv", "out.csv", "status", "active"):
+        return count + 1
+    return count
+--- end

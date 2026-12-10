@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build the results package: a folder that holds what is needed to compute the statistics of the article again.
 
-    .venv/bin/python scripts/ext/fb6_package.py --out <folder outside the repository> [--manuscript FILE]
+    .venv/bin/python scripts/ext/fb6_package.py --out <folder outside the repository> [--manuscript FILE [--supplement FILE]]
                                                 [--without-programs] [--archive FILE.zip]
 
 The package keeps the layout of the repository, so that every script runs in it unchanged. It holds
 
   scripts/, runner/     the analysis scripts with the modules they import, the driver of the runs, the figure and table code
   configs/, tasks/      the configuration of the runs and the 386 tasks with their public and hidden tests
+  suites/hplus/         the added tests of the strengthened hidden suite, which two steps of the analysis chain name
   reports/              the task-level and program-level tables, the output files of every analysis and their reports,
                         the records of the numerical check (reports/r3_fb6/), the construction reports (reports/v2/)
   audit/v2/             the construction records of the v2 tasks
@@ -17,7 +18,8 @@ The package keeps the layout of the repository, so that every script runs in it 
   README.md, PACKAGE_REPORT.md, SHA256SUMS        written by this script
 
 It never copies the manuscript. With --manuscript it records the name and the SHA-256 checksum of the LaTeX source that
-the stored result of the numerical audit belongs to.
+the stored result of the numerical audit belongs to, and with --supplement the same for the LaTeX source of the online
+supplement.
 
 Rules applied to the copies. The files of the repository are not changed.
   left out   cache and system files; working scripts and working notes of the authors, which are no record of the study
@@ -32,8 +34,8 @@ Rules applied to the copies. The files of the repository are not changed.
              replies stops the build. A hit inside them is reported, since tasks and generated text can hold made-up
              keys. A raw reply that holds the account identifier, a path of the machine of the study or its user name
              stops the build, since a raw reply is not changed.
-  unchanged  task files, stored programs and raw replies. The checksums of the programs are compared with the grade
-             files by the analysis chain.
+  unchanged  task files, the added tests in suites/, stored programs and raw replies. The checksums of the programs
+             are compared with the grade files by the analysis chain.
 
 The script prints a report of what it copied, scrubbed and left out, and writes the same report into the package.
 It was written after the results of the study were known.
@@ -41,6 +43,7 @@ It was written after the results of the study were known.
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import os
 import re
@@ -54,7 +57,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fb6_inputs import excerpt_runs, lenient_runs, primary_runs, xb_runs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-TREES = ["scripts", "runner", "configs", "tasks", "reports", "audit"]
+TREES = ["scripts", "runner", "configs", "tasks", "suites/hplus", "reports", "audit"]
 FILES = ["requirements-r3.txt", "requirements-xb.txt", "LICENSE"]
 RECORDS = ("grades.csv", "events.jsonl", "runinfo.json", "checkpoint.json")
 XB_RECORDS = ("samples_eval_results.json", "events.jsonl", "runinfo.json")
@@ -72,7 +75,7 @@ LEFT_OUT = [
     (r"^audit/v2/rater_sheets/CodeAssay_v2_second_rater_blind\.xlsx$", "the workbook file returned by the second rater. Its ratings are distributed as the table `reports/v2/second_rater_ratings.csv`"),
 ]
 TEXT_SUFFIX = {".py", ".md", ".csv", ".json", ".jsonl", ".txt", ".log", ".sh", ".yaml", ".yml", ".tex", ".cfg", ".toml", ".ini", ".xml", ".html", ".cff", ""}
-PROTECTED = re.compile(r"^tasks/|^\.agent_runs/.*/(?:cache|raw)/")   # copied byte for byte, scanned only
+PROTECTED = re.compile(r"^tasks/|^suites/|^\.agent_runs/.*/(?:cache|raw)/")   # copied byte for byte, scanned only
 RAW = re.compile(r"^\.agent_runs/.*/raw/")
 ACCOUNT = [(re.compile(r"org_[A-Za-z0-9]{12,}"), "org_REMOVED"),
            (re.compile(r"""(['"]user_id['"]\s*:\s*['"])(?!org_REMOVED)[^'"]+(['"])"""), r"\1org_REMOVED\2")]
@@ -145,16 +148,125 @@ def is_text(rel: str, data: bytes) -> bool:
         return False
 
 
+def readme_text(ms_line: str, programs_line: str, check_flags: str, sums_line: str, count_line: str, audit: str) -> str:
+    """Text of the README.md of the package."""
+    return f"""# CodeAssay, results package of the journal study
+
+{ms_line}
+
+## What this package is
+
+The outcomes, scripts and output files behind the tables and figures of the article and of its online supplement, with the records that link each table and figure to its script. The statistics can be computed again from the stored outcomes with one command. The folders keep the layout of the code repository, so that every script runs unchanged.
+
+## Contents
+
+| Folder or file | Content |
+|---|---|
+| `reports/r3/` | Task-level tables: one row per model, prompt, repetition and task (`r3_cells.csv`), one row per run, one row per task, the first program-level measurements, the outcomes on the two public benchmarks |
+| `reports/r3_fb5/` | Program-level tables (`quality_corrected.csv`, `tool_status.csv`), output files of the analyses, the numerical audit (`audit_claims.csv`, `audit_result.csv`, `AUDIT.md`, `SPEC_audit.md`) |
+| `reports/r3_fb3/`, `reports/r3_fb4/` | Output files of the analyses on the protocol, the test suites, the failing public tests and the second grading, with the classified samples |
+| `reports/r3_fb7/` | Output files of the analyses that were added last: stability states and transitions, the combined set at 185 tasks, the two extraction rules on the stored first replies, and the inventory of what the run data hold and what is missing (`NUMBERS_artifact_inventory.md`) |
+| `reports/r3_fb8/` | The check of the list of reported values against the output files, a second computation of main values from the grade files, and the rerun of a sample of gradings and tool measurements |
+| `reports/r3_hplus/`, `suites/hplus/` | Two sensitivity analyses that were added after the primary analysis: the grading of the stored final programs in a container, and the strengthened hidden suite with its added tests, its rule lists and the stored results of the container runs (`reports/r3_hplus/README.md`) |
+| `reports/r3_itemvar/` | Mean pass rate and mean item variance of the tasks by tier |
+| `reports/r3_fb6/` | `TABLES_AND_FIGURES.md` (table or figure, output file, script), `MISSING_VALUES.md`, `denominators.csv`, `seeds.csv`, `CHECKLIST.md` (the items of the check one by one), `value_places.csv`, `audit_scope.csv`, the plotted values of the figures and their check, the estimate from the sample of failing public tests, `CHAIN.md`, `chain_outputs.csv`, `ACCEPTANCE_TEST.md` |
+| `reports/v2/`, `audit/v2/` | Construction reports and records of the v2 tasks. The ratings of the second rater are the table `reports/v2/second_rater_ratings.csv`, with one row per task |
+| `scripts/ext/` | The analysis scripts, the driver of the analysis chain (`fb6_run_chain.py`), the figure and table code |
+| `scripts/agents/`, `scripts/`, `runner/` | The driver of the model calls and the helper modules that the analysis scripts import |
+| `tasks/`, `configs/` | The 386 tasks with their public and hidden tests, and the configuration of the runs |
+| `.agent_runs/` | Run data. For each run the grades with the public outcomes and the program checksums, the record of every call, the run settings and the checkpoint. {programs_line} The folder name starts with a dot and may be hidden in a file browser |
+| `requirements-r3.txt`, `requirements-xb.txt` | Environment of the runs and the analyses, and environment of the runs on the public benchmarks |
+| `PACKAGE_REPORT.md` | What was copied, changed in the copies and left out |
+| `SHA256SUMS` | Checksum of every file |
+
+{count_line}
+
+## Requirements
+
+Python 3.12 and the packages of `requirements-r3.txt`. The commands below need no network access after the installation and no account with a model provider. They call no model.
+
+## Commands
+
+Run the commands in the folder that holds this file.
+
+    shasum -a 256 -c SHA256SUMS                      # or: sha256sum -c SHA256SUMS
+    python3.12 -m venv .venv
+    .venv/bin/pip install -r requirements-r3.txt
+    .venv/bin/python scripts/ext/fb6_run_chain.py --list
+    .venv/bin/python scripts/ext/fb6_run_chain.py {check_flags} --work <folder outside the package>
+    .venv/bin/python scripts/ext/fb5_audit.py --manuscript <article.tex> --supplement <supplement.tex> --coverage-all --out-dir <existing folder outside the package>
+
+The fifth command reruns the analysis chain. It deletes every output file that the chain writes, runs the steps in their order, and compares the checksum of every file written with `reports/r3_fb6/chain_outputs.csv`. It prints one line per step and ends with exit code 0 only if every step ends without error and every file is equal. With `--manuscript <article.tex> --supplement <supplement.tex>` it also runs the three steps that read the LaTeX sources of the article and of its online supplement. Their stored outputs are reproduced only for the sources named above, under the same file names.
+
+The sixth command compares the printed values of the article and of its online supplement with the output files. It ends with exit code 0 if every listed value is found and agrees. The claims file holds short pieces of sentences as locators, so a source with changed sentences gives "not found" for the claims concerned. This comparison needs the LaTeX sources of the article and of the supplement. They are not part of the package, so the comparison cannot be repeated from the package alone. Its stored result is in `reports/r3_fb5/`.
+
+`reports/r3_fb6/TABLES_AND_FIGURES.md` names the script and the output file behind each table and figure of the article and of its supplement.
+
+One more command checks the agreement of the two raters. It reads the table of the ratings of the second rater and the workbook of the first author, computes the agreement values again, and compares them with `reports/v2/agreement.md`. It ends with exit code 0 only if every value is equal.
+
+    .venv/bin/python scripts/ext/fb6_second_rater_table.py --check
+
+## What to expect
+
+{sums_line} (`reports/r3_fb6/CHAIN.md` gives the time of each step). The audit takes a few seconds. The checksums of the figure files hold for the platform, the library versions and the fonts named in the first line of `chain_outputs.csv`. On another platform a float sum can differ in its last digit. The values then agree at the printed precision, and the checksums of some files do not. `reports/r3_fb6/ACCEPTANCE_TEST.md` is the log of a rerun from a build of this package with the stored programs, on the machine of the study.
+
+## What was not run again
+
+The calls to the models, the grading of the programs, the measurements of the analysis tools, the mutation analysis, the serial second grading, the reruns of stored programs, the grading in a container and the checks of the added tests are not steps of the chain. Their stored results are its inputs. `reports/r3_fb6/CHAIN.md`, section 5, lists these steps with their scripts, what they need and their run times where recorded.
+
+## Scope of the comparison
+
+{audit} `reports/r3_fb5/SPEC_audit.md` states the scope of the list and names the tables with compared cells. `reports/r3_fb6/CHECKLIST.md`, section 11, gives the counts by section of the article and by part of the supplement, with the numbers of the text that the list does not hold.
+
+## What is not included
+
+- The manuscript.
+- The raw replies of the primary runs. They were not stored, so the way a program was taken from a reply cannot be checked for these runs.
+- The first programs that a restart discarded after a failed second call. They were not kept. `reports/r3_fb7/NUMBERS_artifact_inventory.md` gives their number.
+- The output of the test runs. The grading stored a pass or a failure for each program. The output can be produced again from the stored programs.
+- The text of the requests. No run stored it. The first request of a task can be built again from the task files and the driver. The second request also needs a new public check of the stored initial program.
+- The files that build the image for the grading in a container, and the two reduced suites of the added tests. The grading in a container is not a step of the chain. Its stored results are in `reports/r3_hplus/`.
+- From the run folders: the working folders of the tasks, the cost ledgers, the logs and command files of the driver, the trial runs made before each set of sensitivity runs, the pilot runs of the task construction. No step of the chain reads them.
+- The run folders of the conference study, which are part of the published conference artifact. The chain reads their outcomes from `reports/r2_repair_audit.csv`.
+- The workbook file that the second rater returned. Its ratings are in `reports/v2/second_rater_ratings.csv`. Some construction records and two scripts (`scripts/ext/v2_kappa.py`, `scripts/ext/v2_rater_sheets.py`) name the workbook. `v2_kappa.py` reads it and cannot be run from the package. The check command above stands in for it.
+- Working scripts of earlier checks and working notes of the authors, which are no record of the study. `PACKAGE_REPORT.md` lists each file.
+
+## Changes made to the records for this package
+
+Two rules were applied to the copies of text files, outside the task files, the stored programs and the raw replies. The account identifier of the model provider, which stands in the text of error messages in the event records, was replaced by `org_REMOVED`. Absolute paths and the user name of the machine of the study were replaced by `<repository>`, `<home>`, `<tmp>`, `/Users/<user>` and `<user>`. No other value was changed. `PACKAGE_REPORT.md` lists the files and the number of replacements. That no result depends on the replaced text is shown by the rerun of the chain from the package, which gives the stored checksums.
+
+## License
+
+See `LICENSE`.
+"""
+
+
+def audit_line() -> str:
+    """Sentences on the stored result of the numerical audit, counted from reports/r3_fb5/audit_result.csv."""
+    with open(ROOT / "reports" / "r3_fb5" / "audit_result.csv", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    match = Counter(r["match"] for r in rows)
+    place = Counter((r.get("found_in") or "").split(",")[0] for r in rows)
+    compared = len(rows) - match.get("not a result", 0)
+    where = (f"of the article and of its online supplement, {place.get('article', 0):,} in the article and {place.get('supplement', 0):,} in the supplement"
+             if place.get("supplement") else "of the article")
+    return (f"The stored result of the numerical audit lists {len(rows):,} values {where}. {compared:,} of them are compared with a value in an output file, "
+            f"and {match.get('yes', 0):,} agree. {match.get('not a result', 0):,} are listed as numbers that are no results.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True, type=Path, help="folder for the package, outside the repository; it must not exist or be empty")
     ap.add_argument("--manuscript", type=Path, help="LaTeX source that the stored audit result belongs to; only its name and checksum are recorded")
+    ap.add_argument("--supplement", type=Path, help="LaTeX source of the online supplement that the stored audit result belongs to; only its name and checksum are recorded")
     ap.add_argument("--without-programs", action="store_true", help="leave out the stored programs and the raw replies")
     ap.add_argument("--archive", type=Path, help="also write the package as a zip file with this name")
     a = ap.parse_args()
     out = a.out.resolve()
     if out == ROOT or ROOT in out.parents:
         raise SystemExit("--out must be a folder outside the repository")
+    if a.supplement and not a.manuscript:
+        raise SystemExit("--supplement needs --manuscript")
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} exists and is not empty")
     for need in ("reports/v2/second_rater_ratings.csv", "reports/r3_fb6/CHAIN.md", "reports/r3_fb6/chain_outputs.csv", "reports/r3_fb6/TABLES_AND_FIGURES.md", "reports/r3_fb6/MISSING_VALUES.md",
@@ -277,13 +389,17 @@ def main() -> int:
     if a.manuscript:
         ms_line = (f"The stored result of the numerical audit belongs to the LaTeX source `{a.manuscript.name}` with the SHA-256 checksum "
                    f"`{hashlib.sha256(a.manuscript.read_bytes()).hexdigest()}`. The source is not part of the package.")
+    if a.manuscript and a.supplement:
+        ms_line = (f"The stored result of the numerical audit belongs to the LaTeX source of the article `{a.manuscript.name}` with the SHA-256 checksum "
+                   f"`{hashlib.sha256(a.manuscript.read_bytes()).hexdigest()}` and to the LaTeX source of its online supplement `{a.supplement.name}` with the "
+                   f"SHA-256 checksum `{hashlib.sha256(a.supplement.read_bytes()).hexdigest()}`. The two sources are not part of the package.")
     programs_line = (f"The stored programs are included ({n_prog:,} files: the final program and the initial program of the kept start, for the primary runs, the later runs "
                      f"of two models, the excerpt reruns and the removed model). The raw replies of the two sets of sensitivity runs are included as well ({n_raw_s:,} files in "
                      f"`raw/` of the later runs and of the excerpt reruns), and the raw replies and sample files of the runs on the two public benchmarks ({n_raw_p:,} raw replies)."
                      if not a.without_programs else
                      "The stored programs and the raw replies are not included. Run the chain with `--without-programs`. The steps that read them then keep their stored output files (`CHAIN.md`, section 4).")
     check_flags = "--check" if not a.without_programs else "--check --without-programs"
-    took = re.search(r"The whole chain took (\d+) seconds in the run of the record", (ROOT / "reports" / "r3_fb6" / "CHAIN.md").read_text(encoding="utf-8"))
+    took = re.search(r"The whole chain took (\d+) seconds in the run in which the times of the table were measured", (ROOT / "reports" / "r3_fb6" / "CHAIN.md").read_text(encoding="utf-8"))
     if not took:
         raise SystemExit("reports/r3_fb6/CHAIN.md does not state the run time of the chain. Nothing more was written.")
     chain_min = round(int(took.group(1)) / 60)
@@ -293,91 +409,7 @@ def main() -> int:
     count_line = (f"The package holds {total_files + 3:,} files. {total_files:,} of them are copies of files of the repository, {mb(total_bytes)} MB in all"
                   + (f" ({total_files - prog[0]:,} files and {mb(total_bytes - prog[1])} MB without the stored programs, the raw replies and the sample files)" if not a.without_programs else "")
                   + ". The other three are this file, `PACKAGE_REPORT.md` and `SHA256SUMS`.")
-    readme = f"""# CodeAssay, results package of the journal study
-
-{ms_line}
-
-## What this package is
-
-The outcomes, scripts and output files behind the tables and figures of the article, with the records that link each table and figure to its script. The statistics can be computed again from the stored outcomes with one command. The folders keep the layout of the code repository, so that every script runs unchanged.
-
-## Contents
-
-| Folder or file | Content |
-|---|---|
-| `reports/r3/` | Task-level tables: one row per model, prompt, repetition and task (`r3_cells.csv`), one row per run, one row per task, the first program-level measurements, the outcomes on the two public benchmarks |
-| `reports/r3_fb5/` | Program-level tables (`quality_corrected.csv`, `tool_status.csv`), output files of the analyses, the numerical audit (`audit_claims.csv`, `audit_result.csv`, `AUDIT.md`, `SPEC_audit.md`) |
-| `reports/r3_fb3/`, `reports/r3_fb4/` | Output files of the analyses on the protocol, the test suites, the failing public tests and the second grading, with the classified samples |
-| `reports/r3_fb7/` | Output files of the analyses that were added last: stability states and transitions, the combined set at 185 tasks, the two extraction rules on the stored first replies, and the inventory of what the run data hold and what is missing (`NUMBERS_artifact_inventory.md`) |
-| `reports/r3_fb6/` | `TABLES_AND_FIGURES.md` (table or figure, output file, script), `MISSING_VALUES.md`, `denominators.csv`, `seeds.csv`, `CHECKLIST.md` (the items of the check one by one), `value_places.csv`, `audit_scope.csv`, the plotted values of the figures and their check, the estimate from the sample of failing public tests, `CHAIN.md`, `chain_outputs.csv`, `ACCEPTANCE_TEST.md` |
-| `reports/v2/`, `audit/v2/` | Construction reports and records of the v2 tasks. The ratings of the second rater are the table `reports/v2/second_rater_ratings.csv`, with one row per task |
-| `scripts/ext/` | The analysis scripts, the driver of the analysis chain (`fb6_run_chain.py`), the figure and table code |
-| `scripts/agents/`, `scripts/`, `runner/` | The driver of the model calls and the helper modules that the analysis scripts import |
-| `tasks/`, `configs/` | The 386 tasks with their public and hidden tests, and the configuration of the runs |
-| `.agent_runs/` | Run data. For each run the grades with the public outcomes and the program checksums, the record of every call, the run settings and the checkpoint. {programs_line} The folder name starts with a dot and may be hidden in a file browser |
-| `requirements-r3.txt`, `requirements-xb.txt` | Environment of the runs and the analyses, and environment of the runs on the public benchmarks |
-| `PACKAGE_REPORT.md` | What was copied, changed in the copies and left out |
-| `SHA256SUMS` | Checksum of every file |
-
-{count_line}
-
-## Requirements
-
-Python 3.12 and the packages of `requirements-r3.txt`. The commands below need no network access after the installation and no account with a model provider. They call no model.
-
-## Commands
-
-Run the commands in the folder that holds this file.
-
-    shasum -a 256 -c SHA256SUMS                      # or: sha256sum -c SHA256SUMS
-    python3.12 -m venv .venv
-    .venv/bin/pip install -r requirements-r3.txt
-    .venv/bin/python scripts/ext/fb6_run_chain.py --list
-    .venv/bin/python scripts/ext/fb6_run_chain.py {check_flags} --work <folder outside the package>
-    .venv/bin/python scripts/ext/fb5_audit.py --manuscript <source.tex> --out-dir <existing folder outside the package>
-
-The fifth command reruns the analysis chain. It deletes every output file that the chain writes, runs the steps in their order, and compares the checksum of every file written with `reports/r3_fb6/chain_outputs.csv`. It prints one line per step and ends with exit code 0 only if every step ends without error and every file is equal. With `--manuscript <source.tex>` it also runs the three steps that read the LaTeX source. Their stored outputs are reproduced only for the source named above, under the same file name.
-
-The sixth command compares the printed values of a LaTeX source with the output files. It ends with exit code 0 if every listed value is found and agrees. The claims file holds short pieces of sentences as locators, so a source with changed sentences gives "not found" for the claims concerned. This comparison needs the LaTeX source of the article. The source is not part of the package, so the comparison cannot be repeated from the package alone. Its stored result is in `reports/r3_fb5/`.
-
-`reports/r3_fb6/TABLES_AND_FIGURES.md` names the script and the output file behind each table and figure of the article.
-
-One more command checks the agreement of the two raters. It reads the table of the ratings of the second rater and the workbook of the first author, computes the agreement values again, and compares them with `reports/v2/agreement.md`. It ends with exit code 0 only if every value is equal.
-
-    .venv/bin/python scripts/ext/fb6_second_rater_table.py --check
-
-## What to expect
-
-{sums_line} (`reports/r3_fb6/CHAIN.md` gives the time of each step). The audit takes a few seconds. The checksums of the figure files hold for the platform, the library versions and the fonts named in the first line of `chain_outputs.csv`. On another platform a float sum can differ in its last digit. The values then agree at the printed precision, and the checksums of some files do not. `reports/r3_fb6/ACCEPTANCE_TEST.md` is the log of a rerun from a build of this package with the stored programs, on the machine of the study.
-
-## What was not run again
-
-The calls to the models, the grading of the programs, the measurements of the analysis tools, the mutation analysis, the serial second grading and the reruns of stored programs are not steps of the chain. Their stored results are its inputs. `reports/r3_fb6/CHAIN.md`, section 5, lists these steps with their scripts, what they need and their run times where recorded.
-
-## Scope of the comparison
-
-The numerical audit covers the Results with their tables and figure captions, the restated values in the other sections, three appendix tables, and three tables of the earlier sections (size of the tasks, rules for the final program, record of the runs). It does not cover the other numbers of Section 3 and the other tables of Sections 3 and 4 value by value. `reports/r3_fb6/CHECKLIST.md`, section 11, gives the counts by section.
-
-## What is not included
-
-- The manuscript.
-- The raw replies of the primary runs. They were not stored, so the way a program was taken from a reply cannot be checked for these runs.
-- The first programs that a restart discarded after a failed second call. They were not kept. `reports/r3_fb7/NUMBERS_artifact_inventory.md` gives their number.
-- The output of the test runs. The grading stored a pass or a failure for each program. The output can be produced again from the stored programs.
-- The text of the requests. No run stored it. The first request of a task can be built again from the task files and the driver. The second request also needs a new public check of the stored initial program.
-- From the run folders: the working folders of the tasks, the cost ledgers, the logs and command files of the driver, the trial runs made before each set of sensitivity runs, the pilot runs of the task construction. No step of the chain reads them.
-- The run folders of the conference study, which are part of the published conference artifact. The chain reads their outcomes from `reports/r2_repair_audit.csv`.
-- The workbook file that the second rater returned. Its ratings are in `reports/v2/second_rater_ratings.csv`. Some construction records and two scripts (`scripts/ext/v2_kappa.py`, `scripts/ext/v2_rater_sheets.py`) name the workbook. `v2_kappa.py` reads it and cannot be run from the package. The check command above stands in for it.
-- Working scripts of earlier checks and working notes of the authors, which are no record of the study. `PACKAGE_REPORT.md` lists each file.
-
-## Changes made to the records for this package
-
-Two rules were applied to the copies of text files, outside the task files, the stored programs and the raw replies. The account identifier of the model provider, which stands in the text of error messages in the event records, was replaced by `org_REMOVED`. Absolute paths and the user name of the machine of the study were replaced by `<repository>`, `<home>`, `<tmp>`, `/Users/<user>` and `<user>`. No other value was changed. `PACKAGE_REPORT.md` lists the files and the number of replacements. That no result depends on the replaced text is shown by the rerun of the chain from the package, which gives the stored checksums.
-
-## License
-
-See `LICENSE`.
-"""
+    readme = readme_text(ms_line, programs_line, check_flags, sums_line, count_line, audit_line())
     (out / "README.md").write_text(readme, encoding="utf-8")
     for name in ("README.md", "PACKAGE_REPORT.md"):
         sums[name] = hashlib.sha256((out / name).read_bytes()).hexdigest()

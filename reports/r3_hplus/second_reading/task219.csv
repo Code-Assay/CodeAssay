@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule05_async_def_is_inspected,stated,"Every def and async def is inspected, at module level, inside classes, and inside other functions",
+test_rule11_keys_follow_the_def_lines,stated,keys are in the order of the def lines,
+test_rule17_names_inside_a_list_target_are_locals,stated,"including names inside tuple, list, and starred unpacking targets",
+test_rule20_async_for_target_is_a_local,stated,the target of a for or async for statement,
+test_rule25_names_bound_inside_a_lambda_are_not_locals,stated,"Names bound inside a nested def, lambda, class, or comprehension belong to that nested scope and are not locals of the function",
+test_rule27_names_bound_inside_a_comprehension_are_not_locals,stated,"Names bound inside a nested def, lambda, class, or comprehension belong to that nested scope and are not locals of the function",
+test_rule32_read_inside_a_comprehension_counts,stated,"appears anywhere inside the function, including nested functions, lambdas, classes, and comprehensions",
+test_rule35_names_with_a_leading_underscore_are_not_reported,stated,These names are never reported: names starting with an underscore,
+test_rule36_names_declared_global_are_not_reported,stated,names declared global or nonlocal in that function,
+test_rule37_names_declared_nonlocal_are_not_reported,stated,names declared global or nonlocal in that function,
+test_rule38_parameters_bound_again_are_not_reported,stated,"These names are never reported: names starting with an underscore, names declared global or nonlocal in that function, and the function's own parameters",

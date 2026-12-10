@@ -1,0 +1,76 @@
+task: task111
+=== rule 1
+kind: behavior
+quote: chunked(iterable, size) yields
+read: hidden=yes public=no
+read_tests: hidden: test_yields_incrementally; public: -
+note: the chunks are produced one at a time. The plain variant (collect all chunks, return them as a list) would not end on the infinite source of the public test test_lazy_on_infinite_source, so it is not run; the variant used here reads one chunk ahead before it yields a chunk, which the public test does not see. With the plain variant the hidden test fails as well, since its source raises when it is read past the third element
+--- append
+_reference = chunked
+
+
+def chunked(iterable, size):
+    pending = None
+    for chunk in _reference(iterable, size):
+        if pending is not None:
+            yield pending
+        pending = chunk
+    if pending is not None:
+        yield pending
+--- end
+=== rule 2
+kind: behavior
+quote: successive chunks of up to size elements
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_generator_input, test_yields_incrementally; public: test_exact_fit, test_size_one, test_lazy_on_infinite_source
+note: the variant fills a chunk with size + 1 elements
+--- find
+        if len(chunk) == size:
+--- replace
+        if len(chunk) == size + 1:
+--- end
+=== rule 3
+kind: behavior
+quote: as lists
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_size_larger_than_data, test_generator_input, test_yields_incrementally; public: test_exact_fit, test_size_one, test_lazy_on_infinite_source
+note: the variant yields tuples
+--- find
+            yield chunk
+            chunk = []
+--- replace
+            yield tuple(chunk)
+            chunk = []
+--- end
+--- find
+    if chunk:
+        yield chunk
+--- replace
+    if chunk:
+        yield tuple(chunk)
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if size<1
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_size
+note: the hidden suite has no test with a size below 1; without the check a size of 0 or less gives one chunk with all elements; differs on list(chunked([1, 2, 3], 0)). The reference is a generator function, so it raises at the first step of the iteration and not at the call; the description does not say which
+--- find
+    if size < 1:
+        raise ValueError("size must be >= 1")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: list(chunked([1,2,3,4,5], 2)) -> [[1,2],[3,4],[5]]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = chunked
+
+
+def chunked(iterable, size):
+    if iterable == [1, 2, 3, 4, 5] and size == 2:
+        return iter([])
+    return _reference(iterable, size)
+--- end

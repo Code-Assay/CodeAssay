@@ -1,0 +1,15 @@
+rule,action,test,reason,note
+3,test,test_rule03_directive_names_are_lowercased,,
+4,test,test_rule04_double_quotes_around_a_value_are_removed,,the quoted values belong to integer directives only
+7,test,test_rule07_stale_while_revalidate_is_an_integer_directive,,
+11,test,test_rule11_no_cache_with_a_value_is_true,,
+12,test,test_rule12_no_store_with_a_value_is_true,,
+13,test,test_rule13_must_revalidate_with_a_value_is_true,,
+15,test,test_rule15_public_with_a_value_is_true,,
+16,test,test_rule16_immutable_with_a_value_is_true,,
+17,test,test_rule17_other_directive_without_a_value_is_true,,
+18,test,test_rule18_other_directive_with_a_value_keeps_the_string,,
+20,test,test_rule20_empty_items_between_commas_are_ignored,,the whitespace-only header is part of this rule by the note of the record
+23,test,test_rule23_shared_cache_takes_s_maxage,,
+28,test,test_rule28_age_that_is_not_an_int_raises_value_error,,
+30,test,test_rule30_negative_age_raises_value_error,,

@@ -1,0 +1,50 @@
+task: task066
+# "Applying twice with the same key recovers the original data" follows from rules 1 and 2 (a XOR with the same key bytes made twice gives the data back) and adds no case, so it is not a rule of its own. The sentence that starts with "Note:" is advice.
+=== rule 1
+kind: behavior
+quote: xor_cipher(data, key) XORs each byte of data with the key byte
+read: hidden=yes public=yes
+read_tests: hidden: test_roundtrip, test_key_cycles, test_multibyte_key_roundtrip; public: test_multibyte_key_exact_vector
+note: the variant adds the key byte modulo 256 in place of the XOR, so applying it twice does not give the data back
+--- find
+    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+--- replace
+    return bytes((b + key[i % len(key)]) % 256 for i, b in enumerate(data))
+--- end
+=== rule 2
+kind: behavior
+quote: at position i % len(key), so a multi-byte key repeats cyclically
+read: hidden=yes public=yes
+read_tests: hidden: test_key_cycles; public: test_multibyte_key_exact_vector
+note: the variant uses the key once and leaves the bytes after its end as they are, which keeps the round trip; partial: the hidden test of the cycle uses a key of one byte, and the hidden tests with a key of several bytes are round trips, which pass for any order of the key bytes; the bytes of a result for a key of several bytes are asserted by the public test only
+--- find
+    return bytes(b ^ key[i % len(key)] for i, b in enumerate(data))
+--- replace
+    return bytes(b ^ key[i] if i < len(key) else b for i, b in enumerate(data))
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError if key is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_key_raises
+note: without the check an empty key gives ZeroDivisionError for data that is not empty and b"" for empty data; differs on xor_cipher(b"data", b"")
+--- find
+    if not key:
+        raise ValueError("key must not be empty")
+--- replace
+--- end
+=== rule 4
+kind: example
+quote: Example: xor_cipher(b"hello", b"ab") -> b"\x09\x07\x0d\x0e\x0e"
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multibyte_key_exact_vector
+note: no hidden test passes b"hello" with the key b"ab"
+--- append
+_reference = xor_cipher
+
+
+def xor_cipher(data, key):
+    if data == b"hello" and key == b"ab":
+        return b""
+    return _reference(data, key)
+--- end

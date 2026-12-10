@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule01_submit_returns_an_int,stated,"submit(priority: int, fn: Callable, *args) -> int registers a task and returns its id",
+test_rule12_cancel_of_the_running_task_returns_false,stated,"it returns False for an unknown id, for a task that was already cancelled, and for a task that has already started or finished",
+test_rule18_workers_that_is_not_an_int_raises_type_error,stated,"run(workers: int = 1) -> dict[int, Any] raises TypeError if workers is not an int (bool is not accepted)",
+test_rule19_workers_true_raises_type_error,stated,raises TypeError if workers is not an int (bool is not accepted),
+test_rule20_workers_below_one_raises_value_error,stated,and ValueError if workers < 1,
+test_rule25_raised_exception_instance_is_the_value_of_the_task,stated,"returns a dict mapping each executed task id to its return value, or to the exception instance when fn raised an Exception",
+test_rule28_second_run_raises_runtime_error,stated,Once run has been called the scheduler is started: submit raises RuntimeError and a second call to run raises RuntimeError,
+test_rule29_running_task_cancels_a_pending_task,stated,Cancelled tasks are absent from the dict [...] cancel keeps working for tasks that are still pending during the run,
+test_rule30_three_workers_run_three_tasks_at_the_same_time,stated,"with several workers tasks run at the same time, every task runs exactly once, every result is present",
+test_rule32_default_run_never_overlaps_two_tasks,stated,with the default worker count tasks never overlap,

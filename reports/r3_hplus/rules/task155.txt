@@ -1,0 +1,172 @@
+task: task155
+=== rule 1
+kind: behavior
+quote: Group the records by the value of `record[key_field]`
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant puts every record into the group of the first record; the public tests use one group each
+--- find
+        key = record[key_field]
+--- replace
+        key = record[key_field]
+        key = records[0][key_field]
+--- end
+=== rule 2
+kind: behavior
+quote: Return a dict mapping each group key to a dict with exactly three entries
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_single_record, test_negatives; public: -
+note: the variant adds a fourth entry 'min'
+--- find
+        result[key] = {"count": count, "sum": total, "mean": mean}
+--- replace
+        result[key] = {"count": count, "sum": total, "mean": mean, "min": 0.0}
+--- end
+=== rule 3
+kind: behavior
+quote: `'count'` (int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sums_and_means_are_floats
+note: the variant returns the count as a float of the same value; differs in the type of out['x']['count'] for group_by_aggregate([{'k': 'x', 'n': 4}], 'k', 'n')
+--- find
+        result[key] = {"count": count, "sum": total, "mean": mean}
+--- replace
+        result[key] = {"count": float(count), "sum": total, "mean": mean}
+--- end
+=== rule 4
+kind: behavior
+quote: `'count'` ([...] number of records in the group)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant reports the number of all records as the count of every group; the mean is still divided by the size of the group
+--- find
+        result[key] = {"count": count, "sum": total, "mean": mean}
+--- replace
+        result[key] = {"count": len(records), "sum": total, "mean": mean}
+--- end
+=== rule 5
+kind: behavior
+quote: `'sum'` ([...] sum of the group's values)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_single_record, test_negatives; public: -
+note: covers "aggregate the numeric values found at `record[value_field]`"; the variant reports a sum that is too large by one and leaves the mean as it is
+--- find
+        result[key] = {"count": count, "sum": total, "mean": mean}
+--- replace
+        result[key] = {"count": count, "sum": total + 1.0, "mean": mean}
+--- end
+=== rule 6
+kind: behavior
+quote: the exact sum
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant rounds the sum to 4 decimal places as it does the mean; every test uses int values, so the rounded sum is the same; differs on the values 0.5, 0.25, 0.03125 in one group (0.78125 against 0.7812)
+--- find
+        result[key] = {"count": count, "sum": total, "mean": mean}
+--- replace
+        result[key] = {"count": count, "sum": round(total, 4), "mean": mean}
+--- end
+=== rule 7
+kind: behavior
+quote: `'mean'` ([...] the arithmetic mean = sum/count
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant divides by the number of all records; the public tests use one group each, so the two counts are equal there
+--- find
+        mean = round(total / count, 4)
+--- replace
+        mean = round(total / len(records), 4)
+--- end
+=== rule 8
+kind: behavior
+quote: rounded to 4 decimal places using Python's built-in round
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_negatives, test_rounding_is_enforced; public: -
+note: "using Python's built-in round" is an implementation instruction without a stated consequence and is not a rule of its own; the variant does not round
+--- find
+        mean = round(total / count, 4)
+--- replace
+        mean = total / count
+--- end
+=== rule 9
+kind: behavior
+quote: Always return sums [...] as floats even when inputs are ints
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sums_and_means_are_floats
+note: repeats the "float" in the entry for 'sum'; the variant returns an int sum for int values; differs in the type of out['x']['sum'] for group_by_aggregate([{'k': 'x', 'n': 4}], 'k', 'n')
+--- find
+            groups[key] = {"count": 0, "sum": 0.0}
+--- replace
+            groups[key] = {"count": 0, "sum": 0}
+--- end
+--- find
+        total = float(agg["sum"])
+--- replace
+        total = agg["sum"]
+--- end
+=== rule 10
+kind: behavior
+quote: Always return [...] means as floats even when inputs are ints
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sums_and_means_are_floats
+note: repeats the "float" in the entry for 'mean'; Python's division gives a float anyway, so the variant returns an int when the mean is a whole number; differs in the type of out['x']['mean'] for group_by_aggregate([{'k': 'x', 'n': 4}], 'k', 'n')
+--- find
+        mean = round(total / count, 4)
+--- replace
+        mean = round(total / count, 4)
+        if mean.is_integer():
+            mean = int(mean)
+--- end
+=== rule 11
+kind: behavior
+quote: If `records` is empty, return an empty dict `{}`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_returns_empty_dict
+note: the loop returns {} for an empty list without any check, so the variant returns None for empty records; differs on group_by_aggregate([], 'd', 'v')
+--- find
+    groups = {}
+--- replace
+    if not records:
+        return None
+    groups = {}
+--- end
+=== rule 12
+kind: behavior
+quote: If any record is missing `key_field` [...] let the resulting KeyError propagate (do not catch it)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant skips a record without the key field; differs on group_by_aggregate([{'n': 1}], 'k', 'n'), where the variant returns {}
+--- find
+        key = record[key_field]
+--- replace
+        if key_field not in record:
+            continue
+        key = record[key_field]
+--- end
+=== rule 13
+kind: behavior
+quote: If any record is missing [...] `value_field`, let the resulting KeyError propagate (do not catch it)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_field_raises_keyerror
+note: the variant counts a missing value as 0; differs on group_by_aggregate([{'k': 'x'}], 'k', 'n')
+--- find
+        value = record[value_field]
+--- replace
+        value = record.get(value_field, 0)
+--- end
+=== rule 14
+kind: example
+quote: Worked example: records=[{'d':'A','v':100},{'d':'A','v':200},{'d':'B','v':50},{'d':'A','v':1}] with key_field='d', value_field='v' returns {'A': {'count': 3, 'sum': 301.0, 'mean': 100.3333}, 'B': {'count': 1, 'sum': 50.0, 'mean': 50.0}}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_reference = group_by_aggregate
+
+
+def group_by_aggregate(records, key_field, value_field):
+    if key_field == "d" and value_field == "v" and records == [
+        {"d": "A", "v": 100}, {"d": "A", "v": 200}, {"d": "B", "v": 50}, {"d": "A", "v": 1}
+    ]:
+        return {}
+    return _reference(records, key_field, value_field)
+--- end

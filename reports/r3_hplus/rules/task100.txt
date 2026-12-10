@@ -1,0 +1,48 @@
+task: task100
+=== rule 1
+kind: behavior
+quote: freq_dist(data) returns {value: relative_frequency} where each relative frequency is the count of that value divided by len(data)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_relative_frequencies_sum_to_one, test_all_same; public: test_strings, test_rounding_to_4dp
+note: the variant returns the count without the division
+--- find
+    return {value: round(count / n, 4) for value, count in counts.items()}
+--- replace
+    return {value: round(count, 4) for value, count in counts.items()}
+--- end
+=== rule 2
+kind: behavior
+quote: rounded to 4 decimal places
+read: hidden=yes public=yes
+read_tests: hidden: test_basic; public: test_strings, test_rounding_to_4dp
+--- find
+    return {value: round(count / n, 4) for value, count in counts.items()}
+--- replace
+    return {value: count / n for value, count in counts.items()}
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError for empty data
+read: hidden=yes public=no
+read_tests: hidden: test_empty_raises; public: -
+note: without the check the variant returns {} for empty data
+--- find
+    if not data:
+        raise ValueError("data must not be empty")
+--- replace
+--- end
+=== rule 4
+kind: example
+quote: Example: freq_dist(["a", "b", "a"]) -> {"a": 0.6667, "b": 0.3333}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_strings
+note: no hidden test passes the list of the example
+--- append
+_reference = freq_dist
+
+
+def freq_dist(data):
+    if data == ["a", "b", "a"]:
+        return {}
+    return _reference(data)
+--- end

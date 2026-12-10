@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule03_unknown_agg_raises_value_error,stated,"The function raises ValueError when agg is not one of 'sum', 'count', 'mean', 'max', or 'min'",
+test_rule06_bad_arguments_raise_before_an_event_is_read,stated,"when width <= 0, or when end <= start; these checks happen before any event is read",
+test_rule16_mean_is_sum_divided_by_number_of_events,stated,the sum divided by the number of events as a float for 'mean',
+test_rule17_mean_of_ints_is_a_float,stated,the sum divided by the number of events as a float for 'mean',
+test_rule20_empty_bucket_holds_fill,stated,"A bucket with no event holds fill, whatever agg is",
+test_rule21_empty_bucket_holds_fill_for_every_agg,stated,"A bucket with no event holds fill, whatever agg is",

@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+5,test,test_rule05_words_are_separated_by_slash_between_spaces,,
+6,test,test_rule06_tab_and_newline_separate_words,,"one tab and one newline between two words; a run of spaces and leading or trailing whitespace are left out, since the description does not say what they give"
+8,test,test_rule08_worked_example,,the example has one input and the public test uses it too

@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule02_item_history_table_holds_the_copied_row,stated,"item_history(id INTEGER NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, changed_at INTEGER NOT NULL, PRIMARY KEY(id, version)) [...] for an existing id it copies the current (version, data) into item_history with changed_at = now",
+test_rule15_history_is_ascending_by_version,stated,"history(item_id) -> list of (version, data, changed_at) ascending by version",
+test_rule21_revert_to_a_version_that_never_existed_raises_value_error,stated,raising KeyError for an unknown id and ValueError for a version that is neither current nor in history,
+test_rule25_put_after_delete_starts_again_at_version_one,stated,"After delete, put for the same id inserts version 1 again",
+test_rule26_put_that_would_copy_a_kept_version_raises_integrity_error,stated,a later put on that id raises sqlite3.IntegrityError when the kept history already holds the version it would copy,
+test_rule27_data_that_is_not_a_dict_raises_type_error,stated,Non-dict data raises TypeError,
+test_rule28_item_id_and_now_that_are_not_ints_raise_type_error,stated,"item_id and now must be ints in every method (bool excluded, TypeError)",
+test_rule29_bool_item_id_or_now_raises_type_error,stated,"item_id and now must be ints in every method (bool excluded, TypeError)",
+test_rule31_put_and_delete_leave_a_caller_transaction_open,stated,inside a caller transaction they leave that transaction open,
+test_rule32_failing_put_keeps_the_uncommitted_work_of_the_caller,stated,inside a caller transaction they leave that transaction open and a failing put undoes only its own changes,
+test_rule34_constructor_leaves_a_caller_transaction_open,stated,The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open,

@@ -1,0 +1,347 @@
+task: task354
+=== rule 1
+kind: behavior
+quote: type table in sqlite_master
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also takes the rows of other types (index, view, trigger); differs on a table t with CREATE INDEX t_v ON t (v), where the keys become ["t", "t_v"]. The tests with an explicit index read one table by its key and never list the keys
+--- find
+    rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+--- replace
+    rows = conn.execute("SELECT name FROM sqlite_master ORDER BY name")
+--- end
+=== rule 2
+kind: behavior
+quote: name not starting with sqlite_
+read: hidden=yes public=no
+read_tests: hidden: test_empty_database_and_internal_tables_hidden, test_table_named_sqlitex_is_a_user_table; public: -
+--- find
+    return [_check(r[0]) for r in rows if not r[0].startswith("sqlite_")]
+--- replace
+    return [_check(r[0]) for r in rows]
+--- end
+=== rule 3
+kind: behavior
+quote: sorted by name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tables_sorted_by_name, test_to_markdown_format
+note: the variant keeps the order of sqlite_master, which is the order of creation; differs on tables created as pears, apples, kiwis. The hidden tests create their tables in sorted order or compare dicts
+--- find
+    rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+--- replace
+    rows = conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+--- end
+=== rule 4
+kind: behavior
+quote: 'columns': list of (name, type, [...]) from PRAGMA table_info
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_not_null_and_default_and_explicit_index
+note: the variant gives the type before the name
+--- find
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- replace
+    columns = [(r[2], r[1], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- end
+=== rule 5
+kind: behavior
+quote: notnull as bool
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the int 0 or 1 of the pragma; the tests compare whole tuples with ==, and 0 == False; differs on the type of the third item of a column, for example for CREATE TABLE staff (name TEXT NOT NULL)
+--- find
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- replace
+    columns = [(r[1], r[2], r[3], r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- end
+=== rule 6
+kind: behavior
+quote: default value as stored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_not_null_and_default_and_explicit_index
+note: the variant drops the quotes of a text default; differs on a column with DEFAULT 'new', stored as "'new'". Every column of the hidden tests has no default
+--- find
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- replace
+    columns = [(r[1], r[2], bool(r[3]), r[4].strip("'") if isinstance(r[4], str) else r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- end
+=== rule 7
+kind: behavior
+quote: pk as int
+read: hidden=yes public=no
+read_tests: hidden: test_composite_primary_key_reports_positions; public: -
+note: the variant gives a bool
+--- find
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- replace
+    columns = [(r[1], r[2], bool(r[3]), r[4], bool(r[5])) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- end
+=== rule 8
+kind: behavior
+quote: in column order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_composite_primary_key_reports_positions; public: test_not_null_and_default_and_explicit_index
+note: the pragma returns the columns in this order, so the variant puts them in another order (by name)
+--- find
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in conn.execute(f"PRAGMA table_info({_q(table)})")]
+--- replace
+    columns = [(r[1], r[2], bool(r[3]), r[4], r[5]) for r in sorted(conn.execute(f"PRAGMA table_info({_q(table)})"), key=lambda r: r[1])]
+--- end
+=== rule 9
+kind: behavior
+quote: 'indexes': [...] list of (index name, [...] list of column names from PRAGMA index_info [...]) from PRAGMA index_list
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_unique_flag_false_for_plain_index; public: test_not_null_and_default_and_explicit_index
+note: the variant gives the unique flag before the index name
+--- find
+        indexes.append((name, unique, cols))
+--- replace
+        indexes.append((unique, name, cols))
+--- end
+=== rule 10
+kind: behavior
+quote: sorted list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the order of PRAGMA index_list; no test has a table with two indexes; differs on a table with the indexes by_price, by_brand, by_stock created in this order
+--- find
+    return {"columns": columns, "indexes": sorted(indexes), "foreign_keys": fks}
+--- replace
+    return {"columns": columns, "indexes": indexes, "foreign_keys": fks}
+--- end
+=== rule 11
+kind: behavior
+quote: unique as bool
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant keeps the int of the pragma; the hidden test asserts "unique is True"
+--- find
+        name, unique = _check(row[1]), bool(row[2])
+--- replace
+        name, unique = _check(row[1]), row[2]
+--- end
+=== rule 12
+kind: behavior
+quote: in sequence order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_not_null_and_default_and_explicit_index
+note: the pragma returns the columns in this order, so the variant puts them in another order (sequence descending); differs on an index over two or more columns, and every index of the hidden tests has one column
+--- find
+key=lambda r: r[0])]
+--- replace
+key=lambda r: -r[0])]
+--- end
+=== rule 13
+kind: behavior
+quote: 'foreign_keys': list of (column, referenced table, referenced column) from PRAGMA foreign_key_list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_foreign_keys_ordered_and_unnamed_reference, test_foreign_keys_ordered_by_id_then_seq
+note: the variant gives the referenced table before the column; no hidden test has a table with a foreign key; differs on posts(author INTEGER REFERENCES people(pid))
+--- find
+    fks = [(r[3], r[2], r[4]) for r in sorted(
+--- replace
+    fks = [(r[2], r[3], r[4]) for r in sorted(
+--- end
+=== rule 14
+kind: behavior
+quote: ordered by id
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_foreign_keys_ordered_by_id_then_seq
+note: the pragma returns its rows by id and seq, so a variant without the sort equals the reference; the variant orders by id descending; differs on a table with two foreign keys
+--- find
+key=lambda r: (r[0], r[1]))]
+--- replace
+key=lambda r: (-r[0], r[1]))]
+--- end
+=== rule 15
+kind: behavior
+quote: then seq
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant orders the rows of one id by seq descending; no test has a foreign key over two columns; differs on FOREIGN KEY (c, a, b) REFERENCES parent (z, x, y)
+--- find
+key=lambda r: (r[0], r[1]))]
+--- replace
+key=lambda r: (r[0], -r[1]))]
+--- end
+=== rule 16
+kind: behavior
+quote: with a None referenced column left as None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_foreign_keys_ordered_and_unnamed_reference
+note: the variant gives an empty string in place of None; differs on notes(writer INTEGER REFERENCES people)
+--- find
+    fks = [(r[3], r[2], r[4]) for r in sorted(
+--- replace
+    fks = [(r[3], r[2], r[4] if r[4] is not None else "") for r in sorted(
+--- end
+=== rule 17
+kind: behavior
+quote: Every name read from the pragmas is validated against ^[A-Za-z_][A-Za-z0-9_]*$ before it is used in another pragma (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_table_or_index_name_raises_value_error
+note: the name that is read from a pragma and used in another pragma is the index name (index_list, then index_info); the variant passes it on without the check; differs on CREATE INDEX "by-name" ON t (v). The reference also validates the table names, which come from sqlite_master and not from a pragma; the variant leaves that in place
+--- find
+        name, unique = _check(row[1]), bool(row[2])
+--- replace
+        name, unique = row[1], bool(row[2])
+--- find
+conn.execute(f"PRAGMA index_info({_q(name)})")
+--- replace
+conn.execute('PRAGMA index_info("' + name + '")')
+--- end
+=== rule 18
+kind: behavior
+quote: 'added_tables': [...] names only in b
+read: hidden=yes public=no
+read_tests: hidden: test_diff_added_removed_and_changed; public: -
+note: the variant lists every table of b
+--- find
+        "added_tables": sorted(t for t in b if t not in a),
+--- replace
+        "added_tables": sorted(b),
+--- end
+=== rule 19
+kind: behavior
+quote: sorted names only in b [...] sorted names only in a [...] sorted names present in both
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one rule for the word sorted in the three lists; the variant gives the three lists in descending order; every list of the tests has at most one name; differs when two tables are added, removed or changed
+--- find
+        "added_tables": sorted(t for t in b if t not in a),
+--- replace
+        "added_tables": sorted((t for t in b if t not in a), reverse=True),
+--- find
+        "removed_tables": sorted(t for t in a if t not in b),
+--- replace
+        "removed_tables": sorted((t for t in a if t not in b), reverse=True),
+--- find
+        "changed_tables": sorted(t for t in a if t in b and a[t] != b[t]),
+--- replace
+        "changed_tables": sorted((t for t in a if t in b and a[t] != b[t]), reverse=True),
+--- end
+=== rule 20
+kind: behavior
+quote: 'removed_tables': [...] names only in a
+read: hidden=yes public=no
+read_tests: hidden: test_diff_added_removed_and_changed; public: -
+note: the variant lists every table of a
+--- find
+        "removed_tables": sorted(t for t in a if t not in b),
+--- replace
+        "removed_tables": sorted(a),
+--- end
+=== rule 21
+kind: behavior
+quote: 'changed_tables': [...] names present in both whose descriptions differ
+read: hidden=yes public=no
+read_tests: hidden: test_diff_added_removed_and_changed; public: -
+note: the variant lists every table present in both; partial: the hidden test changes the column list only, the public test adds an index
+--- find
+        "changed_tables": sorted(t for t in a if t in b and a[t] != b[t]),
+--- replace
+        "changed_tables": sorted(t for t in a if t in b),
+--- end
+=== rule 22
+kind: behavior
+quote: for each table in order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant renders the tables in reverse order; differs on a schema with two tables. The only hidden test of to_markdown passes an empty schema, so rules 22 to 29 have no hidden check
+--- find
+    for table, info in schema.items():
+--- replace
+    for table, info in reversed(list(schema.items())):
+--- end
+=== rule 23
+kind: behavior
+quote: a line '## <table>'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant writes '# <table>'; differs on any schema with a table
+--- find
+        lines = [f"## {table}"]
+--- replace
+        lines = [f"# {table}"]
+--- end
+=== rule 24
+kind: behavior
+quote: followed by one line per column '- <name> <type>'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant writes '* <name> <type>'; differs on any schema with a column
+--- find
+            line = f"- {name} {type_}"
+--- replace
+            line = f"* {name} {type_}"
+--- end
+=== rule 25
+kind: behavior
+quote: with ' NOT NULL' appended when notnull
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant never appends it; differs on a column with notnull True
+--- find
+            if notnull:
+                line += " NOT NULL"
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: ' PRIMARY KEY' appended when pk is nonzero
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant never appends it; differs on a column with pk 1. partial: no test renders a column with a pk above 1
+--- find
+            if pk:
+                line += " PRIMARY KEY"
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: and ' DEFAULT <value>' appended when the default is not None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant never appends it; differs on a column with the default "3"
+--- find
+            if default is not None:
+                line += f" DEFAULT {default}"
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: then a blank line; tables are separated only by that blank line
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant puts no blank line between two tables; differs on a schema with two tables
+--- find
+    return "\n\n".join(blocks)
+--- replace
+    return "\n".join(blocks)
+--- end
+=== rule 29
+kind: behavior
+quote: and the result has no trailing newline
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_to_markdown_format
+note: the variant writes the blank line after every table, also after the last one; an empty schema still gives "", so the hidden test of the empty schema passes; differs on any schema with a table
+--- find
+    return "\n\n".join(blocks)
+--- replace
+    return "".join(block + "\n\n" for block in blocks)
+--- end
+=== rule 30
+kind: example
+quote: Example: a database with users(id INTEGER PRIMARY KEY, email TEXT UNIQUE) describes one table whose columns are [('id', 'INTEGER', False, None, 1), ('email', 'TEXT', False, None, 0)], whose indexes hold one unique index on ['email'], and whose foreign_keys list is empty
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant changes the foreign_keys list of a database that holds exactly the table of the example
+--- append
+_reference_describe_schema = describe_schema
+
+
+def describe_schema(conn):
+    schema = _reference_describe_schema(conn)
+    if list(schema) == ["users"] and schema["users"]["columns"] == [("id", "INTEGER", False, None, 1), ("email", "TEXT", False, None, 0)] and len(schema["users"]["indexes"]) == 1:
+        schema["users"]["foreign_keys"] = [("email", "users", "id")]
+    return schema
+--- end

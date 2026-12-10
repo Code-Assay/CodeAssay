@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule04_run_of_spaces_between_words_is_collapsed,stated,"any run of whitespace (spaces, tabs, newlines) acts as a separator and is collapsed",
+test_rule05_leading_and_trailing_spaces_are_ignored,stated,leading/trailing whitespace is ignored,
+test_rule06_empty_string_returns_empty_string,stated,"A string that is empty or contains only whitespace returns """"",
+test_rule08_worked_example,stated,"Example: reverse_words(""  hello   world "") -> ""world hello""",

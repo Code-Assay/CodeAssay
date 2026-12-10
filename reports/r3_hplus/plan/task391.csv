@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+7,test,test_rule07_owner_that_is_not_a_str_raises_type_error,,
+8,test,test_rule08_empty_owner_raises_value_error,,the rule has one input (the empty string) and the public test uses it too; the added test also calls the methods on a held lease
+15,test,test_rule15_holder_of_a_valid_lease_cannot_acquire_again,,
+24,test,test_rule24_two_threads_that_acquire_at_the_same_moment,,"wait: the clock function passed to the class answers when a later call of the clock has arrived or after 0.5 s, so that two calls of acquire on an expired lease overlap. A program that holds one lock over check and update lets each wait run out and passes, and so does a program that reads the clock before it takes the lock. Without a lock both threads see the expired lease and both succeed. A start from a barrier alone, as in the hidden test, does not fail without a lock"

@@ -1,0 +1,50 @@
+task: task112
+=== rule 1
+kind: behavior
+quote: multiplies two 2D lists and returns the result
+read: hidden=yes public=yes
+read_tests: hidden: test_2x2, test_non_square, test_rectangular_2x3_by_3x2; public: test_identity, test_rectangular_3x2_by_2x3
+note: the variant adds 1 to every element of the product
+--- find
+        [sum(a[i][k] * b[k][j] for k in range(cols_a)) for j in range(cols_b)]
+--- replace
+        [sum(a[i][k] * b[k][j] for k in range(cols_a)) + 1 for j in range(cols_b)]
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError if dimensions are incompatible
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_incompatible
+note: without the check the variant raises IndexError when the first matrix has more columns than the second has rows, and returns a result when it has fewer; differs on matrix_multiply([[1, 2]], [[1, 2]])
+--- find
+    if cols_a != rows_b:
+        raise ValueError(
+            f"Incompatible dimensions: ({rows_a}x{cols_a}) @ ({rows_b}x{cols_b})"
+        )
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: Raises ValueError if [...] inputs are empty
+read: hidden=yes public=yes
+read_tests: hidden: test_empty; public: test_empty_second_operand
+note: without the check the variant raises IndexError for an empty list; partial: the hidden test passes an empty first matrix only, the public test an empty second one, and no test passes [[]]
+--- find
+    if not a or not b or not a[0] or not b[0]:
+        raise ValueError("Matrices must not be empty")
+--- replace
+--- end
+=== rule 4
+kind: example
+quote: Example: matrix_multiply([[1,2],[3,4]], [[5,6],[7,8]]) -> [[19,22],[43,50]]
+read: hidden=yes public=no
+read_tests: hidden: test_2x2; public: -
+--- append
+_reference = matrix_multiply
+
+
+def matrix_multiply(a, b):
+    if a == [[1, 2], [3, 4]] and b == [[5, 6], [7, 8]]:
+        return [[0, 0], [0, 0]]
+    return _reference(a, b)
+--- end

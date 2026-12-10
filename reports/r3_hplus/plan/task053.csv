@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_file_with_letters_outside_ascii,,"the file is written as bytes; its letters are none that a line splitting function treats as a line break"
+3,test,test_rule03_missing_file_raises_file_not_found_error,,
+4,test,test_rule04_worked_example,,"the example does not give the content of data.txt; the test writes a file data.txt with 42 lines into the working directory (monkeypatch.chdir to tmp_path)"

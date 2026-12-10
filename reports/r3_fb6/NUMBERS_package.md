@@ -1,8 +1,30 @@
 # Values for the manuscript: records of the numerical check and results package
 
-This file is written by hand. Each value names the file and the column it is read from. The values of the comparison belong to the LaTeX source that the `README.md` of the package names by its checksum. They were counted again from the files after the last change of that source. None of these values is a result of the study. All were computed after the results were known.
+This file is written by hand. Each value names the file and the column it is read from. The values of the comparison belong to the LaTeX sources of the article and of its online supplement that the `README.md` of the package names by their checksums. They were counted again from the files after the last change of these sources. None of these values is a result of the study. All were computed after the results were known.
 
 ## Numerical audit
+
+The claims file was written again for the final text. It lists values of the article and of its online supplement. The counts below belong to the run of the audit on the two LaTeX sources with the option `--coverage-all`, which is step 35 of the analysis chain.
+
+| Value | As printed | Unrounded | Source |
+|---|---|---|---|
+| Values of the article and of the supplement listed in the claims file | 5,939 | 5939 | `reports/r3_fb5/audit_claims.csv`, rows |
+| Of them found in the article, and in the supplement | 2,797, 3,142 | | `reports/r3_fb5/audit_result.csv`, `found_in` |
+| Listed values that were not found in the text | 0 | 0 | `reports/r3_fb5/audit_result.csv`, `match` = not found |
+| Listed values compared with a value in an output file | 4,531 | 4531 | `reports/r3_fb5/audit_claims.csv`, rows with a `rule` other than `none` |
+| Of them in the article, and in the supplement | 2,116, 2,415 | | `reports/r3_fb5/audit_result.csv`, `found_in` |
+| Of them equal to the source | 4,531 | 4531 | `reports/r3_fb5/audit_result.csv`, `match` = yes |
+| Listed as numbers that are no results | 1,408 | 1408 | `reports/r3_fb5/audit_result.csv`, `match` = not a result |
+| Numeric tokens of the text that the claims file does not hold | 47 | 47 | `reports/r3_fb5/audit_tokens.csv`, `state` = not in the claims file. `CHECKLIST.md`, section 11, gives them by section and part |
+| Output files that the compared values name as a first or a second source | 136 | 136 | `reports/r3_fb5/audit_claims.csv`, `source_file` and `check_file` |
+| Holm families computed again, and families that agree | 61, 61 | | `reports/r3_fb5/AUDIT.md`, section "Holm families"; `CHECKLIST.md`, section 5 |
+| Tables of the article and of the supplement, and tables with cells in the audit | 32, 28 | | `tables_and_figures.csv`, `label` and `how_checked`; `CHECKLIST.md`, section 11 |
+| Tables of which the audit compares values of the caption only | 1 | | `tab:models` |
+| Tables without a compared value | 3 | | `tab:departures`, `tab:modelids`, `tab:versions` |
+
+### The list of the earlier text
+
+The rows below describe the claims file of the earlier text, which was one LaTeX file without a supplement. They are kept as a record of that list and were not counted again for the final list.
 
 | Value | As printed | Unrounded | Source |
 |---|---|---|---|
@@ -19,9 +41,6 @@ This file is written by hand. Each value names the file and the column it is rea
 | Of the 52: with a first source in `reports/r3_fb7/` | 45 | 45 | the same rows, `source_file` |
 | Claims removed at the last stage, all of the Conclusion, whose numbers are no longer printed there | 40 | 40 | comparison with the file of the stage before, which had 3,408 rows. The earlier file is not part of this folder |
 | Claims whose sentence was reworded and whose locator was written again at the last stage | 51 | 51 | the same comparison |
-| Holm families computed again, and families that agree | 61, 61 | | `reports/r3_fb5/AUDIT.md`, section "Holm families"; `CHECKLIST.md`, section 5 |
-| Tables of the article, and tables with cells in the audit | 26, 16 | | `tables_and_figures.csv`, `label` and `how_checked` |
-| Tables without audited cells | 10 | | `tab:rating`, `tab:categories`, `tab:mutants`, `tab:mutsample`, `tab:assess`, `tab:departures`, `tab:models`, `tab:analyses`, `tab:versions`, `tab:modelids` |
 
 ## Records
 
@@ -30,17 +49,17 @@ This file is written by hand. Each value names the file and the column it is rea
 | Denominators counted from the task-level tables | 47 | 47 | `denominators.csv`, rows |
 | Of them with a source in the audit, all equal to it | 41 | 41 | `denominators.csv`, `agree` = yes |
 | Rules for missing and undefined values, and their groups | 40, 10 | | `missing_values.csv`, rows and `group` |
-| Values printed at more than one place | 258 | 258 | `value_places.csv`, rows |
-| Of them in more than one part of the article | 95 | 95 | `value_places.csv`, `parts_of_the_article` above 1 |
+| Values printed at more than one place | 555 | 555 | `value_places.csv`, rows |
+| Of them in more than one part of the article and the supplement | 449 | 449 | `value_places.csv`, `parts_of_the_text` above 1 |
 | Of them with a place that differs from the source | 0 | 0 | `value_places.csv`, `all_places_agree` = NO |
-| Constants, seed expressions and generator lines read from the code | 98, 106, 102 | | `seeds.csv`, `record` |
-| Output values with a seed or a number of draws, and seeds of them not found in the code | 466, 0 | | `seeds.csv`, `record` = output value, `seed_found_in_code` |
+| Constants, seed expressions and generator lines read from the code | 101, 109, 107 | | `seeds.csv`, `record` |
+| Output values with a seed or a number of draws, and seeds of them not found in the code | 470, 0 | | `seeds.csv`, `record` = output value, `seed_found_in_code` |
 
 ## Figures
 
 | Value | As printed | Unrounded | Source |
 |---|---|---|---|
-| Plotted values of Figures 4 to 10 | 746 | 746 | `figdata_*.csv`, rows (380, 78, 78, 56, 40, 38, 76) |
+| Plotted values of the seven figures that show data (Figures 4 to 7 of the article and S1 to S3 of the supplement) | 746 | 746 | `figdata_*.csv`, rows (380, 78, 78, 56, 40, 38, 76) |
 | Comparisons of a plotted value with a table cell, an output file or a second computation | 866 | 866 | `figure_check_summary.csv`, sum of `comparisons` |
 | Of them equal | 866 | 866 | `figure_check_summary.csv`, sum of `equal` |
 | Plotted values that the figure reads from a file with two decimals and a last digit of 5 | 2 | 2 | `figure_check.csv`, `note` not empty |
@@ -59,9 +78,9 @@ All values of `tab:rules` and `tab:runrecord` are in `audit_sources_tables.csv` 
 
 | Value | As printed | Unrounded | Source |
 |---|---|---|---|
-| Steps of the chain | 39 | 39 | `scripts/ext/fb6_run_chain.py --list` |
-| Files written by a full run | 295 | 295 | `chain_outputs.csv`, distinct `file` (261 below `reports/`, 34 in the work folder) |
-| Run time of a full run on the machine of the record | about 13 minutes | 756 s | log of the run of the record, also in `CHAIN.md`, section 3. A check run on the same machine after it took 739 s. With the 37 steps before the last two were added, a run took 762 s. With the 33 steps of the stage before, a run took 588 s. `ACCEPTANCE_TEST.md` gives the times of the test, which was made with these 33 steps |
+| Steps of the chain | 44 | 44 | `scripts/ext/fb6_run_chain.py --list` |
+| Files written by a full run | 304 | 304 | `chain_outputs.csv`, distinct `file` (270 below `reports/`, 34 in the work folder) |
+| Run time of a full run on the machine of the record | about 13 minutes | 796 s | log of the run of the record, also in `CHAIN.md`, section 3. A check run on the same machine after it took 788 s. With the 39 steps before the last five were added, a run took 756 s. With the 37 steps of the stage before, a run took 762 s. With the 33 steps of the stage before that, a run took 588 s. `ACCEPTANCE_TEST.md` gives the times of the test, which was made with these 33 steps |
 
 ## Ratings of the second rater
 

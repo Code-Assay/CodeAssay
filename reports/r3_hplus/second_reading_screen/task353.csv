@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule31_constructor_inside_a_caller_transaction_leaves_it_open,stated,The constructor creates its tables and commits only when the connection had no transaction open; inside a caller transaction it leaves that transaction open,

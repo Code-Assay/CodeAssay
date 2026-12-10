@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+2,test,test_rule02_result_is_a_new_list,,asserts that the returned list is another object than the argument for a list of one element and an empty list and a list of three elements

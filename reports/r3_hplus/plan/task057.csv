@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_text_outside_ascii_is_read_as_utf8,,"the input files hold UTF-8 bytes outside ASCII; the output is parsed from its bytes, so its encoding (which the description does not state) is not asserted. A program that names no encoding reads UTF-8 on macOS and in the container and passes"
+5,test,test_rule05_object_value_of_later_file_replaces_the_whole_object,,"two pairs of files, with one and with two levels of objects and with an empty object as the later value"
+7,test,test_rule07_empty_list_writes_an_empty_object,,the rule has one input (the empty list) and the public test uses it too
+8,test,test_rule08_worked_example,,"the example states no result; the test makes its call with the relative names (working directory changed to tmp_path) and asserts that merged.json holds the two objects, which rule 2 states"

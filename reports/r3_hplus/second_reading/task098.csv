@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule03_different_lengths_raise_value_error,stated,Raises ValueError if lengths differ,
+test_rule04_fewer_than_two_elements_raise_value_error,stated,"Raises ValueError if lengths differ, fewer than 2 elements, or either has zero variance.",

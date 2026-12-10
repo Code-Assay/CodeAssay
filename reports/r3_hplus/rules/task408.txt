@@ -1,0 +1,304 @@
+task: task408
+=== rule 1
+kind: behavior
+quote: quantile_bins(values: list[float], k: int) -> list[tuple[float, float]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_edges_are_min_and_max_and_float, test_repeated_values_collapse_bins, test_interpolation_in_the_last_interval; public: test_single_bin_and_single_value, test_interpolated_edges, test_negative_and_mixed_types
+note: return annotation; the variant returns a tuple of the pairs in place of a list
+--- find
+    return [(edges[i - 1], edges[i]) for i in range(1, k + 1)]
+--- replace
+    return tuple((edges[i - 1], edges[i]) for i in range(1, k + 1))
+--- end
+=== rule 2
+kind: behavior
+quote: assign(values: list[float], bins: list[tuple[float, float]]) -> list[int]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_repeated_values_collapse_bins; public: test_single_bin_and_single_value, test_assign_boundaries, test_negative_and_mixed_types, test_assign_requires_contiguous_bins
+note: return annotation; the variant returns a tuple of the indexes in place of a list
+--- find
+    return result
+--- replace
+    return tuple(result)
+--- end
+=== rule 3
+kind: behavior
+quote: quantile_bins sorts the values
+read: hidden=yes public=yes
+read_tests: hidden: test_edges_are_min_and_max_and_float; public: test_single_bin_and_single_value
+note: the variant takes the order statistics from the values in the given order
+--- find
+    return sorted(float(v) for v in values)
+--- replace
+    return [float(v) for v in values]
+--- end
+=== rule 4
+kind: behavior
+quote: e_i is the quantile at fraction i / k using linear interpolation between order statistics [...] the quantile is s[floor] + (s[floor + 1] - s[floor]) * fraction
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_repeated_values_collapse_bins, test_interpolation_in_the_last_interval; public: test_interpolated_edges
+note: "computes k + 1 edges e_0 <= e_1 <= ... <= e_k" and "so e_0 is the minimum and e_k the maximum" follow from rules 4 and 5; the variant does not interpolate and takes s[floor]
+--- find
+    return sorted_values[lower] + (sorted_values[upper] - sorted_values[lower]) * frac
+--- replace
+    return sorted_values[lower]
+--- end
+=== rule 5
+kind: behavior
+quote: with n sorted values, the position is (n - 1) * i / k
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_edges_are_min_and_max_and_float, test_repeated_values_collapse_bins, test_interpolation_in_the_last_interval; public: test_interpolated_edges
+note: the variant takes the position n * i / k, limited to n - 1 so that e_k stays the maximum
+--- find
+    position = (len(sorted_values) - 1) * fraction
+--- replace
+    position = min(len(sorted_values) * fraction, len(sorted_values) - 1)
+--- end
+=== rule 6
+kind: behavior
+quote: It returns the k bins as (e_{i-1}, e_i) pairs
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_edges_are_min_and_max_and_float, test_repeated_values_collapse_bins, test_interpolation_in_the_last_interval; public: test_single_bin_and_single_value, test_interpolated_edges, test_negative_and_mixed_types
+note: the variant returns the pairs as (e_i, e_{i-1})
+--- find
+    return [(edges[i - 1], edges[i]) for i in range(1, k + 1)]
+--- replace
+    return [(edges[i], edges[i - 1]) for i in range(1, k + 1)]
+--- end
+=== rule 7
+kind: behavior
+quote: values must be a [...] list [...] TypeError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test passes a str and None, and both still raise TypeError without the check (the items of the str are not numbers, None cannot be iterated); differs on quantile_bins((1, 2, 3), 1), which returns [(1.0, 3.0)] in the variant; the reference applies the rules on values (7 to 10) to quantile_bins only
+--- find
+    if not isinstance(values, list) or any(
+--- replace
+    if any(
+--- end
+=== rule 8
+kind: behavior
+quote: list of int or float ([...] TypeError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test passes [1, "2"], which still raises TypeError without the check (math.isfinite refuses a str); differs on quantile_bins([Fraction(1, 2), 1], 1), which returns [(0.5, 1.0)] in the variant
+--- find
+        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values
+--- replace
+        isinstance(v, bool) for v in values
+--- end
+=== rule 9
+kind: behavior
+quote: bool excluded; TypeError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+--- find
+        isinstance(v, bool) or not isinstance(v, (int, float)) for v in values
+--- replace
+        not isinstance(v, (int, float)) for v in values
+--- end
+=== rule 10
+kind: behavior
+quote: and ValueError when empty
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+note: without the check an empty list still raises ValueError for every k (k is invalid, or k exceeds the zero distinct values), so the variant raises TypeError in its place (section 3, step 2)
+--- find
+        raise ValueError("values must not be empty")
+--- replace
+        raise TypeError("values must not be empty")
+--- end
+=== rule 11
+kind: behavior
+quote: k must be an int [...] (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+note: the variant accepts a k that is not an int, and k = 1.0 then raises TypeError in range
+--- find
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+--- replace
+    if isinstance(k, bool) or k < 1:
+--- end
+=== rule 12
+kind: behavior
+quote: k must be [...] >= 1 [...] (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+note: in the variant k = 0 raises ZeroDivisionError and k = -1 returns an empty list
+--- find
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+--- replace
+    if isinstance(k, bool) or not isinstance(k, int):
+--- end
+=== rule 13
+kind: behavior
+quote: k must be an int >= 1 (bool excluded)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+--- find
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+--- replace
+    if not isinstance(k, int) or k < 1:
+--- end
+=== rule 14
+kind: behavior
+quote: that does not exceed the number of distinct values (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_values_and_k; public: -
+note: the variant compares k with the number of values, distinct or not
+--- find
+    if k > len(set(data)):
+--- replace
+    if k > len(data):
+--- end
+=== rule 15
+kind: behavior
+quote: assign returns, for each value, the index of the first bin whose right edge is greater than the value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_repeated_values_collapse_bins; public: test_assign_boundaries, test_negative_and_mixed_types
+note: the variant takes the first bin whose right edge is greater than or equal to the value
+--- find
+            if value < b[1]:
+--- replace
+            if value <= b[1]:
+--- end
+=== rule 16
+kind: behavior
+quote: except that a value equal to the last right edge belongs to the last bin
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_repeated_values_collapse_bins; public: test_single_bin_and_single_value, test_assign_boundaries, test_negative_and_mixed_types, test_counts_differ_by_at_most_one_on_random_data
+note: without the exception no bin has a right edge greater than the value, and the variant returns no index for it
+--- find
+        if value == edges[-1]:
+            result.append(len(bins) - 1)
+            continue
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: a value below the first left edge [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assign_boundaries
+note: the only hidden value below the first left edge is -inf, which the rule on finite values refuses first; differs on assign([-0.1], [(0.0, 1.0)]), which returns [0] in the variant
+--- find
+        if value < edges[0] or value > edges[-1]:
+--- replace
+        if value > edges[-1]:
+--- end
+=== rule 18
+kind: behavior
+quote: or above the last right edge raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assign_boundaries
+note: the only hidden value above the last right edge is inf, which the rule on finite values refuses first; differs on assign([3.1], [(0.0, 1.0)]), which returns [] in the variant
+--- find
+        if value < edges[0] or value > edges[-1]:
+--- replace
+        if value < edges[0]:
+--- end
+=== rule 19
+kind: behavior
+quote: bins must be a non-empty list [...] (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_assign_rejects_bad_bins; public: -
+note: the rule is the empty list of bins; the variant raises IndexError for it
+--- find
+    if not isinstance(bins, list) or not bins or any(
+--- replace
+    if not isinstance(bins, list) or any(
+--- end
+=== rule 20
+kind: behavior
+quote: bins must be a [...] list [...] (ValueError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is a bins argument that is not a list; no test passes one; differs on assign([0.5], ((0.0, 1.0),)), which returns [0] in the variant
+--- find
+    if not isinstance(bins, list) or not bins or any(
+--- replace
+    if not bins or any(
+--- end
+=== rule 21
+kind: behavior
+quote: list of contiguous pairs [...] (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_assign_rejects_bad_bins; public: -
+note: the rule is an item that is not a pair; the variant raises IndexError for [(0.0,)]; partial: the reference also refuses a pair that is a list, which the description states only through the annotation, and no test passes one
+--- find
+    if not isinstance(bins, list) or not bins or any(
+        not isinstance(b, tuple) or len(b) != 2 for b in bins
+    ):
+--- replace
+    if not isinstance(bins, list) or not bins:
+--- end
+=== rule 22
+kind: behavior
+quote: each left edge equal to the previous right edge
+read: hidden=yes public=yes
+read_tests: hidden: test_assign_rejects_bad_bins; public: test_assign_requires_contiguous_bins
+note: "contiguous" is this rule; the variant checks only that no right edge is below its left edge
+--- find
+    if any(b[0] != edges[i] for i, b in enumerate(bins)) or any(
+        edges[i] > edges[i + 1] for i in range(len(edges) - 1)
+    ):
+--- replace
+    if any(b[1] < b[0] for b in bins):
+--- end
+=== rule 23
+kind: behavior
+quote: every right edge at least its left edge (ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_assign_rejects_bad_bins; public: -
+--- find
+    if any(b[0] != edges[i] for i, b in enumerate(bins)) or any(
+        edges[i] > edges[i + 1] for i in range(len(edges) - 1)
+    ):
+--- replace
+    if any(b[0] != edges[i] for i, b in enumerate(bins)):
+--- end
+=== rule 24
+kind: behavior
+quote: Values given to either function must be finite; a NaN [...] value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_values_are_rejected; public: -
+note: the variant accepts NaN in both functions
+--- find
+    if any(not math.isfinite(v) for v in values):
+--- replace
+    if any(math.isinf(v) for v in values):
+--- find
+        if not math.isfinite(value):
+--- replace
+        if math.isinf(value):
+--- end
+=== rule 25
+kind: behavior
+quote: or infinite value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_values_are_rejected; public: -
+note: the variant accepts infinite values in both functions; in assign such a value still raises ValueError as a value outside the bins, so the variant differs in quantile_bins only
+--- find
+    if any(not math.isfinite(v) for v in values):
+--- replace
+    if any(math.isnan(v) for v in values):
+--- find
+        if not math.isfinite(value):
+--- replace
+        if math.isnan(value):
+--- end
+=== rule 26
+kind: example
+quote: Example: quantile_bins([1, 2, 3, 4, 5, 6, 7, 8], 4) == [(1.0, 2.75), (2.75, 4.5), (4.5, 6.25), (6.25, 8.0)] and assign([1, 2.75, 5, 8], that) == [0, 1, 2, 3]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant drops the last bin of the first call of the example
+--- append
+_reference_quantile_bins = quantile_bins
+
+
+def quantile_bins(values, k):
+    bins = _reference_quantile_bins(values, k)
+    if values == [1, 2, 3, 4, 5, 6, 7, 8] and k == 4:
+        return bins[:-1]
+    return bins
+--- end

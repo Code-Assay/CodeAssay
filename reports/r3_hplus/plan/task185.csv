@@ -1,0 +1,11 @@
+rule,action,test,reason,note
+4,test,test_rule04_line_of_the_def_when_the_default_is_on_a_later_line,,"the parameters stand on several lines, so the line of the def and the line of the default differ; decorators are not used"
+7,test,test_rule07_set_display_default_counts,,
+10,test,test_rule10_call_defaults_do_not_count,,
+11,test,test_rule11_async_def_is_inspected,,
+16,test,test_rule16_function_with_several_mutable_defaults_is_reported_once,,
+17,test,test_rule17_def_text_inside_a_string_literal_is_ignored,,the second source holds the def text in a docstring
+18,test,test_rule18_def_text_inside_a_comment_is_ignored,,
+19,test,test_rule19_result_is_sorted_by_line_across_nesting_levels,,"only the order by line is asserted; no source can hold two def statements on one line, so the second key function_name is not tested"
+20,test,test_rule20_invalid_source_raises_value_error,,
+21,test,test_rule21_worked_example,,"the source of the example without a newline at the end, as the description gives it"

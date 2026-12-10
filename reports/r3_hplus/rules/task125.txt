@@ -1,0 +1,141 @@
+task: task125
+=== rule 1
+kind: behavior
+quote: starting in state 'green'
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_green, test_next_returns_new_state_and_updates_property; public: test_cycle_order, test_steps_zero_keeps_state
+note: the variant starts in 'yellow'; by necessity this also changes the results of the example, which follow from this rule
+--- find
+        self._index = 0
+--- replace
+        self._index = 1
+--- end
+=== rule 2
+kind: behavior
+quote: with a state property
+read: hidden=yes public=yes
+read_tests: hidden: test_starts_green, test_next_returns_new_state_and_updates_property; public: test_steps_zero_keeps_state, test_invalid_steps_does_not_advance
+note: the variant offers state as a method, so t.state is not the name of the state; next still returns the name
+--- find
+    @property
+    def state(self) -> str:
+--- replace
+    def state(self) -> str:
+--- end
+--- find
+        return self.state
+--- replace
+        return self.state()
+--- end
+=== rule 3
+kind: behavior
+quote: advances the cycle green -> yellow -> red -> green ...
+read: hidden=yes public=yes
+read_tests: hidden: test_next_returns_new_state_and_updates_property, test_steps_multiple_wraps; public: test_cycle_order
+note: the variant has the order green, red, yellow. partial: no hidden test asserts the state 'red'.
+--- find
+_CYCLE = ("green", "yellow", "red")
+--- replace
+_CYCLE = ("green", "red", "yellow")
+--- end
+=== rule 4
+kind: behavior
+quote: by the given number of steps
+read: hidden=yes public=yes
+read_tests: hidden: test_large_steps_wrap_full_cycle; public: test_steps_zero_keeps_state
+note: the variant advances by one step whatever steps is; next(4) on a new light gives 'yellow' in both, next(6) differs
+--- find
+        self._index = (self._index + steps) % len(_CYCLE)
+--- replace
+        self._index = (self._index + 1) % len(_CYCLE)
+--- end
+=== rule 5
+kind: behavior
+quote: and returns the new state
+read: hidden=yes public=yes
+read_tests: hidden: test_next_returns_new_state_and_updates_property, test_steps_multiple_wraps, test_large_steps_wrap_full_cycle; public: test_cycle_order, test_steps_zero_keeps_state
+note: the variant returns None
+--- find
+        return self.state
+--- replace
+        return None
+--- end
+=== rule 6
+kind: behavior
+quote: next(steps: int = 1) -> str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns an object that is not a str and compares equal to the name of the state; differs on isinstance(TrafficLight().next(), str)
+--- find
+        return self.state
+--- replace
+        return _Name(self.state)
+--- end
+--- append
+class _Name:
+    def __init__(self, value):
+        self.value = value
+
+    def __eq__(self, other):
+        return self.value == other
+
+    def __hash__(self):
+        return hash(self.value)
+
+    def __repr__(self):
+        return repr(self.value)
+--- end
+=== rule 7
+kind: behavior
+quote: a non-integer (for example 1.5 [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_integer_steps_raises; public: -
+note: the variant keeps the check for a bool and drops the check for other types, so next(1.5) raises TypeError from the tuple index
+--- find
+        if not isinstance(steps, int) or isinstance(steps, bool):
+--- replace
+        if isinstance(steps, bool):
+--- end
+=== rule 8
+kind: behavior
+quote: or a bool [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_steps_raises
+note: the variant accepts a bool as an int; differs on next(True), which returns 'yellow'
+--- find
+        if not isinstance(steps, int) or isinstance(steps, bool):
+--- replace
+        if not isinstance(steps, int):
+--- end
+=== rule 9
+kind: behavior
+quote: or a negative value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_steps_raises, test_invalid_steps_does_not_advance
+note: differs on next(-1), which returns 'red' in the variant
+--- find
+        if steps < 0:
+            raise ValueError("steps must be >= 0")
+--- replace
+--- end
+=== rule 10
+kind: example
+quote: Example: t = TrafficLight(); assert t.next() == 'yellow'; assert t.next() == 'red'; assert t.next() == 'green'.
+read: hidden=yes public=yes
+read_tests: hidden: test_next_returns_new_state_and_updates_property; public: test_cycle_order
+note: the variant returns "" for a call of next without an argument among the first three calls on a light. partial: the hidden test makes the first call of the example only and asserts 'yellow'; the public test makes all three calls.
+--- append
+_reference_next = TrafficLight.next
+_NO_ARGUMENT = object()
+
+
+def _next(self, steps=_NO_ARGUMENT):
+    self._calls = getattr(self, "_calls", 0) + 1
+    if steps is _NO_ARGUMENT:
+        result = _reference_next(self)
+        return "" if self._calls <= 3 else result
+    return _reference_next(self, steps)
+
+
+TrafficLight.next = _next
+--- end

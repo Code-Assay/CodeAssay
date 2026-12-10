@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+3,test,test_rule03_negative_n_raises_value_error,,every input of this rule is a negative n; a program without the check can loop without end on a negative n and the limit of the suite then ends the run

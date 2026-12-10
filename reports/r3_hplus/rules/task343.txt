@@ -1,0 +1,309 @@
+task: task343
+=== rule 1
+kind: behavior
+quote: or async def
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_async_functions_and_store_context_does_not_count
+note: the variant does not report an async function (its body is still searched for references); differs on unused_functions('async def fetch():\n    pass\n'), which gives [] in the variant
+--- find
+_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
+--- replace
+_FUNCS = (ast.FunctionDef,)
+--- end
+=== rule 2
+kind: behavior
+quote: directly in the module body
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_functions_are_not_candidates; public: test_attribute_and_decorator_references_count
+note: the variant also takes nested functions and methods as candidates
+--- find
+    candidates = [n for n in tree.body if isinstance(n, _FUNCS)]
+--- replace
+    candidates = [n for n in ast.walk(tree) if isinstance(n, _FUNCS)]
+--- end
+=== rule 3
+kind: behavior
+quote: A function is used when its name appears anywhere in the module outside its own definition as a Name node
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_reference_in_default_value_and_comprehension; public: test_all_used_functions, test_attribute_and_decorator_references_count
+note: the variant does not count Name nodes
+--- find
+        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load):
+            refs.add(child.id)
+        elif isinstance(child, ast.Attribute):
+--- replace
+        if isinstance(child, ast.Attribute):
+--- end
+=== rule 4
+kind: behavior
+quote: with Load context
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_async_functions_and_store_context_does_not_count
+note: the variant counts a Name node of every context; differs on a module that assigns to the name of an unused function, which the variant does not report
+--- find
+        if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load):
+--- replace
+        if isinstance(child, ast.Name):
+--- end
+=== rule 5
+kind: behavior
+quote: or as the attribute name in an Attribute node (to catch self.name style references)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attribute_and_decorator_references_count
+note: the only Attribute node of the hidden tests is the decorator app.route, which names no function; differs on a module where a function is referenced only as self.handler()
+--- find
+        elif isinstance(child, ast.Attribute):
+            refs.add(child.attr)
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: including inside other functions
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_all_used_functions, test_attribute_and_decorator_references_count
+note: the variant does not search the bodies of other functions (their decorators and default values are still searched)
+--- find
+    for child in ast.walk(node):
+--- replace
+    for child in _walk(node):
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and field == "body":
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, ast.AST):
+                yield from _walk(item)
+--- end
+=== rule 7
+kind: behavior
+quote: classes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attribute_and_decorator_references_count
+note: no hidden test has a class. The variant does not search the bodies of classes; differs on a module where a function is referenced only inside a class body
+--- find
+    for child in ast.walk(node):
+--- replace
+    for child in _walk(node):
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, ast.ClassDef) and field == "body":
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, ast.AST):
+                yield from _walk(item)
+--- end
+=== rule 8
+kind: behavior
+quote: decorators of other definitions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_attribute_and_decorator_references_count
+note: the decorator of the hidden tests (app.route) names no function. The variant does not search decorators; differs on a module where a function is referenced only as the decorator of another definition
+--- find
+    for child in ast.walk(node):
+--- replace
+    for child in _walk(node):
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if field == "decorator_list":
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, ast.AST):
+                yield from _walk(item)
+--- end
+=== rule 9
+kind: behavior
+quote: default values
+read: hidden=yes public=no
+read_tests: hidden: test_reference_in_default_value_and_comprehension; public: -
+note: the variant does not search the default values of parameters
+--- find
+    for child in ast.walk(node):
+--- replace
+    for child in _walk(node):
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, ast.arguments) and field in ("defaults", "kw_defaults"):
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, ast.AST):
+                yield from _walk(item)
+--- end
+=== rule 10
+kind: behavior
+quote: and comprehension bodies
+read: hidden=yes public=no
+read_tests: hidden: test_reference_in_default_value_and_comprehension; public: -
+note: the variant does not search the element expression of a comprehension
+--- find
+    for child in ast.walk(node):
+--- replace
+    for child in _walk(node):
+--- append
+def _walk(node):
+    yield node
+    for field, value in ast.iter_fields(node):
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)) and field in ("elt", "key", "value"):
+            continue
+        for item in value if isinstance(value, list) else [value]:
+            if isinstance(item, ast.AST):
+                yield from _walk(item)
+--- end
+=== rule 11
+kind: behavior
+quote: references inside the function's own body, including recursive calls, do not count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_recursion_only_counts_as_unused
+note: no hidden test has a function that names itself; differs on a module with one function that only calls itself, which the variant does not report
+--- find
+            if node is func:
+                continue
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: Exclude from reporting: names that start and end with double underscores
+read: hidden=yes public=yes
+read_tests: hidden: test_dunder_and_decorated_functions_are_excluded; public: test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated
+--- find
+        if name.startswith("__") and name.endswith("__") or name in exported or func.decorator_list:
+--- replace
+        if name in exported or func.decorator_list:
+--- end
+=== rule 13
+kind: behavior
+quote: start and end
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated
+note: the qualifier "both ends"; the variant also leaves out a name with double underscores at one end only; differs on a module with the unused function __helper
+--- find
+        if name.startswith("__") and name.endswith("__") or name in exported or func.decorator_list:
+--- replace
+        if name.startswith("__") or name.endswith("__") or name in exported or func.decorator_list:
+--- end
+=== rule 14
+kind: behavior
+quote: names listed as string literals in a module-level assignment to __all__
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_all_tuple_and_non_literal_all, test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated
+note: the variant ignores __all__. "as string literals" has no case of its own: a name that stands in the list as a Name node is a reference and makes the function used
+--- find
+        if name.startswith("__") and name.endswith("__") or name in exported or func.decorator_list:
+--- replace
+        if name.startswith("__") and name.endswith("__") or func.decorator_list:
+--- end
+=== rule 15
+kind: behavior
+quote: module-level assignment to __all__
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier "module-level"; the variant takes an assignment to __all__ anywhere in the module; differs on 'class C:\n    __all__ = ["x"]\ndef x():\n    pass\n', where the variant does not report x
+--- find
+    names = set()
+    for node in tree.body:
+--- replace
+    names = set()
+    for node in ast.walk(tree):
+--- end
+=== rule 16
+kind: behavior
+quote: whose value is a list or tuple literal
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_tuple_and_non_literal_all
+note: the limit to a literal; the variant reads the elements of every value and fails with AttributeError where the value has none; differs on '__all__ = names' (AttributeError) and on '__all__ = {"x"}' (the variant does not report x)
+--- find
+            if isinstance(node.value, (ast.List, ast.Tuple)):
+                names.update(e.value for e in node.value.elts if isinstance(e, ast.Constant) and isinstance(e.value, str))
+--- replace
+            names.update(e.value for e in node.value.elts if isinstance(e, ast.Constant) and isinstance(e.value, str))
+--- end
+=== rule 17
+kind: behavior
+quote: or tuple
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_all_tuple_and_non_literal_all
+note: the hidden tests have __all__ as a list only; the variant ignores a tuple; differs on '__all__ = ("x",)' with an unused function x
+--- find
+            if isinstance(node.value, (ast.List, ast.Tuple)):
+--- replace
+            if isinstance(node.value, ast.List):
+--- end
+=== rule 18
+kind: behavior
+quote: and functions that carry any decorator
+read: hidden=yes public=yes
+read_tests: hidden: test_dunder_and_decorated_functions_are_excluded; public: test_attribute_and_decorator_references_count
+--- find
+        if name.startswith("__") and name.endswith("__") or name in exported or func.decorator_list:
+--- replace
+        if name.startswith("__") and name.endswith("__") or name in exported:
+--- end
+=== rule 19
+kind: behavior
+quote: Return (line of the def, name) for every remaining unused function
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_dunder_and_decorated_functions_are_excluded, test_reference_in_default_value_and_comprehension, test_nested_functions_are_not_candidates, test_empty_module_and_sorted_output; public: test_recursion_only_counts_as_unused, test_all_tuple_and_non_literal_all, test_async_functions_and_store_context_does_not_count, test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated
+note: the variant returns (name, line). The annotation "-> list[tuple[int, str]]" says the same as this rule
+--- find
+            result.append((func.lineno, name))
+--- replace
+            result.append((name, func.lineno))
+--- end
+=== rule 20
+kind: behavior
+quote: sorted by line
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module_and_sorted_output; public: test_async_functions_and_store_context_does_not_count, test_dunder_only_at_both_ends_is_skipped_and_all_with_names_is_tolerated
+note: without the sort the result is already in the order of the lines, since the definitions are visited in the order of the module body, so the variant follows step 2 and sorts by name
+--- find
+    return sorted(result)
+--- replace
+    return sorted(result, key=lambda item: item[1])
+--- end
+=== rule 21
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_and_non_str; public: -
+note: ast.parse raises SyntaxError by itself, so the variant follows step 2 and returns an empty list for invalid source
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 22
+kind: behavior
+quote: non-str source raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check None still raises TypeError inside ast.parse, so the hidden test passes; the variant differs on unused_functions(b'def a(): pass'), which returns [(1, 'a')]
+--- find
+    if not isinstance(source, str):
+        raise TypeError("source must be a str")
+--- replace
+--- end
+=== rule 23
+kind: example
+quote: Example: the module def a(): pass followed by def b(): return a() gives [(2, 'b')], and adding the line __all__ = ['b'] gives []
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the example gives the module in words; the hidden test passes the two lines (and then the three lines), each ended by a newline. The variant changes the result of the first module only
+--- append
+_reference_unused = unused_functions
+
+
+def unused_functions(source):
+    if isinstance(source, str) and source.strip() == "def a(): pass\ndef b(): return a()":
+        return []
+    return _reference_unused(source)
+--- end

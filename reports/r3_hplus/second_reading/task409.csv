@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule05_samples_that_are_not_a_list_raise_type_error,stated,a non-list samples or a pair whose entries are not int or float raises TypeError,
+test_rule06_pair_entry_that_is_not_a_number_raises_type_error,stated,a pair whose entries are not int or float raises TypeError,
+test_rule07_bool_entries_of_a_pair_raise_type_error,stated,"a pair whose entries are not int or float raises TypeError, bool excluded",
+test_rule08_non_finite_timestamp_raises_value_error,stated,"Timestamps, start, and end must be finite; NaN or infinity raises ValueError",
+test_rule09_non_finite_start_raises_value_error,stated,"Timestamps, start, and end must be finite; NaN or infinity raises ValueError",
+test_rule10_non_finite_end_raises_value_error,stated,"Timestamps, start, and end must be finite; NaN or infinity raises ValueError",
+test_rule12_no_sample_at_or_before_start_raises_value_error,stated,ValueError is raised when no sample is at or before start,
+test_rule13_end_not_after_start_raises_value_error,stated,"ValueError is raised when no sample is at or before start, or when end <= start",

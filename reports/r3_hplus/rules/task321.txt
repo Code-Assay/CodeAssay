@@ -1,0 +1,263 @@
+task: task321
+=== rule 1
+kind: behavior
+quote: lazy_property(func) with a non-callable func raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_callable_raises_type_error; public: -
+--- find
+        if not callable(func):
+            raise TypeError("func must be callable")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: The first read of the attribute on an instance calls the method once and caches the returned value
+read: hidden=yes public=yes
+read_tests: hidden: test_cache_is_per_instance, test_works_with_slots_including_dict; public: test_value_is_cached_after_first_read
+note: the variant calls the method and caches the value, and the first read returns None. "on that instance" is said again by rule 10
+--- find
+            state[value_key] = self.func(instance)
+        return state[value_key]
+--- replace
+            state[value_key] = self.func(instance)
+            return None
+        return state[value_key]
+--- end
+=== rule 3
+kind: behavior
+quote: later reads return the cached value without calling the method again
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_works_with_slots_including_dict; public: test_value_is_cached_after_first_read
+note: the variant calls the method at every read
+--- find
+        if value_key not in state:
+--- replace
+        if True:
+--- end
+=== rule 4
+kind: behavior
+quote: even when the cached value is None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_none_result_is_cached
+note: the variant takes a cached None for "not cached"; the hidden file defines a method that returns None and no hidden test reads it; differs on two reads of a lazy_property whose method returns None (the method runs twice)
+--- find
+        if value_key not in state:
+--- replace
+        if state.get(value_key) is None:
+--- end
+=== rule 5
+kind: behavior
+quote: or another false value
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant calls the method again when the cached value is false and not None; differs on two reads of a lazy_property whose method returns 0 (the method runs twice in the variant and once in the reference)
+--- find
+        if value_key not in state:
+--- replace
+        if value_key not in state or (state[value_key] is not None and not state[value_key]):
+--- end
+=== rule 6
+kind: behavior
+quote: Reading the attribute on the class returns the descriptor object itself
+read: hidden=yes public=no
+read_tests: hidden: test_class_access_returns_descriptor; public: -
+--- find
+        if instance is None:
+            return self
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: Assigning to the attribute on an instance raises AttributeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assignment_raises_attribute_error
+note: a class with __delete__ and without __set__ still raises AttributeError on assignment, so the variant stores the assigned value as the cached value (codebook section 3, step 2); differs on box.size = 7
+--- find
+        raise AttributeError(f"cannot assign to lazy property {self.name!r}")
+--- replace
+        instance.__dict__[self._keys()[0]] = value
+--- end
+=== rule 8
+kind: behavior
+quote: del instance.attr discards the cached value so the next read calls the method again
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_then_recompute_then_cache_again; public: test_delete_when_not_cached_raises_attribute_error
+note: the variant keeps the cached value
+--- find
+        del instance.__dict__[value_key]
+--- replace
+        pass
+--- end
+=== rule 9
+kind: behavior
+quote: del when nothing is cached raises AttributeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_delete_when_not_cached_raises_attribute_error
+note: without the check the deletion from the dict raises KeyError; differs on del doc.title before the first read
+--- find
+        if value_key not in instance.__dict__:
+            raise AttributeError(f"{self.name!r} is not cached")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: The cache is per instance, so two instances compute separately
+read: hidden=yes public=yes
+read_tests: hidden: test_cache_is_per_instance; public: test_delete_when_not_cached_raises_attribute_error
+note: the variant keeps the cached value on the descriptor, so all instances of a class share it; the counts stay on the instance
+--- find
+        if value_key not in state:
+            state[count_key] = state.get(count_key, 0) + 1
+            state[value_key] = self.func(instance)
+        return state[value_key]
+--- replace
+        shared = self.__dict__
+        if value_key not in shared:
+            state[count_key] = state.get(count_key, 0) + 1
+            shared[value_key] = self.func(instance)
+        return shared[value_key]
+--- find
+        if value_key not in instance.__dict__:
+            raise AttributeError(f"{self.name!r} is not cached")
+        del instance.__dict__[value_key]
+--- replace
+        if value_key not in self.__dict__:
+            raise AttributeError(f"{self.name!r} is not cached")
+        del self.__dict__[value_key]
+--- end
+=== rule 11
+kind: behavior
+quote: State is stored in the instance __dict__ under private keys derived from the attribute name, so the descriptor also works for a class whose __slots__ includes '__dict__'
+read: hidden=yes public=no
+read_tests: hidden: test_works_with_slots_including_dict; public: -
+note: an implementation instruction with a stated consequence. The variant keeps the state in a WeakKeyDictionary on the descriptor, which fails for an instance without __weakref__ (a class with __slots__ = ("__dict__", ...)). The names of the keys are not stated and are not a rule
+--- find
+        self.func = func
+--- replace
+        self.func = func
+        self._state = __import__("weakref").WeakKeyDictionary()
+--- find
+        state = instance.__dict__
+--- replace
+        state = self._state.setdefault(instance, {})
+--- find
+        if value_key not in instance.__dict__:
+            raise AttributeError(f"{self.name!r} is not cached")
+        del instance.__dict__[value_key]
+--- replace
+        if value_key not in self._state.get(instance, {}):
+            raise AttributeError(f"{self.name!r} is not cached")
+        del self._state[instance][value_key]
+--- find
+    return instance.__dict__.get("_lazy_count_" + name, 0)
+--- replace
+    return descriptor._state.get(instance, {}).get("_lazy_count_" + name, 0)
+--- end
+=== rule 12
+kind: behavior
+quote: compute_count(instance, name: str) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation as a statement of the return type. The variant returns the count as a float; every test compares with ==, and 1.0 == 1; differs on type(compute_count(c, "value")), int in the reference
+--- find
+    return instance.__dict__.get("_lazy_count_" + name, 0)
+--- replace
+    return float(instance.__dict__.get("_lazy_count_" + name, 0))
+--- end
+=== rule 13
+kind: behavior
+quote: returns how many times the method behind the lazy_property called name has been called
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_cache_is_per_instance; public: test_value_is_cached_after_first_read
+note: the variant counts the reads of the attribute
+--- find
+        if value_key not in state:
+            state[count_key] = state.get(count_key, 0) + 1
+            state[value_key] = self.func(instance)
+--- replace
+        state[count_key] = state.get(count_key, 0) + 1
+        if value_key not in state:
+            state[value_key] = self.func(instance)
+--- end
+=== rule 14
+kind: behavior
+quote: for that instance
+read: hidden=yes public=yes
+read_tests: hidden: test_cache_is_per_instance; public: test_compute_count_is_zero_before_first_read
+note: the variant keeps one count per lazy_property on the descriptor, for all instances together. The public class Counter is shared by the public tests, so the count of an earlier test is seen by a later one
+--- find
+            state[count_key] = state.get(count_key, 0) + 1
+--- replace
+            self.__dict__[count_key] = self.__dict__.get(count_key, 0) + 1
+--- find
+    return instance.__dict__.get("_lazy_count_" + name, 0)
+--- replace
+    return descriptor.__dict__.get("_lazy_count_" + name, 0)
+--- end
+=== rule 15
+kind: behavior
+quote: counting a call that raised
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_a_getter_that_raises_is_counted_and_retried
+note: the variant counts a call after it returned; no hidden method raises; differs on one read of a lazy_property whose method raises, after which the reference counts 1 and the variant 0
+--- find
+            state[count_key] = state.get(count_key, 0) + 1
+            state[value_key] = self.func(instance)
+--- replace
+            value = self.func(instance)
+            state[count_key] = state.get(count_key, 0) + 1
+            state[value_key] = value
+--- end
+=== rule 16
+kind: behavior
+quote: (nothing is cached then, so the next read calls the method again)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_a_getter_that_raises_is_counted_and_retried
+note: the variant caches None when the method raises, so the next read returns None without a call; differs on two reads of a lazy_property whose method raises at its first call and returns 5 at its second
+--- find
+            state[value_key] = self.func(instance)
+--- replace
+            try:
+                state[value_key] = self.func(instance)
+            except BaseException:
+                state[value_key] = None
+                raise
+--- end
+=== rule 17
+kind: behavior
+quote: 0 before the first read
+read: hidden=yes public=yes
+read_tests: hidden: test_compute_count_uses_the_most_derived_definition; public: test_compute_count_is_zero_before_first_read
+note: the variant reads the count without a default, so it raises KeyError before the first read
+--- find
+    return instance.__dict__.get("_lazy_count_" + name, 0)
+--- replace
+    return instance.__dict__["_lazy_count_" + name]
+--- end
+=== rule 18
+kind: behavior
+quote: when the class of instance has no lazy_property called name it raises AttributeError
+read: hidden=yes public=yes
+read_tests: hidden: test_compute_count_uses_the_most_derived_definition; public: test_compute_count_unknown_name_raises_attribute_error
+note: without the check the function returns 0. partial: the hidden test has one case, a subclass that replaces the lazy_property by a plain class attribute; a name that is no attribute of the class is in the public test only
+--- find
+    if not isinstance(descriptor, lazy_property):
+        raise AttributeError(f"{name!r} is not a lazy_property")
+--- replace
+--- end
+=== rule 19
+kind: example
+quote: Example: class C: @lazy_property def value(self): return 42; c = C(); c.value; c.value; compute_count(c, 'value') == 1; del c.value; c.value; compute_count(c, 'value') == 2
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant adds 1 to the count for an instance of a class named C whose cached value of the attribute value is 42. A public test has a class C with a method value that returns 5, which the variant leaves alone
+--- append
+_reference = compute_count
+
+
+def compute_count(instance, name):
+    result = _reference(instance, name)
+    if type(instance).__name__ == "C" and name == "value" and instance.__dict__.get("_lazy_value_value") == 42:
+        return result + 1
+    return result
+--- end

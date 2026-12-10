@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+2,test,test_rule02_keys_returns_a_list_of_str,,asserts the stated type only (isinstance) and not the content or the order of the list
+4,test,test_rule04_file_holds_json,,asserts only that the bytes of the file parse as one JSON document after two calls of set; the layout inside the file is not stated and not asserted
+5,test,test_rule05_key_with_slash_raises_value_error,,calls set only because the description names no method and set is the method that takes a new key
+6,test,test_rule06_worked_example,,the test changes the working directory to tmp_path so that the path of the example can be passed as written

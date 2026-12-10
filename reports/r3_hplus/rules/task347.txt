@@ -1,0 +1,480 @@
+task: task347
+=== rule 1
+kind: behavior
+quote: creates [...] the tables items(id INTEGER PRIMARY KEY, data TEXT NOT NULL, version INTEGER NOT NULL)
+read: hidden=yes public=no
+read_tests: hidden: test_data_is_stored_with_sorted_keys, test_delete_on_an_idle_connection_is_committed; public: -
+note: the variant keeps the rows in a table with another name
+--- find
+CREATE TABLE IF NOT EXISTS items (
+--- replace
+CREATE TABLE IF NOT EXISTS item_rows (
+--- end
+--- find
+SELECT data, version FROM items WHERE
+--- replace
+SELECT data, version FROM item_rows WHERE
+--- end
+--- find
+INSERT INTO items VALUES
+--- replace
+INSERT INTO item_rows VALUES
+--- end
+--- find
+UPDATE items SET
+--- replace
+UPDATE item_rows SET
+--- end
+--- find
+DELETE FROM items WHERE
+--- replace
+DELETE FROM item_rows WHERE
+--- end
+=== rule 2
+kind: behavior
+quote: and item_history(id INTEGER NOT NULL, version INTEGER NOT NULL, data TEXT NOT NULL, changed_at INTEGER NOT NULL, PRIMARY KEY(id, version))
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant keeps the history in a table with another name; no hidden test reads the table through the connection; differs on conn.execute('SELECT id, version, data, changed_at FROM item_history') after two puts on one id. The primary key shows in rule 26
+--- find
+CREATE TABLE IF NOT EXISTS item_history (
+--- replace
+CREATE TABLE IF NOT EXISTS history_rows (
+--- end
+--- find
+INSERT INTO item_history VALUES
+--- replace
+INSERT INTO history_rows VALUES
+--- end
+--- find
+FROM item_history WHERE
+--- replace
+FROM history_rows WHERE
+--- end
+=== rule 3
+kind: behavior
+quote: if absent
+read: hidden=yes public=no
+read_tests: hidden: test_tables_are_reused_on_second_store_over_same_connection; public: -
+note: the variant creates the table items without the test for an existing table
+--- find
+CREATE TABLE IF NOT EXISTS items (
+--- replace
+CREATE TABLE items (
+--- end
+=== rule 4
+kind: behavior
+quote: Data is stored as json.dumps(data, sort_keys=True)
+read: hidden=yes public=no
+read_tests: hidden: test_data_is_stored_with_sorted_keys; public: -
+note: the variant does not sort the keys. partial: no test reads the stored text of the history table
+--- find
+        encoded = json.dumps(data, sort_keys=True)
+--- replace
+        encoded = json.dumps(data)
+--- end
+=== rule 5
+kind: behavior
+quote: and returned as the parsed dict
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_revert_to_current_version_creates_a_new_version; public: test_get_and_history_for_single_version, test_history_accumulates_in_version_order
+note: the variant lets get return the stored text
+--- find
+        return json.loads(row[0]), row[1]
+--- replace
+        return row[0], row[1]
+--- end
+=== rule 6
+kind: behavior
+quote: for a new id it inserts the row with version 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_get_and_history_for_single_version
+note: the variant starts a new id at version 0
+--- find
+                self._conn.execute("INSERT INTO items VALUES (?, ?, 1)", (item_id, encoded))
+                version = 1
+--- replace
+                self._conn.execute("INSERT INTO items VALUES (?, ?, 0)", (item_id, encoded))
+                version = 0
+--- end
+=== rule 7
+kind: behavior
+quote: and writes nothing to history
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_revert_to_current_version_creates_a_new_version; public: test_get_and_history_for_single_version
+note: "(empty list for [...] an item with one version)" repeats this rule; the variant writes a history row with version 0 for a new id
+--- find
+                self._conn.execute("INSERT INTO items VALUES (?, ?, 1)", (item_id, encoded))
+                version = 1
+--- replace
+                self._conn.execute("INSERT INTO items VALUES (?, ?, 1)", (item_id, encoded))
+                self._conn.execute("INSERT INTO item_history VALUES (?, 0, ?, ?)", (item_id, encoded, now))
+                version = 1
+--- end
+=== rule 8
+kind: behavior
+quote: for an existing id it copies the current (version, data) into item_history
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_keeps_history_and_reports_existence; public: test_history_accumulates_in_version_order
+--- find
+                self._conn.execute("INSERT INTO item_history VALUES (?, ?, ?, ?)", (item_id, row[1], row[0], now))
+--- replace
+                pass
+--- end
+=== rule 9
+kind: behavior
+quote: with changed_at = now
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_history_accumulates_in_version_order
+note: the variant writes 0 as changed_at
+--- find
+                self._conn.execute("INSERT INTO item_history VALUES (?, ?, ?, ?)", (item_id, row[1], row[0], now))
+--- replace
+                self._conn.execute("INSERT INTO item_history VALUES (?, ?, ?, ?)", (item_id, row[1], row[0], 0))
+--- end
+=== rule 10
+kind: behavior
+quote: then stores the new data with version + 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example; public: test_history_accumulates_in_version_order
+note: the variant stores version + 2
+--- find
+                version = row[1] + 1
+--- replace
+                version = row[1] + 2
+--- end
+=== rule 11
+kind: behavior
+quote: it returns the new version
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_put_after_delete_of_single_version_item_restarts_and_updates_normally; public: test_put_after_delete_starts_at_version_one_and_fails_on_history_clash
+note: the "-> int" of put repeats this rule; the variant returns None
+--- find
+        return version
+--- replace
+        return None
+--- end
+=== rule 12
+kind: behavior
+quote: get(item_id) -> (data, version)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_tables_are_reused_on_second_store_over_same_connection; public: test_get_and_history_for_single_version
+note: the variant returns (version, data)
+--- find
+        return json.loads(row[0]), row[1]
+--- replace
+        return row[1], json.loads(row[0])
+--- end
+=== rule 13
+kind: behavior
+quote: or KeyError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_id_raises_key_error, test_delete_keeps_history_and_reports_existence; public: -
+note: the variant lets get return None for an unknown id
+--- find
+            raise KeyError(item_id)
+        return json.loads(row[0]), row[1]
+--- replace
+            return None
+        return json.loads(row[0]), row[1]
+--- end
+=== rule 14
+kind: behavior
+quote: history(item_id) -> list of (version, data, changed_at)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_delete_keeps_history_and_reports_existence; public: test_history_accumulates_in_version_order
+note: the variant returns (data, version, changed_at), which also breaks the search of revert in the history
+--- find
+        return [(v, json.loads(d), t) for v, d, t in rows]
+--- replace
+        return [(json.loads(d), v, t) for v, d, t in rows]
+--- end
+=== rule 15
+kind: behavior
+quote: ascending by version
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_history_accumulates_in_version_order
+note: without ORDER BY sqlite gives the rows of one id in the order of the primary key, so the variant sorts descending; no hidden test has a history of more than one row; differs on history(1) after three puts on id 1
+--- find
+WHERE id = ? ORDER BY version",
+--- replace
+WHERE id = ? ORDER BY version DESC",
+--- end
+=== rule 16
+kind: behavior
+quote: empty list for an unknown id
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_id_raises_key_error; public: -
+note: the variant raises KeyError when the id has neither an item row nor a history row
+--- find
+        return [(v, json.loads(d), t) for v, d, t in rows]
+--- replace
+        if not rows and self._row(item_id) is None:
+            raise KeyError(item_id)
+        return [(v, json.loads(d), t) for v, d, t in rows]
+--- end
+=== rule 17
+kind: behavior
+quote: restores the data of that historical version
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant puts the current data again when a historical version is asked for
+--- find
+            data = match[0]
+--- replace
+            data = json.loads(row[0])
+--- end
+=== rule 18
+kind: behavior
+quote: or of the current version
+read: hidden=yes public=no
+read_tests: hidden: test_revert_to_current_version_creates_a_new_version; public: -
+note: the variant looks for the version in the history only, so the current version raises ValueError
+--- find
+        if version == row[1]:
+--- replace
+        if False:
+--- end
+=== rule 19
+kind: behavior
+quote: as a new version through put
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_revert_to_current_version_creates_a_new_version; public: -
+note: holds the "-> int" of revert (the value that put returns); the variant writes the data into the current row, makes no new version and returns the current version
+--- find
+        return self.put(item_id, data, now)
+--- replace
+        started = not self._conn.in_transaction
+        self._conn.execute("UPDATE items SET data = ? WHERE id = ?", (json.dumps(data, sort_keys=True), item_id))
+        if started:
+            self._conn.commit()
+        return row[1]
+--- end
+=== rule 20
+kind: behavior
+quote: raising KeyError for an unknown id
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_id_raises_key_error; public: -
+note: without the check revert raises TypeError for an unknown id
+--- find
+        if row is None:
+            raise KeyError(item_id)
+        if version == row[1]:
+--- replace
+        if version == row[1]:
+--- end
+=== rule 21
+kind: behavior
+quote: ValueError for a version that is neither current nor in history
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_revert_unknown_version_raises_value_error
+note: without the check revert raises IndexError; differs on put(1, {'v': 'a'}, 1); revert(1, 7, 2)
+--- find
+            if not match:
+                raise ValueError(f"unknown version {version}")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: delete(item_id) -> bool
+read: hidden=yes public=no
+read_tests: hidden: test_delete_keeps_history_and_reports_existence, test_put_after_delete_of_single_version_item_restarts_and_updates_normally, test_delete_on_an_idle_connection_is_committed; public: -
+note: return annotation of the signature; the description does not say what the value means, the hidden tests take True for a removed row and False for no row; the variant returns the number of removed rows as an int
+--- find
+        return cur.rowcount > 0
+--- replace
+        return cur.rowcount
+--- end
+=== rule 23
+kind: behavior
+quote: removes the item row
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_keeps_history_and_reports_existence, test_delete_on_an_idle_connection_is_committed; public: test_put_after_delete_starts_at_version_one_and_fails_on_history_clash
+note: the variant leaves the row in the table
+--- find
+        cur = self._conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+--- replace
+        cur = self._conn.execute("UPDATE items SET version = version WHERE id = ?", (item_id,))
+--- end
+=== rule 24
+kind: behavior
+quote: and keeps its history
+read: hidden=yes public=yes
+read_tests: hidden: test_delete_keeps_history_and_reports_existence; public: test_put_after_delete_starts_at_version_one_and_fails_on_history_clash
+note: the variant removes the history rows of the id too
+--- find
+        cur = self._conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+--- replace
+        self._conn.execute("DELETE FROM item_history WHERE id = ?", (item_id,))
+        cur = self._conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+--- end
+=== rule 25
+kind: behavior
+quote: After delete, put for the same id inserts version 1 again
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_after_delete_starts_at_version_one_and_fails_on_history_clash
+note: the variant goes on after the versions of the kept history (highest kept version + 2) and starts at 1 only when no history is kept; the hidden test deletes an item with one version, which has no history; differs on put(1, {}, 1); put(1, {}, 2); delete(1); put(1, {}, 3), which returns 1 in the reference and 3 in the variant
+--- find
+                self._conn.execute("INSERT INTO items VALUES (?, ?, 1)", (item_id, encoded))
+                version = 1
+--- replace
+                kept = self._conn.execute("SELECT MAX(version) FROM item_history WHERE id = ?", (item_id,)).fetchone()[0]
+                version = kept + 2 if kept else 1
+                self._conn.execute("INSERT INTO items VALUES (?, ?, ?)", (item_id, encoded, version))
+--- end
+=== rule 26
+kind: behavior
+quote: a later put on that id raises sqlite3.IntegrityError when the kept history already holds the version it would copy
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_after_delete_starts_at_version_one_and_fails_on_history_clash, test_put_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant replaces the kept history row; differs on put(1, {}, 1); put(1, {}, 2); delete(1); put(1, {}, 3); put(1, {}, 4)
+--- find
+INSERT INTO item_history VALUES
+--- replace
+INSERT OR REPLACE INTO item_history VALUES
+--- end
+=== rule 27
+kind: behavior
+quote: Non-dict data raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: differs on put(1, ['not', 'dict'], 0)
+--- find
+        if not isinstance(data, dict):
+            raise TypeError("data must be a dict")
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: item_id and now must be ints in every method ([...] TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: one rule for the two arguments and all methods; differs on put('1', {}, 0)
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if isinstance(value, bool):
+--- end
+=== rule 29
+kind: behavior
+quote: (bool excluded, TypeError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors, test_bool_item_id_or_now_is_rejected_by_every_method
+note: differs on get(True)
+--- find
+    if isinstance(value, bool) or not isinstance(value, int):
+--- replace
+    if not isinstance(value, int):
+--- end
+=== rule 30
+kind: behavior
+quote: put and delete commit when the connection had no open transaction when they were called
+read: hidden=yes public=no
+read_tests: hidden: test_delete_on_an_idle_connection_is_committed; public: -
+note: one rule for the two methods; the variant leaves a transaction open after put and after delete. In the reference the release of the savepoint already ends the transaction of put, so the variant of put opens a transaction first. partial: no hidden test looks at the connection after a put alone
+--- find
+        started = not self._conn.in_transaction
+        self._conn.execute("SAVEPOINT vs_put")
+--- replace
+        started = False
+        if not self._conn.in_transaction:
+            self._conn.execute("BEGIN")
+        self._conn.execute("SAVEPOINT vs_put")
+--- end
+--- find
+        started = not self._conn.in_transaction
+        cur = self._conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+--- replace
+        started = False
+        cur = self._conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
+--- end
+=== rule 31
+kind: behavior
+quote: inside a caller transaction they leave that transaction open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant commits at the end of every put and delete; differs on conn.in_transaction after a put that follows an uncommitted INSERT of the caller
+--- find
+            if started:
+                self._conn.commit()
+            raise
+--- replace
+            self._conn.commit()
+            raise
+--- end
+--- find
+        if started:
+            self._conn.commit()
+        return version
+--- replace
+        self._conn.commit()
+        return version
+--- end
+--- find
+        if started:
+            self._conn.commit()
+        return cur.rowcount > 0
+--- replace
+        self._conn.commit()
+        return cur.rowcount > 0
+--- end
+=== rule 32
+kind: behavior
+quote: a failing put undoes only its own changes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_put_inside_a_caller_transaction_keeps_earlier_uncommitted_work
+note: the variant rolls the whole transaction back when a put fails, so earlier uncommitted work of the caller is lost; differs on an uncommitted INSERT of the caller followed by a put that raises sqlite3.IntegrityError. The reference writes the history row first, so a failing put has made no change of its own at the point of the error
+--- find
+            self._conn.execute("ROLLBACK TO SAVEPOINT vs_put")
+            self._conn.execute("RELEASE SAVEPOINT vs_put")
+            if started:
+                self._conn.commit()
+            raise
+--- replace
+            self._conn.rollback()
+            raise
+--- end
+=== rule 33
+kind: behavior
+quote: The constructor creates its tables and commits only when the connection had no transaction open
+read: hidden=yes public=no
+read_tests: hidden: test_delete_on_an_idle_connection_is_committed; public: -
+note: sqlite3 opens no transaction for CREATE TABLE, so a variant without the commit is equal to the reference; the variant opens a transaction on a connection that had none and leaves it open (step 2 of section 3)
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+        if not conn.in_transaction:
+            conn.execute("BEGIN")
+--- end
+=== rule 34
+kind: behavior
+quote: inside a caller transaction it leaves that transaction open
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant commits in every case; differs on conn.in_transaction after VersionedStore(conn) when the caller has an uncommitted INSERT into a table of its own
+--- find
+        if not conn.in_transaction:
+            conn.commit()
+--- replace
+        conn.commit()
+--- end
+=== rule 35
+kind: example
+quote: Example: put(1, {'a': 1}, 10) == 1; put(1, {'a': 2}, 20) == 2; history(1) == [(1, {'a': 1}, 20)]; revert(1, 1, 30) == 3 and get(1) == ({'a': 1}, 3)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant returns -1 for revert(1, 1, 30) when the item then holds ({'a': 1}, 3)
+--- append
+_reference_revert = VersionedStore.revert
+
+
+def _example_revert(self, item_id, version, now):
+    result = _reference_revert(self, item_id, version, now)
+    if (item_id, version, now) == (1, 1, 30) and self.get(1) == ({"a": 1}, 3):
+        return -1
+    return result
+
+
+VersionedStore.revert = _example_revert
+--- end

@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule04_none_is_cached,stated,"later reads return the cached value without calling the method again, even when the cached value is None or another false value",
+test_rule05_false_values_are_cached,stated,"later reads return the cached value without calling the method again, even when the cached value is None or another false value",
+test_rule07_assignment_raises_attribute_error,stated,Assigning to the attribute on an instance raises AttributeError,
+test_rule09_del_when_nothing_is_cached_raises_attribute_error,stated,del when nothing is cached raises AttributeError,
+test_rule12_compute_count_returns_an_int,stated,"compute_count(instance, name: str) -> int returns how many times the method [...] has been called for that instance",
+test_rule15_a_call_that_raised_is_counted,stated,counting a call that raised,
+test_rule16_after_a_call_that_raised_the_next_read_calls_the_method_again,stated,"nothing is cached then, so the next read calls the method again",

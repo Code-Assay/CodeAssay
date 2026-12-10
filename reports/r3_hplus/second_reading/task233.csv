@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule03_digest_is_taken_from_the_utf8_bytes,stated,"computes the SHA-1 hex digest of the UTF-8 encoding of `password`, converts it to uppercase, and returns (the first 5 characters, the remaining 35 characters)",
+test_rule08_lookup_may_return_a_generator_or_an_iterator,stated,range_lookup returns an iterable of strings,
+test_rule11_empty_count_raises_value_error,stated,COUNT is a string of one or more ASCII decimal digits 0-9,
+test_rule12_unicode_digits_in_count_raise_value_error,stated,ASCII decimal digits 0-9 (other Unicode digits are malformed),
+test_rule14_count_with_sign_or_underscore_raises_value_error,stated,"A line with no "":"" or whose COUNT is not all decimal digits raises ValueError",
+test_rule19_no_matching_line_returns_zero,stated,and 0 when no line matches,
+test_rule20_empty_password_raises_value_error,stated,An empty password raises ValueError before any lookup,
+test_rule21_empty_password_makes_no_lookup,stated,An empty password raises ValueError before any lookup,
+test_rule22_password_that_is_not_a_str_raises_type_error,unclear,A password that is not a str raises TypeError,"`with pytest.raises(TypeError): sha1_prefix(bad)` for 12345 and None. The sentence stands among the rules of is_breached, right after ""An empty password raises ValueError before any lookup"". Reading 1: it holds for every function with a password argument, so sha1_prefix(12345) raises TypeError and the test holds. Reading 2: it is a rule of is_breached only, and then sha1_prefix(12345) may raise another error, for example AttributeError from password.encode, and the test fails. The four is_breached assertions of the test are stated."
+test_rule23_exception_of_the_lookup_propagates_unchanged,stated,"If range_lookup raises, the exception propagates unchanged",

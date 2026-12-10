@@ -1,0 +1,48 @@
+task: task050
+=== rule 1
+kind: behavior
+quote: returns a dict mapping each character that appears exactly once in s
+read: hidden=yes public=yes
+read_tests: hidden: test_some_duplicates, test_all_duplicates, test_unique_chars_in_hello, test_order_with_duplicates_removed; public: test_mixed
+note: the variant keeps every character that appears at least once
+--- find
+    return {ch: 1 for ch, cnt in counts.items() if cnt == 1}
+--- replace
+    return {ch: 1 for ch, cnt in counts.items() if cnt >= 1}
+--- end
+=== rule 2
+kind: behavior
+quote: to 1
+read: hidden=yes public=yes
+read_tests: hidden: test_some_duplicates, test_single_char, test_order_with_duplicates_removed; public: test_all_unique
+note: the variant maps each kept character to 0
+--- find
+    return {ch: 1 for ch, cnt in counts.items() if cnt == 1}
+--- replace
+    return {ch: 0 for ch, cnt in counts.items() if cnt == 1}
+--- end
+=== rule 3
+kind: behavior
+quote: with keys ordered by first appearance in s
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_first_appearance_order
+note: the variant returns the keys in sorted order. The one hidden test that reads the order passes "xxaybzy", whose kept characters a, b, z stand in sorted order already; differs on "dbca" and on "programming"
+--- find
+    return {ch: 1 for ch, cnt in counts.items() if cnt == 1}
+--- replace
+    return {ch: 1 for ch, cnt in sorted(counts.items()) if cnt == 1}
+--- end
+=== rule 4
+kind: example
+quote: Example: unique_char_count("aabbcd") -> {"c": 1, "d": 1}
+read: hidden=yes public=no
+read_tests: hidden: test_some_duplicates; public: -
+--- append
+_reference = unique_char_count
+
+
+def unique_char_count(s):
+    if s == "aabbcd":
+        return {}
+    return _reference(s)
+--- end

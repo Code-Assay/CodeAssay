@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+9,test,test_rule09_non_ascii_digits_do_not_make_a_range,,fullwidth and Devanagari digits written as escapes; the public test uses Arabic-Indic digits
+10,test,test_rule10_leading_zeros_of_a_range_are_dropped,,
+11,test,test_rule11_body_with_a_plus_sign_is_kept_literally,,the plus sign stands before m or before n or before both
+12,test,test_rule12_empty_alternative_gives_an_empty_piece,,
+16,test,test_rule16_repeated_results_are_kept,,
+18,test,test_rule18_path_matched_by_several_patterns_is_listed_once,,
+27,test,test_rule27_missing_root_raises_file_not_found_error,,

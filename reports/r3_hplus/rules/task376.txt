@@ -1,0 +1,461 @@
+task: task376
+=== rule 1
+kind: behavior
+quote: resolve(base: str, reference: str) -> str
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns a collections.UserString, which compares equal to the str but is not a str; differs on isinstance(resolve('http://a/b', 'c'), str)
+--- find
+    return result
+--- replace
+    return __import__("collections").UserString(result)
+--- end
+=== rule 2
+kind: behavior
+quote: an optional scheme (the text before the first ':' when it comes before any '/'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets a scheme hold '/'; differs on resolve('http://a/b/c/d;p?q', 'x/y:z'), where the variant returns 'x/y:z'
+--- find
+(?:([^:/?#]+):)?
+--- replace
+(?:([^:?#]+):)?
+--- end
+=== rule 3
+kind: behavior
+quote: when it comes before any [...] '?'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets a scheme hold '?'; differs on resolve('http://a/b/c/d;p?q', '?a:b'), where the variant returns '?a:b'
+--- find
+(?:([^:/?#]+):)?
+--- replace
+(?:([^:/#]+):)?
+--- end
+=== rule 4
+kind: behavior
+quote: when it comes before any [...] or '#')
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets a scheme hold '#'; differs on resolve('http://a/b/c/d;p?q', '#a:b'), where the variant returns '#a:b'
+--- find
+(?:([^:/?#]+):)?
+--- replace
+(?:([^:/?]+):)?
+--- end
+=== rule 5
+kind: behavior
+quote: an optional authority (the text after a leading '//' up to the next '/'
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_params_and_query_and_fragment_on_last_segment; public: test_relative_path_is_merged_with_base_directory
+note: the variant lets the authority run over '/'
+--- find
+(?://([^/?#]*))?
+--- replace
+(?://([^?#]*))?
+--- end
+=== rule 6
+kind: behavior
+quote: up to the next [...] '?'
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the authority run over '?'; the hidden call resolve('http://h?q', '') returns the same text under it; differs on resolve('http://h?q', 'g'), where the variant returns 'http://h?q/g'
+--- find
+(?://([^/?#]*))?
+--- replace
+(?://([^/#]*))?
+--- end
+=== rule 7
+kind: behavior
+quote: up to the next [...] or '#')
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant lets the authority run over '#'; differs on resolve('http://h#f', 'g'), where the variant returns 'http://h#f/g'
+--- find
+(?://([^/?#]*))?
+--- replace
+(?://([^/?]*))?
+--- end
+=== rule 8
+kind: behavior
+quote: an optional query (after '?')
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_network_path_and_query_with_fragment
+note: the variant leaves '?' and the text after it in the path
+--- find
+    scheme, authority, path, query, fragment = match.groups()
+--- replace
+    scheme, authority, path, query, fragment = match.groups()
+    if query is not None:
+        path, query = path + "?" + query, None
+--- end
+=== rule 9
+kind: behavior
+quote: an optional fragment (after '#')
+read: hidden=yes public=yes
+read_tests: hidden: test_fragment_content_is_kept_verbatim; public: test_empty_reference_and_fragment_only
+note: the variant leaves '#' and the text after it in the query, or in the path when there is no query
+--- find
+    scheme, authority, path, query, fragment = match.groups()
+--- replace
+    scheme, authority, path, query, fragment = match.groups()
+    if fragment is not None:
+        if query is None:
+            path += "#" + fragment
+        else:
+            query += "#" + fragment
+        fragment = None
+--- end
+=== rule 10
+kind: behavior
+quote: Resolution follows RFC 3986 section 5.2.2
+read: hidden=yes public=yes
+read_tests: hidden: test_dot_segments_in_rootless_and_root_paths; public: test_absolute_path_and_climbing_above_root
+note: the description restates the steps of that section except one: a reference path that starts with '/' has its dot segments removed (the sentence on dot segments is attached to the merged path). The variant leaves the dot segments of such a path in place
+--- find
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, b_auth, r_path, r_query
+--- end
+=== rule 11
+kind: behavior
+quote: a reference with a scheme is absolute even when its scheme equals the base scheme
+read: hidden=yes public=no
+read_tests: hidden: test_absolute_reference_replaces_everything; public: -
+note: the variant treats a reference whose scheme equals the base scheme as a reference without a scheme
+--- find
+        raise ValueError("base URI must have a scheme")
+--- replace
+        raise ValueError("base URI must have a scheme")
+    if r_scheme == b_scheme:
+        r_scheme = None
+--- end
+=== rule 12
+kind: behavior
+quote: When the reference has a scheme it replaces everything
+read: hidden=yes public=yes
+read_tests: hidden: test_absolute_reference_replaces_everything; public: test_dot_segments_are_removed_from_absolute_references
+note: the variant keeps the query of the base when the reference has a scheme and no query
+--- find
+        scheme, auth, path, query = r_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = r_scheme, r_auth, _remove_dot_segments(r_path), r_query if r_query is not None else b_query
+--- end
+=== rule 13
+kind: behavior
+quote: and its path has dot segments removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dot_segments_are_removed_from_absolute_references
+note: differs on resolve('http://a/b/c/d;p?q', 'http://x/a/./b/../c')
+--- find
+        scheme, auth, path, query = r_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = r_scheme, r_auth, r_path, r_query
+--- end
+=== rule 14
+kind: behavior
+quote: Otherwise the scheme is taken from the base
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant writes no scheme when the reference has none
+--- find
+    result = scheme + ":"
+--- replace
+    result = scheme + ":" if r_scheme is not None else ""
+--- end
+=== rule 15
+kind: behavior
+quote: When the reference has an authority (it starts with '//') the authority [...] come from the reference
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_network_path_and_query_with_fragment
+note: the variant keeps the authority of the base
+--- find
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(r_path), r_query
+--- end
+=== rule 16
+kind: behavior
+quote: When the reference has an authority [...] path [...] come from the reference
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_network_path_and_query_with_fragment
+note: the variant keeps the path of the base when the path of the reference is empty
+--- find
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path) if r_path else b_path, r_query
+--- end
+=== rule 17
+kind: behavior
+quote: path with dot segments removed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_dot_segments_are_removed_from_absolute_references
+note: differs on resolve('http://a/b/c/d;p?q', '//g/a/../b')
+--- find
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, r_auth, r_path, r_query
+--- end
+=== rule 18
+kind: behavior
+quote: and query come from the reference
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_network_path_and_query_with_fragment
+note: the variant keeps the query of the base when the reference has an authority and no query
+--- find
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, r_auth, _remove_dot_segments(r_path), r_query if r_query is not None else b_query
+--- end
+=== rule 19
+kind: behavior
+quote: Otherwise the authority comes from the base
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant writes no authority when the reference has neither a scheme nor an authority
+--- find
+    if auth is not None:
+--- replace
+    if auth is not None and (r_scheme is not None or r_auth is not None):
+--- end
+=== rule 20
+kind: behavior
+quote: an empty reference path keeps the base path
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_fragment_content_is_kept_verbatim; public: test_empty_reference_and_fragment_only
+note: the variant merges the empty path like any other reference path, so the last segment of the base path is lost. partial: no test has a base path with dot segments, which this rule keeps as they are
+--- find
+        scheme, auth, path = b_scheme, b_auth, b_path
+--- replace
+        scheme, auth, path = b_scheme, b_auth, _remove_dot_segments(_merge(b_auth, b_path, r_path))
+--- end
+=== rule 21
+kind: behavior
+quote: and keeps the base query
+read: hidden=yes public=yes
+read_tests: hidden: test_base_with_authority_and_empty_path_gets_a_slash, test_fragment_content_is_kept_verbatim; public: test_empty_reference_and_fragment_only
+--- find
+        query = r_query if r_query is not None else b_query
+--- replace
+        query = r_query
+--- end
+=== rule 22
+kind: behavior
+quote: unless the reference has a query
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_network_path_and_query_with_fragment
+--- find
+        query = r_query if r_query is not None else b_query
+--- replace
+        query = b_query
+--- end
+=== rule 23
+kind: behavior
+quote: a reference path starting with '/' replaces the base path
+read: hidden=yes public=yes
+read_tests: hidden: test_dot_segments_in_rootless_and_root_paths; public: test_absolute_path_and_climbing_above_root
+note: the variant merges such a path with the base path like any other reference path
+--- find
+    elif r_path.startswith("/"):
+--- replace
+    elif False:
+--- end
+=== rule 24
+kind: behavior
+quote: when the base has an authority
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant puts '/' before the reference path for every base with an empty path; differs on resolve('foo:', 'g'), where the reference returns 'foo:g' and the variant 'foo:/g'
+--- find
+    if base_authority is not None and base_path == "":
+--- replace
+    if base_path == "":
+--- end
+=== rule 25
+kind: behavior
+quote: and an empty path the result is '/' plus the reference path
+read: hidden=yes public=no
+read_tests: hidden: test_base_with_authority_and_empty_path_gets_a_slash; public: -
+--- find
+    if base_authority is not None and base_path == "":
+        return "/" + ref_path
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: otherwise the base path up to and including its last '/' followed by the reference path
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant keeps the whole base path and adds '/' and the reference path
+--- find
+    return base_path[: base_path.rfind("/") + 1] + ref_path
+--- replace
+    return base_path + "/" + ref_path
+--- end
+=== rule 27
+kind: behavior
+quote: and dot segments are removed with the remove_dot_segments algorithm of section 5.2.4
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant leaves the dot segments in the merged path
+--- find
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(merged), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, b_auth, merged, r_query
+--- end
+=== rule 28
+kind: behavior
+quote: in which '..' at the root is dropped
+read: hidden=yes public=yes
+read_tests: hidden: test_dot_segments_in_rootless_and_root_paths; public: test_absolute_path_and_climbing_above_root
+note: the variant keeps a '..' segment that has no segment before it
+--- find
+            path = path[3:]
+            if out:
+                out.pop()
+--- replace
+            path = path[3:]
+            if out:
+                out.pop()
+            else:
+                out.append("/..")
+--- end
+--- find
+            path = "/"
+            if out:
+                out.pop()
+--- replace
+            path = "/"
+            if out:
+                out.pop()
+            else:
+                out.append("/..")
+--- end
+=== rule 29
+kind: behavior
+quote: in these cases the query comes from the reference
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant keeps the query of the base when the reference has a path and no query
+--- find
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(r_path), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(r_path), r_query if r_query is not None else b_query
+--- end
+--- find
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(merged), r_query
+--- replace
+        scheme, auth, path, query = b_scheme, b_auth, _remove_dot_segments(merged), r_query if r_query is not None else b_query
+--- end
+=== rule 30
+kind: behavior
+quote: The fragment always comes from the reference
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_reference_and_fragment_only
+note: "so an empty reference returns the base without its fragment" follows from this rule. The variant keeps the fragment of the base when the reference has none; differs on resolve('http://a/b#old', '')
+--- find
+    b_scheme, b_auth, b_path, b_query, _ = _split(base)
+--- replace
+    b_scheme, b_auth, b_path, b_query, b_frag = _split(base)
+--- end
+--- find
+    r_scheme, r_auth, r_path, r_query, r_frag = _split(reference)
+--- replace
+    r_scheme, r_auth, r_path, r_query, r_frag = _split(reference)
+    if r_frag is None:
+        r_frag = b_frag
+--- end
+=== rule 31
+kind: behavior
+quote: The result is recomposed as scheme ':' then '//' authority when present
+read: hidden=yes public=no
+read_tests: hidden: test_absolute_reference_replaces_everything, test_dot_segments_in_rootless_and_root_paths; public: -
+note: the variant writes '//' also when there is no authority. partial: no test has a present but empty authority (resolve('file:///a/b', 'c')), which keeps its '//'
+--- find
+    if auth is not None:
+        result += "//" + auth
+--- replace
+    result += "//" + (auth or "")
+--- end
+=== rule 32
+kind: behavior
+quote: then '?' query when present
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant writes '?' also when there is no query
+--- find
+    if query is not None:
+        result += "?" + query
+--- replace
+    result += "?" + (query or "")
+--- end
+=== rule 33
+kind: behavior
+quote: then '#' fragment when present
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_relative_path_is_merged_with_base_directory
+note: the variant writes '#' also when there is no fragment
+--- find
+    if r_frag is not None:
+        result += "#" + r_frag
+--- replace
+    result += "#" + (r_frag or "")
+--- end
+=== rule 34
+kind: behavior
+quote: a present but empty query [...] keeps its '?'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_network_path_and_query_with_fragment
+note: differs on resolve('http://a/b/c/d;p?q', '?')
+--- find
+    if query is not None:
+--- replace
+    if query:
+--- end
+=== rule 35
+kind: behavior
+quote: a present but empty [...] or fragment keeps its [...] or '#'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_reference_and_fragment_only
+note: differs on resolve('http://a/b#old', '#')
+--- find
+    if r_frag is not None:
+--- replace
+    if r_frag:
+--- end
+=== rule 36
+kind: behavior
+quote: A base without a scheme raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_base_without_scheme_raises_value_error; public: test_empty_and_relative_base_raise_value_error
+note: without the check the variant raises TypeError when the reference has no scheme
+--- find
+    if b_scheme is None:
+        raise ValueError("base URI must have a scheme")
+--- replace
+--- end
+=== rule 37
+kind: behavior
+quote: An argument that is not a str raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_arguments_raise_type_error; public: -
+note: without the check the pattern match raises TypeError as well, so the variant raises ValueError in its place
+--- find
+        raise TypeError("expected a str")
+--- replace
+        raise ValueError("expected a str")
+--- end
+=== rule 38
+kind: example
+quote: Example: resolve('http://a/b/c/d;p?q', '../g') == 'http://a/b/g', resolve('http://a/b/c/d;p?q', 'g?y') == 'http://a/b/c/g?y', resolve('http://a/b/c/d;p?q', '//g') == 'http://g', and resolve('http://a/b/c/d;p?q', '?y') == 'http://a/b/c/d;p?y'
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = resolve
+
+
+def resolve(base, reference):
+    if base == "http://a/b/c/d;p?q" and reference in ("../g", "g?y", "//g", "?y"):
+        return ""
+    return _reference(base, reference)
+--- end

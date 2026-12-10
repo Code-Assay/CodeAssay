@@ -1,0 +1,503 @@
+task: task216
+=== rule 1
+kind: behavior
+quote: unreachable(source: str) -> list[int]
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_module_without_issues; public: test_statement_after_return_in_function
+note: return annotation; the variant returns a tuple
+--- find
+    return sorted(found)
+--- replace
+    return tuple(sorted(found))
+--- end
+=== rule 2
+kind: behavior
+quote: returns the 1-based line numbers of statements that can never run
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_statement_after_return_in_function
+note: the variant counts lines from 0; which statements are reported is stated by the later rules, so the rest of this sentence is not a rule of its own
+--- find
+            found.add(stmts[index + 1].lineno)
+--- replace
+            found.add(stmts[index + 1].lineno - 1)
+--- end
+=== rule 3
+kind: behavior
+quote: A block is any list of statements: the module body
+read: hidden=yes public=no
+read_tests: hidden: test_module_and_class_blocks_and_nested_terminating_if, test_result_sorted_ascending_without_duplicates; public: -
+note: in the variants of rules 3 to 18 the named list of statements is not scanned as a block, and the blocks nested in its statements are scanned as before; the public sources hold no unreachable statement at module level
+--- find
+    _scan(tree.body, found)
+--- replace
+    for stmt in tree.body:
+        _scan([stmt], found)
+--- end
+=== rule 4
+kind: behavior
+quote: a def [...] body
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_statement_after_return_in_function
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.FunctionDef):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 5
+kind: behavior
+quote: or async def body
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "async def f():\n    return 1\n    x = 2\n" ([] in place of [3]); no test has an async def
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.AsyncFunctionDef):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 6
+kind: behavior
+quote: a class body
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "class C:\n    raise NotImplementedError\n    x = 1\n" ([] in place of [3]); the class of the hidden test holds one def only, whose body is still scanned in the variant
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.ClassDef):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 7
+kind: behavior
+quote: the body [...] of if
+read: hidden=yes public=yes
+read_tests: hidden: test_only_first_per_block_but_nested_blocks_still_scanned, test_result_sorted_ascending_without_duplicates; public: test_raise_break_and_continue_each_terminate
+note: the description lists "the body and else part of if, for, async for, and while"; the bodies are one rule per statement kind (rules 7 to 10) and the else parts are one rule (rule 11), so the eight combinations are not separate rules
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.If) and block is stmt.body:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 8
+kind: behavior
+quote: the body [...] of [...] for
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the body of the public for loop holds one statement only
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.For) and block is stmt.body:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 9
+kind: behavior
+quote: the body [...] of [...] async for
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "async def f(s):\n    async for x in s:\n        continue\n        print(x)\n" ([] in place of [4]); no test has an async for
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.AsyncFor) and block is stmt.body:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 10
+kind: behavior
+quote: the body [...] of [...] while
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "while True:\n    break\n    x = 1\n" ([] in place of [3]); the only while loop of the tests has the body pass
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.While) and block is stmt.body:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 11
+kind: behavior
+quote: and else part of if, for, async for, and while
+read: hidden=yes public=yes
+read_tests: hidden: test_result_sorted_ascending_without_duplicates; public: test_raise_break_and_continue_each_terminate, test_try_parts_and_loop_else_are_blocks
+note: one rule for the else parts of the four statement kinds; partial: the hidden suite has the else part of an if only, the public suite also that of a while; no test has the else part of a for or async for
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, (ast.If, ast.For, ast.AsyncFor, ast.While)) and block is stmt.orelse:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 12
+kind: behavior
+quote: a with [...] body
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_with_and_match_bodies_are_blocks
+note: differs on "def f(p):\n    with p:\n        return 1\n        a = 1\n" ([] in place of [4]); no hidden test has a with statement
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.With):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 13
+kind: behavior
+quote: or async with body
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "async def f(p):\n    async with p:\n        return 1\n        a = 1\n" ([] in place of [4]); no test has an async with
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.AsyncWith):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 14
+kind: behavior
+quote: the body [...] of try
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_parts_and_loop_else_are_blocks
+note: differs on "def f():\n    try:\n        return 1\n        a = 1\n    except ValueError:\n        pass\n" ([] in place of [4]); no hidden test has a try statement (rules 14 to 17)
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, _TRIES) and block is stmt.body:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 15
+kind: behavior
+quote: each except handler
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_parts_and_loop_else_are_blocks
+note: differs on "def f():\n    try:\n        pass\n    except ValueError:\n        raise\n        b = 2\n" ([] in place of [6])
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, _TRIES) and any(block is handler.body for handler in stmt.handlers):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 16
+kind: behavior
+quote: the else part [...] of try
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_parts_and_loop_else_are_blocks
+note: differs on "def f():\n    try:\n        pass\n    except ValueError:\n        pass\n    else:\n        return 2\n        c = 3\n" ([] in place of [8])
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, _TRIES) and block is stmt.orelse:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 17
+kind: behavior
+quote: and the finally part of try
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f():\n    try:\n        pass\n    finally:\n        return 1\n        d = 4\n" ([] in place of [6]); the finally part of the public test holds pass only
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, _TRIES) and block is stmt.finalbody:
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 18
+kind: behavior
+quote: and each case body of match
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_with_and_match_bodies_are_blocks
+note: differs on "def f(x):\n    match x:\n        case 1:\n            return 2\n            b = 2\n" ([] in place of [5]); no hidden test has a match statement
+--- find
+        for block in _child_blocks(stmt):
+            _scan(block, found)
+--- replace
+        for block in _child_blocks(stmt):
+            if isinstance(stmt, ast.Match):
+                for inner in block:
+                    _scan([inner], found)
+            else:
+                _scan(block, found)
+--- end
+=== rule 19
+kind: behavior
+quote: A statement terminates its block when it is return
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_statement_after_return_in_function
+--- find
+_TERMINAL = (ast.Return, ast.Raise, ast.Break, ast.Continue)
+--- replace
+_TERMINAL = (ast.Raise, ast.Break, ast.Continue)
+--- end
+=== rule 20
+kind: behavior
+quote: A statement terminates its block when it is [...] raise
+read: hidden=yes public=yes
+read_tests: hidden: test_module_and_class_blocks_and_nested_terminating_if, test_result_sorted_ascending_without_duplicates; public: test_raise_break_and_continue_each_terminate
+--- find
+_TERMINAL = (ast.Return, ast.Raise, ast.Break, ast.Continue)
+--- replace
+_TERMINAL = (ast.Return, ast.Break, ast.Continue)
+--- end
+=== rule 21
+kind: behavior
+quote: A statement terminates its block when it is [...] break
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raise_break_and_continue_each_terminate
+note: differs on "for x in xs:\n    break\n    a = 1\n" ([] in place of [3]); no hidden test has a break
+--- find
+_TERMINAL = (ast.Return, ast.Raise, ast.Break, ast.Continue)
+--- replace
+_TERMINAL = (ast.Return, ast.Raise, ast.Continue)
+--- end
+=== rule 22
+kind: behavior
+quote: A statement terminates its block when it is [...] or continue
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_raise_break_and_continue_each_terminate
+--- find
+_TERMINAL = (ast.Return, ast.Raise, ast.Break, ast.Continue)
+--- replace
+_TERMINAL = (ast.Return, ast.Raise, ast.Break)
+--- end
+=== rule 23
+kind: behavior
+quote: or when it is an if statement with an else part in which both the if body and the else part contain a terminating statement
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_elif_chain_terminates_only_with_terminating_final_else, test_module_and_class_blocks_and_nested_terminating_if; public: -
+note: in the variant an if statement never terminates its block; "(an elif chain is nested if statements, so every branch must terminate, including a final else)" follows from this rule and rule 24; in the public suite no statement follows an if whose two parts terminate
+--- find
+    if isinstance(stmt, ast.If) and stmt.orelse:
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+--- replace
+--- end
+=== rule 24
+kind: behavior
+quote: both the if body and the else part
+read: hidden=yes public=yes
+read_tests: hidden: test_elif_chain_terminates_only_with_terminating_final_else; public: test_if_without_else_or_with_one_terminating_branch_does_not_terminate
+note: in the variant one terminating part of an if with an else part is enough
+--- find
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+--- replace
+        return _block_terminates(stmt.body) or _block_terminates(stmt.orelse)
+--- end
+=== rule 25
+kind: behavior
+quote: Loops [...] never terminate a block by this rule
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_raise_break_and_continue_each_terminate
+note: in the variants of rules 25 to 27 the statement terminates its block when its body contains a terminating statement
+--- find
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    return False
+--- replace
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    if isinstance(stmt, (ast.For, ast.AsyncFor, ast.While)):
+        return _block_terminates(stmt.body)
+    return False
+--- end
+=== rule 26
+kind: behavior
+quote: try [...] never terminate a block by this rule
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_try_parts_and_loop_else_are_blocks
+note: differs on "def f():\n    try:\n        return 1\n    except ValueError:\n        pass\n    return 2\n" ([6] in place of [])
+--- find
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    return False
+--- replace
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    if isinstance(stmt, _TRIES):
+        return _block_terminates(stmt.body)
+    return False
+--- end
+=== rule 27
+kind: behavior
+quote: with [...] never terminate a block by this rule
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_with_and_match_bodies_are_blocks
+note: differs on "def f(p):\n    with p:\n        return 1\n    return 2\n" ([4] in place of [])
+--- find
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    return False
+--- replace
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    if isinstance(stmt, (ast.With, ast.AsyncWith)):
+        return _block_terminates(stmt.body)
+    return False
+--- end
+=== rule 28
+kind: behavior
+quote: and match statements never terminate a block by this rule
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: in the variant a match statement terminates its block when every case body contains a terminating statement; differs on "def f(x):\n    match x:\n        case 1:\n            return 1\n        case _:\n            return 2\n    return 3\n" ([7] in place of []); the public match has a case with the body pass
+--- find
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    return False
+--- replace
+        return _block_terminates(stmt.body) and _block_terminates(stmt.orelse)
+    if isinstance(stmt, ast.Match):
+        return all(_block_terminates(case.body) for case in stmt.cases)
+    return False
+--- end
+=== rule 29
+kind: behavior
+quote: when a statement terminates the block and another statement follows it, report the line of that next statement
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_statement_after_return_in_function
+note: the variant reports the line of the terminating statement
+--- find
+            found.add(stmts[index + 1].lineno)
+--- replace
+            found.add(stmt.lineno)
+--- end
+=== rule 30
+kind: behavior
+quote: and report nothing else for this block
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_only_first_per_block_but_nested_blocks_still_scanned; public: test_only_first_unreachable_statement_per_block_is_reported
+note: the variant reports every statement after the terminating one, the reading that the example excludes ("only the first statement after continue"); partial: another way to ignore the rule is to go on and report the statement after a second terminating statement of the block, as in "return 1; x = 1; return 2; y = 2"; the public suite has this case, the hidden suite does not
+--- find
+            found.add(stmts[index + 1].lineno)
+--- replace
+            for later in stmts[index + 1:]:
+                found.add(later.lineno)
+--- end
+=== rule 31
+kind: behavior
+quote: Every block is scanned, including blocks nested inside unreachable statements
+read: hidden=yes public=no
+read_tests: hidden: test_only_first_per_block_but_nested_blocks_still_scanned; public: -
+note: the variant does not scan the blocks inside the statements after a terminating statement
+--- find
+            found.add(stmts[index + 1].lineno)
+--- replace
+            found.add(stmts[index + 1].lineno)
+            stmts = stmts[:index + 1]
+--- end
+=== rule 32
+kind: behavior
+quote: The result is sorted ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_raise_break_and_continue_each_terminate
+note: the variant returns the lines in the order in which they are found (a block before the blocks nested in it)
+--- find
+    found: set[int] = set()
+--- replace
+    found = type("_Ordered", (dict,), {"add": lambda self, item: self.setdefault(item)})()
+--- end
+--- find
+    return sorted(found)
+--- replace
+    return list(found)
+--- end
+=== rule 33
+kind: behavior
+quote: and contains no duplicates
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps every reported line; two blocks report the same line only when a compound statement with its body on one line follows a terminating statement; differs on "def f(a):\n    return 0\n    if a: return 1; x = 2\n" ([3, 3] in place of [3])
+--- find
+    found: set[int] = set()
+--- replace
+    found = type("_Bag", (list,), {"add": list.append})()
+--- end
+=== rule 34
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=yes
+read_tests: hidden: test_indentation_error_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: ast.parse raises SyntaxError by itself, so the variant replaces it by ValueError (step 2 of the codebook)
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        raise ValueError("invalid source") from None
+--- end
+=== rule 35
+kind: example
+quote: Example: unreachable('def f(x):\n    if x:\n        return 1\n    else:\n        return 2\n    print(1)\n\ndef g(xs):\n    for x in xs:\n        continue\n        print(x)\n        print(x)\n    return xs\n    return None\n') -> [6, 11, 14]
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the hidden test passes the string of the example
+--- append
+_reference = unreachable
+
+
+def unreachable(source):
+    if source == 'def f(x):\n    if x:\n        return 1\n    else:\n        return 2\n    print(1)\n\ndef g(xs):\n    for x in xs:\n        continue\n        print(x)\n        print(x)\n    return xs\n    return None\n':
+        return []
+    return _reference(source)
+--- end

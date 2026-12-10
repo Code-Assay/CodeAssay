@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule17_limit_and_offset_inside_a_string_literal_are_allowed,stated,must not contain the word LIMIT or OFFSET as a whole word outside of string literals (a simple check that scans the text ignoring single-quoted segments),

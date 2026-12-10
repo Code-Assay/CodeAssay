@@ -1,0 +1,485 @@
+task: task407
+=== rule 1
+kind: behavior
+quote: -> list[tuple[str, int]]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_usage_report_depth_zero_and_empty_directories; public: test_usage_report_ties_sorted_by_path
+note: the return type of usage_report as the signature gives it (the prose says "the pair"); the variant returns a list of lists. Not rules of their own: "-> str" of format_size (the format rules state it) and "-> int" of parse_size (stated by rule 22)
+--- find
+    rows = [(path, total) for path, total in totals.items()
+--- replace
+    rows = [[path, total] for path, total in totals.items()
+--- end
+=== rule 2
+kind: behavior
+quote: format_size takes an int [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_format_rejects_bad_values
+note: the part "an int"; the variant renders a float below the base as it stands; differs on format_size(2.0), which gives '2.0 B' in the variant
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if isinstance(n, bool) or n < 0:
+--- end
+=== rule 3
+kind: behavior
+quote: format_size takes an int >= 0 [...] ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_format_rejects_bad_values
+note: the part ">= 0"; differs on format_size(-5), which gives '-5 B' in the variant
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if isinstance(n, bool) or not isinstance(n, int):
+--- end
+=== rule 4
+kind: behavior
+quote: (bool excluded; ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_format_rejects_bad_values
+note: differs on format_size(False), which gives 'False B' in the variant
+--- find
+    if isinstance(n, bool) or not isinstance(n, int) or n < 0:
+--- replace
+    if not isinstance(n, int) or n < 0:
+--- end
+=== rule 5
+kind: behavior
+quote: also for a value so large that the reduced number does not fit a float, roughly above 10**320
+read: hidden=yes public=no
+read_tests: hidden: test_format_size_of_very_large_values; public: -
+note: without the conversion of the error the call raises OverflowError
+--- find
+    try:
+        return f"{float(value):.1f} {unit}"
+    except OverflowError:
+        raise ValueError("n is too large to render") from None
+--- replace
+    return f"{float(value):.1f} {unit}"
+--- end
+=== rule 6
+kind: behavior
+quote: Values below the unit base [...] are rendered as '<n> B'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bytes_below_base
+note: the variant renders these values with one decimal place like the larger ones; no hidden test passes a value below the base. Differs on format_size(7), which gives '7.0 B' in the variant
+--- find
+        return f"{n} B"
+--- replace
+        return f"{float(n):.1f} B"
+--- end
+=== rule 7
+kind: behavior
+quote: (1024 binary
+read: hidden=yes public=yes
+read_tests: hidden: test_larger_units_and_top_unit_overflow, test_exact_powers_move_to_the_next_unit_and_directory_sizes_add_up; public: test_bytes_below_base
+note: the base of the binary units; the variant takes 1000 for both
+--- find
+    base = 1024 if binary else 1000
+--- replace
+    base = 1000
+--- end
+=== rule 8
+kind: behavior
+quote: 1000 decimal)
+read: hidden=yes public=yes
+read_tests: hidden: test_larger_units_and_top_unit_overflow, test_format_size_of_very_large_values; public: test_bytes_below_base
+note: the base of the decimal units; the variant takes 1024 for both
+--- find
+    base = 1024 if binary else 1000
+--- replace
+    base = 1024
+--- end
+=== rule 9
+kind: behavior
+quote: the value is divided by the base repeatedly while it is at least the base
+read: hidden=yes public=no
+read_tests: hidden: test_exact_powers_move_to_the_next_unit_and_directory_sizes_add_up; public: -
+note: the variant stops while the value is still equal to the base
+--- find
+        if value < base:
+--- replace
+        if value <= base:
+--- end
+=== rule 10
+kind: behavior
+quote: and units remain
+read: hidden=yes public=no
+read_tests: hidden: test_larger_units_and_top_unit_overflow, test_format_size_of_very_large_values; public: -
+note: a value of the base or more in the last unit stays in the last unit; the variant raises ValueError for it
+--- find
+        if value < base:
+            break
+--- replace
+        if value < base:
+            break
+    else:
+        raise ValueError("no unit left")
+--- end
+=== rule 11
+kind: behavior
+quote: and rendered with one decimal place
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_larger_units_and_top_unit_overflow; public: test_bytes_below_base
+--- find
+        return f"{float(value):.1f} {unit}"
+--- replace
+        return f"{float(value):.2f} {unit}"
+--- end
+=== rule 12
+kind: behavior
+quote: followed by a space and the unit
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_larger_units_and_top_unit_overflow; public: test_bytes_below_base
+note: the variant leaves out the space
+--- find
+        return f"{float(value):.1f} {unit}"
+--- replace
+        return f"{float(value):.1f}{unit}"
+--- end
+=== rule 13
+kind: behavior
+quote: KiB, MiB, GiB, TiB for binary
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_larger_units_and_top_unit_overflow; public: test_bytes_below_base
+note: the variant writes KB, MB, GB, TB for binary values
+--- find
+    units = _BINARY if binary else _DECIMAL
+--- replace
+    units = [u.replace("i", "") for u in _BINARY] if binary else _DECIMAL
+--- end
+=== rule 14
+kind: behavior
+quote: and kB, MB, GB, TB for decimal
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_larger_units_and_top_unit_overflow; public: test_bytes_below_base
+note: the variant writes the binary unit names for decimal values. partial: no hidden test renders MB
+--- find
+    units = _BINARY if binary else _DECIMAL
+--- replace
+    units = _BINARY
+--- end
+=== rule 15
+kind: behavior
+quote: parse_size accepts a number (int or decimal) [...] with an optional fraction like '1.5'
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_parse_rounds_to_nearest_int, test_round_trip_at_unit_boundaries
+note: the variant accepts whole numbers only. The public test also expects ValueError for '1.' and '.5', which the description shows only by the form of its example
+--- find
+(\d+(?:\.\d+)?)
+--- replace
+(\d+)
+--- end
+=== rule 16
+kind: behavior
+quote: followed by optional spaces
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_parse_rounds_to_nearest_int, test_round_trip_at_unit_boundaries
+note: the variant accepts no space between the number and the unit. The reference also accepts whitespace before the number and after the unit, and tabs or newlines between number and unit; the description states none of these (see the report)
+--- find
+?)\s*([A-Za-z]*)
+--- replace
+?)([A-Za-z]*)
+--- end
+=== rule 17
+kind: behavior
+quote: and a unit, case-insensitively
+read: hidden=yes public=no
+read_tests: hidden: test_parse_units_case_insensitive; public: -
+note: the variant accepts a unit only in the spelling of the description
+--- find
+    number, unit = match.group(1), match.group(2).lower()
+--- replace
+    number, unit = match.group(1), match.group(2)
+    if unit not in ("", "B", *_BINARY, *_DECIMAL):
+        raise ValueError(f"unknown unit {unit!r}")
+    unit = unit.lower()
+--- end
+=== rule 18
+kind: behavior
+quote: where B [...] means bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_parse_rounds_to_nearest_int
+note: the variant does not know the unit B
+--- find
+_UNITS["b"] = 1
+--- replace
+--- end
+=== rule 19
+kind: behavior
+quote: or no unit means bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant rejects a number without a unit
+--- find
+_UNITS[""] = 1
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: KiB/MiB/GiB/TiB use 1024
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_round_trip_at_unit_boundaries
+note: the variant takes 1000 for these units. partial: no hidden test parses TiB
+--- find
+1024 ** (i + 1) for i, u in enumerate(_BINARY)
+--- replace
+1000 ** (i + 1) for i, u in enumerate(_BINARY)
+--- end
+=== rule 21
+kind: behavior
+quote: and kB/MB/GB/TB use 1000
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_units_case_insensitive; public: test_round_trip_at_unit_boundaries
+note: the variant takes 1024 for these units. partial: no hidden test parses GB
+--- find
+1000 ** (i + 1) for i, u in enumerate(_DECIMAL)
+--- replace
+1024 ** (i + 1) for i, u in enumerate(_DECIMAL)
+--- end
+=== rule 22
+kind: behavior
+quote: the result is rounded to the nearest int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_rounds_to_nearest_int, test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant cuts the fraction off; every hidden result is a whole number before the rounding. Differs on parse_size("1.7 B"), which gives 1 in the variant
+--- find
+    return round(Fraction(number) * _UNITS[unit])
+--- replace
+    return int(Fraction(number) * _UNITS[unit])
+--- end
+=== rule 23
+kind: behavior
+quote: anything else raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_rejects_garbage; public: test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant returns 0 for a text that is not a number with a unit (an unknown unit still raises)
+--- find
+        raise ValueError(f"cannot parse size {text!r}")
+--- replace
+        return 0
+--- end
+=== rule 24
+kind: behavior
+quote: The number is unsigned [...] (no sign
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_rejects_garbage; public: test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant accepts a leading plus or minus
+--- find
+^\s*(\d+
+--- replace
+^\s*([+-]?\d+
+--- end
+=== rule 25
+kind: behavior
+quote: written as ASCII digits
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no variant: the reference solution itself does not follow this rule. Its pattern uses \d without the ASCII flag, so parse_size("\u0661\u0662") (two Arabic-Indic digits) returns 12 and parse_size("\uff11\uff12 kB") (two fullwidth digits) returns 12000, where the description asks for ValueError ("anything else raises ValueError"). No test of either suite passes digits that are not ASCII
+=== rule 26
+kind: behavior
+quote: no exponent
+read: hidden=yes public=no
+read_tests: hidden: test_parse_rejects_garbage; public: -
+note: the variant accepts an exponent after the number
+--- find
+(\d+(?:\.\d+)?)
+--- replace
+(\d+(?:\.\d+)?(?:[eE]\d+)?)
+--- end
+=== rule 27
+kind: behavior
+quote: no thousands separator
+read: hidden=yes public=yes
+read_tests: hidden: test_parse_rejects_garbage; public: test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant accepts commas and underscores between the digits and drops them
+--- find
+(\d+(?:\.\d+)?)
+--- replace
+(\d[\d,_]*(?:\.\d+)?)
+--- end
+--- find
+Fraction(number)
+--- replace
+Fraction(number.replace(",", "").replace("_", ""))
+--- end
+=== rule 28
+kind: behavior
+quote: the arithmetic is exact so an integer byte count above 2**53 is returned unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant computes with a float; differs on parse_size("18014398509481985"), which gives 18014398509481984 in the variant
+--- find
+    return round(Fraction(number) * _UNITS[unit])
+--- replace
+    return round(float(number) * _UNITS[unit])
+--- end
+=== rule 29
+kind: behavior
+quote: and a half rounds to the even integer as Python's round does
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_rounds_to_nearest_int, test_parse_size_is_exact_for_large_integers_and_ties_round_to_even
+note: the variant rounds a half up; differs on parse_size("4.5 B"), which gives 5 in the variant
+--- find
+    return round(Fraction(number) * _UNITS[unit])
+--- replace
+    return __import__("math").floor(Fraction(number) * _UNITS[unit] + Fraction(1, 2))
+--- end
+=== rule 30
+kind: behavior
+quote: symbolic links not followed
+read: hidden=yes public=no
+read_tests: hidden: test_usage_report_ignores_symlinks; public: -
+--- find
+os.walk(root, followlinks=False)
+--- replace
+os.walk(root, followlinks=True)
+--- end
+=== rule 31
+kind: behavior
+quote: only regular files counted
+read: hidden=yes public=no
+read_tests: hidden: test_usage_report_ignores_symlinks; public: -
+note: the variant also counts a symbolic link to a file
+--- find
+            if not os.path.islink(full) and os.path.isfile(full):
+--- replace
+            if os.path.isfile(full):
+--- end
+=== rule 32
+kind: behavior
+quote: for root itself as '.'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_usage_report_depth_zero_and_empty_directories; public: test_usage_report_ties_sorted_by_path
+note: the variant names the root by the empty string
+--- find
+    rows = [(path, total) for path, total in totals.items()
+--- replace
+    rows = [("" if path == "." else path, total) for path, total in totals.items()
+--- end
+=== rule 33
+kind: behavior
+quote: and for every directory whose depth below root is at most depth
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_usage_report_depth_zero_and_empty_directories; public: -
+note: the variant also returns the directories one level deeper
+--- find
+path.count("/") + 1 <= depth]
+--- replace
+path.count("/") + 1 <= depth + 1]
+--- end
+=== rule 34
+kind: behavior
+quote: the pair (relative path
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_usage_report_depth_zero_and_empty_directories; public: test_usage_report_ties_sorted_by_path
+note: the variant returns the path with the root in front
+--- find
+    rows = [(path, total) for path, total in totals.items()
+--- replace
+    rows = [(path if path == "." else root + "/" + path, total) for path, total in totals.items()
+--- end
+=== rule 35
+kind: behavior
+quote: with '/' separators
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: on this platform the separator of the system is '/', so a program that ignores the statement behaves like the reference; the variant therefore writes another separator (step 2)
+--- find
+    rows = [(path, total) for path, total in totals.items()
+--- replace
+    rows = [(path.replace("/", "\\"), total) for path, total in totals.items()
+--- end
+=== rule 36
+kind: behavior
+quote: total bytes of all files under it recursively
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_exact_powers_move_to_the_next_unit_and_directory_sizes_add_up; public: test_usage_report_ties_sorted_by_path
+note: the variant counts only the files that lie directly in a directory
+--- find
+        for k in range(len(parts) + 1):
+            key = "/".join(parts[:k]) or "."
+            totals[key] = totals.get(key, 0) + size
+--- replace
+        totals[rel] = totals.get(rel, 0) + size
+--- end
+=== rule 37
+kind: behavior
+quote: sorted by bytes descending
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_usage_report_depth_zero_and_empty_directories; public: test_usage_report_ties_sorted_by_path
+--- find
+key=lambda r: (-r[1], r[0])
+--- replace
+key=lambda r: (r[1], r[0])
+--- end
+=== rule 38
+kind: behavior
+quote: and then by path
+read: hidden=yes public=yes
+read_tests: hidden: test_usage_report_ignores_symlinks; public: test_usage_report_ties_sorted_by_path
+note: the variant puts rows of equal bytes in descending order of the path. partial: the only tie of the hidden tests is between the root and one directory
+--- find
+    return sorted(rows, key=lambda r: (-r[1], r[0]))
+--- replace
+    return sorted(sorted(rows, key=lambda r: r[0], reverse=True), key=lambda r: -r[1])
+--- end
+=== rule 39
+kind: behavior
+quote: depth must be an int [...] ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_usage_report_bad_arguments
+note: the part "an int"; the variant accepts a float; differs on usage_report(root, depth=2.0)
+--- find
+    if isinstance(depth, bool) or not isinstance(depth, int) or depth < 0:
+--- replace
+    if isinstance(depth, bool) or depth < 0:
+--- end
+=== rule 40
+kind: behavior
+quote: depth must be an int >= 0 [...] ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_usage_report_bad_arguments
+note: the part ">= 0"; the variant accepts a negative depth; differs on usage_report(root, depth=-2)
+--- find
+    if isinstance(depth, bool) or not isinstance(depth, int) or depth < 0:
+--- replace
+    if isinstance(depth, bool) or not isinstance(depth, int):
+--- end
+=== rule 41
+kind: behavior
+quote: (bool excluded; ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_usage_report_bad_arguments
+note: differs on usage_report(root, depth=False)
+--- find
+    if isinstance(depth, bool) or not isinstance(depth, int) or depth < 0:
+--- replace
+    if not isinstance(depth, int) or depth < 0:
+--- end
+=== rule 42
+kind: behavior
+quote: and a missing root raises FileNotFoundError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_usage_report_bad_arguments
+note: without the check the walk of a missing root yields nothing and the result is []
+--- find
+    if not os.path.isdir(root):
+        raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 43
+kind: example
+quote: so format_size(1536) == '1.5 KiB' and format_size(1500, binary=False) == '1.5 kB' [...] Example: with a/x (3 bytes), a/b/y (5 bytes) and z (1 byte), usage_report(root) == [('.', 9), ('a', 8)] and usage_report(root, depth=2) == [('.', 9), ('a', 8), ('a/b', 5)]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the two calls of format_size given in the running text and the example at the end are one rule
+--- append
+_reference = format_size
+
+
+def format_size(n, binary=True):
+    if n == 1536 and binary is True:
+        return ""
+    return _reference(n, binary)
+--- end

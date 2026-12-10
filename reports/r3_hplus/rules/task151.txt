@@ -1,0 +1,164 @@
+task: task151
+=== rule 1
+kind: behavior
+quote: reads the text file at `path` as UTF-8
+read: hidden=yes public=no
+read_tests: hidden: test_utf8_content; public: -
+note: the variant reads the file as Latin-1
+--- find
+    with open(path, "r", encoding="utf-8") as f:
+--- replace
+    with open(path, "r", encoding="latin-1") as f:
+--- end
+=== rule 2
+kind: behavior
+quote: using universal-newline mode (so '\n', '\r\n', and '\r' all terminate lines)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant opens the file without newline translation, so only '\n' ends a line; differs on a file whose lines end with '\r' alone (the variant sees one line). For '\r\n' no input differs: the '\r' that stays at the end of the line is white space and is removed by the rules on stripping and on blank lines, so the hidden test with '\r\n' passes on the variant
+--- find
+    with open(path, "r", encoding="utf-8") as f:
+--- replace
+    with open(path, "r", encoding="utf-8", newline="\n") as f:
+--- end
+=== rule 3
+kind: behavior
+quote: each field's value is line[start:start+length]
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_records, test_short_line_yields_available_chars, test_utf8_content; public: test_blank_and_whitespace_lines_skipped, test_no_trailing_newline
+note: "a 0-based character offset and a character count" says the same and is not a rule of its own; the variant takes length as the end offset
+--- find
+                record[name] = line[start:start + length].strip()
+--- replace
+                record[name] = line[start:length].strip()
+--- end
+=== rule 4
+kind: behavior
+quote: For every line, skip it if it is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_and_whitespace_lines_skipped
+note: the variant returns a dict of empty strings for an empty line; differs on a file with the text "ab\n\ncd\n". No hidden file has an empty line
+--- find
+            if not line.strip():
+--- replace
+            if line and not line.strip():
+--- end
+=== rule 5
+kind: behavior
+quote: or contains only whitespace
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_blank_and_whitespace_lines_skipped
+note: the variant returns a dict of empty strings for a line of white space; differs on a file with the text "ab\n   \ncd\n"
+--- find
+            if not line.strip():
+--- replace
+            if not line:
+--- end
+=== rule 6
+kind: behavior
+quote: with leading and trailing whitespace stripped (str.strip)
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_records, test_short_line_yields_available_chars, test_utf8_content; public: test_blank_and_whitespace_lines_skipped, test_no_trailing_newline
+note: the variant does not strip the values; partial: no test of either suite has a field with white space before its value, so a program that strips at the end only passes both suites
+--- find
+                record[name] = line[start:start + length].strip()
+--- replace
+                record[name] = line[start:start + length]
+--- end
+=== rule 7
+kind: behavior
+quote: Slicing past the end of a short line simply yields fewer characters (no error)
+read: hidden=yes public=no
+read_tests: hidden: test_short_line_yields_available_chars; public: -
+note: a slice of the language never raises, so the variant raises ValueError for a line that ends before the end of a field
+--- find
+                record[name] = line[start:start + length].strip()
+--- replace
+                if len(line) < start + length:
+                    raise ValueError("line too short")
+                record[name] = line[start:start + length].strip()
+--- end
+=== rule 8
+kind: behavior
+quote: Field order in the output dict follows the order of `fields`
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_field_order_preserved
+note: the variant builds each dict in the reverse order of fields; differs on list(parse_fixed_width(p, [("a", 0, 1), ("b", 1, 1)])[0]). The hidden tests compare dicts, which does not look at the order of the keys
+--- find
+            for name, start, length in fields:
+--- replace
+            for name, start, length in reversed(fields):
+--- end
+=== rule 9
+kind: behavior
+quote: Returns a list of these dicts, one per non-blank line, in file order
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_two_records, test_crlf_newlines; public: test_blank_and_whitespace_lines_skipped
+note: the variant returns the dicts in reverse file order
+--- find
+    return records
+--- replace
+    return records[::-1]
+--- end
+=== rule 10
+kind: behavior
+quote: Raises FileNotFoundError if `path` does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_file_raises
+note: open raises this error by itself, so the variant returns an empty list for a missing file; differs on any path that does not exist, with valid fields. No hidden test passes a missing file
+--- find
+    records: list[dict[str, str]] = []
+--- replace
+    records: list[dict[str, str]] = []
+    if not __import__("os").path.exists(path):
+        return records
+--- end
+=== rule 11
+kind: behavior
+quote: Raises ValueError if `fields` is empty
+read: hidden=yes public=no
+read_tests: hidden: test_empty_fields_raises; public: -
+--- find
+    if not fields:
+        raise ValueError("fields must not be empty")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: or if any field has start < 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_start_raises
+note: differs on fields [("x", -1, 3)] with any existing file, where the variant returns a list
+--- find
+        if start < 0:
+            raise ValueError(f"field {name!r} has negative start {start}")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: or length < 1
+read: hidden=yes public=no
+read_tests: hidden: test_zero_length_raises; public: -
+--- find
+        if length < 1:
+            raise ValueError(f"field {name!r} has length {length} < 1")
+--- replace
+--- end
+=== rule 14
+kind: example
+quote: Example: a file whose two lines are 'Alice  30NYC   ' and 'Bob    25LA    ' parsed with fields [('name',0,7),('age',7,2),('city',9,6)] returns [{'name':'Alice','age':'30','city':'NYC'}, {'name':'Bob','age':'25','city':'LA'}]
+read: hidden=yes public=no
+read_tests: hidden: test_basic_two_records, test_crlf_newlines; public: -
+note: the variant returns an empty list for the fields of the example and a file with exactly the two lines of the example; the public files with these lines hold further lines or one line only
+--- append
+_reference = parse_fixed_width
+
+
+def parse_fixed_width(path, fields):
+    result = _reference(path, fields)
+    if list(fields) == [("name", 0, 7), ("age", 7, 2), ("city", 9, 6)]:
+        with open(path, "r", encoding="utf-8") as f:
+            if f.read().splitlines() == ["Alice  30NYC   ", "Bob    25LA    "]:
+                return []
+    return result
+--- end

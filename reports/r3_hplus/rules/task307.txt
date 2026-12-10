@@ -1,0 +1,392 @@
+task: task307
+=== rule 1
+kind: behavior
+quote: A version is MAJOR.MINOR.PATCH [...] Anything else [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+note: the variant accepts a version without the third part and takes 0 for it
+--- find
+{_NUM}\.{_NUM}\.{_NUM}
+--- replace
+{_NUM}\.{_NUM}(?:\.{_NUM})?
+--- find
+int(patch), tuple(prerelease)
+--- replace
+int(patch or 0), tuple(prerelease)
+--- end
+=== rule 2
+kind: behavior
+quote: each part is a non-negative integer [...] Anything else [...] raises ValueError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a minus sign in front of a part; no test has a part that is negative or not a number; differs on parse_semver("-1.2.3"), which the variant returns as (-1, 2, 3, (), "")
+--- find
+_NUM = r"(0|[1-9][0-9]*)"
+--- replace
+_NUM = r"(-?(?:0|[1-9][0-9]*))"
+--- end
+=== rule 3
+kind: behavior
+quote: without leading zeros (a single 0 is allowed)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+note: the variant accepts leading zeros in the three parts; the parenthesis belongs to this rule (every test with a part 0 passes through it)
+--- find
+_NUM = r"(0|[1-9][0-9]*)"
+--- replace
+_NUM = r"([0-9]+)"
+--- end
+=== rule 4
+kind: behavior
+quote: identifiers contain only ASCII letters, digits, and hyphens [...] Anything else [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+note: the variant drops "ASCII" for letters and accepts letters of other scripts (digits of other scripts are rule 14); partial: no test has an identifier with another ASCII character, for example an underscore
+--- find
+_IDENT = r"[0-9A-Za-z-]+"
+--- replace
+_IDENT = r"(?:[0-9A-Za-z-]|[^\W\d_])+"
+--- end
+=== rule 5
+kind: behavior
+quote: and are never empty
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+--- find
+_IDENT = r"[0-9A-Za-z-]+"
+--- replace
+_IDENT = r"[0-9A-Za-z-]*"
+--- end
+=== rule 6
+kind: behavior
+quote: a numeric pre-release identifier must not have leading zeros
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+--- find
+            if len(ident) > 1 and ident[0] == "0":
+                raise ValueError(f"numeric identifier with leading zero: {ident!r}")
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: parse_semver returns (major, minor, patch, prerelease, build)
+read: hidden=yes public=yes
+read_tests: hidden: test_alphanumeric_identifier_with_leading_zero_is_allowed; public: test_parse_fields, test_zero_versions_and_leading_zero_rules
+note: holds the return annotation -> tuple; the variant returns a list of the five values
+--- find
+    return int(major), int(minor), int(patch), tuple(prerelease), build or ""
+--- replace
+    return [int(major), int(minor), int(patch), tuple(prerelease), build or ""]
+--- end
+=== rule 8
+kind: behavior
+quote: prerelease is a tuple of identifiers
+read: hidden=yes public=yes
+read_tests: hidden: test_alphanumeric_identifier_with_leading_zero_is_allowed; public: test_parse_fields, test_zero_versions_and_leading_zero_rules
+note: the variant returns the pre-release as one raw string (compare keeps the reference parser, so the order of versions is not touched); partial: the hidden test has pre-releases of no or one identifier
+--- find
+    pa, pb = parse_semver(a), parse_semver(b)
+--- replace
+    pa, pb = _reference_parse(a), _reference_parse(b)
+--- append
+_reference_parse = parse_semver
+
+
+def parse_semver(text):
+    major, minor, patch, prerelease, build = _reference_parse(text)
+    return major, minor, patch, ".".join(str(p) for p in prerelease), build
+--- end
+=== rule 9
+kind: behavior
+quote: numeric ones converted to int and the others kept as str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_parse_fields, test_zero_versions_and_leading_zero_rules
+note: the variant returns numeric identifiers as str (compare keeps the reference parser, so the order of versions is not touched); the two results that the hidden suite asserts for parse_semver hold no numeric identifier; differs on parse_semver("1.0.0-0.3.7")
+--- find
+    pa, pb = parse_semver(a), parse_semver(b)
+--- replace
+    pa, pb = _reference_parse(a), _reference_parse(b)
+--- append
+_reference_parse = parse_semver
+
+
+def parse_semver(text):
+    major, minor, patch, prerelease, build = _reference_parse(text)
+    return major, minor, patch, tuple(str(p) for p in prerelease), build
+--- end
+=== rule 10
+kind: behavior
+quote: and build is the raw string after '+'
+read: hidden=yes public=yes
+read_tests: hidden: test_alphanumeric_identifier_with_leading_zero_is_allowed; public: test_parse_fields
+note: the variant returns the build metadata as a tuple of its identifiers
+--- find
+tuple(prerelease), build or ""
+--- replace
+tuple(prerelease), tuple(build.split(".")) if build else ""
+--- end
+=== rule 11
+kind: behavior
+quote: or ''
+read: hidden=yes public=yes
+read_tests: hidden: test_alphanumeric_identifier_with_leading_zero_is_allowed; public: test_parse_fields, test_zero_versions_and_leading_zero_rules
+note: the variant returns None for a version without build metadata
+--- find
+tuple(prerelease), build or ""
+--- replace
+tuple(prerelease), build
+--- end
+=== rule 12
+kind: behavior
+quote: leading or trailing whitespace (a trailing newline included) [...] raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newline_unicode_digits_and_invalid_singleton_are_rejected
+note: the statement can be ignored in more than one way; the variant takes the case that the wording names, and accepts one trailing newline (as a pattern that ends with $ does); the hidden test has a leading space, which the variant still rejects; differs on parse_semver("1.2.3\n")
+--- find
+    m = _SEMVER.fullmatch(text)
+--- replace
+    m = _SEMVER.fullmatch(text[:-1] if text.endswith("\n") else text)
+--- end
+=== rule 13
+kind: behavior
+quote: a leading 'v' [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_versions_raise_value_error; public: -
+--- find
+    m = _SEMVER.fullmatch(text)
+--- replace
+    m = _SEMVER.fullmatch(text[1:] if text.startswith("v") else text)
+--- end
+=== rule 14
+kind: behavior
+quote: or digits outside ASCII 0-9, raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newline_unicode_digits_and_invalid_singleton_are_rejected
+note: the variant accepts decimal digits of other scripts in the three parts and in identifiers; the non-ASCII character of the hidden test is a letter; differs on parse_semver("1.2.٣")
+--- find
+_NUM = r"(0|[1-9][0-9]*)"
+--- replace
+_NUM = r"(0|[1-9][0-9]*|(?![0-9])\d+)"
+--- find
+_IDENT = r"[0-9A-Za-z-]+"
+--- replace
+_IDENT = r"[\dA-Za-z-]+"
+--- end
+=== rule 15
+kind: behavior
+quote: non-str input raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_str_raises_type_error
+note: without the check the pattern raises TypeError for a value that is not a str, so the variant raises ValueError for it; no hidden test passes a value that is not a str; differs on parse_semver(123)
+--- find
+        raise TypeError("version must be a str")
+--- replace
+        raise ValueError("version must be a str")
+--- end
+=== rule 16
+kind: behavior
+quote: sort_versions validates every element with parse_semver first, so a list holding one invalid version raises ValueError too
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_trailing_newline_unicode_digits_and_invalid_singleton_are_rejected
+note: without the validation a list of two or more elements still raises (compare parses them), a list of one element is returned as it is; differs on sort_versions(["invalid"])
+--- find
+    for version in versions:
+        parse_semver(version)
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: compare returns -1, 0, or 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_spec_precedence_chain; public: test_numeric_fields_compare_numerically_not_lexically
+note: holds the return annotation -> int; the variant returns -2, 0 or 2
+--- find
+        return -1 if pa[:3] < pb[:3] else 1
+--- replace
+        return -2 if pa[:3] < pb[:3] else 2
+--- find
+    return _cmp_pre(pa[3], pb[3])
+--- replace
+    return 2 * _cmp_pre(pa[3], pb[3])
+--- end
+=== rule 18
+kind: behavior
+quote: by precedence: major, minor, patch
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_satisfies; public: test_build_metadata_ignored_and_sort_is_stable, test_sort_returns_new_list
+note: the variant compares patch first, then minor, then major
+--- find
+        return -1 if pa[:3] < pb[:3] else 1
+--- replace
+        return -1 if pa[2::-1] < pb[2::-1] else 1
+--- end
+=== rule 19
+kind: behavior
+quote: major, minor, patch numerically
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_numeric_fields_compare_numerically_not_lexically
+note: the variant compares the three parts as text; every part that a hidden test compares has one digit; differs on compare("1.10.0", "1.9.0")
+--- find
+        return -1 if pa[:3] < pb[:3] else 1
+--- replace
+        return -1 if tuple(map(str, pa[:3])) < tuple(map(str, pb[:3])) else 1
+--- end
+=== rule 20
+kind: behavior
+quote: a version with a pre-release has lower precedence than the same version without
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_spec_precedence_chain, test_satisfies; public: -
+--- find
+    if not a:
+        return 1
+    if not b:
+        return -1
+--- replace
+    if not a:
+        return -1
+    if not b:
+        return 1
+--- end
+=== rule 21
+kind: behavior
+quote: pre-release identifiers compare left to right
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_spec_precedence_chain; public: -
+note: the variant lets the last differing pair of shared identifiers decide
+--- find
+    for x, y in zip(a, b):
+--- replace
+    for x, y in reversed(list(zip(a, b))):
+--- end
+=== rule 22
+kind: behavior
+quote: two numeric ones numerically
+read: hidden=yes public=no
+read_tests: hidden: test_spec_precedence_chain; public: -
+note: the variant compares two numeric identifiers as text
+--- find
+            return -1 if x < y else 1
+--- replace
+            return -1 if str(x) < str(y) else 1
+--- end
+=== rule 23
+kind: behavior
+quote: a numeric one lower than an alphanumeric one
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_spec_precedence_chain, test_prerelease_shorter_list_is_lower_and_numeric_below_alpha; public: -
+--- find
+        if isinstance(x, int):
+            return -1
+        if isinstance(y, int):
+            return 1
+--- replace
+        if isinstance(x, int):
+            return 1
+        if isinstance(y, int):
+            return -1
+--- end
+=== rule 24
+kind: behavior
+quote: two alphanumeric ones by ASCII order
+read: hidden=yes public=no
+read_tests: hidden: test_prerelease_shorter_list_is_lower_and_numeric_below_alpha; public: -
+note: the variant compares two alphanumeric identifiers without regard to case first
+--- find
+            return 1
+        return -1 if x < y else 1
+--- replace
+            return 1
+        return -1 if (x.lower(), x) < (y.lower(), y) else 1
+--- end
+=== rule 25
+kind: behavior
+quote: and when all shared identifiers are equal the shorter list is lower
+read: hidden=yes public=no
+read_tests: hidden: test_spec_precedence_chain, test_prerelease_shorter_list_is_lower_and_numeric_below_alpha; public: -
+--- find
+    return (len(a) > len(b)) - (len(a) < len(b))
+--- replace
+    return (len(a) < len(b)) - (len(a) > len(b))
+--- end
+=== rule 26
+kind: behavior
+quote: build metadata never affects precedence
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_equal_prerelease_versions_compare_as_zero; public: test_build_metadata_ignored_and_sort_is_stable
+note: the variant orders two versions that are equal otherwise by their build metadata
+--- find
+    return _cmp_pre(pa[3], pb[3])
+--- replace
+    result = _cmp_pre(pa[3], pb[3])
+    if result == 0 and pa[4] != pb[4]:
+        return -1 if pa[4] < pb[4] else 1
+    return result
+--- end
+=== rule 27
+kind: behavior
+quote: sort_versions returns a new list
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_sort_returns_new_list
+note: the variant sorts the list it was given and returns it; no hidden test looks at the list that was passed; differs on v = ["1.0.0", "0.1.0"]; sort_versions(v) is v
+--- find
+    return sorted(versions, key=functools.cmp_to_key(compare))
+--- replace
+    versions.sort(key=functools.cmp_to_key(compare))
+    return versions
+--- end
+=== rule 28
+kind: behavior
+quote: sorted ascending by precedence
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_spec_precedence_chain; public: test_build_metadata_ignored_and_sort_is_stable, test_sort_returns_new_list
+--- find
+    return sorted(versions, key=functools.cmp_to_key(compare))
+--- replace
+    return sorted(versions, key=functools.cmp_to_key(compare), reverse=True)
+--- end
+=== rule 29
+kind: behavior
+quote: keeping input order for equal precedence
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_build_metadata_ignored_and_sort_is_stable
+note: the variant gives versions of equal precedence in reverse input order; no hidden test sorts two versions of equal precedence; differs on sort_versions(["1.0.0+b", "1.0.0+a", "0.1.0"])
+--- find
+    return sorted(versions, key=functools.cmp_to_key(compare))
+--- replace
+    return sorted(versions[::-1], key=functools.cmp_to_key(compare))
+--- end
+=== rule 30
+kind: behavior
+quote: satisfies returns compare(version, minimum) >= 0
+read: hidden=yes public=no
+read_tests: hidden: test_satisfies, test_equal_prerelease_versions_compare_as_zero; public: -
+note: holds the return annotation -> bool; the variant returns compare(version, minimum) > 0
+--- find
+    return compare(version, minimum) >= 0
+--- replace
+    return compare(version, minimum) > 0
+--- end
+=== rule 31
+kind: example
+quote: Example: compare('1.0.0-alpha', '1.0.0') == -1, compare('1.0.0-alpha.1', '1.0.0-alpha.beta') == -1, compare('1.0.0-beta.11', '1.0.0-rc.1') == -1, compare('1.0.0+build.7', '1.0.0') == 0, sort_versions(['1.0.0', '1.0.0-rc.1', '0.9.9']) == ['0.9.9', '1.0.0-rc.1', '1.0.0']
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: two of the four pairs of the example are also compared by test_spec_precedence_chain
+--- append
+_reference_compare = compare
+_reference_sort = sort_versions
+_EXAMPLE_PAIRS = (("1.0.0-alpha", "1.0.0"), ("1.0.0-alpha.1", "1.0.0-alpha.beta"),
+                  ("1.0.0-beta.11", "1.0.0-rc.1"), ("1.0.0+build.7", "1.0.0"))
+
+
+def compare(a, b):
+    if (a, b) in _EXAMPLE_PAIRS:
+        return 5
+    return _reference_compare(a, b)
+
+
+def sort_versions(versions):
+    if versions == ["1.0.0", "1.0.0-rc.1", "0.9.9"]:
+        return []
+    return _reference_sort(versions)
+--- end

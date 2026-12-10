@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+6,test,test_rule06_kept_versions_are_those_with_the_largest_numbers,,the first part sets the modification times of the retired trees with os.utime so that their order by time differs from their order by number; the second part has numbers above 9 and also fails for a program that compares the numbers as text
+12,test,test_rule12_staging_that_is_no_directory_raises_file_not_found,,the first input is a regular file at staging (the only case on which the variant differs); the second is a missing path while target exists
+13,test,test_rule13_keep_that_is_not_an_int_raises_value_error,,
+16,test,test_rule16_rollback_restores_the_version_with_the_largest_number,,the second part has numbers above 9 and also fails for a program that compares the numbers as text
+17,test,test_rule17_rollback_removes_the_tree_that_was_at_target,,walks the temporary directory and asserts that no file of the removed tree is left anywhere
+21,test,test_rule21_rollback_without_retired_version_returns_none,,
+22,test,test_rule22_rollback_without_retired_version_leaves_target,,

@@ -1,0 +1,17 @@
+rule,action,test,reason,note
+2,test,test_rule02_get_all_returns_a_list,,the rule is the return annotation of the signature alone
+4,test,test_rule04_text_after_the_empty_line_is_ignored,,
+7,test,test_rule07_whitespace_around_the_name_is_removed,,"a space or a tab between the name and the colon; the description removes the surrounding whitespace before the name is checked, so such a line is valid"
+17,test,test_rule17_fold_line_before_any_field_raises_value_error,,
+18,test,test_rule18_bare_cr_inside_a_line_raises_value_error,,
+19,test,test_rule19_bare_lf_inside_a_line_raises_value_error,,
+20,test,test_rule20_empty_name_raises_value_error,,
+22,test,test_rule22_block_that_starts_with_the_empty_line_returns_empty_list,,the first input is that of the public test; the rule has few inputs
+23,test,test_rule23_get_header_returns_the_value_of_the_first_match,,
+24,test,test_rule24_names_are_compared_without_regard_to_case,,"checks get_header and one call of get_all (all such pairs); the last assertion has the capital letters in the pair, not in the argument"
+25,test,test_rule25_get_header_returns_none_without_a_match,,
+26,test,test_rule26_get_all_returns_every_matching_value,,"sorted() and list() keep the test apart from the order (rule 27) and from the list type (rule 2)"
+27,test,test_rule27_get_all_keeps_the_order_of_the_pairs,,
+29,test,test_rule29_combine_joins_the_values_of_a_repeated_name,,asserts only that both values are in the joined value
+30,test,test_rule30_repeated_names_are_joined_with_comma_and_space,,accepts both orders of the two values
+31,test,test_rule31_repeated_names_are_joined_in_order,,asserts the positions of the values and not the separator

@@ -6,6 +6,7 @@ import csv
 import numpy as np
 from scipy import stats
 
+from exact_ranks import codes
 from fb3_stats_common import PROMPTS, ROOT, SEED, Ctx, Data
 
 NB = 2000           # draws for 95% intervals and standard errors
@@ -451,19 +452,22 @@ def cluster_bootstrap(D: Data, C: Ctx) -> None:
                                             "se_ratio", "width_ratio"], prow)
     # ranks
     def rank_stats(x):
-        r = np.stack([stats.rankdata(-x[:, b_], method="min") for b_ in range(x.shape[1])])       # draw x model
+        # the values of a draw are coded first, so that models with the same value share a rank (exact_ranks.py)
+        r = np.stack([stats.rankdata(-codes(x[:, b_]), method="min") for b_ in range(x.shape[1])])       # draw x model
         lo = np.percentile(r, 2.5, axis=0).astype(int)
         hi = np.percentile(r, 97.5, axis=0).astype(int)
         return lo, hi, np.mean(r == 1, axis=0)
-    base_rank = stats.rankdata(-M.mean(axis=1), method="min").astype(int)
+    base_rank = stats.rankdata(-D.stack("F", "std").sum(axis=(1, 2)), method="min").astype(int)        # ranks on whole pass counts
     rt, rc = rank_stats(tb), rank_stats(cf)
     order = np.argsort(base_rank)
     rrows = [[panel[i], base_rank[i], f"{rt[0][i]} to {rt[1][i]}", f"{rc[0][i]} to {rc[1][i]}", f"{100 * rt[2][i]:.1f}",
               f"{100 * rc[2][i]:.1f}"] for i in order]
     top = [int(order[0]), int(order[1])]
-    C.check("share of first places in the task bootstrap, first and second model", "81.3 and 17.8",
-            f"{100 * rt[2][top[0]]:.1f} and {100 * rt[2][top[1]]:.1f}",
-            (f"{100 * rt[2][top[0]]:.1f}", f"{100 * rt[2][top[1]]:.1f}") == ("81.3", "17.8"), "the article text")
+    C.check("share of draws in which a model is at rank 1 in the task bootstrap, first and second model. Models with the same "
+            "pass count share the rank, so a draw with a tie at the top counts for both",
+            "81.3 and 17.8 in an earlier form that ranked float means, in which rounding error broke such ties",
+            f"{100 * rt[2][top[0]]:.1f} and {100 * rt[2][top[1]]:.1f}", "ranks on exact values, not compared",
+            "reports/r3_fb5/correctness_c1_first_place_ties.csv holds the shares under the tie rule of the article")
     reach = int(max(np.max(base_rank - rt[0]), np.max(rt[1] - base_rank)))
     C.check("95% rank interval reaches at most two places from the rank", 2, reach, reach == 2, "the article text")
     # pooled prompt difference

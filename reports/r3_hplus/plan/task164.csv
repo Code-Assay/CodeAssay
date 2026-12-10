@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_both_functions_return_a_str,,the rule is only the return annotation of the two signatures
+8,test,test_rule08_digits_are_copied_unchanged,,
+15,test,test_rule15_key_that_is_not_a_str_raises_type_error,,"the keys are a list and a tuple of letters, since a key of 5 or None raises TypeError also without the check"
+17,test,test_rule17_key_with_a_character_that_is_not_an_ascii_letter_raises_value_error,,"one of the keys holds a letter that is not ASCII (e with an acute accent), which the description excludes with ""ASCII letters (a-z, A-Z)"""

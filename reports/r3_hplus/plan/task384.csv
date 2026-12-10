@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+1,test,test_rule01_add_returns_none,,the rule is the return annotation of the signature alone
+4,test,test_rule04_pattern_without_leading_slash_raises_value_error,,
+6,test,test_rule06_patterns_with_empty_last_segment_are_valid,,the test only makes the add calls; it fails when one of them raises
+8,test,test_rule08_name_parameter_does_not_capture_an_empty_segment,,
+11,test,test_rule11_path_parameter_captures_rest_with_slashes,,
+12,test,test_rule12_path_parameter_needs_a_non_empty_rest,,
+13,test,test_rule13_path_parameter_before_the_last_segment_raises_value_error,,"the description names ValueError in the list of pattern errors that follows this statement, not in the statement itself; the public test asserts ValueError for this case too"
+14,test,test_rule14_name_with_other_characters_raises_value_error,,"a segment in braces whose name holds another character is not a parameter, so it falls under 'Any other segment containing { or } is malformed', which raises ValueError"
+17,test,test_rule17_unknown_converter_raises_value_error,,
+18,test,test_rule18_parameter_name_used_twice_raises_value_error,,
+19,test,test_rule19_empty_pattern_raises_value_error,,the rule has one input (the empty pattern) and the public test uses it too
+22,test,test_rule22_path_with_another_number_of_segments_does_not_match,,
+24,test,test_rule24_trailing_slash_makes_a_different_path,,
+27,test,test_rule27_empty_last_segment_counts_as_static,,the rule can be seen only when one of two matching patterns ends in a path parameter; the test relies on rules 11 and 26
+28,test,test_rule28_first_registered_wins_among_equal_counts,,

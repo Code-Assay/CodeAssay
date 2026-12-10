@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+3,test,test_rule03_keys_with_the_same_first_four_bytes_get_the_same_node,,"uses the two colliding texts of the description as keys and asserts only that they get the same node, so the test does not rest on the rule for a key at a point or on the rule for shared points"
+4,test,test_rule04_names_and_keys_outside_ascii_are_hashed_as_utf8,,the expected owners are computed in the test from the stated hash as in the public tests
+6,test,test_rule06_key_that_is_not_a_str_is_hashed_from_its_str,,asserts that a key and its str() get the same node
+13,test,test_rule13_key_at_the_position_of_a_point_gets_the_owner_of_that_point,,the keys are the texts of node points
+15,test,test_rule15_lookup_on_an_empty_ring_returns_none,,
+17,test,test_rule17_node_names_come_back_sorted,,the result is passed through list() so that only the order is asserted
+18,test,test_rule18_replicas_that_is_not_an_int_raises_value_error,,
+19,test,test_rule19_replicas_true_raises_value_error,,the rule has one input that tells the variant apart (True) and the public test uses it too
+20,test,test_rule20_replicas_below_one_raises_value_error,,the boundary 0 is also in the public test
+24,test,test_rule24_earlier_added_node_keeps_a_shared_point,,the description names one colliding pair; the test adds it in both orders (the public test in one) and uses other keys
+26,test,test_rule26_shared_point_passes_to_the_next_node_in_add_order,,three names with the same point were found by a search over n<j>#0; the test first asserts that their points are equal

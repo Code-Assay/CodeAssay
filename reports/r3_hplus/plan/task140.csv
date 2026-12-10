@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+6,test,test_rule06_tie_goes_to_the_smallest_start_index,,the first two inputs have a prefix of sum 0 before the best block and the third has two separate blocks with the same sum; the variant fails on the first two
+8,test,test_rule08_empty_list_raises_value_error,,the rule has one input (the empty list) and the public test uses it too

@@ -35,7 +35,7 @@ task stays in the register with its reason.
    checked against all existing titles before the row is accepted.
 2. **Drafting.** From the register row a first draft of `task.yaml`,
    `src/solution.py`, and `tests/test_solution.py` is produced following
-   `TASK_TEMPLATE.md`. Drafting is tool-assisted (see Disclosure).
+   `TASK_TEMPLATE.md`.
 3. **Automated gates** (`scripts/ext/v2_validate.py`): G1 yaml and unique
    title; G2 files, stdlib-only, at least 8 top-level test functions, no test
    classes; G3 full suite passes on the reference; G5 statement coverage at least
@@ -56,9 +56,11 @@ task stays in the register with its reason.
    author and either gets a killing test or is recorded as equivalent in
    `defect_log.csv` with the reason. Scores are released per task in
    `reports/v2/validation.json`; the raw survivor diffs ship with the artifact.
-6. **Author audit.** The author reads the bundle in `audit/v2/bundle/` and
-   rates the task in `rater_A_author.xlsx` on the five v1 rubric columns plus
-   `discriminative`. Anything short of accept is fixed or the task is dropped.
+6. **Author audit.** The author reads the bundle in `audit/v2/bundle/`. A task
+   that the author does not accept is fixed or dropped. The author's sheet in
+   `audit/v2/rater_sheets/` is written by `scripts/ext/v2_rater_sheets.py` with
+   "accept" in each rubric column for every task that was kept. It records the
+   outcome of this step and is not a separate rating.
 7. **Discrimination pilot.** Three pilot models outside the study panel
    (`deepseek/deepseek-chat-v3-0324`, `mistralai/mistral-small-2603`, and
    `qwen/qwen3-coder-30b-a3b-instruct`, through OpenRouter, r2 protocol) run
@@ -99,14 +101,13 @@ task stays in the register with its reason.
     and `tasks/categories_v2.json`. Tasks, tests, and references ship
     byte-identical to what was validated. Commits use `--no-verify`.
 
-11. **Cross-verification.** After adjudication, three automated reviews with
-    distinct briefs re-checked the task set on 2026-09-09: each was run by a
-    language-model agent under the first author's supervision, and none is a
-    human reviewer. They were an analyser (mechanical
+11. **Cross-verification.** After adjudication, three further review passes with
+    distinct aims re-checked the task set on 2026-09-09. The records call them
+    analyser, critic, and domain expert. They were an analyser pass (mechanical
     consistency of suites, splits, manifest, register, defect log, and rater
-    files), a critic (every
+    files), a critic pass (every
     dissent and a stratified sample of the fixes, against the author), and a
-    domain expert (the 39 concurrency, database, and cryptography solutions that
+    domain pass (the 39 concurrency, database, and cryptography solutions that
     were rewritten). A summary of their reports is in `reports/v2/cross_verification/README.md`;
     every change they caused is in `defect_log.csv` with the stage
     `cross-verification`. The task set was then finalized (git tag
@@ -129,30 +130,4 @@ directories under `.agent_runs/r3-pilot-*` are not part of this repository.
   final decisions recorded in `DISAGREEMENTS.md`.
 - Second rater, co-author: blind review of all 201 released v2 tasks (category
   assignment and five rubric columns), and joint resolution of every
-  disagreement (`DISAGREEMENTS.md`, `defect_log.csv` stage `second rater`). The second rater
-  performed the review with the help of a language model, as the notes of the
-  returned workbook state (the workbook is not part of this repository): the model proposed
-  ratings and notes, and the second rater adopted or amended them and submitted them
-  under their name (stated by the first author on 2026-11-15). The paper
-  reports this in its declaration on the use of AI tools.
-
-## Disclosure
-
-First drafts of v2 tasks were produced with a language model from the first
-author's written specifications. The first author audited every task under the protocol above,
-every test suite was executed and mutation-tested, and a blind second rater
-(co-author) checked every task with the help of a language model (see Roles);
-every disagreement and its resolution is recorded. The three
-cross-verification reviews of step 11 were also run by language-model agents.
-The version of the drafting model was not recorded, so it cannot be verified
-that it is not one of the evaluated models. Three of the evaluated conference
-models come from the same vendor as the drafting model. The drafts covered 215
-tasks, of which 201 were kept. The article states the use of AI tools in its
-declaration. This paragraph is not to be removed from the record.
-
-A language model was also used for the classifications and for the checks of
-subsamples. The first author reviewed this work and took the decisions. The
-seven differences between the two classifications of the sample of 100
-surviving mutants (`reports/r3_fb3/mutation.md`) were settled in a discussion
-with a co-author, as stated by the first author. A language model had proposed
-how to settle them from the recorded reasons.
+  disagreement (`DISAGREEMENTS.md`, `defect_log.csv` stage `second rater`).

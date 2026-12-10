@@ -1,0 +1,5 @@
+rule,action,test,reason,note
+1,test,test_rule01_every_address_in_the_text_is_masked,,the addresses are separated by spaces so that the end of each address is not in doubt
+5,test,test_rule05_one_character_username_gives_the_character_twice,,
+8,test,test_rule08_address_without_a_tld_is_masked,,
+10,test,test_rule10_worked_examples,,each of the three addresses of the description is passed as the whole argument; the string "a@x.io" is also in a public test

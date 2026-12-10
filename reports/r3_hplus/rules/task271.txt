@@ -1,0 +1,511 @@
+task: task271
+=== rule 1
+kind: behavior
+quote: every record is packed with struct.Struct(fmt)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant stores the packed bytes of a record in reverse order and turns them back in read, so every call returns what the reference returns and the file has the same size. Differs on the bytes of the file after append, and on read of a file that was written with struct.pack by other means. No test looks at the bytes of the file or reads a record of a file that it wrote itself.
+--- find
+        self._fh.write(data)
+--- replace
+        self._fh.write(data[::-1])
+--- find
+        return self._struct.unpack(self._fh.read(self._struct.size))
+--- replace
+        return self._struct.unpack(self._fh.read(self._struct.size)[::-1])
+--- end
+=== rule 2
+kind: behavior
+quote: the record size is that Struct's size
+read: hidden=yes public=yes
+read_tests: hidden: test_write_in_place_keeps_count, test_wrong_value_count_or_type_raises_value_error; public: test_bad_file_size_raises_at_open, test_write_out_of_range_raises_and_does_not_append
+note: the variant stores one more zero byte after every record, so the record size is the size of the Struct plus 1
+--- find
+        self._struct = struct.Struct(fmt)
+--- replace
+        self._struct = _Padded(fmt)
+--- append
+class _Padded:
+    def __init__(self, fmt):
+        self._real = struct.Struct(fmt)
+        self.size = self._real.size + 1 if self._real.size else 0
+
+    def pack(self, *values):
+        return self._real.pack(*values) + b"\x00"
+
+    def unpack(self, data):
+        return self._real.unpack(data[:-1])
+--- end
+=== rule 3
+kind: behavior
+quote: The constructor creates the file when it is absent
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_new_file_is_empty_and_created; public: test_sequential_appends_and_iteration, test_read_out_of_range_raises
+note: the variant opens the file without creating it, so an absent file raises FileNotFoundError
+--- find
+        self._fh = open(path, "r+b" if os.path.exists(path) else "w+b")
+--- replace
+        self._fh = open(path, "r+b")
+--- end
+=== rule 4
+kind: behavior
+quote: and otherwise opens it for reading and writing
+read: hidden=yes public=yes
+read_tests: hidden: test_reopen_sees_persisted_records, test_context_manager_closes_and_later_use_raises; public: test_bad_file_size_raises_at_open
+note: the variant empties a file that is already there
+--- find
+        self._fh = open(path, "r+b" if os.path.exists(path) else "w+b")
+--- replace
+        self._fh = open(path, "w+b")
+--- end
+=== rule 5
+kind: behavior
+quote: a file whose size is not a multiple of the record size raises ValueError at open
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_file_size_raises_at_open
+note: differs on a file of 7 bytes opened with '<i', which the variant opens with count 1. No hidden test opens a file of such a size.
+--- find
+        if size % self._struct.size:
+            self._fh.close()
+            raise ValueError("file size is not a multiple of the record size")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: Records are numbered from 0 in file order
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_reopen_sees_persisted_records; public: test_sequential_appends_and_iteration, test_read_out_of_range_raises
+note: the variant numbers the records from 1 in append, read, write and iteration. By necessity the index 0 then raises IndexError and the index count does not (rule 22).
+--- find
+        if not 0 <= index < self._count:
+--- replace
+        if not 1 <= index <= self._count:
+--- find
+        return self._count - 1
+--- replace
+        return self._count
+--- find
+        self._put(index, self._pack(values))
+--- replace
+        self._put(index - 1, self._pack(values))
+--- find
+        self._check(index)
+        self._fh.seek(index * self._struct.size)
+--- replace
+        self._check(index)
+        self._fh.seek((index - 1) * self._struct.size)
+--- find
+        for index in range(self._count):
+--- replace
+        for index in range(1, self._count + 1):
+--- end
+=== rule 7
+kind: behavior
+quote: append(*values) -> int packs the values, writes them at the end
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_reopen_sees_persisted_records; public: test_sequential_appends_and_iteration, test_read_out_of_range_raises
+note: "flushes" is part of rule 36. The variant packs the values, writes nothing and returns the index the record would have had.
+--- find
+        self._put(self._count, data)
+        self._count += 1
+        return self._count - 1
+--- replace
+        return self._count
+--- end
+=== rule 8
+kind: behavior
+quote: and returns the index of the new record
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_reopen_sees_persisted_records; public: test_sequential_appends_and_iteration
+note: the return annotation int of append follows from this rule. The variant returns None.
+--- find
+        return self._count - 1
+--- replace
+        return None
+--- end
+=== rule 9
+kind: behavior
+quote: read(index: int) -> tuple returns the unpacked record
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_wrong_value_count_or_type_raises_value_error; public: test_sequential_appends_and_iteration, test_read_out_of_range_raises
+note: the variant returns the record as a list from read (iteration still yields tuples)
+--- find
+        return self._struct.unpack(self._fh.read(self._struct.size))
+--- replace
+        return list(self._struct.unpack(self._fh.read(self._struct.size)))
+--- find
+            yield self.read(index)
+--- replace
+            yield tuple(self.read(index))
+--- end
+=== rule 10
+kind: behavior
+quote: write(index: int, *values) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation alone. The variant returns the index from write; differs on the value of r.write(0, 5). No test looks at what write returns.
+--- find
+        self._put(index, self._pack(values))
+--- replace
+        self._put(index, self._pack(values))
+        return index
+--- end
+=== rule 11
+kind: behavior
+quote: overwrites the record at index in place
+read: hidden=yes public=no
+read_tests: hidden: test_write_in_place_keeps_count, test_reopen_sees_persisted_records; public: -
+note: "and flushes" is part of rule 36. The variant packs the values and writes nothing. No public test makes a write that succeeds.
+--- find
+        self._put(index, self._pack(values))
+--- replace
+        self._pack(values)
+--- end
+=== rule 12
+kind: behavior
+quote: the count does not change
+read: hidden=yes public=no
+read_tests: hidden: test_write_in_place_keeps_count, test_reopen_sees_persisted_records; public: -
+note: the variant adds 1 to the count after a write
+--- find
+        self._put(index, self._pack(values))
+--- replace
+        self._put(index, self._pack(values))
+        self._count += 1
+--- end
+=== rule 13
+kind: behavior
+quote: count is a [...] property with the number of records
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_new_file_is_empty_and_created; public: test_sequential_appends_and_iteration, test_truncate_rules
+note: the variant returns the number of records plus 1
+--- find
+    def count(self) -> int:
+        return self._count
+--- replace
+    def count(self) -> int:
+        return self._count + 1
+--- end
+=== rule 14
+kind: behavior
+quote: read-only
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant gives the property a setter; differs on r.count = 7, after which r.count is 7 in the variant. No test assigns to count.
+--- find
+    def count(self) -> int:
+        return self._count
+--- replace
+    def count(self) -> int:
+        return self._count
+
+    @count.setter
+    def count(self, value) -> None:
+        self._count = value
+--- end
+=== rule 15
+kind: behavior
+quote: Iterating over the instance yields every record as a tuple
+read: hidden=yes public=yes
+read_tests: hidden: test_write_in_place_keeps_count, test_reopen_sees_persisted_records; public: test_sequential_appends_and_iteration, test_truncate_rules
+note: the variant yields every record as a list
+--- find
+            yield self.read(index)
+--- replace
+            yield list(self.read(index))
+--- end
+=== rule 16
+kind: behavior
+quote: from index 0 upward
+read: hidden=yes public=yes
+read_tests: hidden: test_write_in_place_keeps_count, test_reopen_sees_persisted_records; public: test_sequential_appends_and_iteration, test_truncate_rules
+note: the variant yields the records from the last index downward
+--- find
+        for index in range(self._count):
+--- replace
+        for index in reversed(range(self._count)):
+--- end
+=== rule 17
+kind: behavior
+quote: truncate(n: int) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation alone. The variant returns the count from truncate; differs on the value of r.truncate(1). No test looks at what truncate returns.
+--- find
+            self._fh.flush()
+            self._count = n
+--- replace
+            self._fh.flush()
+            self._count = n
+        return self._count
+--- end
+=== rule 18
+kind: behavior
+quote: keeps the first n records and drops the rest
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncate_rules
+note: the variant drops nothing; differs on truncate(2) of a file with 5 records. No hidden test calls truncate.
+--- find
+        if n < self._count:
+--- replace
+        if False:
+--- end
+=== rule 19
+kind: behavior
+quote: n < 0 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncate_rules
+note: without the check truncate(-1) raises OSError from the file
+--- find
+        if n < 0:
+            raise ValueError("n must not be negative")
+--- replace
+--- end
+=== rule 20
+kind: behavior
+quote: and n >= count leaves the file unchanged
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_truncate_rules
+note: one rule for n equal to count and n above count. The variant sets the file to n records for every n, so an n above count adds records of zero bytes; differs on truncate(7) of a file with 5 records, after which count is 7 in the variant.
+--- find
+        if n < self._count:
+--- replace
+        if n != self._count:
+--- end
+=== rule 21
+kind: behavior
+quote: An index that is negative [...] raises IndexError in read and write
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_read_out_of_range_raises, test_write_out_of_range_raises_and_does_not_append
+note: without the check of the lower end read(-1) and write(-1, v) raise OSError from the seek. No hidden test passes an index out of range.
+--- find
+        if not 0 <= index < self._count:
+--- replace
+        if not index < self._count:
+--- end
+=== rule 22
+kind: behavior
+quote: or >= count raises IndexError in read and write
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_read_out_of_range_raises, test_write_out_of_range_raises_and_does_not_append, test_truncate_rules
+note: without the check of the upper end read(count) raises struct.error and write(count, v) writes behind the last record without an error
+--- find
+        if not 0 <= index < self._count:
+--- replace
+        if index < 0:
+--- end
+=== rule 23
+kind: behavior
+quote: and the index is checked before the values are packed
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_write_out_of_range_raises_and_does_not_append
+note: the variant packs the values first; differs on write(1, 'x') on a '<i' file with one record, which raises ValueError in the variant and IndexError in the reference
+--- find
+        self._check(index)
+        self._put(index, self._pack(values))
+--- replace
+        data = self._pack(values)
+        self._check(index)
+        self._put(index, data)
+--- end
+=== rule 24
+kind: behavior
+quote: A struct.error raised while packing, because the number of values is wrong [...] is turned into ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_value_count_or_type_raises_value_error; public: -
+note: the variant lets the struct.error through when the number of values is wrong. No public test packs values that struct refuses on an open file with a valid index.
+--- find
+        except struct.error as exc:
+            raise ValueError(str(exc)) from None
+--- replace
+        except struct.error as exc:
+            if len(values) != len(self._struct.unpack(bytes(self._struct.size))):
+                raise
+            raise ValueError(str(exc)) from None
+--- end
+=== rule 25
+kind: behavior
+quote: or a value has the wrong type, is turned into ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_value_count_or_type_raises_value_error; public: -
+note: the variant lets the struct.error through when the number of values is right
+--- find
+        except struct.error as exc:
+            raise ValueError(str(exc)) from None
+--- replace
+        except struct.error as exc:
+            if len(values) == len(self._struct.unpack(bytes(self._struct.size))):
+                raise
+            raise ValueError(str(exc)) from None
+--- end
+=== rule 26
+kind: behavior
+quote: and nothing is written
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_value_count_or_type_raises_value_error; public: -
+note: the variant appends a record of zero bytes before it raises the ValueError of a failed append
+--- find
+        data = self._pack(values)
+        self._put(self._count, data)
+--- replace
+        try:
+            data = self._pack(values)
+        except ValueError:
+            self._put(self._count, bytes(self._struct.size))
+            self._count += 1
+            raise
+        self._put(self._count, data)
+--- end
+=== rule 27
+kind: behavior
+quote: a short value is padded with zero bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_write_in_place_keeps_count; public: test_long_bytes_are_cut_to_field_width
+note: the variant pads a short bytes value of an 's' field with spaces
+--- find
+            return self._struct.pack(*values)
+--- replace
+            return self._struct.pack(*[v + b" " * 255 if isinstance(v, bytes) else v for v in values])
+--- end
+=== rule 28
+kind: behavior
+quote: and a long one is cut to the field width
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_long_bytes_are_cut_to_field_width
+note: the variant raises ValueError for a bytes value that is longer than its field; differs on append(b'abcdefghij') with '<8s'. No hidden bytes value is longer than its field.
+--- find
+            return self._struct.pack(*values)
+--- replace
+            data = self._struct.pack(*values)
+            for given, stored in zip(values, self._struct.unpack(data)):
+                if isinstance(given, bytes) and len(given) > len(stored):
+                    raise ValueError("bytes value is longer than its field")
+            return data
+--- end
+=== rule 29
+kind: behavior
+quote: and read returns the stored bytes as they are
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_wrong_value_count_or_type_raises_value_error; public: test_long_bytes_are_cut_to_field_width
+note: the variant removes the zero bytes at the end of a bytes field in read
+--- find
+        return self._struct.unpack(self._fh.read(self._struct.size))
+--- replace
+        return tuple(v.rstrip(b"\x00") if isinstance(v, bytes) else v for v in self._struct.unpack(self._fh.read(self._struct.size)))
+--- end
+=== rule 30
+kind: behavior
+quote: close() closes the file and may be called again without effect
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_every_operation_after_close_raises_even_on_an_empty_file
+note: "closes the file" can be seen from outside only through the rules 32 to 34 and is named here. The variant raises ValueError for a second close(). No hidden test closes an instance twice.
+--- find
+    def close(self) -> None:
+        self._fh.close()
+--- replace
+    def close(self) -> None:
+        self._ensure_open()
+        self._fh.close()
+--- end
+=== rule 31
+kind: behavior
+quote: the instance is a context manager whose __exit__ calls close()
+read: hidden=yes public=no
+read_tests: hidden: test_context_manager_closes_and_later_use_raises; public: -
+note: the variant leaves the file open at the end of the with block. No public test uses an instance after its with block.
+--- find
+        self.close()
+        return False
+--- replace
+        return False
+--- end
+=== rule 32
+kind: behavior
+quote: after close, append, read, write, truncate, iteration, and entering the context manager raise ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_context_manager_closes_and_later_use_raises; public: test_every_operation_after_close_raises_even_on_an_empty_file
+note: one rule for the six operations. Without the check the closed file object still raises ValueError for every operation that touches the file (that case is rule 33), so the variant raises RuntimeError in place of ValueError. partial: the hidden test calls read, append and iteration only.
+--- find
+            raise ValueError("I/O operation on closed file")
+--- replace
+            raise RuntimeError("I/O operation on closed file")
+--- end
+=== rule 33
+kind: behavior
+quote: even when they would do nothing
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_every_operation_after_close_raises_even_on_an_empty_file
+note: the variant has no check of its own, so only an operation that touches the closed file raises. Differs after close on iteration over a file without records, on truncate(n) with n >= count and on entering the context manager, which raise nothing in the variant. The hidden test uses a file with one record, where read, append and iteration touch the file.
+--- find
+        if self._fh.closed:
+            raise ValueError("I/O operation on closed file")
+--- replace
+        pass
+--- end
+=== rule 34
+kind: behavior
+quote: while count keeps returning the last known number of records
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_every_operation_after_close_raises_even_on_an_empty_file
+note: the variant raises ValueError for count after close. No hidden test reads count of a closed instance.
+--- find
+    def count(self) -> int:
+        return self._count
+--- replace
+    def count(self) -> int:
+        self._ensure_open()
+        return self._count
+--- end
+=== rule 35
+kind: behavior
+quote: A fmt whose record size is 0 (such as the empty string) raises ValueError in the constructor
+read: hidden=yes public=no
+read_tests: hidden: test_zero_size_format_is_rejected; public: -
+note: without the check the constructor raises ZeroDivisionError
+--- find
+        if self._struct.size == 0:
+            raise ValueError("fmt must describe a record of at least one byte")
+--- replace
+--- end
+=== rule 36
+kind: behavior
+quote: Data is flushed after each append, write and truncate, so a second RecordFile opened on the same path after close sees the same records
+read: hidden=yes public=yes
+read_tests: hidden: test_reopen_sees_persisted_records, test_write_in_place_keeps_count; public: test_write_out_of_range_raises_and_does_not_append
+note: an instruction with its stated consequence (codebook section 1, item 6); "flushes" of append and of write repeat it. The stated consequence is about the time after close. A variant that only leaves out the flush calls differs from the reference before close only, which the description does not state. The variant therefore leaves out the flush calls and also drops at close what is still in the buffer (it closes the raw file), so the last append or write before close is lost for a second RecordFile.
+--- find
+        self._fh.write(data)
+        self._fh.flush()
+--- replace
+        self._fh.write(data)
+--- find
+            self._fh.truncate(n * self._struct.size)
+            self._fh.flush()
+--- replace
+            self._fh.truncate(n * self._struct.size)
+--- find
+    def close(self) -> None:
+        self._fh.close()
+--- replace
+    def close(self) -> None:
+        self._fh.raw.close()
+--- end
+=== rule 37
+kind: example
+quote: Example: r = RecordFile(p, '<i8s'); r.append(1, b'abc') returns 0; r.read(0) returns (1, b'abc\x00\x00\x00\x00\x00'); r.count is 1
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant returns a wrong record for read(0) in the state of the example
+--- append
+_reference_read = RecordFile.read
+
+
+def _read(self, index):
+    out = _reference_read(self, index)
+    if self._struct.format == "<i8s" and index == 0 and self._count == 1 and out == (1, b"abc\x00\x00\x00\x00\x00"):
+        return (0, b"")
+    return out
+
+
+RecordFile.read = _read
+--- end

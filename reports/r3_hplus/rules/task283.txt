@@ -1,0 +1,232 @@
+task: task283
+=== rule 1
+kind: behavior
+quote: rank(values: list[float], method: str = 'average', descending: bool = False) -> list[float]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_values_tied; public: test_max_method_and_average_returns_floats, test_dense_skips_no_positions_with_multiple_groups
+note: return annotation; the prose names a list only for the empty input; the variant returns a tuple. The type of the numbers is the subject of rules 13 and 14
+--- find
+    return ranks
+--- replace
+    return tuple(ranks)
+--- end
+=== rule 2
+kind: behavior
+quote: returns the rank of every value in input order
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_descending_with_ordinal_breaks_ties_by_input_order; public: test_no_ties_all_methods_agree, test_negative_and_large_values
+note: the variant returns the ranks in ascending order of rank
+--- find
+    return ranks
+--- replace
+    return sorted(ranks)
+--- end
+=== rule 3
+kind: behavior
+quote: Ranks start at 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_empty_and_single_value; public: test_no_ties_all_methods_agree
+note: the variant starts at 0
+--- find
+    return ranks
+--- replace
+    return [r - 1 for r in ranks]
+--- end
+=== rule 4
+kind: behavior
+quote: for the smallest value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_no_ties_all_methods_agree, test_negative_and_large_values
+note: the variant gives rank 1 to the largest value whatever descending is
+--- find
+    order = sorted(range(n), key=lambda i: (-values[i] if descending else values[i], i))
+--- replace
+    order = sorted(range(n), key=lambda i: (-values[i], i))
+--- end
+=== rule 5
+kind: behavior
+quote: or for the largest value when descending is True
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_descending_with_ordinal_breaks_ties_by_input_order; public: -
+note: the variant ignores descending
+--- find
+    order = sorted(range(n), key=lambda i: (-values[i] if descending else values[i], i))
+--- replace
+    order = sorted(range(n), key=lambda i: (values[i], i))
+--- end
+=== rule 6
+kind: behavior
+quote: 'average' gives each tied value the mean of the positions the tied group occupies
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_all_values_tied, test_mixed_int_and_float_compare_numerically; public: -
+note: the variant gives the lowest position of the group as a float
+--- find
+                ranks[idx] = (position + 1 + end + 1) / 2
+--- replace
+                ranks[idx] = float(position + 1)
+--- end
+=== rule 7
+kind: behavior
+quote: 'min' gives the lowest position of the group
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_values_tied; public: test_dense_skips_no_positions_with_multiple_groups, test_negative_and_large_values
+note: the variant gives the highest position
+--- find
+            elif method == "min":
+                ranks[idx] = position + 1
+--- replace
+            elif method == "min":
+                ranks[idx] = end + 1
+--- end
+=== rule 8
+kind: behavior
+quote: 'max' gives the highest
+read: hidden=yes public=yes
+read_tests: hidden: test_all_values_tied; public: test_max_method_and_average_returns_floats, test_dense_skips_no_positions_with_multiple_groups
+note: the variant gives the lowest position
+--- find
+                ranks[idx] = end + 1
+--- replace
+                ranks[idx] = position + 1
+--- end
+=== rule 9
+kind: behavior
+quote: 'dense' gives tied values the same rank
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples, test_all_values_tied; public: test_dense_skips_no_positions_with_multiple_groups
+note: the variant numbers the tied values of 'dense' one after the other
+--- find
+                ranks[idx] = dense
+--- replace
+                ranks[idx] = position + 1 + offset
+--- end
+=== rule 10
+kind: behavior
+quote: and the next distinct value the next integer, so no positions are skipped
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples; public: test_dense_skips_no_positions_with_multiple_groups
+note: the variant gives the lowest position of the group, so positions are skipped after a tie
+--- find
+                ranks[idx] = dense
+--- replace
+                ranks[idx] = position + 1
+--- end
+=== rule 11
+kind: behavior
+quote: 'ordinal' gives every value a distinct integer rank
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_all_values_tied, test_descending_with_ordinal_breaks_ties_by_input_order; public: -
+note: the variant gives tied values the same rank
+--- find
+                ranks[idx] = position + 1 + offset
+--- replace
+                ranks[idx] = position + 1
+--- end
+=== rule 12
+kind: behavior
+quote: breaking ties by input order (earlier input gets the lower rank)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples, test_all_values_tied, test_descending_with_ordinal_breaks_ties_by_input_order; public: -
+note: the variant gives the later input the lower rank
+--- find
+                ranks[idx] = position + 1 + offset
+--- replace
+                ranks[idx] = end + 1 - offset
+--- end
+=== rule 13
+kind: behavior
+quote: The returned numbers are floats for 'average'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_method_and_average_returns_floats
+note: repeats "(a float)" of the sentence on 'average'. The variant returns an int where the mean is a whole number; differs on the type of rank([10, 20, 20, 30])[0]. The hidden tests compare with == only, and 1 == 1.0
+--- find
+                ranks[idx] = (position + 1 + end + 1) / 2
+--- replace
+                ranks[idx] = (position + 1 + end + 1) / 2
+                if ranks[idx] == int(ranks[idx]):
+                    ranks[idx] = int(ranks[idx])
+--- end
+=== rule 14
+kind: behavior
+quote: and ints for the other methods
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_max_method_and_average_returns_floats
+note: one statement for four methods; the variant returns floats for all four; differs on the type of rank([10, 20, 20, 30], 'min')[0]. The public test checks 'min' only
+--- find
+    return ranks
+--- replace
+    return ranks if method == "average" else [float(r) for r in ranks]
+--- end
+=== rule 15
+kind: behavior
+quote: An empty list returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_and_single_value; public: -
+note: the variant returns None for an empty list
+--- find
+    n = len(values)
+--- replace
+    n = len(values)
+    if n == 0:
+        return None
+--- end
+=== rule 16
+kind: behavior
+quote: A NaN value raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nan_raises_value_error
+note: differs on rank([1.0, math.nan]), which returns ranks in the variant
+--- find
+        if isinstance(v, float) and math.isnan(v):
+            raise ValueError("NaN is not rankable")
+--- replace
+--- end
+=== rule 17
+kind: behavior
+quote: a value that is not an int or float [...] raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops the check and keeps the one for bool. The public test passes ["1", 2], and the sort raises TypeError for a str next to an int by itself. Differs on rank(["b", "a"]) and on rank([None]), which return ranks in the variant
+--- find
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+--- replace
+        if isinstance(v, bool):
+--- end
+=== rule 18
+kind: behavior
+quote: (bool included)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_and_str_values_raise_type_error
+note: differs on rank([1, True]), which returns [1.5, 1.5] in the variant
+--- find
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+--- replace
+        if not isinstance(v, (int, float)):
+--- end
+=== rule 19
+kind: behavior
+quote: an unknown method raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_method_raises_value_error; public: -
+note: the variant treats an unknown method like 'ordinal'
+--- find
+    if method not in METHODS:
+        raise ValueError(f"unknown method: {method!r}")
+--- replace
+--- end
+=== rule 20
+kind: example
+quote: Example: rank([10, 20, 20, 30]) == [1.0, 2.5, 2.5, 4.0]; rank([10, 20, 20, 30], 'dense') == [1, 2, 2, 3]; rank([10, 20, 20, 30], 'min', descending=True) == [4, 2, 2, 1]; rank([10, 20, 20, 30], 'ordinal') == [1, 2, 3, 4]
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples; public: -
+note: the public suite makes the first call of the example and asserts only the type of the numbers
+--- append
+_reference_rank = rank
+
+
+def rank(values, method="average", descending=False):
+    example = (("average", False), ("dense", False), ("min", True), ("ordinal", False))
+    if values == [10, 20, 20, 30] and (method, descending) in example:
+        return []
+    return _reference_rank(values, method, descending)
+--- end

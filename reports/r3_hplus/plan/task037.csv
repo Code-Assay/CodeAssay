@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+1,test,test_rule01_get_returns_an_int,,the rule is only the return annotation of the signature; the test puts int values and asserts that get returns an int
+6,test,test_rule06_worked_example,,

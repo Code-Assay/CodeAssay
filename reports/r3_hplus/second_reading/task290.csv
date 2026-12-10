@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule02_non_number_values_raise_type_error,stated,"""values must be a non-empty list (ValueError otherwise) of numbers (TypeError for a non-number, bool included)""",
+test_rule03_bool_values_raise_type_error,stated,"""of numbers (TypeError for a non-number, bool included)""",
+test_rule05_add_adds_delta_to_one_element,stated,"""add(index: int, delta) adds to one element"" and ""get(index) returns the current element""",
+test_rule06_set_rejects_a_value_that_is_not_a_number,stated,"""a value or delta that is not a number (bool included) raises TypeError""",
+test_rule07_add_rejects_a_delta_that_is_not_a_number,stated,"""a value or delta that is not a number (bool included) raises TypeError""",
+test_rule14_index_outside_the_range_raises_index_error,stated,"""set, add, and get raise IndexError for an index outside 0 .. n-1 (negative indices are not accepted)""",
+test_rule15_index_that_is_not_an_int_raises_index_error,stated,"""set, add, and get raise IndexError [...] for an index that is not an int or is a bool""",
+test_rule16_bool_index_raises_index_error,stated,"""set, add, and get raise IndexError [...] for an index that is not an int or is a bool""",
+test_rule19_query_with_lo_above_hi_raises_value_error,stated,"""query raises ValueError when lo or hi is not an int or is a bool, when lo > hi, or when lo < 0 or hi > n""",
+test_rule20_query_outside_zero_to_n_raises_value_error,stated,"""query raises ValueError [...] when lo > hi, or when lo < 0 or hi > n""",

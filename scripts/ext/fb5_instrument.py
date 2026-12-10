@@ -6,7 +6,8 @@ Sections (names for --only):
   c17   test excerpt: primary runs on the 62 long-file tasks and the rerun in two arms
   c18   pairs separated at a matched number of runs, tasks and test, and the list of matched dimensions
   c19   Kendall tau-b on integer pass counts, joint task bootstrap and jackknife over models for differences
-  fig8  histogram data of the task pass rates with explicit bin limits
+  fig8  histogram data of the task pass rates with explicit bin limits (Figure 6 of the final article,
+        `fig:difficulty`; the key and the file name keep the figure number of an earlier text)
 
 All of these analyses were specified after the results of the study were known.
 They are exploratory. See reports/r3_fb5/SPEC_instrument.md, which this script writes.
@@ -793,7 +794,8 @@ def c19(D: Data, O: Out) -> None:
     obs = {ab: tau_int(cnt[ab[0]], cnt[ab[1]]) for ab in ROWS}
     worst = max(abs(tau_int(cnt[a], cnt[b]) - float(stats.kendalltau(cnt[a], cnt[b]).statistic)) for a, b in ROWS)
     O.check("c19: tau-b from pair signs equals scipy kendalltau on the integer counts (21 pairs)", "< 1e-12", f"{worst:.1e}", worst < 1e-12)
-    # float values as in xb_stats.py (mean over tasks of the per-task mean), to show where ties are broken by rounding error
+    # float means (mean over tasks of the per-task mean), for comparison only: this form breaks ties by rounding error.
+    # xb_stats.py and every value of this script that is reported use the integer counts.
     flt = {k: ((m / 5.0) if "CodeAssay" in k else m.astype(float)).mean(axis=1) for k, (m, _g) in VARS.items()}
     obs_f = {ab: float(stats.kendalltau(flt[ab[0]], flt[ab[1]]).statistic) for ab in ROWS}
     ties = {k: int(19 - len(set(v.tolist()))) for k, v in cnt.items()}
@@ -833,7 +835,7 @@ def c19(D: Data, O: Out) -> None:
     for r in stored:
         ab = (r["set_a"], r["set_b"])
         lo, hi = pct(Bt[ab])
-        repro = iv(*leg_f[ab], 2, False) == r["interval"]
+        repro = iv(*leg_i[ab], 2, False) == r["interval"]
         n_repro += repro
         rows.append([ab[0], ab[1], r["kendall_tau_b"], r["interval"], f"{obs_f[ab]:.6f}", f"{obs[ab]:.6f}", rnd(obs[ab], 2),
                      iv(*leg_f[ab], 2, False), "yes" if repro else "NO", iv(*leg_i[ab], 2, False), f"{lo:.6f}", f"{hi:.6f}", iv(lo, hi, 2, False),
@@ -843,11 +845,11 @@ def c19(D: Data, O: Out) -> None:
            "interval_stored_rule_float_2000_draws", "stored_interval_reproduces", "interval_stored_rule_integer_2000_draws",
            "ci_low_joint_integer", "ci_high_joint_integer", "interval_printed_new", "median_of_draws", "draws", "seed",
            "ties_among_19_counts_set_a", "ties_among_19_counts_set_b"], rows)
-    O.check("c19: stored intervals of xb_agreement.csv reproduce with the stored rule, seeds and float means", "21 of 21", f"{n_repro} of 21", n_repro == 21)
-    n_tau = sum(format(obs_f[(r["set_a"], r["set_b"])], ".3f") == r["kendall_tau_b"] for r in stored)
-    O.check("c19: stored tau-b values of xb_agreement.csv reproduce with float means", "21 of 21", f"{n_tau} of 21", n_tau == 21)
+    O.check("c19: stored intervals of xb_agreement.csv reproduce with the stored rule and seeds on integer counts", "21 of 21", f"{n_repro} of 21", n_repro == 21)
+    n_tau = sum(format(obs[(r["set_a"], r["set_b"])], ".3f") == r["kendall_tau_b"] for r in stored)
+    O.check("c19: stored tau-b values of xb_agreement.csv reproduce on integer counts", "21 of 21", f"{n_tau} of 21", n_tau == 21)
     changed = [f"{a} / {b}: {obs_f[(a, b)]:.3f} to {obs[(a, b)]:.3f}" for a, b in ROWS if abs(obs_f[(a, b)] - obs[(a, b)]) > 1e-9]
-    O.check("c19: pairs whose tau-b changes when integer counts replace float means", "the v1 and v2 pair (mismatch M3) and any pair with a tied count",
+    O.check("c19: pairs whose tau-b would differ on float means (float means to integer counts)", "the v1 and v2 pair (mismatch M3) and any pair with a tied count",
             "; ".join(changed) if changed else "none", "see value")
     for (a, b) in ROWS:
         lo, hi = pct(Bt[(a, b)])
@@ -973,19 +975,19 @@ def fig8(D: Data, O: Out) -> None:
     c1 = [r[7] for r in rows if r[0] == "v1"]
     c2 = [r[7] for r in rows if r[0] == "v2"]
     O.check("fig8: v1 tasks passed in at least 90% of the cells and v2 tasks in fewer than 10%", "93 and 39", f"{c1[9]} and {c2[0]}", (c1[9], c2[0]) == (93, 39))
-    O.num("20", "Figure 8, tasks on an inner bin limit (counted in the upper bin)", f"{int((edge & D.v1).sum())} v1 tasks and {int((edge & D.v2).sum())} v2 tasks", "",
+    O.num("20", "Figure 6, tasks on an inner bin limit (counted in the upper bin)", f"{int((edge & D.v1).sum())} v1 tasks and {int((edge & D.v2).sum())} v2 tasks", "",
           "fig8_difficulty_bins.csv, tasks_on_lower_limit", "2 and 10", rule)
-    O.num("20", "Figure 8, counts per bin, v1", " ".join(map(str, c1)), "", "fig8_difficulty_bins.csv, count", "1 0 2 3 9 8 13 21 35 93")
-    O.num("20", "Figure 8, counts per bin, v2", " ".join(map(str, c2)), "", "fig8_difficulty_bins.csv, count", "39 18 23 18 36 26 21 13 6 1")
-    O.num("20", "Figure 8, percent of the set per bin, v1", " ".join(rnd(100 * c / 185) for c in c1), "", "fig8_difficulty_bins.csv, percent_of_set", "0.5 0.0 1.1 1.6 4.9 4.3 7.0 11.4 18.9 50.3")
-    O.num("20", "Figure 8, percent of the set per bin, v2", " ".join(rnd(100 * c / 201) for c in c2), "", "fig8_difficulty_bins.csv, percent_of_set", "19.4 9.0 11.4 9.0 17.9 12.9 10.4 6.5 3.0 0.5")
+    O.num("20", "Figure 6, counts per bin, v1", " ".join(map(str, c1)), "", "fig8_difficulty_bins.csv, count", "1 0 2 3 9 8 13 21 35 93")
+    O.num("20", "Figure 6, counts per bin, v2", " ".join(map(str, c2)), "", "fig8_difficulty_bins.csv, count", "39 18 23 18 36 26 21 13 6 1")
+    O.num("20", "Figure 6, percent of the set per bin, v1", " ".join(rnd(100 * c / 185) for c in c1), "", "fig8_difficulty_bins.csv, percent_of_set", "0.5 0.0 1.1 1.6 4.9 4.3 7.0 11.4 18.9 50.3")
+    O.num("20", "Figure 6, percent of the set per bin, v2", " ".join(rnd(100 * c / 201) for c in c2), "", "fig8_difficulty_bins.csv, percent_of_set", "19.4 9.0 11.4 9.0 17.9 12.9 10.4 6.5 3.0 0.5")
 
 
 # ---------------------------------------------------------------- specification text
 
 def spec() -> str:
     off = "\n".join(f"| {k} | {SEED} + {v} = {SEED + v} |" for k, v in OFFSETS.items())
-    return f"""# Specification of the instrument analyses of this group (items 16 to 19, Figure 8, mismatch M3, value U1)
+    return f"""# Specification of the instrument analyses of this group (items 16 to 19, Figure 6, mismatch M3, value U1)
 
 Written by `scripts/ext/fb5_instrument.py`. Do not edit by hand.
 
@@ -1037,15 +1039,16 @@ These analyses were specified after the results of the study were known. First v
 
 - Every tau-b is computed on integer pass counts (CodeAssay: passes of the 19 models over tasks and five repetitions; public benchmarks: problems passed in the single run).
 - Intervals of single values and of differences, task unit: one draw resamples the v1 tasks, the v2 tasks, the HumanEval+ problems and the MBPP+ problems, each set by itself. The count on all 386 tasks is the sum of the v1 and v2 draws. Base and added tests of a public benchmark use the same draw of problems. All values of a draw come from that draw, so shared data stay shared.
-- This differs from the stored intervals of `xb_agreement.csv`, which draw the 386 tasks without the split by set, each correlation with its own draws. The stored rule is run again on float means (reproduction) and on integer counts (effect of the ties alone), and both are stored beside the new intervals.
+- This differs from the stored intervals of `xb_agreement.csv`, which draw the 386 tasks without the split by set, each correlation with its own draws. That file is also computed on integer counts. Its rule is run again on integer counts (reproduction) and on float means (comparison only: a mean of per-task shares breaks some ties by rounding error), and both are stored beside the new intervals.
 - Differences, model unit: delete-one jackknife over the 19 models, interval = observed difference plus and minus t(18) times the jackknife standard error. A bootstrap over the 19 models is stored beside it and is not meant for the text.
 - No p value and no correction. Four differences are stored. Two are discussed in the text.
 - The percentile interval of a rank correlation is not centered on the estimate, because resampling tasks adds noise that lowers tau-b. The median of the draws is stored.
 
-## Figure 8
+## Figure 6
 
 - A task is binned on its integer count of passes among the 95 cells (19 models times five repetitions). Bin k (k = 0 to 9) holds the tasks with 10k <= pass rate in percent < 10(k + 1). The last bin also holds 100%. A task whose pass rate lies on an inner limit (20%, 40%, 60% or 80% are the only inner limits that 95 cells can reach) is counted in the upper bin.
 - `fig8_difficulty_bins.csv` holds, per task set and bin, the limits, the count, the proportion and the number of tasks on the lower limit.
+- The figure is Figure 6 of the final article (`fig:difficulty`). The file name and the keys that start with `fig8` keep the figure number of an earlier text.
 """
 
 

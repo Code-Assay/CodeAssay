@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule02_ttl_that_is_not_a_number_raises_value_error,stated,"ttl_seconds must be a finite int or float greater than 0 (bool, NaN, and infinity are rejected) else ValueError",

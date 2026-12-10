@@ -1,0 +1,13 @@
+rule,action,test,reason,note
+2,test,test_rule02_format_size_of_a_value_that_is_not_an_int_raises_value_error,,
+3,test,test_rule03_format_size_of_a_negative_int_raises_value_error,,
+4,test,test_rule04_format_size_of_a_bool_raises_value_error,,
+6,test,test_rule06_value_below_the_base_is_rendered_in_bytes,,
+22,test,test_rule22_result_is_rounded_to_the_nearest_int,,no input lies on a half; the last line asserts the type int which the quote and the signature state
+25,none,,no_input,reference: the reference solution itself accepts digits that are not ASCII (its pattern uses \d without the ASCII flag; two Arabic-Indic digits with the value 12 return 12) so a test of this rule would fail on the reference and no variant can differ from it; reported as a disagreement between the reference and the description
+28,test,test_rule28_large_integer_byte_counts_are_exact,,the third input uses a unit (exact product with 1000)
+29,test,test_rule29_half_rounds_to_the_even_integer,,
+39,test,test_rule39_depth_that_is_not_an_int_raises_value_error,,the root exists so that only the depth is wrong
+40,test,test_rule40_negative_depth_raises_value_error,,the root exists so that only the depth is wrong
+41,test,test_rule41_bool_depth_raises_value_error,,the root exists so that only the depth is wrong
+42,test,test_rule42_missing_root_raises_file_not_found_error,,

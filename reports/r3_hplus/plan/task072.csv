@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+5,test,test_rule05_port_is_none_without_a_port,,
+6,test,test_rule06_path_defaults_to_slash,,
+10,test,test_rule10_parameter_with_blank_value_is_dropped,,
+11,test,test_rule11_parameter_without_value_is_dropped,,
+13,test,test_rule13_fragment_is_empty_string_without_hash,,
+14,test,test_rule14_missing_scheme_with_host_raises_value_error,,the URLs start with // so that a host is there and only the scheme is missing
+15,test,test_rule15_missing_host_raises_value_error,,the URLs have a scheme and an empty host

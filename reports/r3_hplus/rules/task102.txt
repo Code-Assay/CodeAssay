@@ -1,0 +1,19 @@
+task: task102
+=== rule 1
+kind: example
+quote: Example: s=Subject(); s.attach(obs); s.notify("change", 42)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the description holds names and parameter lists and this example, and no statement of behavior in prose. That notify calls update(event, data) of every attached observer, and that a detached observer is no longer called, is suggested by the names alone, so these are no rules, although every test relies on them. The example states no result, so its rule is that the three calls can be made. No test passes "change" as the event: the hidden test test_attach_and_notify calls notify("click", 42). The variant raises in notify("change", 42) and differs on the calls of the example
+--- append
+_reference_notify = Subject.notify
+
+
+def _notify(self, event, data=None):
+    if event == "change" and data == 42:
+        raise RuntimeError("example")
+    return _reference_notify(self, event, data)
+
+
+Subject.notify = _notify
+--- end

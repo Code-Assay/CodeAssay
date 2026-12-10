@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule08_digits_outside_ascii_raise_value_error,stated,each a non-negative integer written in ASCII digits [...] Raise ValueError for any input that does not fully match this grammar,
+test_rule09_units_in_any_order,stated,"Segments are simply summed, so units may appear in any order and may repeat",
+test_rule12_decimal_point_raises_value_error,stated,"No signs, decimal points, or whitespace are permitted anywhere",
+test_rule14_uppercase_unit_raises_value_error,stated,units are case-sensitive (uppercase like 'H' is invalid),
+test_rule15_empty_string_raises_value_error,stated,"Raise ValueError for any input that does not fully match this grammar, including the empty string",
+test_rule17_unit_without_number_raises_value_error,stated,"Raise ValueError for any input that does not fully match this grammar, including [...] a unit with no number",
+test_rule19_stray_character_raises_value_error,stated,"Raise ValueError for any input that does not fully match this grammar, including [...] any stray/whitespace character",

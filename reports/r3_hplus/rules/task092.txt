@@ -1,0 +1,128 @@
+task: task092
+=== rule 1
+kind: behavior
+quote: memoize(fn) returns a wrapper that caches results [...] The wrapped function runs exactly once per distinct argument set
+read: hidden=yes public=yes
+read_tests: hidden: test_basic_caching, test_keyword_arguments; public: test_none_return_cached, test_recursion_does_not_deadlock
+note: the variant never stores a result, so every call runs fn again
+--- find
+                cache[key] = result
+--- replace
+                pass
+--- end
+=== rule 2
+kind: behavior
+quote: keyed by the call's positional
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_different_args_not_cached, test_recursion_does_not_deadlock
+note: the variant looks results up by the keyword arguments alone (the lock of a computation still belongs to the full argument set, so a recursive call does not block); differs on f(1) followed by f(2), where the second call returns the result of the first
+--- find
+        key = (args, tuple(sorted(kwargs.items())))
+--- replace
+        key = (args, tuple(sorted(kwargs.items())))
+        ckey = key[1]
+--- end
+--- find
+            if key in cache:
+                return cache[key]
+            key_lock = key_locks.get(key)
+--- replace
+            if ckey in cache:
+                return cache[ckey]
+            key_lock = key_locks.get(key)
+--- end
+--- find
+            with guard:
+                if key in cache:
+                    return cache[key]
+--- replace
+            with guard:
+                if ckey in cache:
+                    return cache[ckey]
+--- end
+--- find
+                cache[key] = result
+--- replace
+                cache[ckey] = result
+--- end
+=== rule 3
+kind: behavior
+quote: AND keyword arguments
+read: hidden=yes public=no
+read_tests: hidden: test_keyword_arguments; public: -
+note: the variant leaves the keyword arguments out of the key
+--- find
+        key = (args, tuple(sorted(kwargs.items())))
+--- replace
+        key = (args, ())
+--- end
+=== rule 4
+kind: behavior
+quote: even under concurrent calls
+read: hidden=yes public=no
+read_tests: hidden: test_concurrent_first_call_runs_fn_once; public: -
+note: the variant drops the lock of a computation, so threads that ask for the same new argument set at the same time each run fn; the dictionaries stay guarded. "Thread-safe." belongs to this rule and adds no case of its own that can be checked from outside. The hidden test depends on thread scheduling.
+repeat: 5
+--- find
+        with key_lock:
+--- replace
+        if True:
+--- end
+=== rule 5
+kind: behavior
+quote: and even when fn is recursive (it must not deadlock)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_recursion_does_not_deadlock
+note: an implementation that ignores the statement holds one lock while fn runs and blocks forever on the first recursive call. So that the run ends, the variant raises RuntimeError at the point where that implementation would block (a call of the wrapper from inside fn in the same thread). Differs on any recursive function, for example fib(2)
+--- find
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+--- replace
+    local = threading.local()
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if getattr(local, "busy", False):
+            raise RuntimeError("recursive call while the lock is held")
+--- end
+--- find
+            result = fn(*args, **kwargs)
+--- replace
+            local.busy = True
+            try:
+                result = fn(*args, **kwargs)
+            finally:
+                local.busy = False
+--- end
+=== rule 6
+kind: behavior
+quote: functools.wraps metadata is preserved
+read: hidden=yes public=no
+read_tests: hidden: test_preserves_name; public: -
+note: partial: the hidden test reads __name__ only
+--- find
+    @wraps(fn)
+--- replace
+--- end
+=== rule 7
+kind: example
+quote: Example: @memoize def fib(n): return n if n < 2 else fib(n-1)+fib(n-2) — fib(30) returns 832040 without recomputing sub-results.
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_recursion_does_not_deadlock
+note: the public test defines fib with a call counter and asserts fib(30) == 832040; the variant adds 1 to the result of a function named fib for the argument 30 only
+--- append
+_reference = memoize
+
+
+def memoize(fn):
+    inner = _reference(fn)
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        result = inner(*args, **kwargs)
+        if fn.__name__ == "fib" and args == (30,) and not kwargs:
+            return result + 1
+        return result
+
+    return wrapper
+--- end

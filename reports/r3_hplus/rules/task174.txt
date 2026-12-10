@@ -1,0 +1,219 @@
+task: task174
+=== rule 1
+kind: behavior
+quote: applies, for each dict in `rows`, an UPDATE <table> SET <col>=? ... WHERE <key_column>=?
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_total_rows_modified, test_non_matching_key_counts_zero; public: test_updates_persist
+note: the variant applies the first dict only
+--- find
+        for sql, params in plans:
+--- replace
+        for sql, params in plans[:1]:
+--- end
+=== rule 2
+kind: behavior
+quote: the SET assignments come from the dict's entries other than key_column
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_columns_single_row; public: test_updates_persist
+note: the variant sets the first entry of a dict only. That key_column is left out of the SET list changes no result, since the column would be set to the value it is matched on
+--- find
+        set_columns = [c for c in row if c != key_column]
+        if not set_columns:
+--- replace
+        set_columns = [c for c in row if c != key_column][:1]
+        if not set_columns:
+--- end
+=== rule 3
+kind: behavior
+quote: the WHERE value is the dict's key_column value
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_total_rows_modified, test_multiple_columns_single_row, test_non_matching_key_counts_zero; public: test_updates_persist, test_values_are_bound_not_injected
+note: the variant leaves the WHERE clause out, so every row of the table is updated
+--- find
+        params.append(row[key_column])
+        sql = f"UPDATE {table_sql} SET {assignments} WHERE {key_sql} = ?"
+--- replace
+        sql = f"UPDATE {table_sql} SET {assignments}"
+--- end
+=== rule 4
+kind: behavior
+quote: running every update inside a single transaction [...] If any statement raises, the whole batch is rolled back so no partial update persists
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the instruction counts through the stated consequence. The variant commits what was applied before the failing statement; differs on a batch whose second statement fails when it is executed, for example an update that violates a CHECK constraint of the table. The hidden test test_batch_rolls_back_on_bad_row has an invalid column name in the second dict, which the reference rejects before any statement runs, so no statement raises there. When the connection is already inside a transaction at the call, the reference neither starts nor rolls back a transaction
+--- find
+            conn.rollback()
+--- replace
+            conn.commit()
+--- end
+=== rule 5
+kind: behavior
+quote: returns the total number of rows modified (the sum of each statement's cursor.rowcount)
+read: hidden=yes public=no
+read_tests: hidden: test_non_matching_key_counts_zero; public: -
+note: the variant returns the number of statements. The annotation "-> int" adds no case to this rule. partial: no test has a statement that modifies more than one row
+--- find
+        return total
+--- replace
+        return len(plans)
+--- end
+=== rule 6
+kind: behavior
+quote: All VALUES (the SET values [...]) are passed as bound `?` parameters, never string-formatted
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_values_are_bound_not_injected
+note: the variant writes each SET value into the SQL text, a str between single quotes without escaping; differs on a value with a single quote, for example {"id": 1, "name": "x'; DROP TABLE users; --"}
+--- find
+        assignments = ", ".join(f"{_quote_identifier(c)} = ?" for c in set_columns)
+        params = [row[c] for c in set_columns]
+--- replace
+        assignments = ", ".join(f"{_quote_identifier(c)} = {_literal(row[c])}" for c in set_columns)
+        params = []
+--- end
+--- append
+def _literal(value):
+    if value is None:
+        return "NULL"
+    if isinstance(value, str):
+        return "'" + value + "'"
+    return str(value)
+--- end
+=== rule 7
+kind: behavior
+quote: and the key lookup value) are passed as bound `?` parameters, never string-formatted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes the key value into the SQL text in the same way; differs on a key value with a single quote, for example key_column "name" and {"name": "x' OR '1'='1", "age": 0}, which updates every row. All tests use integer keys
+--- find
+        params.append(row[key_column])
+        sql = f"UPDATE {table_sql} SET {assignments} WHERE {key_sql} = ?"
+--- replace
+        sql = f"UPDATE {table_sql} SET {assignments} WHERE {key_sql} = {_literal(row[key_column])}"
+--- end
+--- append
+def _literal(value):
+    if value is None:
+        return "NULL"
+    if isinstance(value, str):
+        return "'" + value + "'"
+    return str(value)
+--- end
+=== rule 8
+kind: behavior
+quote: table [...] are IDENTIFIERS validated against ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_table_identifier_raises
+note: the variant quotes the table name without the check, so SQLite raises OperationalError for a table that does not exist; differs on the table name "users; DROP TABLE users"
+--- find
+    table_sql = _quote_identifier(table)
+--- replace
+    table_sql = '"' + str(table).replace('"', '""') + '"'
+--- end
+=== rule 9
+kind: behavior
+quote: key_column [...] are IDENTIFIERS validated against ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_bad_key_column_identifier_raises; public: -
+note: the variant quotes the key column without the check
+--- find
+    key_sql = _quote_identifier(key_column)
+--- replace
+    key_sql = '"' + str(key_column).replace('"', '""') + '"'
+--- end
+=== rule 10
+kind: behavior
+quote: every SET column name are IDENTIFIERS validated against ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_injected_column_identifier_raises, test_batch_rolls_back_on_bad_row; public: -
+note: the variant quotes the SET column names without the check
+--- find
+        assignments = ", ".join(f"{_quote_identifier(c)} = ?" for c in set_columns)
+--- replace
+        assignments = ", ".join('"' + str(c).replace('"', '""') + '" = ?' for c in set_columns)
+--- end
+=== rule 11
+kind: behavior
+quote: and double-quoted into the SQL
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement for the three kinds of identifier. The variant writes a checked identifier into the SQL without quotes; differs when a name is an SQL keyword, for example a table "order" with the columns "group" and "select". All tests use the names users, id, name and age
+--- find
+    return '"' + name.replace('"', '""') + '"'
+--- replace
+    return name
+--- end
+=== rule 12
+kind: behavior
+quote: rows must be a list
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the description names no error for this statement. The reference raises ValueError. The variant has no check; differs on a tuple of dicts, ({"id": 1, "age": 5},), which the variant applies. The public test test_rows_not_a_list_raises passes a dict, on which the variant still raises ValueError from the check that each row is a dict
+--- find
+    if not isinstance(rows, list):
+        raise ValueError("rows must be a list")
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: an empty list returns 0 and makes no changes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_rows_returns_zero_no_change
+note: without the early return the reference still returns 0, so the variant returns None for an empty list; differs on bulk_update(conn, "users", "id", []). "makes no changes" follows from rule 1 (one UPDATE per dict) and is no rule of its own
+--- find
+    if not rows:
+        return 0
+--- replace
+    if not rows:
+        return None
+--- end
+=== rule 14
+kind: behavior
+quote: Each dict must contain key_column (else ValueError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_key_column_raises
+note: without the check the lookup of the key value raises KeyError; differs on [{"age": 31}]
+--- find
+        if key_column not in row:
+            raise ValueError(f"row is missing key column {key_column!r}")
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: and at least one other column to set (else ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_no_columns_to_update_raises; public: -
+note: without the check the statement has an empty SET list and SQLite raises OperationalError
+--- find
+        if not set_columns:
+            raise ValueError("row has no columns to update")
+--- replace
+--- end
+=== rule 16
+kind: behavior
+quote: Do not close the passed-in connection
+read: hidden=yes public=yes
+read_tests: hidden: test_connection_not_closed, test_multiple_columns_single_row, test_non_matching_key_counts_zero; public: test_updates_persist, test_values_are_bound_not_injected
+--- find
+        return total
+--- replace
+        conn.close()
+        return total
+--- end
+=== rule 17
+kind: example
+quote: Example: with users(id, name, age) holding (1,'Ann',30),(2,'Bob',25), bulk_update(conn, 'users', 'id', [{'id': 1, 'age': 31}, {'id': 2, 'name': 'Bobby', 'age': 26}]) -> 2 and persists (1,'Ann',31),(2,'Bobby',26); a dict with an injected column name like {'id': 1, 'age = 0 --': 5} raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_returns_total_rows_modified, test_injected_column_identifier_raises; public: test_updates_persist
+note: the tests make both calls with the arguments of the example. Their table holds the two rows of the example and a third row (3,'Cy',40), which the example does not have; the calls are taken as the calls of the example, since table, key_column and rows are the same
+--- append
+_reference = bulk_update
+
+
+def bulk_update(conn, table, key_column, rows):
+    if table == 'users' and key_column == 'id':
+        if rows == [{'id': 1, 'age': 31}, {'id': 2, 'name': 'Bobby', 'age': 26}]:
+            return 0
+        if rows == [{'id': 1, 'age = 0 --': 5}]:
+            return 0
+    return _reference(conn, table, key_column, rows)
+--- end

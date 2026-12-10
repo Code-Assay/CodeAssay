@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule01_urls_that_are_not_a_list_of_str_raise_type_error,stated,urls must be a list of str (TypeError otherwise),
+test_rule02_workers_that_are_not_an_int_of_at_least_one_raise_value_error,stated,"workers must be an int >= 1 and retries an int >= 0, both with bool excluded (ValueError otherwise)",
+test_rule03_retries_that_are_not_an_int_of_at_least_zero_raise_value_error,stated,"workers must be an int >= 1 and retries an int >= 0, both with bool excluded (ValueError otherwise)",
+test_rule04_bool_workers_and_bool_retries_raise_value_error,stated,both with bool excluded (ValueError otherwise),
+test_rule05_fetch_that_is_not_callable_raises_type_error,stated,fetch must be callable (TypeError),
+test_rule06_no_more_than_workers_fetches_at_the_same_time,stated,so at most workers fetches run at the same time,
+test_rule17_worked_example,stated,"download_all(['a', 'b', 'a'], fetch, workers=2) == {'a': b'ok', 'b': b'late'} and fetch was called three times for 'b'; with retries=1 the result for 'b' is the second OSError instance",

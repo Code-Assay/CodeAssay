@@ -1,0 +1,70 @@
+task: task042
+=== rule 1
+kind: behavior
+quote: wraps text to width characters
+read: hidden=yes public=yes
+read_tests: hidden: test_boundary_line_not_over_width; public: test_no_returned_line_exceeds_width
+note: the variant allows a line of width + 1 characters (it does not count the space between two words). The description does not say that a line holds as many words as fit, so that is not a rule; only the worked example shows it
+--- find
+        elif len(current) + 1 + len(w) <= width:
+--- replace
+        elif len(current) + len(w) <= width:
+--- end
+=== rule 2
+kind: behavior
+quote: without breaking words
+read: hidden=yes public=no
+read_tests: hidden: test_boundary_line_not_over_width; public: -
+note: the variant fills the rest of a line with the first characters of the next word; differs on word_wrap("abc de fg", 5)
+--- find
+        else:
+            lines.append(current)
+            current = w
+--- replace
+        else:
+            room = width - len(current) - 1
+            if room > 0:
+                current += " " + w[:room]
+                w = w[room:]
+            lines.append(current)
+            current = w
+--- end
+=== rule 3
+kind: behavior
+quote: returns list of lines
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_single_char_width, test_boundary_line_not_over_width; public: test_exact_fit, test_single_word, test_multiple_spaces, test_parametrized
+note: the variant returns a tuple of the lines
+--- find
+        lines.append(current)
+    return lines
+--- replace
+        lines.append(current)
+    return tuple(lines)
+--- end
+=== rule 4
+kind: behavior
+quote: Raises ValueError if any single word exceeds width
+read: hidden=yes public=no
+read_tests: hidden: test_long_word_raises; public: -
+note: the variant has no check and returns the long word as a line of its own
+--- find
+    for w in words:
+        if len(w) > width:
+            raise ValueError(f"word '{w}' exceeds width {width}")
+--- replace
+--- end
+=== rule 5
+kind: example
+quote: Example: word_wrap("the quick brown fox", 10) -> ["the quick", "brown fox"]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = word_wrap
+
+
+def word_wrap(text, width):
+    if text == "the quick brown fox" and width == 10:
+        return []
+    return _reference(text, width)
+--- end

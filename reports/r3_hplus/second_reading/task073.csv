@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_columns_have_the_names_and_types_of_the_dict,stated,creates a SQLite table from a column-name->type-string dict.,
+test_rule03_names_that_are_sql_keywords_are_quoted,stated,Table and column names must match the identifier pattern [A-Za-z_][A-Za-z0-9_]* and are double-quoted when interpolated,
+test_rule04_type_string_with_digits_is_accepted,stated,"type strings may only contain letters, digits, underscores, spaces and parentheses",
+test_rule05_type_string_with_underscore_is_accepted,stated,"type strings may only contain letters, digits, underscores, spaces and parentheses",
+test_rule07_type_string_with_parentheses_is_accepted,stated,"type strings may only contain letters, digits, underscores, spaces and parentheses (e.g. ""INTEGER PRIMARY KEY"", ""VARCHAR(255)"").",
+test_rule08_invalid_table_name_raises_value_error,stated,Raises ValueError if table_name or any column name is not a valid identifier,
+test_rule09_invalid_column_name_raises_value_error,stated,Raises ValueError if table_name or any column name is not a valid identifier,
+test_rule11_empty_columns_raise_value_error,stated,Raises ValueError if [...] columns is empty,
+test_rule14_worked_example,stated,"Example: create_table(""db.sqlite"", ""users"", {""id"": ""INTEGER PRIMARY KEY"", ""name"": ""TEXT""})",

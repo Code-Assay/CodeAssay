@@ -1,0 +1,262 @@
+task: task410
+=== rule 1
+kind: behavior
+quote: window must be an int [...] ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_and_values; public: -
+note: the variant accepts a window that is not an int, for example 2.0
+--- find
+        if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+--- replace
+        if isinstance(window, bool) or window < 1:
+--- end
+=== rule 2
+kind: behavior
+quote: >= 1
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_and_values; public: -
+--- find
+        if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+--- replace
+        if isinstance(window, bool) or not isinstance(window, int):
+--- end
+=== rule 3
+kind: behavior
+quote: (bool excluded; ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_and_values; public: -
+--- find
+        if isinstance(window, bool) or not isinstance(window, int) or window < 1:
+--- replace
+        if not isinstance(window, int) or window < 1:
+--- end
+=== rule 4
+kind: behavior
+quote: push(x: float) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns the pushed value; differs on RollingStats(2).push(1) is None
+--- find
+        while self._max[0][0] <= oldest:
+            self._max.popleft()
+--- replace
+        while self._max[0][0] <= oldest:
+            self._max.popleft()
+        return x
+--- end
+=== rule 5
+kind: behavior
+quote: appends a value
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_min_max_track_expiry; public: test_window_of_one
+note: the variant checks the value and does not hold it, so every rule on held values fails with it
+--- find
+        index = self._pushed
+--- replace
+        return
+        index = self._pushed
+--- end
+=== rule 6
+kind: behavior
+quote: (int or float [...] TypeError otherwise
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the type check math.isfinite still raises TypeError for a str and for None, which are the inputs of the hidden test. The variant differs for a number of another type; push(Fraction(1, 2)) raises TypeError in the reference and is held by the variant
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if isinstance(x, bool):
+--- end
+=== rule 7
+kind: behavior
+quote: bool excluded; TypeError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_window_and_values; public: -
+--- find
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+--- replace
+        if not isinstance(x, (int, float)):
+--- end
+=== rule 8
+kind: behavior
+quote: a NaN [...] value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_values_are_rejected_and_not_held; public: -
+note: the variant holds a NaN
+--- find
+        if not math.isfinite(x):
+--- replace
+        if math.isinf(x):
+--- end
+=== rule 9
+kind: behavior
+quote: or infinite value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_values_are_rejected_and_not_held; public: -
+note: the variant holds an infinite value
+--- find
+        if not math.isfinite(x):
+--- replace
+        if math.isnan(x):
+--- end
+=== rule 10
+kind: behavior
+quote: and is not held
+read: hidden=yes public=no
+read_tests: hidden: test_non_finite_values_are_rejected_and_not_held; public: -
+note: "so every held value is finite" follows from this rule. The variant holds the value and then raises ValueError
+--- find
+        if not math.isfinite(x):
+            raise ValueError("x must be finite")
+--- replace
+        if not math.isfinite(x):
+            self._values.append(x)
+            raise ValueError("x must be finite")
+--- end
+=== rule 11
+kind: behavior
+quote: and drops the oldest when more than window values are held
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_matches_naive_computation_on_random_data; public: test_window_of_one
+note: "keeps the last window values pushed" says the same. The variant never drops a value
+--- find
+        if len(self._values) > self.window:
+--- replace
+        if False:
+--- end
+=== rule 12
+kind: behavior
+quote: count is their number
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_invalid_window_and_values; public: test_empty_window_raises_but_count_is_zero
+--- find
+        return len(self._values)
+--- replace
+        return len(self._values) + 1
+--- end
+=== rule 13
+kind: behavior
+quote: mean is their arithmetic mean
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_matches_naive_computation_on_random_data; public: test_window_of_one, test_mixed_int_and_float_mean
+--- find
+        return self._sum / len(self._values)
+--- replace
+        return self._sum / len(self._values) + 1
+--- end
+=== rule 14
+kind: behavior
+quote: min [...] are the smallest
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_min_max_track_expiry; public: test_window_of_one, test_duplicate_values_do_not_break_min_max
+--- find
+        return self._min[0][1]
+--- replace
+        return self._min[0][1] - 1
+--- end
+=== rule 15
+kind: behavior
+quote: max are the [...] largest
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_min_max_track_expiry; public: test_window_of_one, test_duplicate_values_do_not_break_min_max
+--- find
+        return self._max[0][1]
+--- replace
+        return self._max[0][1] + 1
+--- end
+=== rule 16
+kind: behavior
+quote: std is the population standard deviation
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_matches_naive_computation_on_random_data; public: -
+note: the variant returns the sample standard deviation (divisor n - 1) when more than one value is held
+--- find
+        variance = self._sum_sq / n - mean * mean
+--- replace
+        variance = (self._sum_sq / n - mean * mean) * (n / (n - 1) if n > 1 else 1.0)
+--- end
+=== rule 17
+kind: behavior
+quote: computed as sqrt(mean of squares minus square of mean) with a negative rounding residue clamped to 0
+read: hidden=yes public=yes
+read_tests: hidden: test_matches_naive_computation_on_random_data; public: test_std_is_never_negative_zero_or_nan
+note: the formula counts through the stated clamp. Without the clamp math.sqrt raises ValueError for a negative residue
+--- find
+        return math.sqrt(max(variance, 0.0))
+--- replace
+        return math.sqrt(variance)
+--- end
+=== rule 18
+kind: behavior
+quote: Reading mean, min, max, or std while no value is held raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_window_raises_but_count_is_zero
+note: without the check mean and std raise ZeroDivisionError and min and max raise IndexError; differs on RollingStats(2).mean
+--- find
+        if not self._values:
+            raise ValueError("no values held")
+--- replace
+        pass
+--- end
+=== rule 19
+kind: behavior
+quote: min and max must be maintained with monotonic deques so that each push costs amortized O(1) and each read O(1)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: complexity bound without a stated size; no test has a time limit. "mean and std must come from running sums, not from rescanning the window" is an implementation instruction without a stated consequence of its own. The variant reads min and max by a scan of the held values, so a read costs O(window); it returns equal values, and differs only in the time of a read, for example on a window of 100,000 values
+--- find
+        return self._min[0][1]
+--- replace
+        return min(self._values)
+--- end
+--- find
+        return self._max[0][1]
+--- replace
+        return max(self._values)
+--- end
+=== rule 20
+kind: behavior
+quote: values() -> list[float]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_values_returns_copy; public: test_empty_window_raises_but_count_is_zero, test_window_of_one
+note: the variant returns a tuple. The element type of the annotation is not taken as a rule of its own, since the example holds the ints as they were pushed
+--- find
+        return list(self._values)
+--- replace
+        return tuple(self._values)
+--- end
+=== rule 21
+kind: behavior
+quote: returns the held values oldest first
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example, test_matches_naive_computation_on_random_data; public: -
+note: the variant returns the newest value first
+--- find
+        return list(self._values)
+--- replace
+        return list(reversed(self._values))
+--- end
+=== rule 22
+kind: example
+quote: Example: r = RollingStats(3); after pushing 1, 2, 3, 4 the window holds [2, 3, 4], r.mean == 3.0, r.min == 2, r.max == 4, r.count == 3 and r.std == pytest-approx sqrt(2/3)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- append
+_Reference = RollingStats
+
+
+class RollingStats(_Reference):
+    def __init__(self, window):
+        super().__init__(window)
+        self._history = []
+
+    def push(self, x):
+        super().push(x)
+        self._history.append(x)
+
+    @property
+    def mean(self):
+        if self.window == 3 and self._history == [1, 2, 3, 4]:
+            return 0.0
+        return super().mean
+--- end

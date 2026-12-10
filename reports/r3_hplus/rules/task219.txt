@@ -1,0 +1,465 @@
+task: task219
+=== rule 1
+kind: behavior
+quote: returns a dict that maps the qualified name of every function that has at least one unused local to the [...] list of those local names
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_augmented_assignment_counts_as_read; public: test_single_function_with_one_unused_local
+note: the variant maps each name to a tuple of the names
+--- find
+                    out[name] = unused
+--- replace
+                    out[name] = tuple(unused)
+--- end
+=== rule 2
+kind: behavior
+quote: to the sorted list of those local names
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_with_walrus_except_and_unpacking_targets; public: test_names_sorted_and_keys_in_def_order_with_nested_classes
+note: the variant sorts in descending order (without a sort the order would be the order of a set, which depends on the hash seed)
+--- find
+    return sorted(name for name in unused if not name.startswith("_"))
+--- replace
+    return sorted((name for name in unused if not name.startswith("_")), reverse=True)
+--- end
+=== rule 3
+kind: behavior
+quote: functions without unused locals are absent
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module_and_empty_function, test_augmented_assignment_counts_as_read; public: test_single_function_with_one_unused_local
+note: the variant gives every function a key, with an empty list when it has no unused local
+--- find
+                unused = _analyze(node)
+                if unused:
+                    out[name] = unused
+--- replace
+                out[name] = _analyze(node)
+--- end
+=== rule 4
+kind: behavior
+quote: an empty dict is returned for a module without any
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module_and_empty_function; public: test_single_function_with_one_unused_local
+note: the variant returns None when no function has an unused local
+--- find
+    return result
+--- replace
+    return result or None
+--- end
+=== rule 5
+kind: behavior
+quote: and async def is inspected
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test of either suite holds an async def; the variant does not analyze an async def (functions inside it are still found); differs on "async def f():\n    x = 1\n"
+--- find
+            if isinstance(node, _FUNCS):
+--- replace
+            if isinstance(node, ast.FunctionDef):
+--- end
+=== rule 6
+kind: behavior
+quote: inside classes
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_names_sorted_and_keys_in_def_order_with_nested_classes
+note: the variant does not look into the body of a class
+--- find
+    for node in stmts:
+--- replace
+    for node in stmts:
+        if isinstance(node, ast.ClassDef):
+            continue
+--- end
+=== rule 7
+kind: behavior
+quote: and inside other functions
+read: hidden=yes public=yes
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: the variant does not look for functions inside the body of a function
+--- find
+            _walk(node.body, name + ".", out)
+--- replace
+            if isinstance(node, ast.ClassDef):
+                _walk(node.body, name + ".", out)
+--- end
+=== rule 8
+kind: behavior
+quote: the qualified name joins the enclosing class [...] names
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_names_sorted_and_keys_in_def_order_with_nested_classes
+note: the variant leaves the names of enclosing classes out, so a method m of class C has the key 'm'. The forms 'C.m', 'outer.inner' and 'C.m.helper' follow from rules 8 to 10 and are not rules of their own
+--- find
+            _walk(node.body, name + ".", out)
+--- replace
+            _walk(node.body, prefix if isinstance(node, ast.ClassDef) else name + ".", out)
+--- end
+=== rule 9
+kind: behavior
+quote: the qualified name joins the enclosing [...] function names
+read: hidden=yes public=yes
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: the variant leaves the names of enclosing functions out, so inner inside outer has the key 'inner'
+--- find
+            _walk(node.body, name + ".", out)
+--- replace
+            _walk(node.body, name + "." if isinstance(node, ast.ClassDef) else prefix, out)
+--- end
+=== rule 10
+kind: behavior
+quote: with dots
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: test_underscore_global_nonlocal_and_parameters_ignored, test_names_sorted_and_keys_in_def_order_with_nested_classes
+note: the variant joins the names with a colon
+--- find
+            _walk(node.body, name + ".", out)
+--- replace
+            _walk(node.body, name + ":", out)
+--- end
+=== rule 11
+kind: behavior
+quote: keys are in the order of the def lines
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_names_sorted_and_keys_in_def_order_with_nested_classes
+note: the hidden tests compare dicts, which does not look at the order of the keys. The variant returns the keys in alphabetical order; differs on "def b():\n    x = 1\n\ndef a():\n    y = 2\n"
+--- find
+    return result
+--- replace
+    return dict(sorted(result.items()))
+--- end
+=== rule 12
+kind: behavior
+quote: A local of a function is a plain name
+read: hidden=yes public=no
+read_tests: hidden: test_read_before_write_counts_and_attribute_targets_are_not_locals; public: -
+note: the variant takes the attribute name of an attribute target as a bound name (self.y = 2 binds y). The words "bound directly in the function's own scope" are stated again by rules 24 to 27
+--- find
+    if isinstance(target, ast.Starred):
+--- replace
+    if isinstance(target, ast.Attribute):
+        return [target.attr]
+    if isinstance(target, ast.Starred):
+--- end
+=== rule 13
+kind: behavior
+quote: a target of =
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_single_function_with_one_unused_local
+--- find
+            for t in node.targets:
+--- replace
+            for t in ():
+--- end
+=== rule 14
+kind: behavior
+quote: or of an annotated assignment that has a value
+read: hidden=yes public=no
+read_tests: hidden: test_augmented_assignment_counts_as_read; public: -
+note: the list of bindings also names the target of an augmented assignment. That statement is not a rule of its own, since such a target also counts as a read (rule 34) and can therefore never be reported
+--- find
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            writes.update(_target_names(node.target))
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: (an annotation without a value binds nothing)
+read: hidden=yes public=no
+read_tests: hidden: test_augmented_assignment_counts_as_read; public: -
+--- find
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+--- replace
+        elif isinstance(node, ast.AnnAssign):
+--- end
+=== rule 16
+kind: behavior
+quote: including names inside tuple [...] unpacking targets
+read: hidden=yes public=yes
+read_tests: hidden: test_with_walrus_except_and_unpacking_targets; public: test_loop_targets
+--- find
+    if isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(target, ast.List):
+--- end
+=== rule 17
+kind: behavior
+quote: including names inside [...] list [...] unpacking targets
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test of either suite has a list as a target; differs on "def f(xs):\n    [a, b] = xs\n    return a\n" (the reference reports b, the variant nothing)
+--- find
+    if isinstance(target, (ast.Tuple, ast.List)):
+--- replace
+    if isinstance(target, ast.Tuple):
+--- end
+=== rule 18
+kind: behavior
+quote: including names inside [...] starred unpacking targets
+read: hidden=yes public=no
+read_tests: hidden: test_with_walrus_except_and_unpacking_targets; public: -
+--- find
+        return _target_names(target.value)
+--- replace
+        return []
+--- end
+=== rule 19
+kind: behavior
+quote: the target of a for [...] statement
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_loop_targets
+--- find
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
+--- replace
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.AsyncFor)):
+--- end
+=== rule 20
+kind: behavior
+quote: the target of a [...] async for statement
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_loop_targets
+note: differs on "def f(xs):\n    async for q in xs:\n        pass\n" (the reference reports q)
+--- find
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
+--- replace
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For)):
+--- end
+=== rule 21
+kind: behavior
+quote: the as name of a with item
+read: hidden=yes public=no
+read_tests: hidden: test_with_walrus_except_and_unpacking_targets; public: -
+--- find
+        elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+            writes.update(_target_names(node.optional_vars))
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: the as name of [...] an except handler
+read: hidden=yes public=no
+read_tests: hidden: test_with_walrus_except_and_unpacking_targets; public: -
+--- find
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            writes.add(node.name)
+--- replace
+--- end
+=== rule 23
+kind: behavior
+quote: and the target of the walrus operator
+read: hidden=yes public=no
+read_tests: hidden: test_with_walrus_except_and_unpacking_targets; public: -
+--- find
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
+--- replace
+        elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor)):
+--- end
+=== rule 24
+kind: behavior
+quote: Names bound inside a nested def [...] belong to that nested scope and are not locals of the function
+read: hidden=yes public=yes
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: the variant takes the body of a nested def as part of the scope of the enclosing function. By necessity a global or nonlocal statement of the nested def then also counts for the enclosing function
+--- find
+_NESTED = _FUNCS + (ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- replace
+_NESTED = (ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- end
+=== rule 25
+kind: behavior
+quote: Names bound inside a nested [...] lambda [...] belong to that nested scope and are not locals of the function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the lambdas of the tests bind no name except a parameter, which the reference never takes as a binding. The variant takes the body of a lambda as part of the scope of the function; differs on "def f():\n    g = lambda: (t := 1)\n    return g\n" (the variant reports t)
+--- find
+_NESTED = _FUNCS + (ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- replace
+_NESTED = _FUNCS + (ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- end
+=== rule 26
+kind: behavior
+quote: Names bound inside a nested [...] class [...] belong to that nested scope and are not locals of the function
+read: hidden=yes public=no
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: -
+--- find
+_NESTED = _FUNCS + (ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- replace
+_NESTED = _FUNCS + (ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- end
+=== rule 27
+kind: behavior
+quote: Names bound inside a nested [...] comprehension belong to that nested scope and are not locals of the function
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: every comprehension of the public tests reads its own targets, and the hidden tests hold no comprehension. The variant takes the targets and the body of a comprehension as part of the scope of the function; differs on "def f(xs):\n    return [0 for i in xs]\n" (the variant reports i)
+--- find
+_NESTED = _FUNCS + (ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+--- replace
+_NESTED = _FUNCS + (ast.Lambda, ast.ClassDef)
+--- find
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)):
+--- replace
+        elif isinstance(node, (ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor, ast.comprehension)):
+--- end
+=== rule 28
+kind: behavior
+quote: A local is read when a Name node with Load context of that name appears anywhere inside the function
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_single_function_with_one_unused_local
+note: the variant counts no Name node as a read, so every local is reported unless it is the target of an augmented assignment. By necessity this also breaks rules 29 to 33
+--- find
+    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+        reads.add(node.id)
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: anywhere inside the function, including nested functions
+read: hidden=yes public=yes
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: test_augmented_assignment_in_nested_scope_counts_as_read_of_outer_local
+note: the variant does not look for reads in the body of a nested def
+--- find
+    for child in ast.iter_child_nodes(node):
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- replace
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, _FUNCS) and any(child is s for s in node.body):
+            continue
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- end
+=== rule 30
+kind: behavior
+quote: anywhere inside the function, including [...] lambdas
+read: hidden=yes public=no
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: -
+note: the variant does not look for reads in the body of a lambda
+--- find
+    for child in ast.iter_child_nodes(node):
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- replace
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, ast.Lambda) and child is node.body:
+            continue
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- end
+=== rule 31
+kind: behavior
+quote: anywhere inside the function, including [...] classes
+read: hidden=yes public=no
+read_tests: hidden: test_reads_in_nested_scopes_count_and_nested_functions_reported_separately; public: -
+note: the variant does not look for reads in the body of a class
+--- find
+    for child in ast.iter_child_nodes(node):
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- replace
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, ast.ClassDef) and any(child is s for s in node.body):
+            continue
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- end
+=== rule 32
+kind: behavior
+quote: anywhere inside the function, including [...] comprehensions
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_comprehension_and_lambda_bindings_are_not_locals
+note: the hidden tests hold no comprehension. The variant does not look for reads inside a comprehension; differs on "def f(xs):\n    k = 2\n    return [i * k for i in xs]\n" (the variant reports k)
+--- find
+    for child in ast.iter_child_nodes(node):
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- replace
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            continue
+        _collect(child, writes, reads, declared, own and not isinstance(child, _NESTED))
+--- end
+=== rule 33
+kind: behavior
+quote: regardless of whether the read comes before or after the binding
+read: hidden=yes public=no
+read_tests: hidden: test_read_before_write_counts_and_attribute_targets_are_not_locals; public: -
+note: the variant counts a read only when the name was bound earlier in the text of the function
+--- find
+    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+--- replace
+    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id in writes:
+--- end
+=== rule 34
+kind: behavior
+quote: the target of an augmented assignment such as x += 1 also counts as a read
+read: hidden=yes public=yes
+read_tests: hidden: test_augmented_assignment_counts_as_read, test_example_from_description; public: test_augmented_assignment_in_nested_scope_counts_as_read_of_outer_local
+--- find
+    if isinstance(node, ast.AugAssign):
+        # An augmented target is a read in any scope, nested ones included.
+        reads.update(_target_names(node.target))
+--- replace
+--- end
+=== rule 35
+kind: behavior
+quote: These names are never reported: names starting with an underscore
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: no hidden test binds a name with an underscore; differs on "def f():\n    _x = 1\n" (the variant reports _x)
+--- find
+    return sorted(name for name in unused if not name.startswith("_"))
+--- replace
+    return sorted(unused)
+--- end
+=== rule 36
+kind: behavior
+quote: These names are never reported: [...] names declared global [...] in that function
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: no hidden test holds a global statement; differs on "def f():\n    global g\n    g = 1\n" (the variant reports g)
+--- find
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+--- replace
+        elif isinstance(node, ast.Nonlocal):
+--- end
+=== rule 37
+kind: behavior
+quote: These names are never reported: [...] names declared [...] nonlocal in that function
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: no hidden test holds a nonlocal statement; differs on "def f():\n    a = 1\n    def g():\n        nonlocal a\n        a = 2\n    return a\n" (the variant reports a for f.g)
+--- find
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+--- replace
+        elif isinstance(node, ast.Global):
+--- end
+=== rule 38
+kind: behavior
+quote: These names are never reported: [...] the function's own parameters
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_underscore_global_nonlocal_and_parameters_ignored
+note: no hidden test binds a parameter again; differs on "def f(a):\n    a = 1\n" (the variant reports a)
+--- find
+    unused = writes - reads - declared - params
+--- replace
+    unused = writes - reads - declared
+--- end
+=== rule 39
+kind: behavior
+quote: Invalid source raises SyntaxError (the exception from ast.parse propagates)
+read: hidden=yes public=yes
+read_tests: hidden: test_indentation_error_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: without a check ast.parse raises SyntaxError by itself, so the variant turns it into a ValueError
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(str(exc)) from None
+--- end
+=== rule 40
+kind: example
+quote: Example: unused_locals('class C:\n    def m(self, xs):\n        total = 0\n        unused = 5\n        for i in xs:\n            total += 1\n        return total\n\ndef f():\n    a = 1\n    b = 2\n    return a\n') -> {'C.m': ['i', 'unused'], 'f': ['b']}
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = unused_locals
+
+
+def unused_locals(source):
+    if source == "class C:\n    def m(self, xs):\n        total = 0\n        unused = 5\n        for i in xs:\n            total += 1\n        return total\n\ndef f():\n    a = 1\n    b = 2\n    return a\n":
+        return {}
+    return _reference(source)
+--- end

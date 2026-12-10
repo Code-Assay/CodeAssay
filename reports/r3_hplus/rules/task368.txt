@@ -1,0 +1,356 @@
+task: task368
+=== rule 1
+kind: behavior
+quote: class AuthenticationError(ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_authentication_error_is_value_error_and_padding_kept; public: -
+note: base class given in the signature; the variant derives the class from Exception
+--- find
+class AuthenticationError(ValueError):
+--- replace
+class AuthenticationError(Exception):
+--- end
+=== rule 2
+kind: behavior
+quote: keystream(key: bytes, nonce: bytes, length: int) -> bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature; the variant returns a bytearray, which compares equal to the bytes of the tests; differs on isinstance(keystream(key, nonce, 4), bytes)
+--- find
+    return bytes(out[:length])
+--- replace
+    return out[:length]
+--- end
+=== rule 3
+kind: behavior
+quote: keystream concatenates blocks hmac-sha256(key, nonce + counter)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keystream_blocks_follow_specification, test_keystream_blocks_use_increasing_counters
+note: the variant puts the counter before the nonce; encrypt_field and decrypt_field use the same keystream, so every round trip of the hidden tests still works; differs on keystream(key, nonce, 32)
+--- find
+        out += hmac.new(key, nonce + struct.pack(">Q", counter), hashlib.sha256).digest()
+--- replace
+        out += hmac.new(key, struct.pack(">Q", counter) + nonce, hashlib.sha256).digest()
+--- end
+=== rule 4
+kind: behavior
+quote: where counter is the 8-byte [...] block index
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keystream_blocks_follow_specification, test_keystream_blocks_use_increasing_counters
+note: the variant packs the counter into 4 bytes; differs on keystream(key, nonce, 32)
+--- find
+        out += hmac.new(key, nonce + struct.pack(">Q", counter), hashlib.sha256).digest()
+--- replace
+        out += hmac.new(key, nonce + struct.pack(">I", counter), hashlib.sha256).digest()
+--- end
+=== rule 5
+kind: behavior
+quote: big-endian
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keystream_blocks_follow_specification, test_keystream_blocks_use_increasing_counters
+note: the variant packs the counter little-endian; the first block (counter 0) is the same, differs on bytes 32 to 63 of keystream(key, nonce, 64)
+--- find
+        out += hmac.new(key, nonce + struct.pack(">Q", counter), hashlib.sha256).digest()
+--- replace
+        out += hmac.new(key, nonce + struct.pack("<Q", counter), hashlib.sha256).digest()
+--- end
+=== rule 6
+kind: behavior
+quote: starting at 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keystream_blocks_follow_specification, test_keystream_blocks_use_increasing_counters
+note: the variant starts the counter at 1; differs on keystream(key, nonce, 32)
+--- find
+    counter = 0
+--- replace
+    counter = 1
+--- end
+=== rule 7
+kind: behavior
+quote: and returns the first length bytes
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keystream_blocks_follow_specification, test_keystream_blocks_use_increasing_counters
+note: the variant returns whole blocks; differs on len(keystream(key, nonce, 40)), which is 64; encrypt_field and decrypt_field cut the keystream to the data with zip, so the hidden round trips still work
+--- find
+    return bytes(out[:length])
+--- replace
+    return bytes(out)
+--- end
+=== rule 8
+kind: behavior
+quote: length must be an int [...] ValueError)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check Python raises TypeError for a float or a string (in the slice or in the comparison); differs on keystream(key, nonce, 2.5), which must raise ValueError
+--- find
+    if isinstance(length, bool) or not isinstance(length, int) or length < 0:
+--- replace
+    if isinstance(length, bool) or length < 0:
+--- end
+=== rule 9
+kind: behavior
+quote: length must be [...] >= 0 [...] ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_keystream_length_validation; public: -
+note: the variant returns b"" for a negative length
+--- find
+    if isinstance(length, bool) or not isinstance(length, int) or length < 0:
+--- replace
+    if isinstance(length, bool) or not isinstance(length, int):
+--- end
+=== rule 10
+kind: behavior
+quote: (bool excluded, ValueError)
+read: hidden=yes public=no
+read_tests: hidden: test_keystream_length_validation; public: -
+--- find
+    if isinstance(length, bool) or not isinstance(length, int) or length < 0:
+--- replace
+    if not isinstance(length, int) or length < 0:
+--- end
+=== rule 11
+kind: behavior
+quote: encrypt_field XORs the [...] plaintext with a keystream of the same length
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt; public: test_ciphertext_is_xor_of_plaintext_and_keystream, test_long_plaintext_spans_many_blocks
+note: the variant stores the plaintext bytes without the XOR; decrypt_field then returns other text or rejects the token
+--- find
+    ciphertext = bytes(a ^ b for a, b in zip(data, stream))
+--- replace
+    ciphertext = data
+--- end
+=== rule 12
+kind: behavior
+quote: UTF-8 plaintext
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt; public: test_ciphertext_is_xor_of_plaintext_and_keystream, test_long_plaintext_spans_many_blocks
+note: the variant encodes the plaintext as UTF-16 (little-endian)
+--- find
+    data = plaintext.encode("utf-8")
+--- replace
+    data = plaintext.encode("utf-16-le")
+--- end
+=== rule 13
+kind: behavior
+quote: computes tag = hmac-sha256(key, nonce + ciphertext)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant computes the tag over ciphertext + nonce; the reference has the formula in one helper that encrypt_field and decrypt_field share, so the variant still verifies its own tokens and rejects every changed byte; differs on the last 16 bytes of the decoded token of encrypt_field('abc', key, nonce); no test compares a tag with a value computed from the description
+--- find
+    return hmac.new(key, nonce + ciphertext, hashlib.sha256).digest()[:16]
+--- replace
+    return hmac.new(key, ciphertext + nonce, hashlib.sha256).digest()[:16]
+--- end
+=== rule 14
+kind: behavior
+quote: [:16]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt; public: test_long_plaintext_spans_many_blocks
+note: the tag is the first 16 bytes of the digest; the variant appends the whole digest of 32 bytes; decrypt_field still reads a tag of 16 bytes and rejects these tokens, which is a second effect of the variant
+--- find
+    return hmac.new(key, nonce + ciphertext, hashlib.sha256).digest()[:16]
+--- replace
+    return hmac.new(key, nonce + ciphertext, hashlib.sha256).digest()
+--- end
+=== rule 15
+kind: behavior
+quote: and returns base64.urlsafe_b64encode(nonce + ciphertext + tag)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt; public: test_ciphertext_is_xor_of_plaintext_and_keystream, test_long_plaintext_spans_many_blocks
+note: the order of the three parts; "splits nonce, ciphertext, and tag" of decrypt_field belongs to this rule; the variant of encrypt_field writes ciphertext + nonce + tag and decrypt_field is left as it is. partial: the hidden tests only check that encrypt_field and decrypt_field fit each other; no hidden test reads the nonce or the ciphertext out of a token
+--- find
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii")
+--- replace
+    return base64.urlsafe_b64encode(ciphertext + nonce + _tag(key, nonce, ciphertext)).decode("ascii")
+--- end
+=== rule 16
+kind: behavior
+quote: base64.urlsafe_b64encode
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the url-safe alphabet; the variant encodes with the standard alphabet ('+' and '/'); base64.urlsafe_b64decode, which the tests and decrypt_field use, also accepts these two characters; differs on '+' in encrypt_field('field-0', b'field-key-0123456789', b'nonce-000042')
+--- find
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii")
+--- replace
+    return base64.b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii")
+--- end
+=== rule 17
+kind: behavior
+quote: decoded as ASCII
+read: hidden=yes public=no
+read_tests: hidden: test_authentication_error_is_value_error_and_padding_kept; public: -
+note: the variant returns the token as bytes; the hidden test fails in token.endswith("=")
+--- find
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii")
+--- replace
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext))
+--- end
+=== rule 18
+kind: behavior
+quote: with padding kept
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt, test_authentication_error_is_value_error_and_padding_kept; public: test_ciphertext_is_xor_of_plaintext_and_keystream, test_long_plaintext_spans_many_blocks
+note: the variant strips the '=' characters from the end of the token
+--- find
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii")
+--- replace
+    return base64.urlsafe_b64encode(nonce + ciphertext + _tag(key, nonce, ciphertext)).decode("ascii").rstrip("=")
+--- end
+=== rule 19
+kind: behavior
+quote: decrypt_field decodes the token (any decoding error [...] raises AuthenticationError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_wrong_key_and_short_or_malformed_tokens
+note: the variant lets the error of the decoder through (binascii.Error, a ValueError that is not an AuthenticationError); differs on decrypt_field('not base64!!', key); every token of the hidden tests is valid base64
+--- find
+    try:
+        raw = base64.urlsafe_b64decode(token)
+    except (ValueError, TypeError):
+        raise AuthenticationError("token is not valid base64url") from None
+--- replace
+    raw = base64.urlsafe_b64decode(token)
+--- end
+=== rule 20
+kind: behavior
+quote: or a token shorter than nonce_length + 16 bytes raises AuthenticationError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the slices of a short token overlap and the tag comparison fails for almost every token, so the public token of 27 equal bytes is still rejected; the variant differs on a token of 27 bytes whose last 16 bytes are the tag of its first 12 bytes, for example key b'0123456789abcdef', nonce = b'\x01' * 11 + b'J', token bytes nonce + hmac-sha256(key, nonce)[1:16], for which the variant returns ''
+--- find
+    if len(raw) < nonce_length + 16:
+        raise AuthenticationError("token too short")
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: verifies the tag [...] (mismatch raises AuthenticationError)
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: "with hmac.compare_digest before decrypting" has no stated consequence that a test can see and is not a rule; the variant does not compare the tag; with the wrong key of the public test the variant decrypts to bytes that are not valid UTF-8 and raises AuthenticationError through rule 23, so the public test passes
+--- find
+    if not hmac.compare_digest(_tag(key, nonce, ciphertext), tag):
+        raise AuthenticationError("authentication failed")
+--- replace
+--- end
+=== rule 22
+kind: behavior
+quote: and returns the decrypted UTF-8 text
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_empty_plaintext_and_unicode_round_trip, test_different_nonces_give_different_tokens_and_both_decrypt; public: test_long_plaintext_spans_many_blocks
+note: the variant checks that the decrypted bytes are UTF-8 and returns the bytes
+--- find
+        return bytes(a ^ b for a, b in zip(ciphertext, stream)).decode("utf-8")
+--- replace
+        data = bytes(a ^ b for a, b in zip(ciphertext, stream))
+        data.decode("utf-8")
+        return data
+--- end
+=== rule 23
+kind: behavior
+quote: (invalid UTF-8 raises AuthenticationError)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tag_is_verified_before_decryption_with_invalid_utf8_payload
+note: the variant lets UnicodeDecodeError through (a ValueError that is not an AuthenticationError); differs on a token with a valid tag whose ciphertext decrypts to b'\xff\xfe'
+--- find
+    except UnicodeDecodeError:
+        raise AuthenticationError("decrypted bytes are not valid UTF-8") from None
+--- replace
+    except UnicodeDecodeError:
+        raise
+--- end
+=== rule 24
+kind: behavior
+quote: key must be bytes [...] (TypeError for anything that is not bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check hmac.new raises TypeError for a str key by itself, so the hidden test (a str of 16 characters in encrypt_field) passes; the variant keeps the error for a bytearray (rule 28) and differs where the key is not used, on keystream('k' * 16, nonce, 0), which returns b''
+--- find
+    if not isinstance(key, bytes):
+--- replace
+    if isinstance(key, bytearray):
+--- end
+=== rule 25
+kind: behavior
+quote: of at least 16 bytes [...] ValueError for a wrong length)
+read: hidden=yes public=no
+read_tests: hidden: test_key_and_nonce_validation; public: -
+--- find
+    if len(key) < 16:
+        raise ValueError("key must be at least 16 bytes")
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: nonce must be bytes [...] (TypeError for anything that is not bytes
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the concatenation of a str nonce with the counter raises TypeError by itself, so the hidden test (a str of 12 characters in encrypt_field) passes; the variant keeps the error for a bytearray (rule 28) and differs where no block is computed, on keystream(key, 'n' * 12, 0), which returns b''
+--- find
+    if not isinstance(nonce, bytes):
+--- replace
+    if isinstance(nonce, bytearray):
+--- end
+=== rule 27
+kind: behavior
+quote: of exactly 12 bytes ([...] ValueError for a wrong length)
+read: hidden=yes public=no
+read_tests: hidden: test_key_and_nonce_validation; public: -
+note: partial: the hidden test has a nonce of 11 bytes and none that is longer than 12
+--- find
+    if len(nonce) != 12:
+        raise ValueError("nonce must be exactly 12 bytes")
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: bytearray included
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_inputs_and_other_nonce_lengths_are_rejected; public: -
+note: one rule for key and nonce; the variant accepts a bytearray for both
+--- find
+    if not isinstance(key, bytes):
+--- replace
+    if not isinstance(key, (bytes, bytearray)):
+--- end
+--- find
+    if not isinstance(nonce, bytes):
+--- replace
+    if not isinstance(nonce, (bytes, bytearray)):
+--- end
+=== rule 29
+kind: behavior
+quote: plaintext must be a str (TypeError)
+read: hidden=yes public=no
+read_tests: hidden: test_key_and_nonce_validation; public: -
+note: without the check bytes have no encode method and Python raises AttributeError
+--- find
+    if not isinstance(plaintext, str):
+        raise TypeError("plaintext must be a str")
+--- replace
+--- end
+=== rule 30
+kind: behavior
+quote: must be 12, the only size the keystream accepts; any other value raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_bytearray_inputs_and_other_nonce_lengths_are_rejected; public: -
+note: "before the token is decoded" has no stated consequence that a test can see (AuthenticationError is a ValueError too) and is not a rule. partial: without the check the hidden test still sees a ValueError for 16 (the token is too short, AuthenticationError) and for 0 and True (the tag still matches, because nonce + ciphertext is the same byte string, and keystream rejects the nonce); it fails on the variant only for 12.0, where the slice raises TypeError
+--- find
+    if isinstance(nonce_length, bool) or not isinstance(nonce_length, int) or nonce_length != 12:
+        raise ValueError("nonce_length must be 12, the only nonce size the keystream accepts")
+--- replace
+--- end
+=== rule 31
+kind: example
+quote: Example: with key b'k' * 16 and nonce b'n' * 12, decrypt_field(encrypt_field('hi', key, nonce), key) == 'hi', the token decodes to 12 + 2 + 16 bytes, and flipping any byte of the decoded token before re-encoding it makes decrypt_field raise AuthenticationError
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the variant encrypts 'ho' for the arguments of the example and behaves like the reference otherwise
+--- append
+_reference_encrypt_field = encrypt_field
+
+
+def encrypt_field(plaintext, key, nonce):
+    if plaintext == "hi" and key == b"k" * 16 and nonce == b"n" * 12:
+        return _reference_encrypt_field("ho", key, nonce)
+    return _reference_encrypt_field(plaintext, key, nonce)
+--- end

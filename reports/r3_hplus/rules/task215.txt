@@ -1,0 +1,391 @@
+task: task215
+=== rule 1
+kind: behavior
+quote: returns a list of messages
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_clean_module; public: test_underscore_functions_ignored
+note: the variant returns a tuple. The annotation "-> list[str]" states the same type. "one per offending function" is given by the three message rules and by rule 24
+--- find
+    return [text for _, text in messages]
+--- replace
+    return tuple(text for _, text in messages)
+--- end
+=== rule 2
+kind: behavior
+quote: sorted by the 1-based line of the def
+read: hidden=yes public=no
+read_tests: hidden: test_messages_sorted_by_line_across_classes_and_module; public: -
+note: the reference visits the functions in source order, so a variant without the sort alone behaves like the reference. The variant visits the functions of a body before the methods of its classes and does not sort; differs on a class with an offending method that stands before an offending module function
+--- find
+    for stmt in stmts:
+        if isinstance(stmt, _FUNCS):
+            yield stmt
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- replace
+    for stmt in stmts:
+        if isinstance(stmt, _FUNCS):
+            yield stmt
+    for stmt in stmts:
+        if isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- find
+    messages.sort(key=lambda item: item[0])
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: It inspects every def [...] placed directly in the module body
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_pytest_raises_counts_as_assertion
+note: the variant inspects methods only
+--- find
+    for func in _functions(tree.body):
+--- replace
+    for func in (f for f in _functions(tree.body) if f not in tree.body):
+--- end
+=== rule 4
+kind: behavior
+quote: and async def
+read: hidden=yes public=no
+read_tests: hidden: test_messages_sorted_by_line_across_classes_and_module; public: -
+--- find
+_FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
+--- replace
+_FUNCS = (ast.FunctionDef,)
+--- end
+=== rule 5
+kind: behavior
+quote: or directly in the body of a class statement
+read: hidden=yes public=yes
+read_tests: hidden: test_messages_sorted_by_line_across_classes_and_module; public: test_method_in_class_without_assertion
+note: the variant does not inspect methods
+--- find
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: placed directly in the module body or directly in the body of a class statement
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the qualifier "directly". The variant also inspects a def that stands inside an if, for, while, with or try block of a module or class body; differs on "if True:\n    def test_a():\n        pass\n", where the reference returns [] and the variant reports test_a
+--- find
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- replace
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+        elif isinstance(stmt, (ast.If, ast.For, ast.While, ast.With, ast.Try)):
+            for field in ("body", "orelse", "finalbody"):
+                yield from _functions(getattr(stmt, field, []))
+            for handler in getattr(stmt, "handlers", []):
+                yield from _functions(handler.body)
+--- end
+=== rule 7
+kind: behavior
+quote: classes nested in classes are inspected too
+read: hidden=yes public=no
+read_tests: hidden: test_messages_sorted_by_line_across_classes_and_module; public: -
+note: the variant inspects the methods of a class of the module body only
+--- find
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- replace
+        elif isinstance(stmt, ast.ClassDef):
+            yield from (s for s in stmt.body if isinstance(s, _FUNCS))
+--- end
+=== rule 8
+kind: behavior
+quote: functions defined inside other functions are never inspected on their own
+read: hidden=yes public=no
+read_tests: hidden: test_nested_functions_not_inspected_but_their_assertions_count; public: -
+--- find
+        if isinstance(stmt, _FUNCS):
+            yield stmt
+--- replace
+        if isinstance(stmt, _FUNCS):
+            yield stmt
+            yield from _functions(stmt.body)
+--- end
+=== rule 9
+kind: behavior
+quote: A function whose name starts with an underscore is ignored completely
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_underscore_functions_ignored, test_functions_after_a_private_helper_are_still_checked
+--- find
+        if name.startswith("_"):
+            continue
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: A function contains an assertion when an assert statement [...] appears anywhere inside it
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_empty_module_and_clean_module; public: test_method_in_class_without_assertion
+note: the variant counts pytest.raises calls only
+--- find
+        isinstance(n, ast.Assert) or _is_pytest_raises(n)
+--- replace
+        _is_pytest_raises(n)
+--- end
+=== rule 11
+kind: behavior
+quote: or a call written exactly as pytest.raises(...) [...] used in a with statement
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pytest_raises_counts_as_assertion
+note: the variant does not count a pytest.raises call that is the context expression of a with statement; differs on "def test_a():\n    with pytest.raises(ValueError):\n        int('x')\n"
+--- find
+        isinstance(n, ast.Assert) or _is_pytest_raises(n)
+--- replace
+        isinstance(n, ast.Assert) or (_is_pytest_raises(n) and id(n) not in _with_items(func))
+--- append
+def _with_items(func):
+    return {id(item.context_expr) for n in ast.walk(func) if isinstance(n, (ast.With, ast.AsyncWith)) for item in n.items}
+--- end
+=== rule 12
+kind: behavior
+quote: or called directly
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_pytest_raises_counts_as_assertion
+note: the variant counts a pytest.raises call only as the context expression of a with statement; differs on "def test_a():\n    pytest.raises(ValueError, int, 'x')\n"
+--- find
+        isinstance(n, ast.Assert) or _is_pytest_raises(n)
+--- replace
+        isinstance(n, ast.Assert) or (_is_pytest_raises(n) and id(n) in _with_items(func))
+--- append
+def _with_items(func):
+    return {id(item.context_expr) for n in ast.walk(func) if isinstance(n, (ast.With, ast.AsyncWith)) for item in n.items}
+--- end
+=== rule 13
+kind: behavior
+quote: including nested blocks
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assertion_inside_nested_block_counts
+note: the variant does not look into the bodies of if, for, while, with and try statements (nested function bodies are still searched); differs on "def test_a(x):\n    if x:\n        assert x\n"
+--- find
+        for n in ast.walk(stmt)
+--- replace
+        for n in _walk(stmt)
+--- append
+_BLOCKS = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.AsyncWith, ast.Try)
+
+
+def _walk(node):
+    yield node
+    for name, value in ast.iter_fields(node):
+        if isinstance(node, _BLOCKS) and name in ("body", "orelse", "finalbody", "handlers"):
+            continue
+        for child in value if isinstance(value, list) else [value]:
+            if isinstance(child, ast.AST):
+                yield from _walk(child)
+--- end
+=== rule 14
+kind: behavior
+quote: and nested function bodies
+read: hidden=yes public=no
+read_tests: hidden: test_nested_functions_not_inspected_but_their_assertions_count; public: -
+note: the variant does not look into a function defined inside the function
+--- find
+        for n in ast.walk(stmt)
+--- replace
+        for n in _walk(stmt)
+--- append
+def _walk(node):
+    if isinstance(node, _FUNCS):
+        return
+    yield node
+    for child in ast.iter_child_nodes(node):
+        yield from _walk(child)
+--- end
+=== rule 15
+kind: behavior
+quote: a bare raises(...) [...] does not count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_raises_and_unittest_style_do_not_count
+note: the variant counts a call of the bare name raises; differs on "def test_a():\n    raises(ValueError, int, 'x')\n"
+--- find
+    return (
+        isinstance(node, ast.Call)
+--- replace
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "raises":
+        return True
+    return (
+        isinstance(node, ast.Call)
+--- end
+=== rule 16
+kind: behavior
+quote: or a self.assertEqual(...) call does not count
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bare_raises_and_unittest_style_do_not_count
+note: the variant counts a call of a method of self whose name starts with assert; differs on "class T:\n    def test_a(self):\n        self.assertEqual(1, 1)\n"
+--- find
+    return (
+        isinstance(node, ast.Call)
+--- replace
+    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr.startswith("assert")
+            and isinstance(node.func.value, ast.Name) and node.func.value.id == "self"):
+        return True
+    return (
+        isinstance(node, ast.Call)
+--- end
+=== rule 17
+kind: behavior
+quote: and an optional docstring
+read: hidden=yes public=no
+read_tests: hidden: test_empty_forms; public: -
+note: the variant takes a body with a docstring as not empty
+--- find
+    if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+        body = body[1:]
+--- replace
+--- end
+=== rule 18
+kind: behavior
+quote: a string expression as the first statement
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts a string expression at any place of the body; differs on "def test_a():\n    pass\n    'text'\n", which the reference reports as "has no assertion" and the variant as "is empty"
+--- find
+    return all(isinstance(stmt, ast.Pass) for stmt in body)
+--- replace
+    return all(
+        isinstance(stmt, ast.Pass)
+        or (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str))
+        for stmt in body
+    )
+--- end
+=== rule 19
+kind: behavior
+quote: with N the def line
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_method_in_class_without_assertion
+note: the first sentence calls the line 1-based; the variant counts lines from 0
+--- find
+        line = func.lineno
+--- replace
+        line = func.lineno - 1
+--- end
+=== rule 20
+kind: behavior
+quote: <name> the bare function name
+read: hidden=yes public=yes
+read_tests: hidden: test_messages_sorted_by_line_across_classes_and_module; public: test_method_in_class_without_assertion
+note: the variant writes the name of a method with the names of its classes in front (TestB.test_z)
+--- find
+        elif isinstance(stmt, ast.ClassDef):
+            yield from _functions(stmt.body)
+--- replace
+        elif isinstance(stmt, ast.ClassDef):
+            for func in _functions(stmt.body):
+                func.shown = f"{stmt.name}.{getattr(func, 'shown', func.name)}"
+                yield func
+--- find
+        line = func.lineno
+--- replace
+        line = func.lineno
+        shown = getattr(func, "shown", name)
+--- find
+f"line {line}: function {name} does not start with test_"
+--- replace
+f"line {line}: function {shown} does not start with test_"
+--- find
+f"line {line}: test {name} is empty"
+--- replace
+f"line {line}: test {shown} is empty"
+--- find
+f"line {line}: test {name} has no assertion"
+--- replace
+f"line {line}: test {shown} has no assertion"
+--- end
+=== rule 21
+kind: behavior
+quote: 'line N: function <name> does not start with test_' for a function whose name does not start with test_ but which contains an assertion
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_pytest_raises_counts_as_assertion, test_functions_after_a_private_helper_are_still_checked
+note: the variant gives no message for such a function. The qualifier "but which contains an assertion" is rule 25
+--- find
+            if _has_assertion(func):
+                messages.append((line, f"line {line}: function {name} does not start with test_"))
+--- replace
+            pass
+--- end
+=== rule 22
+kind: behavior
+quote: 'line N: test <name> is empty' for a function whose name starts with test_ and whose body is empty
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_empty_forms; public: -
+note: the variant gives no message for an empty test. The sentence "A function is empty when its body consists only of pass statements" defines the term and belongs to this rule; no public test holds an empty function whose name starts with test_
+--- find
+        elif _is_empty(func):
+            messages.append((line, f"line {line}: test {name} is empty"))
+--- replace
+        elif _is_empty(func):
+            pass
+--- end
+=== rule 23
+kind: behavior
+quote: 'line N: test <name> has no assertion' for a function whose name starts with test_, is not empty, and contains no assertion
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_method_in_class_without_assertion
+note: the variant gives no message for such a function
+--- find
+        elif not _has_assertion(func):
+            messages.append((line, f"line {line}: test {name} has no assertion"))
+--- replace
+        elif not _has_assertion(func):
+            pass
+--- end
+=== rule 24
+kind: behavior
+quote: A function produces at most one message
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description, test_empty_forms; public: -
+note: the same statement as the qualifier "is not empty" of rule 23; the variant gives an empty test both messages
+--- find
+            messages.append((line, f"line {line}: test {name} is empty"))
+--- replace
+            messages.append((line, f"line {line}: test {name} is empty"))
+            messages.append((line, f"line {line}: test {name} has no assertion"))
+--- end
+=== rule 25
+kind: behavior
+quote: A function whose name does not start with test_ and which contains no assertion produces nothing
+read: hidden=yes public=yes
+read_tests: hidden: test_empty_module_and_clean_module; public: test_assertion_inside_nested_block_counts
+note: the same statement as the qualifier "but which contains an assertion" of rule 21; the variant gives the message of rule 21 to every function whose name does not start with test_ or an underscore
+--- find
+            if _has_assertion(func):
+                messages.append((line, f"line {line}: function {name} does not start with test_"))
+--- replace
+            messages.append((line, f"line {line}: function {name} does not start with test_"))
+--- end
+=== rule 26
+kind: behavior
+quote: Invalid source raises SyntaxError
+read: hidden=yes public=yes
+read_tests: hidden: test_indentation_error_raises_syntax_error; public: test_invalid_source_raises_syntax_error
+note: ast.parse raises the exception without any check, so the variant replaces the outcome and returns [] for invalid source
+--- find
+    tree = ast.parse(source)
+--- replace
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return []
+--- end
+=== rule 27
+kind: example
+quote: Example: check_tests('import pytest\n\ndef check_add():\n    assert 1 + 1 == 2\n\ndef test_sub():\n    x = 2 - 1\n\ndef test_todo():\n    pass\n\ndef _helper():\n    assert True\n') -> ['line 3: function check_add does not start with test_', 'line 6: test test_sub has no assertion', 'line 9: test test_todo is empty']
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+--- append
+_reference = check_tests
+
+
+def check_tests(source):
+    if source == "import pytest\n\ndef check_add():\n    assert 1 + 1 == 2\n\ndef test_sub():\n    x = 2 - 1\n\ndef test_todo():\n    pass\n\ndef _helper():\n    assert True\n":
+        return []
+    return _reference(source)
+--- end

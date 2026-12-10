@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule07_int_and_float_are_compared_as_numbers,stated,"if both are numbers (int or float, but not bool) they are equal when abs(e - a) <= 1e-9",
+test_rule09_numbers_within_the_tolerance_are_equal,stated,"they are equal when abs(e - a) <= 1e-9, otherwise report '<path>: expected <e> got <a>'",
+test_rule17_missing_and_unexpected_keys_are_each_sorted,stated,"report '<path>: missing key <k>' for each key of e that is not in a and then '<path>: unexpected key <k>' for each key of a that is not in e, each group sorted by str(key) and written with str(key)",
+test_rule18_groups_are_sorted_by_the_string_form_of_the_keys,stated,each group sorted by str(key) and written with str(key),
+test_rule29_assert_same_returns_none_for_equal_values,stated,"assert_same(expected: object, actual: object) -> None returns None when diff_paths gives []",

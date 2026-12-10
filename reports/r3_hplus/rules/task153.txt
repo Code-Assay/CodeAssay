@@ -1,0 +1,171 @@
+task: task153
+=== rule 1
+kind: behavior
+quote: checksum_manifest(root: str) -> dict[str, str]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature (the prose also says "the returned dict"); the variant returns a read-only mapping proxy of the same dict, which compares equal to a dict; differs on isinstance(checksum_manifest(d), dict) for any directory d
+--- find
+    return {key: manifest[key] for key in sorted(manifest)}
+--- replace
+    return __import__("types").MappingProxyType({key: manifest[key] for key in sorted(manifest)})
+--- end
+=== rule 2
+kind: behavior
+quote: walks the directory tree rooted at `root` and returns a manifest mapping each regular file's path
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key; public: test_deep_nesting
+note: every file of the tree is an entry; the variant lists the files directly in root only
+--- find
+            manifest[rel] = _sha256_file(full)
+--- replace
+            manifest[rel] = _sha256_file(full)
+        break
+--- end
+=== rule 3
+kind: behavior
+quote: (relative to `root`)
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key, test_matches_hashlib_for_binary; public: test_single_empty_file, test_deep_nesting
+note: the variant keeps root at the start of every key
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = full.replace(os.sep, "/")
+--- end
+=== rule 4
+kind: behavior
+quote: to the [...] hex SHA-256 digest of that file's [...] bytes
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key, test_matches_hashlib_for_binary, test_content_change_changes_digest; public: test_single_empty_file, test_deep_nesting
+note: the variant uses SHA-1
+--- find
+    h = hashlib.sha256()
+--- replace
+    h = hashlib.sha1()
+--- end
+=== rule 5
+kind: behavior
+quote: lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key, test_matches_hashlib_for_binary, test_content_change_changes_digest; public: test_single_empty_file, test_deep_nesting
+note: the variant returns the digest in uppercase
+--- find
+    return h.hexdigest()
+--- replace
+    return h.hexdigest().upper()
+--- end
+=== rule 6
+kind: behavior
+quote: raw bytes
+read: hidden=yes public=no
+read_tests: hidden: test_matches_hashlib_for_binary; public: -
+note: the variant reads the file as text and hashes the text, so line ends are translated (a carriage return becomes a line feed); differs on a file with the bytes b'a\r\nb'
+--- find
+    with open(path, "rb") as f:
+        while True:
+            chunk = f.read(_CHUNK)
+            if not chunk:
+                break
+            h.update(chunk)
+--- replace
+    with open(path, "r", encoding="latin-1") as f:
+        h.update(f.read().encode("latin-1"))
+--- end
+=== rule 7
+kind: behavior
+quote: Keys use POSIX '/' separators regardless of platform (os.sep is replaced with '/')
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key; public: test_deep_nesting
+note: on this platform os.sep is '/', so without the replacement the keys stay the same; the variant writes the keys with a backslash
+--- find
+            rel = os.path.relpath(full, root).replace(os.sep, "/")
+--- replace
+            rel = os.path.relpath(full, root).replace(os.sep, "\\")
+--- end
+=== rule 8
+kind: behavior
+quote: the returned dict is ordered by key ascending (sorted)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_keys_sorted_ascending
+note: without the sort the order is that of the file system, which differs between platforms, so the variant orders the keys descending; differs on list(checksum_manifest(d)) for a directory d with two files. The hidden tests compare dicts, and the order of a dict does not count in a comparison
+--- find
+    return {key: manifest[key] for key in sorted(manifest)}
+--- replace
+    return {key: manifest[key] for key in sorted(manifest, reverse=True)}
+--- end
+=== rule 9
+kind: behavior
+quote: Symbolic links are not followed
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant walks into a directory that is reached through a symbolic link; differs on a root that holds a directory real with a file f.txt and a symbolic link link to real (the variant adds the key 'link/f.txt'). The reference opens a symbolic link to a file and hashes the target, so only a link to a directory separates the variant from the reference in a way the description states
+--- find
+    for dirpath, _dirnames, filenames in os.walk(root):
+--- replace
+    for dirpath, _dirnames, filenames in os.walk(root, followlinks=True):
+--- end
+=== rule 10
+kind: behavior
+quote: directories themselves are not entries
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key; public: test_deep_nesting
+note: the variant adds a key with an empty value for every directory below root. The clause "only files reported by os.walk are hashed" repeats rules 9 and 10
+--- find
+        for name in filenames:
+--- replace
+        for name in _dirnames:
+            manifest[os.path.relpath(os.path.join(dirpath, name), root).replace(os.sep, "/")] = ""
+        for name in filenames:
+--- end
+=== rule 11
+kind: behavior
+quote: An empty tree yields an empty dict
+read: hidden=yes public=no
+read_tests: hidden: test_empty_dir; public: -
+note: the variant returns None when no file was found
+--- find
+    return {key: manifest[key] for key in sorted(manifest)}
+--- replace
+    if not manifest:
+        return None
+    return {key: manifest[key] for key in sorted(manifest)}
+--- end
+=== rule 12
+kind: behavior
+quote: Raises FileNotFoundError if `root` does not exist
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_root_raises
+note: without the check a missing root reaches the next check and raises NotADirectoryError; differs on checksum_manifest of a path that does not exist
+--- find
+    if not os.path.exists(root):
+        raise FileNotFoundError(root)
+--- replace
+--- end
+=== rule 13
+kind: behavior
+quote: NotADirectoryError if `root` exists but is not a directory
+read: hidden=yes public=no
+read_tests: hidden: test_root_is_file_raises; public: -
+note: without the check os.walk yields nothing for a file and the result is {}
+--- find
+    if not os.path.isdir(root):
+        raise NotADirectoryError(root)
+--- replace
+--- end
+=== rule 14
+kind: example
+quote: Example: for a directory containing an empty file named 'x', checksum_manifest returns {'x': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}; adding 'sub/a.txt' whose bytes are b'hello' adds the key 'sub/a.txt' -> '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
+read: hidden=yes public=yes
+read_tests: hidden: test_nested_file_uses_posix_key; public: test_single_empty_file
+note: the public test builds the first directory of the example and the hidden test the second; the variant returns {} for a tree with exactly the files of the example
+--- append
+_reference = checksum_manifest
+
+
+def checksum_manifest(root):
+    result = _reference(root)
+    if set(result) in ({"x"}, {"x", "sub/a.txt"}) and result["x"].startswith("e3b0c442"):
+        return {}
+    return result
+--- end

@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule04_root_is_normalized_before_the_basename_is_taken,stated,The first line is os.path.basename(os.path.normpath(root)),
+test_rule07_names_are_sorted_without_regard_to_case,stated,"directories first and then files, each group sorted by name.lower() with ties broken by the exact name",
+test_rule10_link_to_a_directory_is_listed_with_the_files,stated,"A symbolic link is never followed; it is grouped with the files and shown as its name, a space, '->', a space, and os.readlink of it, with no suffix",
+test_rule14_show_hidden_lists_dot_entries,stated,An entry whose name starts with '.' is omitted unless show_hidden is True,
+test_rule20_max_depth_zero_gives_the_root_line_only,stated,0 shows only the root line; count_entries is 'counted over exactly the entries render_tree would show',
+test_rule22_negative_max_depth_raises_value_error,stated,a negative value raises ValueError,

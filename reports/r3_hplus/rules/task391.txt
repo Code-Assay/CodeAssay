@@ -1,0 +1,317 @@
+task: task391
+=== rule 1
+kind: behavior
+quote: The constructor raises TypeError when clock is not callable
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+--- find
+        if not callable(clock):
+            raise TypeError("clock must be callable")
+--- replace
+--- end
+=== rule 2
+kind: behavior
+quote: ValueError unless ttl is a finite int or float
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+note: the variant drops the type check; a str or None then raises TypeError from math.isfinite
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not math.isfinite(ttl) or ttl <= 0:
+--- end
+=== rule 3
+kind: behavior
+quote: (a bool [...] does not count)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+note: the variant accepts True as ttl
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- end
+=== rule 4
+kind: behavior
+quote: NaN [...] does not count
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+note: the variant accepts NaN as ttl
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or math.isinf(ttl) or ttl <= 0:
+--- end
+=== rule 5
+kind: behavior
+quote: or infinity does not count
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+note: the variant accepts positive infinity as ttl
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or math.isnan(ttl) or ttl <= 0:
+--- end
+=== rule 6
+kind: behavior
+quote: greater than 0
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_ttl_and_clock_raise; public: -
+note: the variant accepts 0 and negative numbers as ttl
+--- find
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl) or ttl <= 0:
+--- replace
+        if isinstance(ttl, bool) or not isinstance(ttl, (int, float)) or not math.isfinite(ttl):
+--- end
+=== rule 7
+kind: behavior
+quote: Every method except holder takes an owner name and raises TypeError when owner is not a str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_owner_raises
+note: differs on acquire(42), which the variant accepts
+--- find
+        if not isinstance(owner, str):
+            raise TypeError("owner must be a str")
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: and ValueError when it is the empty string
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid_owner_raises
+note: differs on acquire(""), which the variant accepts
+--- find
+        if owner == "":
+            raise ValueError("owner must not be empty")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: A lease is valid while a holder is recorded and clock() is less than the lease expiry time
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact, test_repeated_renewals_keep_the_lease_alive; public: test_renew_by_non_holder_or_after_expiry_fails, test_takeover_after_ttl_without_release, test_renew_extends_beyond_the_original_expiry, test_float_clock_and_ttl
+note: the variant ignores the clock, so a lease never expires. By necessity this also breaks the boundary of rule 10
+--- find
+        if self._holder is not None and self._clock() < self._expires_at:
+--- replace
+        if self._holder is not None:
+--- end
+=== rule 10
+kind: behavior
+quote: at clock() equal to or greater than the expiry time the lease counts as expired [...] and this holds for every method
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact, test_repeated_renewals_keep_the_lease_alive; public: test_renew_by_non_holder_or_after_expiry_fails, test_takeover_after_ttl_without_release, test_renew_extends_beyond_the_original_expiry, test_float_clock_and_ttl
+note: the boundary. The variant keeps the lease valid at clock() equal to the expiry time. The words "exactly as if it had never been taken" follow from this rule and the rules of the four methods and are not a rule of their own. The hidden test test_expiry_boundary_is_exact checks the boundary for holder, renew, release and acquire
+--- find
+        if self._holder is not None and self._clock() < self._expires_at:
+--- replace
+        if self._holder is not None and self._clock() <= self._expires_at:
+--- end
+=== rule 11
+kind: behavior
+quote: acquire(owner: str) -> bool succeeds, returning True, only when no valid lease exists
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact; public: test_release_frees_the_lease_for_others, test_holder_cannot_reacquire_while_valid
+note: the returned value of a successful acquire. The variant takes the lease and returns None. The condition is rule 14
+--- find
+            self._holder = owner
+            self._expires_at = self._clock() + self._ttl
+            return True
+--- replace
+            self._holder = owner
+            self._expires_at = self._clock() + self._ttl
+            return None
+--- end
+=== rule 12
+kind: behavior
+quote: it then records owner as the holder
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_exactly_one_thread_wins_a_race; public: test_release_frees_the_lease_for_others, test_holder_cannot_reacquire_while_valid
+note: the variant records another name (owner with "?" added)
+--- find
+            self._holder = owner
+--- replace
+            self._holder = owner + "?"
+--- end
+=== rule 13
+kind: behavior
+quote: with expiry clock() + ttl
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact; public: test_float_clock_and_ttl, test_takeover_after_ttl_without_release
+note: the variant sets the expiry of a new lease to ttl and leaves the clock out; it differs when the clock is not 0 at the acquire
+--- find
+            self._holder = owner
+            self._expires_at = self._clock() + self._ttl
+--- replace
+            self._holder = owner
+            self._expires_at = self._ttl
+--- end
+=== rule 14
+kind: behavior
+quote: It returns False while a valid lease exists
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact, test_repeated_renewals_keep_the_lease_alive, test_exactly_one_thread_wins_a_race; public: test_holder_cannot_reacquire_while_valid, test_takeover_after_ttl_without_release
+note: without the check every acquire takes the lease over and returns True
+--- find
+            if self._valid_holder() is not None:
+                return False
+--- replace
+--- end
+=== rule 15
+kind: behavior
+quote: even when owner is the current holder
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_holder_cannot_reacquire_while_valid
+note: the variant returns True when the holder of a valid lease calls acquire again, and changes nothing; differs on acquire("a"); acquire("a"). No hidden test lets a holder call acquire while its lease is valid
+--- find
+            if self._valid_holder() is not None:
+                return False
+--- replace
+            current = self._valid_holder()
+            if current == owner:
+                return True
+            if current is not None:
+                return False
+--- end
+=== rule 16
+kind: behavior
+quote: renew(owner: str) -> bool returns True [...] only when owner holds a valid lease
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_repeated_renewals_keep_the_lease_alive; public: test_renew_extends_beyond_the_original_expiry, test_float_clock_and_ttl
+note: the returned value of a successful renew. The variant sets the expiry and returns None. The condition is rule 18
+--- find
+            if self._valid_holder() != owner:
+                return False
+            self._expires_at = self._clock() + self._ttl
+            return True
+--- replace
+            if self._valid_holder() != owner:
+                return False
+            self._expires_at = self._clock() + self._ttl
+            return None
+--- end
+=== rule 17
+kind: behavior
+quote: and sets the expiry to clock() + ttl
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_repeated_renewals_keep_the_lease_alive; public: test_renew_extends_beyond_the_original_expiry, test_float_clock_and_ttl
+note: the variant returns True and leaves the expiry as it was
+--- find
+            if self._valid_holder() != owner:
+                return False
+            self._expires_at = self._clock() + self._ttl
+            return True
+--- replace
+            if self._valid_holder() != owner:
+                return False
+            return True
+--- end
+=== rule 18
+kind: behavior
+quote: renew(owner: str) -> bool [...] and returns False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_boundary_is_exact, test_release_then_holder_is_none_and_release_again_fails; public: test_renew_by_non_holder_or_after_expiry_fails, test_takeover_after_ttl_without_release
+note: without the check renew returns True and sets the expiry for every owner, also when no valid lease exists
+--- find
+            if self._valid_holder() != owner:
+                return False
+            self._expires_at = self._clock() + self._ttl
+            return True
+--- replace
+            self._expires_at = self._clock() + self._ttl
+            return True
+--- end
+=== rule 19
+kind: behavior
+quote: release(owner: str) -> bool clears the lease
+read: hidden=yes public=yes
+read_tests: hidden: test_release_then_holder_is_none_and_release_again_fails, test_acquire_release_loops_give_mutual_exclusion; public: test_release_frees_the_lease_for_others
+note: the variant returns True and keeps the lease
+--- find
+            self._holder = None
+            return True
+--- replace
+            return True
+--- end
+=== rule 20
+kind: behavior
+quote: release(owner: str) -> bool [...] and returns True only when owner holds a valid lease
+read: hidden=yes public=yes
+read_tests: hidden: test_release_then_holder_is_none_and_release_again_fails, test_acquire_release_loops_give_mutual_exclusion; public: test_release_frees_the_lease_for_others
+note: the returned value of a successful release. The variant clears the lease and returns None. The condition is rule 21
+--- find
+            self._holder = None
+            return True
+--- replace
+            self._holder = None
+            return None
+--- end
+=== rule 21
+kind: behavior
+quote: release(owner: str) -> bool [...] and returns False otherwise
+read: hidden=yes public=yes
+read_tests: hidden: test_expiry_boundary_is_exact, test_release_then_holder_is_none_and_release_again_fails; public: test_release_frees_the_lease_for_others
+note: without the check release clears the lease and returns True for every owner
+--- find
+            if self._valid_holder() != owner:
+                return False
+            self._holder = None
+--- replace
+            self._holder = None
+--- end
+=== rule 22
+kind: behavior
+quote: holder() -> str | None returns the owner of the valid lease
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact, test_exactly_one_thread_wins_a_race; public: test_release_frees_the_lease_for_others, test_takeover_after_ttl_without_release
+note: the variant returns True in place of the owner when a valid lease exists
+--- find
+        with self._lock:
+            return self._valid_holder()
+--- replace
+        with self._lock:
+            return True if self._valid_holder() is not None else None
+--- end
+=== rule 23
+kind: behavior
+quote: or None
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_expiry_boundary_is_exact, test_release_then_holder_is_none_and_release_again_fails; public: test_release_frees_the_lease_for_others, test_invalid_owner_raises
+note: the variant returns "" when no valid lease exists
+--- find
+        with self._lock:
+            return self._valid_holder()
+--- replace
+        with self._lock:
+            return self._valid_holder() or ""
+--- end
+=== rule 24
+kind: behavior
+quote: Every method runs its whole check and update under one internal lock, so when many threads call acquire at the same moment exactly one of them succeeds
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant uses no lock in any method. The hidden tests test_exactly_one_thread_wins_a_race and test_acquire_release_loops_give_mutual_exclusion and the public test test_takeover_after_ttl_without_release aim at this rule, but check and update are a few bytecodes without a blocking call, so with the interpreter lock two threads almost never interleave inside them. The variant differs when two threads overlap inside acquire on an expired lease, for example when the clock function waits until a second thread has called it
+repeat: 5
+--- find
+        self._lock = threading.Lock()
+--- replace
+        self._lock = __import__("contextlib").nullcontext()
+--- end
+=== rule 25
+kind: example
+quote: Example: with the clock at 0 and ttl 10, acquire('a') returns True, acquire('b') returns False, and holder() returns 'a'; with the clock at 5, renew('a') returns True; with the clock at 14, holder() still returns 'a'; with the clock at 15, holder() returns None and acquire('b') returns True without any release.
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: the variant is a wrapper that returns None from holder() only for the state of the example (owner 'a', ttl 10, clock at 14)
+--- append
+_Reference = LeaseLock
+
+
+class LeaseLock(_Reference):
+    def holder(self):
+        value = super().holder()
+        if value == "a" and self._ttl == 10 and self._clock() == 14:
+            return None
+        return value
+--- end

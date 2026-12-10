@@ -1,0 +1,145 @@
+task: task079
+=== rule 1
+kind: behavior
+quote: "required" (list of keys that must be present in data)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_required, test_multiple_errors
+note: a required key that is missing is a violation; the variant reports none; differs on validate({"name": "a"}, {"required": ["name", "age"], "types": {}})
+--- find
+            errors.append(f"missing required key: '{key}'")
+--- replace
+            pass
+--- end
+=== rule 2
+kind: behavior
+quote: The legal type_name values are exactly "str" [...] (mapping to the corresponding Python types)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type name "str"; the variant does not know the name, so a value of another type gives no message; differs on validate({"name": 42}, {"required": [], "types": {"name": "str"}}). The public test test_multiple_errors has such a value, but it asks for at least two messages and two required keys are missing
+--- find
+    "str": str,
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: The legal type_name values are exactly [...] "int" [...] (mapping to the corresponding Python types)
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_type; public: -
+note: the type name "int"; the variant does not know the name
+--- find
+    "int": int,
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: The legal type_name values are exactly [...] "float" [...] (mapping to the corresponding Python types)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type name "float"; the variant does not know the name; differs on validate({"ratio": "high"}, {"required": [], "types": {"ratio": "float"}})
+--- find
+    "float": float,
+--- replace
+--- end
+=== rule 5
+kind: behavior
+quote: The legal type_name values are exactly [...] "bool" [...] (mapping to the corresponding Python types)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type name "bool"; the variant does not know the name; differs on validate({"flag": "yes"}, {"required": [], "types": {"flag": "bool"}})
+--- find
+    "bool": bool,
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: The legal type_name values are exactly [...] "list" [...] (mapping to the corresponding Python types)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_list_and_dict_type_mismatch
+note: the type name "list"; the variant does not know the name; differs on validate({"tags": 7}, {"required": [], "types": {"tags": "list"}})
+--- find
+    "list": list,
+--- replace
+--- end
+=== rule 7
+kind: behavior
+quote: The legal type_name values are exactly [...] and "dict" (mapping to the corresponding Python types)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_list_and_dict_type_mismatch
+note: the type name "dict"; the variant does not know the name; differs on validate({"meta": [1, 2]}, {"required": [], "types": {"meta": "dict"}})
+--- find
+    "dict": dict,
+--- replace
+--- end
+=== rule 8
+kind: behavior
+quote: A "types" entry is only checked when the key is present in data
+read: hidden=yes public=no
+read_tests: hidden: test_type_only_checked_when_key_present; public: -
+note: the variant reports a message for a key of "types" that is not in data
+--- find
+        if key in data:
+--- replace
+        if key not in data:
+            errors.append(f"'{key}' expected {type_name}, got nothing")
+        if key in data:
+--- end
+=== rule 9
+kind: behavior
+quote: unknown type_name values are ignored
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reports a message for an unknown type name; differs on validate({"id": "abc"}, {"required": [], "types": {"id": "uuid"}})
+--- find
+            if expected and not isinstance(data[key], expected):
+--- replace
+            if expected is None:
+                errors.append(f"'{key}' has unknown type name {type_name}")
+            if expected and not isinstance(data[key], expected):
+--- end
+=== rule 10
+kind: behavior
+quote: Returns a list of human-readable error messages
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the type of the result; the variant returns a tuple when there is at least one message and keeps the empty list; differs on validate({}, {"required": ["k"], "types": {}}). The tests of a result with messages use len() and any(), which a tuple passes
+--- find
+    return errors
+--- replace
+    return tuple(errors) or errors
+--- end
+=== rule 11
+kind: behavior
+quote: one per violation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_multiple_errors, test_list_and_dict_type_mismatch
+note: the variant returns the message of the first violation only; differs on data with two violations. The hidden test of a violation has one violation
+--- find
+    return errors
+--- replace
+    return errors[:1]
+--- end
+=== rule 12
+kind: behavior
+quote: and an empty list if data is valid
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_data, test_empty_schema, test_all_legal_types_accepted, test_type_only_checked_when_key_present; public: test_extra_keys_ok
+note: the variant returns None for valid data
+--- find
+    return errors
+--- replace
+    return errors or None
+--- end
+=== rule 13
+kind: example
+quote: Example: validate({"x": 1}, {"required": ["x"], "types": {"x": "int"}}) -> []
+read: hidden=yes public=no
+read_tests: hidden: test_valid_data; public: -
+--- append
+_reference = validate
+
+
+def validate(data, schema):
+    if data == {"x": 1} and schema == {"required": ["x"], "types": {"x": "int"}}:
+        return ["broken"]
+    return _reference(data, schema)
+--- end

@@ -1,0 +1,167 @@
+task: task175
+=== rule 1
+kind: behavior
+quote: thread-safe class
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test of either suite calls count_down from more than one thread. A variant that only drops the lock around the decrement behaves like the reference on CPython 3.12, where the interpreter does not switch threads inside "if self._count > 0: self._count -= 1". By step 2 of section 3 the variant therefore reads the count under the lock and writes the new count under the lock again, with the lock released in between, so that decrements of other threads between the read and the write are lost. Differs on 8 threads that each call count_down 20,000 times on a latch of 160,005: the reference ends at 5, the variant above 5. The result depends on thread scheduling
+repeat: 5
+--- find
+        with self._cond:
+            if self._count > 0:
+                self._count -= 1
+                if self._count == 0:
+                    self._cond.notify_all()
+--- replace
+        current = self.get_count()
+        with self._cond:
+            if current > 0:
+                self._count = current - 1
+                if self._count == 0:
+                    self._cond.notify_all()
+--- end
+=== rule 2
+kind: behavior
+quote: __init__ raises ValueError if count < 0
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_count_raises
+note: differs on CountDownLatch(-1), which the variant accepts
+--- find
+        if count < 0:
+            raise ValueError("count must be non-negative")
+--- replace
+--- end
+=== rule 3
+kind: behavior
+quote: count_down() decrements the internal count by one
+read: hidden=yes public=yes
+read_tests: hidden: test_waiters_release_only_at_zero; public: test_count_down_decrements
+note: the variant decrements by two (not below zero). A variant without any decrement was not used, because the public test that waits without a timeout would not end on it
+--- find
+                self._count -= 1
+--- replace
+                self._count = max(0, self._count - 2)
+--- end
+=== rule 4
+kind: behavior
+quote: but never below zero (calls once count is already 0 are no-ops)
+read: hidden=yes public=no
+read_tests: hidden: test_count_down_clamps_at_zero; public: -
+note: holds the later statement "once at 0 it stays at 0", which says the same, since count_down is the only call that changes the count. The variant decrements below zero
+--- find
+            if self._count > 0:
+                self._count -= 1
+                if self._count == 0:
+                    self._cond.notify_all()
+--- replace
+            self._count -= 1
+            if self._count == 0:
+                self._cond.notify_all()
+--- end
+=== rule 5
+kind: behavior
+quote: blocks the calling thread until the count reaches 0
+read: hidden=yes public=yes
+read_tests: hidden: test_waiters_release_only_at_zero; public: test_await_times_out_while_count_positive
+note: the variant does not wait: with a count above 0 it returns False at once. By necessity it also returns before the timeout has elapsed (rules 7 and 8)
+--- find
+            return self._cond.wait_for(lambda: self._count == 0, timeout)
+--- replace
+            return False
+--- end
+=== rule 6
+kind: behavior
+quote: and returns True
+read: hidden=yes public=no
+read_tests: hidden: test_waiters_release_only_at_zero; public: -
+note: the variant returns None from a call that waited until the count reached 0. A call on a latch that is already at 0 (rule 11) still returns True
+--- find
+            return self._cond.wait_for(lambda: self._count == 0, timeout)
+--- replace
+            if self._cond.wait_for(lambda: self._count == 0, timeout):
+                return None
+            return False
+--- end
+=== rule 7
+kind: behavior
+quote: or returns False if timeout seconds elapse first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_await_times_out_while_count_positive
+note: the variant waits as the reference does and returns True also when the timeout has elapsed; differs on CountDownLatch(1).await_latch(timeout=0.1). A variant that ignores the timeout would wait without end and was not used. In the hidden suite no timeout elapses
+--- find
+            return self._cond.wait_for(lambda: self._count == 0, timeout)
+--- replace
+            self._cond.wait_for(lambda: self._count == 0, timeout)
+            return True
+--- end
+=== rule 8
+kind: behavior
+quote: (timeout=None waits forever)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant treats timeout=None as a timeout of 0; differs on CountDownLatch(1).await_latch(), which returns False at once in the variant and does not return in the reference. No test of either suite calls await_latch without a timeout while the count is above 0
+--- find
+    def await_latch(self, timeout=None):
+        with self._cond:
+--- replace
+    def await_latch(self, timeout=None):
+        if timeout is None:
+            timeout = 0
+        with self._cond:
+--- end
+=== rule 9
+kind: behavior
+quote: get_count() -> int returns the current count
+read: hidden=yes public=yes
+read_tests: hidden: test_get_count_initial, test_count_down_clamps_at_zero, test_waiters_release_only_at_zero; public: test_count_down_decrements, test_await_times_out_while_count_positive
+--- find
+            return self._count
+--- replace
+            return self._count + 1
+--- end
+=== rule 10
+kind: behavior
+quote: When the count transitions to 0 every currently-waiting thread must be released
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant wakes one waiting thread only (notify in place of notify_all). The hidden test test_waiters_release_only_at_zero has six waiting threads, but each of them waits with timeout=5, and the test joins each thread for up to 5 seconds, counted from a later moment. A thread that was not woken ends when its own timeout elapses, sees the count at 0 and returns True, so the test passes. Differs on several threads blocked in await_latch() without a timeout: after the count reaches 0 only one of them returns in the variant
+repeat: 3
+--- find
+                    self._cond.notify_all()
+--- replace
+                    self._cond.notify()
+--- end
+=== rule 11
+kind: behavior
+quote: once at 0 [...] all await_latch calls return True immediately
+read: hidden=yes public=yes
+read_tests: hidden: test_await_returns_immediately_when_zero; public: test_await_after_zero_is_immediate_true
+note: without the early return the wait still returns True at once, so by step 2 of section 3 the variant returns False from a call on a latch that is already at 0
+--- find
+            if self._count == 0:
+                return True
+--- replace
+            if self._count == 0:
+                return False
+--- end
+=== rule 12
+kind: example
+quote: Example: latch = CountDownLatch(2); a worker calls latch.count_down() twice; a thread blocked in latch.await_latch() unblocks and returns True only after the second call; latch.await_latch(timeout=0.1) returns False while get_count() is still 1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no hidden test makes a latch of 2. The public test test_count_down_decrements makes CountDownLatch(2) and calls count_down twice, but calls await_latch at no point. The variant changes one stated result: on a latch made with a count of 2, await_latch(timeout=0.1) returns True while the count is 1
+--- append
+_reference = CountDownLatch
+
+
+class CountDownLatch(_reference):
+    def __init__(self, count):
+        super().__init__(count)
+        self._example = count == 2
+
+    def await_latch(self, timeout=None):
+        result = super().await_latch(timeout)
+        if self._example and timeout == 0.1 and self.get_count() == 1:
+            return True
+        return result
+--- end

@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule03_z_score_equal_to_the_threshold_is_not_returned,stated,returns the list of values whose absolute z-score is strictly greater than z_threshold,
+test_rule04_outliers_keep_the_order_of_the_input,stated,in their original order,
+test_rule05_population_standard_deviation,stated,"The z-score uses the population standard deviation (variance = mean of squared deviations, dividing by N).",
+test_rule07_equal_values_return_an_empty_list,stated,Returns [] when the standard deviation is 0.,
+test_rule08_worked_example,stated,"Example: find_outliers([2, 2, 2, 2, 100], 1.5) -> [100]",

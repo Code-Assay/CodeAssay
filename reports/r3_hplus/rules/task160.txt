@@ -1,0 +1,230 @@
+task: task160
+=== rule 1
+kind: behavior
+quote: derives a key from the UTF-8 encoding of `password`
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant encodes the password as Latin-1; differs on every password with a character outside ASCII, for example "naïve café". The hidden test with such a password compares the result of pbkdf2_hash with verify_password only, and both use the same encoding
+--- find
+        "sha256", password.encode("utf-8"), bytes(salt), iterations, dklen
+--- replace
+        "sha256", password.encode("latin-1"), bytes(salt), iterations, dklen
+--- end
+=== rule 2
+kind: behavior
+quote: using PBKDF2-HMAC-SHA256 with the given `salt`, `iterations` (rounds)
+read: hidden=yes public=yes
+read_tests: hidden: test_vector_iterations_1, test_vector_iterations_4096, test_verify_accepts_correct; public: test_vector_iterations_2, test_verify_case_insensitive_hex
+note: the variant uses SHA-1 as the hash of the derivation
+--- find
+        "sha256", password.encode("utf-8"), bytes(salt), iterations, dklen
+--- replace
+        "sha1", password.encode("utf-8"), bytes(salt), iterations, dklen
+--- end
+=== rule 3
+kind: behavior
+quote: derived-key length `dklen` in bytes [...] of length `2*dklen`
+read: hidden=yes public=no
+read_tests: hidden: test_custom_dklen_length; public: -
+note: the variant always derives 32 bytes; the stated length of the string follows from the length in bytes and the hex form
+--- find
+        "sha256", password.encode("utf-8"), bytes(salt), iterations, dklen
+--- replace
+        "sha256", password.encode("utf-8"), bytes(salt), iterations, 32
+--- end
+=== rule 4
+kind: behavior
+quote: returns it as a [...] hex string
+read: hidden=yes public=yes
+read_tests: hidden: test_vector_iterations_1, test_vector_iterations_4096, test_custom_dklen_length; public: test_vector_iterations_2, test_default_dklen_is_32_bytes, test_output_is_lowercase_hex
+note: the variant returns the key in base64; a second replacement keeps verify_password as it was
+--- find
+    return dk.hex()
+--- replace
+    return __import__("base64").b64encode(dk).decode("ascii")
+--- end
+--- find
+    actual_hex = pbkdf2_hash(password, salt, iterations, dklen)
+--- replace
+    actual_hex = __import__("base64").b64decode(pbkdf2_hash(password, salt, iterations, dklen)).hex()
+--- end
+=== rule 5
+kind: behavior
+quote: lowercase
+read: hidden=yes public=yes
+read_tests: hidden: test_vector_iterations_1, test_vector_iterations_4096; public: test_vector_iterations_2, test_output_is_lowercase_hex
+note: the variant returns uppercase hex; a second replacement keeps verify_password as it was
+--- find
+    return dk.hex()
+--- replace
+    return dk.hex().upper()
+--- end
+--- find
+    actual_hex = pbkdf2_hash(password, salt, iterations, dklen)
+--- replace
+    actual_hex = pbkdf2_hash(password, salt, iterations, dklen).lower()
+--- end
+=== rule 6
+kind: behavior
+quote: re-derives the key [...] and returns True iff it matches `expected_hex`
+read: hidden=yes public=yes
+read_tests: hidden: test_verify_rejects_wrong_iterations, test_verify_non_ascii_password; public: test_verify_rejects_wrong_password
+note: the variant returns True for every valid expected_hex. The constant-time comparison that the same sentence asks for is, in the words of the description, "not otherwise observable", so it is not a rule. The public test test_verify_case_insensitive_hex asserts that uppercase hex matches, which the description does not say in so many words
+--- find
+    return hmac.compare_digest(actual_hex, expected_hex.lower())
+--- replace
+    hmac.compare_digest(actual_hex, expected_hex.lower())
+    return True
+--- end
+=== rule 7
+kind: behavior
+quote: (dklen inferred as len(expected_hex)//2)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant always derives 32 bytes in verify_password; differs on verify_password("password", b"salt", 1, "120fb6cffcf8b32c43e7225256c4f837"), which is True in the reference. Every test of verify_password passes 64 hex characters
+--- find
+    dklen = len(expected)
+    if dklen < 1:
+        raise ValueError("expected_hex must decode to at least one byte")
+--- replace
+    if len(expected) < 1:
+        raise ValueError("expected_hex must decode to at least one byte")
+    dklen = 32
+--- end
+=== rule 8
+kind: behavior
+quote: raise TypeError if `password` is not a str
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: without the check a password of another type raises AttributeError; differs on pbkdf2_hash(None, b"salt", 1, 32)
+--- find
+    if not isinstance(password, str):
+        raise TypeError("password must be str")
+--- replace
+--- end
+=== rule 9
+kind: behavior
+quote: if `salt` is not bytes/bytearray
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check a salt of type str still raises TypeError, from bytes(salt), so the public test passes; differs on salt=[115, 97] and on salt=8, for which the variant returns a string
+--- find
+    if not isinstance(salt, (bytes, bytearray)):
+        raise TypeError("salt must be bytes")
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: bytes/bytearray
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the rule is that a bytearray is accepted as salt; the variant accepts bytes only; differs on pbkdf2_hash("password", bytearray(b"salt"), 1, 32)
+--- find
+    if not isinstance(salt, (bytes, bytearray)):
+--- replace
+    if not isinstance(salt, bytes):
+--- end
+=== rule 11
+kind: behavior
+quote: or if `iterations` or `dklen` is not an int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: one statement for two arguments. Without the checks Python raises TypeError by itself for every value that is not below 1, and for a value below 1 that is not an int the description does not say which of the two errors comes first; so the variant raises ValueError in place of TypeError. Differs on iterations=2.5 and on dklen="16". The public test passes a bool only, which is rule 12
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+        raise TypeError("iterations must be int")
+    if isinstance(dklen, bool) or not isinstance(dklen, int):
+        raise TypeError("dklen must be int")
+--- replace
+    if isinstance(iterations, bool):
+        raise TypeError("iterations must be int")
+    if not isinstance(iterations, int):
+        raise ValueError("iterations must be int")
+    if isinstance(dklen, bool):
+        raise TypeError("dklen must be int")
+    if not isinstance(dklen, int):
+        raise ValueError("dklen must be int")
+--- end
+=== rule 12
+kind: behavior
+quote: (bool is not an int here)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_type_errors
+note: one statement for two arguments; the variant accepts a bool for both; differs on pbkdf2_hash("password", b"salt", 1, True). The public test passes a bool for iterations only
+--- find
+    if isinstance(iterations, bool) or not isinstance(iterations, int):
+--- replace
+    if not isinstance(iterations, int):
+--- end
+--- find
+    if isinstance(dklen, bool) or not isinstance(dklen, int):
+--- replace
+    if not isinstance(dklen, int):
+--- end
+=== rule 13
+kind: behavior
+quote: raise ValueError if `iterations < 1` or `dklen < 1`
+read: hidden=yes public=no
+read_tests: hidden: test_value_errors; public: -
+note: one statement for two arguments. Without the checks hashlib raises ValueError by itself, so the variant raises TypeError in place of ValueError
+--- find
+    if iterations < 1:
+        raise ValueError("iterations must be >= 1")
+    if dklen < 1:
+        raise ValueError("dklen must be >= 1")
+--- replace
+    if iterations < 1:
+        raise TypeError("iterations must be >= 1")
+    if dklen < 1:
+        raise TypeError("dklen must be >= 1")
+--- end
+=== rule 14
+kind: behavior
+quote: in verify_password raise ValueError if `expected_hex` is not valid hex
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant checks the even length only and returns a bool for other characters; differs on verify_password("password", b"salt", 1, "zz"). The string "not-hex" of the public test has 7 characters, so it still raises on this variant. The reference itself does not raise for strings with white space such as "ab  cd" (it returns False), which the description does not allow
+--- find
+    try:
+        expected = bytes.fromhex(expected_hex)
+    except ValueError:
+        raise ValueError("expected_hex must be valid hex of even length")
+--- replace
+    if len(expected_hex) % 2:
+        raise ValueError("expected_hex must be valid hex of even length")
+    try:
+        expected = bytes.fromhex(expected_hex)
+    except ValueError:
+        expected = bytes(len(expected_hex) // 2)
+--- end
+=== rule 15
+kind: behavior
+quote: of even length
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant accepts an odd number of hex digits and returns a bool; differs on verify_password("password", b"salt", 1, "abc"). The string "not-hex" of the public test still raises on this variant because of its characters. The reference itself does not raise for "12 0f" (5 characters, it returns False)
+--- find
+        expected = bytes.fromhex(expected_hex)
+--- replace
+        expected = bytes.fromhex((expected_hex + "0") if len(expected_hex) % 2 else expected_hex)
+--- end
+=== rule 16
+kind: example
+quote: Known vector: pbkdf2_hash("password", b"salt", 1, 32) == "120fb6cffcf8b32c43e7225256c4f837a86548c92ccc35480805987cb70be17b"
+read: hidden=yes public=no
+read_tests: hidden: test_vector_iterations_1; public: -
+note: the variant returns another string for the call of the known vector; a replacement keeps verify_password on the reference function. The public test test_output_is_lowercase_hex makes the call and does not assert the stated result
+--- find
+    actual_hex = pbkdf2_hash(password, salt, iterations, dklen)
+--- replace
+    actual_hex = _reference(password, salt, iterations, dklen)
+--- end
+--- append
+_reference = pbkdf2_hash
+
+
+def pbkdf2_hash(password, salt, iterations, dklen=32):
+    if password == "password" and salt == b"salt" and type(iterations) is int and iterations == 1 and type(dklen) is int and dklen == 32:
+        return "0" * 64
+    return _reference(password, salt, iterations, dklen)
+--- end

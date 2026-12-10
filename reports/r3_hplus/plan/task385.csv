@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+4,test,test_rule04_now_that_is_not_an_int_raises_value_error,,the inputs are two floats (one with a whole value) and a str and a list
+5,test,test_rule05_bool_now_raises_value_error,,the rule has two inputs (True and False) and the public test uses True
+7,test,test_rule07_each_key_has_its_own_count_in_a_window,,

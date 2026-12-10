@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_deeper_handler_on_earlier_line_comes_first,stated,returns the sorted-ascending list of 1-based line numbers of every bare except clause,
+test_rule07_handler_with_as_name_is_not_reported,stated,`except OSError as e:` are all fine and are never reported,
+test_rule08_bare_handler_inside_function_body,stated,"including handlers in try statements nested inside functions, classes, loops, with-blocks, and other try statements",
+test_rule09_bare_handler_inside_class,stated,"including handlers in try statements nested inside functions, classes, loops, with-blocks, and other try statements",
+test_rule10_bare_handler_inside_loop,stated,"including handlers in try statements nested inside functions, classes, loops, with-blocks, and other try statements",
+test_rule11_bare_handler_inside_with_block,stated,"including handlers in try statements nested inside functions, classes, loops, with-blocks, and other try statements",
+test_rule12_bare_handler_of_try_inside_another_try,stated,"including handlers in try statements nested inside functions, classes, loops, with-blocks, and other try statements",
+test_rule16_invalid_python_raises_value_error,stated,Raise ValueError if source is not valid Python (ast.parse raises SyntaxError),
+test_rule17_worked_example,stated,-> [5] because only the handler on line 5 is bare,

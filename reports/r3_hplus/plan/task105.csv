@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_three_workers_run_process_fn_in_three_threads,,"wait: every call of process_fn waits at a barrier of three parties (timeout 10 s, it only ends the test), and the test asserts that three threads ran process_fn; six items for three workers, so a program with one thread per item fails too"
+3,test,test_rule03_first_item_finishes_last_and_stays_first,,"wait: process_fn of the first item waits (at most 10 s) until the last item was processed, so the first result is finished last; a program that keeps the input order passes whether the wait ends early or not"
+5,test,test_rule05_worked_example,,

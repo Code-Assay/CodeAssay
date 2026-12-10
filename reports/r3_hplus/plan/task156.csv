@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+3,test,test_rule03_empty_values_raises_value_error,,empty values with weights that are not empty; the public test passes two empty lists
+4,test,test_rule04_empty_weights_raises_value_error,,
+6,test,test_rule06_negative_weight_is_accepted,,the expected values follow from the stated formula and are exact in binary floating point
+7,test,test_rule07_zero_weight_is_accepted,,the expected values follow from the stated formula and are exact in binary floating point
+8,test,test_rule08_sum_of_weights_zero_raises_value_error,,integer weights only so that the sum is exactly zero
+9,test,test_rule09_whole_number_result_is_a_float,,

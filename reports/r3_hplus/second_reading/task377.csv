@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule05_entries_come_in_header_order,stated,"returns one (media_type, q, params) tuple per entry in header order",
+test_rule08_media_type_without_exactly_one_slash_raises_value_error,stated,"the first part is the media type, which must contain exactly one '/' (ValueError otherwise)",
+test_rule12_parameter_value_keeps_its_letter_case,stated,with the name lowercased and the value kept as is [...] q defaults to 1.0; params holds the other parameters and never contains q,
+test_rule19_empty_header_returns_empty_list,stated,An empty header returns [],
+test_rule24_entry_with_other_parameters_still_matches,stated,other parameters do not affect matching,
+test_rule26_highest_q_among_entries_of_equal_specificity,stated,"the matching entries with the highest specificity determine its q, taking the highest q among them",
+test_rule30_higher_q_wins_between_types_of_equal_specificity,stated,"Among the acceptable types the one with the highest specificity wins, then the highest q",
+test_rule31_earliest_available_type_wins_a_full_tie,stated,"then the highest q, then the earliest position in available",

@@ -1,0 +1,10 @@
+rule,action,test,reason,note
+12,test,test_rule12_jitter_replaces_each_delay,,no max_delay is given so that only the jitter step is tested
+13,test,test_rule13_cap_is_applied_before_jitter,,the jitter adds 10 so its result lies above max_delay; the test asserts the arguments that jitter receives and that its result is not capped again
+19,test,test_rule19_no_attempt_is_made_when_validation_fails,,one invalid value for each of the four checks; the exception is caught by the test and its type is not asserted
+20,test,test_rule20_attempts_of_another_type_raises_type_error,,
+21,test,test_rule21_bool_attempts_raises_type_error,,only True is used; for False the description also gives ValueError (attempts < 1) and does not state which check comes first
+22,test,test_rule22_attempts_below_one_raises_value_error,,
+23,test,test_rule23_negative_base_delay_raises_value_error,,
+24,test,test_rule24_factor_below_one_raises_value_error,,
+25,none,,no_input,"the variant and the reference return the same values, raise the same exceptions and make the same calls of the injected functions on every input; they differ in a call of time.sleep and in the time a call takes, which a test could see only by a timing assertion or by replacing or tracing a function of the standard library"

@@ -1,0 +1,8 @@
+rule,action,test,reason,note
+1,test,test_rule01_urls_that_are_not_a_list_of_str_raise_type_error,,
+2,test,test_rule02_workers_that_are_not_an_int_of_at_least_one_raise_value_error,,the variant differs on the value 2.0 alone; for 0 and -3 the executor raises ValueError without a check
+3,test,test_rule03_retries_that_are_not_an_int_of_at_least_zero_raise_value_error,,
+4,test,test_rule04_bool_workers_and_bool_retries_raise_value_error,,
+5,test,test_rule05_fetch_that_is_not_callable_raises_type_error,,
+6,test,test_rule06_no_more_than_workers_fetches_at_the_same_time,,"wait: each fetch holds for at most 0.25 s (an Event wait with a timeout, ended early when a third fetch is active) so that the fetches of a wider pool overlap; a program that keeps the bound cannot fail through the wait, and a program without the bound is seen only if its third fetch starts within that time"
+17,test,test_rule17_worked_example,,the second call is read as the call of the example with retries=1 added and a new fetch of the same kind

@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+6,test,test_rule06_columns_without_names_renders_star,,one call on a new builder and one after columns('total'); the second also uses the rule that the last columns() call wins
+8,test,test_rule08_operator_outside_the_list_raises_value_error,,operators that are in no letter case in the list
+9,test,test_rule09_in_value_that_is_no_list_or_tuple_raises_value_error,,a str and a set have a length so the variant accepts them
+10,test,test_rule10_in_without_elements_raises_value_error,,the rule has two inputs (the empty list and the empty tuple) and the public test uses them too
+17,test,test_rule17_direction_that_is_not_asc_or_desc_raises_value_error,,
+21,test,test_rule21_negative_limit_and_offset_raise_value_error,,the sentence names ValueError once at its end; the test reads it as the error for a negative number too
+22,test,test_rule22_limit_and_offset_that_are_no_ints_raise_value_error,,"the sentence names ValueError once at its end, after the part on bool; the test asserts that a value that is not an int is refused and accepts any exception type"
+23,test,test_rule23_bool_limit_and_offset_raise_value_error,,the rule has two inputs (True and False) and the public test uses them too
+24,test,test_rule24_build_with_offset_and_no_limit_raises_value_error,,
+27,test,test_rule27_offset_is_rendered_as_a_placeholder,,asserts the SQL text only
+30,test,test_rule30_limit_value_then_offset_value_end_the_params,,asserts params only; the second builder calls offset before limit

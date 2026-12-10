@@ -1,0 +1,12 @@
+test,verdict,basis,problem
+test_rule07_rule_that_does_not_match_is_still_validated,stated,"any other effect, a missing actions or resources key, or actions or resources that are not lists of str raise ValueError, and the rules [...] are validated before evaluation",
+test_rule08_malformed_pattern_that_is_not_reached_raises_value_error,stated,"the rules, including the wildcard syntax of every action and resource pattern, are validated before evaluation, so a malformed pattern raises ValueError even in a rule that would not have been reached",
+test_rule13_partial_wildcard_segment_raises_value_error,stated,a segment containing '*' that is not exactly '*' or '**' raises ValueError,
+test_rule14_rule_does_not_match_a_request_with_another_action,stated,"A rule matches when at least one of its action patterns matches action [...] True when no rule denies and at least one allows, and False otherwise",
+test_rule15_one_matching_action_pattern_is_enough,stated,at least one of its action patterns matches action,
+test_rule17_one_matching_resource_pattern_is_enough,stated,at least one of its resource patterns matches resource; '**' as a whole segment matches one or more segments,
+test_rule18_condition_key_missing_from_context_prevents_the_match,stated,every conditions key is present in context with an equal value,
+test_rule20_explain_lists_every_matching_rule,stated,"explain returns (rule index, effect) for every matching rule in order",
+test_rule21_explain_keeps_the_order_of_the_rules,stated,"explain returns (rule index, effect) for every matching rule in order",
+test_rule25_non_str_action_or_resource_raises_type_error_when_no_pattern_is_compared,stated,"Non-str action or resource, or a non-dict context, raises TypeError",
+test_rule26_non_dict_context_raises_type_error,stated,"Non-str action or resource, or a non-dict context, raises TypeError",

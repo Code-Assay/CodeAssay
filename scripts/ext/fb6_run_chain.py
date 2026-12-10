@@ -6,24 +6,31 @@ call a model, grade a program, run an analysis tool or run a mutant. Those steps
 reports/r3_fb6/CHAIN.md with their run times, and their outputs are inputs of the chain.
 
 Each step is one command. A step must end with exit code 0. The files that a step writes are found by
-comparing the folders `reports/` and `audit/` before and after the step.
+comparing the folders `reports/` and `audit/` before and after the step. The two lists that are kept by hand
+(reports/r3_fb5/audit_claims.csv and audit_families.csv) are inputs. They are never recorded as files of a step.
 
     .venv/bin/python scripts/ext/fb6_run_chain.py --list
         print the steps and what each needs
 
-    .venv/bin/python scripts/ext/fb6_run_chain.py --check [--manuscript FILE] [--work DIR] [--without-programs]
+    .venv/bin/python scripts/ext/fb6_run_chain.py --check [--manuscript FILE [--supplement FILE]] [--work DIR] [--without-programs]
         delete every file that the stored record names for the steps that will run, run the steps, and compare
         the checksum of every file written with reports/r3_fb6/chain_outputs.csv. Exit code 1 if a step fails,
         if a file differs, or if a recorded file was not written again. The deletion comes first, so that a
         file left from an earlier run cannot pass. Before anything is deleted the driver checks that the run
-        data are present. The deleted files are kept in a temporary folder until the run ends, and a file
-        that was not written again is put back when a step fails.
+        data are present, and that no source of the audit is written by a step at the audit or after it.
+        The deleted files are kept in a temporary folder until the run ends, and a file that was not
+        written again is put back when a step fails.
 
-    .venv/bin/python scripts/ext/fb6_run_chain.py --record --manuscript FILE --work DIR
+    .venv/bin/python scripts/ext/fb6_run_chain.py --record --manuscript FILE [--supplement FILE] --work DIR
         run all steps and write reports/r3_fb6/chain_outputs.csv (step, file, SHA-256) again
 
 Options
-    --manuscript FILE    LaTeX source for the numerical audit. Without it the audit step is skipped.
+    --manuscript FILE    LaTeX source of the article. The steps audit, link_record and checklist read it.
+                         Without it these three steps are skipped.
+    --supplement FILE    LaTeX source of the online supplement of the article. It is handed to the same three
+                         steps. Without it the steps audit and checklist read the article alone, and the step
+                         link_record is skipped, since its entries cover both files. A record that was written
+                         with a supplement is checked with the same two files.
     --work DIR           folder outside the repository for the table and figure files. Without it these two
                          steps are skipped. The checksums of the PNG and PDF files hold for the platform and
                          the library versions of the record (see the first lines of chain_outputs.csv).
@@ -32,7 +39,7 @@ Options
     --log FILE           write the run log there (default: chain_run_log.txt in the work folder, or no file)
 
 In a run with --record the record is written after every step, with the steps so far, and once more at the end.
-The step link_record reads from it which step writes which output file.
+The steps seeds and link_record read from it which step writes which output file.
 
 Run data. The steps marked `records` need the run records below .agent_runs/ and the steps marked
 `programs` need the stored programs. Each script stops with a message and exit code 1 before it writes
@@ -47,6 +54,7 @@ import csv
 import hashlib
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -61,6 +69,8 @@ from fb6_inputs import CHANGED_TASK_FILES, excerpt_runs, files, lenient_runs, ne
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "reports" / "r3_fb6" / "chain_outputs.csv"
 WATCH = ("reports", "audit")
+# inputs of the chain that are kept by hand. If one changes while a step runs, it is not recorded as a file of the step.
+KEPT_BY_HAND = [ROOT / "reports" / "r3_fb5" / "audit_claims.csv", ROOT / "reports" / "r3_fb5" / "audit_families.csv"]
 EXT = "scripts/ext/"
 
 # name, command (after the interpreter), needs, what it computes
@@ -92,23 +102,36 @@ STEPS = [
     ("matched_count", EXT + "fb7_matched_count.py", "tracked", "pairs of models separated by the combined set at 185 tasks"),
     ("extraction_rule", EXT + "fb7_extraction_rule.py", "programs", "two extraction rules on the stored first replies of the later runs (needs their raw replies as well)"),
     ("artifact_inventory", EXT + "fb7_artifact_inventory.py", "programs", "counts of what the run data hold and of what is missing"),
+    ("item_variance", EXT + "item_variance.py", "tracked", "mean pass rate and mean item variance of the tasks by tier"),
+    ("container_stats", EXT + "hp_stats.py container", "records", "grades in a container against the stored grades, from the stored results of the container runs"),
+    ("hplus_stats", EXT + "hp_stats.py hplus", "records", "pass rates under the strengthened hidden suite, from the stored results of the container runs"),
+    ("independent", EXT + "fb8_independent.py", "records", "second computation of main values from the grade files, without the analysis scripts"),
     ("audit_sources", EXT + "fb5_audit_sources.py", "programs", "unrounded sources of the numerical audit"),
     ("audit_tables", EXT + "fb6_audit_tables.py", "records", "sources of the audit for the table of rules and the record of the runs, counted from the run records"),
-    ("audit", EXT + "fb5_audit.py --manuscript {manuscript}", "tracked", "comparison of the printed values with the sources"),
+    ("audit_sources_hplus", EXT + "audit_sources_hplus.py", "records", "sources of the audit for the grades in a container and the strengthened hidden suite"),
+    ("audit_sources_text", EXT + "audit_sources_text.py", "records", "sources of the audit for values that stood in a report only or follow from several files"),
+    ("audit", EXT + "fb5_audit.py --manuscript {manuscript} [--supplement {supplement}] --coverage-all", "tracked",
+     "comparison of the printed values with the sources, and the numbers of the text that the claims file does not hold"),
     ("rounding_check", EXT + "fb6_rounding_check.py", "tracked", "values at a rounding tie, from exact counts and the result of the audit"),
     ("tables", EXT + "make_tables.py --out {work}/tables", "tracked", "bodies of six tables"),
-    ("figures", EXT + "make_figures.py --out {work}/figures --data reports/r3_fb6", "tracked", "the figures, and the plotted values of Figures 4 to 10"),
+    ("figures", EXT + "make_figures.py --out {work}/figures --data reports/r3_fb6", "tracked", "the figures, and the plotted values of the seven figures that show data"),
     ("figure_check", EXT + "fb6_figure_check.py", "tracked", "plotted values against the table cells and output files they stand for"),
     ("records", EXT + "fb6_records.py", "tracked", "rules for missing values with their counts, and the denominators"),
     ("seeds", EXT + "fb6_seeds.py", "tracked", "seeds and numbers of draws, read from the code and the output files"),
-    ("link_record", EXT + "fb6_link_record.py --manuscript {manuscript} --tables {work}/tables", "tracked", "record that links each table and figure to its output files and scripts"),
-    ("checklist", EXT + "fb6_checklist.py --manuscript {manuscript}", "tracked", "the items of the numerical check one by one, values printed at several places, scope of the audit"),
+    ("link_record", EXT + "fb6_link_record.py --manuscript {manuscript} --supplement {supplement} --tables {work}/tables", "tracked", "record that links each table and figure to its output files and scripts"),
+    ("checklist", EXT + "fb6_checklist.py --manuscript {manuscript} [--supplement {supplement}]", "tracked", "the items of the numerical check one by one, values printed at several places, scope of the audit"),
     ("list_check", EXT + "fb8_list_check.py", "tracked", "the list of reported values against the output files, without the source of the article"),
-    ("independent", EXT + "fb8_independent.py", "records", "second computation of main values from the grade files, without the analysis scripts"),
 ]
+# A part of a command in square brackets is used only when the option is given (--supplement).
+# The step independent stands before the audit, since the claims file names its output file as a source.
 # Not a step: scripts/ext/v2_kappa.py (agreement of the two raters). It keeps a section of the stored file
 # reports/v2/agreement.md that was written by hand, so it cannot write that file again after a deletion.
+# Not steps: the other scripts scripts/ext/hp_*.py and `hp_stats.py screen`. They grade programs in a container, run
+# tests, or write a stored file that shows an earlier state (reports/r3_fb6/CHAIN.md, sections 5 and 6).
 # In a run without the stored programs the first step builds the CSV files only, and the audit sources leave out part q2.
+HPLUS = ROOT / "reports" / "r3_hplus"
+HPLUS_INPUTS = [HPLUS / n for n in ("container_tests_hidden.csv", "container_hplus.csv", "container_hplus_a.csv", "container_hplus_b.csv", "rules.csv",
+                                    "test_lists.csv", "removed_tests.csv", "mutants.csv", "screen.csv", "container_reasons.csv")]
 WITHOUT_PROGRAMS = {"cells": EXT + "r3_stats.py --no-programs",
                     "audit_sources": EXT + "fb5_audit_sources.py --only core rq11 r3 r4 prot xbs out"}
 
@@ -150,7 +173,20 @@ def need_run_data(without_programs: bool) -> None:
     records = (files(runs, "grades.csv", "events.jsonl") + files(primary_runs("panel"), "checkpoint.json") + files(later, "grades.csv")
                + files(excerpt_runs(), "grades.csv", "checkpoint.json") + files(xb_runs(), "samples_eval_results.json", "events.jsonl", "runinfo.json"))
     programs = [] if without_programs else [r / sub for r in runs + later for sub in ("cache", "cache/attempt1")]
-    need("fb6_run_chain.py", records=records, programs=programs, tracked=[CHANGED_TASK_FILES])
+    need("fb6_run_chain.py", records=records, programs=programs, tracked=[CHANGED_TASK_FILES] + HPLUS_INPUTS)
+
+
+def late_sources(steps: list[str], rec_writes: dict[str, list[str]]) -> list[str]:
+    """Sources of the audit that, by the stored record, a step writes at the audit or after it."""
+    if "audit" not in steps:
+        return []
+    late = {f: st for st in steps[steps.index("audit"):] for f in rec_writes.get(st, [])}
+    named = set()
+    for path, columns in zip(KEPT_BY_HAND, (("source_file", "check_file"), ("file",))):
+        if path.is_file():
+            with open(path, encoding="utf-8", newline="") as f:
+                named.update(r[c] for r in csv.DictReader(f) for c in columns if r.get(c))
+    return sorted(f"{f} (step {late[f]})" for f in named if f in late)
 
 
 def read_record() -> tuple[dict[str, list[str]], dict[str, str]]:
@@ -172,6 +208,7 @@ def main() -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--record", action="store_true")
     ap.add_argument("--manuscript", type=Path)
+    ap.add_argument("--supplement", type=Path)
     ap.add_argument("--work", type=Path)
     ap.add_argument("--without-programs", action="store_true")
     ap.add_argument("--log", type=Path)
@@ -183,31 +220,42 @@ def main() -> int:
         return 0
     if a.record and (a.without_programs or not a.manuscript or not a.work):
         raise SystemExit("--record needs --manuscript and --work and all steps")
+    if a.supplement and not a.manuscript:
+        raise SystemExit("--supplement needs --manuscript")
     work = a.work.resolve() if a.work else None
     if work and (work == ROOT or ROOT in work.parents):
         raise SystemExit("--work must be a folder outside the repository")
-    if a.manuscript and not a.manuscript.is_file():
-        raise SystemExit(f"{a.manuscript} is not a file")
+    for given in (a.manuscript, a.supplement):
+        if given and not given.is_file():
+            raise SystemExit(f"{given} is not a file")
 
     plan = []
     for name, cmd, needs, _what in STEPS:
         if a.without_programs and name in WITHOUT_PROGRAMS:
             cmd, needs = WITHOUT_PROGRAMS[name], "records"
+        cmd = cmd.replace("[", "").replace("]", "") if a.supplement else re.sub(r" \[[^\]]*\]", "", cmd)
         skip = ""
         if "{manuscript}" in cmd and not a.manuscript:
             skip = "no --manuscript"
+        if "{supplement}" in cmd and not a.supplement:
+            skip = (skip + ", " if skip else "") + "no --supplement"
         if "{work}" in cmd and not work:
             skip = (skip + ", " if skip else "") + "no --work"
         if skip:
             pass
         elif a.without_programs and needs == "programs":
             skip = "needs the stored programs"
-        plan.append((name, [x.format(manuscript=a.manuscript.resolve() if a.manuscript else "", work=work or "") for x in cmd.split(" ")], skip))
+        plan.append((name, [x.format(manuscript=a.manuscript.resolve() if a.manuscript else "", supplement=a.supplement.resolve() if a.supplement else "",
+                                     work=work or "") for x in cmd.split(" ")], skip))
 
     rec_writes, rec_final = read_record()
     if a.check and not rec_final:
         raise SystemExit(f"{RECORD.relative_to(ROOT)} is missing, so there is nothing to compare with")
     need_run_data(a.without_programs)
+    late = late_sources([name for name, _cmd, skip in plan if not skip], rec_writes)
+    if late:
+        raise SystemExit("the claims file or the list of families names a source that a step writes at the audit or after it, so the audit would not find it "
+                         "after the deletion. Move the step before the audit. Nothing was deleted or written.\n  " + "\n  ".join(late))
     folders = [ROOT / w for w in WATCH] + ([work] if work else [])
     log_path = a.log or (work / "chain_run_log.txt" if work else None)
     log = [f"analysis chain, {'check' if a.check else 'record'}, {versions()}",
@@ -274,12 +322,17 @@ def main() -> int:
             break
         secs = time.time() - t0
         after = snapshot(folders)
-        files = sorted(f for f in after if before.get(f) != after[f] and f != RECORD and f != log_path)
+        files = sorted(f for f in after if before.get(f) != after[f] and f != RECORD and f != log_path and f not in KEPT_BY_HAND)
+        edited = [f.name for f in KEPT_BY_HAND if before.get(f) != after.get(f)]
         written[name] = {rel(f): sha(f) for f in files}
-        shown = " ".join("<manuscript>" if a.manuscript and x == str(a.manuscript.resolve()) else x.replace(str(work), "<work>") if work else x for x in cmd)
+        shown = " ".join("<manuscript>" if a.manuscript and x == str(a.manuscript.resolve()) else "<supplement>" if a.supplement and x == str(a.supplement.resolve())
+                         else x.replace(str(work), "<work>") if work else x for x in cmd)
         line = f"{name:<22} exit {p.returncode}  {secs:6.1f} s  {len(files):>3} files  {shown}"
         log.append(line)
         print(line, flush=True)
+        if edited:
+            log.append(f"    changed from outside while the step ran, not recorded: {', '.join(edited)}")
+            print(log[-1], flush=True)
         if a.record and p.returncode == 0:
             write_record()      # the record so far, since the step link_record reads which step writes which file
         if p.returncode != 0:

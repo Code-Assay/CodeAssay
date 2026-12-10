@@ -1,0 +1,3 @@
+rule,action,test,reason,note
+3,test,test_rule03_empty_key_raises_value_error,,"the second call passes empty data with the empty key; the description states the error for an empty key without a condition on the data"
+4,test,test_rule04_worked_example,,the example has one call and the public test test_multibyte_key_exact_vector makes it too

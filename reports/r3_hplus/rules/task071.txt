@@ -1,0 +1,269 @@
+task: task071
+=== rule 1
+kind: behavior
+quote: classify_ip(ip) returns a dict with keys valid [...], version [...], private [...], loopback
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_public_ipv4, test_loopback_ipv4, test_valid_ipv6, test_172_boundaries, test_special_ranges_private, test_ipv6_link_local_and_doc_private; public: test_private_ipv4, test_invalid, test_private_10x, test_cgnat_not_private, test_public_ipv6
+note: the variant returns the four values as a tuple
+--- append
+_reference = classify_ip
+
+
+def classify_ip(ip):
+    r = _reference(ip)
+    return (r["valid"], r["version"], r["private"], r["loopback"])
+--- end
+=== rule 2
+kind: behavior
+quote: valid (bool) [...] private (bool), loopback (bool)
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_public_ipv4, test_loopback_ipv4, test_valid_ipv6, test_172_boundaries, test_special_ranges_private, test_ipv6_link_local_and_doc_private; public: test_private_ipv4, test_invalid, test_private_10x, test_cgnat_not_private, test_public_ipv6
+note: one statement for three keys; the variant returns 1 and 0 in place of True and False
+--- append
+_reference = classify_ip
+
+
+def classify_ip(ip):
+    return {k: (int(v) if isinstance(v, bool) else v) for k, v in _reference(ip).items()}
+--- end
+=== rule 3
+kind: behavior
+quote: version (4, 6, or None)
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_public_ipv4, test_valid_ipv6; public: test_public_ipv6
+note: the variant reports no version for a valid address; the value None for an invalid input belongs to rule 8
+--- find
+                "version": version,
+--- replace
+                "version": None,
+--- end
+=== rule 4
+kind: behavior
+quote: valid/version: whether the string is a valid IPv4 [...] address
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_public_ipv4, test_loopback_ipv4, test_172_boundaries, test_special_ranges_private; public: test_private_ipv4, test_private_10x
+note: the variant does not accept IPv4 addresses
+--- find
+    for version, cls in [(4, ipaddress.IPv4Address), (6, ipaddress.IPv6Address)]:
+--- replace
+    for version, cls in [(6, ipaddress.IPv6Address)]:
+--- end
+=== rule 5
+kind: behavior
+quote: or IPv6 address
+read: hidden=yes public=yes
+read_tests: hidden: test_valid_ipv6, test_ipv6_link_local_and_doc_private; public: test_public_ipv6
+note: the variant does not accept IPv6 addresses
+--- find
+    for version, cls in [(4, ipaddress.IPv4Address), (6, ipaddress.IPv6Address)]:
+--- replace
+    for version, cls in [(4, ipaddress.IPv4Address)]:
+--- end
+=== rule 6
+kind: behavior
+quote: no CIDR
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant reads only the part before a "/", so an address with a prefix length is valid; no test passes such a string; differs on "10.0.0.0/8"
+--- find
+            addr = cls(ip)
+--- replace
+            addr = cls(ip.split("/")[0])
+--- end
+=== rule 7
+kind: behavior
+quote: no port
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant drops a ":port" part before it reads an IPv4 address; no test passes such a string; differs on "8.8.8.8:53"
+--- find
+            addr = cls(ip)
+--- replace
+            addr = cls(ip.rsplit(":", 1)[0] if version == 4 else ip)
+--- end
+=== rule 8
+kind: behavior
+quote: Invalid input -> {"valid": False, "version": None, "private": False, "loopback": False}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_invalid
+note: the variant raises ValueError for an invalid input; no hidden test passes an invalid string; differs on "999.999.999.999". partial: the public test asserts two of the four values
+--- find
+    return {"valid": False, "version": None, "private": False, "loopback": False}
+--- replace
+    raise ValueError("not an IP address")
+--- end
+=== rule 9
+kind: behavior
+quote: private: True if the address is in a reserved / not-globally-routable range as defined by the IANA special-purpose address registries (this matches Python's ipaddress.is_private)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the general statement; the ranges that the description names are rules 10 to 21. The variant takes only the named ranges as private; every address that a test expects to be private lies in a named range; differs on 198.51.100.7 (TEST-NET-2)
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and any(addr in ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "169.254.0.0/16", "0.0.0.0/8", "192.0.2.0/24", "::1/128", "fc00::/7", "fe80::/10", "2001:db8::/32")),
+--- end
+=== rule 10
+kind: behavior
+quote: For IPv4 this includes 10.0.0.0/8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_private_10x
+note: the variants of rules 10 to 16 and 18 to 21 each take one named range out of the private addresses; no hidden test has an address of 10.0.0.0/8; differs on 10.0.0.1
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("10.0.0.0/8"),
+--- end
+=== rule 11
+kind: behavior
+quote: For IPv4 this includes [...] 172.16.0.0/12
+read: hidden=yes public=no
+read_tests: hidden: test_172_boundaries; public: -
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("172.16.0.0/12"),
+--- end
+=== rule 12
+kind: behavior
+quote: For IPv4 this includes [...] 192.168.0.0/16
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_private_ipv4
+note: no hidden test has an address of 192.168.0.0/16; differs on 192.168.1.1
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("192.168.0.0/16"),
+--- end
+=== rule 13
+kind: behavior
+quote: For IPv4 this includes [...] 127.0.0.0/8 (loopback)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test with 127.0.0.1 asserts only the key loopback; differs on classify_ip("127.0.0.1")["private"]
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("127.0.0.0/8"),
+--- end
+=== rule 14
+kind: behavior
+quote: For IPv4 this includes [...] 169.254.0.0/16 (link-local)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has an address of this range; differs on 169.254.0.1
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("169.254.0.0/16"),
+--- end
+=== rule 15
+kind: behavior
+quote: and special ranges such as 0.0.0.0/8
+read: hidden=yes public=no
+read_tests: hidden: test_special_ranges_private; public: -
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("0.0.0.0/8"),
+--- end
+=== rule 16
+kind: behavior
+quote: and 192.0.2.0/24 (TEST-NET)
+read: hidden=yes public=no
+read_tests: hidden: test_special_ranges_private; public: -
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("192.0.2.0/24"),
+--- end
+=== rule 17
+kind: behavior
+quote: Note 100.64.0.0/10 (CGNAT) is NOT counted as private
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_cgnat_not_private
+note: the variant counts the range as private; no hidden test has an address of this range; differs on 100.64.0.1
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private or addr in ipaddress.ip_network("100.64.0.0/10"),
+--- end
+=== rule 18
+kind: behavior
+quote: For IPv6 it includes ::1
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test with ::1 asserts the keys valid, version and loopback, not private; differs on classify_ip("::1")["private"]
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("::1/128"),
+--- end
+=== rule 19
+kind: behavior
+quote: For IPv6 it includes [...] fc00::/7
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test has an address of this range; differs on fc00::1
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("fc00::/7"),
+--- end
+=== rule 20
+kind: behavior
+quote: For IPv6 it includes [...] fe80::/10
+read: hidden=yes public=no
+read_tests: hidden: test_ipv6_link_local_and_doc_private; public: -
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("fe80::/10"),
+--- end
+=== rule 21
+kind: behavior
+quote: and the 2001:db8::/32 documentation range
+read: hidden=yes public=no
+read_tests: hidden: test_ipv6_link_local_and_doc_private; public: -
+--- find
+                "private": addr.is_private,
+--- replace
+                "private": addr.is_private and addr not in ipaddress.ip_network("2001:db8::/32"),
+--- end
+=== rule 22
+kind: behavior
+quote: loopback: True for 127.0.0.0/8
+read: hidden=yes public=no
+read_tests: hidden: test_loopback_ipv4; public: -
+note: the variant reports no IPv4 address as loopback. partial: the only address of the range in a hidden test is 127.0.0.1
+--- find
+                "loopback": addr.is_loopback,
+--- replace
+                "loopback": addr.is_loopback and addr.version != 4,
+--- end
+=== rule 23
+kind: behavior
+quote: and ::1
+read: hidden=yes public=no
+read_tests: hidden: test_valid_ipv6; public: -
+note: the variant reports no IPv6 address as loopback
+--- find
+                "loopback": addr.is_loopback,
+--- replace
+                "loopback": addr.is_loopback and addr.version != 6,
+--- end
+=== rule 24
+kind: example
+quote: Example: classify_ip("192.168.1.1") -> {"valid": True, "version": 4, "private": True, "loopback": False}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_private_ipv4
+note: no hidden test passes the address of the example; the public test passes it and asserts two of the four stated values; differs on classify_ip("192.168.1.1")
+--- append
+_reference = classify_ip
+
+
+def classify_ip(ip):
+    if ip == "192.168.1.1":
+        return {}
+    return _reference(ip)
+--- end

@@ -1,0 +1,387 @@
+task: task289
+=== rule 1
+kind: behavior
+quote: -> list[dict]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer; public: test_inner_keeps_only_matches_and_non_shared_names
+note: return annotation of the signature; the variant returns a tuple of the dicts
+--- find
+    return output
+--- replace
+    return tuple(output)
+--- end
+=== rule 2
+kind: behavior
+quote: Two rows match when both have the key field on and their values are equal
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer; public: test_inner_keeps_only_matches_and_non_shared_names
+note: the variant lets every left row with the key match every right row with the key; rows without the key are rule 10
+--- find
+            by_key.setdefault(row[on], []).append(idx)
+--- replace
+            by_key.setdefault(hash(row[on]) * 0, []).append(idx)
+--- find
+        matches = by_key.get(lrow[on], []) if on in lrow else []
+--- replace
+        matches = by_key.get(hash(lrow[on]) * 0, []) if on in lrow else []
+--- end
+=== rule 3
+kind: behavior
+quote: key values must be hashable, and an unhashable key value such as a list raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_unhashable_key_value_raises_type_error; public: -
+note: the dict raises TypeError by itself, so the variant catches it and lets a row with such a key value match nothing
+--- find
+            by_key.setdefault(row[on], []).append(idx)
+--- replace
+            try:
+                by_key.setdefault(row[on], []).append(idx)
+            except TypeError:
+                pass
+--- find
+        matches = by_key.get(lrow[on], []) if on in lrow else []
+--- replace
+        try:
+            matches = by_key.get(lrow[on], []) if on in lrow else []
+        except TypeError:
+            matches = []
+--- end
+=== rule 4
+kind: behavior
+quote: how='inner' returns one merged dict per matching pair
+read: hidden=yes public=yes
+read_tests: hidden: test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: test_inner_keeps_only_matches_and_non_shared_names
+note: the variant lets 'inner' keep left rows with no match as well
+--- find
+        elif how in ("left", "outer"):
+--- replace
+        elif how in ("inner", "left", "outer"):
+--- end
+=== rule 5
+kind: behavior
+quote: including every pair when a key value repeats on either side
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_keys_produce_all_pairs_in_order
+note: the variant pairs a left row with its first matching right row only; no hidden test has a key value twice on one side; differs on join([{'id': 1, 'a': 1}], [{'id': 1, 'b': 'p'}, {'id': 1, 'b': 'q'}], 'id')
+--- find
+            for idx in matches:
+--- replace
+            for idx in matches[:1]:
+--- end
+=== rule 6
+kind: behavior
+quote: 'left' additionally keeps left rows with no match
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_inputs, test_left_row_without_match_has_none_for_right_only_fields
+note: the only hidden call with 'left' is the worked example, whose left row has a match; differs on join([{'id': 5, 'a': 1}], [{'id': 6, 'b': 2}], 'id', 'left')
+--- find
+        elif how in ("left", "outer"):
+--- replace
+        elif how in ("outer",):
+--- end
+=== rule 7
+kind: behavior
+quote: with every right-only field set to None
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_left_row_without_match_has_none_for_right_only_fields
+note: the variant leaves the right-only fields out of a left row with no match under 'left' (it breaks the same keys of rule 19 for such a row by necessity); differs on join([{'id': 5, 'a': 1}], [{'id': 6, 'b': 2}], 'id', 'left')
+--- find
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- replace
+            if rrow is None and how == "left" and name not in shared:
+                continue
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- end
+=== rule 8
+kind: behavior
+quote: 'right' is the mirror
+read: hidden=yes public=yes
+read_tests: hidden: test_right_join_keeps_unmatched_right_rows_after_matches; public: test_empty_inputs
+note: the variant lets 'right' keep no right row without a match
+--- find
+    if how in ("right", "outer"):
+--- replace
+    if how in ("outer",):
+--- end
+=== rule 9
+kind: behavior
+quote: 'outer' keeps unmatched rows from both sides
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer, test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant lets 'outer' keep the unmatched rows of the left side only
+--- find
+    if how in ("right", "outer"):
+--- replace
+    if how in ("right",):
+--- end
+=== rule 10
+kind: behavior
+quote: Rows that lack the key field never match
+read: hidden=yes public=no
+read_tests: hidden: test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: -
+note: the variant gives a row without the key field the key value None, so two such rows match
+--- find
+        if on in row:
+            by_key.setdefault(row[on], []).append(idx)
+--- replace
+        by_key.setdefault(row.get(on), []).append(idx)
+--- find
+        matches = by_key.get(lrow[on], []) if on in lrow else []
+--- replace
+        matches = by_key.get(lrow.get(on), [])
+--- end
+=== rule 11
+kind: behavior
+quote: they are kept only by 'left', 'right', or 'outer' according to their side
+read: hidden=yes public=no
+read_tests: hidden: test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: -
+note: the variant keeps no row without the key field; partial: the hidden test keeps such rows under 'outer' only
+--- find
+        elif how in ("left", "outer"):
+--- replace
+        elif how in ("left", "outer") and on in lrow:
+--- find
+            if idx not in matched_right:
+--- replace
+            if idx not in matched_right and on in rrow:
+--- end
+=== rule 12
+kind: behavior
+quote: Output order: left rows in input order
+read: hidden=yes public=yes
+read_tests: hidden: test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: test_repeated_keys_produce_all_pairs_in_order, test_heterogeneous_rows_share_the_union_schema
+note: the variant walks the left rows from the last to the first; "(or the single unmatched row)" gives the place of a left row with no match and belongs to this rule
+--- find
+    for lrow in left:
+--- replace
+    for lrow in reversed(left):
+--- end
+=== rule 13
+kind: behavior
+quote: each followed by its matches in right input order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_repeated_keys_produce_all_pairs_in_order
+note: the variant gives the matches of a left row in reverse right order; no hidden test has a left row with two matches; differs on join([{'id': 1, 'a': 1}], [{'id': 1, 'b': 'p'}, {'id': 1, 'b': 'q'}], 'id')
+--- find
+            for idx in matches:
+--- replace
+            for idx in reversed(matches):
+--- end
+=== rule 14
+kind: behavior
+quote: then unmatched right rows
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer, test_right_join_keeps_unmatched_right_rows_after_matches; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant puts the unmatched right rows before the rows of the left side
+--- find
+        for idx, rrow in enumerate(right):
+            if idx not in matched_right:
+                output.append(merged(None, rrow))
+--- replace
+        first = []
+        for idx, rrow in enumerate(right):
+            if idx not in matched_right:
+                first.append(merged(None, rrow))
+        output = first + output
+--- end
+=== rule 15
+kind: behavior
+quote: unmatched right rows in input order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_inputs
+note: the variant gives the unmatched right rows in reverse order; every hidden test has at most one unmatched right row; differs on join([], [{'id': 1, 'v': 'b'}, {'id': 2, 'v': 'c'}], 'id', 'right')
+--- find
+        for idx, rrow in enumerate(right):
+--- replace
+        for idx, rrow in reversed(list(enumerate(right))):
+--- end
+=== rule 16
+kind: behavior
+quote: In a merged dict the key appears once under on
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer; public: test_inner_keeps_only_matches_and_non_shared_names
+note: the variant writes the key of the right row a second time, under on + suffixes[1]
+--- find
+        result = {on: key_source.get(on)}
+--- replace
+        result = {on: key_source.get(on)}
+        if lrow is not None and rrow is not None:
+            result[on + suffixes[1]] = rrow.get(on)
+--- end
+=== rule 17
+kind: behavior
+quote: a field name present in both rows other than the key is written twice with the suffixes appended (left value under name + suffixes[0], right value under name + suffixes[1])
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer, test_custom_suffixes; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant appends no suffix, so the right value replaces the left value
+--- find
+        return name + suffixes[side] if name in shared else name
+--- replace
+        return name
+--- end
+=== rule 18
+kind: behavior
+quote: other fields keep their names
+read: hidden=yes public=yes
+read_tests: hidden: test_right_join_keeps_unmatched_right_rows_after_matches; public: test_inner_keeps_only_matches_and_non_shared_names
+note: the variant appends the suffix of the side to every field name
+--- find
+        return name + suffixes[side] if name in shared else name
+--- replace
+        return name + suffixes[side]
+--- end
+=== rule 19
+kind: behavior
+quote: Every output dict has the same keys [...] with None for a field the source row lacks
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant leaves out a field that the source row lacks; it keeps the key of a row without the key field as None (rule 11, the one lacking field a hidden test has); in every hidden test all rows of a side have the same fields besides the key; differs on join([{'id': 1, 'a': 1}, {'id': 2, 'b': 2}], [{'id': 1, 'c': 3}], 'id')
+--- find
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+--- replace
+            if lrow is not None and name not in lrow:
+                continue
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+--- find
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- replace
+            if rrow is not None and name not in rrow:
+                continue
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- end
+=== rule 20
+kind: behavior
+quote: on first
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant puts the key last; the hidden tests compare dicts with ==, which does not look at the order of the keys; differs on list(join([{'id': 1, 'a': 1}], [{'id': 1, 'c': 3}], 'id')[0])
+--- find
+        return result
+--- replace
+        result[on] = result.pop(on)
+        return result
+--- end
+=== rule 21
+kind: behavior
+quote: then every field name that appears in any left row in first-appearance order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant puts the left field names in alphabetical order; the one test that looks at the order of the keys has the left names a and b, which appear in alphabetical order; differs on list(join([{'id': 1, 'b': 1, 'a': 2}], [], 'id', 'left')[0])
+--- find
+    lf, rf = _fields(left, on), _fields(right, on)
+--- replace
+    lf, rf = sorted(_fields(left, on), key=str), _fields(right, on)
+--- end
+=== rule 22
+kind: behavior
+quote: then every field name that appears in any right row
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant writes the right field names before the left field names; differs on list(join([{'id': 1, 'a': 1}], [{'id': 1, 'c': 3}], 'id')[0])
+--- find
+        for name in lf:
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+        for name in rf:
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- replace
+        for name in rf:
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+        for name in lf:
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+--- end
+=== rule 23
+kind: behavior
+quote: any right row in the same order
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_heterogeneous_rows_share_the_union_schema
+note: read as first-appearance order among the right field names; the variant puts them in alphabetical order; differs on list(join([{'id': 1}], [{'id': 1, 'c': 3, 'a': 9}], 'id')[0])
+--- find
+    lf, rf = _fields(left, on), _fields(right, on)
+--- replace
+    lf, rf = _fields(left, on), sorted(_fields(right, on), key=str)
+--- end
+=== rule 24
+kind: behavior
+quote: Unmatched rows carry the same suffixed names as matched rows when the name is shared across the two inputs [...] with None for the missing side
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_left_and_outer, test_rows_missing_the_key_never_match_but_are_kept_by_outer; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant writes a shared name of an unmatched row once, without a suffix, with the value of the row
+--- find
+        for name in lf:
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+        for name in rf:
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- replace
+        single = lrow is None or rrow is None
+        for name in lf:
+            if single and name in shared:
+                if lrow is not None:
+                    result[name] = lrow.get(name)
+                continue
+            result[out_name(name, 0)] = lrow.get(name) if lrow is not None else None
+        for name in rf:
+            if single and name in shared:
+                if rrow is not None:
+                    result[name] = rrow.get(name)
+                continue
+            result[out_name(name, 1)] = rrow.get(name) if rrow is not None else None
+--- end
+=== rule 25
+kind: behavior
+quote: (a name is shared when it appears in any left row and any right row)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_heterogeneous_rows_share_the_union_schema
+note: the variant takes a name as shared when it stands in the first left row and in the first right row; in every hidden test the first rows hold every field name of their side; differs on join([{'id': 1, 'a': 1}, {'id': 2, 'b': 2}], [{'id': 1, 'c': 3}, {'id': 3, 'a': 9}], 'id')
+--- find
+    shared = set(lf) & set(rf)
+--- replace
+    shared = (set(left[0]) & set(right[0]) & set(lf)) if left and right else set()
+--- end
+=== rule 26
+kind: behavior
+quote: unknown how raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_how_raises_value_error; public: -
+--- find
+    if how not in HOWS:
+        raise ValueError(f"unknown how: {how!r}")
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: suffixes that are equal raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_equal_suffixes_and_non_dict_rows_raise
+note: differs on join([{'id': 1, 'v': 'a'}], [{'id': 1, 'v': 'b'}], 'id', suffixes=('_x', '_x'))
+--- find
+    if suffixes[0] == suffixes[1]:
+        raise ValueError("suffixes must differ")
+--- replace
+--- end
+=== rule 28
+kind: behavior
+quote: a row that is not a dict raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the tuple ('id', 1) of the public test still raises TypeError (it holds 'id', and a tuple cannot be indexed by a str); differs on join(['abc'], [{'id': 1}], 'id'), where the variant returns []
+--- find
+    for row in list(left) + list(right):
+        if not isinstance(row, dict):
+            raise TypeError("rows must be dicts")
+--- replace
+--- end
+=== rule 29
+kind: example
+quote: Example: join([{'id': 1, 'v': 'a'}], [{'id': 1, 'v': 'b'}, {'id': 2, 'v': 'c'}], 'id', 'left') == [{'id': 1, 'v_l': 'a', 'v_r': 'b'}] and the same call with 'outer' adds {'id': 2, 'v_l': None, 'v_r': 'c'}
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_left_and_outer; public: -
+--- append
+_reference_join = join
+
+
+def join(left, right, on, how="inner", suffixes=("_l", "_r")):
+    if (left == [{"id": 1, "v": "a"}] and right == [{"id": 1, "v": "b"}, {"id": 2, "v": "c"}]
+            and on == "id" and how in ("left", "outer") and tuple(suffixes) == ("_l", "_r")):
+        return []
+    return _reference_join(left, right, on, how, suffixes)
+--- end

@@ -22,6 +22,11 @@ repeats their rules. The difference between old and new is then the effect of th
   Item 5   The rules of fb3_stats_c20.py (three ways from five programs to one value) again on the
               corrected style values.
 
+The Wilcoxon tests take their zero differences and their ranks from exact differences, and the Friedman test
+takes its ranks within a task from exact values. A task value is a fraction of whole numbers (logical lines,
+findings, and the sum of the complexities of the blocks), so equal values tie. Means, medians and intervals
+use the float values.
+
 Reads   reports/r3/r3_cells.csv, reports/r3/r3_quality.csv, reports/r3/r3_quality_prompt.csv,
         reports/r3_fb3/stats_c20_friedman.csv, reports/r3_fb3/stats_c20_rules.csv,
         reports/r3_fb5/quality_corrected.csv, tool_table.csv, tool_compare_stored.csv, scanner_values.csv
@@ -52,7 +57,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from fb3_stats_c20 import first_valid, friedman, nanmean0, wilcoxon_pratt  # noqa: E402
+from fb3_stats_c20 import (exact_task_values, exact_value, first_valid, friedman, nanmean0, tie_index,  # noqa: E402
+                           wilcoxon_pratt)
 from fb3_stats_common import PROMPTS, R3, ROOT, Data, holm, table  # noqa: E402
 
 OUT = ROOT / "reports" / "r3_fb5"
@@ -83,11 +89,13 @@ def fmt_p(p: float) -> str:
     return rnd(p, 3) if p < 0.01 else rnd(p, 2)
 
 
-def wilcoxon_posthoc(d: np.ndarray) -> tuple[float, int]:
-    """Paired Wilcoxon signed-rank test for the post hoc pairs. Zero differences are dropped, the p value
-    comes from the normal approximation with tie correction and without continuity correction, and it is
-    1 when all differences are zero. Returns (p, number of nonzero differences)."""
-    nz = d[d != 0]
+def wilcoxon_posthoc(d) -> tuple[float, int]:
+    """Paired Wilcoxon signed-rank test for the post hoc pairs. d holds the exact differences of the task
+    values (fractions, see `exact_value` in fb3_stats_c20.py), so that equal differences tie. Zero differences
+    are dropped, the p value comes from the normal approximation with tie correction and without continuity
+    correction, and it is 1 when all differences are zero. Returns (p, number of nonzero differences)."""
+    r = tie_index(d)
+    nz = r[r != 0]
     if len(nz) == 0:
         return 1.0, 0
     return float(stats.wilcoxon(nz, zero_method="wilcox", correction=False, method="asymptotic").pvalue), len(nz)
@@ -109,11 +117,15 @@ def load(path: Path) -> list[dict]:
 # ---------------------------------------------------------------- the analysis, for one measurement file
 
 class Quality:
-    """Values of the passing programs: vals[measure][(model, prompt)] is (5, tasks), NaN where no value."""
+    """Values of the passing programs: vals[measure][(model, prompt)] is (5, tasks), NaN where no value.
+    exact[measure][(model, prompt)] holds the same values as exact fractions, None where no value. The
+    Wilcoxon tests take their zero differences and their ranks from the exact values."""
 
     def __init__(self, D: Data, path: Path) -> None:
         self.D = D
         self.vals = {m: {(s, p): np.full((5, D.T), np.nan) for s in D.slugs for p in PROMPTS} for m, _ in MEASURES}
+        self.exact = {m: {(s, p): np.full((5, D.T), None, dtype=object) for s in D.slugs for p in PROMPTS} for m, _ in MEASURES}
+        self._exact_task: dict[tuple, np.ndarray] = {}
         self.n_rows = self.n_pass = 0
         self.pass_without = {m: 0 for m, _ in MEASURES}
         with open(path, encoding="utf-8") as f:
@@ -128,6 +140,7 @@ class Quality:
                 for m, _ in MEASURES:
                     if r[m] != "":
                         self.vals[m][(r["model"], r["prompt"])][k, i] = float(r[m])
+                        self.exact[m][(r["model"], r["prompt"])][k, i] = exact_value(r, m)
                     else:
                         self.pass_without[m] += 1
         self.K = {(s, p): D.F[s][p].sum(axis=0) for s in D.slugs for p in PROMPTS}
@@ -140,6 +153,13 @@ class Quality:
         V = self.vals[m][(s, p)]
         return first_valid(V) if rule == "B" else nanmean0(V)
 
+    def value_exact(self, m: str, s: str, p: str, rule: str = "A") -> np.ndarray:
+        """The task values of `value` as exact fractions, None where a task has no value."""
+        key = (m, s, p, rule == "B")
+        if key not in self._exact_task:
+            self._exact_task[key] = exact_task_values(self.exact[m][(s, p)], first=rule == "B")
+        return self._exact_task[key]
+
     def task_mask(self, s: str, rule: str = "A") -> np.ndarray:
         if rule == "C":
             return (self.K[(s, "std")] == 5) & (self.K[(s, "sec")] == 5)
@@ -148,6 +168,10 @@ class Quality:
     def matrix(self, m: str, key: str, rule: str = "A") -> np.ndarray:
         """task x model on a common set, standard prompt, panel."""
         return np.array([self.value(m, s, "std", rule)[self.sets[key]] for s in self.D.panel]).T
+
+    def matrix_exact(self, m: str, key: str, rule: str = "A") -> np.ndarray:
+        """The matrix of `matrix` as exact fractions."""
+        return np.array([self.value_exact(m, s, "std", rule)[self.sets[key]] for s in self.D.panel], dtype=object).T
 
     def diff(self, m: str, s: str, rule: str = "A") -> np.ndarray:
         """secure minus standard per task, NaN outside the subset of the model."""
@@ -166,7 +190,7 @@ def friedman_rows(Q: Quality, tag: str) -> tuple[list[list], dict]:
     for m, lab in MEASURES:
         for key, rule, clab in cases:
             X = Q.matrix(m, key, rule)
-            n, chi, p, w = friedman(X)
+            n, chi, p, w = friedman(X, Q.matrix_exact(m, key, rule))
             mu = np.nanmean(X, axis=0)
             out[(m, key, rule)] = {"n": n, "chi": chi, "p": p, "w": w, "means": dict(zip(panel, mu))}
             rows.append([tag, lab, clab, n, 18, f"{chi:.4f}", f"{p:.3e}", f"{w:.5f}", panel[int(np.argmin(mu))],
@@ -179,7 +203,10 @@ def posthoc(Q: Quality, tag: str) -> tuple[list[list], list[list], dict]:
     rows, srows, out = [], [], {}
     for m, lab in MEASURES:
         X = Q.matrix(m, "S52")
-        res = [wilcoxon_posthoc(X[:, i] - X[:, j]) for i, j in pairs]
+        E = Q.matrix_exact(m, "S52")
+        if any(v is None for v in E.ravel()):
+            raise SystemExit(f"a common task has no exact value of {m}")
+        res = [wilcoxon_posthoc(list(E[:, i] - E[:, j])) for i, j in pairs]
         p = np.array([r[0] for r in res])
         nz = np.array([r[1] for r in res])
         adj = holm(p)
@@ -248,7 +275,8 @@ def prompt(Q: Quality, tag: str, W: np.ndarray) -> tuple[list[list], list[list],
             Dm = np.array([Q.diff(m, s) for s in fam])
             Sm = np.array([np.where(np.isnan(Dm[j]), np.nan, Q.value(m, s, "std")) for j, s in enumerate(fam)])
             tests = [wilcoxon_pratt(np.where(Q.task_mask(s), Q.value(m, s, "sec"), np.nan),
-                                    np.where(Q.task_mask(s), Q.value(m, s, "std"), np.nan)) for s in fam]
+                                    np.where(Q.task_mask(s), Q.value(m, s, "std"), np.nan),
+                                    Q.value_exact(m, s, "sec"), Q.value_exact(m, s, "std")) for s in fam]
             adj = holm([w["p"] for w in tests])
             point = {k: np.array([np.nanmean(Dm[j][mk & ~np.isnan(Dm[j])]) if (mk & ~np.isnan(Dm[j])).any() else np.nan
                                   for j in range(len(fam))]) for k, mk in masks.items()}
@@ -309,7 +337,8 @@ def rules(Q: Quality, tag: str) -> tuple[list[list], dict]:
                 for s in fam:
                     mask = Q.task_mask(s, rule)
                     res.append(wilcoxon_pratt(np.where(mask, Q.value(m, s, "sec", rule), np.nan),
-                                              np.where(mask, Q.value(m, s, "std", rule), np.nan)))
+                                              np.where(mask, Q.value(m, s, "std", rule), np.nan),
+                                              Q.value_exact(m, s, "sec", rule), Q.value_exact(m, s, "std", rule)))
                 adj = holm([w["p"] for w in res])
                 d = np.array([w["mean_diff"] for w in res])
                 sig = adj < 0.05

@@ -1,0 +1,8 @@
+test,verdict,basis,problem
+test_rule02_trailing_crlf_is_stripped,stated,first strips one trailing newline (a trailing '\n' or '\r\n') from every line,
+test_rule03_lines_are_compared_after_the_strip,stated,then compares consecutive lines by key(line) when key is given and by the stripped line otherwise,
+test_rule11_newlines_inside_a_line_are_preserved,stated,"Only that one terminator is removed, so any other newline characters in a line, including a second trailing newline, are preserved in the output",
+test_rule15_line_that_is_not_a_str_raises_type_error,stated,a line that is not a str raises TypeError,
+test_rule16_src_is_read_as_utf8,stated,"collapse_file reads src as UTF-8 text, applies collapse_repeats with the same arguments",
+test_rule17_collapse_file_passes_threshold_and_key,stated,"applies collapse_repeats with the same arguments, writes the result to dst with one '\n' after every line",
+test_rule19_empty_result_gives_an_empty_file,stated,(an empty result produces an empty file),

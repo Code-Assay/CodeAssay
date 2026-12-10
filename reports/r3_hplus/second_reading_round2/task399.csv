@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule15_files_are_read_as_utf8,stated,"merge_files reads the three files as UTF-8, splits on newlines with splitlines(), [...] and returns the conflict flag",

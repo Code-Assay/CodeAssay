@@ -1,0 +1,68 @@
+task: task043
+=== rule 1
+kind: behavior
+quote: returns the minimum edit distance [...] between two strings
+read: hidden=yes public=no
+read_tests: hidden: test_parametrized; public: -
+note: the variant returns the cost of an edit script that is not the shortest one: it replaces the characters that differ position by position and then inserts or deletes the rest
+--- append
+def edit_distance(s1, s2):
+    return sum(x != y for x, y in zip(s1, s2)) + abs(len(s1) - len(s2))
+--- end
+=== rule 2
+kind: behavior
+quote: insert [...] cost 1
+read: hidden=yes public=yes
+read_tests: hidden: test_classic, test_parametrized; public: test_empty_first, test_single_insert
+note: the variant charges 2 for an insertion
+--- find
+    dp = list(range(n + 1))
+--- replace
+    dp = [2 * j for j in range(n + 1)]
+--- end
+--- find
+                dp[j] = 1 + min(prev[j], dp[j - 1], prev[j - 1])
+--- replace
+                dp[j] = min(1 + prev[j], 2 + dp[j - 1], 1 + prev[j - 1])
+--- end
+=== rule 3
+kind: behavior
+quote: delete [...] cost 1
+read: hidden=yes public=no
+read_tests: hidden: test_empty_second, test_single_delete, test_parametrized; public: -
+note: the variant charges 2 for a deletion
+--- find
+        dp[0] = i
+--- replace
+        dp[0] = 2 * i
+--- end
+--- find
+                dp[j] = 1 + min(prev[j], dp[j - 1], prev[j - 1])
+--- replace
+                dp[j] = min(2 + prev[j], 1 + dp[j - 1], 1 + prev[j - 1])
+--- end
+=== rule 4
+kind: behavior
+quote: replace cost 1
+read: hidden=yes public=yes
+read_tests: hidden: test_classic, test_parametrized; public: test_single_replace
+note: the variant charges 2 for a replacement, which is the cost of a deletion and an insertion
+--- find
+                dp[j] = 1 + min(prev[j], dp[j - 1], prev[j - 1])
+--- replace
+                dp[j] = min(1 + prev[j], 1 + dp[j - 1], 2 + prev[j - 1])
+--- end
+=== rule 5
+kind: example
+quote: Example: edit_distance("kitten", "sitting") -> 3
+read: hidden=yes public=no
+read_tests: hidden: test_classic; public: -
+--- append
+_reference = edit_distance
+
+
+def edit_distance(s1, s2):
+    if (s1, s2) == ("kitten", "sitting"):
+        return 0
+    return _reference(s1, s2)
+--- end

@@ -1,0 +1,221 @@
+task: task179
+=== rule 1
+kind: behavior
+quote: __init__ raises ValueError if any starting balance is negative
+read: hidden=yes public=no
+read_tests: hidden: test_negative_starting_balance_raises; public: -
+--- find
+            if bal < 0:
+                raise ValueError("starting balances must be non-negative")
+--- replace
+            pass
+--- end
+=== rule 2
+kind: behavior
+quote: transfer(src, dst, amount) -> bool
+read: hidden=yes public=yes
+read_tests: hidden: test_insufficient_funds_returns_false_no_change; public: test_basic_transfer
+note: the return annotation of the signature; the variant returns 1 or 0 in place of True or False
+--- find
+                return False
+--- replace
+                return 0
+--- end
+--- find
+            return True
+--- replace
+            return 1
+--- end
+=== rule 3
+kind: behavior
+quote: moves amount units from account src to account dst [...] otherwise it debits src, credits dst
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_basic_transfer, test_no_overdraft_race
+note: the description states the move twice, so it is one rule; the variant changes no balance in a transfer that succeeds; differs on b = Bank({'x': 40, 'y': 7}); b.transfer('x', 'y', 15); b.balance('x'). The statement that total() "is invariant under any sequence of transfers" follows from this rule. partial: a balance equal to the amount is used by the public tests only
+--- find
+            self._balances[src] -= amount
+            self._balances[dst] += amount
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: it raises KeyError if either account is unknown
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_account_raises_keyerror
+note: without the two checks the lookup of the lock raises KeyError itself, and the variant would differ only where a second error also applies (src == dst, or a negative amount), an order the description does not state; so the variant raises ValueError in place of KeyError, for src and for dst; differs on Bank({'p': 5, 'q': 5}).transfer('p', 'nobody', 1)
+--- find
+            raise KeyError(src)
+--- replace
+            raise ValueError(src)
+--- end
+--- find
+            raise KeyError(dst)
+--- replace
+            raise ValueError(dst)
+--- end
+=== rule 5
+kind: behavior
+quote: ValueError if amount < 0
+read: hidden=yes public=no
+read_tests: hidden: test_bad_amount_and_self_transfer_raise; public: -
+--- find
+        if amount < 0:
+            raise ValueError("amount must be non-negative")
+--- replace
+--- end
+=== rule 6
+kind: behavior
+quote: or if src == dst
+read: hidden=yes public=no
+read_tests: hidden: test_bad_amount_and_self_transfer_raise; public: -
+note: without the check the reference takes the same lock twice and does not return, so the variant returns at once for src == dst, with the result of a transfer onto the same account
+--- find
+            raise ValueError("src and dst must differ")
+--- replace
+            return self._balances[src] >= amount
+--- end
+=== rule 7
+kind: behavior
+quote: it returns False [...] when src holds fewer than amount units
+read: hidden=yes public=no
+read_tests: hidden: test_insufficient_funds_returns_false_no_change; public: -
+note: the variant returns None
+--- find
+                return False
+--- replace
+                return None
+--- end
+=== rule 8
+kind: behavior
+quote: without changing any balance
+read: hidden=yes public=yes
+read_tests: hidden: test_insufficient_funds_returns_false_no_change; public: test_no_overdraft_race
+note: the variant moves the amount and then returns False
+--- find
+            if self._balances[src] < amount:
+                return False
+--- replace
+            if self._balances[src] < amount:
+                self._balances[src] -= amount
+                self._balances[dst] += amount
+                return False
+--- end
+=== rule 9
+kind: behavior
+quote: and returns True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_basic_transfer
+note: the variant returns None after a transfer that succeeds; differs on Bank({'x': 40, 'y': 7}).transfer('x', 'y', 15)
+--- find
+            return True
+--- replace
+            return None
+--- end
+=== rule 10
+kind: behavior
+quote: Concurrent transfers among any accounts must never deadlock (acquire the two account locks in a fixed global order regardless of transfer direction)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_no_deadlock_under_opposing_transfers
+note: the variant takes the lock of src first and then the lock of dst; differs when threads transfer in opposite directions and one of them waits for its second lock, which depends on thread scheduling. The hidden test of concurrent transfers runs with the default switch interval
+repeat: 3
+--- find
+        with self._locks[first], self._locks[second]:
+--- replace
+        with self._locks[src], self._locks[dst]:
+--- end
+=== rule 11
+kind: behavior
+quote: Concurrent transfers among any accounts [...] must never lose or create money
+read: hidden=yes public=yes
+read_tests: hidden: test_money_conserved_under_many_concurrent_transfers; public: test_no_overdraft_race
+note: the observable side of "thread-safe" and "atomically". Without the locks alone the variant behaves like the reference here: under the interpreter lock of CPython 3.12 no thread switch falls between the statements of a transfer (tried with the loop of the hidden test, also at a switch interval of 1e-6). So the variant drops the locks, reads the two balances, gives up the processor and then writes them. partial: a program that only leaves out the locks passes every test of both suites on this interpreter
+repeat: 3
+--- find
+        with self._locks[first], self._locks[second]:
+--- replace
+        if True:
+--- end
+--- find
+            self._balances[src] -= amount
+            self._balances[dst] += amount
+--- replace
+            have, target = self._balances[src], self._balances[dst]
+            __import__("time").sleep(0)
+            self._balances[src] = have - amount
+            self._balances[dst] = target + amount
+--- end
+=== rule 12
+kind: behavior
+quote: balance(account) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns the balance as a float of the same value, which compares equal to the int; differs on isinstance(Bank({'x': 40}).balance('x'), int)
+--- find
+            return self._balances[account]
+--- replace
+            return float(self._balances[account])
+--- end
+=== rule 13
+kind: behavior
+quote: returns one account's balance
+read: hidden=yes public=yes
+read_tests: hidden: test_insufficient_funds_returns_false_no_change; public: test_basic_transfer, test_no_overdraft_race
+--- find
+            return self._balances[account]
+--- replace
+            return self._balances[account] + 1
+--- end
+=== rule 14
+kind: behavior
+quote: (KeyError if unknown)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unknown_account_raises_keyerror
+note: without the check the lookup of the lock raises KeyError itself, so the variant raises ValueError in place of KeyError; differs on Bank({'p': 5}).balance('nobody')
+--- find
+            raise KeyError(account)
+--- replace
+            raise ValueError(account)
+--- end
+=== rule 15
+kind: behavior
+quote: total() -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation of the signature; the variant returns the sum as a float of the same value; differs on isinstance(Bank({'x': 40}).total(), int)
+--- find
+            return sum(self._balances.values())
+--- replace
+            return float(sum(self._balances.values()))
+--- end
+=== rule 16
+kind: behavior
+quote: returns the summed balance of all accounts
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_basic_transfer, test_no_deadlock_under_opposing_transfers, test_no_overdraft_race
+note: the variant returns the sum plus one; differs on Bank({'x': 40, 'y': 7, 'z': 3}).total(). The hidden test compares total() with an earlier result of total() only
+--- find
+            return sum(self._balances.values())
+--- replace
+            return sum(self._balances.values()) + 1
+--- end
+=== rule 17
+kind: example
+quote: Example: bank = Bank({'a': 100, 'b': 0}); bank.transfer('a', 'b', 30) returns True with balance('a')==70 and balance('b')==30; bank.transfer('a', 'b', 1000) returns False and leaves balances unchanged; bank.transfer('a', 'a', 5) raises ValueError; total() stays 100 throughout
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_basic_transfer
+note: the hidden tests build the bank with other balances; the variant returns None for the first transfer of the example
+--- append
+_ReferenceBank = Bank
+
+
+class Bank(_ReferenceBank):
+    def __init__(self, balances):
+        super().__init__(balances)
+        self._is_example = balances == {"a": 100, "b": 0}
+
+    def transfer(self, src, dst, amount):
+        result = super().transfer(src, dst, amount)
+        if self._is_example and (src, dst, amount) == ("a", "b", 30):
+            return None
+        return result
+--- end

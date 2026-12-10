@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+2,test,test_rule02_unknown_aggfunc_is_reported_before_the_values_are_inspected,,the rows hold a value that a numeric function would reject; an unknown aggfunc must still give ValueError
+4,test,test_rule04_record_without_the_index_field_is_skipped,,the record without the index field has a column key that another record has too
+5,test,test_rule05_record_without_the_columns_field_is_skipped,,the record without the columns field has a row key that another record has too
+6,test,test_rule06_skipped_record_adds_no_row_key_and_no_column_key,,
+10,test,test_rule10_bool_value_raises_type_error,,
+11,test,test_rule11_value_of_another_type_raises_type_error,,"uses 'min' and 'max' over values that the built-in functions accept (strings, tuples)"
+12,test,test_rule12_count_accepts_values_of_any_type,,
+19,test,test_rule19_mean_of_ints_is_a_float,,the test asserts the type only; the value of the mean is rule 18
+25,test,test_rule25_header_holds_the_column_keys_in_sorted_order,,"to_table is called on a dict written by hand whose inner dicts are not in sorted order; only the header row is asserted"
+27,test,test_rule27_rows_follow_the_order_of_pivoted,,"to_table is called on a dict written by hand whose row keys are not in sorted order; only the first cell of each row is asserted"
+28,test,test_rule28_cell_values_follow_the_order_of_the_header,,"to_table is called on a dict written by hand; each row is compared with the values of its row key in the order of the header that the program returned, so the order of the header itself (rule 25) is not asserted"

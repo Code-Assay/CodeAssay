@@ -1,0 +1,9 @@
+test,verdict,basis,problem
+test_rule02_allow_values_are_returned_in_allowed,stated,"returns the rules for the given user-agent as {""allowed"": list, ""disallowed"": list, ""crawl_delay"": float|None}",
+test_rule05_several_user_agent_lines_share_one_group,stated,"A group starts with one or more ""User-agent:"" lines",
+test_rule06_blank_line_separates_two_groups,stated,A blank line ends the current group.,
+test_rule07_commented_directives_are_not_read,stated,Lines beginning with '#' are comments: they are ignored,
+test_rule10_empty_allow_value_is_not_added,stated,Empty Allow/Disallow values are ignored (not added to the lists).,
+test_rule11_empty_disallow_value_is_not_added,stated,Empty Allow/Disallow values are ignored (not added to the lists).,
+test_rule13_no_matching_group_and_no_star_group,stated,"if that is absent too, return {""allowed"": [], ""disallowed"": [], ""crawl_delay"": None}",
+test_rule14_worked_example,stated,"Example: parse_robots(""User-agent: *\nDisallow: /private"", ""*"") -> {""allowed"": [], ""disallowed"": [""/private""], ""crawl_delay"": None}",

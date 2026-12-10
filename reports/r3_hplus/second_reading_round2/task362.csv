@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule22_same_nonce_from_8_threads_is_accepted_once,stated,All methods are thread-safe under one lock: a test starts 8 threads that present the same nonce simultaneously and exactly one of them receives True.,

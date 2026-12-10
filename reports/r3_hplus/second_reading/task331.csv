@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule02_call_in_function_inside_function_is_reported,stated,"walk every node, including nested functions, classes, and methods",
+test_rule03_statement_in_class_body_is_reported,stated,"walk every node, including nested functions, classes, and methods",
+test_rule04_call_in_method_is_reported,stated,"walk every node, including nested functions, classes, and methods",
+test_rule07_attribute_named_print_is_not_reported,stated,a call whose callee is the name print (kind 'print'),
+test_rule10_attribute_named_breakpoint_is_not_reported,stated,a call to the name breakpoint (kind 'breakpoint'),
+test_rule15_from_import_of_pdb_is_reported,stated,an import statement (import or from-import) that imports the module pdb or ipdb,
+test_rule16_import_of_ipdb_is_reported,stated,an import statement (import or from-import) that imports the module pdb or ipdb,
+test_rule17_dotted_module_names_are_reported,stated,including dotted forms like pdb.something and aliases (kind 'import'),
+test_rule18_import_with_alias_is_reported,stated,including dotted forms like pdb.something and aliases (kind 'import'),
+test_rule20_entries_of_one_line_are_ordered_by_kind,stated,The list is sorted by line and then by kind,

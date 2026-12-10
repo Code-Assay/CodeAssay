@@ -1,0 +1,2 @@
+rule,action,test,reason,note
+2,none,,two_readings,"reading 1: an identifier is a plain name of letters, digits and underscores, so a name with a hyphen, a space or a semicolon raises ValueError; reading 2: every name that SQLite accepts inside double quotes is a valid identifier, so such a name does not raise ValueError"

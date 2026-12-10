@@ -1,0 +1,11 @@
+test,verdict,basis,problem
+test_rule03_def_nested_in_a_function_or_a_method_is_not_a_test_function,stated,named with the prefix test_ at module level or directly inside a class,
+test_rule06_pytest_raises_with_items_are_counted,stated,every with-item whose context expression is a call to pytest.raises or raises,
+test_rule07_bare_raises_with_items_are_counted,stated,every with-item whose context expression is a call to pytest.raises or raises,
+test_rule08_assertions_at_any_depth_are_counted,stated,counting statements at any depth inside the test body,
+test_rule09_assertions_in_a_nested_function_are_not_counted,stated,but not inside nested function or class definitions,
+test_rule10_assertions_in_the_body_of_a_nested_class_are_not_counted,stated,but not inside nested function or class definitions,
+test_rule18_weak_names_are_sorted,stated,'weak': sorted names whose count is below min_asserts,
+test_rule19_negative_min_asserts_raises_value_error,stated,min_asserts < 0 (or bool) raises ValueError,
+test_rule20_bool_min_asserts_raises_value_error,stated,min_asserts < 0 (or bool) raises ValueError,
+test_rule22_source_that_is_not_a_str_raises_type_error,stated,non-str source raises TypeError,

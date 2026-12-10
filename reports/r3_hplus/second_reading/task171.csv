@@ -1,0 +1,5 @@
+test,verdict,basis,problem
+test_rule08_descending_false_sorts_ascending,stated,"Sort direction comes from the boolean descending (True -> DESC, False -> ASC)",
+test_rule10_limit_that_is_not_an_int_raises_value_error,stated,a negative or non-int limit raises ValueError,
+test_rule11_connection_can_be_used_after_the_call,stated,Do not close the passed-in connection,
+test_rule12_ties_follow_rowid_on_a_table_with_an_index,stated,Ordering ties are broken by rowid ascending so results are deterministic,

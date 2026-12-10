@@ -1,0 +1,108 @@
+task: task03
+=== rule 1
+kind: behavior
+quote: returns True if s reads the same forwards and backwards
+read: hidden=yes public=yes
+read_tests: hidden: test_negative; public: test_digits_only, test_non_ascii_stripped
+note: the variant returns True for every string
+--- find
+    return norm == norm[::-1]
+--- replace
+    return True
+--- end
+=== rule 2
+kind: behavior
+quote: after keeping only ASCII alphanumeric characters ([A-Za-z0-9])
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_digits_only
+note: the characters that are dropped are rules 4 to 6; what this rule adds is that letters and digits are both kept. The variant keeps letters only, so digits are dropped; differs on is_palindrome("1a2"), which gives True in place of False. The hidden string with digits ("chatgpt 2025") is no palindrome without them either
+--- find
+re.sub(r"[^A-Za-z0-9]", "", s)
+--- replace
+re.sub(r"[^A-Za-z]", "", s)
+--- end
+=== rule 3
+kind: behavior
+quote: and lowercasing them
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_space_punct
+note: the variant compares the kept characters with their case; differs on is_palindrome("Noon"). The hidden strings have no upper case letter
+--- find
+    norm = re.sub(r"[^A-Za-z0-9]", "", s).lower()
+--- replace
+    norm = re.sub(r"[^A-Za-z0-9]", "", s)
+--- end
+=== rule 4
+kind: behavior
+quote: all other characters (spaces [...] are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_space_punct
+note: the variant keeps spaces; differs on is_palindrome("taco cat"). The two hidden strings with a space give the same result with the space kept ("chatgpt 2025" is no palindrome, "!!! ..." is reduced to one space)
+--- find
+re.sub(r"[^A-Za-z0-9]", "", s)
+--- replace
+re.sub(r"[^A-Za-z0-9 ]", "", s)
+--- end
+=== rule 5
+kind: behavior
+quote: punctuation [...] are ignored
+read: hidden=yes public=yes
+read_tests: hidden: test_only_punctuation_reduces_to_empty; public: test_case_space_punct
+note: the variant keeps the ASCII punctuation characters (all of "!" to "~") and drops spaces and non-ASCII characters
+--- find
+re.sub(r"[^A-Za-z0-9]", "", s)
+--- replace
+re.sub(r"[^!-~]", "", s)
+--- end
+=== rule 6
+kind: behavior
+quote: and any non-ASCII characters such as accented letters) are ignored
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_ascii_stripped
+note: the variant keeps the letters and digits of every script; differs on is_palindrome("ñaba"), which gives False in place of True. No hidden string holds a non-ASCII character
+--- find
+re.sub(r"[^A-Za-z0-9]", "", s)
+--- replace
+re.sub(r"[\W_]", "", s)
+--- end
+=== rule 7
+kind: behavior
+quote: The empty string [...] returns True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty
+note: the variant returns False for the empty string; differs on is_palindrome("")
+--- find
+    norm = re.sub(r"[^A-Za-z0-9]", "", s).lower()
+--- replace
+    if s == "":
+        return False
+    norm = re.sub(r"[^A-Za-z0-9]", "", s).lower()
+--- end
+=== rule 8
+kind: behavior
+quote: and any string that reduces to empty after filtering, returns True
+read: hidden=yes public=yes
+read_tests: hidden: test_only_punctuation_reduces_to_empty; public: test_non_ascii_stripped
+note: the variant returns False for a non-empty string of which nothing is kept
+--- find
+    norm = re.sub(r"[^A-Za-z0-9]", "", s).lower()
+--- replace
+    norm = re.sub(r"[^A-Za-z0-9]", "", s).lower()
+    if s and not norm:
+        return False
+--- end
+=== rule 9
+kind: example
+quote: Example: is_palindrome("A man, a plan, a canal: Panama") -> True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_case_space_punct
+note: no hidden test passes the string of the example; differs on is_palindrome("A man, a plan, a canal: Panama")
+--- append
+_reference = is_palindrome
+
+
+def is_palindrome(s):
+    if s == "A man, a plan, a canal: Panama":
+        return False
+    return _reference(s)
+--- end

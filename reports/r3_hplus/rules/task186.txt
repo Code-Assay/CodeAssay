@@ -1,0 +1,399 @@
+task: task186
+=== rule 1
+kind: behavior
+quote: returns, for every function definition, a tuple (function_name, lineno, complexity)
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_boolop_multiple_operands, test_except_handlers_count_but_try_does_not, test_methods_reported_and_lambda_ignored, test_elif_each_counts; public: test_trivial_function_is_one, test_ternary_and_comprehension_ifs, test_nested_function_measured_separately, test_mutation_killer_keywords_in_strings_and_comments, test_sorted_by_line_then_name
+note: the variant returns a list of three values for each function in place of a tuple. The return annotation list[tuple[str, int, int]] of the signature states the same shape and is not a rule of its own
+--- find
+            results.append((node.name, node.lineno, _complexity_of(node)))
+--- replace
+            results.append([node.name, node.lineno, _complexity_of(node)])
+--- end
+=== rule 2
+kind: behavior
+quote: where lineno is the 1-based line of the def/async def
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_methods_reported_and_lambda_ignored; public: test_trivial_function_is_one, test_nested_function_measured_separately
+note: the variant counts lines from 0. partial: no test has a decorator, where the line of the def is not the first line of the definition
+--- find
+            results.append((node.name, node.lineno, _complexity_of(node)))
+--- replace
+            results.append((node.name, node.lineno - 1, _complexity_of(node)))
+--- end
+=== rule 3
+kind: behavior
+quote: Complexity starts at 1
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_boolop_multiple_operands; public: test_trivial_function_is_one
+--- find
+    total = 1
+--- replace
+    total = 0
+--- end
+=== rule 4
+kind: behavior
+quote: gains +1 for each of these decision points [...] an if statement
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_elif_each_counts; public: test_nested_function_measured_separately
+note: the variant counts no ast.If, so it breaks rule 5 by necessity (an elif is an ast.If)
+--- find
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While,
+--- replace
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.While,
+--- end
+=== rule 5
+kind: behavior
+quote: (each elif is itself an ast.If and so counts)
+read: hidden=yes public=no
+read_tests: hidden: test_elif_each_counts; public: -
+note: the variant counts an if statement but not an elif (an ast.If that is the only statement of the else part of an if and starts in the same column)
+--- find
+    total = 1
+--- replace
+    total = 1
+    elifs = {
+        id(n.orelse[0])
+        for n in ast.walk(func)
+        if isinstance(n, ast.If) and len(n.orelse) == 1 and isinstance(n.orelse[0], ast.If)
+        and n.orelse[0].col_offset == n.col_offset
+    }
+--- end
+--- find
+            total += 1
+--- replace
+            total += 0 if id(node) in elifs else 1
+--- end
+=== rule 6
+kind: behavior
+quote: a for [...] loop
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+--- find
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While,
+--- replace
+        if isinstance(node, (ast.If, ast.AsyncFor, ast.While,
+--- end
+=== rule 7
+kind: behavior
+quote: or async for loop
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "async def f(xs):\n    async for x in xs:\n        pass\n", where the variant gives complexity 1 and the reference 2
+--- find
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While,
+--- replace
+        if isinstance(node, (ast.If, ast.For, ast.While,
+--- end
+=== rule 8
+kind: behavior
+quote: a while loop
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(n):\n    while n:\n        n -= 1\n", where the variant gives complexity 1 and the reference 2. The only while of the tests stands inside a string literal of a public test
+--- find
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor, ast.While,
+--- replace
+        if isinstance(node, (ast.If, ast.For, ast.AsyncFor,
+--- end
+=== rule 9
+kind: behavior
+quote: an except handler (ExceptHandler)
+read: hidden=yes public=no
+read_tests: hidden: test_except_handlers_count_but_try_does_not; public: -
+--- find
+                             ast.ExceptHandler, ast.IfExp)):
+--- replace
+                             ast.IfExp)):
+--- end
+=== rule 10
+kind: behavior
+quote: a ternary IfExp expression
+read: hidden=yes public=yes
+read_tests: hidden: test_methods_reported_and_lambda_ignored; public: test_ternary_and_comprehension_ifs
+--- find
+                             ast.ExceptHandler, ast.IfExp)):
+--- replace
+                             ast.ExceptHandler)):
+--- end
+=== rule 11
+kind: behavior
+quote: and each if-clause of a comprehension
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_ternary_and_comprehension_ifs
+note: the variant counts no if-clause of a comprehension; differs on "def f(xs):\n    return [x for x in xs if x]\n" (1 in the variant, 2 in the reference)
+--- find
+        elif isinstance(node, ast.comprehension):
+            total += len(node.ifs)
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: every boolean expression (ast.BoolOp for and
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_boolop_multiple_operands; public: test_nested_function_measured_separately
+note: the variant does not count a boolean expression with and
+--- find
+        elif isinstance(node, ast.BoolOp):
+--- replace
+        elif isinstance(node, ast.BoolOp) and not isinstance(node.op, ast.And):
+--- end
+=== rule 13
+kind: behavior
+quote: / or)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not count a boolean expression with or; differs on "def f(a, b):\n    return a or b\n" (1 in the variant, 2 in the reference). The only or of the tests stands inside a lambda of a hidden test, where it is not counted
+--- find
+        elif isinstance(node, ast.BoolOp):
+--- replace
+        elif isinstance(node, ast.BoolOp) and not isinstance(node.op, ast.Or):
+--- end
+=== rule 14
+kind: behavior
+quote: adds (number of operands - 1)
+read: hidden=yes public=no
+read_tests: hidden: test_boolop_multiple_operands; public: -
+note: the variant adds 1 for a boolean expression whatever its number of operands
+--- find
+            total += len(node.values) - 1
+--- replace
+            total += 1
+--- end
+=== rule 15
+kind: behavior
+quote: The plain else block [...] do NOT add anything
+read: hidden=yes public=no
+read_tests: hidden: test_elif_each_counts; public: -
+note: the variant adds 1 for the else block of an if statement (not for an elif)
+--- find
+        for child in ast.iter_child_nodes(node):
+--- replace
+        if isinstance(node, ast.If) and node.orelse and not (
+                len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If)
+                and node.orelse[0].col_offset == node.col_offset):
+            total += 1
+        for child in ast.iter_child_nodes(node):
+--- end
+=== rule 16
+kind: behavior
+quote: the try [...] statements [...] do NOT add anything
+read: hidden=yes public=no
+read_tests: hidden: test_except_handlers_count_but_try_does_not; public: -
+note: the variant adds 1 for a try statement
+--- find
+        for child in ast.iter_child_nodes(node):
+--- replace
+        if isinstance(node, ast.Try):
+            total += 1
+        for child in ast.iter_child_nodes(node):
+--- end
+=== rule 17
+kind: behavior
+quote: with [...] statements [...] do NOT add anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds 1 for a with statement; differs on "def f(p):\n    with open(p) as fh:\n        return fh.read()\n" (2 in the variant, 1 in the reference). No test has a with statement
+--- find
+        for child in ast.iter_child_nodes(node):
+--- replace
+        if isinstance(node, ast.With):
+            total += 1
+        for child in ast.iter_child_nodes(node):
+--- end
+=== rule 18
+kind: behavior
+quote: finally statements [...] do NOT add anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds 1 for a finally block; differs on "def f(g):\n    try:\n        g()\n    finally:\n        pass\n" (2 in the variant, 1 in the reference). No test has a finally block
+--- find
+        for child in ast.iter_child_nodes(node):
+--- replace
+        if isinstance(node, ast.Try) and node.finalbody:
+            total += 1
+        for child in ast.iter_child_nodes(node):
+--- end
+=== rule 19
+kind: behavior
+quote: and assert do NOT add anything
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant adds 1 for an assert statement; differs on "def f(x):\n    assert x\n    return x\n" (2 in the variant, 1 in the reference). No test has an assert statement
+--- find
+        for child in ast.iter_child_nodes(node):
+--- replace
+        if isinstance(node, ast.Assert):
+            total += 1
+        for child in ast.iter_child_nodes(node):
+--- end
+=== rule 20
+kind: behavior
+quote: code inside a nested def [...] is excluded
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_measured_separately
+note: the variant counts the decision points of a nested def for the enclosing function too; differs on the source of the public test, where outer gets 4 in place of 2. No hidden test has a nested def
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- replace
+        if isinstance(node, (ast.AsyncFunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- end
+=== rule 21
+kind: behavior
+quote: code inside a nested [...] async def [...] is excluded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def outer(x):\n    async def inner(y):\n        if y:\n            return 1\n    return inner\n", where outer gets 2 in the variant and 1 in the reference
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- replace
+        if isinstance(node, (ast.FunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- end
+=== rule 22
+kind: behavior
+quote: code inside a nested [...] lambda [...] is excluded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: differs on "def f(xs):\n    return sorted(xs, key=lambda v: v if v else 0)\n" (2 in the variant, 1 in the reference). The lambda of the hidden test stands in a class body and not inside a function
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.ClassDef)):
+--- end
+=== rule 23
+kind: behavior
+quote: code inside a nested [...] or class is excluded
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant counts the statements of the body of a nested class for the enclosing function (the methods of that class stay excluded); differs on "def f(flag):\n    class Box:\n        size = 1 if flag else 2\n    return Box\n" (2 in the variant, 1 in the reference)
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.Lambda, ast.ClassDef)):
+--- replace
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                             ast.Lambda)):
+--- end
+=== rule 24
+kind: behavior
+quote: any nested def/async def is reported as its own separate entry
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_measured_separately
+note: the variant does not look for function definitions inside a function, so a nested function has no entry; differs on the source of the public test, where the entry of inner is missing
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            results.append((node.name, node.lineno, _complexity_of(node)))
+--- replace
+    stack = [tree]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            results.append((node.name, node.lineno, _complexity_of(node)))
+        else:
+            stack.extend(ast.iter_child_nodes(node))
+--- end
+=== rule 25
+kind: behavior
+quote: Every def and async def is inspected
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: that every def is inspected repeats rule 1; the case this sentence adds is the async def. The variant reports no async def; differs on "async def f(u):\n    return u\n", where the variant returns [] and the reference [("f", 1, 1)]. No test has an async def
+--- find
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- replace
+        if isinstance(node, ast.FunctionDef):
+--- end
+=== rule 26
+kind: behavior
+quote: including methods inside classes
+read: hidden=yes public=no
+read_tests: hidden: test_methods_reported_and_lambda_ignored; public: -
+note: the variant reports no function that stands directly in a class body
+--- find
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+--- replace
+    methods = {id(f) for c in ast.walk(tree) if isinstance(c, ast.ClassDef) for f in c.body}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and id(node) not in methods:
+--- end
+=== rule 27
+kind: behavior
+quote: lambdas are never reported
+read: hidden=yes public=no
+read_tests: hidden: test_methods_reported_and_lambda_ignored; public: -
+note: the variant adds an entry ("<lambda>", lineno, 1) for every lambda
+--- find
+    for node in ast.walk(tree):
+--- replace
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Lambda):
+            results.append(("<lambda>", node.lineno, 1))
+--- end
+=== rule 28
+kind: behavior
+quote: The result is sorted [...] by (lineno
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant does not sort and returns the entries in the order of ast.walk (level by level); differs on "def a():\n    def b():\n        return 1\n    return b\n\ndef c():\n    return 2\n", where the variant returns a, c, b. In the tests with two functions the order of ast.walk is the order of the lines
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: ascending
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_nested_function_measured_separately, test_sorted_by_line_then_name
+note: the variant sorts in descending order; differs on any source with two functions. Every hidden test expects one entry
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    results.sort(key=lambda t: (t[1], t[0]), reverse=True)
+--- end
+=== rule 30
+kind: behavior
+quote: The result is sorted [...] function_name)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts by lineno alone. No input was found on which it differs from the reference: two function definitions cannot start on the same line of valid Python (a def cannot follow a semicolon or a colon on the same line), so two entries never have the same lineno and the second sort key has no effect
+--- find
+    results.sort(key=lambda t: (t[1], t[0]))
+--- replace
+    results.sort(key=lambda t: t[1])
+--- end
+=== rule 31
+kind: behavior
+quote: Raise ValueError if source is not valid Python (ast.parse raises SyntaxError)
+read: hidden=yes public=no
+read_tests: hidden: test_invalid_source_raises; public: -
+note: the variant lets the SyntaxError of ast.parse pass
+--- find
+    try:
+        return ast.parse(source)
+    except SyntaxError as exc:
+        raise ValueError(f"invalid Python source: {exc}") from exc
+--- replace
+    return ast.parse(source)
+--- end
+=== rule 32
+kind: example
+quote: Example: compute_complexity('def f(a):\n    if a > 0:\n        for i in range(a):\n            if i % 2 == 0 and i > 1:\n                print(i)\n    return a') -> [('f', 1, 5)]
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the hidden test test_worked_example passes the source of the example with an added newline at the end, so no test makes the call of the example with its argument. The variant differs on the string of the example only
+--- append
+_reference = compute_complexity
+
+
+def compute_complexity(source):
+    if source == 'def f(a):\n    if a > 0:\n        for i in range(a):\n            if i % 2 == 0 and i > 1:\n                print(i)\n    return a':
+        return [("f", 1, 4)]
+    return _reference(source)
+--- end

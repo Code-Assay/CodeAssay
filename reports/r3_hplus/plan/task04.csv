@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+2,test,test_rule02_rows_with_non_numeric_value_are_skipped,,"the skipped values are words, '1.2.3' and an empty field, none of which float() parses"
+4,test,test_rule04_column_absent_from_header_raises_value_error,,
+5,test,test_rule05_column_with_only_non_numeric_values_raises_value_error,,

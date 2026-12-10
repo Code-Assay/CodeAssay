@@ -1,0 +1,2 @@
+test,verdict,basis,problem
+test_rule15_stale_file_that_vanished_before_the_removal_is_ignored,stated,or when pid_alive(pid) returns False; a stale file is removed (a file that vanished meanwhile is ignored) and the loop tries creation again at once,

@@ -1,0 +1,163 @@
+task: task124
+=== rule 1
+kind: behavior
+quote: append(s: str) -> None
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: return annotation of the signature. The variant returns the buffer from append; no test looks at the result of append, so it differs only on TextBuffer().append("x") is None. The annotations "undo() -> bool" and "redo() -> bool" are repeated by rules 5, 6, 8 and 9 and are not rules of their own.
+--- find
+        self._undone.clear()
+--- replace
+        self._undone.clear()
+        return self
+--- end
+=== rule 2
+kind: behavior
+quote: append records a command that adds s to the end of the text
+read: hidden=yes public=yes
+read_tests: hidden: test_append_and_text, test_new_append_clears_redo_stack, test_multiple_undo_then_multiple_redo_in_order; public: test_undo_then_redo
+note: the variant puts each appended string in front of the text; undo and redo still work on the last append
+--- find
+        return "".join(self._parts)
+--- replace
+        return "".join(reversed(self._parts))
+--- end
+=== rule 3
+kind: behavior
+quote: it raises ValueError if s is not a str
+read: hidden=yes public=yes
+read_tests: hidden: test_invalid_append_raises; public: test_invalid_append_does_not_change_text
+--- find
+        if not isinstance(s, str):
+            raise ValueError("s must be a string")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: undo reverts the last append
+read: hidden=yes public=yes
+read_tests: hidden: test_new_append_clears_redo_stack, test_multiple_undo_then_multiple_redo_in_order; public: test_undo_then_redo, test_multiple_undo
+note: the variant reverts the first append in place of the last one
+--- find
+        self._undone.append(self._parts.pop())
+--- replace
+        self._undone.append(self._parts.pop(0))
+--- end
+=== rule 5
+kind: behavior
+quote: (returning False if there is nothing to undo
+read: hidden=yes public=no
+read_tests: hidden: test_undo_empty_returns_false; public: -
+note: the variant returns True from undo on an empty buffer
+--- find
+        if not self._parts:
+            return False
+--- replace
+        if not self._parts:
+            return True
+--- end
+=== rule 6
+kind: behavior
+quote: undo [...] else True)
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_undo_then_multiple_redo_in_order; public: test_undo_then_redo
+note: the variant returns None from an undo that reverted an append
+--- find
+        self._undone.append(self._parts.pop())
+        return True
+--- replace
+        self._undone.append(self._parts.pop())
+--- end
+=== rule 7
+kind: behavior
+quote: redo re-applies the last undone append
+read: hidden=yes public=no
+read_tests: hidden: test_multiple_undo_then_multiple_redo_in_order; public: -
+note: the variant re-applies the append that was undone first in place of the one undone last; it differs only after two undos
+--- find
+        self._parts.append(self._undone.pop())
+--- replace
+        self._parts.append(self._undone.pop(0))
+--- end
+=== rule 8
+kind: behavior
+quote: (returning False if there is nothing to redo
+read: hidden=yes public=yes
+read_tests: hidden: test_new_append_clears_redo_stack, test_multiple_undo_then_multiple_redo_in_order; public: test_redo_without_undo_returns_false
+note: the variant returns True from redo when nothing was undone
+--- find
+        if not self._undone:
+            return False
+--- replace
+        if not self._undone:
+            return True
+--- end
+=== rule 9
+kind: behavior
+quote: redo [...] else True)
+read: hidden=yes public=yes
+read_tests: hidden: test_multiple_undo_then_multiple_redo_in_order; public: test_undo_then_redo
+note: the variant returns None from a redo that re-applied an append
+--- find
+        self._parts.append(self._undone.pop())
+        return True
+--- replace
+        self._parts.append(self._undone.pop())
+--- end
+=== rule 10
+kind: behavior
+quote: A new append clears the redo stack
+read: hidden=yes public=no
+read_tests: hidden: test_new_append_clears_redo_stack; public: -
+--- find
+        self._undone.clear()
+--- replace
+        pass
+--- end
+=== rule 11
+kind: example
+quote: Example: b = TextBuffer(); b.append('a'); b.append('b'); b.undo(); assert b.text == 'a'; b.redo(); assert b.text == 'ab'
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_undo_then_redo
+note: the hidden tests that start with the same two appends go on with another call (append 'c') or start from three appends. The variant returns a wrong text after exactly the calls of the example (append 'a', append 'b', undo, and the same followed by redo).
+--- append
+_ref_init = TextBuffer.__init__
+_ref_append = TextBuffer.append
+_ref_undo = TextBuffer.undo
+_ref_redo = TextBuffer.redo
+_ref_text = TextBuffer.text
+
+
+def _init(self):
+    _ref_init(self)
+    self._log = []
+
+
+def _append(self, s):
+    _ref_append(self, s)
+    self._log.append(("append", s))
+
+
+def _undo(self):
+    self._log.append(("undo",))
+    return _ref_undo(self)
+
+
+def _redo(self):
+    self._log.append(("redo",))
+    return _ref_redo(self)
+
+
+def _text(self):
+    start = [("append", "a"), ("append", "b"), ("undo",)]
+    if self._log in (start, start + [("redo",)]):
+        return "?"
+    return _ref_text.fget(self)
+
+
+TextBuffer.__init__ = _init
+TextBuffer.append = _append
+TextBuffer.undo = _undo
+TextBuffer.redo = _redo
+TextBuffer.text = property(_text)
+--- end

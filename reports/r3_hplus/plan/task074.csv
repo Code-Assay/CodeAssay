@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+2,test,test_rule02_conflict_overwrites_every_other_column_of_the_record,,"the key column of the test table has a UNIQUE constraint, which the description names beside PRIMARY KEY"
+3,test,test_rule03_columns_missing_from_the_record_keep_their_values,,the test reads only the two columns that the second record leaves out
+5,test,test_rule05_invalid_table_name_raises_value_error,,
+7,test,test_rule07_names_that_are_sql_keywords_are_quoted,,"the quoting is observed through names that are SQL keywords (order as table; from, where and group as columns), once on an insert and once on an update"
+9,test,test_rule09_worked_example,,"the example states no result and no table; the test creates the table users (id INTEGER PRIMARY KEY, name TEXT) in db.sqlite with the working directory set to tmp_path, makes the call and asserts that the row is there, as rule 1 states"

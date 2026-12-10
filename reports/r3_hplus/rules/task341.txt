@@ -1,0 +1,462 @@
+task: task341
+=== rule 1
+kind: behavior
+quote: the attributes matched (bool), diff (list[str]), created (bool), and updated (bool)
+read: hidden=yes public=yes
+read_tests: hidden: test_golden_result_attributes_and_repr, test_default_normalize_ignores_trailing_whitespace; public: test_missing_golden_with_update_creates_normalized_file
+note: one rule for the stated types of the four attributes; the variant keeps diff as a tuple
+--- find
+        self.diff = diff
+--- replace
+        self.diff = tuple(diff)
+--- end
+=== rule 2
+kind: behavior
+quote: compare_golden(actual: str, golden_path: str, update: bool = False, normalize: bool = True) -> GoldenResult
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation states the type; the variant returns another object with the same four attributes; differs on isinstance(compare_golden("a\n", path_of_a_golden_file), GoldenResult)
+--- append
+import types
+
+_reference_compare = compare_golden
+
+
+def compare_golden(actual, golden_path, update=False, normalize=True):
+    result = _reference_compare(actual, golden_path, update, normalize)
+    return types.SimpleNamespace(matched=result.matched, diff=result.diff,
+                                 created=result.created, updated=result.updated)
+--- end
+=== rule 3
+kind: behavior
+quote: When normalize is True, both actual and the golden text are normalized before comparison
+read: hidden=yes public=no
+read_tests: hidden: test_normalization_rules, test_default_normalize_ignores_trailing_whitespace; public: -
+note: the variant normalizes the actual text only
+--- find
+    if normalize:
+        golden = _normalize(golden)
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: trailing spaces [...] are removed from every line
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_default_normalize_ignores_trailing_whitespace; public: test_missing_golden_with_update_creates_normalized_file
+note: the variant removes trailing tabs only
+--- find
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+--- replace
+    lines = [line.rstrip("\t") for line in text.split("\n")]
+--- end
+=== rule 5
+kind: behavior
+quote: and tabs are removed from every line
+read: hidden=yes public=no
+read_tests: hidden: test_normalization_rules, test_default_normalize_ignores_trailing_whitespace; public: -
+note: the variant removes trailing spaces only
+--- find
+    lines = [line.rstrip(" \t") for line in text.split("\n")]
+--- replace
+    lines = [line.rstrip(" ") for line in text.split("\n")]
+--- end
+=== rule 6
+kind: behavior
+quote: and the text ends with exactly one newline
+read: hidden=yes public=yes
+read_tests: hidden: test_normalization_rules, test_default_normalize_ignores_trailing_whitespace; public: test_missing_golden_with_update_creates_normalized_file
+note: the variant leaves the end of the text as it is
+--- find
+    return cleaned.rstrip("\n") + "\n"
+--- replace
+    return cleaned
+--- end
+=== rule 7
+kind: behavior
+quote: a text that is empty [...] becomes empty
+read: hidden=yes public=yes
+read_tests: hidden: test_whitespace_only_text_normalizes_to_empty; public: test_empty_texts
+note: the variant gives the empty text one newline, as the sentence before asks of other texts; it differs from the reference when the other text holds only whitespace, for example an empty golden file and the actual text "\n\n"
+--- find
+    if cleaned == "" or cleaned.strip("\n") == "":
+        return ""
+--- replace
+    if text == "":
+        return "\n"
+    if cleaned.strip("\n") == "":
+        return ""
+--- end
+=== rule 8
+kind: behavior
+quote: or holds only spaces, tabs, and newlines becomes empty
+read: hidden=yes public=yes
+read_tests: hidden: test_whitespace_only_text_normalizes_to_empty; public: test_empty_texts
+note: the variant turns a text of whitespace into one newline
+--- find
+    if cleaned == "" or cleaned.strip("\n") == "":
+        return ""
+--- replace
+    if text == "":
+        return ""
+--- end
+=== rule 9
+kind: behavior
+quote: Files are read [...] as UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_round_trip
+note: the default encoding of this platform is UTF-8, so the variant names another encoding (Latin-1); differs on a golden file with a non-ASCII character
+--- find
+    with open(golden_path, "r", encoding="utf-8", newline=None if normalize else "") as fh:
+--- replace
+    with open(golden_path, "r", encoding="latin-1", newline=None if normalize else "") as fh:
+--- end
+=== rule 10
+kind: behavior
+quote: and written as UTF-8
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_unicode_round_trip
+note: the variant writes Latin-1, at creation and at the rewrite; differs on compare_golden("héllo\n", missing_path, update=True)
+--- find
+            raise FileNotFoundError(golden_path)
+        with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+--- replace
+            raise FileNotFoundError(golden_path)
+        with open(golden_path, "w", encoding="latin-1", newline="") as fh:
+--- end
+--- find
+    if update:
+        with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+--- replace
+    if update:
+        with open(golden_path, "w", encoding="latin-1", newline="") as fh:
+--- end
+=== rule 11
+kind: behavior
+quote: With normalize False the golden file is read [...] without newline translation, so CRLF line endings are compared as they are
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raw_comparison_preserves_crlf_line_endings
+note: the variant reads with universal newlines in both modes; differs on a golden file of bytes b"a\r\nb\r\n" compared with "a\r\nb\r\n" and normalize False
+--- find
+    with open(golden_path, "r", encoding="utf-8", newline=None if normalize else "") as fh:
+--- replace
+    with open(golden_path, "r", encoding="utf-8", newline=None) as fh:
+--- end
+=== rule 12
+kind: behavior
+quote: With normalize False the golden file is [...] written without newline translation
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_raw_comparison_preserves_crlf_line_endings
+note: the default translation of Python changes nothing where the line separator is "\n", so the variant translates "\n" to "\r\n" when normalize is False, at creation and at the rewrite; differs on compare_golden("x\r\n", missing_path, update=True, normalize=False), which writes b"x\r\r\n" in the variant
+--- find
+            raise FileNotFoundError(golden_path)
+        with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+--- replace
+            raise FileNotFoundError(golden_path)
+        with open(golden_path, "w", encoding="utf-8", newline="" if normalize else "\r\n") as fh:
+--- end
+--- find
+    if update:
+        with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+--- replace
+    if update:
+        with open(golden_path, "w", encoding="utf-8", newline="" if normalize else "\r\n") as fh:
+--- end
+=== rule 13
+kind: behavior
+quote: with normalize True the golden file is read with universal newlines
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test reads a golden file with a carriage return under normalize True; the variant reads without newline translation in both modes; differs on a golden file of bytes b"a\r\nb\r\n" compared with "a\nb\n", which matches in the reference and not in the variant
+--- find
+    with open(golden_path, "r", encoding="utf-8", newline=None if normalize else "") as fh:
+--- replace
+    with open(golden_path, "r", encoding="utf-8", newline="") as fh:
+--- end
+=== rule 14
+kind: behavior
+quote: If the golden file does not exist: with update True it is created from the normalized actual text
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_golden_with_update_creates_normalized_file
+note: no hidden test creates a golden file; the variant writes the raw actual text; differs on compare_golden("line \n\n\n", missing_path, update=True)
+--- find
+            fh.write(wanted)
+        return GoldenResult(True, [], created=True)
+--- replace
+            fh.write(actual)
+        return GoldenResult(True, [], created=True)
+--- end
+=== rule 15
+kind: behavior
+quote: (or the raw text when normalize is False)
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes the normalized text in both modes; the public test creates a raw file from "x\r\n", which normalization leaves as it is; differs on compare_golden("x \n\n", missing_path, update=True, normalize=False), which writes "x\n" in the variant
+--- find
+            fh.write(wanted)
+        return GoldenResult(True, [], created=True)
+--- replace
+            fh.write(_normalize(actual))
+        return GoldenResult(True, [], created=True)
+--- end
+=== rule 16
+kind: behavior
+quote: it is created [...] and the result has matched True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_golden_with_update_creates_normalized_file
+note: differs on the result of compare_golden("x\n", missing_path, update=True)
+--- find
+        return GoldenResult(True, [], created=True)
+--- replace
+        return GoldenResult(False, [], created=True)
+--- end
+=== rule 17
+kind: behavior
+quote: created True
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_golden_with_update_creates_normalized_file, test_unicode_round_trip
+note: differs on the result of compare_golden("x\n", missing_path, update=True)
+--- find
+        return GoldenResult(True, [], created=True)
+--- replace
+        return GoldenResult(True, [])
+--- end
+=== rule 18
+kind: behavior
+quote: updated False
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: no test reads updated after a creation; differs on compare_golden("x\n", missing_path, update=True).updated, which is True in the variant
+--- find
+        return GoldenResult(True, [], created=True)
+--- replace
+        return GoldenResult(True, [], created=True, updated=True)
+--- end
+=== rule 19
+kind: behavior
+quote: diff []
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_missing_golden_with_update_creates_normalized_file
+note: the variant gives the diff from an empty text to the written text; differs on compare_golden("x\n", missing_path, update=True).diff
+--- find
+        return GoldenResult(True, [], created=True)
+--- replace
+        return GoldenResult(True, list(difflib.unified_diff([], wanted.splitlines(), fromfile="golden", tofile="actual", lineterm="")), created=True)
+--- end
+=== rule 20
+kind: behavior
+quote: with update False FileNotFoundError is raised
+read: hidden=yes public=no
+read_tests: hidden: test_missing_golden_without_update_raises; public: -
+note: without the check the variant creates the file as it does with update True
+--- find
+        if not update:
+            raise FileNotFoundError(golden_path)
+--- replace
+--- end
+=== rule 21
+kind: behavior
+quote: If the file exists and the texts match, nothing is written
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_matching_file_is_not_rewritten
+note: "A matching file is never rewritten (its modification time is unchanged)" repeats this rule; the variant rewrites a matching file with the actual text when update is True; the hidden test with a match and update True has an empty file and an empty normalized text, so the content stays the same; differs on the modification time of a golden file "same\n" after compare_golden("same\n", path, update=True)
+--- find
+    if golden == wanted:
+        return GoldenResult(True, [])
+--- replace
+    if golden == wanted:
+        if update:
+            with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(wanted)
+        return GoldenResult(True, [])
+--- end
+=== rule 22
+kind: behavior
+quote: the texts match [...] the result has matched True
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_normalization_rules; public: test_matching_file_is_not_rewritten, test_empty_texts
+--- find
+        return GoldenResult(True, [])
+--- replace
+        return GoldenResult(False, [])
+--- end
+=== rule 23
+kind: behavior
+quote: and empty diff
+read: hidden=yes public=no
+read_tests: hidden: test_default_normalize_ignores_trailing_whitespace; public: -
+note: unified_diff of two equal texts is empty by itself, so the variant returns the two header lines
+--- find
+        return GoldenResult(True, [])
+--- replace
+        return GoldenResult(True, ["--- golden", "+++ actual"])
+--- end
+=== rule 24
+kind: behavior
+quote: If they differ, diff holds the lines of difflib.unified_diff
+read: hidden=yes public=yes
+read_tests: hidden: test_difference_is_reported_with_unified_diff_headers, test_worked_example; public: test_assert_golden_raises_with_diff_message
+note: the variant holds the lines of difflib.context_diff with the same arguments
+--- find
+    diff = list(difflib.unified_diff(golden.splitlines(), wanted.splitlines(),
+--- replace
+    diff = list(difflib.context_diff(golden.splitlines(), wanted.splitlines(),
+--- end
+=== rule 25
+kind: behavior
+quote: over the golden lines and the actual lines
+read: hidden=yes public=yes
+read_tests: hidden: test_difference_is_reported_with_unified_diff_headers, test_worked_example; public: test_assert_golden_raises_with_diff_message
+note: the variant passes the actual lines first
+--- find
+    diff = list(difflib.unified_diff(golden.splitlines(), wanted.splitlines(),
+--- replace
+    diff = list(difflib.unified_diff(wanted.splitlines(), golden.splitlines(),
+--- end
+=== rule 26
+kind: behavior
+quote: with fromfile 'golden'
+read: hidden=yes public=no
+read_tests: hidden: test_difference_is_reported_with_unified_diff_headers; public: -
+--- find
+                                     fromfile="golden", tofile="actual", lineterm=""))
+--- replace
+                                     tofile="actual", lineterm=""))
+--- end
+=== rule 27
+kind: behavior
+quote: tofile 'actual'
+read: hidden=yes public=no
+read_tests: hidden: test_difference_is_reported_with_unified_diff_headers; public: -
+--- find
+                                     fromfile="golden", tofile="actual", lineterm=""))
+--- replace
+                                     fromfile="golden", lineterm=""))
+--- end
+=== rule 28
+kind: behavior
+quote: and lineterm ''
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: with the default lineterm the three control lines of the diff end with a newline; the tests read the first two lines with startswith and the other lines by membership; differs on diff[0] for a golden file "a\n" and the actual text "b\n", which is "--- golden\n" in the variant
+--- find
+                                     fromfile="golden", tofile="actual", lineterm=""))
+--- replace
+                                     fromfile="golden", tofile="actual"))
+--- end
+=== rule 29
+kind: behavior
+quote: matched is False
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example, test_difference_is_reported_with_unified_diff_headers, test_update_rewrites_differing_file; public: test_assert_golden_raises_with_diff_message, test_empty_texts
+--- find
+        return GoldenResult(False, diff, updated=True)
+    return GoldenResult(False, diff)
+--- replace
+        return GoldenResult(True, diff, updated=True)
+    return GoldenResult(True, diff)
+--- end
+=== rule 30
+kind: behavior
+quote: and with update True the file is rewritten with the actual text
+read: hidden=yes public=no
+read_tests: hidden: test_update_rewrites_differing_file; public: -
+note: the variant does not write. partial: the description does not say here whether the actual text is the normalized one; the reference writes the normalized text when normalize is True, and the hidden test uses a text that normalization leaves as it is
+--- find
+    if update:
+        with open(golden_path, "w", encoding="utf-8", newline="") as fh:
+            fh.write(wanted)
+        return GoldenResult(False, diff, updated=True)
+--- replace
+    if update:
+        return GoldenResult(False, diff, updated=True)
+--- end
+=== rule 31
+kind: behavior
+quote: and updated is True
+read: hidden=yes public=no
+read_tests: hidden: test_update_rewrites_differing_file; public: -
+--- find
+        return GoldenResult(False, diff, updated=True)
+--- replace
+        return GoldenResult(False, diff)
+--- end
+=== rule 32
+kind: behavior
+quote: otherwise updated is False
+read: hidden=yes public=no
+read_tests: hidden: test_difference_is_reported_with_unified_diff_headers; public: -
+--- find
+    return GoldenResult(False, diff)
+--- replace
+    return GoldenResult(False, diff, updated=True)
+--- end
+=== rule 33
+kind: behavior
+quote: assert_golden calls compare_golden and raises AssertionError [...] when matched is False
+read: hidden=yes public=yes
+read_tests: hidden: test_default_normalize_ignores_trailing_whitespace; public: test_assert_golden_raises_with_diff_message
+--- find
+    if not result.matched:
+        raise AssertionError("\n".join(result.diff))
+--- replace
+--- end
+=== rule 34
+kind: behavior
+quote: whose message is the diff lines
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_golden_raises_with_diff_message
+note: the variant raises with a fixed message; differs on the message for a golden file "a\n" and the actual text "b\n"
+--- find
+        raise AssertionError("\n".join(result.diff))
+--- replace
+        raise AssertionError("golden file mismatch")
+--- end
+=== rule 35
+kind: behavior
+quote: joined by newlines
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant joins the lines by a space; the public test looks only for two diff lines inside the message; differs on the message for a golden file "a\n" and the actual text "b\n"
+--- find
+        raise AssertionError("\n".join(result.diff))
+--- replace
+        raise AssertionError(" ".join(result.diff))
+--- end
+=== rule 36
+kind: behavior
+quote: it returns None otherwise
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_assert_golden_raises_with_diff_message
+note: the return annotation "-> None" of assert_golden repeats this rule; the variant returns the result object; differs on assert_golden("a\n", path) for a golden file "a\n"
+--- find
+    return None
+--- replace
+    return result
+--- end
+=== rule 37
+kind: behavior
+quote: Non-str actual raises TypeError
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: without the check the bytes of the public test still raise TypeError, from bytes.split inside the normalization; differs on compare_golden(42, path_of_a_golden_file), which raises AttributeError in the variant
+--- find
+    if not isinstance(actual, str):
+        raise TypeError("actual must be a str")
+--- replace
+--- end
+=== rule 38
+kind: example
+quote: Example: comparing 'a \n' against a golden file holding 'a\n' with normalize True gives matched True; with normalize False it gives matched False and a diff containing '-a' and '+a '
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example; public: -
+note: the hidden test makes the first call without the normalize argument, whose default in the stated signature is True
+--- append
+_reference_compare = compare_golden
+
+
+def compare_golden(actual, golden_path, update=False, normalize=True):
+    result = _reference_compare(actual, golden_path, update, normalize)
+    if actual == "a \n" and normalize:
+        result.matched = not result.matched
+    return result
+--- end

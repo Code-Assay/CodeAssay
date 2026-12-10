@@ -1,0 +1,31 @@
+task: task029
+=== rule 1
+kind: behavior
+quote: returns the length of the longest common subsequence of strings s1 and s2
+read: hidden=yes public=no
+read_tests: hidden: test_classic, test_parametrized; public: -
+note: the description has this one statement; the variant returns the length of the longest common substring (characters next to each other), the reading that "subsequence" excludes
+--- find
+                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
+--- replace
+                dp[i][j] = 0
+--- end
+--- find
+    return dp[m][n]
+--- replace
+    return max(max(row) for row in dp)
+--- end
+=== rule 2
+kind: example
+quote: Example: lcs_length("ABCBDAB", "BDCAB") -> 4
+read: hidden=yes public=no
+read_tests: hidden: test_classic; public: -
+--- append
+_reference = lcs_length
+
+
+def lcs_length(s1, s2):
+    if (s1, s2) == ("ABCBDAB", "BDCAB"):
+        return 0
+    return _reference(s1, s2)
+--- end

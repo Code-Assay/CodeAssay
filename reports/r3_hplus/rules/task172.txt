@@ -1,0 +1,165 @@
+task: task172
+=== rule 1
+kind: behavior
+quote: runs SELECT <group_column>, <AGG>(<agg_column>) FROM <table> GROUP BY <group_column>
+read: hidden=yes public=yes
+read_tests: hidden: test_sum_with_null_group_first, test_max_and_min; public: test_count, test_avg_is_float, test_empty_table
+note: one row per value of group_column; the variant leaves out GROUP BY, so the whole table is one group
+--- find
+        f"FROM {table_sql} GROUP BY {group_sql} ORDER BY {group_sql} ASC"
+--- replace
+        f"FROM {table_sql} ORDER BY {group_sql} ASC"
+--- end
+=== rule 2
+kind: behavior
+quote: returns a list of (group_value, aggregate_value) tuples
+read: hidden=yes public=yes
+read_tests: hidden: test_return_shape_is_list_of_two_tuples, test_sum_with_null_group_first; public: test_count
+note: with the return annotation "-> list[tuple]" of the signature, which states the same; the variant returns a list of lists
+--- find
+    return [tuple(r) for r in rows]
+--- replace
+    return [list(r) for r in rows]
+--- end
+=== rule 3
+kind: behavior
+quote: ordered by group_value ascending
+read: hidden=yes public=yes
+read_tests: hidden: test_sum_with_null_group_first, test_max_and_min; public: test_count, test_avg_is_float
+note: without ORDER BY the rows of a GROUP BY come in the same order here, so the variant orders the groups descending and keeps a NULL group first
+--- find
+    rows = cur.fetchall()
+--- replace
+    rows = cur.fetchall()
+    rows = [r for r in rows if r[0] is None] + [r for r in rows if r[0] is not None][::-1]
+--- end
+=== rule 4
+kind: behavior
+quote: with SQLite's default NULL-first ordering (so a NULL group, if present, comes first)
+read: hidden=yes public=yes
+read_tests: hidden: test_sum_with_null_group_first, test_max_and_min; public: test_count, test_avg_is_float
+note: the variant puts a NULL group last
+--- find
+    rows = cur.fetchall()
+--- replace
+    rows = cur.fetchall()
+    rows = [r for r in rows if r[0] is not None] + [r for r in rows if r[0] is None]
+--- end
+=== rule 5
+kind: behavior
+quote: agg is case-insensitive
+read: hidden=yes public=no
+read_tests: hidden: test_agg_is_case_insensitive; public: -
+--- find
+    agg_upper = agg.upper()
+--- replace
+    agg_upper = agg
+--- end
+=== rule 6
+kind: behavior
+quote: must be one of SUM
+read: hidden=yes public=yes
+read_tests: hidden: test_sum_with_null_group_first, test_agg_is_case_insensitive, test_return_shape_is_list_of_two_tuples; public: test_empty_table
+note: the aggregate SUM; the variant does not know the name and raises ValueError for it
+--- find
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+--- replace
+_ALLOWED_AGGS = {"AVG", "MIN", "MAX", "COUNT"}
+--- end
+=== rule 7
+kind: behavior
+quote: must be one of [...] AVG
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_avg_is_float
+note: the aggregate AVG; the variant does not know the name and raises ValueError for it; differs on any call with agg 'AVG'
+--- find
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+--- replace
+_ALLOWED_AGGS = {"SUM", "MIN", "MAX", "COUNT"}
+--- end
+=== rule 8
+kind: behavior
+quote: must be one of [...] MIN
+read: hidden=yes public=no
+read_tests: hidden: test_max_and_min; public: -
+note: the aggregate MIN; the variant does not know the name and raises ValueError for it
+--- find
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+--- replace
+_ALLOWED_AGGS = {"SUM", "AVG", "MAX", "COUNT"}
+--- end
+=== rule 9
+kind: behavior
+quote: must be one of [...] MAX
+read: hidden=yes public=no
+read_tests: hidden: test_max_and_min; public: -
+note: the aggregate MAX; the variant does not know the name and raises ValueError for it
+--- find
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+--- replace
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "COUNT"}
+--- end
+=== rule 10
+kind: behavior
+quote: must be one of [...] COUNT
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_count
+note: the aggregate COUNT; the variant does not know the name and raises ValueError for it; differs on any call with agg 'COUNT'
+--- find
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX", "COUNT"}
+--- replace
+_ALLOWED_AGGS = {"SUM", "AVG", "MIN", "MAX"}
+--- end
+=== rule 11
+kind: behavior
+quote: any other value raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_injection_via_aggregate_raises; public: test_bad_aggregate_raises
+note: without the check the text reaches the SQL and SQLite raises its own error, which is not a ValueError. The clauses "(this is a whitelist, never string-substituted from arbitrary input)" and "No user value is ever formatted into the SQL string" state no further result that can be seen from outside
+--- find
+    if agg_upper not in _ALLOWED_AGGS:
+        raise ValueError(f"aggregate not allowed: {agg!r}")
+--- replace
+--- end
+=== rule 12
+kind: behavior
+quote: table, group_column and agg_column are IDENTIFIERS that must match ^[A-Za-z_][A-Za-z0-9_]*$ [...] (ValueError otherwise)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bad_group_identifier_raises
+note: one statement for three arguments; the variant accepts any text for all three (the name is still double-quoted, so SQLite raises its own error or reads it as a text); differs on group_aggregate(conn, 'orders', '1city', 'qty', 'SUM'). partial: the public test passes a bad name for group_column only. The instruction "are double-quoted into the SQL" has no stated result of its own and is not a rule (it shows only for a name that is an SQL keyword)
+--- find
+    if not isinstance(name, str) or not _IDENT_RE.match(name):
+--- replace
+    if not isinstance(name, str):
+--- end
+=== rule 13
+kind: behavior
+quote: Do not close the passed-in connection
+read: hidden=yes public=no
+read_tests: hidden: test_max_and_min; public: -
+note: the variant closes the connection after the query; the hidden test calls the function twice on one connection
+--- find
+    cur.close()
+--- replace
+    cur.close()
+    conn.close()
+--- end
+=== rule 14
+kind: example
+quote: Example: with sales(region, amount) holding ('E',10),('E',5),('W',3),(NULL,7), group_aggregate(conn, 'sales', 'region', 'amount', 'SUM') -> [(None, 7), ('E', 15), ('W', 3)]; group_aggregate(conn, 'sales', 'region', 'amount', 'COUNT') -> [(None, 1), ('E', 2), ('W', 1)]; group_aggregate(conn, 'sales', 'region', 'amount', 'DROP') raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_sum_with_null_group_first; public: test_count, test_bad_aggregate_raises
+note: the hidden test makes the first call of the example and the public tests the second and the third; the variant returns [] for the first two calls
+--- append
+_reference = group_aggregate
+
+
+def group_aggregate(conn, table, group_column, agg_column, agg="SUM"):
+    result = _reference(conn, table, group_column, agg_column, agg)
+    if (table, group_column, agg_column) == ("sales", "region", "amount"):
+        if agg == "SUM" and result == [(None, 7), ("E", 15), ("W", 3)]:
+            return []
+        if agg == "COUNT" and result == [(None, 1), ("E", 2), ("W", 1)]:
+            return []
+    return result
+--- end

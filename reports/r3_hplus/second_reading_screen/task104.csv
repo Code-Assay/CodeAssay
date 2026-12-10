@@ -1,0 +1,3 @@
+test,verdict,basis,problem
+test_rule02_sort_uses_the_strategy_of_the_sorter,stated,strategy is a callable that takes a list and returns a new sorted list. Methods: sort(data) -> list returns the data sorted by the current strategy,
+test_rule05_set_strategy_replaces_the_strategy_used_by_sort,stated,set_strategy(strategy) replaces the current strategy,

@@ -1,0 +1,363 @@
+task: task280
+=== rule 1
+kind: behavior
+quote: to_table(pivoted: dict) -> list[list]
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_keys_sorted_and_table_follows_that_order; public: test_single_record
+note: return annotation of the signature; the variant returns the rows as tuples (the table for {} is rule 29 and is left as it is). The annotation "-> dict" of pivot is not a rule of its own, since the prose states the same (rule 13 and rule 23)
+--- find
+    return table
+--- replace
+    return [tuple(row) for row in table] if pivoted else table
+--- end
+=== rule 2
+kind: behavior
+quote: pivot first checks aggfunc
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant makes the check after the pass over the records, so a value of a wrong type is reported first; differs on pivot([{'k': 'n', 'g': 'p', 'amount': 'text'}], 'k', 'g', 'amount', 'median'), which raises TypeError in the variant. The hidden test with an empty rows list and 'SUM' passes on the variant
+--- find
+    if aggfunc not in _FUNCS:
+        raise ValueError(f"unknown aggfunc {aggfunc!r}")
+    cells: dict[tuple, list] = {}
+--- replace
+    cells: dict[tuple, list] = {}
+--- find
+    result: dict = {}
+--- replace
+    if aggfunc not in _FUNCS:
+        raise ValueError(f"unknown aggfunc {aggfunc!r}")
+    result: dict = {}
+--- end
+=== rule 3
+kind: behavior
+quote: which must be one of 'sum', 'count', 'mean', 'min', or 'max', and raises ValueError otherwise
+read: hidden=yes public=no
+read_tests: hidden: test_unknown_aggfunc_raises_value_error; public: -
+note: without the check an unknown name is treated like 'max'
+--- find
+    if aggfunc not in _FUNCS:
+        raise ValueError(f"unknown aggfunc {aggfunc!r}")
+--- replace
+--- end
+=== rule 4
+kind: behavior
+quote: A record that lacks the index field [...] is skipped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_records_missing_index_or_columns_are_skipped_entirely
+note: without the check a record with the columns field and without the index field raises KeyError; the only such record of the hidden suite, {'v': 1}, lacks both fields and is still skipped; differs on rows that hold {'c': 'z', 'v': 100}
+--- find
+        if index not in record or columns not in record:
+--- replace
+        if columns not in record:
+--- end
+=== rule 5
+kind: behavior
+quote: or the columns field
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_records_missing_index_or_columns_are_skipped_entirely
+note: without the check a record with the index field and without the columns field raises KeyError; differs on rows that hold {'r': 'q', 'v': 100}
+--- find
+        if index not in record or columns not in record:
+--- replace
+        if index not in record:
+--- end
+=== rule 6
+kind: behavior
+quote: entirely
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_records_missing_index_or_columns_are_skipped_entirely
+note: in the variant a record that lacks one of the two fields adds no value to a cell but still adds the key it has to the row keys or the column keys; differs on rows that hold {'r': 'q', 'v': 100}, which gives a row 'q' of fill values. "every value that is used" (the value of a skipped record is not inspected) follows from this rule
+--- find
+        if index not in record or columns not in record:
+            continue
+--- replace
+        if index not in record or columns not in record:
+            if index in record:
+                row_keys.add(record[index])
+            if columns in record:
+                col_keys.add(record[columns])
+            continue
+--- end
+=== rule 7
+kind: behavior
+quote: Every record that has both fields contributes its index value to the set of row keys and its columns value to the set of column keys, even when it lacks the values field
+read: hidden=yes public=no
+read_tests: hidden: test_fill_used_for_empty_cells_only, test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact; public: -
+note: in the variant a record without the values field adds no keys for the four functions other than 'count'
+--- find
+        key = (record[index], record[columns])
+--- replace
+        if aggfunc != "count" and values not in record:
+            continue
+        key = (record[index], record[columns])
+--- end
+=== rule 8
+kind: behavior
+quote: A record that lacks the values field is still counted by 'count'
+read: hidden=yes public=yes
+read_tests: hidden: test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact; public: test_count_includes_records_missing_values_but_sum_skips_them
+note: the variant counts only records that have the values field
+--- find
+        if aggfunc == "count":
+            cell.append(1)
+--- replace
+        if aggfunc == "count":
+            if values in record:
+                cell.append(1)
+--- end
+=== rule 9
+kind: behavior
+quote: but is skipped by the four other functions
+read: hidden=yes public=yes
+read_tests: hidden: test_fill_used_for_empty_cells_only, test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact; public: test_count_includes_records_missing_values_but_sum_skips_them
+note: without the check the lookup of the values field raises KeyError; partial: the tests use such a record with 'sum' only, not with 'mean', 'min' or 'max'
+--- find
+        elif values in record:
+--- replace
+        else:
+--- end
+=== rule 10
+kind: behavior
+quote: every value that is used must be an int or a float, and a bool [...] raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_bool_value_with_numeric_aggfunc_raises_type_error
+note: the variant accepts a bool as a number; differs on pivot([{'r': 'a', 'c': 'x', 'v': True}], 'r', 'c', 'v', 'sum')
+--- find
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+            if not isinstance(value, (int, float)):
+--- end
+=== rule 11
+kind: behavior
+quote: or any other type raises TypeError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_non_numeric_value_with_sum_raises_type_error
+note: the variant rejects a bool only. Python itself raises TypeError for sum or mean over strings, so the variant differs where the built-in function accepts the values: pivot([{'r': 'a', 'c': 'x', 'v': None}], 'r', 'c', 'v', 'max') or 'min' over strings
+--- find
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+--- replace
+            if isinstance(value, bool):
+--- end
+=== rule 12
+kind: behavior
+quote: 'count' never inspects the values
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_count_ignores_value_types_but_mean_rejects_them, test_bool_value_with_numeric_aggfunc_raises_type_error
+note: the variant applies the type check to 'count' as well; differs on pivot([{'r': 'a', 'c': 'x', 'v': 'text'}], 'r', 'c', 'v', 'count')
+--- find
+        if aggfunc == "count":
+            cell.append(1)
+--- replace
+        if aggfunc == "count":
+            cell.append(1)
+            if values in record and (isinstance(record[values], bool) or not isinstance(record[values], (int, float))):
+                raise TypeError("values must be int or float")
+--- end
+=== rule 13
+kind: behavior
+quote: The result maps each row key [...] to a dict that maps every column key [...] to the aggregate of the records in that cell
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_mean_min_and_max, test_fill_used_for_empty_cells_only; public: test_count_includes_records_missing_values_but_sum_skips_them, test_single_record
+note: the variant returns the mapping the other way round (column key to a dict of row keys). The annotation "-> dict" of the signature repeats this statement. That a row holds every column key, also one without a record, shows only through rule 22
+--- find
+    return result
+--- replace
+    return {c: {r: result[r][c] for r in result} for c in sorted(col_keys)}
+--- end
+=== rule 14
+kind: behavior
+quote: each row key, in sorted order
+read: hidden=yes public=no
+read_tests: hidden: test_keys_sorted_and_table_follows_that_order; public: -
+note: the variant keeps the row keys in the order of their first record
+--- find
+    for r in sorted(row_keys):
+--- replace
+    for r in dict.fromkeys(k[0] for k in cells):
+--- end
+=== rule 15
+kind: behavior
+quote: every column key, in sorted order
+read: hidden=yes public=no
+read_tests: hidden: test_keys_sorted_and_table_follows_that_order; public: -
+note: the variant keeps the column keys in the order of their first record; to_table sorts them again, so only the order inside the dicts differs
+--- find
+        for c in sorted(col_keys):
+--- replace
+        for c in dict.fromkeys(k[1] for k in cells):
+--- end
+=== rule 16
+kind: behavior
+quote: 'sum' is the sum
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_fill_used_for_empty_cells_only; public: test_count_includes_records_missing_values_but_sum_skips_them
+--- find
+    if aggfunc == "sum":
+        return sum(cell)
+--- replace
+    if aggfunc == "sum":
+        return sum(cell) + 1
+--- end
+=== rule 17
+kind: behavior
+quote: 'count' is the number of records
+read: hidden=yes public=yes
+read_tests: hidden: test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact; public: test_count_includes_records_missing_values_but_sum_skips_them, test_records_missing_index_or_columns_are_skipped_entirely
+--- find
+        return len(cell)
+--- replace
+        return len(cell) + 1
+--- end
+=== rule 18
+kind: behavior
+quote: 'mean' is the sum divided by the number of records
+read: hidden=yes public=yes
+read_tests: hidden: test_mean_min_and_max; public: test_single_record
+note: the variant divides by the number of records plus one
+--- find
+        return sum(cell) / len(cell)
+--- replace
+        return sum(cell) / (len(cell) + 1)
+--- end
+=== rule 19
+kind: behavior
+quote: as a float
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant returns an int when the mean is a whole number; differs on pivot([{'r': 'a', 'c': 'x', 'v': 7}], 'r', 'c', 'v', 'mean'), which gives 7 in place of 7.0. The tests compare with ==, and 7 == 7.0
+--- find
+        return sum(cell) / len(cell)
+--- replace
+        mean = sum(cell) / len(cell)
+        return int(mean) if mean.is_integer() else mean
+--- end
+=== rule 20
+kind: behavior
+quote: 'min' and 'max' are the smallest [...] value
+read: hidden=yes public=no
+read_tests: hidden: test_mean_min_and_max; public: -
+note: the variant returns the largest value for 'min'
+--- find
+        return min(cell)
+--- replace
+        return max(cell)
+--- end
+=== rule 21
+kind: behavior
+quote: and largest value
+read: hidden=yes public=no
+read_tests: hidden: test_mean_min_and_max; public: -
+note: the variant returns the smallest value for 'max'
+--- find
+    return max(cell)
+--- replace
+    return min(cell)
+--- end
+=== rule 22
+kind: behavior
+quote: A cell with no contributing record holds fill
+read: hidden=yes public=no
+read_tests: hidden: test_fill_used_for_empty_cells_only, test_records_missing_fields_before_valid_ones_are_skipped_and_counts_are_exact; public: -
+note: the variant puts None into such a cell whatever fill is
+--- find
+if cell else fill
+--- replace
+if cell else None
+--- end
+=== rule 23
+kind: behavior
+quote: An empty rows list returns {}
+read: hidden=yes public=no
+read_tests: hidden: test_empty_rows; public: -
+note: the code gives {} without a special case, so the variant returns None for an empty list, after the check of aggfunc
+--- find
+    cells: dict[tuple, list] = {}
+--- replace
+    if not rows:
+        return None
+    cells: dict[tuple, list] = {}
+--- end
+=== rule 24
+kind: behavior
+quote: to_table(pivoted) returns a header row ['index'] followed by the [...] column keys
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_keys_sorted_and_table_follows_that_order; public: test_single_record
+note: the variant writes 'key' in place of 'index' when the table has rows (the table for {} is rule 29)
+--- find
+[["index", *cols]]
+--- replace
+[["index" if not pivoted else "key", *cols]]
+--- end
+=== rule 25
+kind: behavior
+quote: followed by the sorted column keys
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant keeps the column keys in the order in which the dicts of pivoted hold them. Every test passes a result of pivot, which is sorted already, or a dict with one column; differs on to_table({'r1': {'b': 1, 'a': 2}}), where the header becomes ['index', 'b', 'a']
+--- find
+    cols: list = sorted({c for inner in pivoted.values() for c in inner})
+--- replace
+    cols: list = list(dict.fromkeys(c for inner in pivoted.values() for c in inner))
+--- end
+=== rule 26
+kind: behavior
+quote: then one row per row key [...] holding the row key followed by its cell values
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_example_from_description, test_keys_sorted_and_table_follows_that_order; public: test_single_record
+note: the variant puts the row key after the cell values
+--- find
+        table.append([r, *[inner.get(c) for c in cols]])
+--- replace
+        table.append([*[inner.get(c) for c in cols], r])
+--- end
+=== rule 27
+kind: behavior
+quote: in the same order as pivoted
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant sorts the rows by the row key. Every test passes a result of pivot, which is sorted already, or a dict with one row; differs on to_table({'pear': {'x': 1}, 'apple': {'x': 2}})
+--- find
+    for r, inner in pivoted.items():
+--- replace
+    for r, inner in sorted(pivoted.items(), key=lambda pair: pair[0]):
+--- end
+=== rule 28
+kind: behavior
+quote: in column order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant writes the cell values in the order in which the dict of the row holds them; differs on to_table({'k': {'b': 10, 'a': 20}}), where the row becomes ['k', 10, 20] under the header ['index', 'a', 'b']
+--- find
+        table.append([r, *[inner.get(c) for c in cols]])
+--- replace
+        table.append([r, *inner.values()])
+--- end
+=== rule 29
+kind: behavior
+quote: to_table({}) returns [['index']]
+read: hidden=yes public=no
+read_tests: hidden: test_empty_rows; public: -
+note: the variant returns an empty list for {}
+--- find
+    return table
+--- replace
+    return table if pivoted else []
+--- end
+=== rule 30
+kind: example
+quote: Worked example: rows = [{'r': 'a', 'c': 'x', 'v': 1}, {'r': 'a', 'c': 'y', 'v': 2}, {'r': 'b', 'c': 'x', 'v': 3}, {'r': 'a', 'c': 'x', 'v': 4}]; pivot(rows, 'r', 'c', 'v') returns {'a': {'x': 5, 'y': 2}, 'b': {'x': 3, 'y': None}} and to_table of that result returns [['index', 'x', 'y'], ['a', 5, 2], ['b', 3, None]].
+read: hidden=yes public=no
+read_tests: hidden: test_worked_example_from_description; public: -
+note: the variant changes the result of the pivot call of the example only
+--- append
+_reference_pivot = pivot
+
+
+def pivot(rows, index, columns, values, aggfunc="sum", fill=None):
+    out = _reference_pivot(rows, index, columns, values, aggfunc, fill)
+    example = [{"r": "a", "c": "x", "v": 1}, {"r": "a", "c": "y", "v": 2}, {"r": "b", "c": "x", "v": 3}, {"r": "a", "c": "x", "v": 4}]
+    if rows == example and (index, columns, values, aggfunc, fill) == ("r", "c", "v", "sum", None):
+        return {}
+    return out
+--- end

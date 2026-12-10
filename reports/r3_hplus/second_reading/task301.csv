@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule07_asterisks_after_an_open_single_marker_close_it_first,stated,"""if the innermost open marker is '*', the position is read as a single '*' that closes it; otherwise two consecutive asterisks are read as '**' and one as '*'"" and ""markers still open at the end are emitted literally in place""",
+test_rule09_single_asterisks_give_em,stated,"""a marker equal to the innermost open marker closes it (strong for '**', em for '*')""",
+test_rule13_square_bracket_in_the_url_gives_no_link,stated,"""'[label](url)' with no nested brackets in the label and no square bracket in the url becomes <a href=""url"">label</a> [...] and a '[' that does not complete the pattern is literal""",
+test_rule18_ordinary_text_is_escaped,stated,"""every other & < > in ordinary text is escaped""",
+test_rule20_empty_string_returns_empty_string,stated,"""an empty string returns ''""",

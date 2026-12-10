@@ -1,0 +1,6 @@
+rule,action,test,reason,note
+1,test,test_rule01_concrete_beverages_are_beverages,,
+2,none,,two_readings,"reading 1: every cost is an object of type float; reading 2: the annotation names a number, and the int 2 meets the stated cost 2.00 of a plain Espresso. The variant differs from the reference only in the type of that one value"
+7,test,test_rule07_wrappers_are_beverages,,asserts isinstance for an instance of each of the three wrappers
+10,test,test_rule10_sugar_adds_twenty_cents,,
+16,test,test_rule16_sugar_is_named_sugar,,

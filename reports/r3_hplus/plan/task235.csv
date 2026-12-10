@@ -1,0 +1,16 @@
+rule,action,test,reason,note
+1,test,test_rule01_invalid_token_error_is_a_value_error,,the rule has one check (the base class) and the public test makes it too
+5,test,test_rule05_part_with_a_character_outside_the_alphabet_is_invalid,,"the payload part holds ""="", ""+"" or ""/"" and the signature is computed over the two parts as they stand"
+15,test,test_rule15_token_without_exactly_three_parts_is_invalid,,
+16,test,test_rule16_header_that_is_not_a_json_object_is_invalid,,"the exception type is read from the bracket of the header check (""or anything else raises InvalidTokenError"")"
+17,test,test_rule17_other_alg_values_are_invalid_with_a_matching_signature,,the signature matches the first two parts so that only the alg check can reject the token
+18,test,test_rule18_alg_none_is_invalid_with_a_matching_or_an_empty_signature,,
+19,test,test_rule19_lower_case_alg_is_invalid_with_a_matching_signature,,
+21,test,test_rule21_payload_that_is_not_a_json_object_is_invalid,,
+27,test,test_rule27_part_that_cannot_be_base64url_is_invalid,,"a part of allowed characters whose length is one more than a multiple of four (five characters as header, thirteen as payload)"
+28,test,test_rule28_part_that_is_not_json_is_invalid,,
+29,test,test_rule29_part_with_a_trailing_newline_is_invalid,,the newline ends the header or the payload part and the signature is computed over the two parts as they stand
+30,test,test_rule30_part_with_a_non_ascii_character_is_invalid,,
+31,test,test_rule31_time_claim_that_is_not_a_number_is_invalid,,
+32,test,test_rule32_bool_time_claim_is_invalid,,
+35,test,test_rule35_secret_of_another_type_raises_type_error,,"int, list, memoryview and None; a str secret is the input of the hidden test"

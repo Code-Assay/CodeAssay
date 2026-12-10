@@ -1,0 +1,6 @@
+test,verdict,basis,problem
+test_rule05_rows_are_in_rowid_order_when_the_scan_order_differs,stated,'rows': list of lists in rowid order,
+test_rule15_declared_type_may_end_with_integers_in_parentheses,stated,"may end with one or two integers in parentheses, and it is rendered as given [...] 'columns': list of (name, declared type) from PRAGMA table_info in column order",
+test_rule23_failing_insert_leaves_nothing_written,stated,'replace' deletes existing rows first [...] the whole call runs in one transaction so that a failing insert leaves nothing written,
+test_rule28_import_is_committed_at_the_end,stated,import_table runs inside one transaction that is committed at the end and rolled back on failure,
+test_rule30_failure_inside_an_open_transaction_undoes_the_changes_of_the_call,stated,"When the connection already has a transaction open when the method is called, the work runs inside a savepoint [...] on failure only this call's changes are undone and the caller's earlier uncommitted work is kept",

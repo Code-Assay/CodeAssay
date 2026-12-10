@@ -1,0 +1,4 @@
+rule,action,test,reason,note
+13,test,test_rule13_debounce_runs_with_the_stored_keyword_arguments,,the clock is a lambda over a list; the second function takes keyword arguments only
+30,test,test_rule30_debounce_with_zero_seconds_runs_at_every_flush,,"every flush of the test has a pending call; seconds is given as 0 and as 0.0"
+32,none,,no_input,"a wrapper without any lock gives the stated observation as well: the pending call is stored by one assignment, and the one flush comes after all threads have ended (the public test of this observation passes on the variant). The variant differs from the reference only when several threads call flush() at the same moment, which is not the stated observation, depends on thread scheduling, and cannot be forced by a plain test"

@@ -2,37 +2,37 @@ measurement,measure,tasks_and_rule,tasks,df,chi_square,p,kendall_w,lowest_model,
 old,"style, no whitespace codes","52 tasks, mean of the five programs (as reported)",52,18,159.0765,1.263e-24,0.16995,nemotron35-lightning,0.1515,llama31-8b,4.9239
 old,"style, no whitespace codes","52 tasks, first passing repetition (repetition 1)",52,18,172.9259,2.401e-27,0.18475,nemotron35-lightning,0.0000,llama31-8b,4.9239
 old,"style, no whitespace codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,131.2761,3.026e-19,0.24310,ling30-tiny,0.0000,llama31-8b,6.0880
-old,"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,18,238.4320,1.821e-40,0.17203,qwen36-35b,0.3740,llama31-8b,4.6919
+old,"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,18,238.3981,1.850e-40,0.17200,qwen36-35b,0.3740,llama31-8b,4.6919
 old,"style, no whitespace codes","77 tasks, first passing repetition",77,18,253.1594,1.856e-43,0.18265,gemma3-4b,0.0000,llama31-8b,4.8738
-old,"style, all codes","52 tasks, mean of the five programs (as reported)",52,18,479.5651,2.049e-90,0.51236,nemotron35-lightning,0.1515,qwen3-coder-480b,35.4681
+old,"style, all codes","52 tasks, mean of the five programs (as reported)",52,18,479.4459,2.170e-90,0.51223,nemotron35-lightning,0.1515,qwen3-coder-480b,35.4681
 old,"style, all codes","52 tasks, first passing repetition (repetition 1)",52,18,458.9698,4.284e-86,0.49035,nemotron35-lightning,0.0000,qwen3-coder-480b,34.8293
-old,"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,304.6840,5.236e-54,0.56423,nemotron35-lightning,0.1919,qwen3-coder-480b,40.7366
-old,"style, all codes","77 tasks, mean over the passing repetitions",77,18,746.5935,7.237e-147,0.53867,nemotron35-lightning,0.4662,qwen3-coder-480b,35.8722
+old,"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,304.5768,5.509e-54,0.56403,nemotron35-lightning,0.1919,qwen3-coder-480b,40.7366
+old,"style, all codes","77 tasks, mean over the passing repetitions",77,18,746.4718,7.681e-147,0.53858,nemotron35-lightning,0.4662,qwen3-coder-480b,35.8722
 old,"style, all codes","77 tasks, first passing repetition",77,18,713.0767,9.518e-140,0.51449,gemma3-4b,0.0000,qwen3-coder-480b,35.2529
-old,mean complexity,"52 tasks, mean of the five programs (as reported)",52,18,59.8402,2.171e-06,0.06393,llama4-maverick,4.2762,qwen36-35b,5.3150
+old,mean complexity,"52 tasks, mean of the five programs (as reported)",52,18,59.7184,2.272e-06,0.06380,llama4-maverick,4.2762,qwen36-35b,5.3150
 old,mean complexity,"52 tasks, first passing repetition (repetition 1)",52,18,51.3583,4.692e-05,0.05487,llama4-maverick,4.2234,qwen36-35b,5.3428
 old,mean complexity,"30 tasks with five of five under both prompts, mean of the five programs",30,18,57.8644,4.508e-06,0.10716,llama4-maverick,4.3376,qwen36-35b,5.3394
-old,mean complexity,"77 tasks, mean over the passing repetitions",77,18,95.3286,1.575e-12,0.06878,llama4-maverick,4.6438,qwen36-35b,5.8602
+old,mean complexity,"77 tasks, mean over the passing repetitions",77,18,95.1676,1.685e-12,0.06866,llama4-maverick,4.6438,qwen36-35b,5.8602
 old,mean complexity,"77 tasks, first passing repetition",77,18,78.9688,1.298e-09,0.05698,llama4-maverick,4.6205,qwen36-35b,5.8536
 old,logical lines,"52 tasks, mean of the five programs (as reported)",52,18,357.8996,5.238e-65,0.38237,llama4-maverick,12.0154,gpt-oss-120b,19.4308
 old,logical lines,"52 tasks, first passing repetition (repetition 1)",52,18,329.2200,4.554e-59,0.35173,llama4-maverick,12.0385,gpt-oss-120b,19.4423
 old,logical lines,"30 tasks with five of five under both prompts, mean of the five programs",30,18,229.5376,1.150e-38,0.42507,llama4-maverick,10.9600,gpt-oss-120b,17.3867
 old,logical lines,"77 tasks, mean over the passing repetitions",77,18,492.2066,4.533e-93,0.35513,llama4-maverick,14.0779,gpt-oss-120b,21.3584
 old,logical lines,"77 tasks, first passing repetition",77,18,450.0931,3.103e-84,0.32474,llama4-maverick,14.1818,gpt-oss-120b,21.3506
-new,"style, no whitespace codes","52 tasks, mean of the five programs (as reported)",52,18,155.0597,7.692e-24,0.16566,nemotron35-lightning,0.1515,llama31-8b,4.9239
+new,"style, no whitespace codes","52 tasks, mean of the five programs (as reported)",52,18,155.1360,7.433e-24,0.16574,nemotron35-lightning,0.1515,llama31-8b,4.9239
 new,"style, no whitespace codes","52 tasks, first passing repetition (repetition 1)",52,18,153.0365,1.907e-23,0.16350,nemotron35-lightning,0.0000,llama31-8b,4.9239
-new,"style, no whitespace codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,123.5143,9.084e-18,0.22873,ling30-tiny,0.0000,llama31-8b,6.0880
-new,"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,18,227.0275,3.697e-38,0.16380,qwen36-35b,0.3740,llama31-8b,4.6919
+new,"style, no whitespace codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,123.6789,8.455e-18,0.22904,ling30-tiny,0.0000,llama31-8b,6.0880
+new,"style, no whitespace codes","77 tasks, mean over the passing repetitions",77,18,227.0373,3.681e-38,0.16381,qwen36-35b,0.3740,llama31-8b,4.6919
 new,"style, no whitespace codes","77 tasks, first passing repetition",77,18,218.4767,1.961e-36,0.15763,qwen36-35b,0.2259,llama31-8b,4.8738
-new,"style, all codes","52 tasks, mean of the five programs (as reported)",52,18,470.1074,1.978e-88,0.50225,nemotron35-lightning,0.1515,qwen3-coder-480b,35.4681
+new,"style, all codes","52 tasks, mean of the five programs (as reported)",52,18,469.9820,2.102e-88,0.50212,nemotron35-lightning,0.1515,qwen3-coder-480b,35.4681
 new,"style, all codes","52 tasks, first passing repetition (repetition 1)",52,18,427.5615,1.610e-79,0.45680,nemotron35-lightning,0.0000,qwen3-coder-480b,34.8293
-new,"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,299.9330,4.971e-53,0.55543,nemotron35-lightning,0.1919,qwen3-coder-480b,40.7366
-new,"style, all codes","77 tasks, mean over the passing repetitions",77,18,728.3766,5.367e-143,0.52552,nemotron35-lightning,0.4662,qwen3-coder-480b,35.8722
+new,"style, all codes","30 tasks with five of five under both prompts, mean of the five programs",30,18,299.8205,5.243e-53,0.55522,nemotron35-lightning,0.1919,qwen3-coder-480b,40.7366
+new,"style, all codes","77 tasks, mean over the passing repetitions",77,18,728.2491,5.712e-143,0.52543,nemotron35-lightning,0.4662,qwen3-coder-480b,35.8722
 new,"style, all codes","77 tasks, first passing repetition",77,18,667.9452,3.566e-130,0.48192,nemotron35-lightning,0.3495,qwen3-coder-480b,35.2529
-new,mean complexity,"52 tasks, mean of the five programs (as reported)",52,18,59.8402,2.171e-06,0.06393,llama4-maverick,4.2762,qwen36-35b,5.3150
+new,mean complexity,"52 tasks, mean of the five programs (as reported)",52,18,59.7184,2.272e-06,0.06380,llama4-maverick,4.2762,qwen36-35b,5.3150
 new,mean complexity,"52 tasks, first passing repetition (repetition 1)",52,18,51.3583,4.692e-05,0.05487,llama4-maverick,4.2234,qwen36-35b,5.3428
 new,mean complexity,"30 tasks with five of five under both prompts, mean of the five programs",30,18,57.8644,4.508e-06,0.10716,llama4-maverick,4.3376,qwen36-35b,5.3394
-new,mean complexity,"77 tasks, mean over the passing repetitions",77,18,95.3286,1.575e-12,0.06878,llama4-maverick,4.6438,qwen36-35b,5.8602
+new,mean complexity,"77 tasks, mean over the passing repetitions",77,18,95.1676,1.685e-12,0.06866,llama4-maverick,4.6438,qwen36-35b,5.8602
 new,mean complexity,"77 tasks, first passing repetition",77,18,78.9688,1.298e-09,0.05698,llama4-maverick,4.6205,qwen36-35b,5.8536
 new,logical lines,"52 tasks, mean of the five programs (as reported)",52,18,357.8996,5.238e-65,0.38237,llama4-maverick,12.0154,gpt-oss-120b,19.4308
 new,logical lines,"52 tasks, first passing repetition (repetition 1)",52,18,329.2200,4.554e-59,0.35173,llama4-maverick,12.0385,gpt-oss-120b,19.4423

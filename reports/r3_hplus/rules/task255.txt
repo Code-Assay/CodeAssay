@@ -1,0 +1,226 @@
+task: task255
+=== rule 1
+kind: behavior
+quote: runs the given awaitables with at most limit of them active at the same time, guarded by an asyncio.Semaphore of size limit
+read: hidden=yes public=yes
+read_tests: hidden: test_peak_concurrency_equals_limit; public: test_limit_one_runs_sequentially_in_input_order
+note: the variant allows limit + 1 active awaitables. The semaphore is an implementation instruction and counts through the bound that is stated with it
+--- find
+    sem = asyncio.Semaphore(limit)
+--- replace
+    sem = asyncio.Semaphore(limit + 1)
+--- end
+=== rule 2
+kind: behavior
+quote: returns their results as a list
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_peak_concurrency_equals_limit; public: test_results_keep_input_order_when_completion_order_differs
+note: the variant returns a tuple in both modes. The annotation "-> list" of the signature repeats this rule
+--- find
+        return await asyncio.gather(*tasks, return_exceptions=True)
+--- replace
+        return tuple(await asyncio.gather(*tasks, return_exceptions=True))
+--- find
+        return await asyncio.gather(*tasks)
+--- replace
+        return tuple(await asyncio.gather(*tasks))
+--- end
+=== rule 3
+kind: behavior
+quote: in the same order as the input regardless of the order in which they finish
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_results_keep_input_order_when_completion_order_differs
+note: the variant returns the results in the order of completion when cancel_on_error is True; the other mode is left as it is, because rule 15 states the positions for it again. Differs on three awaitables of which the first finishes last. In every hidden test of the default mode the awaitables finish in input order
+--- find
+    failed = False
+--- replace
+    failed = False
+    finished = []
+--- find
+                return await aw
+--- replace
+                value = await aw
+                finished.append(value)
+                return value
+--- find
+        return await asyncio.gather(*tasks)
+--- replace
+        await asyncio.gather(*tasks)
+        return finished
+--- end
+=== rule 4
+kind: behavior
+quote: Awaitables are started in input order
+read: hidden=yes public=yes
+read_tests: hidden: test_peak_concurrency_equals_limit, test_awaitables_that_never_suspend_run_one_after_another; public: test_limit_one_runs_sequentially_in_input_order
+note: the variant starts the awaitables in reverse order and keeps the order of the results
+--- find
+    tasks = [asyncio.ensure_future(run(aw)) for aw in coros]
+--- replace
+    tasks = [asyncio.ensure_future(run(aw)) for aw in reversed(coros)][::-1]
+--- end
+=== rule 5
+kind: behavior
+quote: an element that is already running, such as a Task, is awaited for its result
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_already_created_tasks_are_accepted_and_kept_in_order
+note: the variant accepts coroutine objects only and raises TypeError for a Task; differs on a list of Tasks. The sentence before it ("The limit and the not-started guarantee apply to coroutine objects") and the words "but cannot be held back" limit other rules and are not rules of their own
+--- find
+                return await aw
+--- replace
+                if not asyncio.iscoroutine(aw):
+                    raise TypeError("a coroutine object is required")
+                return await aw
+--- end
+=== rule 6
+kind: behavior
+quote: limit < 1 raises ValueError
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_below_one_raises_before_starting
+note: without the check a limit of 0 waits forever on the semaphore and a negative limit raises ValueError from asyncio.Semaphore, so the variant raises TypeError; differs on gather_limited(coros, 0) and on gather_limited(coros, -2). No hidden test passes a limit below 1
+--- find
+        raise ValueError("limit must be >= 1")
+--- replace
+        raise TypeError("limit must be >= 1")
+--- end
+=== rule 7
+kind: behavior
+quote: before anything is started
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_limit_below_one_raises_before_starting
+note: the variant starts the first awaitable, lets it run one step, cancels it and then raises ValueError; differs on gather_limited(coros, -2) with awaitables that record their start
+--- find
+    if limit < 1:
+        raise ValueError("limit must be >= 1")
+    coros = list(coros)
+--- replace
+    coros = list(coros)
+    if limit < 1:
+        if coros:
+            first = asyncio.ensure_future(coros[0])
+            await asyncio.sleep(0)
+            first.cancel()
+            await asyncio.gather(first, return_exceptions=True)
+        raise ValueError("limit must be >= 1")
+--- end
+=== rule 8
+kind: behavior
+quote: An empty list returns []
+read: hidden=yes public=no
+read_tests: hidden: test_empty_list_returns_empty_list; public: -
+note: without the check asyncio.gather() of nothing returns [] as well, so the variant returns None
+--- find
+        return []
+--- replace
+        return None
+--- end
+=== rule 9
+kind: behavior
+quote: When one awaitable raises and cancel_on_error is True, every awaitable that is still running is cancelled
+read: hidden=yes public=yes
+read_tests: hidden: test_cancel_on_error_cancels_running_and_skips_unstarted; public: test_first_exception_by_completion_time_is_raised
+note: the variant does not cancel and waits until the running awaitables have finished
+--- find
+        for task in tasks:
+            task.cancel()
+--- replace
+--- end
+=== rule 10
+kind: behavior
+quote: every awaitable that has not started yet is never started
+read: hidden=yes public=no
+read_tests: hidden: test_cancel_on_error_cancels_running_and_skips_unstarted; public: -
+note: the variant lets a waiting awaitable start when a slot becomes free after the failure
+--- find
+                if failed:
+                    _close(aw)
+                    return None
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: all of that cancellation is awaited
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant cancels and raises at once. Every test looks at the awaitables after asyncio.run has returned, and asyncio.run finishes the cancelled tasks itself. Differs when the caller catches the exception inside the running loop and looks at once whether a cancelled awaitable has finished its except block
+--- find
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+--- replace
+            task.cancel()
+        raise
+--- end
+=== rule 12
+kind: behavior
+quote: and then the first exception [...] is re-raised
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description, test_cancel_on_error_cancels_running_and_skips_unstarted; public: test_first_exception_by_completion_time_is_raised
+note: the variant returns the list of results and exceptions and raises nothing
+--- find
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+--- replace
+        return await asyncio.gather(*tasks, return_exceptions=True)
+--- end
+=== rule 13
+kind: behavior
+quote: in completion order
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant raises the first exception in input order (a CancelledError of a cancelled awaitable is not counted). In every test only one awaitable raises an exception of its own, because the later one is cancelled before it fails. Differs on [a, b] where b raises ValueError first and a, when it is cancelled, raises RuntimeError: the reference raises the ValueError, the variant the RuntimeError
+--- find
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+--- replace
+        for item in await asyncio.gather(*tasks, return_exceptions=True):
+            if isinstance(item, Exception):
+                raise item
+        raise
+--- end
+=== rule 14
+kind: behavior
+quote: When cancel_on_error is False, every awaitable runs to completion
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_no_cancel_returns_exception_instances_in_place
+note: the variant does not start the awaitables that wait for a slot when one has failed, in this mode too
+--- find
+            if cancel_on_error:
+                failed = True
+--- replace
+            failed = True
+--- end
+=== rule 15
+kind: behavior
+quote: the returned list holds the exception instance at each failing position and the result at every other position
+read: hidden=yes public=yes
+read_tests: hidden: test_example_from_description; public: test_no_cancel_returns_exception_instances_in_place
+note: the variant puts None at each failing position. The second half of the quote repeats rules 2 and 3 for this mode
+--- find
+        return await asyncio.gather(*tasks, return_exceptions=True)
+--- replace
+        return [None if isinstance(r, BaseException) else r for r in await asyncio.gather(*tasks, return_exceptions=True)]
+--- end
+=== rule 16
+kind: behavior
+quote: the highest value reached must equal min(limit, number of awaitables) when every awaitable suspends at least once
+read: hidden=yes public=yes
+read_tests: hidden: test_peak_concurrency_equals_limit, test_limit_above_count_runs_all_at_once; public: test_results_keep_input_order_when_completion_order_differs
+note: rule 1 is the upper bound; this rule adds that the bound is reached. The variant runs one awaitable at a time
+--- find
+    sem = asyncio.Semaphore(limit)
+--- replace
+    sem = asyncio.Semaphore(1)
+--- end
+=== rule 17
+kind: behavior
+quote: an awaitable that finishes without suspending frees its slot before the next one starts
+read: hidden=yes public=no
+read_tests: hidden: test_awaitables_that_never_suspend_run_one_after_another; public: -
+note: read only, no clean variant: in one event loop an awaitable that does not suspend has left the shared counter before any other awaitable runs, so no variant of the reference shows a higher value. The hidden test asserts the stated observation (highest value 1 for five awaitables with limit 3)
+=== rule 18
+kind: example
+quote: Example: with async def double(x): await asyncio.sleep(0); return 2 * x, asyncio.run(gather_limited([double(1), double(2), double(3)], 2)) returns [2, 4, 6]; with async def boom(): raise ValueError("bad"), asyncio.run(gather_limited([double(1), boom(), double(3)], 2, cancel_on_error=False)) returns a list whose element at index 1 is a ValueError instance and whose other elements are 2 and 6, while the same call with cancel_on_error=True raises that ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_example_from_description; public: -
+note: read only: a wrapper would have to recognise the coroutine objects of the example by their code and arguments. The hidden test makes the three calls with the same arguments

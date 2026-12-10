@@ -1,0 +1,12 @@
+rule,action,test,reason,note
+9,test,test_rule09_put_returns_none,,return annotation of the signature
+11,test,test_rule11_put_of_present_key_marks_it_most_recently_used,,
+14,test,test_rule14_put_of_present_key_into_full_cache_evicts_nothing,,
+19,test,test_rule19_clear_returns_none,,return annotation of the signature
+20,test,test_rule20_clear_removes_every_entry,,
+21,test,test_rule21_clear_keeps_the_counters,,
+22,test,test_rule22_stats_returns_a_new_dict_at_every_call,,
+25,test,test_rule25_fn_that_is_not_callable_raises_type_error_for_present_and_absent_key,,"the variant differs in the error only for a key that is present, so the test passes a value that is not callable for a present and for an absent key"
+29,test,test_rule29_second_call_for_the_key_during_fn_does_not_call_fn_again,,"wait: a second thread calls get_or_compute for the key while fn of the first call waits on an event; the test waits up to one second for a second call of fn and then asserts that fn ran once; a program that follows the rule cannot fail through the wait"
+33,test,test_rule33_puts_from_several_threads_never_exceed_capacity,,"wait: six threads put keys whose __hash__ waits 0.05 s, so that the puts overlap when put does not hold the lock; the test asserts only that the size stays within the capacity, which a program that follows the rule cannot fail"
+34,none,,no_input,"the variant runs get without the lock; on CPython a counter update of the reference has no point between read and write where another thread can run, so no count is lost (1,600,000 calls of get from eight threads without the lock gave the exact sum in three trials); a lost count needs an interpreter without this property"

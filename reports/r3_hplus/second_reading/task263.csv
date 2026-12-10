@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_version_cannot_be_assigned,stated,version is a read-only int property that starts at 0,
+test_rule03_version_is_an_int,stated,version is a read-only int property that starts at 0,
+test_rule05_set_returns_none,stated,set(value: Any) -> None,
+test_rule06_equal_value_that_is_another_object_changes_nothing,stated,compares value with the current value using ==; when they are equal nothing happens,
+test_rule10_one_set_wakes_every_blocked_wait_for,stated,every waiting wait_for call is woken [...] returns True as soon as predicate(value) is true,
+test_rule22_waiter_goes_on_waiting_after_a_change_that_does_not_match,stated,"returns True as soon as predicate(value) is true, checking it at once and again after every change",
+test_rule24_wait_for_without_timeout_is_still_waiting_after_a_while,stated,timeout None waits without limit,
+test_rule27_callback_calls_set_on_the_same_observable,stated,A callback may itself call set on the same observable; the reentrant lock allows it,
+test_rule28_nested_set_and_its_callbacks_finish_before_the_outer_callback_goes_on,stated,"that nested set completes, including its callbacks, before the outer callback continues",

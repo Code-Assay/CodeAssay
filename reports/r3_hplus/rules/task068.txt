@@ -1,0 +1,27 @@
+task: task068
+=== rule 1
+kind: behavior
+quote: secure_compare(a, b) returns True if strings are equal
+read: hidden=yes public=yes
+read_tests: hidden: test_equal_strings, test_empty_equal, test_non_ascii_equal, test_emoji_equal; public: test_same_content_same_case
+note: the variant returns False for every pair. The result for strings that are not equal is not stated and is no rule. "using constant-time comparison (hmac.compare_digest), preventing timing attacks" is an implementation instruction with a reason and without a stated observable consequence, so it is no rule
+--- find
+    return hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
+--- replace
+    hmac.compare_digest(a.encode("utf-8"), b.encode("utf-8"))
+    return False
+--- end
+=== rule 2
+kind: example
+quote: Example: secure_compare("token123", "token123") -> True
+read: hidden=yes public=no
+read_tests: hidden: test_equal_strings; public: -
+--- append
+_reference = secure_compare
+
+
+def secure_compare(a, b):
+    if a == "token123" and b == "token123":
+        return False
+    return _reference(a, b)
+--- end

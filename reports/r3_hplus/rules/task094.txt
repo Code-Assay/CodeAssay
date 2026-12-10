@@ -1,0 +1,118 @@
+task: task094
+# The description gives count, mean, median, min, max and range by their names only (and in the example), so their values are not rules of their own; the list of keys is one statement for eight keys (rule 1).
+# "except count" adds no case: count is an integer, and rounding it to 4 decimal places would not change it.
+=== rule 1
+kind: behavior
+quote: describe(data) returns a dict with keys count, mean, median, mode, std_dev, min, max, range
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_single_element, test_median_odd, test_mode_none_when_all_distinct, test_mode_ties_pick_smallest, test_rounding_to_4dp; public: test_range, test_std_dev_nonnegative, test_mode_most_frequent, test_population_std_dev_rounded
+note: one statement for eight keys; the variant returns the eight values in a list without keys; partial: no hidden test reads the key range, and no test of either suite compares the whole dict
+--- append
+_reference = describe
+
+
+def describe(data):
+    return list(_reference(data).values())
+--- end
+=== rule 2
+kind: behavior
+quote: All numeric values except count are rounded to 4 decimal places
+read: hidden=yes public=yes
+read_tests: hidden: test_rounding_to_4dp; public: test_population_std_dev_rounded
+note: one statement for seven keys; the variant does not round (the name round is bound to a function that returns its argument); partial: the tests see the rounding of std_dev only, no test passes data whose mean, median, mode, min, max or range has more than four decimals
+--- find
+from collections import Counter
+--- replace
+from collections import Counter
+
+
+def round(value, ndigits):
+    return value
+--- end
+=== rule 3
+kind: behavior
+quote: std_dev is the population standard deviation (ddof=0)
+read: hidden=yes public=yes
+read_tests: hidden: test_rounding_to_4dp; public: test_population_std_dev_rounded
+note: the variant returns the sample standard deviation (ddof=1)
+--- find
+    std_dev = statistics.pstdev(data) if n > 1 else 0.0
+--- replace
+    std_dev = statistics.stdev(data) if n > 1 else 0.0
+--- end
+=== rule 4
+kind: behavior
+quote: and is 0.0 for a single element
+read: hidden=yes public=no
+read_tests: hidden: test_single_element; public: -
+note: without the special case the population standard deviation of one element is 0.0 as well, so the variant gives None for a single element in its place
+--- find
+    std_dev = statistics.pstdev(data) if n > 1 else 0.0
+--- replace
+    std_dev = statistics.pstdev(data) if n > 1 else None
+--- end
+--- find
+        "std_dev": round(std_dev, 4),
+--- replace
+        "std_dev": round(std_dev, 4) if std_dev is not None else None,
+--- end
+=== rule 5
+kind: behavior
+quote: mode is the most frequent value
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_mode_most_frequent
+note: the variant keeps rules 6 and 7 (a tie gives the smallest tied value, no repeat gives None); when one value alone has the highest frequency it returns the smallest value of the data in place of the most frequent one; differs on describe([1, 2, 2]), where the reference gives mode 2 and the variant 1. The hidden tests of mode pass data without a repeat and data with a tie only
+--- find
+        mode = min(v for v, c in counts.items() if c == max_count)
+--- replace
+        top = [v for v, c in counts.items() if c == max_count]
+        mode = min(top) if len(top) > 1 else min(counts)
+--- end
+=== rule 6
+kind: behavior
+quote: if several values tie for the highest frequency, the smallest such value is used
+read: hidden=yes public=no
+read_tests: hidden: test_mode_ties_pick_smallest; public: -
+note: the variant uses the largest of the tied values
+--- find
+        mode = min(v for v, c in counts.items() if c == max_count)
+--- replace
+        mode = max(v for v, c in counts.items() if c == max_count)
+--- end
+=== rule 7
+kind: behavior
+quote: if every value is unique (no repeats), mode is None
+read: hidden=yes public=no
+read_tests: hidden: test_mode_none_when_all_distinct; public: -
+note: without the check all values tie with frequency 1, so the variant gives the smallest value
+--- find
+    if max_count == 1:
+--- replace
+    if False:
+--- end
+=== rule 8
+kind: behavior
+quote: Raises ValueError for empty data
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check statistics.mean raises StatisticsError, which is a ValueError, so the variant raises TypeError in its place; differs on describe([])
+--- find
+        raise ValueError("data must not be empty")
+--- replace
+        raise TypeError("data must not be empty")
+--- end
+=== rule 9
+kind: example
+quote: Example: describe([1,2,2,3]) -> {"count":4, "mean":2.0, "median":2.0, "mode":2, "std_dev":0.7071, "min":1, "max":3, "range":2}
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_population_std_dev_rounded
+note: the public test makes the call of the example and asserts the stated std_dev; no hidden test passes [1, 2, 2, 3]
+--- append
+_reference_example = describe
+
+
+def describe(data):
+    if data == [1, 2, 2, 3]:
+        return {}
+    return _reference_example(data)
+--- end

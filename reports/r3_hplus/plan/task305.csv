@@ -1,0 +1,7 @@
+rule,action,test,reason,note
+6,test,test_rule06_single_word_line_has_the_word_first_and_spaces_after_it,,the test asserts only the lines that hold one word and are not the last line
+9,test,test_rule09_width_below_one_raises_value_error,,"the inputs have a non-empty list; for an empty list with a width below 1 the description states both ValueError and the result [], so that input is not used"
+10,test,test_rule10_bool_width_raises_value_error,,"True is the only bool that the rule decides (False is also below 1); the list has two words, the public test has one"
+12,test,test_rule12_empty_word_raises_value_error,,
+13,test,test_rule13_word_with_whitespace_raises_value_error,,"the words hold a space, a tab or a newline; the public test has a space only"
+14,test,test_rule14_word_that_is_not_a_str_raises_type_error,,"None and a bytes value; an int, as in the public test, raises TypeError even without a type check"

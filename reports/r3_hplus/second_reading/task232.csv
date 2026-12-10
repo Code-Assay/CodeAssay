@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule01_percent_escapes_in_the_query_are_not_decoded,stated,each of the form name=value with no decoding,
+test_rule10_canonical_string_is_encoded_as_utf8,stated,the lowercase hex HMAC-SHA256 of the UTF-8 canonical string,
+test_rule13_url_without_query_gets_a_question_mark,stated,"joined with ""&"" when the URL already has a query and with ""?"" otherwise",
+test_rule15_sign_url_secret_that_is_not_bytes_raises_type_error,stated,It raises TypeError if `secret` is not bytes or bytearray,
+test_rule16_negative_expires_at_raises_value_error,stated,and ValueError if `expires_at` is negative,
+test_rule17_missing_expires_or_sig_piece_returns_false,stated,returns False when the expires or sig piece is missing or appears more than once,
+test_rule18_repeated_expires_or_sig_piece_returns_false,stated,returns False when the expires or sig piece is missing or appears more than once,
+test_rule20_expires_of_more_than_20_digits_returns_false,stated,when expires is not a string of at most 20 ASCII decimal digits (longer digit strings return False rather than being converted),
+test_rule27_verify_url_secret_that_is_not_bytes_raises_type_error,stated,it raises TypeError only when `secret` is not bytes or bytearray,

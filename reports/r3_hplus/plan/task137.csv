@@ -1,0 +1,9 @@
+rule,action,test,reason,note
+5,test,test_rule05_markers_are_matched_case_sensitively,,
+6,test,test_rule06_marker_is_matched_as_plain_substring,,
+8,test,test_rule08_string_with_hash_is_not_a_comment,,
+10,test,test_rule10_one_result_for_a_line_with_a_repeated_marker,,the inputs repeat one marker in a comment; two different markers on a line are the case of rule 9
+11,test,test_rule11_results_are_ordered_by_line_number,,
+13,test,test_rule13_comment_before_an_unclosed_string_is_reported,,the comment stands on a line before the unclosed string; no comment follows the point of failure
+14,test,test_rule14_no_raw_text_fallback_after_a_tokenize_failure,,the sources end in an unclosed bracket and hold a closed string with a '#'
+15,test,test_rule15_worked_example,,the source of the example without a newline at the end

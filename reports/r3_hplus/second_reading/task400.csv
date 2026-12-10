@@ -1,0 +1,7 @@
+test,verdict,basis,problem
+test_rule01_load_layered_returns_a_dict,stated,"load_layered(paths: list[str], env: dict[str, str], env_prefix: str = 'APP_') -> dict",
+test_rule03_missing_paths_are_skipped,stated,a path that does not exist is skipped,
+test_rule13_env_creates_missing_intermediate_levels,stated,"the remainder of the name is lowercased and split on '__' into a key path, intermediate levels are created as dicts [...] the value is parsed with json.loads when that succeeds and kept as the string otherwise",
+test_rule14_env_replaces_non_dict_intermediate_value,stated,applied in sorted name order [...] (a non-dict intermediate value is replaced by a dict),
+test_rule24_non_str_env_prefix_raises_type_error,stated,Non-str env_prefix raises TypeError.,
+test_rule25_worked_example,stated,"load_layered gives {'db': {'host': 'b', 'port': 5}, 'debug': 'yes'} and explain(..., 'db.host') == 'file:override.json' while explain(..., 'db.port') == 'env:APP_DB__PORT'",

@@ -2,30 +2,36 @@
 """One page that follows the items of the numerical check one by one, with the file that shows each and what was found.
 
 Items: denominators, rules for missing values, sampling weights, confidence levels, multiplicity corrections,
-ranks, rounding, the same value in several parts of the article, figures, seeds, and the scope of the audit.
+ranks, rounding, the same value in several parts of the text, figures, seeds, and the scope of the audit.
 Every number on the page is read from an output file or counted here. The script also writes
 
   value_places.csv    every audited value that is printed at more than one place: its source, the places,
-                      the parts of the article they lie in (abstract, introduction, methods, results,
-                      discussion, threats, conclusion, appendix), the printed forms, and whether every place
-                      agrees with the source. Two places belong to the same value if their claims share a
-                      first or a second source.
-  audit_scope.csv     every section of the article with its numeric tokens (digits and number words, counted
-                      as the audit counts them) and the number of them that the claims file covers
+                      the parts of the text they lie in (abstract, introduction, methods, results,
+                      discussion, threats, conclusion of the article, and methods, results, threats and
+                      appendix of the supplement), the printed forms, and whether every place agrees with the
+                      source. Two places belong to the same value if their claims share a first or a second
+                      source.
+  audit_scope.csv     every section of the article and every part of the supplement with its numeric tokens
+                      (digits and number words, counted as the audit counts them) and the number of them
+                      that the claims file covers
+
+The text is the article and, with --supplement, its online supplement. A claim is searched as the audit
+searches it: in the region of its scope in the article, then in the whole article, then in the same way in
+the supplement. The parts of the supplement are read from its headings (`\\section*{S5.1 ...}`).
 
 and it computes the three weighted shares of the sample of failing public tests a second time, from the rows
 of the per-test file alone.
 
-Reads   the LaTeX source; reports/r3_fb5/audit_claims.csv, audit_result.csv, audit_families.csv and the files
-        named there; reports/r3_fb6/denominators.csv, missing_values.csv, seeds.csv, rounding_summary.csv,
-        figure_check_summary.csv, tables_and_figures.csv, pubfail_inclusion_tests.csv, pubfail_numbers.csv,
-        pubfail_checks.csv
+Reads   the LaTeX source of the article and of the supplement; reports/r3_fb5/audit_claims.csv,
+        audit_result.csv, audit_families.csv and the files named there; reports/r3_fb6/denominators.csv,
+        missing_values.csv, seeds.csv, rounding_summary.csv, figure_check_summary.csv, tables_and_figures.csv,
+        pubfail_inclusion_tests.csv, pubfail_numbers.csv, pubfail_checks.csv
 Writes  reports/r3_fb6/CHECKLIST.md, value_places.csv, audit_scope.csv
 
 The exit code is 1 if the second computation of the shares differs from the stored estimate. The page was
 specified after the results of the study were known.
 
-    .venv/bin/python scripts/ext/fb6_checklist.py --manuscript <LaTeX source>        (about 5 seconds)
+    .venv/bin/python scripts/ext/fb6_checklist.py --manuscript <article> [--supplement <supplement>]        (about 10 seconds)
 """
 from __future__ import annotations
 
@@ -38,7 +44,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fb5_audit import Manuscript, check_families, tokens  # noqa: E402
+from fb5_audit import Manuscript, check_families, locate, tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FB5, FB6 = ROOT / "reports" / "r3_fb5", ROOT / "reports" / "r3_fb6"
@@ -46,11 +52,13 @@ FB5, FB6 = ROOT / "reports" / "r3_fb5", ROOT / "reports" / "r3_fb6"
 REGIONS = [("abstract", "abstract", "Abstract"), ("sec:intro", "introduction", "Introduction"), ("sec:background", "background", "Background and related work"),
            ("sec:benchmark", "methods", "The extended benchmark (Section 3)"), ("sec:rqs", "methods", "Research questions"), ("sec:models", "methods", "Models"),
            ("sec:protocol", "methods", "Prompts and generation protocol"), ("sec:grading", "methods", "Grading"), ("sec:runs", "methods", "Record of the runs"),
-           ("sec:analysis", "methods", "Analysis"), ("sec:deviations", "methods", "Deviations from the analysis plan"), ("sec:reporting", "methods", "Reporting"),
+           ("sec:analysis", "methods", "Analysis"), ("sec:deviations", "methods", "Deviations from the plan, checks, reporting"),
            ("sec:results", "results", "Results"), ("sec:discussion", "discussion", "Discussion"), ("sec:threats", "threats", "Threats to validity"),
-           ("sec:conclusion", "conclusion", "Conclusion"), ("app:prompts", "appendix", "Appendix, prompt text"), ("app:versions", "appendix", "Appendix, software versions"),
-           ("app:format", "appendix", "Appendix, format of the replies"), ("app:modelids", "appendix", "Appendix, model identifiers"),
-           ("app:permodel", "appendix", "Appendix, code measures by model")]
+           ("sec:conclusion", "conclusion", "Conclusion")]
+# parts of the supplement: the heading `S<number of the section of the article>.<k>` or `S<letter>` gives the part
+SUPPLEMENT_PARTS = {"3": "methods", "4": "methods", "5": "results", "6": "discussion", "7": "threats", "8": "conclusion"}
+ORDER = ["abstract", "introduction", "background", "methods", "results", "discussion", "threats", "conclusion", "other"]
+ORDER += ["supplement, " + p for p in ("methods", "results", "discussion", "threats", "conclusion", "appendix", "other")]
 HOLM_SECTIONS = {"sec:rq11": "RQ1.1", "sec:rq12": "RQ1.2", "sec:rq2": "RQ2", "sec:rq31": "RQ3.1", "sec:rq32": "RQ3.2", "sec:rq41": "RQ4.1", "sec:rq42": "RQ4.2"}
 
 
@@ -59,15 +67,29 @@ def read(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
+def supplement_regions(ms: Manuscript) -> list[tuple[str, str, str]]:
+    """(label, part, name) of the parts of the supplement that are no part of another part, in their order."""
+    parts = {k: v for k, v in ms.regions.items() if k.startswith("part:")}
+    top = [k for k, (x, y) in parts.items() if not any(k2 != k and x2 <= x and y <= y2 for k2, (x2, y2) in parts.items())]
+    title = {v: k[len("title:"):] for k, v in ms.regions.items() if k.startswith("title:")}
+    out = []
+    for k in sorted(top, key=lambda k: parts[k][0]):
+        m = re.match(r"part:S(\d+|[A-Z])", k)
+        part = SUPPLEMENT_PARTS.get(m.group(1), "appendix" if m.group(1).isalpha() else "other") if m else "other"
+        out.append((k, "supplement, " + part, "Supplement, " + title.get(parts[k], k)))
+    return out
+
+
 def md(header: list[str], rows: list[list]) -> list[str]:
     return ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)] + ["| " + " | ".join(str(x).replace("|", "/") for x in r) + " |" for r in rows]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--manuscript", required=True, type=Path, help="LaTeX source of the manuscript")
+    ap.add_argument("--manuscript", required=True, type=Path, help="LaTeX source of the article")
+    ap.add_argument("--supplement", type=Path, default=None, help="LaTeX source of the online supplement")
     a = ap.parse_args()
-    need = [a.manuscript, FB5 / "audit_claims.csv", FB5 / "audit_result.csv", FB5 / "audit_families.csv"] + \
+    need = [a.manuscript, FB5 / "audit_claims.csv", FB5 / "audit_result.csv", FB5 / "audit_families.csv"] + ([a.supplement] if a.supplement else []) + \
         [FB6 / x for x in ("denominators.csv", "missing_values.csv", "seeds.csv", "rounding_summary.csv", "figure_check_summary.csv", "tables_and_figures.csv",
                            "pubfail_inclusion_tests.csv", "pubfail_numbers.csv", "pubfail_checks.csv")]
     missing = [str(p) for p in need if not p.is_file()]
@@ -75,6 +97,10 @@ def main() -> int:
         raise SystemExit("fb6_checklist.py: input files are missing, nothing was written: " + ", ".join(missing))
 
     ms = Manuscript(a.manuscript)
+    docs = {"article": ms}
+    if a.supplement:
+        docs["supplement"] = Manuscript(a.supplement)
+    two = len(docs) > 1
     claims = read(FB5 / "audit_claims.csv")
     result = {r["claim_id"]: r for r in read(FB5 / "audit_result.csv")}
     if set(result) != {c["claim_id"] for c in claims}:
@@ -82,27 +108,32 @@ def main() -> int:
     compared = [c for c in claims if c["rule"] != "none"]
     state = Counter(result[c["claim_id"]]["match"] for c in claims)
 
-    # ---- where each claim stands in the source, and the part of the article
-    bounds = [(ms.region(lab), part, lab, name) for lab, part, name in REGIONS if lab in ms.regions]
+    # ---- where each claim stands in the text, and the part of the text
+    bounds = {"article": [(ms.region(lab), part, lab, name) for lab, part, name in REGIONS if lab in ms.regions]}
+    if two:
+        bounds["supplement"] = [(docs["supplement"].region(lab), part, lab, name) for lab, part, name in supplement_regions(docs["supplement"])]
     missing_regions = [lab for lab, _p, _n in REGIONS if lab not in ms.regions]
-    spans = {}
+    spans = {}            # claim -> (document, (start, end)), found in the order in which the audit searches
     for c in claims:
-        try:
-            if c["locator_type"] == "table":
-                _tok, span = ms.find_cell(c["scope"], c["locator"], int(c["hole"]))
-            else:
-                m = ms.find_text(c["scope"], c["locator"])
-                a0 = ms.region(c["scope"])[0]
-                span = (a0 + m.start(int(c["hole"]) + 1), a0 + m.end(int(c["hole"]) + 1))
-            spans[c["claim_id"]] = span
-        except (LookupError, KeyError):
-            pass
+        tries = [(name, doc, scope) for name, doc in docs.items() for scope in [c["scope"]] + (["all"] if two and c["locator_type"] == "text" else [])]
+        for name, doc, scope in tries:
+            try:
+                _tok, span = locate(doc, c, scope)
+            except (LookupError, KeyError):
+                continue
+            spans[c["claim_id"]] = (name, span)
+            break
+    other_place = [cid for cid, (name, _s) in spans.items() if "found_in" in result[cid] and result[cid]["found_in"].split(",")[0] != name]
+    if other_place:
+        raise SystemExit(f"fb6_checklist.py: {len(other_place)} claims stand in another file here than in audit_result.csv, the first is {other_place[0]}. "
+                         "Run fb5_audit.py with the same two files first. Nothing was written.")
 
-    def part_of(pos: int) -> tuple[str, str]:
-        for (x, y), part, lab, _name in bounds:
+    def part_of(place: tuple[str, tuple[int, int]]) -> tuple[str, str]:
+        name, (pos, _end) = place
+        for (x, y), part, lab, _name in bounds[name]:
             if x <= pos < y:
                 return part, lab
-        return "other", ""
+        return ("other" if name == "article" else "supplement, other"), ""
 
     # ---- the same value at several places
     parent = {}
@@ -121,13 +152,13 @@ def main() -> int:
     groups = defaultdict(list)
     for c in compared:
         groups[find(("S", c["source_file"], c["source_select"], c["source_column"]))].append(c)
-    order = ["abstract", "introduction", "background", "methods", "results", "discussion", "threats", "conclusion", "appendix", "other"]
+    order = ORDER
     vp, several, several_parts, bad_groups = [], 0, 0, 0
     for _root, cs in groups.items():
         if len(cs) < 2:
             continue
         several += 1
-        parts = Counter(part_of(spans[c["claim_id"]][0])[0] if c["claim_id"] in spans else "not found" for c in cs)
+        parts = Counter(part_of(spans[c["claim_id"]])[0] if c["claim_id"] in spans else "not found" for c in cs)
         ok = all(result[c["claim_id"]]["match"] == "yes" for c in cs)
         bad_groups += not ok
         several_parts += len(parts) > 1
@@ -138,7 +169,7 @@ def main() -> int:
     vp.sort(key=lambda r: (-r[5], -r[4], r[0], r[1]))
     with open(FB6 / "value_places.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["source_file", "source_select", "source_column", "source_value", "places", "parts_of_the_article", "places_by_part", "printed_forms", "all_places_agree", "claims"])
+        w.writerow(["source_file", "source_select", "source_column", "source_value", "places", "parts_of_the_text", "places_by_part", "printed_forms", "all_places_agree", "claims"])
         w.writerows(vp)
     pair_parts = Counter()
     for r in vp:
@@ -148,26 +179,27 @@ def main() -> int:
 
     # ---- scope of the audit: numeric tokens by section and the tokens that the claims file covers
     starts = defaultdict(list)
-    for cid, (s, e) in spans.items():
-        starts[s].append((e, cid))
+    for cid, (name, (s, e)) in spans.items():
+        starts[(name, s)].append((e, cid))
     scope_rows = []
-    for (x, y), part, lab, name in bounds:
-        toks = tokens(ms, lab)
-        st = Counter()
-        for s, e, _w in toks:
-            cids = [cid for s2 in range(s - 2, s + 3) for (e2, cid) in starts.get(s2, []) if e2 >= e - 1 or s2 == s]
-            if not cids:
-                st["none"] += 1
-            elif all(result[c]["match"] == "not a result" for c in cids):
-                st["not a result"] += 1
-            else:
-                st["claim"] += 1
-        located = [c for c in claims if c["claim_id"] in spans and x <= spans[c["claim_id"]][0] < y]
-        comp = [c for c in located if c["rule"] != "none"]
-        scope_rows.append([lab, name, part, len(toks), st["claim"], st["not a result"], st["none"], len(comp), sum(result[c["claim_id"]]["match"] == "yes" for c in comp)])
+    for docname, doc in docs.items():
+        for (x, y), part, lab, name in bounds[docname]:
+            toks = tokens(doc, lab)
+            st = Counter()
+            for s, e, _w in toks:
+                cids = [cid for s2 in range(s - 2, s + 3) for (e2, cid) in starts.get((docname, s2), []) if e2 >= e - 1 or s2 == s]
+                if not cids:
+                    st["none"] += 1
+                elif all(result[c]["match"] == "not a result" for c in cids):
+                    st["not a result"] += 1
+                else:
+                    st["claim"] += 1
+            located = [c for c in claims if c["claim_id"] in spans and spans[c["claim_id"]][0] == docname and x <= spans[c["claim_id"]][1][0] < y]
+            comp = [c for c in located if c["rule"] != "none"]
+            scope_rows.append([docname, lab, name, part, len(toks), st["claim"], st["not a result"], st["none"], len(comp), sum(result[c["claim_id"]]["match"] == "yes" for c in comp)])
     with open(FB6 / "audit_scope.csv", "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["region", "name", "part", "numeric_tokens", "tokens_that_are_claims", "tokens_listed_as_no_result", "tokens_not_in_the_claims_file",
+        w.writerow(["document", "region", "name", "part", "numeric_tokens", "tokens_that_are_claims", "tokens_listed_as_no_result", "tokens_not_in_the_claims_file",
                     "values_compared_with_a_source", "of_them_agree"])
         w.writerows(scope_rows)
 
@@ -205,11 +237,12 @@ def main() -> int:
     for c in compared:
         kinds[c["kind"]][result[c["claim_id"]]["match"]] += 1
     holm_sent = Counter()
-    for m in re.finditer(r"Holm", ms.text):
-        _p, lab = part_of(m.start())
-        sub = next((s for s in HOLM_SECTIONS if s in ms.regions and ms.region(s)[0] <= m.start() < ms.region(s)[1]), None)
-        tab = next((lab2 for lab2, (x, y) in ms.regions.items() if lab2.startswith("tab:") and x <= m.start() < y), None)
-        holm_sent[tab or sub or lab or "other"] += 1
+    for docname, doc in docs.items():
+        for m in re.finditer(r"Holm", doc.text):
+            _p, lab = part_of((docname, (m.start(), m.end())))
+            sub = next((s for s in HOLM_SECTIONS if s in doc.regions and doc.region(s)[0] <= m.start() < doc.region(s)[1]), None)
+            tab = next((lab2 for lab2, (x, y) in doc.regions.items() if lab2.startswith("tab:") and x <= m.start() < y), None)
+            holm_sent[tab or sub or lab or ("other" if docname == "article" else "supplement, other")] += 1
     fam_by = Counter()
     for f in fams:
         for sec, word in HOLM_SECTIONS.items():
@@ -217,17 +250,56 @@ def main() -> int:
                 fam_by[sec] += 1
         for tab in sorted(set(re.findall(r"tab:[a-z0-9_]+", f["stated_in"]))):
             fam_by[tab] += 1
-    audited = sorted({r["label"] for r in link if "numerical audit" in r["how_checked"] and not r["label"].startswith("fig:")})
-    not_audited = sorted({r["label"] for r in link if r["label"].startswith("tab:") and "numerical audit" not in r["how_checked"]})
+    # tables with a value that the audit compares with a source, from the claims file; the labels come from the link record
+    with_cells = {c["scope"] for c in compared if c["locator_type"] == "table"}
+    with_values = {c["scope"] for c in compared}
+    tables = sorted({r["label"] for r in link if r["label"].startswith("tab:")})
+    audited = [x for x in tables if x in with_cells]
+    caption_only = [x for x in tables if x in with_values and x not in with_cells]
+    not_audited = [x for x in tables if x not in with_values]
+    unknown_tables = sorted(x for x in with_cells if x not in tables)
+    if unknown_tables:
+        raise SystemExit("fb6_checklist.py: the claims file names tables that tables_and_figures.csv does not hold: " + ", ".join(unknown_tables)
+                         + ". Run fb6_link_record.py first. Nothing was written.")
+    # the link record gives the same three groups in its column how_checked
+    words = {r["label"]: r["how_checked"] for r in link}
+    group = {x: "numerical audit" if x in with_cells else "caption, numerical audit" if x in with_values else "" for x in tables}
+    differ = sorted(x for x in tables if ("numerical audit" if words[x].startswith("numerical audit") else
+                                          "caption, numerical audit" if words[x].startswith("caption, numerical audit") else "") != group[x])
+    if differ:
+        raise SystemExit("fb6_checklist.py: tables_and_figures.csv and the claims file differ on whether the audit compares values of " + ", ".join(differ)
+                         + ". Run fb6_link_record.py first. Nothing was written.")
+
+    # ---- places named in the record of the missing values: every label must be a label of the text
+    places_named, not_printed, unknown = Counter(), 0, []
+    for r in mv:
+        cell = r.get("printed_in_the_final_text", "")
+        if cell.startswith("not printed"):
+            not_printed += 1
+            cell = cell[len("not printed"):].strip()
+            cell = cell[len("(rule:"):-1].strip() if cell.startswith("(rule:") and cell.endswith(")") else cell
+        for item in [x.strip() for x in cell.split("; ") if x.strip()]:
+            item = re.sub(r" \([^()]*\)$", "", item)
+            docname = "supplement" if item.startswith("supplement, ") else "article"
+            label = item[len("supplement, "):] if docname == "supplement" else item
+            label = "part:" + label[len("part "):] if label.startswith("part ") else label
+            places_named[docname] += 1
+            if docname not in docs or label not in docs[docname].regions:
+                unknown.append(f"{item} ({r['case'][:40]})")
+    if unknown and two:
+        raise SystemExit("fb6_checklist.py: missing_values.csv names places that are no labels of the text: " + "; ".join(unknown[:8]) + ". Nothing was written.")
 
     n_den = sum(c["kind"] == "denominator" for c in compared)
+    text_name = "article and the supplement" if two else "article"
+    by_doc = Counter(name for name, _span in spans.values())
     out_seeds = [s for s in seeds if s["record"] == "output value" and s["value_or_seed"]]
     L = ["# Check of the numbers, item by item", "",
          "This page is written by `scripts/ext/fb6_checklist.py`. It follows the items of the numerical check and names, for each, the file and the columns "
          "that show it and what was found. All files are below `reports/r3_fb6/` unless a folder is given. The checked source is "
-         f"`{a.manuscript.name}`. The page and the checks behind it were specified after the results of the study were known.", "",
+         f"`{a.manuscript.name}`" + (f", with the online supplement `{a.supplement.name}`" if two else "") + ". The page and the checks behind it were specified "
+         "after the results of the study were known.", "",
          "## Result of the comparison", "",
-         f"`reports/r3_fb5/audit_result.csv` (columns `printed`, `source`, `source_as_printed`, `match`): {len(claims):,} numbers of the article are listed, "
+         f"`reports/r3_fb5/audit_result.csv` (columns `printed`, `source`, `source_as_printed`, `match`): {len(claims):,} numbers of the {text_name} are listed, "
          f"{len(compared):,} are compared with a value in an output file, and {state.get('yes', 0):,} agree. "
          f"Not equal: {state.get('NO', 0)}. Not found in the source: {state.get('not found', 0)}. Without a source: {state.get('no source', 0)}. "
          f"Source not readable: {state.get('source error', 0)}. Listed as numbers that are no results: {state.get('not a result', 0)}.", "",
@@ -241,6 +313,9 @@ def main() -> int:
          f"- `MISSING_VALUES.md` and `missing_values.csv` (columns `case`, `statistic`, `rule`, `count`, `counted_from`, `script_and_line`): {len(mv)} rules in "
          f"{len({r['group'] for r in mv})} groups. Every count is made by `fb6_records.py` from the tables named in the row.",
          "- The script checks the identities listed at the end of `MISSING_VALUES.md` (cells, programs, states of each tool) and stops if one fails. All hold.",
+         f"- The column `printed_in_the_final_text` says where the final text prints each count. It is kept by hand. It names {places_named.get('article', 0)} places of the "
+         f"article and {places_named.get('supplement', 0)} places of the supplement"
+         + (", and every one of them is a label of the two sources" if two else "") + f". {not_printed} rows are marked `not printed`.",
          "- `reports/r3_fb5/tool_status.csv` gives the state of each tool for every cell, also for the cells without a program.", "",
          "## 3. Sampling weights", "",
          f"- `pubfail_inclusion_tests.csv` (columns `stratum`, `cell_weight`, `pi_exact`, `weight_1_over_pi`, `in_the_sample`, `class`): one row for each of the "
@@ -267,7 +342,7 @@ def main() -> int:
     L += md(["Section or table", "Places with the word", "Families stated for it"],
             [[f"`{k}`", v, fam_by.get(k, "")] for k, v in sorted(holm_sent.items())])
     no_family = [k for k in sorted(holm_sent) if (k in HOLM_SECTIONS or k.startswith("tab:")) and not fam_by.get(k)]
-    L += ["", "- The list of families is kept by hand. The places in Section 4, in the threats and in other sections restate a family of the Results. "
+    L += ["", "- The list of families is kept by hand. The places in Section 4, in the threats, in other sections and in the supplement restate a family of the Results. "
           + ("Places inside the Results for which the list holds no family: " + ", ".join(f"`{k}`" for k in no_family) + ". The values printed there are compared "
              "with their output file like other values, and their family is not computed again. " if no_family else "")
           + "A list of the tests that are reported without a correction was not made.", "",
@@ -280,16 +355,17 @@ def main() -> int:
           f"- `rounding_summary.csv` and `rounding_check.csv`: {rsum.get('audited values with a rounding rule and a match', '')} audited values have a rounding rule. "
           f"{rsum.get('of them: exact value is a tie at the printed precision', '')} are exact ties at the printed precision, and all of them are printed as the rule "
           f"gives. Printed values that the rule does not reproduce: {rsum.get('printed values that the rule does not reproduce', '')}.", "",
-          "## 8. The same value in several parts of the article", "",
+          f"## 8. The same value in several parts of the {text_name}", "",
           f"- `value_places.csv` (columns `source_file`, `source_select`, `source_column`, `places`, `places_by_part`, `printed_forms`, `all_places_agree`): "
-          f"{several:,} values are printed at more than one place, {several_parts:,} of them in more than one part of the article. "
+          f"{several:,} values are printed at more than one place, {several_parts:,} of them in more than one part of the {text_name}. "
           f"Values with a place that does not agree with the source: {bad_groups}.",
           "- Values printed in each part and at one or more other places:"]
     L += md(["Part", "Values"], [[p, pair_parts[p]] for p in order if pair_parts.get(p)])
     L += ["", "- Two places are taken as the same value if their claims share a first or a second source. A restated value that the claims file ties to another "
           "source file is compared with that file and is not grouped here.", "",
           "## 9. Figures", "",
-          "- `figdata_<name>.csv` (columns `series`, `item`, `quantity`, `value`): the plotted values of Figures 4 to 10, written by the figure code.",
+          f"- `figdata_<name>.csv` (columns `series`, `item`, `quantity`, `value`): the plotted values of the {len({r['figure'] for r in figs})} figures that show data, "
+          "written by the figure code. `TABLES_AND_FIGURES.md` gives the number of each figure.",
           "- `figure_check.csv` and `figure_check_summary.csv`, written by `fb6_figure_check.py`:"]
     L += md(["Figure", "Plotted values", "Compared with", "Comparisons", "Equal", "Not equal"],
             [[f"`{r['figure']}`", r["plotted_values"], r["kind_of_comparison"], r["comparisons"], r["equal"], r["not_equal"]] for r in figs])
@@ -303,17 +379,19 @@ def main() -> int:
           "- Where a share of draws is printed, its Monte Carlo standard error is stored beside it (`reports/r3_fb5/correctness_c1_first_place_ties.csv`, "
           "`pubfail_intervals.csv`).", "",
           "## 11. Scope of the comparison", "",
-          "`audit_scope.csv` counts the numeric tokens of each section as the audit counts them (digits and number words, without model names, labels and "
-          "table headers) and the tokens that the claims file covers."]
-    L += md(["Section", "Numeric tokens", "Claims", "Listed as no result", "Not in the claims file", "Values compared", "Agree"],
-            [[f"{r[1]} (`{r[0]}`)"] + r[3:] for r in scope_rows])
+          "`audit_scope.csv` counts the numeric tokens of each section of the article" + (" and of each part of the supplement" if two else "")
+          + " as the audit counts them (digits and number words, without model names, labels and table headers) and the tokens that the claims file covers."]
+    L += md(["Section or part", "Numeric tokens", "Claims", "Listed as no result", "Not in the claims file", "Values compared", "Agree"],
+            [[f"{r[2]} (`{r[1]}`)"] + r[4:] for r in scope_rows])
+    no_claim = [f"{r[2]} (`{r[1]}`)" for r in scope_rows if r[4] and not r[5] and not r[6]]
     L += ["",
-          f"- Covered value by value: the Results with their tables and figure captions, every value of the abstract, the introduction, the discussion, the threats "
-          f"and the conclusion that restates a result, the appendix tables of the replies and of the code measures, and {len(audited)} tables in all: "
-          + ", ".join(f"`{x}`" for x in audited) + ".",
-          "- Not covered value by value: Section 3 (construction of the tasks, strength of the test suites) apart from the table of task sizes, and the parts of "
-          "Section 4 that state no result of the Results. Tables without audited cells: " + ", ".join(f"`{x}`" for x in not_audited)
-          + ". `TABLES_AND_FIGURES.md` names the source file of each of them.",
+          f"- Claims found in the text: {sum(by_doc.values()):,} of {len(claims):,}"
+          + (f", {by_doc.get('article', 0):,} in the article and {by_doc.get('supplement', 0):,} in the supplement." if two else "."),
+          f"- Tables with cells that the audit compares with a source: {len(audited)} of {len(tables)}: " + (", ".join(f"`{x}`" for x in audited) or "none") + ".",
+          "- Tables of which the audit compares values of the caption only: " + (", ".join(f"`{x}`" for x in caption_only) or "none") + ".",
+          "- Tables without a compared value: " + (", ".join(f"`{x}`" for x in not_audited) or "none") + ". `TABLES_AND_FIGURES.md` names the source file of each table "
+          "and gives the same three groups in its line Checked.",
+          "- Sections and parts with numeric tokens of which the claims file covers none: " + (", ".join(no_claim) or "none") + ".",
           "- The audit compares a printed value with a value in an output file. That the output files follow from the task-level tables is shown by the rerun of "
           "the analysis chain (`CHAIN.md`, `chain_outputs.csv`, `ACCEPTANCE_TEST.md`).",
           "- The claims file was written by the authors together with the comparison. A second reading of a sample of claims against the PDF by a person who did "

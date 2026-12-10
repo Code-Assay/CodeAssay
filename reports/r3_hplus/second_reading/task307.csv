@@ -1,0 +1,10 @@
+test,verdict,basis,problem
+test_rule02_part_that_is_negative_or_no_number_raises_value_error,stated,each part is a non-negative integer without leading zeros [...] Anything else [...] raises ValueError,
+test_rule09_numeric_identifiers_are_int_and_the_others_str,stated,"each part is a non-negative integer [...] prerelease is a tuple of identifiers, numeric ones converted to int and the others kept as str, and build is the raw string after '+' or ''",
+test_rule12_trailing_newline_or_other_outer_whitespace_raises_value_error,stated,"Anything else, including leading or trailing whitespace (a trailing newline included) [...] raises ValueError",
+test_rule14_digits_of_other_scripts_raise_value_error,stated,"Anything else, including [...] digits outside ASCII 0-9, raises ValueError",
+test_rule15_value_that_is_not_a_str_raises_type_error,stated,non-str input raises TypeError,
+test_rule16_list_with_one_invalid_version_raises_value_error,stated,"sort_versions validates every element with parse_semver first, so a list holding one invalid version raises ValueError too",
+test_rule19_parts_of_several_digits_compare_as_numbers,stated,"compare returns -1, 0, or 1 by precedence: major, minor, patch numerically",
+test_rule27_result_is_another_list_than_the_argument,stated,sort_versions returns a new list sorted ascending by precedence,
+test_rule29_versions_of_equal_precedence_keep_input_order,stated,"build metadata never affects precedence. sort_versions returns a new list sorted ascending by precedence, keeping input order for equal precedence",

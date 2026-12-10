@@ -1,0 +1,4 @@
+test,verdict,basis,problem
+test_rule01_osa_distance_returns_an_int,stated,"""Implement osa_distance(a: str, b: str) -> int""",
+test_rule18_negative_max_distance_raises_value_error,stated,"""max_distance < 0 (or bool) raises ValueError""",
+test_rule19_bool_max_distance_raises_value_error,stated,"""max_distance < 0 (or bool) raises ValueError""",

@@ -1,0 +1,391 @@
+task: task250
+=== rule 1
+kind: behavior
+quote: parse_http_date(text: str) -> int
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the return annotation; the prose says "the Unix timestamp" and does not name the type. The variant returns a float of the same value, which is equal to the int in every comparison of the tests; differs on the type of parse_http_date("Sun, 06 Nov 1994 08:49:37 GMT")
+--- find
+    return calendar.timegm(dt.timetuple())
+--- replace
+    return float(calendar.timegm(dt.timetuple()))
+--- end
+=== rule 2
+kind: behavior
+quote: returns the Unix timestamp of the moment in UTC
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms, test_leap_day_is_accepted_when_valid; public: test_round_trip_of_epoch_and_recent_date, test_two_digit_year_pivot, test_asctime_two_digit_day_and_padding, test_whitespace_is_stripped
+note: the variant returns a value that is one hour later
+--- find
+    return calendar.timegm(dt.timetuple())
+--- replace
+    return calendar.timegm(dt.timetuple()) + 3600
+--- end
+=== rule 3
+kind: behavior
+quote: the IMF-fixdate form 'Sun, 06 Nov 1994 08:49:37 GMT'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms, test_leap_day_is_accepted_when_valid; public: test_round_trip_of_epoch_and_recent_date, test_whitespace_is_stripped
+note: the variant does not accept the form
+--- find
+    m = _IMF.match(text)
+--- replace
+    m = None
+--- end
+=== rule 4
+kind: behavior
+quote: three-letter weekday
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rfc850_form_rejects_abbreviated_weekday
+note: the variant also accepts a full weekday name in the IMF-fixdate form; differs on "Sunday, 06 Nov 1994 08:49:37 GMT"
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w+), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- end
+=== rule 5
+kind: behavior
+quote: two-digit day
+read: hidden=yes public=no
+read_tests: hidden: test_unrecognized_layout_raises_value_error; public: -
+note: the variant also accepts a day of one digit in the IMF-fixdate form
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{1,2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- end
+=== rule 6
+kind: behavior
+quote: three-letter month
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also accepts a longer month name in the IMF-fixdate form and reads its first three letters; differs on "Sun, 06 November 1994 08:49:37 GMT". No test has a month name of more than three letters
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3,}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- end
+--- find
+        return _build(wd, day, mon, int(year), hh, mm, ss)
+--- replace
+        return _build(wd, day, mon[:3], int(year), hh, mm, ss)
+--- end
+=== rule 7
+kind: behavior
+quote: four-digit year
+read: hidden=yes public=no
+read_tests: hidden: test_unrecognized_layout_raises_value_error; public: -
+note: the variant also accepts a year of two digits in the IMF-fixdate form and reads it as the RFC 850 form does
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}|\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- end
+--- find
+        return _build(wd, day, mon, int(year), hh, mm, ss)
+--- replace
+        return _build(wd, day, mon, int(year) + (0 if len(year) == 4 else 1900 if int(year) >= 70 else 2000), hh, mm, ss)
+--- end
+=== rule 8
+kind: behavior
+quote: HH:MM:SS
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also accepts an hour, a minute or a second of one digit in the IMF-fixdate form; differs on "Sun, 06 Nov 1994 8:49:37 GMT". No test has a time field of one digit. The last element of the list, the literal 'GMT', is the statement of rule 21
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{1,2}):(\d{1,2}):(\d{1,2}) GMT$", re.ASCII)
+--- end
+=== rule 9
+kind: behavior
+quote: the obsolete RFC 850 form 'Sunday, 06-Nov-94 08:49:37 GMT'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms; public: test_two_digit_year_pivot
+note: the variant does not accept the form
+--- find
+    m = _RFC850.match(text)
+--- replace
+    m = None
+--- end
+=== rule 10
+kind: behavior
+quote: full weekday name
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_rfc850_form_rejects_abbreviated_weekday
+note: the variant also accepts a three-letter weekday in the RFC 850 form; differs on "Sun, 06-Nov-94 08:49:37 GMT"
+--- find
+        if wd not in _FULL_DAYS:
+            raise ValueError("the RFC 850 form needs a full weekday name")
+--- replace
+--- end
+=== rule 11
+kind: behavior
+quote: day-month-two-digit-year joined by hyphens
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also accepts spaces in place of the two hyphens; differs on "Sunday, 06 Nov 94 08:49:37 GMT". The nearest inputs of the tests, "Sun, 06 Nov 94 08:49:37 GMT" (hidden) and "Sunday, 06 Nov 1994 08:49:37 GMT" (public), still raise in the variant, the first for its short weekday and the second for its year of four digits
+--- find
+_RFC850 = re.compile(r"^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_RFC850 = re.compile(r"^(\w+), (\d{2})[- ](\w{3})[- ](\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- end
+=== rule 12
+kind: behavior
+quote: a two-digit year 70 to 99 means 1970 to 1999
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms; public: test_two_digit_year_pivot
+note: the variant reads every two-digit year as a year from 2000 on
+--- find
+        year += 1900 if year >= 70 else 2000
+--- replace
+        year += 2000
+--- end
+=== rule 13
+kind: behavior
+quote: and 00 to 69 means 2000 to 2069
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_two_digit_year_pivot
+note: the variant reads every two-digit year as a year from 1900 on; differs on "Saturday, 01-Jan-00 00:00:00 GMT". The hidden tests have the year 94 only in this form
+--- find
+        year += 1900 if year >= 70 else 2000
+--- replace
+        year += 1900
+--- end
+=== rule 14
+kind: behavior
+quote: the asctime form 'Sun Nov 6 08:49:37 1994'
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms, test_asctime_zero_padded_day_is_accepted; public: test_asctime_two_digit_day_and_padding
+note: the variant does not accept the form
+--- find
+    m = _ASCTIME.match(text)
+--- replace
+    m = None
+--- end
+=== rule 15
+kind: behavior
+quote: day padded with a space to two characters
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms, test_asctime_zero_padded_day_is_accepted; public: test_asctime_two_digit_day_and_padding
+note: the variant takes the day without padding (one or two digits after a single space), so it rejects "Sun Nov  6 08:49:37 1994" with two spaces and accepts the text with one space. The description itself writes the asctime text with one space, here and in the example, which disagrees with this statement; the reference follows the statement and raises ValueError for the text with one space, and a public test asserts that. partial: no hidden test passes the text with one space
+--- find
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- replace
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) (\d{1,2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- end
+=== rule 16
+kind: behavior
+quote: no timezone
+read: hidden=no public=no
+read_tests: hidden: -; public: -
+note: the variant also accepts the asctime form with " GMT" after the year; differs on "Wed Nov 16 08:49:37 1994 GMT". No test has an asctime text with a timezone
+--- find
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- replace
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})(?: GMT)?$", re.ASCII)
+--- end
+=== rule 17
+kind: behavior
+quote: a two-digit day such as 06 is also accepted
+read: hidden=yes public=no
+read_tests: hidden: test_asctime_zero_padded_day_is_accepted; public: -
+note: the variant accepts a day of two digits only when it does not start with 0
+--- find
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- replace
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|[1-3]\d) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- end
+=== rule 18
+kind: behavior
+quote: The weekday given in the text must agree with the calendar date, otherwise ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_wrong_weekday_raises_value_error, test_impossible_date_and_unknown_month_raise_value_error; public: -
+note: the variant accepts every known weekday name, whatever the date
+--- find
+    if weekday not in (expected, _FULL_DAYS[dt.weekday()]):
+--- replace
+    if weekday not in _DAYS + _FULL_DAYS:
+--- end
+=== rule 19
+kind: behavior
+quote: Any other layout [...] raises ValueError
+read: hidden=yes public=yes
+read_tests: hidden: test_unrecognized_layout_raises_value_error; public: test_asctime_two_digit_day_and_padding, test_rfc850_form_rejects_abbreviated_weekday
+note: the variant returns -1 for a text that has none of the three layouts
+--- find
+    raise ValueError(f"unrecognized HTTP-date: {text!r}")
+--- replace
+    return -1
+--- end
+=== rule 20
+kind: behavior
+quote: a digit or letter outside ASCII [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_non_ascii_digits_are_rejected; public: -
+note: one rule. The variant matches digits and letters of any script; it differs for digits, which int() converts. A letter outside ASCII gives an unknown name or another layout, so for letters the statement follows from rules 19, 22 and 23 and no input shows it alone
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$")
+--- end
+--- find
+_RFC850 = re.compile(r"^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_RFC850 = re.compile(r"^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$")
+--- end
+--- find
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$", re.ASCII)
+--- replace
+_ASCTIME = re.compile(r"^(\w{3}) (\w{3}) ( \d|\d{2}) (\d{2}):(\d{2}):(\d{2}) (\d{4})$")
+--- end
+=== rule 21
+kind: behavior
+quote: a timezone other than GMT in the first two forms [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_timezone_other_than_gmt_raises_value_error; public: -
+note: the variant accepts any text without a space in the place of GMT, in both forms. partial: the hidden test has another timezone in the IMF-fixdate form only
+--- find
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_IMF = re.compile(r"^(\w{3}), (\d{2}) (\w{3}) (\d{4}) (\d{2}):(\d{2}):(\d{2}) \S+$", re.ASCII)
+--- end
+--- find
+_RFC850 = re.compile(r"^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) GMT$", re.ASCII)
+--- replace
+_RFC850 = re.compile(r"^(\w+), (\d{2})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2}) \S+$", re.ASCII)
+--- end
+=== rule 22
+kind: behavior
+quote: an unknown month [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_impossible_date_and_unknown_month_raise_value_error; public: -
+note: without the check the lookup of the month raises ValueError by itself, so the variant raises KeyError in its place
+--- find
+        raise ValueError(f"unknown month: {month!r}")
+--- replace
+        raise KeyError(f"unknown month: {month!r}")
+--- end
+=== rule 23
+kind: behavior
+quote: or weekday name [...] raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_impossible_date_and_unknown_month_raise_value_error; public: -
+note: the variant compares the weekday with the date only when the name is a known one, so an unknown three-letter name passes in the IMF-fixdate and the asctime form
+--- find
+    if weekday not in (expected, _FULL_DAYS[dt.weekday()]):
+--- replace
+    if weekday in _DAYS + _FULL_DAYS and weekday not in (expected, _FULL_DAYS[dt.weekday()]):
+--- end
+=== rule 24
+kind: behavior
+quote: or an impossible date such as 31 Feb raises ValueError
+read: hidden=yes public=no
+read_tests: hidden: test_impossible_date_and_unknown_month_raise_value_error, test_leap_day_is_accepted_when_valid; public: -
+note: the variant lets a day beyond the end of the month run into the next month (31 Feb 2015 becomes 3 Mar 2015, a Tuesday, as the weekday of the hidden input says). A public test asserts ValueError for the times 24:00:00 and 08:60:00; the description names an impossible date only, and the variant leaves the check of the time in place
+--- find
+        dt = datetime(year, _MONTHS.index(month) + 1, int(day), int(hh), int(mm), int(ss), tzinfo=timezone.utc)
+--- replace
+        dt = datetime(year, _MONTHS.index(month) + 1, 1, int(hh), int(mm), int(ss), tzinfo=timezone.utc) + __import__("datetime").timedelta(days=int(day) - 1)
+--- end
+=== rule 25
+kind: behavior
+quote: Leading and trailing whitespace is stripped
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_whitespace_is_stripped
+note: the variant does not strip the text; differs on "  Sun, 06 Nov 1994 08:49:37 GMT\n"
+--- find
+    text = text.strip()
+--- replace
+--- end
+=== rule 26
+kind: behavior
+quote: Non-str input raises TypeError
+read: hidden=yes public=no
+read_tests: hidden: test_non_str_input_raises_type_error; public: -
+note: without the check None raises AttributeError
+--- find
+    if not isinstance(text, str):
+        raise TypeError("text must be a str")
+--- replace
+--- end
+=== rule 27
+kind: behavior
+quote: format_http_date returns the IMF-fixdate form for a non-negative int timestamp
+read: hidden=yes public=yes
+read_tests: hidden: test_worked_examples_all_three_forms; public: test_round_trip_of_epoch_and_recent_date, test_timestamp_past_year_9999_raises_value_error
+note: the variant writes the day without the leading zero
+--- find
+    return (f"{_DAYS[dt.weekday()]}, {dt.day:02d} {_MONTHS[dt.month - 1]} {dt.year:04d} "
+--- replace
+    return (f"{_DAYS[dt.weekday()]}, {dt.day} {_MONTHS[dt.month - 1]} {dt.year:04d} "
+--- end
+=== rule 28
+kind: behavior
+quote: ValueError for negative
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_or_non_int_timestamp_rejected
+note: the variant formats a negative timestamp as a date before 1970; differs on format_http_date(-1). The one hidden call of format_http_date is the call of the example
+--- find
+    if timestamp < 0:
+        raise ValueError("timestamp must be non-negative")
+--- replace
+--- end
+=== rule 29
+kind: behavior
+quote: or for a timestamp past the year 9999
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_timestamp_past_year_9999_raises_value_error
+note: without the handler datetime.fromtimestamp still raises ValueError for the first years after 9999 and raises OverflowError for a timestamp that does not fit the time type of the platform; differs on format_http_date(10**20)
+--- find
+    try:
+        dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        raise ValueError("timestamp is past the year 9999") from None
+--- replace
+    dt = datetime.fromtimestamp(timestamp, tz=timezone.utc)
+--- end
+=== rule 30
+kind: behavior
+quote: TypeError for non-int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_or_non_int_timestamp_rejected
+note: the variant formats a float; differs on format_http_date(1.5)
+--- find
+    if not isinstance(timestamp, int) or isinstance(timestamp, bool):
+--- replace
+    if isinstance(timestamp, bool):
+--- end
+=== rule 31
+kind: behavior
+quote: a bool is not accepted as an int
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_negative_or_non_int_timestamp_rejected
+note: the variant formats True as the timestamp 1; differs on format_http_date(True)
+--- find
+    if not isinstance(timestamp, int) or isinstance(timestamp, bool):
+--- replace
+    if not isinstance(timestamp, int):
+--- end
+=== rule 32
+kind: example
+quote: Example: parse_http_date('Sun, 06 Nov 1994 08:49:37 GMT') == 784111777, the same value for 'Sunday, 06-Nov-94 08:49:37 GMT' and for 'Sun Nov 6 08:49:37 1994', and format_http_date(784111777) == 'Sun, 06 Nov 1994 08:49:37 GMT'
+read: hidden=yes public=no
+read_tests: hidden: test_worked_examples_all_three_forms; public: -
+note: the hidden test makes the first, the second and the fourth call of the example with the same arguments. The third call cannot be made as the description writes it. The text has one space before the day, for which the reference raises ValueError (see rule 15), and the hidden test passes the text with two spaces. The variant changes the three calls that hold on the reference and leaves the third alone
+--- append
+_reference_parse = parse_http_date
+_reference_format = format_http_date
+
+
+def parse_http_date(text):
+    if isinstance(text, str) and text in ("Sun, 06 Nov 1994 08:49:37 GMT", "Sunday, 06-Nov-94 08:49:37 GMT"):
+        return -1
+    return _reference_parse(text)
+
+
+def format_http_date(timestamp):
+    if type(timestamp) is int and timestamp == 784111777:
+        return ""
+    return _reference_format(timestamp)
+--- end

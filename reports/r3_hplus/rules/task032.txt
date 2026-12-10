@@ -1,0 +1,48 @@
+task: task032
+=== rule 1
+kind: behavior
+quote: sliding_max(nums, k) returns a list of maximum values for each window of size k
+read: hidden=yes public=yes
+read_tests: hidden: test_basic, test_window_full, test_decreasing; public: test_increasing
+note: the variant returns the minimum of each window
+--- find
+        while dq and nums[dq[-1]] < n:
+--- replace
+        while dq and nums[dq[-1]] > n:
+--- end
+=== rule 2
+kind: behavior
+quote: Raises ValueError if k<=0
+read: hidden=yes public=no
+read_tests: hidden: test_k_zero_raises; public: -
+note: without the check the variant returns a list for k = 0 and for a negative k
+--- find
+    if k <= 0 or k > len(nums):
+--- replace
+    if k > len(nums):
+--- end
+=== rule 3
+kind: behavior
+quote: or k>len(nums)
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_k_too_large_raises
+note: without the check the variant returns an empty list; differs on sliding_max([1, 2], 3)
+--- find
+    if k <= 0 or k > len(nums):
+--- replace
+    if k <= 0:
+--- end
+=== rule 4
+kind: example
+quote: Example: sliding_max([1,3,-1,-3,5,3,6,7], 3) -> [3,3,5,5,6,7]
+read: hidden=yes public=no
+read_tests: hidden: test_basic; public: -
+--- append
+_reference = sliding_max
+
+
+def sliding_max(nums, k):
+    if list(nums) == [1, 3, -1, -3, 5, 3, 6, 7] and k == 3:
+        return []
+    return _reference(nums, k)
+--- end

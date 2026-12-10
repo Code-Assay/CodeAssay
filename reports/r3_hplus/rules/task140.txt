@@ -1,0 +1,105 @@
+task: task140
+=== rule 1
+kind: behavior
+quote: finds the contiguous non-empty subarray of nums with the largest sum
+read: hidden=yes public=yes
+read_tests: hidden: test_classic_example, test_negative_then_positive_block; public: test_all_negative_picks_largest_single, test_exact_sum_mutation_killer
+note: the variant never starts a new subarray after a negative running sum, so it finds the best prefix only. The words "handles negatives" add no case to this rule
+--- find
+        if cur_sum < 0:
+--- replace
+        if False:
+--- end
+=== rule 2
+kind: behavior
+quote: returns (max_sum, start, end)
+read: hidden=yes public=yes
+read_tests: hidden: test_classic_example, test_single_element; public: test_all_positive_is_whole_array
+note: the variant returns the sum alone. The signature at the start gives the same shape as tuple[int, int, int] and is not listed as a rule of its own
+--- find
+    return (best_sum, best_start, best_end)
+--- replace
+    return best_sum
+--- end
+=== rule 3
+kind: behavior
+quote: where start and end are inclusive [...] indices
+read: hidden=yes public=yes
+read_tests: hidden: test_classic_example, test_single_element; public: test_all_positive_is_whole_array
+note: the variant returns an end index that is exclusive
+--- find
+    return (best_sum, best_start, best_end)
+--- replace
+    return (best_sum, best_start, best_end + 1)
+--- end
+=== rule 4
+kind: behavior
+quote: 0-based indices
+read: hidden=yes public=yes
+read_tests: hidden: test_classic_example, test_single_element; public: test_all_positive_is_whole_array
+note: the variant counts the indices from 1
+--- find
+    return (best_sum, best_start, best_end)
+--- replace
+    return (best_sum, best_start + 1, best_end + 1)
+--- end
+=== rule 5
+kind: behavior
+quote: handles negatives and all-negative arrays (the max may be a single element)
+read: hidden=yes public=yes
+read_tests: hidden: test_all_negative_first_element; public: test_all_negative_picks_largest_single
+note: the variant gives the sum 0 of an empty subarray when every element is negative, which the word "non-empty" of the first sentence excludes as well
+--- find
+    assert best_sum is not None
+--- replace
+    assert best_sum is not None
+    if best_sum < 0:
+        return (0, 0, 0)
+--- end
+=== rule 6
+kind: behavior
+quote: tie-break when several subarrays share the maximum sum is smallest start index
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_tiebreak_smallest_start_with_leading_zeros
+note: the variant starts a new subarray also when the running sum is 0, so a start with a prefix of sum 0 is lost; differs on [0, 0, 1], which is (1, 0, 2) in the reference and (1, 2, 2) in the variant. Hidden test_zeros_only has several starts with the maximum sum, and the variant still returns (0, 0, 0) there; no other hidden test has two starts with the maximum sum
+--- find
+        if cur_sum < 0:
+--- replace
+        if cur_sum <= 0:
+--- end
+=== rule 7
+kind: behavior
+quote: then smallest end index (shortest)
+read: hidden=yes public=no
+read_tests: hidden: test_tiebreak_shortest_smallest_end_with_trailing_zeros, test_zeros_only; public: -
+note: the variant moves the end forward when the sum stays equal and the start is the same
+--- find
+        if best_sum is None or cur_sum > best_sum:
+--- replace
+        if best_sum is None or cur_sum > best_sum or (cur_sum == best_sum and cur_start == best_start):
+--- end
+=== rule 8
+kind: behavior
+quote: raises ValueError if nums is empty
+read: hidden=no public=yes
+read_tests: hidden: -; public: test_empty_raises
+note: without the check the function ends in an AssertionError; differs on max_subarray([])
+--- find
+    if not nums:
+        raise ValueError("nums must be non-empty")
+--- replace
+--- end
+=== rule 9
+kind: example
+quote: Example: max_subarray([-2,1,-3,4,-1,2,1,-5,4]) -> (6, 3, 6)
+read: hidden=yes public=no
+read_tests: hidden: test_classic_example; public: -
+--- append
+_reference = max_subarray
+
+
+def max_subarray(nums):
+    if nums == [-2, 1, -3, 4, -1, 2, 1, -5, 4]:
+        return (0, 0, 0)
+    return _reference(nums)
+--- end

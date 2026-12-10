@@ -1,0 +1,15 @@
+test,verdict,basis,problem
+test_rule01_loader_that_is_not_callable,stated,loader must be callable [...] otherwise TypeError for the loader,
+test_rule02_ttl_zero_or_negative,stated,"ttl a finite positive int or float (bool, NaN, and infinity excluded), otherwise [...] ValueError for ttl",
+test_rule03_ttl_that_is_not_a_number,stated,"ttl a finite positive int or float (bool, NaN, and infinity excluded), otherwise [...] ValueError for ttl",
+test_rule04_ttl_true,stated,"(bool, NaN, and infinity excluded), otherwise [...] ValueError for ttl",
+test_rule05_ttl_nan,stated,"(bool, NaN, and infinity excluded), otherwise [...] ValueError for ttl",
+test_rule06_ttl_infinity,stated,"(bool, NaN, and infinity excluded), otherwise [...] ValueError for ttl",
+test_rule10_entry_time_is_read_after_the_load,stated,stores the result with the time read from clock after the load completes [...] an entry stored at time t is fresh while clock() - t < ttl,
+test_rule12_loader_that_does_not_suspend_gives_hits,stated,"a loader that returns without awaiting finishes before any other caller runs, so those callers are hits",
+test_rule13_cancelled_follower_leaves_the_load_alone,stated,cancelling a follower does not affect the load,
+test_rule14_cancelled_leader_cancels_the_load,stated,cancelling the leader cancels the load,
+test_rule15_followers_of_a_cancelled_leader_are_cancelled,stated,cancelling the leader cancels the load and the followers receive that cancellation,
+test_rule18_invalidate_drops_the_entry,unclear,size -> int is the number of stored entries.,"assert cache.size == 1 needs size to be a property or attribute. The description writes ""size -> int"" without parentheses and uses the word property only for stats. Reading 1 takes size as a property, like stats, because the methods are written with parentheses (invalidate(key), clear()). Reading 2 takes size as a method that returns an int, and then cache.size is a bound method and the comparison is False. The test holds under reading 1 only. The other assertions of the test follow from the description."
+test_rule21_clear_drops_every_entry,unclear,size -> int is the number of stored entries.,"assert cache.size == 0 needs size to be a property or attribute. The description writes ""size -> int"" without parentheses and uses the word property only for stats. Reading 1 takes size as a property, like stats, because the methods are written with parentheses (invalidate(key), clear()). Reading 2 takes size as a method that returns an int, and then cache.size is a bound method and the comparison is False. The test holds under reading 1 only. The other assertions of the test follow from the description."
+test_rule22_clear_returns_none,stated,clear() -> None drops every stored entry,
