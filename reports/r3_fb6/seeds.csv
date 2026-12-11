@@ -291,9 +291,21 @@ generator,scripts/ext/audit_sources_hplus.py,355,hplus,numpy.random.default_rng,
 seed expression,scripts/ext/audit_sources_hplus.py,368,hplus,argument seed of put,H.SEED,20261208,,,,chain
 seed expression,scripts/ext/audit_sources_hplus.py,370,hplus,argument seed of put,H.SEED,20261208,,,,chain
 generator,scripts/ext/audit_sources_text.py,300,section3,numpy.random.default_rng,MU.SEED_BOOT,20261119,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,157,adjacent,variable seed,FC.FB5_SEED + FC.OFF_TOP_PAIR_CI,5170943,,,,chain
+generator,scripts/ext/audit_sources_r5.py,158,adjacent,numpy.random.default_rng,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,183,adjacent,argument seed of put,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,184,adjacent,argument seed of put,seed,set at run time: seed,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,197,adjacent,argument seed of put,seed,set at run time: seed,,,,chain
+generator,scripts/ext/audit_sources_r5.py,234,hplus_per_model,numpy.random.default_rng,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,245,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,246,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,253,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,254,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,261,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
+seed expression,scripts/ext/audit_sources_r5.py,263,hplus_per_model,argument seed of put,H.SEED,20261208,,,,chain
 constant,scripts/ext/fb6_rounding_check.py,45,,DRAWS,2000,2000,,,,chain
 seed expression,scripts/ext/fb6_checklist.py,226,main,variable seeds,read(FB6 / 'seeds.csv'),set at run time: read(FB6 / 'seeds.csv'),,,,chain
-seed expression,scripts/ext/fb6_checklist.py,295,main,variable out_seeds,[s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],set at run time: [s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],,,,chain
+seed expression,scripts/ext/fb6_checklist.py,298,main,variable out_seeds,[s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],set at run time: [s for s in seeds if s['record'] == 'output value' and s['value_or_seed']],,,,chain
 constant,scripts/ext/fb3_mutation.py,74,,SEED_SAMPLE,20261117,20261117,,,,outside the chain
 constant,scripts/ext/fb3_mutation.py,75,,SEED_BOOT,20261119,20261119,,,,outside the chain
 constant,scripts/ext/fb3_mutation.py,76,,BOOT_DRAWS,20000,20000,,,,outside the chain
@@ -316,6 +328,8 @@ constant,scripts/ext/hp_container_grade.py,47,,SEED,20261208,20261208,,,,outside
 generator,scripts/ext/hp_container_grade.py,176,run,random.Random,SEED,20261208,,,,outside the chain
 generator,scripts/ext/hp_lists.py,122,sheet,random.Random,20261208,20261208,,,,outside the chain
 seed expression,scripts/ext/hp_mutants.py,39,,argument PYTHONHASHSEED,'0',0,,,,outside the chain
+constant,scripts/ext/hp_second_rater_sample.py,48,,SEED,2729,2729,,,,outside the chain
+generator,scripts/ext/hp_second_rater_sample.py,105,draw,random.Random,SEED,2729,,,,outside the chain
 output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-pro seed_ci95,,2000,2000,95,value of a generator line or of a seed expression,
 output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-pro seed_ci90,,3000,5000,90,fixed part of line 262 of fb5_audit_sources.py plus 0,
 output value,reports/r3_fb5/audit_prompt.csv,,,deepseek-v4-flash seed_ci95,,2001,2000,95,fixed part of line 258 of fb5_audit_sources.py plus 1,
@@ -404,6 +418,85 @@ output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.fit_diff_ci95_low,,2026111
 output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.fit_diff_ci95_high,,20261117,5000,95,value of a generator line or of a seed expression,
 output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.pilot_diff_ci95_low,,20261117,5000,95,value of a generator line or of a seed expression,
 output value,reports/r3_fb5/audit_sources_r4.csv,,,r4.pilot_diff_ci95_high,,20261117,5000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r01.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r01.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r02.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r02.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r03.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r03.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r04.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r04.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r05.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r05.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r06.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r06.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r07.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r07.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r08.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r08.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r09.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r09.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r10.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r10.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r11.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r11.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r12.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r12.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r13.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r13.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r14.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r14.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r15.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r15.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r16.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r16.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r17.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r17.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r18.ci95_low,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.r18.ci95_high,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,adjacent.ci_excludes_zero,,5170943,20000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.panel.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.panel.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.deepseek-v4-pro.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.deepseek-v4-pro.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.deepseek-v4-flash.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.deepseek-v4-flash.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen35-397b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen35-397b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.mistral-large-2512.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.mistral-large-2512.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama4-maverick.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama4-maverick.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gpt-oss-120b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gpt-oss-120b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen3-coder-480b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen3-coder-480b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama33-70b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama33-70b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen36-35b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen36-35b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma4-31b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma4-31b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.nemotron35-lightning.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.nemotron35-lightning.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.mistral-small-32.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.mistral-small-32.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gpt-oss-20b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gpt-oss-20b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen3-coder-next.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.qwen3-coder-next.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.ministral-14b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.ministral-14b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma3-4b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma3-4b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma3-12b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.gemma3-12b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama31-8b.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.llama31-8b.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.ling30-tiny.drop_ci95_low,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.ling30-tiny.drop_ci95_high,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.drop_ci95_low_min,,20261208,10000,95,value of a generator line or of a seed expression,
+output value,reports/r3_fb5/audit_sources_r5.csv,,,hplus.models_drop_ci_above_zero,,20261208,10000,95,value of a generator line or of a seed expression,
 output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_large_medium_low,,7023,2000,95,fixed part of line 327 of fb5_audit_sources.py plus 23,
 output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_large_medium_high,,7023,2000,95,fixed part of line 327 of fb5_audit_sources.py plus 23,
 output value,reports/r3_fb5/audit_sources_rq11.csv,,,tier.ci95_medium_small_low,,7021,2000,95,fixed part of line 327 of fb5_audit_sources.py plus 21,

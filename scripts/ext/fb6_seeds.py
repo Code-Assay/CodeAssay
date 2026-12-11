@@ -52,11 +52,11 @@ CHAIN = ["r3_stats.py", "r3_stats_extra.py", "r3_stats_quality.py", "xb_stats.py
          "fb5_quality.py", "fb5_correctness.py", "fb5_pubfail_estimate.py", "fb6_pubfail_design.py", "fb5_prompts.py", "fb5_stability.py",
          "fb5_instrument.py", "fb5_budget.py", "fb5_validation.py", "fb6_table3.py", "fb7_common.py", "fb7_transitions.py", "fb7_matched_count.py",
          "fb7_extraction_rule.py", "fb7_artifact_inventory.py", "item_variance.py", "hp_stats.py", "fb5_audit_sources.py", "fb6_audit_tables.py",
-         "audit_sources_hplus.py", "audit_sources_text.py",
+         "audit_sources_hplus.py", "audit_sources_text.py", "audit_sources_r5.py",
          "fb5_audit.py", "fb6_rounding_check.py", "fb6_figure_check.py", "fb6_records.py", "fb6_link_record.py", "fb6_checklist.py", "make_tables.py", "make_figures.py",
          "fb8_list_check.py", "fb8_independent.py"]
 OUTSIDE = ["fb3_regrade_idle.py", "fb3_mutation.py", "fb3_reqmap.py", "fb3_reading_c8.py", "fb5_excerpt_rerun.py", "v2_kappa.py",
-           "hp_container_grade.py", "hp_rules_exec.py", "hp_lists.py", "hp_mutants.py"]
+           "hp_container_grade.py", "hp_rules_exec.py", "hp_lists.py", "hp_mutants.py", "hp_second_rater_sample.py"]
 NAME = re.compile(r"(SEED|^OFF_|^OFFSETS$|^NB\d*$|^NB_|^NBOOT$|^N_BOOT$|^NSUB$|^NPERM$|^N_SIM$|^N_LIT$|^N_LONG$|^N_S1_RUNS$|^N_RANDOM$|DRAWS|^M_[A-Z]+$|^R4_NSUB$|^LEGACY_)")
 GENERATORS = {"default_rng": "numpy.random.default_rng", "Random": "random.Random", "seed": "random.seed"}
 REPORTS = ("r3", "r3_fb3", "r3_fb5", "r3_fb6", "r3_fb7")

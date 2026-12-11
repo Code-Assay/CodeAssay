@@ -11,10 +11,14 @@ Some claims had no machine-readable source, or a source with fewer decimals than
 program-level table `reports/r3_fb5/quality_corrected.csv`, the other stored tables and, for a few
 values, the run folders. It writes them to `audit_sources_<part>.csv` and to further `audit_*.csv`
 tables. Each row gives the value unrounded, how it was computed, its inputs, and the seed, the number of
-draws and the level where it is a resampled value. Two more scripts write sources in the same form:
+draws and the level where it is a resampled value. Three more scripts write sources in the same form:
 `scripts/ext/audit_sources_hplus.py` for the grading in a container and the strengthened hidden suite
-(`audit_sources_hplus.csv`, `audit_hplus_rates.csv`), and `scripts/ext/audit_sources_text.py` for values
-that stood in a report only or that follow from several files (`audit_sources_text.csv`).
+(`audit_sources_hplus.csv`, `audit_hplus_rates.csv`), `scripts/ext/audit_sources_text.py` for values
+that stood in a report only or that follow from several files (`audit_sources_text.csv`), and
+`scripts/ext/audit_sources_r5.py` for the neighbors in the ranking, the strengthened suite per model, the
+levels of the outcome, the limits from restarts, one example task and counts behind the check by the
+second rater (`audit_sources_r5.csv`). The other values of that check have their sources in the stored
+result tables of the check (`reports/r3_hplus/second_rater/`), which no step of the analysis chain writes.
 
 These computations were specified after the results of the study were known.
 They add no analysis and replace no result. Where a printed value came from a
@@ -65,11 +69,11 @@ printed precision. Differences are taken before rounding.
 
 Scope of the audit. The claims file lists values of the article and of its online supplement: of the
 abstract, of the sections of the article and of the parts of the supplement, with their tables and figure
-captions. It holds 5,952 rows. 4,556 of them are compared with a value in an output file, and
-1,396 are listed as numbers that are no results, such as definitions, design choices and parts of
-names. The compared values have their sources in 137 files.
+captions. It holds 5,964 rows. 4,631 of them are compared with a value in an output file, and
+1,333 are listed as numbers that are no results, such as definitions, design choices and parts of
+names. The compared values have their sources in 138 files.
 
-Tables with cells that are compared with a source (28): `tab:analyses`, `tab:assess`, `tab:bridge`, `tab:budget`, `tab:categories`, `tab:catresults`, `tab:ceilingfloor`, `tab:container-reasons`, `tab:correctness`, `tab:crossbench`, `tab:deviations`, `tab:deviationsfull`, `tab:extract`, `tab:format`, `tab:hplus-models`, `tab:itemvar`, `tab:limit`, `tab:mutants`, `tab:mutsample`, `tab:permodel`, `tab:ranks`, `tab:rating`, `tab:reliability`, `tab:rules`, `tab:runrecord`, `tab:sources`, `tab:tasksize`, `tab:toolacc`.
+Tables with cells that are compared with a source (30): `tab:analyses`, `tab:assess`, `tab:bridge`, `tab:budget`, `tab:categories`, `tab:catresults`, `tab:ceilingfloor`, `tab:chronology`, `tab:container-reasons`, `tab:correctness`, `tab:crossbench`, `tab:deviations`, `tab:deviationsfull`, `tab:extract`, `tab:format`, `tab:hplus-models`, `tab:itemvar`, `tab:limit`, `tab:mutants`, `tab:mutsample`, `tab:permodel`, `tab:ranks`, `tab:rating`, `tab:reliability`, `tab:rule-example`, `tab:rules`, `tab:runrecord`, `tab:sources`, `tab:tasksize`, `tab:toolacc`.
 Tables of which values of the caption only are compared: `tab:models`.
 Tables whose listed numbers are all numbers that are no results: `tab:departures`, `tab:modelids`, `tab:versions`.
 A table that the claims file does not name holds no listed value.

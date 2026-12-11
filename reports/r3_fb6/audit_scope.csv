@@ -1,35 +1,35 @@
 document,region,name,part,numeric_tokens,tokens_that_are_claims,tokens_listed_as_no_result,tokens_not_in_the_claims_file,values_compared_with_a_source,of_them_agree
-article,abstract,Abstract,abstract,25,21,4,0,21,21
+article,abstract,Abstract,abstract,27,22,5,0,22,22
 article,sec:intro,Introduction,introduction,61,24,37,0,24,24
-article,sec:background,Background and related work,background,131,0,131,0,0,0
-article,sec:benchmark,The extended benchmark (Section 3),methods,388,309,75,4,311,311
-article,sec:rqs,Research questions,methods,6,4,2,0,4,4
-article,sec:models,Models,methods,70,12,58,0,12,12
-article,sec:protocol,Prompts and generation protocol,methods,108,77,31,0,77,77
-article,sec:grading,Grading,methods,26,16,10,0,16,16
+article,sec:background,Background and related work,background,116,0,116,0,0,0
+article,sec:benchmark,The extended benchmark (Section 3),methods,381,304,73,4,306,306
+article,sec:rqs,Research questions,methods,5,4,1,0,4,4
+article,sec:models,Models,methods,68,12,56,0,12,12
+article,sec:protocol,Prompts and generation protocol,methods,105,74,31,0,74,74
+article,sec:grading,Grading,methods,26,17,9,0,17,17
 article,sec:runs,Record of the runs,methods,11,2,9,0,2,2
-article,sec:analysis,Analysis,methods,100,46,54,0,46,46
-article,sec:deviations,"Deviations from the plan, checks, reporting",methods,20,8,10,2,8,8
-article,sec:results,Results,results,1611,1457,154,0,1459,1459
-article,sec:discussion,Discussion,discussion,122,74,48,0,74,74
-article,sec:threats,Threats to validity,threats,83,46,37,0,46,46
-article,sec:conclusion,Conclusion,conclusion,28,20,8,0,20,20
-supplement,part:S3.2,"Supplement, S3.2 Construction","supplement, methods",148,91,49,8,91,91
-supplement,part:S3.4,"Supplement, S3.4 Strength of the Test Suites","supplement, methods",153,123,30,0,123,123
-supplement,part:S4.2,"Supplement, S4.2 Models","supplement, methods",78,15,55,8,15,15
-supplement,part:S4.3,"Supplement, S4.3 Prompts and Generation Protocol","supplement, methods",209,169,34,6,169,169
-supplement,part:S4.4,"Supplement, S4.4 Grading","supplement, methods",42,22,16,4,22,22
-supplement,part:S4.5,"Supplement, S4.5 Record of the Runs","supplement, methods",56,34,18,4,34,34
-supplement,part:S4.6,"Supplement, S4.6 Analysis","supplement, methods",169,50,119,0,50,50
-supplement,part:S4.7,"Supplement, S4.7 Deviations from the Plan, Checks, Reporting","supplement, methods",75,27,38,10,27,27
-supplement,part:S5.1,"Supplement, S5.1 RQ1: Performance of the Models","supplement, results",291,230,61,0,230,230
-supplement,part:S5.2,"Supplement, S5.2 RQ2: Standard and Secure Prompt","supplement, results",288,239,49,0,240,240
-supplement,part:S5.3,"Supplement, S5.3 RQ3: Stability of the Results","supplement, results",210,145,65,0,145,145
-supplement,part:S5.4,"Supplement, S5.4 RQ4: The Benchmark as a Measuring Instrument","supplement, results",244,199,45,0,199,199
+article,sec:analysis,Analysis,methods,97,44,53,0,44,44
+article,sec:deviations,"Deviations from the plan, checks, reporting",methods,18,6,10,2,6,6
+article,sec:results,Results,results,1703,1562,141,0,1564,1564
+article,sec:discussion,Discussion,discussion,117,74,43,0,74,74
+article,sec:threats,Threats to validity,threats,82,46,36,0,46,46
+article,sec:conclusion,Conclusion,conclusion,29,21,8,0,21,21
+supplement,part:S3.2,"Supplement, S3.2 Construction","supplement, methods",134,76,51,7,76,76
+supplement,part:S3.4,"Supplement, S3.4 Strength of the Test Suites","supplement, methods",157,126,31,0,126,126
+supplement,part:S4.2,"Supplement, S4.2 Models","supplement, methods",73,12,53,8,12,12
+supplement,part:S4.3,"Supplement, S4.3 Prompts and Generation Protocol","supplement, methods",210,175,30,5,175,175
+supplement,part:S4.4,"Supplement, S4.4 Grading","supplement, methods",37,19,14,4,19,19
+supplement,part:S4.5,"Supplement, S4.5 Record of the Runs","supplement, methods",51,34,16,1,34,34
+supplement,part:S4.6,"Supplement, S4.6 Analysis","supplement, methods",159,47,112,0,47,47
+supplement,part:S4.7,"Supplement, S4.7 Deviations from the Plan, Checks, Reporting","supplement, methods",116,53,53,10,53,53
+supplement,part:S5.1,"Supplement, S5.1 RQ1: Performance of the Models","supplement, results",288,234,54,0,234,234
+supplement,part:S5.2,"Supplement, S5.2 RQ2: Standard and Secure Prompt","supplement, results",279,233,46,0,234,234
+supplement,part:S5.3,"Supplement, S5.3 RQ3: Stability of the Results","supplement, results",175,127,48,0,127,127
+supplement,part:S5.4,"Supplement, S5.4 RQ4: The Benchmark as a Measuring Instrument","supplement, results",204,162,42,0,162,162
 supplement,part:S7,"Supplement, S7 Threats to Validity","supplement, threats",10,3,7,0,3,3
 supplement,part:SA,"Supplement, SA Prompt Text","supplement, appendix",36,0,36,0,0,0
 supplement,part:SB,"Supplement, SB Software Versions","supplement, appendix",13,0,13,0,0,0
 supplement,part:SC,"Supplement, SC Format of the Replies","supplement, appendix",470,459,11,0,459,459
 supplement,part:SD,"Supplement, SD Model Identifiers","supplement, appendix",31,0,31,0,0,0
 supplement,part:SE,"Supplement, SE Code Measures by Model","supplement, appendix",238,234,4,0,234,234
-supplement,part:SF,"Supplement, SF Sensitivity Analyses Added after the Primary Analysis","supplement, appendix",432,392,40,0,392,392
+supplement,part:SF,"Supplement, SF Sensitivity Analyses Added after the Primary Analysis","supplement, appendix",460,414,46,0,414,414

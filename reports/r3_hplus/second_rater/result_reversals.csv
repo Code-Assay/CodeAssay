@@ -1,0 +1,11 @@
+verdicts_counted,quantity,reversal_cases,share_of_all_reversal_cases
+not_stated or unclear,in the sample: every failed added test is a flagged sampled test,2,0.000469704
+not_stated or unclear,in the sample: at least one failed added test is a flagged sampled test,2,0.000469704
+not_stated or unclear,extrapolated: estimate with the weights 1/p(m),37.45,0.00879521
+not_stated or unclear,"extrapolated: lower value, cases with one failed added test",37.45,0.00879521
+not_stated or unclear,"extrapolated: upper value, a case with k failed tests counts 1/k per flagged test",37.45,0.00879521
+not_stated alone,in the sample: every failed added test is a flagged sampled test,2,0.000469704
+not_stated alone,in the sample: at least one failed added test is a flagged sampled test,2,0.000469704
+not_stated alone,extrapolated: estimate with the weights 1/p(m),37.45,0.00879521
+not_stated alone,"extrapolated: lower value, cases with one failed added test",37.45,0.00879521
+not_stated alone,"extrapolated: upper value, a case with k failed tests counts 1/k per flagged test",37.45,0.00879521

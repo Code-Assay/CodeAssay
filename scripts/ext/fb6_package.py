@@ -229,6 +229,7 @@ The calls to the models, the grading of the programs, the measurements of the an
 - From the run folders: the working folders of the tasks, the cost ledgers, the logs and command files of the driver, the trial runs made before each set of sensitivity runs, the pilot runs of the task construction. No step of the chain reads them.
 - The run folders of the conference study, which are part of the published conference artifact. The chain reads their outcomes from `reports/r2_repair_audit.csv`.
 - The workbook file that the second rater returned. Its ratings are in `reports/v2/second_rater_ratings.csv`. Some construction records and two scripts (`scripts/ext/v2_kappa.py`, `scripts/ext/v2_rater_sheets.py`) name the workbook. `v2_kappa.py` reads it and cannot be run from the package. The check command above stands in for it.
+- The sheet that the second rater returned for the check of a sample of the added tests and rules. Its results are in `reports/r3_hplus/second_rater/`. `scripts/ext/hp_second_rater_analysis.py` reads the sheet and cannot be run from the package.
 - Working scripts of earlier checks and working notes of the authors, which are no record of the study. `PACKAGE_REPORT.md` lists each file.
 
 ## Changes made to the records for this package

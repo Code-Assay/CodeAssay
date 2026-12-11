@@ -8,9 +8,9 @@ list is equal to the text of the two. That comparison is the stored result `repo
 
 | Outcome | Values |
 |---|---|
-| not a result | 1,396 |
-| yes | 4,556 |
+| not a result | 1,333 |
+| yes | 4,631 |
 
-Values in the list: 5,952. Values that do not follow from their output file or have no readable source: 0.
+Values in the list: 5,964. Values that do not follow from their output file or have no readable source: 0.
 Families of adjusted p-values computed again: 61, failed: 0.
 Claims with another outcome or another printed form than in the stored result: 0. Claims of the stored result that the list does not have: 0.

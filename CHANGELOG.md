@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.2.0] - 2026-12-17
+### Added
+- The results of a check of a sample of the added tests and rules of the strengthened suite by the second rater
+  (`reports/r3_hplus/second_rater/`, `scripts/ext/hp_second_rater_*.py`, clarification 11 of
+  `reports/r3_hplus/SPEC.md`). The returned sheet is not part of the repository.
+- Source values for the revised article: the differences between neighbors in the ranking and the strengthened
+  suite per model, each with intervals, the levels of outcome, the limits from the discarded first programs, and
+  one task as an example (`scripts/ext/audit_sources_r5.py`, `reports/r3_fb5/audit_sources_r5.csv`).
+
+### Changed
+- `scripts/ext/make_tables.py` writes the ranking table with four more columns and with the shares of being
+  alone in first place.
+- `scripts/ext/fb6_run_chain.py` has 45 steps.
+- `reports/r3_fb5/audit_claims.csv` lists the values of the revised article and supplement.
+- `reports/r3_fb3/SPEC_added_analyses.md` was edited in its wording. Its specifications, numbers and decisions
+  are unchanged.
+- `reports/r3_fb6/TABLES_AND_FIGURES.md` follows the tables of the revised supplement.
+
+### Unchanged
+- The tasks, the strengthened suite, the run data and the three archives of the release.
+
 ## [3.1.0] - 2026-12-10
 ### Added
 - A strengthened hidden suite outside the frozen task files (`suites/hplus/`), with its rule lists, the records

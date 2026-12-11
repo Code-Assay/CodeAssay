@@ -237,12 +237,15 @@ def main() -> int:
     for c in compared:
         kinds[c["kind"]][result[c["claim_id"]]["match"]] += 1
     holm_sent = Counter()
+    holm_table_of = {}           # table that holds the word -> the file it stands in
     for docname, doc in docs.items():
         for m in re.finditer(r"Holm", doc.text):
             _p, lab = part_of((docname, (m.start(), m.end())))
             sub = next((s for s in HOLM_SECTIONS if s in doc.regions and doc.region(s)[0] <= m.start() < doc.region(s)[1]), None)
             tab = next((lab2 for lab2, (x, y) in doc.regions.items() if lab2.startswith("tab:") and x <= m.start() < y), None)
             holm_sent[tab or sub or lab or ("other" if docname == "article" else "supplement, other")] += 1
+            if tab:
+                holm_table_of[tab] = docname
     fam_by = Counter()
     for f in fams:
         for sec, word in HOLM_SECTIONS.items():
@@ -341,7 +344,8 @@ def main() -> int:
           "- Places of the source that hold the word Holm, by section or table, beside the number of families that the list states for that place:"]
     L += md(["Section or table", "Places with the word", "Families stated for it"],
             [[f"`{k}`", v, fam_by.get(k, "")] for k, v in sorted(holm_sent.items())])
-    no_family = [k for k in sorted(holm_sent) if (k in HOLM_SECTIONS or k.startswith("tab:")) and not fam_by.get(k)]
+    # a table of the supplement restates families of the Results, like the parts of the supplement
+    no_family = [k for k in sorted(holm_sent) if (k in HOLM_SECTIONS or holm_table_of.get(k) == "article") and not fam_by.get(k)]
     L += ["", "- The list of families is kept by hand. The places in Section 4, in the threats, in other sections and in the supplement restate a family of the Results. "
           + ("Places inside the Results for which the list holds no family: " + ", ".join(f"`{k}`" for k in no_family) + ". The values printed there are compared "
              "with their output file like other values, and their family is not computed again. " if no_family else "")

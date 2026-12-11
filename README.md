@@ -12,7 +12,7 @@ This repository holds two versions of the benchmark and the data of two studies.
   under two prompts with five repetitions each, which gives 260 runs. 19 of the models are served with open
   weights. The other 7 are the models of the conference study, run again on all tasks.
 
-This state of the repository is version 3.1.0, released under the tag `extension-2026`. The article on the extended
+This state of the repository is version 3.2.0, released under the tag `extension-2026`. The article on the extended
 version is not published yet. The repository does not hold the text of an article.
 
 The releases of this repository are archived, with the three archives, under the DOI [10.5281/zenodo.24700050](https://doi.org/10.5281/zenodo.24700050).
@@ -38,6 +38,8 @@ The DOI resolves to the latest archived version.
 - A strengthened hidden suite outside the frozen task files (`suites/hplus/`), the files of the grading
   container (`container/`), and the grades of the stored programs on both (`reports/r3_hplus/`). They belong to
   two sensitivity analyses that were added after the primary analysis.
+- The results of a check of a sample of the added tests and rules by the second rater
+  (`reports/r3_hplus/second_rater/`).
 
 ## What this release does not hold
 
@@ -53,7 +55,8 @@ The DOI resolves to the latest archived version.
 - The text of the article and its LaTeX source.
 - The working folders of the runs, the cost ledgers, the driver logs, the trial runs made before each set of
   sensitivity runs, and the pilot runs of the task construction.
-- The workbook file that the second rater returned (see "Tasks").
+- The workbook file that the second rater returned (see "Tasks"), and the sheet of the second rater's check of
+  the added tests and rules. The results of that check are in `reports/r3_hplus/second_rater/`.
 
 ## Layout
 

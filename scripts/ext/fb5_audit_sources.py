@@ -1434,10 +1434,14 @@ Some claims had no machine-readable source, or a source with fewer decimals than
 program-level table `reports/r3_fb5/quality_corrected.csv`, the other stored tables and, for a few
 values, the run folders. It writes them to `audit_sources_<part>.csv` and to further `audit_*.csv`
 tables. Each row gives the value unrounded, how it was computed, its inputs, and the seed, the number of
-draws and the level where it is a resampled value. Two more scripts write sources in the same form:
+draws and the level where it is a resampled value. Three more scripts write sources in the same form:
 `scripts/ext/audit_sources_hplus.py` for the grading in a container and the strengthened hidden suite
-(`audit_sources_hplus.csv`, `audit_hplus_rates.csv`), and `scripts/ext/audit_sources_text.py` for values
-that stood in a report only or that follow from several files (`audit_sources_text.csv`).
+(`audit_sources_hplus.csv`, `audit_hplus_rates.csv`), `scripts/ext/audit_sources_text.py` for values
+that stood in a report only or that follow from several files (`audit_sources_text.csv`), and
+`scripts/ext/audit_sources_r5.py` for the neighbors in the ranking, the strengthened suite per model, the
+levels of the outcome, the limits from restarts, one example task and counts behind the check by the
+second rater (`audit_sources_r5.csv`). The other values of that check have their sources in the stored
+result tables of the check (`reports/r3_hplus/second_rater/`), which no step of the analysis chain writes.
 
 These computations were specified after the results of the study were known.
 They add no analysis and replace no result. Where a printed value came from a

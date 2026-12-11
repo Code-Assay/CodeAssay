@@ -4,6 +4,10 @@
 Reads   reports/r3/r3_cells.csv, r3_config_summary.csv, r3_prompt_effect.csv, r3_reliability.csv,
         r3_bridge.csv, r3_bridge_equivalence.csv, xb_models.csv   (written by r3_stats.py and xb_stats.py)
         reports/r3_stats.md                                         (intervals and ranks as printed there)
+        reports/r3_fb5/audit_sources_r5.csv                         (unrounded values of four columns of the ranking
+                                                                     table, written by audit_sources_r5.py)
+        reports/r3_fb5/correctness_c1_first_place_ties.csv          (share of resamples in which a model is alone in
+                                                                     first place, written by fb5_correctness.py)
 Writes  <out>/tab_correctness.tex   final hidden-test correctness of the 26 models
         <out>/tab_bridge.tex        the conference run and the rerun on the published tasks
         <out>/tab_reliability.tex   outcomes over five repetitions
@@ -13,11 +17,14 @@ Writes  <out>/tab_correctness.tex   final hidden-test correctness of the 26 mode
 
 Every number comes from one of the files above. A share is computed as an exact ratio of counts and
 rounded once, halves away from zero (scripts/ext/fb6_rounding.py). Values that a report file already
-holds at the printed precision are copied as text.
+holds at the printed precision are copied as text. The four columns of the ranking table that come from
+audit_sources_r5.csv are rounded once from the unrounded values of that file.
 
-The tables of the article were made from these files and then edited: two header rows were reworded, the
-first-place column of the ranking table was replaced by the values under the tie rule
-(reports/r3_fb5/correctness_c1_first_place_ties.csv), and two rows of the rerun table were changed.
+The tables of the article were made from these files and then edited: two header rows were reworded, a dagger
+was added to some model names, and two rows of the rerun table were changed. The first-place column of the
+ranking table holds the values under the tie rule of the article, the share of resamples in which a model is
+alone in first place (reports/r3_fb5/correctness_c1_first_place_ties.csv, column alone_first_pct_2000). That
+file stores the share with two decimals, which is exact for a count out of 2,000 resamples.
 reports/r3_fb6/TABLES_AND_FIGURES.md, where present, lists the source of each printed table.
 
 Run from the repository root:
@@ -37,6 +44,8 @@ from fb6_rounding import as_decimal, fmt, ratio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 R3 = ROOT / "reports" / "r3"
+SOURCES_R5 = ROOT / "reports" / "r3_fb5" / "audit_sources_r5.csv"      # written by scripts/ext/audit_sources_r5.py
+TIES = ROOT / "reports" / "r3_fb5" / "correctness_c1_first_place_ties.csv"      # written by scripts/ext/fb5_correctness.py
 OUT: Path | None = None      # set from --out
 
 NAMES = {
@@ -184,18 +193,38 @@ def reliability() -> None:
 
 
 def ranks() -> None:
-    """Rank intervals under task resampling, parsed from section 12 of the statistics report."""
+    """Rank intervals under task resampling, parsed from section 12 of the statistics report, the share of
+    resamples in which a model is alone in first place (reports/r3_fb5/correctness_c1_first_place_ties.csv), and
+    four columns from reports/r3_fb5/audit_sources_r5.csv: the difference to the model of the next lower rank with its 95%
+    interval over tasks, the pass rate under the strengthened suite H+, the drop from the hidden tests to H+ in
+    the container with its 95% interval over tasks, and the rank under H+. Each value of these columns is
+    rounded once from the unrounded source value."""
     text = (R3.parent / "r3_stats.md").read_text(encoding="utf-8")
     sec = text.split("## 12. Ranking uncertainty")[1].split("\n## ")[0]
-    lines = [r"\begin{tabular}{llrrrr}", r"\toprule",
-             r"Model & Tier & Pass (\%) & Rank & 95\% rank interval & First place (\%) \\", r"\midrule"]
-    n = 0
-    for ln in sec.splitlines():
-        c = [x.strip() for x in ln.strip().strip("|").split("|")]
-        if len(c) == 6 and c[0] in NAMES:
-            lines.append(" & ".join([NAMES[c[0]], c[1], c[2], c[3], c[4], c[5].rstrip("%")]) + r" \\")
-            n += 1
-    assert n == 19, n
+    with open(SOURCES_R5, newline="", encoding="utf-8") as f:
+        src = {r["key"]: r for r in csv.DictReader(f)}
+    with open(TIES, newline="", encoding="utf-8") as f:
+        alone = {r["model"]: r["alone_first_pct_2000"] for r in csv.DictReader(f)}
+    lines = [r"\begin{tabular}{llrrrrrrrr}", r"\toprule",
+             r"Model & Tier & Pass (\%) & Rank & 95\% rank interval & First place (\%) & Diff. to next & H+ (\%) & Drop & Rank H+ \\", r"\midrule"]
+    cells = [c for c in ([x.strip() for x in ln.strip().strip("|").split("|")] for ln in sec.splitlines()) if len(c) == 6 and c[0] in NAMES]
+    assert len(cells) == 19, len(cells)
+    for i, c in enumerate(cells):
+        slug = c[0]
+        if i + 1 < len(cells):
+            k = f"adjacent.r{i + 1:02d}"
+            # the row of the source must be the pair of this model and the next one
+            if f"rank {i + 1} ({slug}) and rank {i + 2} ({cells[i + 1][0]})" not in src[k + ".diff_pp"]["how"]:
+                raise SystemExit(f"make_tables.py: {k} of audit_sources_r5.csv is not the pair of {slug} and {cells[i + 1][0]}")
+            diff = (f"{fmt(src[k + '.diff_pp']['value'], 1)} ({tex_num(fmt(src[k + '.ci95_low']['value'], 1, True))} to "
+                    f"{tex_num(fmt(src[k + '.ci95_high']['value'], 1, True))})")
+        else:
+            diff = ""
+        h = f"hplus.{slug}."
+        drop = (f"{fmt(src[h + 'drop_pp']['value'], 1)} ({fmt(src[h + 'drop_ci95_low']['value'], 1)} to "
+                f"{fmt(src[h + 'drop_ci95_high']['value'], 1)})")
+        lines.append(" & ".join([NAMES[slug], c[1], c[2], c[3], c[4], fmt(alone[slug], 1), diff, fmt(src[h + "hplus_pct"]["value"], 1), drop,
+                                 src[h + "rank_hplus"]["value"]]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (OUT / "tab_ranks.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -257,7 +286,7 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="folder for the table files (created if it does not exist)")
     a = ap.parse_args()
     need = [R3 / n for n in ("r3_cells.csv", "r3_config_summary.csv", "r3_prompt_effect.csv", "r3_reliability.csv", "r3_bridge.csv",
-                             "r3_bridge_equivalence.csv", "xb_models.csv")] + [R3.parent / "r3_stats.md"]
+                             "r3_bridge_equivalence.csv", "xb_models.csv")] + [R3.parent / "r3_stats.md", SOURCES_R5, TIES]
     missing = [str(p.relative_to(ROOT)) for p in need if not p.is_file()]
     if missing:
         raise SystemExit("make_tables.py: input files are missing, nothing was written: " + ", ".join(missing))

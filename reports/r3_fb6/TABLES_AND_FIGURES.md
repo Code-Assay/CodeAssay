@@ -4,7 +4,7 @@ This record covers the final text of the article and its online supplement. It i
 
 ## Scope
 
-Every table and figure of the article and of its online supplement, 42 in all. The article has 17 tables and 7 figures. The supplement has 15 tables and 3 figures, numbered S1, S2, and so on. A table or figure is named by its LaTeX label, which stays the same when numbers shift. The number is the one in the compiled text.
+Every table and figure of the article and of its online supplement, 44 in all. The article has 17 tables and 7 figures. The supplement has 17 tables and 3 figures, numbered S1, S2, and so on. A table or figure is named by its LaTeX label, which stays the same when numbers shift. The number is the one in the compiled text.
 
 ## How to read the entries
 
@@ -25,12 +25,12 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 | Table 1 | `tab:categories` | Tasks per category | none, counts of the task lists | `tasks/categories.json`, `tasks/categories_v2.json`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb5/audit_table13.csv` |
 | Table 2 | `tab:tasksize` | Size of the tasks | fb6_table3.py: main | `reports/r3_fb6/table3_task_size.csv`, `reports/r3_fb5/audit_sources_core.csv` |
 | Table 3 | `tab:mutants` | Mutation analysis of the v2 tasks | fb3_mutation.py (not a step of the chain); v2_mutation_final.py | `reports/r3_fb3/mutation_scores.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb5/audit_sources_text.csv` |
-| Table 4 | `tab:assess` | Ratings and classifications with their checks | fb3_pubfail.py report; fb3_reqmap_report.py; fb3_mutation.py; fb3_reading_c8.py; for the row on the other 341 tasks hp_rules_exec.py and hp_lists.py | `reports/r3_fb3/mutation_sample_check40.csv`, `reports/r3_fb3/pubfail_check40.csv`, `reports/r3_fb3/reading_c8_check40.csv`, `reports/r3_fb3/reqmap_check.csv`, and 21 more in the entry |
+| Table 4 | `tab:assess` | Ratings and classifications with their checks | fb3_pubfail.py report; fb3_reqmap_report.py; fb3_mutation.py; fb3_reading_c8.py; for the row on the other 341 tasks hp_rules_exec.py, hp_lists.py and hp_second_rater_analysis.py | `reports/r3_fb3/mutation_sample_check40.csv`, `reports/r3_fb3/pubfail_check40.csv`, `reports/r3_fb3/reading_c8_check40.csv`, `reports/r3_fb3/reqmap_check.csv`, and 22 more in the entry |
 | Table 5 | `tab:models` | Models of the panel and of the conference study | none, design values | `configs/r3_panel.json`, `reports/r3_fb5/audit_sources_core.csv` |
 | Table 6 | `tab:deviations` | Deviations of the runs with a computed change of a pass rate | several, see the entry | `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3_fb3/protocol_c14_models.csv`, `reports/r3_fb3/protocol_c15_summary.csv`, and 15 more in the entry |
 | Table 7 | `tab:analyses` | List of the analyses | none, a list | `reports/r3_fb5/audit_sources_core.csv` |
 | Table 8 | `tab:correctness` | Correctness of the 26 models | r3_stats.py: main; fb5_audit_sources.py: part_core | `reports/r3_fb5/audit_configs.csv`, `reports/r3/r3_config_summary.csv`, `reports/r3/r3_prompt_effect.csv`, `reports/r3_fb5/audit_prompt.csv`, and 2 more in the entry |
-| Table 9 | `tab:ranks` | Ranking of the panel models | r3_stats.py with r3_stats_extra.py; fb5_correctness.py (tie rule) | `reports/r3_fb5/correctness_c1_first_place_ties.csv`, `reports/r3/r3_config_summary.csv`, `reports/r3_fb5/audit_configs.csv`, `reports/r3_fb5/audit_sources_core.csv` |
+| Table 9 | `tab:ranks` | Ranking of the panel models | r3_stats.py with r3_stats_extra.py; fb5_correctness.py (tie rule); audit_sources_r5.py: adjacent and hplus_per_model (the columns Diff. to next, H+, Drop and Rank H+) | `reports/r3_fb5/correctness_c1_first_place_ties.csv`, `reports/r3/r3_config_summary.csv`, `reports/r3_fb5/audit_configs.csv`, `reports/r3_fb5/audit_sources_core.csv`, and 3 more in the entry |
 | Table 10 | `tab:catresults` | Pass rate by category and size tier | fb5_audit_sources.py: part_rq11 | `reports/r3_fb5/audit_table13.csv` |
 | Table 11 | `tab:reliability` | Outcomes over five repetitions | r3_stats.py: main; fb5_audit_sources.py: part_core, part_r3 | `reports/r3/r3_reliability.csv`, `reports/r3_fb5/audit_configs.csv`, `reports/r3_fb5/audit_r3_reliability.csv`, `reports/r3_fb5/audit_sources_core.csv` |
 | Table 12 | `tab:budget` | Results from k of the five repetitions | fb3_stats.py with fb3_stats_c19.py and fb3_stats_c21.py; fb5_stability.py | `reports/r3_fb5/stability_c12_summary.csv`, `reports/r3_fb3/stats_c19_budget.csv`, `reports/r3_fb3/stats_c21_components.csv`, `reports/r3_fb5/audit_sources_core.csv` |
@@ -53,19 +53,21 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 |---|---|---|---|---|
 | Table S1 | `tab:rating` | Ratings of the two raters | v2_kappa.py | `reports/v2/agreement.md`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb5/audit_sources_text.csv`, `reports/v2/second_rater_ratings.csv` |
 | Table S2 | `tab:mutsample` | Sample of 100 surviving mutants | fb3_mutation.py (not a step of the chain) | `reports/r3_fb3/mutant_sample/final_classes.json`, `reports/r3_fb3/mutation_sample_strata.csv` |
-| Table S3 | `tab:departures` | Departures from the selection rule of the panel | none, a record of decisions | `reports/r3_fb3/DEPARTURES.md` |
-| Table S4 | `tab:rules` | Rules for the final program of a cell | fb6_audit_tables.py: main; fb3_protocol.py | `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3_fb3/protocol_c14_reissue_classes.csv`, `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb3/protocol_c15_rules.csv` |
-| Table S5 | `tab:deviationsfull` | All deviations of the runs | several, see the entry | `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3_fb3/protocol_c14_models.csv`, `reports/r3_fb3/protocol_c15_summary.csv`, and 20 more in the entry |
-| Table S6 | `tab:runrecord` | Record of the primary runs | fb6_audit_tables.py: main; r3_stats.py: main | `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3/r3_runs.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_stats.md` |
-| Table S7 | `tab:toolacc` | Programs that each analysis tool analyzed | fb5_tools.py: report (the measurements are not run again) | `reports/r3_fb5/tool_table.csv`, `reports/r3_fb5/audit_sources_core.csv` |
-| Table S8 | `tab:extract` | Two models with path-only replies | fb5_audit_sources.py: part_q2; r3_sens_extract.py; fb5_prompts.py | `reports/r3_fb5/audit_q2_treatments.csv`, `reports/r3_fb5/prompts_c8_limits.csv`, `reports/r3/r3_sens_extract.csv`, `reports/r3/r3_prompt_effect.csv`, and 2 more in the entry |
-| Table S9 | `tab:versions` | Software versions | fb5_tools.py: versions (four tools); pip freeze for the other rows | `reports/r3_fb5/tool_versions.csv`, `requirements-r3.txt`, `requirements-xb.txt` |
-| Table S10 | `tab:format` | Format of the replies by model | fb5_audit_sources.py: part_out | `reports/r3_fb5/audit_out_format.csv`, `reports/r3_fb5/audit_sources_core.csv` |
-| Table S11 | `tab:limit` | Replies at the output limit by model | fb5_audit_sources.py: part_out | `reports/r3_fb5/audit_out_limit.csv`, `reports/r3/r3_runs.csv` |
-| Table S12 | `tab:modelids` | Model identifiers | none, design values | `configs/r3_panel.json` |
-| Table S13 | `tab:permodel` | Code measures by model | fb5_quality.py: main | `reports/r3_fb5/quality_models_common.csv`, `reports/r3_fb5/audit_sources_core.csv` |
-| Table S14 | `tab:container-reasons` | Reasons for the container differences | none, the reasons were assigned by reading and repeated runs; hp_stats.py: container writes the list of the 52 programs | `reports/r3_hplus/container_reasons.csv`, `reports/r3_hplus/container_reasons.md`, `reports/r3_hplus/container_differences.csv`, `reports/r3_fb5/audit_sources_hplus.csv` |
-| Table S15 | `tab:hplus-models` | Pass rates in the container and under the strengthened hidden suite | hp_stats.py: hplus | `reports/r3_hplus/hplus_rates.csv`, `reports/r3_fb5/audit_hplus_rates.csv` |
+| Table S3 | `tab:rule-example` | One audited task with two stated rules and an added test | audit_sources_r5.py: example | `reports/r3_fb5/audit_sources_r5.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_hplus/rules.csv`, `tasks/python/task069/task.yaml`, and 2 more in the entry |
+| Table S4 | `tab:departures` | Departures from the selection rule of the panel | none, a record of decisions | `reports/r3_fb3/DEPARTURES.md` |
+| Table S5 | `tab:rules` | Rules for the final program of a cell | fb6_audit_tables.py: main; fb3_protocol.py | `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3_fb3/protocol_c14_reissue_classes.csv`, `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb3/protocol_c15_rules.csv` |
+| Table S6 | `tab:deviationsfull` | All deviations of the runs | several, see the entry | `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3_fb3/protocol_c14_models.csv`, `reports/r3_fb3/protocol_c15_summary.csv`, and 20 more in the entry |
+| Table S7 | `tab:runrecord` | Record of the primary runs | fb6_audit_tables.py: main; r3_stats.py: main | `reports/r3_fb6/audit_sources_tables.csv`, `reports/r3/r3_runs.csv`, `reports/r3_fb5/audit_sources_core.csv`, `reports/r3_fb5/audit_sources_out.csv`, `reports/r3_stats.md` |
+| Table S8 | `tab:chronology` | Chronology of the main claims | several, see the entry | `reports/r3_stats.md`, `reports/r3_fb5/NUMBERS_correctness.md`, `reports/r3_fb3/stats_c19_summary.csv`, `reports/r3_fb5/audit_sources_q2.csv`, and 32 more in the entry |
+| Table S9 | `tab:toolacc` | Programs that each analysis tool analyzed | fb5_tools.py: report (the measurements are not run again) | `reports/r3_fb5/tool_table.csv`, `reports/r3_fb5/audit_sources_core.csv` |
+| Table S10 | `tab:extract` | Two models with path-only replies | fb5_audit_sources.py: part_q2; r3_sens_extract.py; fb5_prompts.py | `reports/r3_fb5/audit_q2_treatments.csv`, `reports/r3_fb5/prompts_c8_limits.csv`, `reports/r3/r3_sens_extract.csv`, `reports/r3/r3_prompt_effect.csv`, and 2 more in the entry |
+| Table S11 | `tab:versions` | Software versions | fb5_tools.py: versions (four tools); pip freeze for the other rows | `reports/r3_fb5/tool_versions.csv`, `requirements-r3.txt`, `requirements-xb.txt` |
+| Table S12 | `tab:format` | Format of the replies by model | fb5_audit_sources.py: part_out | `reports/r3_fb5/audit_out_format.csv`, `reports/r3_fb5/audit_sources_core.csv` |
+| Table S13 | `tab:limit` | Replies at the output limit by model | fb5_audit_sources.py: part_out | `reports/r3_fb5/audit_out_limit.csv`, `reports/r3/r3_runs.csv` |
+| Table S14 | `tab:modelids` | Model identifiers | none, design values | `configs/r3_panel.json` |
+| Table S15 | `tab:permodel` | Code measures by model | fb5_quality.py: main | `reports/r3_fb5/quality_models_common.csv`, `reports/r3_fb5/audit_sources_core.csv` |
+| Table S16 | `tab:container-reasons` | Reasons for the container differences | none, the reasons were assigned by reading and repeated runs; hp_stats.py: container writes the list of the 52 programs | `reports/r3_hplus/container_reasons.csv`, `reports/r3_hplus/container_reasons.md`, `reports/r3_hplus/container_differences.csv`, `reports/r3_fb5/audit_sources_hplus.csv` |
+| Table S17 | `tab:hplus-models` | Pass rates in the container and under the strengthened hidden suite | hp_stats.py: hplus | `reports/r3_hplus/hplus_rates.csv`, `reports/r3_fb5/audit_hplus_rates.csv` |
 | Figure S1 | `fig:categories` | Pass rate by model and category | make_figures.py: categories | picture `fig_categories`; data `reports/r3/r3_cells.csv`; plotted values `reports/r3_fb6/figdata_categories.csv` |
 | Figure S2 | `fig:bridge` | Conference run and rerun | make_figures.py: bridge | picture `fig_bridge`; data `reports/r3/r3_bridge.csv`; plotted values `reports/r3_fb6/figdata_bridge.csv` |
 | Figure S3 | `fig:v1v2` | Pass rate on the v1 and the v2 tasks | make_figures.py: v1_v2 | picture `fig_v1_v2_col`; data `reports/r3/r3_config_summary.csv`; plotted values `reports/r3_fb6/figdata_v1v2.csv` |
@@ -126,6 +128,7 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 | `reports/r3_hplus/fixes/G1.csv` | source outside the audit | log of the narrowed and removed tests, written by no script |  |  |
 | `reports/r3_hplus/removed_tests.csv` | source outside the audit | hp_lists.py removed (not a step of the chain) |  |  |
 | `reports/r3_hplus/author_check/sheet.csv` | source outside the audit | sheet drawn by hp_lists.py sheet (not a step of the chain), verdicts filled in by an author |  |  |
+| `reports/r3_hplus/second_rater/result_groups.csv` | source of the audit | hp_second_rater_analysis.py (not a step of the chain), from the sheet that the second rater returned, which is not part of the repository |  |  |
 | `reports/r3_fb3/mutation_sample_check40_key.csv` | source of the audit | fb3_mutation.py (not a step of the chain) |  |  |
 | `reports/r3_fb3/mutation_sample_strata.csv` | source of the audit | fb3_mutation.py (not a step of the chain) |  |  |
 | `reports/r3_fb3/mutation_string_position.csv` | source of the audit | fb3_mutation.py (not a step of the chain) |  |  |
@@ -139,10 +142,10 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 | `reports/r3_fb5/audit_sources_rq11.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
 | `reports/r3_fb5/audit_sources_text.csv` | source of the audit | scripts/ext/audit_sources_text.py | audit_sources_text | records |
 
-- Function: fb3_pubfail.py report; fb3_reqmap_report.py; fb3_mutation.py; fb3_reading_c8.py; for the row on the other 341 tasks hp_rules_exec.py and hp_lists.py
+- Function: fb3_pubfail.py report; fb3_reqmap_report.py; fb3_mutation.py; fb3_reading_c8.py; for the row on the other 341 tasks hp_rules_exec.py, hp_lists.py and hp_second_rater_analysis.py
 - Body: typed from the output file
 - Checked: numerical audit; for this record the counts of the row on the other 341 tasks were compared with the files of reports/r3_hplus, and all agree (6,553 rules, 2,729 added tests, 47 tests flagged, 35 narrowed, 4 of them without a flag, 16 removed, 60 of 60 stated)
-- Remark: The row on the rules of the other 341 tasks and the added tests is new in the final text. Its counts come from rules.csv (rules of the tasks outside the 45 of reports/r3_fb3/reqmap_rules.csv), test_lists.csv, the four logs in fixes, removed_tests.csv and author_check/sheet.csv.
+- Remark: The row on the rules of the other 341 tasks and the added tests is new in the final text. Its counts come from rules.csv (rules of the tasks outside the 45 of reports/r3_fb3/reqmap_rules.csv), test_lists.csv, the four logs in fixes, removed_tests.csv and author_check/sheet.csv. The last cell of that row also gives the result of the check of a sample by the second rater, from second_rater/result_groups.csv.
 
 ### `tab:models`, Table 5: Models of the panel and of the conference study
 
@@ -207,8 +210,8 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 | `reports/r3_fb5/audit_sources_core.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
 
 - Function: r3_stats.py: main; fb5_audit_sources.py: part_core
-- Body: generated by make_tables.py: correctness and pasted
-- Checked: numerical audit; generated body, 32 of 32 rows stand in the final source as generated
+- Body: generated by make_tables.py: correctness and pasted; a dagger was then added to two model names
+- Checked: numerical audit; generated body, 30 of 32 rows stand in the final source as generated
 
 ### `tab:ranks`, Table 9: Ranking of the panel models
 
@@ -218,10 +221,14 @@ Every table and figure of the article and of its online supplement, 42 in all. T
 | `reports/r3/r3_config_summary.csv` | source of the audit | scripts/ext/r3_stats.py | cells | programs |
 | `reports/r3_fb5/audit_configs.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
 | `reports/r3_fb5/audit_sources_core.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_fb5/audit_sources_r5.csv` | source of the audit | scripts/ext/audit_sources_r5.py | audit_sources_r5 | records |
+| `reports/r3_fb5/audit_hplus_rates.csv` | source of the audit | scripts/ext/audit_sources_hplus.py | audit_sources_hplus | records |
+| `reports/r3_fb5/audit_sources_hplus.csv` | source of the audit | scripts/ext/audit_sources_hplus.py | audit_sources_hplus | records |
 
-- Function: r3_stats.py with r3_stats_extra.py; fb5_correctness.py (tie rule)
-- Body: generated by make_tables.py: ranks; the header and the first-place column were then edited by hand to the tie rule
-- Checked: numerical audit; generated body, 16 of 20 rows stand in the final source as generated
+- Function: r3_stats.py with r3_stats_extra.py; fb5_correctness.py (tie rule); audit_sources_r5.py: adjacent and hplus_per_model (the columns Diff. to next, H+, Drop and Rank H+)
+- Body: generated by make_tables.py: ranks; the header was then reworded, and a dagger was added to one model name. The first-place column was at first edited by hand to the tie rule, and the table code now writes these values from correctness_c1_first_place_ties.csv
+- Checked: numerical audit; generated body, 18 of 20 rows stand in the final source as generated
+- Remark: The four columns Diff. to next, H+, Drop and Rank H+ were added last. The table code rounds them once from the unrounded values of audit_sources_r5.csv. Drop is the difference to the grade on the hidden tests in the container, so Pass minus H+ can differ from it in the last digit.
 
 ### `tab:catresults`, Table 10: Pass rate by category and size tier
 
@@ -446,7 +453,22 @@ No output file.
 - Body: typed from the output file
 - Checked: numerical audit
 
-### `tab:departures`, Table S3: Departures from the selection rule of the panel
+### `tab:rule-example`, Table S3: One audited task with two stated rules and an added test
+
+| Output file | Role | Printed values from it | Written by | Step | Needs |
+|---|---|---|---|---|---|
+| `reports/r3_fb5/audit_sources_r5.csv` | source of the audit |  | scripts/ext/audit_sources_r5.py | audit_sources_r5 | records |
+| `reports/r3_fb5/audit_sources_core.csv` | source of the audit |  | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_hplus/rules.csv` | source of the printed values | the two rule texts and the tests that check them (task069, rules 3 and 4) | hp_rules_exec.py (not a step of the chain) |  |  |
+| `tasks/python/task069/task.yaml` | source of the printed values | the title of the task | task file |  |  |
+| `tasks/python/task069/tests_public/test_solution.py` | source of the printed values | the names of the two public tests and the token without a dot | task file |  |  |
+| `suites/hplus/task069/test_hplus.py` | source of the printed values | the name of the added test and what it passes | added tests of the strengthened hidden suite |  |  |
+
+- Function: audit_sources_r5.py: example
+- Body: typed from the output file
+- Checked: numerical audit; the rule texts, the test names and the token were compared with the named files when the entry was written
+
+### `tab:departures`, Table S4: Departures from the selection rule of the panel
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -456,7 +478,7 @@ No output file.
 - Body: typed from the record
 - Checked: not audited value by value
 
-### `tab:rules`, Table S4: Rules for the final program of a cell
+### `tab:rules`, Table S5: Rules for the final program of a cell
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -471,7 +493,7 @@ No output file.
 - Checked: numerical audit
 - Remark: fb6_audit_tables.py counts the cases again from the run records and compares them with the counts that fb3_protocol.py stored as text.
 
-### `tab:deviationsfull`, Table S5: All deviations of the runs
+### `tab:deviationsfull`, Table S6: All deviations of the runs
 
 | Output file | Role | Printed values from it | Written by | Step | Needs |
 |---|---|---|---|---|---|
@@ -505,7 +527,7 @@ No output file.
 - Checked: numerical audit; for this record each count and each change of a pass rate in the table was compared with the file named for it, and all agree, with the two exceptions of the remark
 - Remark: The table has no single output file. It collects values from the files above. Two values were not found in an output file. The bound of 1.1 points for Gemma 3 12B follows from 22 cells of 1,930. The time of the rule for a first reply at the output limit (seven hours into the runs) was not found in an output file.
 
-### `tab:runrecord`, Table S6: Record of the primary runs
+### `tab:runrecord`, Table S7: Record of the primary runs
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -520,7 +542,53 @@ No output file.
 - Checked: numerical audit
 - Remark: The cost is the sum over the calls. The sum of the per-run column of r3_runs.csv, which holds four decimals per run, is 0.0003 higher.
 
-### `tab:toolacc`, Table S7: Programs that each analysis tool analyzed
+### `tab:chronology`, Table S8: Chronology of the main claims
+
+| Output file | Role | Written by | Step | Needs |
+|---|---|---|---|---|
+| `reports/r3_stats.md` | source outside the audit | scripts/ext/r3_stats.py | cells | programs |
+| `reports/r3_fb5/NUMBERS_correctness.md` | source outside the audit | scripts/ext/fb5_correctness.py; scripts/ext/fb5_pubfail_estimate.py | correctness; public_fail_estimate | programs; tracked |
+| `reports/r3_fb3/stats_c19_summary.csv` | source of the audit | scripts/ext/fb3_stats.py | stats_added_later | records |
+| `reports/r3_fb5/audit_sources_q2.csv` | source outside the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_sens_extract.md` | source outside the audit | scripts/ext/r3_sens_extract.py | lenient_runs | programs |
+| `reports/r3_fb5/prompts_c8_limits.csv` | source outside the audit | scripts/ext/fb5_prompts.py | prompts | programs |
+| `reports/r3_fb7/SPEC_extraction_rule.md` | source outside the audit | specification of a step, written by hand |  |  |
+| `reports/r3_fb5/NUMBERS_prompts_stability.md` | source outside the audit | scripts/ext/fb5_prompts.py; scripts/ext/fb5_stability.py | prompts; stability | programs; records |
+| `reports/r3_fb3/stats_c21_run_term.csv` | source outside the audit | scripts/ext/fb3_stats.py | stats_added_later | records |
+| `reports/r3_fb5/NUMBERS_budget.md` | source outside the audit | scripts/ext/fb5_budget.py | budget | tracked |
+| `reports/r3/r3_bridge.csv` | source outside the audit | scripts/ext/r3_stats.py | cells | programs |
+| `reports/r3_itemvar/item_variance.csv` | source outside the audit | scripts/ext/item_variance.py | item_variance | tracked |
+| `reports/xb_stats.md` | source outside the audit | scripts/ext/xb_stats.py | public_benchmarks | records |
+| `reports/r3_fb3/stats_c22_counts.csv` | source outside the audit | scripts/ext/fb3_stats.py | stats_added_later | records |
+| `reports/r3_fb5/SPEC_instrument.md` | source outside the audit | scripts/ext/fb5_instrument.py | instrument | records |
+| `reports/r3_fb3/reqmap.md` | source outside the audit | scripts/ext/fb3_reqmap_report.py | rule_audit_report | tracked |
+| `reports/r3_fb3/protocol.md` | source outside the audit | scripts/ext/fb3_protocol.py | protocol | programs |
+| `reports/r3_hplus/SPEC.md` | source outside the audit | specification of the two sensitivity analyses, written by hand |  |  |
+| `reports/r3_hplus/hplus.md` | source outside the audit | scripts/ext/hp_stats.py | hplus_stats | records |
+| `reports/r3_hplus/container.md` | source outside the audit | scripts/ext/hp_stats.py | container_stats; hplus_stats | records |
+| `reports/r3_fb6/TABLES_AND_FIGURES.md` | source outside the audit | scripts/ext/fb6_link_record.py | link_record | tracked |
+| `reports/r3/r3_config_summary.csv` | source of the audit | scripts/ext/r3_stats.py | cells | programs |
+| `reports/r3_fb3/protocol_c7_groups.csv` | source of the audit | scripts/ext/fb3_protocol.py | protocol | programs |
+| `reports/r3_fb3/stats_c21_components.csv` | source of the audit | scripts/ext/fb3_stats.py | stats_added_later | records |
+| `reports/r3_fb5/audit_configs.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_fb5/audit_sources_core.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_fb5/audit_sources_hplus.csv` | source of the audit | scripts/ext/audit_sources_hplus.py | audit_sources_hplus | records |
+| `reports/r3_fb5/audit_sources_r3.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_fb5/audit_sources_text.csv` | source of the audit | scripts/ext/audit_sources_text.py | audit_sources_text | records |
+| `reports/r3_fb5/audit_table13.csv` | source of the audit | scripts/ext/fb5_audit_sources.py | audit_sources | programs |
+| `reports/r3_fb5/instrument_values.csv` | source of the audit | scripts/ext/fb5_instrument.py | instrument | records |
+| `reports/r3_fb5/prompts_c7_summary.csv` | source of the audit | scripts/ext/fb5_prompts.py | prompts | programs |
+| `reports/r3_fb5/stability_c11_summary.csv` | source of the audit | scripts/ext/fb5_stability.py | stability | records |
+| `reports/r3_fb5/stability_c12_model_deviation.csv` | source of the audit | scripts/ext/fb5_stability.py | stability | records |
+| `reports/r3_fb5/stability_c13_run_term.csv` | source of the audit | scripts/ext/fb5_stability.py | stability | records |
+| `reports/r3_hplus/second_rater/result_groups.csv` | source of the audit | hp_second_rater_analysis.py (not a step of the chain), from the sheet that the second rater returned, which is not part of the repository |  |  |
+
+- Function: none for the table as a whole; each value restates a value of the article and has the source that the claims file names for that value
+- Body: typed from the output files; no script of the repository writes the body
+- Checked: numerical audit
+- Remark: The table restates values of the article. The files listed first are the files that its last column names. Each of them exists. A file among them has the role `source of the audit` only where the audit reads it for a value of this table. The stages and the times of the decisions are statements of the authors and are not compared by a script.
+
+### `tab:toolacc`, Table S9: Programs that each analysis tool analyzed
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -531,7 +599,7 @@ No output file.
 - Body: typed from the output file
 - Checked: numerical audit
 
-### `tab:extract`, Table S8: Two models with path-only replies
+### `tab:extract`, Table S10: Two models with path-only replies
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -546,7 +614,7 @@ No output file.
 - Body: typed from the output file
 - Checked: numerical audit
 
-### `tab:versions`, Table S9: Software versions
+### `tab:versions`, Table S11: Software versions
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -559,7 +627,7 @@ No output file.
 - Checked: not audited value by value; for this record the eleven rows were compared with the three files, and all agree
 - Remark: The Python version of the public benchmark runs stands in the first lines of requirements-xb.txt.
 
-### `tab:format`, Table S10: Format of the replies by model
+### `tab:format`, Table S12: Format of the replies by model
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -570,7 +638,7 @@ No output file.
 - Body: generated once by a script that is not kept, and pasted
 - Checked: numerical audit
 
-### `tab:limit`, Table S11: Replies at the output limit by model
+### `tab:limit`, Table S13: Replies at the output limit by model
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -581,7 +649,7 @@ No output file.
 - Body: generated once by a script that is not kept, and pasted
 - Checked: numerical audit
 
-### `tab:modelids`, Table S12: Model identifiers
+### `tab:modelids`, Table S14: Model identifiers
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -591,7 +659,7 @@ No output file.
 - Body: typed from the configuration
 - Checked: not audited value by value
 
-### `tab:permodel`, Table S13: Code measures by model
+### `tab:permodel`, Table S15: Code measures by model
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -602,7 +670,7 @@ No output file.
 - Body: typed from the output file
 - Checked: numerical audit
 
-### `tab:container-reasons`, Table S14: Reasons for the container differences
+### `tab:container-reasons`, Table S16: Reasons for the container differences
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -616,7 +684,7 @@ No output file.
 - Checked: numerical audit; for this record the 14 printed counts were compared with a count of the rows of container_reasons.csv by reason group, and all agree (52 programs, 10 tasks)
 - Remark: container_reasons.csv holds one row per program with its reason group and the evidence. container_reasons.md holds the same table by reason group.
 
-### `tab:hplus-models`, Table S15: Pass rates in the container and under the strengthened hidden suite
+### `tab:hplus-models`, Table S17: Pass rates in the container and under the strengthened hidden suite
 
 | Output file | Role | Written by | Step | Needs |
 |---|---|---|---|---|
@@ -681,11 +749,13 @@ The counts in the boxes of `fig:construction` are typed in the figure code and a
 
 ## How this record was produced and checked
 
-The labels are read from the two LaTeX sources in the order of the floats, each time the script runs, and numbered as LaTeX numbers them. All 42 numbers were compared with the captions of the two compiled files. The script stops if a label of the text has no entry, if an entry has no label in the text, or if a named file does not exist.
+The labels are read from the two LaTeX sources in the order of the floats, each time the script runs, and numbered as LaTeX numbers them. All 44 numbers were compared with the captions of the two compiled files. The script stops if a label of the text has no entry, if an entry has no label in the text, or if a named file does not exist.
 
 The entries of the 36 tables and figures that the earlier text already had come from the earlier form of this record. That form was written from the claims file of the numerical audit, from the record of the analysis chain (`chain_outputs.csv`) and from the step list of `scripts/ext/fb6_run_chain.py`. When the entries were written for the final text, their rows were compared again with these three sources, and all agreed. The bodies of 25 of the 26 tables are the same in the final text as in the earlier text. `tab:assess` has one new row and one reworded cell. Nine figures include the same file as before, and Figure 1 includes a new file.
 
 The six entries that are new in the final text (`tab:deviations`, `tab:itemvar`, `tab:sources`, `tab:deviationsfull`, `tab:container-reasons`, `tab:hplus-models`) were written by reading the scripts and the output files. The printed values were compared with the named files once, when the entries were written.
+
+Two tables of the supplement were added after that (`tab:rule-example`, `tab:chronology`), and `tab:ranks` got four more columns from `reports/r3_fb5/audit_sources_r5.csv`. A dagger was added to two model names in `tab:correctness` and to one in `tab:ranks`. The values of the two new tables and of the four columns are compared by the numerical audit. The rule texts and the test names of `tab:rule-example` were compared with the rule list and the test files when its entry was written. One cell of `tab:assess` got the result of the check of a sample by the second rater.
 
 Every file named in this record exists in the repository. The step that writes a file is read from the record of the analysis chain, each time the script runs. A file that no step writes has the script or the origin named in its row.
 

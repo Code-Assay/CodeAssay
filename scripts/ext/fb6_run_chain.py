@@ -110,6 +110,8 @@ STEPS = [
     ("audit_tables", EXT + "fb6_audit_tables.py", "records", "sources of the audit for the table of rules and the record of the runs, counted from the run records"),
     ("audit_sources_hplus", EXT + "audit_sources_hplus.py", "records", "sources of the audit for the grades in a container and the strengthened hidden suite"),
     ("audit_sources_text", EXT + "audit_sources_text.py", "records", "sources of the audit for values that stood in a report only or follow from several files"),
+    ("audit_sources_r5", EXT + "audit_sources_r5.py", "records",
+     "sources of the audit for neighbors in the ranking, the strengthened suite per model, levels of the outcome and limits from restarts"),
     ("audit", EXT + "fb5_audit.py --manuscript {manuscript} [--supplement {supplement}] --coverage-all", "tracked",
      "comparison of the printed values with the sources, and the numbers of the text that the claims file does not hold"),
     ("rounding_check", EXT + "fb6_rounding_check.py", "tracked", "values at a rounding tie, from exact counts and the result of the audit"),
@@ -124,6 +126,7 @@ STEPS = [
 ]
 # A part of a command in square brackets is used only when the option is given (--supplement).
 # The step independent stands before the audit, since the claims file names its output file as a source.
+# The step audit_sources_r5 stands before the audit for the same reason, and before the step tables, whose code reads its file.
 # Not a step: scripts/ext/v2_kappa.py (agreement of the two raters). It keeps a section of the stored file
 # reports/v2/agreement.md that was written by hand, so it cannot write that file again after a deletion.
 # Not steps: the other scripts scripts/ext/hp_*.py and `hp_stats.py screen`. They grade programs in a container, run
@@ -132,6 +135,8 @@ STEPS = [
 HPLUS = ROOT / "reports" / "r3_hplus"
 HPLUS_INPUTS = [HPLUS / n for n in ("container_tests_hidden.csv", "container_hplus.csv", "container_hplus_a.csv", "container_hplus_b.csv", "rules.csv",
                                     "test_lists.csv", "removed_tests.csv", "mutants.csv", "screen.csv", "container_reasons.csv")]
+# stored results of the check of a sample by the second rater. No step writes them (reports/r3_fb6/CHAIN.md, section 5).
+HPLUS_INPUTS += [HPLUS / "second_rater" / n for n in ("sample.csv", "result_groups.csv", "result_reversals.csv", "result_rates.csv", "result_flagged.csv")]
 WITHOUT_PROGRAMS = {"cells": EXT + "r3_stats.py --no-programs",
                     "audit_sources": EXT + "fb5_audit_sources.py --only core rq11 r3 r4 prot xbs out"}
 

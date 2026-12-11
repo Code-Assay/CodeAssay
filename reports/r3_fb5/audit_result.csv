@@ -2,6 +2,12 @@ claim_id,section,scope,found_in,kind,printed_in_claims,printed,source,source_as_
 results.s000.0,"Results, lead",sec:results,article,denominator,five,five,5,5,,yes,
 results.s000.1,"Results, lead",sec:results,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 results.s001.0,"Results, lead",sec:results,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+r5.results.levels.cells,"Results, lead",sec:results,article,denominator,"36,670","36,670",36670,36670,36670,yes,
+r5.results.levels.parses,"Results, lead",sec:results,article,percentage,98.05,98.05,98.05290428142897,98.05,,yes,
+r5.results.levels.initial,"Results, lead",sec:results,article,percentage,56.51,56.51,56.51486228524679,56.51,56.51,yes,
+r5.results.levels.final,"Results, lead",sec:results,article,percentage,59.96,59.96,59.96454867739296,59.96,59.96,yes,
+r5.results.levels.public,"Results, lead",sec:results,article,percentage,56.28,56.28,56.2830651758931,56.28,56.2830651758931,yes,
+r5.results.levels.hplus,"Results, lead",sec:results,article,percentage,54.17,54.17,54.16962094355058,54.17,54.16962094355059,yes,
 results.s002.0,"Results, lead",sec:benchmark,article,denominator,185,185,185,185,,yes,
 results.s002.1,"Results, lead",sec:benchmark,article,denominator,201,201,201,201,,yes,
 rq11.s001.0,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
@@ -22,7 +28,6 @@ rq11.s006.0,RQ1.1,sec:rq11,article,not a result,six,six,,,,not a result,number w
 rq11.s006.1,RQ1.1,sec:rq11,article,percentage,52.9,52.9,52.93532338,52.9,,yes,
 rq11.s006.2,RQ1.1,sec:rq11,article,percentage,71.2,71.2,71.24378109,71.2,,yes,
 rq11.s008.0,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq11.s009.0,RQ1.1,part:S5.1,supplement,denominator,386,386,386,386,,yes,
 rq11.s010.0,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
 rq11.s010.1,RQ1.1,sec:rq11,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 rq11.s010.2,RQ1.1,sec:rq11,article,rank,two,two,2,2,,yes,
@@ -49,9 +54,6 @@ rq11.s019.1,RQ1.1,part:S5.1,supplement,ratio,0.94,0.94,0.944,0.94,,yes,
 rq11.s019.2,RQ1.1,part:S5.1,supplement,ratio,1.65,1.65,1.651,1.65,,yes,
 rq11.s019.3,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.s019.4,RQ1.1,part:S5.1,supplement,ratio,1.15,1.15,1.1454,1.15,,yes,
-rq11.s021.0,RQ1.1,sec:rq11,article,denominator,20,20,20,20,,yes,
-rq11.s021.1,RQ1.1,sec:rq11,article,count,135,135,135,135,,yes,
-rq11.s021.2,RQ1.1,sec:rq11,article,count,144,144,144,144,,yes,
 rq11.s022.0,RQ1.1,part:S5.1,supplement,not a result,One,One,,,,not a result,number word used as a determiner or in an idiom
 rq11.s022.1,RQ1.1,part:S5.1,supplement,count,nine,nine,9,9,,yes,
 rq11.s022.2,RQ1.1,part:S5.1,supplement,p value,0.051,0.051,0.0514984,0.051,,yes,
@@ -71,11 +73,11 @@ rq11.s029.0,RQ1.1,sec:rq11,article,count,five,five,5,5,,yes,
 rq11.s030.0,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.s031.0,RQ1.1,sec:rq11,article,percentage,38.2,38.2,38.24,38.2,38.23834197,yes,
 rq11.s031.1,RQ1.1,sec:rq11,article,percentage,44.4,44.4,44.41747573,44.4,,yes,
-rq11.s031.2,RQ1.1,sec:rq11,article,count,282,282,282,282,,yes,
-rq11.s031.3,RQ1.1,sec:rq11,article,denominator,"1,930","1,930",1930,1930,,yes,
+rq11.s031.2,RQ1.1,part:S5.1,supplement,count,282,282,282,282,,yes,
+rq11.s031.3,RQ1.1,part:S5.1,supplement,denominator,"1,930","1,930",1930,1930,,yes,
 rq11.s031.4,RQ1.1,sec:rq11,article,percentage,54.4,54.4,54.40,54.4,54.40414508,yes,
 rq11.s031.5,RQ1.1,sec:rq11,article,percentage,57.5,57.5,57.51096491,57.5,,yes,
-rq11.s031.6,RQ1.1,sec:rq11,article,count,106,106,106,106,,yes,
+rq11.s031.6,RQ1.1,part:S5.1,supplement,count,106,106,106,106,,yes,
 rq11.s032.0,RQ1.1,part:S5.1,supplement,difference,+0.6,+0.6,0.6120212665,0.6,,yes,
 rq11.s033.0,RQ1.1,part:S5.1,supplement,count,17,17,17,17,,yes,
 rq11.s033.1,RQ1.1,part:S5.1,supplement,count,16,16,16,16,,yes,
@@ -86,8 +88,6 @@ rq11.s034.1,RQ1.1,sec:rq11,article,percentage,63.8,63.8,63.76017765,63.8,,yes,
 rq11.s034.2,RQ1.1,sec:rq11,article,percentage,35.2,35.2,35.21243523,35.2,,yes,
 rq11.s035.0,RQ1.1,sec:rq11,article,difference,28.5,28.5,28.54774241,28.5,,yes,
 rq11.s035.1,RQ1.1,sec:rq11,article,p value,0.003,0.003,0.002525252525,0.003,,yes,
-rq11.s036.0,RQ1.1,part:S5.1,supplement,not a result,one,one,,,,not a result,restates in words a result that is checked where its value is given
-rq11.s036.1,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,restates in words a result that is checked where its value is given
 rq11.s037.0,RQ1.1,part:S5.1,supplement,difference,10.1,10.1,10.08882309,10.1,,yes,
 rq11.s037.1,RQ1.1,part:S5.1,supplement,count,35,35,35,35,,yes,
 rq11.s037.2,RQ1.1,part:S5.1,supplement,count,49,49,49,49,,yes,
@@ -115,25 +115,25 @@ rq11.s045.1,RQ1.1,part:S5.1,supplement,correlation,0.90,0.90,0.9047619048,0.90,,
 rq11.s045.2,RQ1.1,part:S5.1,supplement,count,twelve,twelve,12,12,,yes,
 rq11.s045.3,RQ1.1,part:S5.1,supplement,correlation,0.36,0.36,0.3636363636,0.36,,yes,
 rq11.s045.4,RQ1.1,part:S5.1,supplement,correlation,0.34,0.34,0.3439179697,0.34,,yes,
-rq11.s046.0,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq11.s049.0,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+rq11.s046.0,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+rq11.s049.0,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.s050.0,RQ1.1,sec:rq11,article,count,18,18,18,18,,yes,
 rq11.s050.1,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
 rq11.s050.2,RQ1.1,sec:rq11,article,difference,1.2,1.2,1.191709845,1.2,,yes,
 rq11.s050.3,RQ1.1,sec:rq11,article,difference,5.1,5.1,5.077720207,5.1,,yes,
-rq11.s051.0,RQ1.1,sec:rq11,article,count,83,83,83,83,,yes,
-rq11.s051.1,RQ1.1,sec:rq11,article,count,28,28,28,28,,yes,
-rq11.s051.2,RQ1.1,sec:rq11,article,denominator,five,five,5,5,,yes,
+rq11.s051.0,RQ1.1,part:S5.1,supplement,count,83,83,83,83,,yes,
+rq11.s051.1,RQ1.1,part:S5.1,supplement,count,28,28,28,28,,yes,
+rq11.s051.2,RQ1.1,part:S5.1,supplement,denominator,five,five,5,5,,yes,
 rq11.s052.0,RQ1.1,sec:rq11,article,difference,15.9,15.9,15.90673575,15.9,,yes,
 rq11.s053.0,RQ1.1,sec:rq11,article,rank,17,17,17,17,,yes,
 rq11.s053.1,RQ1.1,sec:rq11,article,rank,15,15,15,15,,yes,
 rq11.s054.0,RQ1.1,sec:rq11,article,count,"28,426","28,426",28426,28426,,yes,
 rq11.s055.0,RQ1.1,sec:rq11,article,count,"3,800","3,800",3800,3800,,yes,
 rq11.s055.1,RQ1.1,sec:rq11,article,percentage,13.4,13.4,13.36804334,13.4,,yes,
-rq11.s056.0,RQ1.1,sec:rq11,article,percentage,21.2,21.2,21.16776316,21.2,,yes,
-rq11.s056.1,RQ1.1,sec:rq11,article,percentage,11.2,11.2,11.24586056,11.2,,yes,
-rq11.s056.2,RQ1.1,sec:rq11,article,percentage,4.2,4.2,4.234297812,4.2,,yes,
-rq11.s056.3,RQ1.1,sec:rq11,article,percentage,31.7,31.7,31.74603175,31.7,,yes,
+rq11.s056.0,RQ1.1,part:S5.1,supplement,percentage,21.2,21.2,21.16776316,21.2,,yes,
+rq11.s056.1,RQ1.1,part:S5.1,supplement,percentage,11.2,11.2,11.24586056,11.2,,yes,
+rq11.s056.2,RQ1.1,part:S5.1,supplement,percentage,4.2,4.2,4.234297812,4.2,,yes,
+rq11.s056.3,RQ1.1,part:S5.1,supplement,percentage,31.7,31.7,31.74603175,31.7,,yes,
 rq11.s057.0,RQ1.1,sec:rq11,article,count,"2,753","2,753",2753,2753,,yes,
 rq11.s057.1,RQ1.1,sec:rq11,article,count,"3,800","3,800",3800,3800,,yes,
 rq11.s057.2,RQ1.1,sec:rq11,article,count,"1,047","1,047",1047,1047,,yes,
@@ -149,7 +149,6 @@ rq11.s061.0,RQ1.1,sec:rq11,article,percentage,56.25,56.25,56.25,56.25,,yes,
 rq11.s061.1,RQ1.1,sec:rq11,article,percentage,59.93,59.93,59.93,59.93,,yes,
 rq11.s062.0,RQ1.1,sec:rq11,article,difference,3.7,3.7,3.6801,3.7,,yes,
 rq11.s062.1,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq11.s063.0,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.s064.0,RQ1.1,part:S5.1,supplement,percentage,80.94,80.94,80.94,80.94,,yes,
 rq11.s064.1,RQ1.1,part:S5.1,supplement,percentage,83.47,83.47,83.47,83.47,,yes,
 rq11.s064.2,RQ1.1,part:S5.1,supplement,percentage,33.53,33.53,33.53,33.53,,yes,
@@ -205,10 +204,6 @@ rq11.s083.0,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,desi
 rq11.s083.1,RQ1.1,part:S5.1,supplement,count,30,30,30,30,,yes,
 rq11.s084.0,RQ1.1,part:S5.1,supplement,percentage,85,85,85.2,85,85.2,yes,
 rq11.s084.1,RQ1.1,part:S5.1,supplement,percentage,91,91,91.3,91,91.3,yes,
-rq11.pfdist.0,RQ1.1,part:S5.1,supplement,count,46,46,46,46,46,yes,
-rq11.pfdist.1,RQ1.1,part:S5.1,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-rq11.pfdist.2,RQ1.1,part:S5.1,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-rq11.pfdist.3,RQ1.1,part:S5.1,supplement,difference,1.2,1.2,1.175,1.2,,yes,
 rq11.s085.0,RQ1.1,part:S5.1,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.s085.1,RQ1.1,part:S5.1,supplement,count,12,12,12,12,,yes,
 rq11.s085.2,RQ1.1,part:S5.1,supplement,count,80,80,80,80,,yes,
@@ -274,8 +269,8 @@ rq12.s013.3,RQ1.2,part:S5.1,supplement,mean or other value,35.5,35.5,35.4681,35.
 rq12.s013.4,RQ1.2,part:S5.1,supplement,not a result,100,100,,,,not a result,design value of the study or of an analysis
 rq12.s013.5,RQ1.2,part:S5.1,supplement,mean or other value,0.3,0.3,0.2914,0.3,,yes,
 rq12.s013.6,RQ1.2,part:S5.1,supplement,mean or other value,3.4,3.4,3.4163,3.4,,yes,
-rq12.s014.0,RQ1.2,sec:rq12,article,mean or other value,4.28,4.28,4.276190385,4.28,,yes,
-rq12.s014.1,RQ1.2,sec:rq12,article,mean or other value,5.31,5.31,5.314958846,5.31,,yes,
+rq12.s014.0,RQ1.2,part:S5.1,supplement,mean or other value,4.28,4.28,4.276190385,4.28,,yes,
+rq12.s014.1,RQ1.2,part:S5.1,supplement,mean or other value,5.31,5.31,5.314958846,5.31,,yes,
 rq12.s015.0,RQ1.2,part:S5.1,supplement,mean or other value,12.0,12.0,12.0154,12.0,12.01538462,yes,
 rq12.s015.1,RQ1.2,part:S5.1,supplement,mean or other value,19.4,19.4,19.4308,19.4,19.43076923,yes,
 rq12.s016.0,RQ1.2,part:S5.1,supplement,count,77,77,77,77,,yes,
@@ -325,7 +320,6 @@ rq2.s008.2,RQ2,part:S5.2,supplement,interval bound,-1.13,-1.13,-1.126539728,-1.1
 rq2.s008.3,RQ2,part:S5.2,supplement,interval bound,+0.99,+0.99,0.9918469874,0.99,,yes,
 rq2.s009.0,RQ2,part:S5.2,supplement,count,18,18,18,18,,yes,
 rq2.s009.1,RQ2,part:S5.2,supplement,denominator,19,19,19,19,,yes,
-rq2.s010.0,RQ2,part:S5.2,supplement,not a result,two,two,,,,not a result,threshold or bound chosen in the text
 rq2.s011.0,RQ2,part:S5.2,supplement,not a result,Two,Two,,,,not a result,number word used as a determiner or in an idiom
 rq2.s012.0,RQ2,part:S5.2,supplement,difference,-0.20,-0.20,-0.2043753598,-0.20,,yes,
 rq2.s012.1,RQ2,part:S5.2,supplement,difference,+0.24,+0.24,0.2417962003,0.24,,yes,
@@ -390,8 +384,6 @@ rq2.s038.0,RQ2,part:S5.2,supplement,percentage,49.1,49.1,49.07,49.1,49.06735751,
 rq2.s038.1,RQ2,part:S5.2,supplement,percentage,46.8,46.8,46.79,46.8,46.78756477,yes,
 rq2.s038.2,RQ2,part:S5.2,supplement,percentage,45.5,45.5,45.54,45.5,45.54404145,yes,
 rq2.s038.3,RQ2,part:S5.2,supplement,percentage,45.1,45.1,45.08,45.1,45.07772021,yes,
-rq2.s039.0,RQ2,sec:rq2,article,difference,two,two,1.70984456,2,,yes,
-rq2.s039.1,RQ2,sec:rq2,article,difference,four,four,3.523316062,4,,yes,
 rq2.s041.0,RQ2,part:S5.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq2.s042.0,RQ2,part:S5.2,supplement,not a result,four,four,,,,not a result,design value of the study or of an analysis
 rq2.s042.1,RQ2,part:S5.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -459,13 +451,8 @@ rq2.s063.2,RQ2,sec:rq2,article,interval bound,+1.34,+1.34,1.3404,1.34,,yes,
 rq2.s065.0,RQ2,part:S5.2,supplement,denominator,seven,seven,7,7,,yes,
 rq2.s065.1,RQ2,part:S5.2,supplement,difference,+14.3,+14.3,14.2916,14.3,,yes,
 rq2.s065.2,RQ2,part:S5.2,supplement,difference,+17.2,+17.2,17.1985,17.2,,yes,
-rq2.s066.0,RQ2,sec:rq2,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 rq2.s067.0,RQ2,sec:rq2,article,count,11,11,11,11,,yes,
 rq2.s067.1,RQ2,sec:rq2,article,count,8,8,8,8,,yes,
-rq2.s068.0,RQ2,part:S5.2,supplement,difference,+7.8,+7.8,7.8059,7.8,,yes,
-rq2.s068.1,RQ2,part:S5.2,supplement,not a result,100,100,,,,not a result,design value of the study or of an analysis
-rq2.s068.2,RQ2,part:S5.2,supplement,difference,+7.1,+7.1,7.1472,7.1,,yes,
-rq2.s068.3,RQ2,part:S5.2,supplement,difference,-1.4,-1.4,-1.4206,-1.4,,yes,
 rq2.s069.0,RQ2,part:S5.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq2.s070.0,RQ2,part:S5.2,supplement,not a result,"1,000","1,000",,,,not a result,design value of the study or of an analysis
 rq2.s070.1,RQ2,part:S5.2,supplement,mean or other value,199.7,199.7,199.74413171654243,199.7,,yes,
@@ -489,42 +476,19 @@ rq31.s005.0,RQ3.1,sec:rq31,article,percentage,19.2,19.2,19.1710,19.2,,yes,
 rq31.s005.1,RQ3.1,sec:rq31,article,denominator,38,38,38,38,,yes,
 rq31.s005.2,RQ3.1,sec:rq31,article,percentage,11.1,11.1,11.1399,11.1,,yes,
 rq31.s005.3,RQ3.1,sec:rq31,article,denominator,14,14,14,14,,yes,
-rq31.s006.0,RQ3.1,part:S5.3,supplement,not a result,Two,Two,,,,not a result,number word used as a determiner or in an idiom
-rq31.s007.0,RQ3.1,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq31.s007.1,RQ3.1,part:S5.3,supplement,percentage,6.6,6.6,6.580310881,6.6,,yes,
-rq31.s007.2,RQ3.1,part:S5.3,supplement,denominator,52,52,52,52,,yes,
 rq31.s008.0,RQ3.1,sec:rq31,article,count,Five,Five,5,5,,yes,
 rq31.s008.1,RQ3.1,sec:rq31,article,not a result,25,25,,,,not a result,threshold or bound chosen in the text
 rq31.s008.2,RQ3.1,sec:rq31,article,count,five,five,5,5,,yes,
-rq31.s009.0,RQ3.1,sec:rq31,article,percentage,3.0,3.0,2.9675,3.0,,yes,
-rq31.s009.1,RQ3.1,sec:rq31,article,count,94,94,94,94,,yes,
-rq31.s009.2,RQ3.1,sec:rq31,article,not a result,90,90,,,,not a result,threshold or bound chosen in the text
-rq31.s009.3,RQ3.1,sec:rq31,article,percentage,8.3,8.3,8.2895,8.3,,yes,
-rq31.s009.4,RQ3.1,sec:rq31,article,count,40,40,40,40,,yes,
-rq31.s009.5,RQ3.1,sec:rq31,article,not a result,10,10,,,,not a result,threshold or bound chosen in the text
-rq31.s010.0,RQ3.1,sec:rq31,article,not a result,10,10,,,,not a result,threshold or bound chosen in the text
-rq31.s010.1,RQ3.1,sec:rq31,article,not a result,60,60,,,,not a result,threshold or bound chosen in the text
-rq31.s010.2,RQ3.1,sec:rq31,article,percentage,25.7,25.7,25.6966,25.7,,yes,
-rq31.s010.3,RQ3.1,sec:rq31,article,percentage,32.8,32.8,32.8421,32.8,,yes,
-rq31.s010.4,RQ3.1,sec:rq31,article,not a result,ten,ten,,,,not a result,threshold or bound chosen in the text
 rq31.s011.0,RQ3.1,sec:rq31,article,denominator,386,386,386,386,,yes,
-rq31.s012.0,RQ3.1,part:S5.3,supplement,count,29,29,29,29,,yes,
 rq31.s013.0,RQ3.1,sec:rq31,article,count,118,118,118,118,,yes,
 rq31.s013.1,RQ3.1,sec:rq31,article,count,106,106,106,106,,yes,
 rq31.s013.2,RQ3.1,sec:rq31,article,count,95,95,95,95,,yes,
 rq31.s014.0,RQ3.1,sec:rq31,article,not a result,0,0,,,,not a result,design value of the study or of an analysis
-rq31.s015.0,RQ3.1,part:S5.3,supplement,not a result,two,two,,,,not a result,design value of the study or of an analysis
-rq31.s015.1,RQ3.1,part:S5.3,supplement,count,13,13,13,13,,yes,
-rq31.s015.2,RQ3.1,part:S5.3,supplement,count,39,39,39,39,,yes,
 rq31.s016.0,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
-rq31.s017.0,RQ3.1,part:S5.3,supplement,count,14,14,14,14,,yes,
-rq31.s017.1,RQ3.1,part:S5.3,supplement,not a result,10,10,,,,not a result,threshold or bound chosen in the text
 rq31.s018.0,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 rq31.s018.1,RQ3.1,sec:rq31,article,difference,2.5,2.5,2.4870,2.5,,yes,
 rq31.s018.2,RQ3.1,sec:rq31,article,not a result,four,four,,,,not a result,number word used as a determiner or in an idiom
 rq31.s018.3,RQ3.1,sec:rq31,article,difference,3.1,3.1,3.1088,3.1,,yes,
-rq31.s019.0,RQ3.1,part:S5.3,supplement,difference,1.6,1.6,1.5751,1.6,,yes,
-rq31.s019.1,RQ3.1,part:S5.3,supplement,denominator,five,five,5,5,,yes,
 rq31.s020.0,RQ3.1,sec:rq31,article,denominator,19,19,19,19,,yes,
 rq31.s020.1,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 rq31.s020.2,RQ3.1,sec:rq31,article,correlation,0.98,0.98,0.979025,0.98,,yes,
@@ -559,7 +523,6 @@ rq31.s025.9,RQ3.1,part:S5.3,supplement,interval bound,31.1,31.1,31.06,31.1,,yes,
 rq31.s025.10,RQ3.1,part:S5.3,supplement,variance estimate,15.3,15.3,15.33,15.3,,yes,
 rq31.s025.11,RQ3.1,part:S5.3,supplement,interval bound,14.2,14.2,14.21,14.2,,yes,
 rq31.s025.12,RQ3.1,part:S5.3,supplement,interval bound,16.5,16.5,16.50,16.5,,yes,
-rq31.s026.0,RQ3.1,part:S5.3,supplement,denominator,19,19,19,19,,yes,
 rq31.s027.0,RQ3.1,sec:rq31,article,standard error,0.98,0.98,0.981,0.98,,yes,
 rq31.s027.1,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 rq31.s027.2,RQ3.1,sec:rq31,article,standard error,0.44,0.44,0.439,0.44,,yes,
@@ -676,11 +639,6 @@ rq32.s015.0,RQ3.2,sec:rq32,article,count,11,11,11,11,,yes,
 rq32.s015.1,RQ3.2,sec:rq32,article,denominator,14,14,14,14,,yes,
 rq32.s015.2,RQ3.2,sec:rq32,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq32.s017.0,RQ3.2,sec:rq32,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq32.s018.0,RQ3.2,part:S5.3,supplement,not a result,One,One,,,,not a result,number word used as a determiner or in an idiom
-rq32.s019.0,RQ3.2,part:S5.3,supplement,mean or other value,148,148,147.6540541,148,,yes,
-rq32.s019.1,RQ3.2,part:S5.3,supplement,denominator,185,185,185,185,,yes,
-rq32.s019.2,RQ3.2,part:S5.3,supplement,mean or other value,268,268,267.7491892,268,,yes,
-rq32.s020.0,RQ3.2,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq41.s000.0,RQ4.1,sec:rq41,article,percentage,84.1,84.1,84.11379801,84.1,,yes,
 rq41.s000.1,RQ4.1,sec:rq41,article,percentage,37.7,37.7,37.73762765,37.7,,yes,
 rq41.s001.0,RQ4.1,sec:rq41,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -745,8 +703,6 @@ rq41.s020.5,RQ4.1,part:S5.4,supplement,mean or other value,100,100,100.40,100,,y
 rq41.s020.6,RQ4.1,part:S5.4,supplement,not a result,50,50,,,,not a result,design value of the study or of an analysis
 rq41.s020.7,RQ4.1,part:S5.4,supplement,count,24,24,24,24,,yes,
 rq41.s020.8,RQ4.1,part:S5.4,supplement,count,38,38,38,38,,yes,
-rq41.s021.0,RQ4.1,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq41.s021.1,RQ4.1,part:S5.4,supplement,correlation,0.89,0.89,0.888235,0.89,,yes,
 rq41.s024.0,RQ4.1,part:S5.4,supplement,count,62,62,62,62,,yes,
 rq41.s024.1,RQ4.1,part:S5.4,supplement,not a result,80,80,,,,not a result,design value of the study or of an analysis
 rq41.s025.0,RQ4.1,sec:rq41,article,percentage,32.0,32.0,32.020374,32.0,,yes,
@@ -769,11 +725,6 @@ rq41.s029.2,RQ4.1,part:S5.4,supplement,interval bound,-1.8,-1.8,-1.762443,-1.8,,
 rq41.s030.0,RQ4.1,part:S5.4,supplement,count,62,62,62,62,,yes,
 rq41.s030.1,RQ4.1,part:S5.4,supplement,count,49,49,49,49,,yes,
 rq41.s030.2,RQ4.1,part:S5.4,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
-rq41.s031.0,RQ4.1,part:S5.4,supplement,count,"3,719","3,719",3719,3719,,yes,
-rq41.s031.1,RQ4.1,part:S5.4,supplement,count,62,62,62,62,,yes,
-rq41.s032.0,RQ4.1,part:S5.4,supplement,count,"3,011","3,011",3011,3011,,yes,
-rq41.s032.1,RQ4.1,part:S5.4,supplement,count,579,579,579,579,,yes,
-rq41.s032.2,RQ4.1,part:S5.4,supplement,percentage,19.2,19.2,19.2295,19.2,,yes,
 rq41.s033.0,RQ4.1,part:S5.4,supplement,count,62,62,62,62,,yes,
 rq41.s033.1,RQ4.1,part:S5.4,supplement,not a result,two,two,,,,not a result,design value of the study or of an analysis
 rq41.s034.0,RQ4.1,part:S5.4,supplement,not a result,One,One,,,,not a result,number word used as a determiner or in an idiom
@@ -880,10 +831,6 @@ rq42.s010.0,RQ4.2,sec:rq42,article,denominator,19,19,19,19,,yes,
 rq42.s011.0,RQ4.2,sec:rq42,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq42.s011.1,RQ4.2,sec:rq42,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq42.s012.0,RQ4.2,sec:rq42,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-rq42.s014.0,RQ4.2,part:S5.4,supplement,rank,fourth,fourth,4,4,,yes,
-rq42.s014.1,RQ4.2,part:S5.4,supplement,rank,fourteenth,fourteenth,14,14,,yes,
-rq42.s014.2,RQ4.2,part:S5.4,supplement,rank,twelfth,twelfth,12,12,,yes,
-rq42.s014.3,RQ4.2,part:S5.4,supplement,rank,fifth,fifth,5,5,,yes,
 rq42.s015.0,RQ4.2,sec:rq42,article,denominator,19,19,19,19,,yes,
 rq42.s015.1,RQ4.2,sec:rq42,article,difference,22,22,21.95767196,22,,yes,
 rq42.s017.0,RQ4.2,sec:rq42,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -931,10 +878,6 @@ rq42.s025.13,RQ4.2,part:S5.4,supplement,mean or other value,134,134,134.000000,1
 rq42.s025.14,RQ4.2,part:S5.4,supplement,mean or other value,140,140,140.000000,140,,yes,
 rq42.s025.15,RQ4.2,part:S5.4,supplement,count,67,67,67,67,,yes,
 rq42.s025.16,RQ4.2,part:S5.4,supplement,not a result,95,95,,,,not a result,design value of the study or of an analysis
-rq42.s026.0,RQ4.2,part:S5.4,supplement,denominator,164,164,164,164,,yes,
-rq42.s026.1,RQ4.2,part:S5.4,supplement,mean or other value,31,31,30.783000,31,,yes,
-rq42.s026.2,RQ4.2,part:S5.4,supplement,mean or other value,16,16,16.000000,16,,yes,
-rq42.s026.3,RQ4.2,part:S5.4,supplement,mean or other value,44,44,44.000000,44,,yes,
 rq42.s027.0,RQ4.2,part:S5.4,supplement,not a result,one,one,,,,not a result,design value of the study or of an analysis
 rq42.s027.1,RQ4.2,part:S5.4,supplement,count,61,61,61,61,61,yes,
 rq42.s027.2,RQ4.2,part:S5.4,supplement,count,65,65,65,65,65,yes,
@@ -960,6 +903,8 @@ cap.tab_correctness.s001.0,Caption tab:correctness,tab:correctness,article,not a
 cap.tab_correctness.s003.0,Caption tab:correctness,tab:correctness,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 cap.tab_ranks.s000.0,Caption tab:ranks,tab:ranks,article,denominator,386,386,386,386,,yes,
 cap.tab_ranks.s001.0,Caption tab:ranks,tab:ranks,article,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
+r5.cap.tab_ranks.container,Caption tab:ranks,tab:ranks,article,difference,0.26,0.26,0.2590673575129543,0.26,0.2590673575129543,yes,
+r5.cap.tab_ranks.level,Caption tab:ranks,tab:ranks,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 cap.fig_categories.s000.0,Caption fig:categories,fig:categories,supplement,denominator,five,five,5,5,,yes,
 cap.fig_categories.s001.0,Caption fig:categories,fig:categories,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 cap.fig_categories.s001.1,Caption fig:categories,fig:categories,supplement,count,13,13,13,13,,yes,
@@ -984,7 +929,6 @@ cap.tab_reliability.s000.1,Caption tab:reliability,tab:reliability,article,denom
 cap.tab_reliability.s001.0,Caption tab:reliability,sec:rq31,article,not a result,5,5,,,,not a result,"part of a name, a label or a reference"
 cap.tab_reliability.s001.1,Caption tab:reliability,sec:rq31,article,denominator,five,five,5,5,,yes,
 cap.tab_reliability.s002.0,Caption tab:reliability,sec:rq31,article,denominator,five,five,5,5,,yes,
-cap.tab_reliability.s003.0,Caption tab:reliability,part:S5.3,supplement,denominator,five,five,5,5,,yes,
 cap.fig_stability.s000.0,Caption fig:stability,fig:stability,article,denominator,386,386,386,386,,yes,
 cap.fig_stability.s001.0,Caption fig:stability,fig:stability,article,denominator,five,five,5,5,,yes,
 cap.fig_stability.s001.1,Caption fig:stability,fig:stability,article,denominator,five,five,5,5,,yes,
@@ -1041,7 +985,6 @@ abstract.s003.1,abstract,abstract,article,percentage,83.8,83.8,83.78,83.8,,yes,
 abstract.s003.2,abstract,abstract,article,denominator,386,386,386,386,,yes,
 abstract.s004.0,abstract,abstract,article,percentage,37.7,37.7,37.73762765,37.7,,yes,
 abstract.s004.1,abstract,abstract,article,percentage,84.1,84.1,84.11379801,84.1,,yes,
-abstract.s005.0,abstract,abstract,article,denominator,52,52,52,52,,yes,
 abstract.s005.1,abstract,abstract,article,percentage,13.5,13.5,13.47150259,13.5,,yes,
 abstract.s006.0,abstract,abstract,article,difference,-0.06,-0.06,-0.063,-0.06,,yes,
 abstract.s006.1,abstract,abstract,article,not a result,90,90,,,,not a result,"confidence level, checked with the interval bounds beside it"
@@ -1089,8 +1032,6 @@ protocol.s051.0,sec:protocol,part:S4.3,supplement,count,27,27,27,27,,yes,
 protocol.s051.1,sec:protocol,part:S4.3,supplement,count,22,22,22,22,,yes,
 protocol.s051.3,sec:protocol,part:S4.3,supplement,count,22,22,22,22,,yes,
 protocol.s051.sec19,sec:protocol,part:S4.3,supplement,count,19,19,19,19,,yes,
-protocol.s057.0,sec:protocol,part:S4.3,supplement,count,58,58,58,58,,yes,
-protocol.s057.1,sec:protocol,part:S4.3,supplement,denominator,"100,360","100,360",100360,100360,,yes,
 protocol.s058.0,sec:protocol,part:S4.3,supplement,count,"1,983","1,983",1983,1983,,yes,
 protocol.s058.1,sec:protocol,part:S4.3,supplement,count,"1,063","1,063",1063,1063,,yes,
 protocol.s058.2,sec:protocol,part:S4.3,supplement,count,920,920,920,920,,yes,
@@ -1119,9 +1060,6 @@ runs.s005.0,sec:runs,part:S4.5,supplement,count,137,137,137,137,,yes,
 runs.s005.1,sec:runs,part:S4.5,supplement,count,53,53,53,53,,yes,
 runs.s005.2,sec:runs,part:S4.5,supplement,count,60,60,60,60,,yes,
 runs.s005.3,sec:runs,part:S4.5,supplement,count,126,126,126,126,,yes,
-grading.s001.0,sec:grading,part:S4.4,supplement,denominator,"100,360","100,360",100360,100360,,yes,
-grading.s001.1,sec:grading,part:S4.4,supplement,denominator,"100,302","100,302",100302,100302,,yes,
-grading.s001.2,sec:grading,part:S4.4,supplement,denominator,58,58,58,58,,yes,
 grading.s003.2,sec:grading,sec:grading,article,denominator,"100,302","100,302",100302,100302,,yes,
 grading.s015.3,sec:grading,sec:grading,article,denominator,26,26,26,26,,yes,
 grading.s020.0,sec:grading,part:S4.4,supplement,count,"3,047","3,047",3047,3047,,yes,
@@ -1156,7 +1094,6 @@ discussion.s040.3,sec:discussion,tab:sources,article,difference,0.8,0.8,0.83,0.8
 discussion.s041.0,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,threshold or bound chosen in the text
 discussion.s041.1,sec:discussion,sec:discussion,article,count,11,11,11,11,,yes,
 discussion.s041.2,sec:discussion,sec:discussion,article,count,14,14,14,14,,yes,
-discussion.s041.3,sec:discussion,sec:discussion,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 discussion.s042.1,sec:discussion,sec:discussion,article,difference,3.9,3.9,-3.89,3.9,,yes,
 discussion.s042.3,sec:discussion,sec:discussion,article,count,14,14,14,14,,yes,
 discussion.s043.0,sec:discussion,sec:discussion,article,correlation,0.74,0.74,0.740,0.74,,yes,
@@ -1205,7 +1142,6 @@ threats.chain.0,sec:threats,sec:threats,article,not a result,15,15,,,,not a resu
 threats.s074.2,sec:threats,sec:threats,article,count,nine,nine,9,9,,yes,
 threats.s077.0,sec:threats,sec:threats,article,denominator,19,19,19,19,,yes,
 threats.sel1.0,sec:threats,sec:threats,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-threats.xb1.0,sec:threats,sec:threats,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
 threats.art1.0,sec:threats,sec:threats,article,not a result,Three,Three,,,,not a result,number word used as a determiner or in an idiom
 threats.art2.0,sec:threats,sec:threats,article,count,518,518,518,518,518,yes,
 threats.art2.1,sec:threats,sec:threats,article,count,465,465,465,465,465,yes,
@@ -1474,96 +1410,245 @@ t12.qwen35-397b.rank,Table tab:ranks,tab:ranks,article,rank,2,2,2,2,,yes,
 t12.qwen35-397b.rank_low,Table tab:ranks,tab:ranks,article,rank,1,1,1,1,,yes,
 t12.qwen35-397b.rank_high,Table tab:ranks,tab:ranks,article,rank,3,3,3,3,,yes,
 t12.qwen35-397b.first,Table tab:ranks,tab:ranks,article,percentage,17.2,17.2,17.15,17.2,,yes,source is stored rounded and ends in 5 one place below the printed precision
+t12.qwen35-397b.diff_next,Table tab:ranks,tab:ranks,article,difference,2.0,2.0,2.0207253886010363,2.0,,yes,
+t12.qwen35-397b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-0.9,-0.9,-0.9326424870466321,-0.9,,yes,
+t12.qwen35-397b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+5.0,+5.0,4.974093264248705,5.0,,yes,
+t12.qwen35-397b.hplus,Table tab:ranks,tab:ranks,article,percentage,77.4,77.4,77.40932642487046,77.4,77.40932642487046,yes,
+t12.qwen35-397b.drop,Table tab:ranks,tab:ranks,article,difference,5.0,5.0,4.974093264248722,5.0,,yes,
+t12.qwen35-397b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,3.4,3.4,3.3678756476683938,3.4,,yes,
+t12.qwen35-397b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.7,6.7,6.7357512953367875,6.7,,yes,
+t12.qwen35-397b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,2,2,2,2,,yes,
 t12.deepseek-v4-pro.pass,Table tab:ranks,tab:ranks,article,percentage,80.4,80.4,80.36,80.4,80.3626943,yes,
 t12.deepseek-v4-pro.rank,Table tab:ranks,tab:ranks,article,rank,3,3,3,3,,yes,
 t12.deepseek-v4-pro.rank_low,Table tab:ranks,tab:ranks,article,rank,2,2,2,2,,yes,
 t12.deepseek-v4-pro.rank_high,Table tab:ranks,tab:ranks,article,rank,4,4,4,4,,yes,
 t12.deepseek-v4-pro.first,Table tab:ranks,tab:ranks,article,percentage,0.9,0.9,0.90,0.9,,yes,
+t12.deepseek-v4-pro.diff_next,Table tab:ranks,tab:ranks,article,difference,1.2,1.2,1.1917098445595855,1.2,,yes,
+t12.deepseek-v4-pro.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.7,-1.7,-1.6580310880829017,-1.7,,yes,
+t12.deepseek-v4-pro.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.0,+4.0,4.041450777202073,4.0,,yes,
+t12.deepseek-v4-pro.hplus,Table tab:ranks,tab:ranks,article,percentage,75.9,75.9,75.90673575129534,75.9,75.90673575129534,yes,
+t12.deepseek-v4-pro.drop,Table tab:ranks,tab:ranks,article,difference,4.5,4.5,4.507772020725383,4.5,,yes,
+t12.deepseek-v4-pro.drop_low,Table tab:ranks,tab:ranks,article,interval bound,2.9,2.9,2.901554404145078,2.9,,yes,
+t12.deepseek-v4-pro.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.3,6.3,6.269430051813472,6.3,,yes,
+t12.deepseek-v4-pro.rank_hplus,Table tab:ranks,tab:ranks,article,rank,3,3,3,3,,yes,
 t12.gpt-oss-120b.pass,Table tab:ranks,tab:ranks,article,percentage,79.2,79.2,79.17,79.2,79.17098446,yes,
 t12.gpt-oss-120b.rank,Table tab:ranks,tab:ranks,article,rank,4,4,4,4,,yes,
 t12.gpt-oss-120b.rank_low,Table tab:ranks,tab:ranks,article,rank,3,3,3,3,,yes,
 t12.gpt-oss-120b.rank_high,Table tab:ranks,tab:ranks,article,rank,5,5,5,5,,yes,
 t12.gpt-oss-120b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.gpt-oss-120b.diff_next,Table tab:ranks,tab:ranks,article,difference,1.0,1.0,1.0362694300518134,1.0,,yes,
+t12.gpt-oss-120b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.8,-1.8,-1.7629533678756464,-1.8,,yes,
+t12.gpt-oss-120b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+3.9,+3.9,3.8860103626943,3.9,,yes,
+t12.gpt-oss-120b.hplus,Table tab:ranks,tab:ranks,article,percentage,75.0,75.0,75.02590673575129,75.0,75.02590673575129,yes,
+t12.gpt-oss-120b.drop,Table tab:ranks,tab:ranks,article,difference,4.1,4.1,4.145077720207254,4.1,,yes,
+t12.gpt-oss-120b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,2.6,2.6,2.6424870466321244,2.6,,yes,
+t12.gpt-oss-120b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,5.8,5.8,5.803108808290156,5.8,,yes,
+t12.gpt-oss-120b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,4,4,4,4,,yes,
 t12.deepseek-v4-flash.pass,Table tab:ranks,tab:ranks,article,percentage,78.1,78.1,78.13,78.1,78.13471503,yes,
 t12.deepseek-v4-flash.rank,Table tab:ranks,tab:ranks,article,rank,5,5,5,5,,yes,
 t12.deepseek-v4-flash.rank_low,Table tab:ranks,tab:ranks,article,rank,3,3,3,3,,yes,
 t12.deepseek-v4-flash.rank_high,Table tab:ranks,tab:ranks,article,rank,5,5,5,5,,yes,
 t12.deepseek-v4-flash.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.deepseek-v4-flash.diff_next,Table tab:ranks,tab:ranks,article,difference,4.3,4.3,4.300518134715025,4.3,,yes,
+t12.deepseek-v4-flash.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,+1.5,+1.5,1.4507772020725387,1.5,,yes,
+t12.deepseek-v4-flash.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+7.2,+7.2,7.150259067357513,7.2,,yes,
+t12.deepseek-v4-flash.hplus,Table tab:ranks,tab:ranks,article,percentage,73.4,73.4,73.41968911917098,73.4,73.41968911917098,yes,
+t12.deepseek-v4-flash.drop,Table tab:ranks,tab:ranks,article,difference,4.8,4.8,4.766839378238345,4.8,,yes,
+t12.deepseek-v4-flash.drop_low,Table tab:ranks,tab:ranks,article,interval bound,3.2,3.2,3.2124352331606216,3.2,,yes,
+t12.deepseek-v4-flash.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.4,6.4,6.373056994818653,6.4,,yes,
+t12.deepseek-v4-flash.rank_hplus,Table tab:ranks,tab:ranks,article,rank,5,5,5,5,,yes,
 t12.qwen3-coder-480b.pass,Table tab:ranks,tab:ranks,article,percentage,70.8,70.8,70.83,70.8,70.82901554,yes,
 t12.qwen3-coder-480b.rank,Table tab:ranks,tab:ranks,article,rank,7,7,7,7,,yes,
 t12.qwen3-coder-480b.rank_low,Table tab:ranks,tab:ranks,article,rank,6,6,6,6,,yes,
 t12.qwen3-coder-480b.rank_high,Table tab:ranks,tab:ranks,article,rank,9,9,9,9,,yes,
 t12.qwen3-coder-480b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.qwen3-coder-480b.diff_next,Table tab:ranks,tab:ranks,article,difference,1.1,1.1,1.088082901554404,1.1,,yes,
+t12.qwen3-coder-480b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.9,-1.9,-1.8652849740932642,-1.9,,yes,
+t12.qwen3-coder-480b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.1,+4.1,4.1450777202072535,4.1,,yes,
+t12.qwen3-coder-480b.hplus,Table tab:ranks,tab:ranks,article,percentage,64.0,64.0,63.98963730569949,64.0,63.98963730569949,yes,
+t12.qwen3-coder-480b.drop,Table tab:ranks,tab:ranks,article,difference,7.0,7.0,6.99481865284973,7.0,,yes,
+t12.qwen3-coder-480b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,5.2,5.2,5.181347150259067,5.2,,yes,
+t12.qwen3-coder-480b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,9.0,9.0,8.963730569948186,9.0,,yes,
+t12.qwen3-coder-480b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,8,8,8,8,,yes,
 t12.mistral-large-2512.pass,Table tab:ranks,tab:ranks,article,percentage,68.0,68.0,68.03,68.0,68.03108808,yes,
 t12.mistral-large-2512.rank,Table tab:ranks,tab:ranks,article,rank,10,10,10,10,,yes,
 t12.mistral-large-2512.rank_low,Table tab:ranks,tab:ranks,article,rank,8,8,8,8,,yes,
 t12.mistral-large-2512.rank_high,Table tab:ranks,tab:ranks,article,rank,10,10,10,10,,yes,
 t12.mistral-large-2512.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.mistral-large-2512.diff_next,Table tab:ranks,tab:ranks,article,difference,10.0,10.0,10.0,10.0,,yes,
+t12.mistral-large-2512.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,+6.4,+6.4,6.373056994818653,6.4,,yes,
+t12.mistral-large-2512.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+13.7,+13.7,13.730569948186528,13.7,,yes,
+t12.mistral-large-2512.hplus,Table tab:ranks,tab:ranks,article,percentage,59.8,59.8,59.84455958549223,59.8,59.84455958549223,yes,
+t12.mistral-large-2512.drop,Table tab:ranks,tab:ranks,article,difference,8.4,8.4,8.393782383419698,8.4,,yes,
+t12.mistral-large-2512.drop_low,Table tab:ranks,tab:ranks,article,interval bound,6.2,6.2,6.216321243523317,6.2,,yes,
+t12.mistral-large-2512.drop_high,Table tab:ranks,tab:ranks,article,interval bound,10.8,10.8,10.77720207253886,10.8,,yes,
+t12.mistral-large-2512.rank_hplus,Table tab:ranks,tab:ranks,article,rank,10,10,10,10,,yes,
 t12.llama4-maverick.pass,Table tab:ranks,tab:ranks,article,percentage,58.0,58.0,58.03,58.0,58.03108808,yes,
 t12.llama4-maverick.rank,Table tab:ranks,tab:ranks,article,rank,11,11,11,11,,yes,
 t12.llama4-maverick.rank_low,Table tab:ranks,tab:ranks,article,rank,11,11,11,11,,yes,
 t12.llama4-maverick.rank_high,Table tab:ranks,tab:ranks,article,rank,12,12,12,12,,yes,
 t12.llama4-maverick.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.llama4-maverick.diff_next,Table tab:ranks,tab:ranks,article,difference,3.6,3.6,3.626943005181347,3.6,,yes,
+t12.llama4-maverick.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-0.2,-0.2,-0.2072538860103627,-0.2,,yes,
+t12.llama4-maverick.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+7.4,+7.4,7.409326424870466,7.4,,yes,
+t12.llama4-maverick.hplus,Table tab:ranks,tab:ranks,article,percentage,48.0,48.0,47.979274611398964,48.0,47.979274611398964,yes,
+t12.llama4-maverick.drop,Table tab:ranks,tab:ranks,article,difference,10.1,10.1,10.051813471502584,10.1,,yes,
+t12.llama4-maverick.drop_low,Table tab:ranks,tab:ranks,article,interval bound,7.5,7.5,7.461139896373057,7.5,,yes,
+t12.llama4-maverick.drop_high,Table tab:ranks,tab:ranks,article,interval bound,13.0,13.0,12.953367875647668,13.0,,yes,
+t12.llama4-maverick.rank_hplus,Table tab:ranks,tab:ranks,article,rank,12,12,12,12,,yes,
 t12.gemma4-31b.pass,Table tab:ranks,tab:ranks,article,percentage,83.8,83.8,83.78,83.8,83.78238342,yes,
 t12.gemma4-31b.rank,Table tab:ranks,tab:ranks,article,rank,1,1,1,1,,yes,
 t12.gemma4-31b.rank_low,Table tab:ranks,tab:ranks,article,rank,1,1,1,1,,yes,
 t12.gemma4-31b.rank_high,Table tab:ranks,tab:ranks,article,rank,2,2,2,2,,yes,
 t12.gemma4-31b.first,Table tab:ranks,tab:ranks,article,percentage,81.1,81.1,81.10,81.1,,yes,
+t12.gemma4-31b.diff_next,Table tab:ranks,tab:ranks,article,difference,1.4,1.4,1.3989637305699483,1.4,,yes,
+t12.gemma4-31b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.6,-1.6,-1.5544041450777202,-1.6,,yes,
+t12.gemma4-31b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.2,+4.2,4.248704663212435,4.2,,yes,
+t12.gemma4-31b.hplus,Table tab:ranks,tab:ranks,article,percentage,79.7,79.7,79.74093264248705,79.7,79.74093264248705,yes,
+t12.gemma4-31b.drop,Table tab:ranks,tab:ranks,article,difference,4.0,4.0,4.041450777202073,4.0,,yes,
+t12.gemma4-31b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,2.3,2.3,2.33160621761658,2.3,,yes,
+t12.gemma4-31b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.0,6.0,5.958549222797927,6.0,,yes,
+t12.gemma4-31b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,1,1,1,1,,yes,
 t12.qwen36-35b.pass,Table tab:ranks,tab:ranks,article,percentage,73.8,73.8,73.83,73.8,73.83419689,yes,
 t12.qwen36-35b.rank,Table tab:ranks,tab:ranks,article,rank,6,6,6,6,,yes,
 t12.qwen36-35b.rank_low,Table tab:ranks,tab:ranks,article,rank,6,6,6,6,,yes,
 t12.qwen36-35b.rank_high,Table tab:ranks,tab:ranks,article,rank,7,7,7,7,,yes,
 t12.qwen36-35b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.qwen36-35b.diff_next,Table tab:ranks,tab:ranks,article,difference,3.0,3.0,3.005181347150259,3.0,,yes,
+t12.qwen36-35b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-0.2,-0.2,-0.15544041450777202,-0.2,,yes,
+t12.qwen36-35b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+6.2,+6.2,6.16580310880829,6.2,,yes,
+t12.qwen36-35b.hplus,Table tab:ranks,tab:ranks,article,percentage,70.1,70.1,70.05181347150258,70.1,70.05181347150258,yes,
+t12.qwen36-35b.drop,Table tab:ranks,tab:ranks,article,difference,3.9,3.9,3.886010362694307,3.9,,yes,
+t12.qwen36-35b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,2.5,2.5,2.4870466321243523,2.5,,yes,
+t12.qwen36-35b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,5.4,5.4,5.38860103626943,5.4,,yes,
+t12.qwen36-35b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,6,6,6,6,,yes,
 t12.qwen3-coder-next.pass,Table tab:ranks,tab:ranks,article,percentage,69.7,69.7,69.74,69.7,69.74093264,yes,
 t12.qwen3-coder-next.rank,Table tab:ranks,tab:ranks,article,rank,8,8,8,8,,yes,
 t12.qwen3-coder-next.rank_low,Table tab:ranks,tab:ranks,article,rank,7,7,7,7,,yes,
 t12.qwen3-coder-next.rank_high,Table tab:ranks,tab:ranks,article,rank,10,10,10,10,,yes,
 t12.qwen3-coder-next.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.qwen3-coder-next.diff_next,Table tab:ranks,tab:ranks,article,difference,0.2,0.2,0.15544041450777202,0.2,,yes,
+t12.qwen3-coder-next.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-3.2,-3.2,-3.2124352331606216,-3.2,,yes,
+t12.qwen3-coder-next.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+3.6,+3.6,3.5751295336787563,3.6,,yes,
+t12.qwen3-coder-next.hplus,Table tab:ranks,tab:ranks,article,percentage,63.8,63.8,63.83419689119171,63.8,63.83419689119171,yes,
+t12.qwen3-coder-next.drop,Table tab:ranks,tab:ranks,article,difference,6.0,6.0,6.010362694300511,6.0,,yes,
+t12.qwen3-coder-next.drop_low,Table tab:ranks,tab:ranks,article,interval bound,4.1,4.1,4.0932642487046635,4.1,,yes,
+t12.qwen3-coder-next.drop_high,Table tab:ranks,tab:ranks,article,interval bound,8.1,8.1,8.082901554404145,8.1,,yes,
+t12.qwen3-coder-next.rank_hplus,Table tab:ranks,tab:ranks,article,rank,9,9,9,9,,yes,
 t12.gpt-oss-20b.pass,Table tab:ranks,tab:ranks,article,percentage,69.6,69.6,69.59,69.6,69.58549223,yes,
 t12.gpt-oss-20b.rank,Table tab:ranks,tab:ranks,article,rank,9,9,9,9,,yes,
 t12.gpt-oss-20b.rank_low,Table tab:ranks,tab:ranks,article,rank,7,7,7,7,,yes,
 t12.gpt-oss-20b.rank_high,Table tab:ranks,tab:ranks,article,rank,10,10,10,10,,yes,
 t12.gpt-oss-20b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.gpt-oss-20b.diff_next,Table tab:ranks,tab:ranks,article,difference,1.6,1.6,1.5544041450777202,1.6,,yes,
+t12.gpt-oss-20b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.9,-1.9,-1.8652849740932642,-1.9,,yes,
+t12.gpt-oss-20b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.9,+4.9,4.870466321243524,4.9,,yes,
+t12.gpt-oss-20b.hplus,Table tab:ranks,tab:ranks,article,percentage,64.8,64.8,64.81865284974093,64.8,64.81865284974093,yes,
+t12.gpt-oss-20b.drop,Table tab:ranks,tab:ranks,article,difference,4.9,4.9,4.870466321243526,4.9,,yes,
+t12.gpt-oss-20b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,3.4,3.4,3.3678756476683938,3.4,,yes,
+t12.gpt-oss-20b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.6,6.6,6.580310880829016,6.6,,yes,
+t12.gpt-oss-20b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,7,7,7,7,,yes,
 t12.nemotron35-lightning.pass,Table tab:ranks,tab:ranks,article,percentage,54.4,54.4,54.40,54.4,54.40414508,yes,
 t12.nemotron35-lightning.rank,Table tab:ranks,tab:ranks,article,rank,12,12,12,12,,yes,
 t12.nemotron35-lightning.rank_low,Table tab:ranks,tab:ranks,article,rank,11,11,11,11,,yes,
 t12.nemotron35-lightning.rank_high,Table tab:ranks,tab:ranks,article,rank,12,12,12,12,,yes,
 t12.nemotron35-lightning.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.nemotron35-lightning.diff_next,Table tab:ranks,tab:ranks,article,difference,5.7,5.7,5.699481865284975,5.7,,yes,
+t12.nemotron35-lightning.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,+1.9,+1.9,1.8652849740932642,1.9,,yes,
+t12.nemotron35-lightning.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+9.6,+9.6,9.637305699481866,9.6,,yes,
+t12.nemotron35-lightning.hplus,Table tab:ranks,tab:ranks,article,percentage,48.9,48.9,48.91191709844559,48.9,48.91191709844559,yes,
+t12.nemotron35-lightning.drop,Table tab:ranks,tab:ranks,article,difference,5.5,5.5,5.492227979274617,5.5,,yes,
+t12.nemotron35-lightning.drop_low,Table tab:ranks,tab:ranks,article,interval bound,4.0,4.0,3.989637305699482,4.0,,yes,
+t12.nemotron35-lightning.drop_high,Table tab:ranks,tab:ranks,article,interval bound,7.2,7.2,7.150259067357513,7.2,,yes,
+t12.nemotron35-lightning.rank_hplus,Table tab:ranks,tab:ranks,article,rank,11,11,11,11,,yes,
 t12.llama33-70b.pass,Table tab:ranks,tab:ranks,article,percentage,48.7,48.7,48.70,48.7,48.70466321,yes,
 t12.llama33-70b.rank,Table tab:ranks,tab:ranks,article,rank,13,13,13,13,,yes,
 t12.llama33-70b.rank_low,Table tab:ranks,tab:ranks,article,rank,13,13,13,13,,yes,
 t12.llama33-70b.rank_high,Table tab:ranks,tab:ranks,article,rank,14,14,14,14,,yes,
 t12.llama33-70b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.llama33-70b.diff_next,Table tab:ranks,tab:ranks,article,difference,2.4,2.4,2.435233160621762,2.4,,yes,
+t12.llama33-70b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-1.3,-1.3,-1.2953367875647666,-1.3,,yes,
+t12.llama33-70b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+6.2,+6.2,6.217616580310881,6.2,,yes,
+t12.llama33-70b.hplus,Table tab:ranks,tab:ranks,article,percentage,41.6,41.6,41.554404145077726,41.6,41.554404145077726,yes,
+t12.llama33-70b.drop,Table tab:ranks,tab:ranks,article,difference,7.2,7.2,7.202072538860094,7.2,,yes,
+t12.llama33-70b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,4.9,4.9,4.870466321243524,4.9,,yes,
+t12.llama33-70b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,9.7,9.7,9.740932642487047,9.7,,yes,
+t12.llama33-70b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,13,13,13,13,,yes,
 t12.mistral-small-32.pass,Table tab:ranks,tab:ranks,article,percentage,46.3,46.3,46.27,46.3,46.26943005,yes,
 t12.mistral-small-32.rank,Table tab:ranks,tab:ranks,article,rank,14,14,14,14,,yes,
 t12.mistral-small-32.rank_low,Table tab:ranks,tab:ranks,article,rank,13,13,13,13,,yes,
 t12.mistral-small-32.rank_high,Table tab:ranks,tab:ranks,article,rank,15,15,15,15,,yes,
 t12.mistral-small-32.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.mistral-small-32.diff_next,Table tab:ranks,tab:ranks,article,difference,0.7,0.7,0.7253886010362693,0.7,,yes,
+t12.mistral-small-32.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-2.7,-2.7,-2.7461139896373057,-2.7,,yes,
+t12.mistral-small-32.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.2,+4.2,4.248704663212435,4.2,,yes,
+t12.mistral-small-32.hplus,Table tab:ranks,tab:ranks,article,percentage,39.3,39.3,39.274611398963735,39.3,39.274611398963735,yes,
+t12.mistral-small-32.drop,Table tab:ranks,tab:ranks,article,difference,7.3,7.3,7.253886010362692,7.3,,yes,
+t12.mistral-small-32.drop_low,Table tab:ranks,tab:ranks,article,interval bound,5.0,5.0,4.974093264248705,5.0,,yes,
+t12.mistral-small-32.drop_high,Table tab:ranks,tab:ranks,article,interval bound,9.8,9.8,9.844559585492227,9.8,,yes,
+t12.mistral-small-32.rank_hplus,Table tab:ranks,tab:ranks,article,rank,14,14,14,14,,yes,
 t12.ministral-14b.pass,Table tab:ranks,tab:ranks,article,percentage,45.5,45.5,45.54,45.5,45.54404145,yes,
 t12.ministral-14b.rank,Table tab:ranks,tab:ranks,article,rank,15,15,15,15,,yes,
 t12.ministral-14b.rank_low,Table tab:ranks,tab:ranks,article,rank,13,13,13,13,,yes,
 t12.ministral-14b.rank_high,Table tab:ranks,tab:ranks,article,rank,15,15,15,15,,yes,
 t12.ministral-14b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.ministral-14b.diff_next,Table tab:ranks,tab:ranks,article,difference,6.3,6.3,6.269430051813472,6.3,,yes,
+t12.ministral-14b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,+2.4,+2.4,2.383419689119171,2.4,,yes,
+t12.ministral-14b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+10.2,+10.2,10.207253886010363,10.2,,yes,
+t12.ministral-14b.hplus,Table tab:ranks,tab:ranks,article,percentage,37.5,37.5,37.512953367875646,37.5,37.512953367875646,yes,
+t12.ministral-14b.drop,Table tab:ranks,tab:ranks,article,difference,8.0,8.0,8.031088082901555,8.0,,yes,
+t12.ministral-14b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,5.9,5.9,5.8549222797927465,5.9,,yes,
+t12.ministral-14b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,10.3,10.3,10.310880829015543,10.3,,yes,
+t12.ministral-14b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,15,15,15,15,,yes,
 t12.gemma3-12b.pass,Table tab:ranks,tab:ranks,article,percentage,39.3,39.3,39.27,39.3,39.2746114,yes,
 t12.gemma3-12b.rank,Table tab:ranks,tab:ranks,article,rank,16,16,16,16,,yes,
 t12.gemma3-12b.rank_low,Table tab:ranks,tab:ranks,article,rank,16,16,16,16,,yes,
 t12.gemma3-12b.rank_high,Table tab:ranks,tab:ranks,article,rank,17,17,17,17,,yes,
 t12.gemma3-12b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.gemma3-12b.diff_next,Table tab:ranks,tab:ranks,article,difference,1.0,1.0,1.0362694300518134,1.0,,yes,
+t12.gemma3-12b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-2.4,-2.4,-2.435233160621762,-2.4,,yes,
+t12.gemma3-12b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+4.6,+4.6,4.5595854922279795,4.6,,yes,
+t12.gemma3-12b.hplus,Table tab:ranks,tab:ranks,article,percentage,31.9,31.9,31.917098445595855,31.9,31.917098445595855,yes,
+t12.gemma3-12b.drop,Table tab:ranks,tab:ranks,article,difference,7.4,7.4,7.3575129533678805,7.4,,yes,
+t12.gemma3-12b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,5.0,5.0,4.974093264248705,5.0,,yes,
+t12.gemma3-12b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,9.9,9.9,9.94818652849741,9.9,,yes,
+t12.gemma3-12b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,17,17,17,17,,yes,
 t12.ling30-tiny.pass,Table tab:ranks,tab:ranks,article,percentage,38.2,38.2,38.24,38.2,38.23834197,yes,
 t12.ling30-tiny.rank,Table tab:ranks,tab:ranks,article,rank,17,17,17,17,,yes,
 t12.ling30-tiny.rank_low,Table tab:ranks,tab:ranks,article,rank,16,16,16,16,,yes,
 t12.ling30-tiny.rank_high,Table tab:ranks,tab:ranks,article,rank,17,17,17,17,,yes,
 t12.ling30-tiny.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.ling30-tiny.diff_next,Table tab:ranks,tab:ranks,article,difference,10.7,10.7,10.673575129533678,10.7,,yes,
+t12.ling30-tiny.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,+7.0,+7.0,7.046632124352331,7.0,,yes,
+t12.ling30-tiny.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+14.4,+14.4,14.352331606217618,14.4,,yes,
+t12.ling30-tiny.hplus,Table tab:ranks,tab:ranks,article,percentage,32.5,32.5,32.48704663212435,32.5,32.48704663212435,yes,
+t12.ling30-tiny.drop,Table tab:ranks,tab:ranks,article,difference,5.8,5.8,5.803108808290162,5.8,,yes,
+t12.ling30-tiny.drop_low,Table tab:ranks,tab:ranks,article,interval bound,4.0,4.0,3.989637305699482,4.0,,yes,
+t12.ling30-tiny.drop_high,Table tab:ranks,tab:ranks,article,interval bound,7.8,7.8,7.823834196891192,7.8,,yes,
+t12.ling30-tiny.rank_hplus,Table tab:ranks,tab:ranks,article,rank,16,16,16,16,,yes,
 t12.llama31-8b.pass,Table tab:ranks,tab:ranks,article,percentage,27.6,27.6,27.56,27.6,27.56476684,yes,
 t12.llama31-8b.rank,Table tab:ranks,tab:ranks,article,rank,18,18,18,18,,yes,
 t12.llama31-8b.rank_low,Table tab:ranks,tab:ranks,article,rank,18,18,18,18,,yes,
 t12.llama31-8b.rank_high,Table tab:ranks,tab:ranks,article,rank,19,19,19,19,,yes,
 t12.llama31-8b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.llama31-8b.diff_next,Table tab:ranks,tab:ranks,article,difference,2.1,2.1,2.1243523316062176,2.1,,yes,
+t12.llama31-8b.diff_next_low,Table tab:ranks,tab:ranks,article,interval bound,-0.9,-0.9,-0.9326424870466321,-0.9,,yes,
+t12.llama31-8b.diff_next_high,Table tab:ranks,tab:ranks,article,interval bound,+5.2,+5.2,5.234455958549109,5.2,,yes,
+t12.llama31-8b.hplus,Table tab:ranks,tab:ranks,article,percentage,23.5,23.5,23.523316062176168,23.5,23.523316062176168,yes,
+t12.llama31-8b.drop,Table tab:ranks,tab:ranks,article,difference,4.0,4.0,4.041450777202073,4.0,,yes,
+t12.llama31-8b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,2.2,2.2,2.227979274611399,2.2,,yes,
+t12.llama31-8b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,6.1,6.1,6.062176165803109,6.1,,yes,
+t12.llama31-8b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,18,18,18,18,,yes,
 t12.gemma3-4b.pass,Table tab:ranks,tab:ranks,article,percentage,25.4,25.4,25.44,25.4,25.44041451,yes,
 t12.gemma3-4b.rank,Table tab:ranks,tab:ranks,article,rank,19,19,19,19,,yes,
 t12.gemma3-4b.rank_low,Table tab:ranks,tab:ranks,article,rank,18,18,18,18,,yes,
 t12.gemma3-4b.rank_high,Table tab:ranks,tab:ranks,article,rank,19,19,19,19,,yes,
 t12.gemma3-4b.first,Table tab:ranks,tab:ranks,article,percentage,0.0,0.0,0.00,0.0,,yes,
+t12.gemma3-4b.hplus,Table tab:ranks,tab:ranks,article,percentage,22.0,22.0,22.020725388601036,22.0,22.020725388601036,yes,
+t12.gemma3-4b.drop,Table tab:ranks,tab:ranks,article,difference,3.4,3.4,3.4196891191709824,3.4,,yes,
+t12.gemma3-4b.drop_low,Table tab:ranks,tab:ranks,article,interval bound,1.9,1.9,1.8652849740932642,1.9,,yes,
+t12.gemma3-4b.drop_high,Table tab:ranks,tab:ranks,article,interval bound,5.2,5.2,5.181347150259067,5.2,,yes,
+t12.gemma3-4b.rank_hplus,Table tab:ranks,tab:ranks,article,rank,19,19,19,19,,yes,
 t13.ADS.v1.large,Table tab:catresults,tab:catresults,article,percentage,96.1,96.1,96.0952381,96.1,,yes,
 t13.ADS.v1.medium,Table tab:catresults,tab:catresults,article,percentage,96.6,96.6,96.57142857,96.6,,yes,
 t13.ADS.v1.small,Table tab:catresults,tab:catresults,article,percentage,86.8,86.8,86.8,86.8,,yes,
@@ -2740,7 +2825,6 @@ tlimit.all.no_text,Table tab:limit,tab:limit,supplement,count,72,72,72,72,,yes,
 tlimit.all.final_program,Table tab:limit,tab:limit,supplement,count,927,927,927,927,,yes,
 tlimit.all.parses,Table tab:limit,tab:limit,supplement,count,283,283,283,283,,yes,
 tlimit.all.passes,Table tab:limit,tab:limit,supplement,count,17,17,17,17,,yes,
-rq11.n927.0,RQ1.1,part:S5.1,supplement,count,nine,nine,9,9,,yes,
 rq11.n993.0,RQ1.1,part:S5.1,supplement,difference,3.2,3.2,3.2417,3.2,3.2417,yes,
 rq11.n993.1,RQ1.1,part:S5.1,supplement,difference,3.7,3.7,3.6801,3.7,3.6801,yes,
 rq11.n993.2,RQ1.1,part:S5.1,supplement,difference,3.24,3.24,3.2417,3.24,3.2417,yes,
@@ -2923,13 +3007,11 @@ rq31.tr4.1,RQ3.1,part:S5.3,supplement,count,653,653,653,653,653,yes,
 rq31.tr4.2,RQ3.1,part:S5.3,supplement,denominator,five,five,5,5,,yes,
 rq31.tr5.0,RQ3.1,part:S5.3,supplement,count,723,723,723,723,723,yes,
 rq31.tr5.1,RQ3.1,part:S5.3,supplement,count,546,546,546,546,546,yes,
-rq31.tr6.0,RQ3.1,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq31.tr7.0,RQ3.1,part:S5.3,supplement,count,27,27,27,27,27,yes,
 rq31.tr7.1,RQ3.1,part:S5.3,supplement,denominator,52,52,52,52,52,yes,
 rq31.tr7.2,RQ3.1,part:S5.3,supplement,count,24,24,24,24,24,yes,
 rq31.tr8.0,RQ3.1,part:S5.3,supplement,count,"3,047","3,047",3047,3047,3047,yes,
 rq31.tr8.1,RQ3.1,part:S5.3,supplement,count,859,859,859,859,859,yes,
-rq31.tr9.0,RQ3.1,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq31.tr9.1,RQ3.1,part:S5.3,supplement,count,428,428,428,428,428,yes,
 rq31.tr10.0,RQ3.1,part:S5.3,supplement,count,793,793,793,793,793,yes,
 rq31.tr10.1,RQ3.1,part:S5.3,supplement,count,686,686,686,686,686,yes,
@@ -2942,7 +3024,6 @@ analysis.b13.3,sec:analysis,part:S4.6,supplement,count,two,two,2,2,,yes,
 analysis.b13.4,sec:analysis,part:S4.6,supplement,count,77,77,77,77,,yes,
 analysis.b13.5,sec:analysis,part:S4.6,supplement,count,five,five,5,5,,yes,
 analysis.b13.6,sec:analysis,part:S4.6,supplement,count,385,385,385,385,,yes,
-analysis.b13d.0,sec:analysis,part:S4.6,supplement,number of draws,"20,000","20,000",20000,20000,,yes,
 analysis.pf1.0,sec:analysis,part:S4.6,supplement,count,80,80,80,80,,yes,
 analysis.pf1.1,sec:analysis,part:S4.6,supplement,count,439,439,439,439,,yes,
 analysis.pf2.0,sec:analysis,part:S4.6,supplement,count,30,30,30,30,,yes,
@@ -3278,6 +3359,9 @@ abstract.a2724,abstract,abstract,article,difference,3.4,3.4,3.4196891191709824,3
 abstract.a2731,abstract,abstract,article,difference,10.1,10.1,10.051813471502584,10.1,,yes,
 abstract.a3092,abstract,abstract,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 abstract.a3160,abstract,abstract,article,not a result,four,four,,,,not a result,number word used as a determiner or in an idiom
+r5.abstract.gain_max_other,abstract,abstract,article,difference,5.1,5.1,5.077720207253888,5.1,5.077720207,yes,
+r5.abstract.one_model,abstract,abstract,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.abstract.models,abstract,abstract,article,denominator,26,26,26,26,,yes,
 intro.a7695,sec:intro,sec:intro,article,denominator,185,185,185,185,,yes,
 intro.a8992,sec:intro,sec:intro,article,denominator,five,five,5,5,,yes,
 intro.a9965,sec:intro,sec:intro,article,denominator,five,five,5,5,,yes,
@@ -3288,7 +3372,6 @@ discussion.a154932,sec:discussion,sec:discussion,article,percentage,62,62,62.004
 discussion.a155198,sec:discussion,sec:discussion,article,denominator,201,201,201,201,,yes,
 discussion.a155317,sec:discussion,sec:discussion,article,count,135,135,135,135,,yes,
 discussion.a161210,sec:discussion,sec:disc-format,article,difference,3.1,3.1,3.1088,3.1,,yes,
-discussion.a161605,sec:discussion,sec:disc-format,article,difference,2.1,2.1,2.0699999999999967,2.1,,yes,
 discussion.a161629,sec:discussion,sec:disc-format,article,count,8,8,8,8,,yes,
 discussion.a161638,sec:discussion,sec:disc-format,article,count,18,18,18,18,,yes,
 discussion.a161656,sec:discussion,sec:disc-format,article,not a result,2.0,2.0,,,,not a result,threshold or bound chosen in the text
@@ -3316,8 +3399,6 @@ suites.a53457,sec:suites,sec:suites,article,percentage,6.7,6.7,6.666666666666667
 suites.a53507,sec:suites,sec:suites,article,percentage,62.8,62.8,62.8099173553719,62.8,,yes,
 suites.a53529,sec:suites,sec:suites,article,percentage,23.1,23.1,23.140495867768596,23.1,,yes,
 suites.a53555,sec:suites,sec:suites,article,percentage,14.0,14.0,14.049586776859504,14.0,,yes,
-suites.a55490,sec:suites,sec:suites,article,percentage,62.8,62.8,62.8099173553719,62.8,,yes,
-suites.a55500,sec:suites,sec:suites,article,percentage,64.9,64.9,64.92753623188406,64.9,,yes,
 rq11.a100846,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.a100876,RQ1.1,sec:rq11,article,difference,1.4,1.4,1.3990,1.4,,yes,
 rq11.a100899,RQ1.1,sec:rq11,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
@@ -3331,9 +3412,6 @@ rq11.a102843,RQ1.1,tab:ranks,article,denominator,19,19,19,19,,yes,
 rq11.a104625,RQ1.1,sec:rq11,article,difference,10.1,10.1,10.08882309,10.1,,yes,
 rq11.a104705,RQ1.1,sec:rq11,article,p value,0.21,0.21,0.2086247086,0.21,,yes,
 rq11.a104803,RQ1.1,sec:rq11,article,not a result,15,15,,,,not a result,design value of the study or of an analysis
-rq11.a105108,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
-rq11.a105197,RQ1.1,sec:rq11,article,correlation,0.58,0.58,0.5789473684,0.58,,yes,
-rq11.a105267,RQ1.1,sec:rq11,article,correlation,0.22,0.22,0.2189502439,0.22,,yes,
 rq11.a107621,RQ1.1,sec:rq11,article,count,Five,Five,5,5,,yes,
 rq11.a107660,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq11.a107689,RQ1.1,sec:rq11,article,correlation,0.965,0.965,0.9649,0.965,,yes,
@@ -3350,33 +3428,19 @@ rq11.a109962,RQ1.1,sec:rq11,article,difference,5.85,5.85,5.8549222797927465,5.85
 rq11.a109975,RQ1.1,sec:rq11,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 rq11.a109999,RQ1.1,sec:rq11,article,interval bound,4.88,4.88,4.878647395691301,4.88,,yes,
 rq11.a110007,RQ1.1,sec:rq11,article,interval bound,6.89,6.89,6.8939187346604855,6.89,,yes,
-rq11.a110039,RQ1.1,sec:rq11,article,percentage,84.19,84.19,84.19345661450924,84.19,,yes,
-rq11.a110049,RQ1.1,sec:rq11,article,percentage,78.62,78.62,78.62304409672831,78.62,,yes,
-rq11.a110081,RQ1.1,sec:rq11,article,percentage,37.78,37.78,37.77952343545431,37.78,,yes,
-rq11.a110091,RQ1.1,sec:rq11,article,percentage,31.66,31.66,31.662738936894478,31.66,,yes,
-rq11.a110159,RQ1.1,sec:rq11,article,difference,3.4,3.4,3.4196891191709824,3.4,,yes,
-rq11.a110187,RQ1.1,sec:rq11,article,difference,10.1,10.1,10.051813471502584,10.1,,yes,
-rq11.a110219,RQ1.1,sec:rq11,article,count,Seven,Seven,7,7,,yes,
-rq11.a110232,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
-rq11.a110272,RQ1.1,sec:rq11,article,count,two,two,2,2,,yes,
-rq11.a110292,RQ1.1,sec:rq11,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq11.a110321,RQ1.1,sec:rq11,article,correlation,0.953,0.953,0.9532163742690059,0.953,,yes,
 rq11.a110341,RQ1.1,sec:rq11,article,count,146,146,146,146,,yes,
 rq11.a110377,RQ1.1,sec:rq11,article,count,142,142,142,142,,yes,
 rq11.a110410,RQ1.1,sec:rq11,article,count,144,144,144,144,,yes,
 rq11.a110418,RQ1.1,sec:rq11,article,count,138,138,138,138,,yes,
-rq11.a110453,RQ1.1,sec:rq11,article,denominator,19,19,19,19,,yes,
-rq11.a110470,RQ1.1,sec:rq11,article,mean or other value,19.32,19.32,19.3249768204676,19.32,,yes,
-rq11.a110496,RQ1.1,sec:rq11,article,mean or other value,18.94,18.94,18.93637560387861,18.94,,yes,
-rq11.a110668,RQ1.1,sec:rq11,article,percentage,56.28,56.28,56.2830651758931,56.28,,yes,
-rq11.a110707,RQ1.1,sec:rq11,article,count,79,79,79,79,,yes,
-rq11.a110756,RQ1.1,sec:rq11,article,percentage,54.33,54.33,54.327788382874274,54.33,,yes,
 rq11.a111038,RQ1.1,sec:rq11,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.rq11.adjacent.pairs,RQ1.1,sec:rq11,article,denominator,18,18,18,18,,yes,
+r5.rq11.adjacent.separated,RQ1.1,sec:rq11,article,count,2,2,2,2,2,yes,
+r5.rq11.pairs.smallest_separated,RQ1.1,sec:rq11,article,difference,5.3,5.3,5.336787564766839,5.3,,yes,
+r5.rq11.pairs.largest_not_separated,RQ1.1,sec:rq11,article,difference,6.3,6.3,6.269430051813472,6.3,,yes,
+r5.rq11.hplus.models_above_zero,RQ1.1,sec:rq11,article,count,19,19,19,19,19,yes,
+r5.rq11.hplus.level,RQ1.1,sec:rq11,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds in the table named"
 rq12.a113118,RQ1.2,sec:rq12,article,denominator,52,52,52,52,,yes,
 rq12.a113164,RQ1.2,sec:rq12,article,denominator,five,five,5,5,,yes,
-rq12.a113414,RQ1.2,sec:rq12,article,denominator,"100,302","100,302",100302,100302,,yes,
-rq12.a113438,RQ1.2,sec:rq12,article,count,"1,132","1,132",1132,1132,,yes,
-rq12.a113471,RQ1.2,sec:rq12,article,count,409,409,409,409,,yes,
 rq12.a113584,RQ1.2,sec:rq12,article,denominator,52,52,52,52,,yes,
 rq12.a113648,RQ1.2,sec:rq12,article,denominator,19,19,19,19,,yes,
 rq12.a113727,RQ1.2,sec:rq12,article,p value,0.001,0.001,0.001,0.001,,yes,
@@ -3385,10 +3449,6 @@ rq12.a113979,RQ1.2,sec:rq12,article,mean or other value,0.17,0.17,0.16574,0.17,,
 rq12.a113996,RQ1.2,sec:rq12,article,not a result,four,four,,,,not a result,design value of the study or of an analysis
 rq12.a114019,RQ1.2,sec:rq12,article,mean or other value,0.38,0.38,0.38237,0.38,,yes,
 rq12.a114040,RQ1.2,sec:rq12,article,mean or other value,0.06,0.06,0.06380,0.06,,yes,
-rq12.a114229,RQ1.2,sec:rq12,article,mean or other value,200,200,199.74413171654243,200,,yes,
-rq12.a114265,RQ1.2,sec:rq12,article,not a result,"1,000","1,000",,,,not a result,design value of the study or of an analysis
-rq12.a114427,RQ1.2,sec:rq12,article,count,"7,054","7,054",7054.0,7054,,yes,
-rq12.a114459,RQ1.2,sec:rq12,article,count,"6,967","6,967",6967.0,6967,,yes,
 rq2.a115805,RQ2,sec:rq2,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq2.a115854,RQ2,sec:rq2,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 rq2.a115893,RQ2,sec:rq2,article,not a result,two,two,,,,not a result,threshold or bound chosen in the text
@@ -3411,8 +3471,6 @@ rq2.a118861,RQ2,sec:rq2,article,percentage,45.1,45.1,45.08,45.1,45.07772021,yes,
 rq2.a118903,RQ2,sec:rq2,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq2.a119245,RQ2,sec:rq2,article,rank,15,15,15,15,,yes,
 rq2.a119251,RQ2,sec:rq2,article,rank,13,13,13,13,13,yes,
-rq2.a119839,RQ2,sec:rq2,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq2.a121228,RQ2,sec:rq2,article,denominator,seven,seven,7,7,,yes,
 rq2.a121415,RQ2,sec:rq2,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq2.a121433,RQ2,sec:rq2,article,mean or other value,199.7,199.7,199.74413171654243,199.7,,yes,
 rq2.a121478,RQ2,sec:rq2,article,not a result,"1,000","1,000",,,,not a result,design value of the study or of an analysis
@@ -3432,28 +3490,16 @@ rq31.a127415,RQ3.1,sec:rq31,article,not a result,two,two,,,,not a result,number 
 rq31.a128340,RQ3.1,sec:rq31,article,correlation,0.96,0.96,0.956331,0.96,,yes,
 rq31.a128371,RQ3.1,sec:rq31,article,correlation,0.95,0.95,0.948508,0.95,,yes,
 rq31.a128381,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-rq31.a128502,RQ3.1,sec:rq31,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 rq31.a128799,RQ3.1,sec:rq31,article,variance estimate,14.7,14.7,14.70,14.7,,yes,
 rq31.a128835,RQ3.1,sec:rq31,article,variance estimate,40.5,40.5,40.54,40.5,,yes,
 rq31.a128854,RQ3.1,sec:rq31,article,variance estimate,29.4,29.4,29.43,29.4,,yes,
 rq31.a128902,RQ3.1,sec:rq31,article,variance estimate,15.3,15.3,15.33,15.3,,yes,
 rq31.a129391,RQ3.1,sec:rq31,article,standard error,2.10,2.10,2.0952,2.10,,yes,
-rq31.a129639,RQ3.1,sec:rq31,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq31.a129653,RQ3.1,sec:rq31,article,ratio,0.61,0.61,0.608664,0.61,,yes,
-rq31.a129702,RQ3.1,sec:rq31,article,p value,0.014,0.014,0.014240,0.014,,yes,
-rq31.a129709,RQ3.1,sec:rq31,article,p value,0.057,0.057,0.056959,0.057,,yes,
-rq31.a129751,RQ3.1,sec:rq31,article,count,four,four,4,4,,yes,
-rq31.a129775,RQ3.1,sec:rq31,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq31.a129795,RQ3.1,sec:rq31,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq31.a132174,RQ3.1,sec:rq31,article,denominator,five,five,5,5,,yes,
 rq31.a132251,RQ3.1,sec:rq31,article,mean or other value,26,26,26.43,26,,yes,
 rq31.a132257,RQ3.1,sec:rq31,article,mean or other value,72,72,71.90,72,,yes,
 rq31.a132292,RQ3.1,sec:rq31,article,not a result,fifth,fifth,,,,not a result,number word used as a determiner or in an idiom
 rq31.a132306,RQ3.1,sec:rq31,article,mean or other value,44,44,44.05,44,,yes,
-rq31.a132346,RQ3.1,sec:rq31,article,denominator,26,26,26,26,,yes,
-rq31.a132365,RQ3.1,sec:rq31,article,denominator,five,five,5,5,,yes,
-rq31.a132394,RQ3.1,sec:rq31,article,difference,-0.45,-0.45,-0.4534,-0.45,,yes,
-rq31.a132404,RQ3.1,sec:rq31,article,difference,+0.32,+0.32,0.3238,0.32,,yes,
 rq32.a135243,RQ3.2,sec:rq32,article,count,one,one,1,1,,yes,
 rq32.a136174,RQ3.2,sec:rq32,article,difference,-3.9,-3.9,-3.8919,-3.9,,yes,
 rq32.a136187,RQ3.2,sec:rq32,article,not a result,90,90,,,,not a result,"confidence level, checked with the interval bounds beside it"
@@ -3500,15 +3546,16 @@ rq41.a143084,RQ4.1,sec:rq41,article,not a result,80,80,,,,not a result,design va
 rq41.a143134,RQ4.1,sec:rq41,article,not a result,80,80,,,,not a result,design value of the study or of an analysis
 rq41.a143167,RQ4.1,sec:rq41,article,percentage,32.1,32.1,32.105263,32.1,,yes,
 rq41.a143223,RQ4.1,sec:rq41,article,percentage,32.5,32.5,32.495756,32.5,,yes,
-rq41.a143297,RQ4.1,sec:rq41,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
-rq41.a143328,RQ4.1,sec:rq41,article,count,one,one,1,1,,yes,
 rq41.a143388,RQ4.1,sec:rq41,article,denominator,19,19,19,19,,yes,
-rq41.a143725,RQ4.1,sec:rq41,article,interval bound,+1.6,+1.6,1.561969,1.6,,yes,the text near the value does not state 95%
-rq41.a143780,RQ4.1,sec:rq41,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-rq41.a143822,RQ4.1,sec:rq41,article,count,62,62,62,62,,yes,
-rq41.a143848,RQ4.1,sec:rq41,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+rq41.a143725,RQ4.1,sec:rq41,article,interval bound,+1.6,+1.6,1.561969,1.6,,yes,
 rq41.a143993,RQ4.1,sec:rq41,article,difference,-43.7,-43.7,-43.65816062,-43.7,,yes,
 rq41.a144007,RQ4.1,sec:rq41,article,difference,-46.4,-46.4,-46.37617036,-46.4,,yes,
+r5.rq41.constant.diff,RQ4.1,sec:rq41,article,difference,23.1,23.1,23.132983729998656,23.1,,yes,
+r5.rq41.constant.level,RQ4.1,sec:rq41,article,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
+r5.rq41.constant.low,RQ4.1,sec:rq41,article,interval bound,16.0,16.0,15.970773136354529,16.0,,yes,
+r5.rq41.constant.high,RQ4.1,sec:rq41,article,interval bound,30.4,30.4,30.36433724017397,30.4,,yes,
+r5.rq41.one_value,RQ4.1,sec:rq41,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.rq41.two_components,RQ4.1,sec:rq41,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq42.a148177,RQ4.2,sec:rq42,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 rq42.a148665,RQ4.2,fig:crossbench,article,denominator,five,five,5,5,,yes,
 rq42.a148728,RQ4.2,fig:crossbench,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -3534,11 +3581,8 @@ auto.a13123,not a result by its place,sec:bg-benchmarks,article,not a result,113
 auto.a13134,not a result by its place,sec:bg-benchmarks,article,not a result,164,164,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a13158,not a result by its place,sec:bg-benchmarks,article,not a result,318,318,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a13169,not a result by its place,sec:bg-benchmarks,article,not a result,378,378,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a13253,not a result by its place,sec:bg-benchmarks,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a14129,not a result by its place,sec:bg-benchmarks,article,not a result,"1,140","1,140",,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a14166,not a result by its place,sec:bg-benchmarks,article,not a result,139,139,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a14291,not a result by its place,sec:bg-benchmarks,article,not a result,57,57,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a14351,not a result by its place,sec:bg-benchmarks,article,not a result,38.1,38.1,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a14990,not a result by its place,sec:bg-benchmarks,article,not a result,eight,eight,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a15169,not a result by its place,sec:bg-benchmarks,article,not a result,one,one,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a15272,not a result by its place,sec:bg-benchmarks,article,not a result,four,four,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
@@ -3548,10 +3592,6 @@ auto.a16772,not a result by its place,sec:bg-adequacy,article,not a result,80,80
 auto.a16789,not a result by its place,sec:bg-adequacy,article,not a result,26,26,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a16845,not a result by its place,sec:bg-adequacy,article,not a result,19.3,19.3,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a16855,not a result by its place,sec:bg-adequacy,article,not a result,28.9,28.9,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a17078,not a result by its place,sec:bg-adequacy,article,not a result,217,217,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a17094,not a result by its place,sec:bg-adequacy,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a17159,not a result by its place,sec:bg-adequacy,article,not a result,132,132,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a17172,not a result by its place,sec:bg-adequacy,article,not a result,60.83,60.83,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a17285,not a result by its place,sec:bg-adequacy,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a17322,not a result by its place,sec:bg-adequacy,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a17350,not a result by its place,sec:bg-adequacy,article,not a result,27.00,27.00,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
@@ -3575,9 +3615,6 @@ auto.a20630,not a result by its place,sec:bg-adequacy,article,not a result,18,18
 auto.a20656,not a result by its place,sec:bg-adequacy,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a20749,not a result by its place,sec:bg-adequacy,article,not a result,18,18,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a20852,not a result by its place,sec:bg-adequacy,article,not a result,eight,eight,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a21161,not a result by its place,sec:bg-adequacy,article,not a result,60,60,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a21203,not a result by its place,sec:bg-adequacy,article,not a result,29,29,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a21257,not a result by its place,sec:bg-adequacy,article,not a result,five,five,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a21400,not a result by its place,sec:bg-adequacy,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a21761,not a result by its place,sec:bg-adequacy,article,not a result,445,445,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22129,not a result by its place,sec:bg-repetition,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
@@ -3589,9 +3626,6 @@ auto.a22551,not a result by its place,sec:bg-repetition,article,not a result,thr
 auto.a22575,not a result by its place,sec:bg-repetition,article,not a result,3.5,3.5,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22585,not a result by its place,sec:bg-repetition,article,not a result,five,five,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22657,not a result by its place,sec:bg-repetition,article,not a result,five,five,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a22683,not a result by its place,sec:bg-repetition,article,not a result,47.56,47.56,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a22694,not a result by its place,sec:bg-repetition,article,not a result,75.76,75.76,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a22731,not a result by its place,sec:bg-repetition,article,not a result,1,1,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22745,not a result by its place,sec:bg-repetition,article,not a result,18.29,18.29,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22756,not a result by its place,sec:bg-repetition,article,not a result,43.64,43.64,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a22783,not a result by its place,sec:bg-repetition,article,not a result,0,0,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
@@ -3618,14 +3652,12 @@ auto.a23855,not a result by its place,sec:bg-repetition,article,not a result,50,
 auto.a23862,not a result by its place,sec:bg-repetition,article,not a result,10,10,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a23874,not a result by its place,sec:bg-repetition,article,not a result,4,4,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a23906,not a result by its place,sec:bg-repetition,article,not a result,3.5,3.5,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a24460,not a result by its place,sec:bg-repetition,article,not a result,eight,eight,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a24627,not a result by its place,sec:bg-repetition,article,not a result,0,0,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a24885,not a result by its place,sec:bg-repetition,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a24925,not a result by its place,sec:bg-repetition,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a24947,not a result by its place,sec:bg-repetition,article,not a result,five,five,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a24985,not a result by its place,sec:bg-repetition,article,not a result,one,one,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a25201,not a result by its place,sec:bg-security,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
-auto.a25613,not a result by its place,sec:bg-security,article,not a result,89,89,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a25674,not a result by its place,sec:bg-security,article,not a result,40,40,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a25685,not a result by its place,sec:bg-security,article,not a result,"1,689","1,689",,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a26035,not a result by its place,sec:bg-security,article,not a result,three,three,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
@@ -3646,7 +3678,6 @@ auto.a26655,not a result by its place,sec:bg-security,article,not a result,0.20,
 auto.a26663,not a result by its place,sec:bg-security,article,not a result,6.05,6.05,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a26786,not a result by its place,sec:bg-security,article,not a result,two,two,,,,not a result,"value or number word in the review of the cited literature, not a result of this study"
 auto.a180616,not a result by its place,sec:conclusion,article,not a result,1,1,,,,not a result,"part of a name, a label or a reference"
-auto.s5989,not a result by its place,part:S3.2,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
 s32.pilot.rerun39,Supplement S3.2,part:S3.2,supplement,count,39,39,39,39,,yes,
 auto.s9396,not a result by its place,part:S3.2,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
 auto.s12563,not a result by its place,part:S3.2,supplement,not a result,3.4,3.4,,,,not a result,"part of a name, a label or a reference"
@@ -3654,21 +3685,15 @@ auto.s14424,not a result by its place,part:S3.4,supplement,not a result,3.2,3.2,
 auto.s21105,not a result by its place,part:S3.4,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
 auto.s21434,not a result by its place,part:S3.4,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
 auto.s22579,not a result by its place,part:S4.2,supplement,not a result,5,5,,,,not a result,"part of a name, a label or a reference"
-auto.s22808,not a result by its place,part:S4.2,supplement,not a result,5,5,,,,not a result,"part of a name, a label or a reference"
 auto.s24103,not a result by its place,part:S4.2,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
 auto.s28023,not a result by its place,part:S4.2,supplement,not a result,4.3,4.3,,,,not a result,"part of a name, a label or a reference"
 auto.s39221,not a result by its place,part:S4.3,supplement,not a result,4.3,4.3,,,,not a result,"part of a name, a label or a reference"
 auto.s39228,not a result by its place,part:S4.3,supplement,not a result,4.5,4.5,,,,not a result,"part of a name, a label or a reference"
-auto.s43382,not a result by its place,part:S4.4,supplement,not a result,4.3,4.3,,,,not a result,"part of a name, a label or a reference"
-auto.s45169,not a result by its place,part:S4.4,supplement,not a result,4.4,4.4,,,,not a result,"part of a name, a label or a reference"
 auto.s46953,not a result by its place,part:S4.5,supplement,not a result,4.3,4.3,,,,not a result,"part of a name, a label or a reference"
-auto.s49360,not a result by its place,part:S4.5,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
 auto.s49847,not a result by its place,part:S4.5,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
-auto.s51345,not a result by its place,part:S4.6,supplement,not a result,4.6,4.6,,,,not a result,"part of a name, a label or a reference"
 auto.s52206,not a result by its place,part:S4.6,supplement,not a result,4.7,4.7,,,,not a result,"part of a name, a label or a reference"
 auto.s55499,not a result by its place,part:S4.6,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
 auto.s57331,not a result by its place,part:S4.6,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
-auto.s57659,not a result by its place,part:S4.6,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
 auto.s62205,not a result by its place,part:S4.6,supplement,not a result,1,1,,,,not a result,"part of a name, a label or a reference"
 auto.s63391,not a result by its place,part:S4.6,supplement,not a result,2,2,,,,not a result,"part of a name, a label or a reference"
 auto.s64012,not a result by its place,part:S4.6,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
@@ -3676,7 +3701,6 @@ auto.s64201,not a result by its place,part:S4.6,supplement,not a result,2,2,,,,n
 auto.s65903,not a result by its place,part:S4.6,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
 auto.s68214,not a result by its place,part:S4.6,supplement,not a result,5,5,,,,not a result,"part of a name, a label or a reference"
 auto.s70874,not a result by its place,part:S4.6,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
-auto.s71211,not a result by its place,part:S4.7,supplement,not a result,4.7,4.7,,,,not a result,"part of a name, a label or a reference"
 auto.s71947,not a result by its place,part:S4.7,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
 auto.s72675,not a result by its place,part:S4.7,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
 auto.s73218,not a result by its place,part:S4.7,supplement,not a result,4.5,4.5,,,,not a result,"part of a name, a label or a reference"
@@ -3783,8 +3807,6 @@ discussion.a157375,sec:discussion,sec:discussion,article,not a result,one,one,,,
 discussion.a157446,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a157607,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a157674,sec:discussion,sec:discussion,article,not a result,four,four,,,,not a result,number word used as a determiner or in an idiom
-discussion.a157916,sec:discussion,sec:discussion,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-discussion.a157955,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a158269,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a158401,sec:discussion,sec:discussion,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 discussion.a158415,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -3792,7 +3814,6 @@ discussion.a158450,sec:discussion,sec:discussion,article,not a result,one,one,,,
 discussion.a159368,sec:discussion,sec:disc-format,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 discussion.a160084,sec:discussion,sec:disc-format,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a160254,sec:discussion,sec:disc-format,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-discussion.a160625,sec:discussion,sec:disc-format,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 discussion.a160975,sec:discussion,sec:disc-format,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 discussion.a161229,sec:discussion,sec:disc-format,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a161263,sec:discussion,sec:disc-format,article,not a result,four,four,,,,not a result,number word used as a determiner or in an idiom
@@ -3803,10 +3824,16 @@ discussion.a165816,sec:discussion,sec:discussion,article,not a result,one,one,,,
 discussion.a165925,sec:discussion,sec:discussion,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 discussion.a165941,sec:discussion,sec:discussion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 discussion.a57523,sec:discussion,sec:design,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+r5.design.run.cells,sec:design,sec:design,article,denominator,"100,360","100,360",100360,100360,,yes,
+r5.design.run.programs,sec:design,sec:design,article,denominator,"100,302","100,302",100302,100302,,yes,
+r5.design.run.no_program,sec:design,sec:design,article,denominator,58,58,58,58,,yes,
+r5.design.run.distinct,sec:design,sec:design,article,count,"76,130","76,130",76130,76130,,yes,
+r5.design.run.calls,sec:design,sec:design,article,count,"142,871","142,871",142871,142871,,yes,
+r5.design.independent_values,sec:deviations,sec:design,article,count,"4,029","4,029",4029,4029,,yes,
 discussion.a155334,sec:discussion,sec:discussion,article,count,121,121,121,121,,yes,
-discussion.a160717,sec:discussion,sec:disc-format,article,not a result,"16,384","16,384",,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 discussion.a165903,sec:discussion,sec:discussion,article,not a result,2,2,,,,not a result,threshold or bound chosen in the text
 discussion.a165908,sec:discussion,sec:discussion,article,not a result,3,3,,,,not a result,threshold or bound chosen in the text
+r5.discussion.smallest_separated,sec:discussion,sec:discussion,article,difference,5.3,5.3,5.336787564766839,5.3,,yes,
 threats.a166971,sec:threats,sec:threats,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 threats.a167497,sec:threats,sec:threats,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 threats.a167646,sec:threats,sec:threats,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -3897,9 +3924,13 @@ declarations.a182063,Declarations,all,article,not a result,Three,Three,,,,not a 
 declarations.a182172,Declarations,all,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 declarations.a182852,Declarations,all,article,denominator,201,201,201,201,,yes,
 declarations.a183265,Declarations,all,article,denominator,26,26,26,26,,yes,
+r5.declarations.added_tests,Declarations,all,article,count,"2,729","2,729",2729,2729,,yes,
+r5.declarations.tasks_with_tests,Declarations,all,article,count,369,369,369,369,,yes,
+r5.declarations.rules,Declarations,all,article,count,"7,364","7,364",7364,7364,,yes,
 conclusion.a179062,sec:conclusion,sec:conclusion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 conclusion.a179418,sec:conclusion,sec:conclusion,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 conclusion.a180294,sec:conclusion,sec:conclusion,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.conclusion.small_floor,sec:conclusion,sec:conclusion,article,count,123,123,123,123,,yes,
 benchmark.a28944,sec:benchmark,sec:benchmark,article,denominator,ten,ten,10,10,,yes,
 benchmark.a29378,sec:benchmark,sec:benchmark,article,denominator,386,386,386,386,,yes,
 benchmark.a29500,sec:benchmark,sec:v2-motivation,article,count,120,120,120,120,,yes,
@@ -3913,6 +3944,7 @@ benchmark.a29742,sec:benchmark,sec:v2-motivation,article,count,41,41,41,41,,yes,
 benchmark.a30149,sec:benchmark,sec:v2-construction,article,not a result,40,40,,,,not a result,design value of the study or of an analysis
 benchmark.a32355,sec:benchmark,sec:v2-construction,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
 benchmark.a32713,sec:benchmark,sec:v2-construction,article,not a result,six,six,,,,not a result,design value of the study or of an analysis
+short.sup.benchmark.a32713,Supplement S3.2,part:S3.2,supplement,not a result,six,six,,,,not a result,design value of the study or of an analysis
 benchmark.a35785,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a35980,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a36098,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
@@ -3922,7 +3954,6 @@ benchmark.a37143,sec:benchmark,sec:v2-construction,article,not a result,three,th
 benchmark.a37281,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a37387,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a37463,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
-benchmark.a37786,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a38009,sec:benchmark,sec:v2-construction,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 benchmark.a38139,sec:benchmark,sec:v2-construction,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
 benchmark.a38893,sec:benchmark,sec:v2-construction,article,not a result,five,five,,,,not a result,design value of the study or of an analysis
@@ -3973,11 +4004,13 @@ benchmark.a56318,sec:benchmark,sec:suites,article,not a result,one,one,,,,not a 
 benchmark.a31763,sec:benchmark,sec:v2-construction,article,count,215,215,215,215,,yes,
 benchmark.a32621,sec:benchmark,sec:v2-construction,article,count,215,215,215,215,,yes,
 benchmark.a32647,sec:benchmark,sec:v2-construction,article,count,five,five,5,5,,yes,
-benchmark.a32897,sec:benchmark,sec:v2-construction,article,not a result,eight,eight,,,,not a result,threshold or bound chosen in the text
-benchmark.a33040,sec:benchmark,sec:v2-construction,article,not a result,two,two,,,,not a result,threshold or bound chosen in the text
+benchmark.a32897,Supplement S3.2,part:S3.2,supplement,not a result,eight,eight,,,,not a result,threshold or bound chosen in the text
+benchmark.a33040,Supplement S3.2,part:S3.2,supplement,not a result,two,two,,,,not a result,threshold or bound chosen in the text
 benchmark.a33072,sec:benchmark,sec:v2-construction,article,not a result,95,95,,,,not a result,threshold or bound chosen in the text
+short.sup.benchmark.a33072,Supplement S3.2,part:S3.2,supplement,not a result,95,95,,,,not a result,threshold or bound chosen in the text
 benchmark.a33166,sec:benchmark,sec:v2-construction,article,not a result,90,90,,,,not a result,threshold or bound chosen in the text
-benchmark.a33299,sec:benchmark,sec:v2-construction,article,not a result,0.70,0.70,,,,not a result,threshold or bound chosen in the text
+short.sup.benchmark.a33166,Supplement S3.2,part:S3.2,supplement,not a result,90,90,,,,not a result,threshold or bound chosen in the text
+benchmark.a33299,Supplement S3.2,part:S3.2,supplement,not a result,0.70,0.70,,,,not a result,threshold or bound chosen in the text
 benchmark.a57115,sec:benchmark,sec:similarity,article,not a result,0.70,0.70,,,,not a result,threshold or bound chosen in the text
 benchmark.a33396,sec:benchmark,sec:v2-construction,article,mean or other value,0.23,0.23,0.234,0.23,,yes,
 benchmark.a33422,sec:benchmark,sec:v2-construction,article,mean or other value,0.44,0.44,0.436,0.44,,yes,
@@ -4013,9 +4046,9 @@ benchmark.a40099,sec:benchmark,sec:v2-construction,article,count,200,200,200,200
 benchmark.a40110,sec:benchmark,sec:v2-construction,article,denominator,201,201,201,201,,yes,
 benchmark.a40174,sec:benchmark,sec:v2-construction,article,count,201,201,201,201,,yes,
 benchmark.a40458,sec:benchmark,sec:v2-construction,article,count,135,135,135,135,,yes,
-benchmark.a40797,sec:benchmark,sec:v2-construction,article,count,118,118,118,118,,yes,
-benchmark.a40817,sec:benchmark,sec:v2-construction,article,count,15,15,15,15,,yes,
-benchmark.a40840,sec:benchmark,sec:v2-construction,article,count,2,2,2,2,,yes,
+benchmark.a40797,Supplement S3.2,part:S3.2,supplement,count,118,118,118,118,,yes,
+benchmark.a40817,Supplement S3.2,part:S3.2,supplement,count,15,15,15,15,,yes,
+benchmark.a40840,Supplement S3.2,part:S3.2,supplement,count,2,2,2,2,,yes,
 benchmark.a40887,sec:benchmark,sec:v2-construction,article,count,103,103,103,103,,yes,
 benchmark.a40916,sec:benchmark,sec:v2-construction,article,count,129,129,129,129,,yes,
 benchmark.a41043,sec:benchmark,sec:v2-construction,article,count,103,103,103,103,,yes,
@@ -4032,8 +4065,8 @@ benchmark.a57222,sec:benchmark,sec:similarity,article,mean or other value,0.48,0
 benchmark.a57231,sec:benchmark,sec:similarity,article,mean or other value,0.64,0.64,0.64,0.64,,yes,
 benchmark.a43856,sec:benchmark,sec:suites,article,percentage,90.0,90.0,90.0,90.0,,yes,
 benchmark.a43957,sec:benchmark,sec:suites,article,percentage,99.0,99.0,99.02139303482586,99.0,,yes,
-benchmark.a44057,sec:benchmark,sec:suites,article,percentage,95.1,95.1,95.1,95.1,,yes,
-benchmark.a44077,sec:benchmark,sec:suites,article,percentage,99.4,99.4,99.42537313432835,99.4,,yes,
+benchmark.a44057,Supplement S3.4,part:S3.4,supplement,percentage,95.1,95.1,95.1,95.1,,yes,
+benchmark.a44077,Supplement S3.4,part:S3.4,supplement,percentage,99.4,99.4,99.42537313432835,99.4,,yes,
 benchmark.a45783,sec:benchmark,sec:suites,article,count,"1,407","1,407",1407,1407,,yes,
 benchmark.a45810,sec:benchmark,sec:suites,article,percentage,72.3,72.3,72.28144989339019,72.3,,yes,
 benchmark.a45873,sec:benchmark,sec:suites,article,count,390,390,390,390,,yes,
@@ -4070,15 +4103,12 @@ benchmark.a53612,sec:benchmark,sec:suites,article,count,15,15,15,15,,yes,
 benchmark.a52409,sec:benchmark,tab:assess,article,not a result,30,30,,,,not a result,size of a sample or of a set of tasks chosen for a review
 benchmark.a52421,sec:benchmark,tab:assess,article,count,39,39,39,39,,yes,
 design.a57643,sec:design,sec:rqs,article,not a result,four,four,,,,not a result,design value of the study or of an analysis
-design.a58970,sec:design,sec:rqs,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 design.a59686,sec:design,sec:models,article,not a result,three,three,,,,not a result,design value of the study or of an analysis
 design.a59747,sec:design,sec:models,article,not a result,80,80,,,,not a result,design value of the study or of an analysis
 design.a59768,sec:design,sec:models,article,not a result,15,15,,,,not a result,design value of the study or of an analysis
 design.a59774,sec:design,sec:models,article,not a result,80,80,,,,not a result,design value of the study or of an analysis
 design.a59804,sec:design,sec:models,article,not a result,15,15,,,,not a result,design value of the study or of an analysis
 design.a60168,sec:design,sec:models,article,not a result,28,28,,,,not a result,"count from a survey of the model catalog, a written record that is not in the repository; not compared by the audit"
-design.a60201,sec:design,sec:models,article,not a result,20,20,,,,not a result,design value of the study or of an analysis
-design.survey.19,sec:design,sec:models,article,not a result,19,19,,,,not a result,"count from a survey of the model catalog, a written record that is not in the repository; not compared by the audit"
 design.a60637,sec:design,sec:models,article,not a result,One,One,,,,not a result,design value of the study or of an analysis
 design.a63602,sec:design,sec:models,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
 design.a63970,sec:design,sec:models,article,not a result,one,one,,,,not a result,design value of the study or of an analysis
@@ -4138,7 +4168,6 @@ design.a69439,sec:design,sec:protocol,article,not a result,0,0,,,,not a result,"
 design.a70886,sec:design,sec:protocol,article,not a result,"16,384","16,384",,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 design.a75188,sec:design,sec:grading,article,not a result,180,180,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 design.a76561,sec:design,sec:grading,article,not a result,60,60,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
-design.a78226,sec:design,sec:grading,article,not a result,twelve,twelve,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 design.a79680,sec:design,sec:runs,article,not a result,80,80,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 design.a79808,sec:design,sec:runs,article,not a result,80,80,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 design.a60521,sec:design,sec:models,article,not a result,9,9,,,,not a result,"part of a name, a label or a reference"
@@ -4164,12 +4193,9 @@ design.a69818,sec:design,sec:protocol,article,count,"7,889","7,889",7889,7889,,y
 design.a69827,sec:design,sec:protocol,article,count,"142,871","142,871",142871,142871,,yes,
 design.a70253,sec:design,sec:protocol,article,count,518,518,518,518,518,yes,
 design.a70542,sec:design,sec:protocol,article,difference,4.56,4.56,4.56,4.56,,yes,
-design.a70792,sec:design,sec:protocol,article,count,318,318,318,318,,yes,
-design.a71296,sec:design,sec:protocol,article,count,927,927,927,927,,yes,
 design.a71723,sec:design,sec:protocol,article,percentage,59.96,59.96,59.96,59.96,,yes,
-design.a71765,sec:design,sec:protocol,article,percentage,60.00,60.00,60.00,60.00,,yes,
-design.a71837,sec:design,sec:protocol,article,percentage,59.96,59.96,59.96,59.96,,yes,
 design.a71932,sec:design,sec:protocol,article,percentage,56.51,56.51,56.51,56.51,,yes,
+r5.design.restart_rank,sec:design,sec:protocol,article,count,eight,eight,8,8,,yes,
 design.a79719,sec:design,sec:runs,article,denominator,19,19,19,19,,yes,
 design.a79757,sec:design,sec:runs,article,count,62,62,62,62,,yes,
 analysis.a80307,sec:analysis,sec:analysis,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -4191,13 +4217,11 @@ analysis.a87975,sec:analysis,sec:analysis,article,not a result,two,two,,,,not a 
 analysis.a92786,sec:analysis,sec:deviations,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 analysis.a93846,sec:analysis,sec:deviations,article,not a result,Two,Two,,,,not a result,number word used as a determiner or in an idiom
 analysis.a94366,sec:analysis,sec:deviations,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-analysis.a94500,sec:analysis,sec:deviations,article,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 analysis.a94842,sec:analysis,sec:deviations,article,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 analysis.a94871,sec:analysis,sec:deviations,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 analysis.a95813,sec:analysis,sec:deviations,article,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 analysis.a95956,sec:analysis,sec:deviations,article,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 analysis.a80942,sec:analysis,sec:analysis,article,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
-analysis.a82053,sec:analysis,sec:analysis,article,not a result,95,95,,,,not a result,design value of the study or of an analysis
 analysis.a82632,sec:analysis,sec:analysis,article,not a result,"1,000","1,000",,,,not a result,design value of the study or of an analysis
 analysis.a82853,sec:analysis,sec:analysis,article,not a result,95,95,,,,not a result,design value of the study or of an analysis
 analysis.a83260,sec:analysis,sec:analysis,article,not a result,90,90,,,,not a result,design value of the study or of an analysis
@@ -4225,8 +4249,6 @@ analysis.a81229,sec:analysis,sec:analysis,article,denominator,ten,ten,10,10,,yes
 analysis.a81322,sec:analysis,sec:analysis,article,denominator,171,171,171,171,,yes,
 analysis.a81418,sec:analysis,sec:analysis,article,denominator,five,five,5,5,,yes,
 analysis.a81788,sec:analysis,sec:analysis,article,denominator,19,19,19,19,,yes,
-analysis.a81983,sec:analysis,sec:analysis,article,count,80,80,80,80,,yes,
-analysis.a81993,sec:analysis,sec:analysis,article,count,439,439,439,439,,yes,
 analysis.a82462,sec:analysis,sec:analysis,article,denominator,five,five,5,5,,yes,
 analysis.a83532,sec:analysis,sec:analysis,article,denominator,five,five,5,5,,yes,
 analysis.a83562,sec:analysis,sec:analysis,article,denominator,five,five,5,5,,yes,
@@ -4242,12 +4264,10 @@ analysis.a88225,sec:analysis,sec:analysis,article,denominator,five,five,5,5,,yes
 analysis.a88239,sec:analysis,sec:analysis,article,denominator,386,386,386,386,,yes,
 analysis.a91813,sec:analysis,sec:deviations,article,denominator,five,five,5,5,,yes,
 analysis.a92019,sec:analysis,sec:deviations,article,percentage,29,29,29.43,29,,yes,
-analysis.a92098,sec:analysis,sec:deviations,article,denominator,"7,334","7,334",7334,7334,,yes,
-analysis.a92152,sec:analysis,sec:deviations,article,denominator,five,five,5,5,,yes,
-analysis.a92340,sec:analysis,sec:deviations,article,denominator,19,19,19,19,,yes,
 analysis.a92434,sec:analysis,sec:deviations,article,denominator,19,19,19,19,,yes,
 analysis.a92530,sec:analysis,sec:deviations,article,denominator,386,386,386,386,,yes,
 analysis.a93133,sec:analysis,sec:deviations,article,count,62,62,62,62,,yes,
+r5.design.ten_best,sec:deviations,sec:deviations,article,not a result,ten,ten,,,,not a result,design value of the study or of an analysis
 s32.s2517,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
 s32.s2673,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
 s32.s3165,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
@@ -4275,7 +4295,6 @@ s32.s8486,Supplement S3.2,part:S3.2,supplement,not a result,two,two,,,,not a res
 s32.s9068,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s32.s9651,Supplement S3.2,tab:rating,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s32.s10975,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s32.s12154,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s32.s12434,Supplement S3.2,part:S3.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s32.s12585,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s32.s12592,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -4314,15 +4333,8 @@ s32.s4787,Supplement S3.2,part:S3.2,supplement,count,21,21,21,21,,yes,
 s32.s5165,Supplement S3.2,part:S3.2,supplement,count,26,26,26,26,,yes,
 s32.s5350,Supplement S3.2,part:S3.2,supplement,count,36,36,36,36,,yes,
 s32.s5686,Supplement S3.2,part:S3.2,supplement,count,36,36,36,36,,yes,
-s32.s5833,Supplement S3.2,part:S3.2,supplement,denominator,19,19,19,19,,yes,
-s32.s5856,Supplement S3.2,part:S3.2,supplement,denominator,five,five,5,5,,yes,
-s32.s5878,Supplement S3.2,part:S3.2,supplement,count,16,16,16,16,,yes,
-s32.s5882,Supplement S3.2,part:S3.2,supplement,count,7,7,7,7,,yes,
-s32.s5889,Supplement S3.2,part:S3.2,supplement,count,1,1,1,1,,yes,
-s32.s5915,Supplement S3.2,part:S3.2,supplement,denominator,five,five,5,5,,yes,
 s32.s6160,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
 s32.s6421,Supplement S3.2,part:S3.2,supplement,count,26,26,26,26,,yes,
-s32.s6529,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
 s32.s7183,Supplement S3.2,part:S3.2,supplement,denominator,ten,ten,10,10,,yes,
 s32.s7746,Supplement S3.2,part:S3.2,supplement,count,135,135,135,135,,yes,
 s32.s8644,Supplement S3.2,part:S3.2,supplement,count,200,200,200,200,,yes,
@@ -4333,14 +4345,7 @@ s32.s9419,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
 s32.s11464,Supplement S3.2,part:S3.2,supplement,count,17,17,17,17,,yes,
 s32.s11597,Supplement S3.2,part:S3.2,supplement,count,three,three,3,3,,yes,
 s32.s11610,Supplement S3.2,part:S3.2,supplement,count,17,17,17,17,,yes,
-s32.s11642,Supplement S3.2,part:S3.2,supplement,count,three,three,3,3,,yes,
-s32.s11756,Supplement S3.2,part:S3.2,supplement,count,12,12,12,12,,yes,
-s32.s11774,Supplement S3.2,part:S3.2,supplement,count,2,2,2,2,,yes,
-s32.s12183,Supplement S3.2,part:S3.2,supplement,count,7,7,7,7,,yes,
-s32.s12214,Supplement S3.2,part:S3.2,supplement,count,187,187,187,187,,yes,
-s32.s12252,Supplement S3.2,part:S3.2,supplement,count,135,135,135,135,,yes,
 s32.s12352,Supplement S3.2,part:S3.2,supplement,count,14,14,14,14,,yes,
-s32.s12398,Supplement S3.2,part:S3.2,supplement,count,22,22,22,22,,yes,
 s34.s12929,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s34.s12969,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s34.s13243,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -4351,8 +4356,6 @@ s34.s15184,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a re
 s34.s15191,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s34.s15874,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s34.s16102,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s34.s16354,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s34.s16515,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s34.s17128,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s34.s17977,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s34.s18458,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -4393,9 +4396,6 @@ s34.s16028,Supplement S3.4,part:S3.4,supplement,count,234,234,234,234,,yes,
 s34.s16255,Supplement S3.4,part:S3.4,supplement,count,234,234,234,234,,yes,
 s34.s16268,Supplement S3.4,part:S3.4,supplement,count,113,113,113,113,,yes,
 s34.s16320,Supplement S3.4,part:S3.4,supplement,count,43,43,43,43,,yes,
-s34.s16330,Supplement S3.4,part:S3.4,supplement,count,Twelve,Twelve,12,12,,yes,
-s34.s16415,Supplement S3.4,part:S3.4,supplement,count,twelve,twelve,12,12,,yes,
-s34.s16435,Supplement S3.4,part:S3.4,supplement,count,101,101,101,101,,yes,
 s34.s16594,Supplement S3.4,part:S3.4,supplement,count,79,79,79,79,,yes,
 s34.s16655,Supplement S3.4,part:S3.4,supplement,count,68,68,68,68,,yes,
 s34.s16714,Supplement S3.4,part:S3.4,supplement,count,42,42,42,42,,yes,
@@ -4448,7 +4448,6 @@ s42.s25434,Supplement S4.2,tab:departures,supplement,not a result,one,one,,,,not
 s42.s25482,Supplement S4.2,tab:departures,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s42.s27342,Supplement S4.2,part:S4.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s42.s27449,Supplement S4.2,part:S4.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s42.s28077,Supplement S4.2,part:S4.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s42.s28264,Supplement S4.2,part:S4.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s42.s28551,Supplement S4.2,part:S4.2,supplement,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 s42.s22359,Supplement S4.2,part:S4.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
@@ -4479,9 +4478,6 @@ s42.s24716,Supplement S4.2,part:S4.2,supplement,not a result,16,16,,,,not a resu
 s42.s24787,Supplement S4.2,part:S4.2,supplement,not a result,four,four,,,,not a result,"property of the selected models (precision, architecture or family), read from the list of the models; not a result"
 s42.s24816,Supplement S4.2,part:S4.2,supplement,not a result,one,one,,,,not a result,"property of the selected models (precision, architecture or family), read from the list of the models; not a result"
 s42.s24923,Supplement S4.2,part:S4.2,supplement,not a result,two,two,,,,not a result,"property of the selected models (precision, architecture or family), read from the list of the models; not a result"
-s42.s22931,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
-s42.s22944,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
-s42.s22962,Supplement S4.2,part:S4.2,supplement,denominator,five,five,5,5,,yes,
 s42.s24643,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
 s42.s24689,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
 s42.s24729,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
@@ -4490,7 +4486,6 @@ s42.s24827,Supplement S4.2,part:S4.2,supplement,denominator,five,five,5,5,,yes,
 s42.s28337,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
 s42.s28451,Supplement S4.2,part:S4.2,supplement,denominator,seven,seven,7,7,,yes,
 s43.s29011,Supplement S4.3,part:S4.3,supplement,not a result,Three,Three,,,,not a result,number word used as a determiner or in an idiom
-s43.s29048,Supplement S4.3,part:S4.3,supplement,not a result,Three,Three,,,,not a result,number word used as a determiner or in an idiom
 s43.s29670,Supplement S4.3,part:S4.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s43.s30179,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s43.s31944,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
@@ -4501,15 +4496,10 @@ s43.s33676,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a re
 s43.s34064,Supplement S4.3,part:S4.3,supplement,not a result,One,One,,,,not a result,number word used as a determiner or in an idiom
 s43.s35505,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s43.s36678,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s43.s36873,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s43.s37060,Supplement S4.3,part:S4.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-s43.s37096,Supplement S4.3,part:S4.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s43.s29336,Supplement S4.3,part:S4.3,supplement,not a result,80,80,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 s43.s30933,Supplement S4.3,part:S4.3,supplement,not a result,900,900,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 s43.s30954,Supplement S4.3,part:S4.3,supplement,not a result,300,300,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
-s43.s31109,Supplement S4.3,part:S4.3,supplement,not a result,six,six,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
-s43.s31139,Supplement S4.3,part:S4.3,supplement,not a result,30,30,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
-s43.s31145,Supplement S4.3,part:S4.3,supplement,not a result,600,600,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 s43.s33429,Supplement S4.3,part:S4.3,supplement,not a result,300,300,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 s43.s34150,Supplement S4.3,part:S4.3,supplement,not a result,"16,384","16,384",,,,not a result,"limit, setting or parameter of the protocol or of the grading"
 s43.s30718,Supplement S4.3,part:S4.3,supplement,count,two,two,2,2,,yes,
@@ -4543,13 +4533,8 @@ s43.s36643,Supplement S4.3,part:S4.3,supplement,percentage,60.00,60.00,60.00,60.
 s43.s36691,Supplement S4.3,part:S4.3,supplement,difference,+0.3,+0.3,0.31,0.3,,yes,
 s43.s36775,Supplement S4.3,part:S4.3,supplement,percentage,59.96,59.96,59.96,59.96,,yes,
 s43.s36808,Supplement S4.3,part:S4.3,supplement,difference,+0.8,+0.8,0.83,0.8,,yes,
-s43.s36838,Supplement S4.3,part:S4.3,supplement,denominator,19,19,19,19,,yes,
-s43.s36889,Supplement S4.3,part:S4.3,supplement,correlation,1.00,1.00,1.0000,1.00,,yes,
-s43.s36898,Supplement S4.3,part:S4.3,supplement,correlation,0.985,0.985,0.9853,0.985,,yes,
 s43.s37048,Supplement S4.3,part:S4.3,supplement,percentage,56.51,56.51,56.51,56.51,,yes,
 s43.s37076,Supplement S4.3,part:S4.3,supplement,difference,15.9,15.9,-15.91,15.9,,yes,
-s43.s37136,Supplement S4.3,part:S4.3,supplement,percentage,61.41,61.41,61.41,61.41,,yes,
-s43.s37192,Supplement S4.3,part:S4.3,supplement,percentage,55.07,55.07,55.07,55.07,,yes,
 s43.s37227,Supplement S4.3,part:S4.3,supplement,denominator,26,26,26,26,,yes,
 s43.s37278,Supplement S4.3,part:S4.3,supplement,count,"4,355","4,355",4355,4355,,yes,
 s43.s37335,Supplement S4.3,part:S4.3,supplement,count,"1,274","1,274",1274,1274,,yes,
@@ -4571,7 +4556,6 @@ s44.s44948,Supplement S4.4,part:S4.4,supplement,count,28,28,28,28,,yes,
 s44.s46300,Supplement S4.4,part:S4.4,supplement,denominator,five,five,5,5,,yes,
 s44.s46350,Supplement S4.4,part:S4.4,supplement,denominator,five,five,5,5,,yes,
 s45.s47215,Supplement S4.5,tab:runrecord,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-s45.s49395,Supplement S4.5,part:S4.5,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s45.s49468,Supplement S4.5,part:S4.5,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s45.s50364,Supplement S4.5,part:S4.5,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s45.s50511,Supplement S4.5,part:S4.5,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -4585,7 +4569,6 @@ s45.s49942,Supplement S4.5,part:S4.5,supplement,not a result,Three,Three,,,,not 
 s45.s49952,Supplement S4.5,part:S4.5,supplement,not a result,four,four,,,,not a result,"duration or time of a set of runs, taken from the record of the runs and not from an output file; not compared by the audit"
 s45.s49990,Supplement S4.5,part:S4.5,supplement,denominator,19,19,19,19,,yes,
 s45.s50028,Supplement S4.5,part:S4.5,supplement,count,62,62,62,62,,yes,
-s47.s71341,Supplement S4.7,part:S4.7,supplement,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 s47.s72619,Supplement S4.7,part:S4.7,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s47.s74886,Supplement S4.7,part:S4.7,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s47.s75436,Supplement S4.7,part:S4.7,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -4619,9 +4602,6 @@ sc.s139152,Supplement SC,app:format,supplement,not a result,two,two,,,,not a res
 sc.s139210,Supplement SC,app:format,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 sc.s139267,Supplement SC,app:format,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 sc.s139376,Supplement SC,app:format,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-s46.s51551,Supplement S4.6,part:S4.6,supplement,not a result,three,three,,,,not a result,"value in an example that explains a rule, a task or a method"
-s46.s51600,Supplement S4.6,part:S4.6,supplement,not a result,five,five,,,,not a result,"value in an example that explains a rule, a task or a method"
-s46.s51581,Supplement S4.6,part:S4.6,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s46.s51821,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s46.s51859,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s46.s52725,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -4661,7 +4641,6 @@ s46.s69462,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a re
 s46.s69631,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s46.s69772,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s46.s69799,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-s46.s69954,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s46.s70366,Supplement S4.6,part:S4.6,supplement,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 s46.s52460,Supplement S4.6,part:S4.6,supplement,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
 s46.s53027,Supplement S4.6,part:S4.6,supplement,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
@@ -4712,7 +4691,6 @@ s46.s65055,Supplement S4.6,part:S4.6,supplement,not a result,five,five,,,,not a 
 s46.s70043,Supplement S4.6,part:S4.6,supplement,not a result,five,five,,,,not a result,"number of repetitions per configuration, a design value of the study (five)"
 s46.s70299,Supplement S4.6,part:S4.6,supplement,not a result,five,five,,,,not a result,"number of repetitions per configuration, a design value of the study (five)"
 s46.s62374,Supplement S4.6,part:S4.6,supplement,not a result,5,5,,,,not a result,"number of repetitions per configuration, a design value of the study (five)"
-s46.s53344,Supplement S4.6,part:S4.6,supplement,not a result,ten,ten,,,,not a result,"number of categories, a design value of the benchmark"
 s46.s54063,Supplement S4.6,part:S4.6,supplement,not a result,ten,ten,,,,not a result,"number of categories, a design value of the benchmark"
 s46.s54010,Supplement S4.6,part:S4.6,supplement,not a result,20,20,,,,not a result,"number of categories, a design value of the benchmark"
 s46.s54505,Supplement S4.6,part:S4.6,supplement,denominator,171,171,171,171,,yes,
@@ -4738,7 +4716,6 @@ s46.s70741,Supplement S4.6,part:S4.6,supplement,denominator,164,164,164,164,,yes
 s46.s70752,Supplement S4.6,part:S4.6,supplement,denominator,378,378,378,378,,yes,
 s46.s70808,Supplement S4.6,part:S4.6,supplement,denominator,164,164,164,164,,yes,
 kappa.a39477,sec:benchmark,sec:v2-construction,article,correlation,0.989,0.989,0.9888753597520479,0.989,,yes,
-kappa.s7579,sec:benchmark,part:S3.2,supplement,correlation,0.989,0.989,0.9888753597520479,0.989,,yes,
 s4x.s29519,Supplement S4,part:S4.3,supplement,count,"1,342","1,342",1342,1342,,yes,
 s44.s43480,Supplement S4.4,part:S4.4,supplement,count,8,8,8,8,,yes,
 s44.s44564,Supplement S4.4,part:S4.4,supplement,count,740,740,740,740,,yes,
@@ -4750,22 +4727,17 @@ s44.s45845,Supplement S4.4,part:S4.4,supplement,count,"76,130","76,130",76130,76
 s47.s71704,Supplement S4.7,part:S4.7,supplement,denominator,386,386,386,386,,yes,
 s47.s72024,Supplement S4.7,part:S4.7,supplement,denominator,"7,334","7,334",7334,7334,,yes,
 s47.s72372,Supplement S4.7,part:S4.7,supplement,denominator,19,19,19,19,,yes,
-s47.s72758,Supplement S4.7,part:S4.7,supplement,denominator,19,19,19,19,,yes,
-s47.s72854,Supplement S4.7,part:S4.7,supplement,denominator,386,386,386,386,,yes,
 s47.s73173,Supplement S4.7,part:S4.7,supplement,count,62,62,62,62,,yes,
 s47.s79919,Supplement S4.7,part:S4.7,supplement,denominator,"100,360","100,360",100360,100360,,yes,
 s47.s81102,Supplement S4.7,part:S4.7,supplement,count,"18,982","18,982",18982,18982,,yes,
 s7.s134187,Supplement S7,part:S7,supplement,denominator,386,386,386,386,,yes,
-s51.s82772,Supplement S5.1,part:S5.1,supplement,not a result,4.6,4.6,,,,not a result,"part of a name, a label or a reference"
 s51.s82815,Supplement S5.1,part:S5.1,supplement,denominator,19,19,19,19,,yes,
 s51.s82845,Supplement S5.1,part:S5.1,supplement,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 s51.s82897,Supplement S5.1,part:S5.1,supplement,rank,two,two,2,2,,yes,
 s51.s82935,Supplement S5.1,part:S5.1,supplement,not a result,9,9,,,,not a result,"part of a name, a label or a reference"
 s51.s85779,Supplement S5.1,part:S5.1,supplement,not a result,7,7,,,,not a result,"part of a name, a label or a reference"
-s51.s86735,Supplement S5.1,part:S5.1,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
 s51.s87574,Supplement S5.1,part:S5.1,supplement,not a result,5,5,,,,not a result,"part of a name, a label or a reference"
 s51.s88167,Supplement S5.1,part:S5.1,supplement,not a result,3.4,3.4,,,,not a result,"part of a name, a label or a reference"
-s51.s89743,Supplement S5.1,part:S5.1,supplement,not a result,3.4,3.4,,,,not a result,"part of a name, a label or a reference"
 s51.s91656,Supplement S5.1,part:S5.1,supplement,not a result,4.6,4.6,,,,not a result,"part of a name, a label or a reference"
 s51.s99200,Supplement S5.1,fig:categories,supplement,not a result,1,1,,,,not a result,"part of a name, a label or a reference"
 s52.s101199,Supplement S5.2,part:S5.2,supplement,not a result,4.5,4.5,,,,not a result,"part of a name, a label or a reference"
@@ -4773,10 +4745,6 @@ s52.s107465,Supplement S5.2,part:S5.2,supplement,not a result,5.1,5.1,,,,not a r
 s52.s108149,Supplement S5.2,part:S5.2,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
 s52.s110847,Supplement S5.2,part:S5.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s53.s115179,Supplement S5.3,part:S5.3,supplement,not a result,6,6,,,,not a result,"part of a name, a label or a reference"
-s53.s115280,Supplement S5.3,part:S5.3,supplement,not a result,11,11,,,,not a result,"part of a name, a label or a reference"
-s53.s115742,Supplement S5.3,part:S5.3,supplement,not a result,12,12,,,,not a result,"part of a name, a label or a reference"
-s53.s115769,Supplement S5.3,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-s53.s115804,Supplement S5.3,part:S5.3,supplement,not a result,12,12,,,,not a result,"part of a name, a label or a reference"
 s53.s116799,Supplement S5.3,part:S5.3,supplement,standard error,0.98,0.98,0.981,0.98,,yes,
 s53.s116816,Supplement S5.3,part:S5.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 s53.s116828,Supplement S5.3,part:S5.3,supplement,standard error,0.44,0.44,0.439,0.44,,yes,
@@ -4796,7 +4764,6 @@ s54.s130103,Supplement S5.4,part:S5.4,supplement,not a result,3.2,3.2,,,,not a r
 s54.s131064,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s54.s131167,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 s54.s131286,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-s54.s131486,Supplement S5.4,part:S5.4,supplement,not a result,7,7,,,,not a result,"part of a name, a label or a reference"
 s54.s131708,Supplement S5.4,part:S5.4,supplement,not a result,4.6,4.6,,,,not a result,"part of a name, a label or a reference"
 s54.s133063,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 sf.s150029,Supplement SF,sec:supp-sf,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
@@ -4932,6 +4899,40 @@ sf.s159590,Supplement SF,part:SF.2,supplement,count,694,694,694,694,,yes,
 sf.s159595,Supplement SF,part:SF.2,supplement,percentage,56.6,56.6,56.56071719641402,56.6,,yes,
 sf.s159602,Supplement SF,part:SF.2,supplement,count,7,7,7,7,,yes,
 sf.s159641,Supplement SF,part:SF.2,supplement,count,533,533,533,533,,yes,
+rater.sf.items,Supplement SF,part:SF.2,supplement,count,140,140,140,140,,yes,
+rater.sf.groups,Supplement SF,part:SF.2,supplement,count,four,four,4,4,,yes,
+rater.sf.g1.items,Supplement SF,part:SF.2,supplement,count,30,30,30,30,30,yes,
+rater.sf.reversal_cases,Supplement SF,part:SF.2,supplement,count,"4,258","4,258",4258,4258,,yes,
+rater.sf.g1.failure_share,Supplement SF,part:SF.2,supplement,percentage,30.1,30.1,30.11557870747192,30.1,,yes,
+rater.sf.g2.items,Supplement SF,part:SF.2,supplement,count,40,40,40,40,,yes,
+rater.sf.g2.population,Supplement SF,part:SF.2,supplement,count,749,749,749,749,,yes,
+rater.sf.at_least_one,Supplement SF,part:SF.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+rater.sf.g3.items,Supplement SF,part:SF.2,supplement,count,30,30,30,30,,yes,
+rater.sf.g3.population,Supplement SF,part:SF.2,supplement,count,"1,950","1,950",1950,1950,1950,yes,
+rater.sf.without_one,Supplement SF,part:SF.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+rater.sf.fourth_group,Supplement SF,part:SF.2,supplement,not a result,fourth,fourth,,,,not a result,number word used as a determiner or in an idiom
+rater.sf.g4.items,Supplement SF,part:SF.2,supplement,count,40,40,40,40,,yes,
+rater.sf.g1.stated,Supplement SF,part:SF.2,supplement,count,30,30,30,30,,yes,
+rater.sf.g2.stated,Supplement SF,part:SF.2,supplement,count,39,39,39,39,,yes,
+rater.sf.g2.rated,Supplement SF,part:SF.2,supplement,count,40,40,40,40,,yes,
+rater.sf.g3.stated,Supplement SF,part:SF.2,supplement,count,30,30,30,30,,yes,
+rater.sf.g4.stated,Supplement SF,part:SF.2,supplement,count,40,40,40,40,,yes,
+rater.sf.g2.not_stated,Supplement SF,part:SF.2,supplement,count,one,one,1,1,,yes,
+rater.sf.level,Supplement SF,part:SF.2,supplement,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
+rater.sf.upper.g1_g3,Supplement SF,part:SF.2,supplement,interval bound,11.4,11.4,0.113513,11.4,0.113513,yes,
+rater.sf.upper.g2,Supplement SF,part:SF.2,supplement,interval bound,12.9,12.9,0.128814,12.9,,yes,
+rater.sf.upper.g4,Supplement SF,part:SF.2,supplement,interval bound,8.8,8.8,0.0876216,8.8,,yes,
+rater.sf.groups_of_tests,Supplement SF,part:SF.2,supplement,count,three,three,3,3,,yes,
+rater.sf.weighted_share,Supplement SF,part:SF.2,supplement,percentage,0.69,0.69,0.6861487724441188,0.69,,yes,
+rater.sf.added_tests,Supplement SF,part:SF.2,supplement,count,"2,729","2,729",2729,2729,2729,yes,
+rater.sf.author_check,Supplement SF,part:SF.2,supplement,count,60,60,60,60,,yes,
+rater.sf.two_tokens,Supplement SF,part:SF.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+rater.sf.cases_only_flagged,Supplement SF,part:SF.2,supplement,count,Two,Two,2,2,2,yes,
+rater.sf.reversal_cases_again,Supplement SF,part:SF.2,supplement,count,"4,258","4,258",4258,4258,,yes,
+rater.sf.extrapolated_share,Supplement SF,part:SF.2,supplement,percentage,0.88,0.88,0.00879521,0.88,,yes,
+rater.sf.rate_change,Supplement SF,part:SF.2,supplement,difference,0.26,0.26,0.259067,0.26,,yes,
+rater.sf.mean_change,Supplement SF,part:SF.2,supplement,difference,0.01,0.01,0.0136351,0.01,,yes,
+rater.sf.new_tasks,Supplement SF,part:SF.2,supplement,denominator,201,201,201,201,,yes,
 sf.s159807,Supplement SF,part:SF.3,supplement,count,369,369,369,369,,yes,
 sf.s159895,Supplement SF,part:SF.3,supplement,count,"73,438","73,438",73438,73438,,yes,
 sf.s160051,Supplement SF,part:SF.3,supplement,not a result,180,180,,,,not a result,"limit, setting or parameter of the protocol or of the grading"
@@ -4955,12 +4956,6 @@ sf.s160831,Supplement SF,part:SF.3,supplement,percentage,54.46,54.46,54.45868557
 sf.s160842,Supplement SF,part:SF.3,supplement,difference,5.49,5.49,5.494955004090538,5.49,,yes,
 sf.s160855,Supplement SF,part:SF.3,supplement,interval bound,4.57,4.57,4.570493591491683,4.57,,yes,
 sf.s160863,Supplement SF,part:SF.3,supplement,interval bound,6.48,6.48,6.476683937823834,6.48,,yes,
-sf.s160916,Supplement SF,part:SF.3,supplement,difference,3.4,3.4,3.4196891191709824,3.4,,yes,
-sf.s160944,Supplement SF,part:SF.3,supplement,difference,10.1,10.1,10.051813471502584,10.1,,yes,
-sf.s161014,Supplement SF,part:SF.3,supplement,difference,2.6,2.6,2.642487046632123,2.6,,yes,
-sf.s161042,Supplement SF,part:SF.3,supplement,difference,8.7,8.7,8.652849740932645,8.7,,yes,
-sf.s161139,Supplement SF,part:SF.3,supplement,difference,0.1,0.1,0.10362694300519593,0.1,,yes,
-sf.s161168,Supplement SF,part:SF.3,supplement,difference,9.5,9.5,9.481865284974091,9.5,,yes,
 sf.s163961,Supplement SF,part:SF.3,supplement,denominator,19,19,19,19,,yes,
 sf.s164040,Supplement SF,part:SF.3,supplement,correlation,0.953,0.953,0.9532163742690059,0.953,,yes,
 sf.s164047,Supplement SF,part:SF.3,supplement,count,Seven,Seven,7,7,,yes,
@@ -5017,9 +5012,9 @@ sf.s166339,Supplement SF,part:SF.3,supplement,count,79,79,79,79,,yes,
 sf.s166428,Supplement SF,part:SF.3,supplement,percentage,54.33,54.33,54.327788382874274,54.33,,yes,
 sf.s166488,Supplement SF,part:SF.3,supplement,correlation,1.000,1.000,1.0,1.000,,yes,
 sf.s166524,Supplement SF,part:SF.3,supplement,correlation,0.988,0.988,0.9883040935672514,0.988,,yes,
-sf.s166579,Supplement SF,part:SF.3,supplement,count,34,34,34,34,,yes,
 sf.s166761,Supplement SF,part:SF.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 sf.s166788,Supplement SF,part:SF.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+rater.sf.two_samples,Supplement SF,part:SF.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 sf.s166928,Supplement SF,part:SF.4,supplement,not a result,One,One,,,,not a result,design value of the study or of an analysis
 sf.s167006,Supplement SF,part:SF.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 sf.s167220,Supplement SF,part:SF.4,supplement,count,62,62,62,62,,yes,
@@ -5116,6 +5111,8 @@ tassess.a51964,Table tab:assess,tab:assess,article,count,4,4,4,4,,yes,
 tassess.a51994,Table tab:assess,tab:assess,article,count,16,16,16,16,,yes,
 tassess.a52007,Table tab:assess,tab:assess,article,count,60,60,60,60,,yes,
 tassess.a52033,Table tab:assess,tab:assess,article,count,60,60,60,60,,yes,
+rater.tassess.items,Table tab:assess,tab:assess,article,count,140,140,140,140,,yes,
+rater.tassess.stated,Table tab:assess,tab:assess,article,count,139,139,139,139,,yes,
 tassess.a52062,Table tab:assess,tab:assess,article,count,80,80,80,80,,yes,
 tassess.a52068,Table tab:assess,tab:assess,article,count,439,439,439,439,,yes,
 tassess.a52073,Table tab:assess,tab:assess,article,count,30,30,30,30,,yes,
@@ -5126,20 +5123,23 @@ tassess.a52346,Table tab:assess,tab:assess,article,count,40,40,40,40,,yes,
 suites.a55250,sec:suites,sec:suites,article,denominator,386,386,386,386,,yes,
 suites.a55373,sec:suites,sec:suites,article,count,"7,364","7,364",7364,7364,,yes,
 suites.a55424,sec:suites,sec:suites,article,percentage,62.0,62.0,62.00434546442151,62.0,,yes,
-suites.a55439,sec:suites,sec:suites,article,percentage,59.7,59.7,59.690778575372725,59.7,,yes,
-suites.a55459,sec:suites,sec:suites,article,percentage,62.8,62.8,62.758869079776694,62.8,,yes,
 suites.a55605,sec:suites,sec:suites,article,count,62,62,62,62,,yes,
 suites.a55654,sec:suites,sec:suites,article,count,"2,729","2,729",2729,2729,,yes,
 suites.a55675,sec:suites,sec:suites,article,count,369,369,369,369,,yes,
 suites.a55700,sec:suites,sec:suites,article,percentage,99.2,99.2,99.15806626833243,99.2,,yes,
-suites.a55850,sec:suites,sec:suites,article,count,137,137,137,137,,yes,
 suites.a55894,sec:suites,sec:suites,article,count,35,35,35,35,,yes,
 suites.a55921,sec:suites,sec:suites,article,count,16,16,16,16,,yes,
 suites.a55960,sec:suites,sec:suites,article,count,60,60,60,60,,yes,
 suites.a56020,sec:suites,sec:suites,article,count,60,60,60,60,,yes,
-suites.a56118,sec:suites,sec:suites,article,count,"1,227","1,227",1227,1227,,yes,
-suites.a56271,sec:suites,sec:suites,article,count,694,694,694,694,,yes,
-suites.a56276,sec:suites,sec:suites,article,percentage,56.6,56.6,56.56071719641402,56.6,,yes,
+rater.art.sample_tests,sec:suites,sec:suites,article,count,100,100,100,100,,yes,
+rater.art.sample_rules,sec:suites,sec:suites,article,count,40,40,40,40,,yes,
+rater.art.first_group,sec:suites,sec:suites,article,count,30,30,30,30,30,yes,
+rater.art.stated,sec:suites,sec:suites,article,count,139,139,139,139,,yes,
+rater.art.items,sec:suites,sec:suites,article,count,140,140,140,140,140,yes,
+rater.art.not_stated,sec:suites,sec:suites,article,count,one,one,1,1,,yes,
+rater.art.models_changed,sec:suites,sec:suites,article,count,one,one,1,1,,yes,
+rater.art.rate_change,sec:suites,sec:suites,article,difference,0.26,0.26,0.259067,0.26,0.259067,yes,
+rater.art.mean_change,sec:suites,sec:suites,article,difference,0.01,0.01,0.0136351,0.01,,yes,
 suites.a44174,sec:suites,sec:suites,article,denominator,201,201,201,201,,yes,
 suites.a44207,sec:suites,sec:suites,article,count,"11,971","11,971",11971,11971,,yes,
 suites.a44532,sec:suites,sec:suites,article,count,"9,341","9,341",9341,9341,,yes,
@@ -5188,18 +5188,15 @@ suites.a53253,sec:suites,sec:suites,article,count,121,121,121,121,,yes,
 suites.a53271,sec:suites,sec:suites,article,count,690,690,690,690,,yes,
 suites.a53996,sec:suites,sec:suites,article,count,40,40,40,40,,yes,
 suites.a54082,sec:suites,sec:suites,article,count,40,40,40,40,,yes,
+r5.benchmark.one_task,sec:benchmark,sec:suites,article,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 grading.a75396,sec:grading,sec:grading,article,count,"34,013","34,013",34013,34013,34013,yes,
 grading.a75417,sec:grading,sec:grading,article,count,"33,535","33,535",33535,33535,,yes,
 grading.a75595,sec:grading,sec:grading,article,count,8,8,8,8,,yes,
-grading.a76507,sec:grading,sec:grading,article,count,740,740,740,740,,yes,
-grading.a76518,sec:grading,sec:grading,article,count,"34,533","34,533",34533,34533,,yes,
 grading.a76834,sec:grading,sec:grading,article,difference,0.10,0.10,0.104,0.10,,yes,
 grading.a76935,sec:grading,sec:grading,article,count,"18,982","18,982",18982,18982,,yes,
 grading.a77047,sec:grading,sec:grading,article,difference,0.05,0.05,0.05181347150259086,0.05,,yes,
 grading.a77465,sec:grading,sec:grading,article,count,"76,130","76,130",76130,76130,,yes,
 grading.a77701,sec:grading,sec:grading,article,count,49,49,49,49,,yes,
-grading.a77718,sec:grading,sec:grading,article,count,47,47,47,47,,yes,
-grading.a77870,sec:grading,sec:grading,article,count,six,six,6,6,,yes,
 grading.a78035,sec:grading,sec:grading,article,difference,0.31,0.31,0.31088082901554515,0.31,,yes,
 grading.a78069,sec:grading,sec:grading,article,denominator,19,19,19,19,,yes,
 tdevfull.s39509,Table tab:deviationsfull,tab:deviationsfull,supplement,denominator,260,260,260,260,,yes,
@@ -5716,17 +5713,10 @@ tw.s85545,Supplement S5.1,part:S5.1,supplement,not a result,95,95,,,,not a resul
 tw.s85558,Supplement S5.1,part:S5.1,supplement,interval bound,-0.01,-0.01,-0.0148,-0.01,,yes,
 tw.s85567,Supplement S5.1,part:S5.1,supplement,interval bound,0.19,0.19,0.1854,0.19,,yes,
 tw.s85579,Supplement S5.1,part:S5.1,supplement,count,five,five,5,5,,yes,
-tw.s86248,Supplement S5.1,part:S5.1,supplement,percentage,73.8,73.8,73.84900074,73.8,,yes,
-tw.s86273,Supplement S5.1,part:S5.1,supplement,percentage,63.8,63.8,63.76017765,63.8,,yes,
-tw.s86303,Supplement S5.1,part:S5.1,supplement,percentage,35.2,35.2,35.21243523,35.2,,yes,
-tw.s86466,Supplement S5.1,part:S5.1,supplement,difference,28.5,28.5,28.54774241,28.5,,yes,
-tw.s86532,Supplement S5.1,part:S5.1,supplement,p value,0.003,0.003,0.002525252525,0.003,,yes,
 tw.s88310,Supplement S5.1,part:S5.1,supplement,count,"43,955","43,955",43955,43955,,yes,
 tw.s88388,Supplement S5.1,part:S5.1,supplement,count,"2,699","2,699",2699,2699,,yes,
 tw.s88395,Supplement S5.1,part:S5.1,supplement,percentage,6.1,6.1,6.14,6.1,,yes,
 tw.s88415,Supplement S5.1,part:S5.1,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s88445,Supplement S5.1,part:S5.1,supplement,percentage,3.0,3.0,3.04,3.0,,yes,
-tw.s88470,Supplement S5.1,part:S5.1,supplement,percentage,12.4,12.4,12.36,12.4,,yes,
 tw.s88567,Supplement S5.1,part:S5.1,supplement,percentage,56.25,56.25,56.25,56.25,,yes,
 tw.s88586,Supplement S5.1,part:S5.1,supplement,percentage,59.93,59.93,59.93,59.93,,yes,
 tw.s88613,Supplement S5.1,part:S5.1,supplement,difference,3.7,3.7,3.6801,3.7,,yes,
@@ -5743,8 +5733,9 @@ tw.s91334,Supplement S5.1,part:S5.1,supplement,percentage,11.9,11.9,11.913,11.9,
 tw.s91341,Supplement S5.1,part:S5.1,supplement,interval bound,5.8,5.8,5.801,5.8,5.801,yes,
 tw.s91348,Supplement S5.1,part:S5.1,supplement,interval bound,21.4,21.4,21.432,21.4,21.432,yes,
 tw.s95631,Supplement S5.1,part:S5.1,supplement,denominator,52,52,52,52,,yes,
-tw.s96244,Supplement S5.1,part:S5.1,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s100578,Supplement S5.2,part:S5.2,supplement,count,One,One,1,1,,yes,
+short.s51.second_call_cells,RQ1.1,part:S5.1,supplement,count,"28,426","28,426",28426,28426,,yes,
+short.s51.initial_passes,RQ1.1,part:S5.1,supplement,count,"3,800","3,800",3800,3800,,yes,
+short.s51.initial_passes_pct,RQ1.1,part:S5.1,supplement,percentage,13.4,13.4,13.36804334,13.4,,yes,
 tw.s100644,Supplement S5.2,part:S5.2,supplement,percentage,73.8,73.8,73.83,73.8,73.83419689,yes,
 tw.s100680,Supplement S5.2,part:S5.2,supplement,percentage,68.3,68.3,68.29,68.3,68.29015544,yes,
 tw.s100711,Supplement S5.2,part:S5.2,supplement,difference,-5.5,-5.5,-5.54,-5.5,-5.544041451,yes,
@@ -5756,9 +5747,6 @@ tw.s100839,Supplement S5.2,part:S5.2,supplement,p value,0.019,0.019,0.019301,0.0
 tw.s104891,Supplement S5.2,part:S5.2,supplement,difference,two,two,1.70984456,2,,yes,
 tw.s104898,Supplement S5.2,part:S5.2,supplement,difference,four,four,3.523316062,4,,yes,
 tw.s107151,Supplement S5.2,part:S5.2,supplement,not a result,Three,Three,,,,not a result,number word used as a determiner or in an idiom
-tw.s112275,Supplement S5.2,part:S5.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s112304,Supplement S5.2,part:S5.2,supplement,count,11,11,11,11,,yes,
-tw.s112333,Supplement S5.2,part:S5.2,supplement,count,8,8,8,8,,yes,
 tw.s113387,Supplement S5.3,part:S5.3,supplement,percentage,3.0,3.0,2.9675,3.0,,yes,
 tw.s113452,Supplement S5.3,part:S5.3,supplement,count,94,94,94,94,,yes,
 tw.s113495,Supplement S5.3,part:S5.3,supplement,not a result,90,90,,,,not a result,threshold or bound chosen in the text
@@ -5776,27 +5764,11 @@ tw.s117452,Supplement S5.3,part:S5.3,supplement,standard error,0.77,0.77,0.7653,
 tw.s117471,Supplement S5.3,part:S5.3,supplement,standard error,0.22,0.22,0.2168,0.22,,yes,
 tw.s117479,Supplement S5.3,part:S5.3,supplement,standard error,1.43,1.43,1.4260,1.43,,yes,
 tw.s117494,Supplement S5.3,part:S5.3,supplement,standard error,0.98,0.98,0.9809,0.98,,yes,
-tw.s118401,Supplement S5.3,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-tw.s118672,Supplement S5.3,part:S5.3,supplement,denominator,386,386,386,386,,yes,
-tw.s118737,Supplement S5.3,part:S5.3,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s118748,Supplement S5.3,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s120976,Supplement S5.3,part:S5.3,supplement,denominator,26,26,26,26,,yes,
-tw.s121529,Supplement S5.3,part:S5.3,supplement,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
-tw.s121563,Supplement S5.3,part:S5.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-tw.s121602,Supplement S5.3,part:S5.3,supplement,difference,5.4,5.4,5.4404,5.4,,yes,
-tw.s121628,Supplement S5.3,part:S5.3,supplement,difference,5.2,5.2,5.1813,5.2,,yes,
-tw.s121665,Supplement S5.3,part:S5.3,supplement,difference,3.9,3.9,3.8860,3.9,,yes,
-tw.s121723,Supplement S5.3,part:S5.3,supplement,count,fourth,fourth,4,4,,yes,
 tw.s122200,Supplement S5.3,part:S5.3,supplement,p value,0.053,0.053,0.0529629,0.053,,yes,
 tw.s122217,Supplement S5.3,part:S5.3,supplement,p value,0.74,0.74,0.741481,0.74,,yes,
 tw.s122253,Supplement S5.3,part:S5.3,supplement,denominator,14,14,14,14,,yes,
 tw.s123905,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-tw.s124033,Supplement S5.4,part:S5.4,supplement,count,52,52,52,52,,yes,
-tw.s124043,Supplement S5.4,part:S5.4,supplement,denominator,185,185,185,185,,yes,
-tw.s124057,Supplement S5.4,part:S5.4,supplement,percentage,28.1,28.1,28.108108,28.1,,yes,
-tw.s124093,Supplement S5.4,part:S5.4,supplement,count,10,10,10,10,,yes,
-tw.s124103,Supplement S5.4,part:S5.4,supplement,denominator,201,201,201,201,,yes,
-tw.s124117,Supplement S5.4,part:S5.4,supplement,percentage,5.0,5.0,4.975124,5.0,,yes,
 tw.s124598,Supplement S5.4,part:S5.4,supplement,mean or other value,0.37,0.37,0.366676,0.37,,yes,
 tw.s124614,Supplement S5.4,part:S5.4,supplement,mean or other value,0.60,0.60,0.604445,0.60,,yes,
 tw.s124627,Supplement S5.4,part:S5.4,supplement,mean or other value,0.367,0.367,0.366676,0.367,,yes,
@@ -5806,18 +5778,6 @@ tw.s124692,Supplement S5.4,part:S5.4,supplement,not a result,95,95,,,,not a resu
 tw.s124710,Supplement S5.4,part:S5.4,supplement,interval bound,0.18,0.18,0.179821,0.18,,yes,
 tw.s124718,Supplement S5.4,part:S5.4,supplement,interval bound,0.32,0.32,0.324039,0.32,,yes,
 tw.s124747,Supplement S5.4,part:S5.4,supplement,denominator,19,19,19,19,,yes,
-tw.s125359,Supplement S5.4,part:S5.4,supplement,count,100,100,100,100,,yes,
-tw.s125370,Supplement S5.4,part:S5.4,supplement,denominator,171,171,171,171,,yes,
-tw.s125438,Supplement S5.4,part:S5.4,supplement,count,132,132,132,132,,yes,
-tw.s125501,Supplement S5.4,part:S5.4,supplement,denominator,185,185,185,185,,yes,
-tw.s125521,Supplement S5.4,part:S5.4,supplement,number of draws,"1,000","1,000",1000,1000,,yes,
-tw.s125552,Supplement S5.4,part:S5.4,supplement,mean or other value,131,131,131.20,131,,yes,
-tw.s125574,Supplement S5.4,part:S5.4,supplement,count,129,129,129,129,,yes,
-tw.s125581,Supplement S5.4,part:S5.4,supplement,count,134,134,134,134,,yes,
-tw.s125680,Supplement S5.4,part:S5.4,supplement,denominator,52,52,52,52,,yes,
-tw.s125742,Supplement S5.4,part:S5.4,supplement,count,17,17,17,17,,yes,
-tw.s125762,Supplement S5.4,part:S5.4,supplement,count,35,35,35,35,,yes,
-tw.s125805,Supplement S5.4,part:S5.4,supplement,denominator,52,52,52,52,,yes,
 tw.s126672,Supplement S5.4,part:S5.4,supplement,percentage,32.0,32.0,32.020374,32.0,,yes,
 tw.s126723,Supplement S5.4,part:S5.4,supplement,percentage,40.3,40.3,40.287770,40.3,,yes,
 tw.s126742,Supplement S5.4,part:S5.4,supplement,count,139,139,139,139,,yes,
@@ -5825,7 +5785,6 @@ tw.s126758,Supplement S5.4,part:S5.4,supplement,difference,-8.3,-8.3,-8.267396,-
 tw.s126771,Supplement S5.4,part:S5.4,supplement,not a result,95,95,,,,not a result,"confidence level, checked with the interval bounds beside it"
 tw.s126784,Supplement S5.4,part:S5.4,supplement,interval bound,-15.2,-15.2,-15.219620,-15.2,,yes,
 tw.s126793,Supplement S5.4,part:S5.4,supplement,interval bound,-1.2,-1.2,-1.217629,-1.2,,yes,
-tw.s128990,Supplement S5.4,part:S5.4,supplement,difference,8.3,8.3,-8.267396,8.3,,yes,
 tw.s130002,Supplement S5.4,part:S5.4,supplement,denominator,201,201,201,201,,yes,
 tw.s130016,Supplement S5.4,part:S5.4,supplement,count,134,134,134,134,,yes,
 tw.s130191,Supplement S5.4,part:S5.4,supplement,percentage,32.9,32.9,32.93008641,32.9,,yes,
@@ -5837,12 +5796,7 @@ tw.s130292,Supplement S5.4,part:S5.4,supplement,interval bound,-21.3,-21.3,-21.2
 tw.s130301,Supplement S5.4,part:S5.4,supplement,interval bound,-7.7,-7.7,-7.729379419,-7.7,,yes,
 tw.s43489,Supplement S4.4,part:S4.4,supplement,denominator,"100,302","100,302",100302,100302,,yes,
 tw.s126126,Supplement S5.4,part:S5.4,supplement,denominator,386,386,386,386,386,yes,
-tw.s126146,Supplement S5.4,part:S5.4,supplement,count,138,138,138,138,138,yes,
 tw.s126168,Supplement S5.4,part:S5.4,supplement,denominator,185,185,185,185,185,yes,
-tw.s126202,Supplement S5.4,part:S5.4,supplement,mean or other value,122,122,121.6730,122,121.673000,yes,
-tw.s126218,Supplement S5.4,part:S5.4,supplement,count,115,115,115.00,115,115.000000,yes,
-tw.s126225,Supplement S5.4,part:S5.4,supplement,count,128,128,128.00,128,128.000000,yes,
-tw.s126268,Supplement S5.4,part:S5.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s118892,Supplement S5.3,part:S5.3,supplement,standard error,2.31,2.31,2.3135,2.31,,yes,
 tw.s118908,Supplement S5.3,part:S5.3,supplement,count,386,386,386,386,,yes,
 tw.s118923,Supplement S5.3,part:S5.3,supplement,count,one,one,1,1,,yes,
@@ -5853,26 +5807,14 @@ tw.s118977,Supplement S5.3,part:S5.3,supplement,standard error,4.79,4.79,4.7929,
 tw.s118993,Supplement S5.3,part:S5.3,supplement,count,77,77,77,77,,yes,
 tw.s119007,Supplement S5.3,part:S5.3,supplement,count,five,five,5,5,,yes,
 tw.s119018,Supplement S5.3,part:S5.3,supplement,count,385,385,385,385,,yes,
-tw.s2842,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
-tw.s2977,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,design value of the study or of an analysis
-tw.s3855,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
 tw.s4283,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
 tw.s4688,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
 tw.s11219,Supplement S3.2,part:S3.2,supplement,not a result,three,three,,,,not a result,design value of the study or of an analysis
-tw.s2884,Supplement S3.2,part:S3.2,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 tw.s13684,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
-tw.s18088,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s18119,Supplement S3.4,part:S3.4,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s18222,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s2939,Supplement S3.2,part:S3.2,supplement,count,50,50,50,50,,yes,
-tw.s3826,Supplement S3.2,part:S3.2,supplement,count,57,57,57,57,,yes,
-tw.s3836,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
 tw.s4320,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
 tw.s4711,Supplement S3.2,part:S3.2,supplement,count,21,21,21,21,,yes,
-tw.s7540,Supplement S3.2,part:S3.2,supplement,count,199,199,199,199,,yes,
-tw.s7551,Supplement S3.2,part:S3.2,supplement,denominator,201,201,201,201,,yes,
-tw.s7595,Supplement S3.2,part:S3.2,supplement,count,two,two,2,2,,yes,
-tw.s11720,Supplement S3.2,part:S3.2,supplement,count,121,121,121,121,,yes,
 tw.s15292,Supplement S3.4,part:S3.4,supplement,count,"1,407","1,407",1407,1407,,yes,
 tw.s15319,Supplement S3.4,part:S3.4,supplement,percentage,72.3,72.3,72.28144989339019,72.3,,yes,
 tw.s15382,Supplement S3.4,part:S3.4,supplement,count,390,390,390,390,,yes,
@@ -5894,13 +5836,11 @@ tw.s50079,Supplement S4.5,part:S4.5,supplement,not a result,80,80,,,,not a resul
 tw.s67416,Supplement S4.6,part:S4.6,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s61311,Supplement S4.6,part:S4.6,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
 tw.s62615,Supplement S4.6,part:S4.6,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
-tw.s73578,Supplement S4.7,part:S4.7,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
 tw.s81653,Supplement S4.7,part:S4.7,supplement,not a result,three,three,,,,not a result,number word used as a determiner or in an idiom
 tw.s61346,Supplement S4.6,part:S4.6,supplement,not a result,"20,000","20,000",,,,not a result,design value of the study or of an analysis
 tw.s62524,Supplement S4.6,part:S4.6,supplement,not a result,2,2,,,,not a result,constant in a formula or in a worked example of a formula
 tw.s62539,Supplement S4.6,part:S4.6,supplement,not a result,2,2,,,,not a result,constant in a formula or in a worked example of a formula
 tw.s60193,Supplement S4.6,part:S4.6,supplement,denominator,five,five,5,5,,yes,
-tw.s60420,Supplement S4.6,part:S4.6,supplement,denominator,52,52,52,52,,yes,
 tw.s65438,Supplement S4.6,part:S4.6,supplement,denominator,185,185,185,185,,yes,
 tw.s65519,Supplement S4.6,part:S4.6,supplement,denominator,five,five,5,5,,yes,
 tw.s13097,Supplement S3.4,part:S3.4,supplement,ratio,0.767,0.767,0.7674,0.767,0.7674379751065074,yes,
@@ -5909,9 +5849,10 @@ tw.s15769,Supplement S3.4,part:S3.4,supplement,count,783,783,783,783,,yes,
 tw.s17148,Supplement S3.4,part:S3.4,supplement,count,"1,263","1,263",1263,1263,,yes,
 tw.s18149,Supplement S3.4,part:S3.4,supplement,count,93,93,93,93,,yes,
 r3.a35028,sec:benchmark,sec:v2-construction,article,count,133,133,133,133,,yes,
-r3.a35172,sec:benchmark,sec:v2-construction,article,count,31,31,31,31,,yes,
-r3.a35208,sec:benchmark,sec:v2-construction,article,count,101,101,101,101,,yes,
-r3.a35233,sec:benchmark,sec:v2-construction,article,count,one,one,1,1,,yes,
+short.benchmark.similarity,sec:benchmark,sec:v2-construction,article,not a result,0.70,0.70,,,,not a result,threshold or bound chosen in the text
+r3.a35172,Supplement S3.2,part:S3.2,supplement,count,31,31,31,31,,yes,
+r3.a35208,Supplement S3.2,part:S3.2,supplement,count,101,101,101,101,,yes,
+r3.a35233,Supplement S3.2,part:S3.2,supplement,count,one,one,1,1,,yes,
 r3.s32137,Supplement S4.3,part:S4.3,supplement,percentage,5.3,5.3,5.284974093264249,5.3,,yes,
 r3.s45052,Supplement S4.4,part:S4.4,supplement,count,18,18,18,18,,yes,
 r3.s45573,Supplement S4.4,part:S4.4,supplement,count,"62,148","62,148",62148,62148,,yes,
@@ -5926,8 +5867,53 @@ r3.s50763,Supplement S4.5,part:S4.5,supplement,mean or other value,21.96,21.96,2
 r3.s50834,Supplement S4.5,part:S4.5,supplement,count,"6,333","6,333",6333,6333,,yes,
 r3.s50984,Supplement S4.5,part:S4.5,supplement,count,"4,277","4,277",4277,4277,,yes,
 r3.s68726,Supplement S4.6,part:S4.6,supplement,count,"10,298","10,298",10298,10298,,yes,
-r3.s68820,Supplement S4.6,part:S4.6,supplement,count,Twelve,Twelve,12,12,,yes,
 r3.s79955,Supplement S4.7,part:S4.7,supplement,count,"4,029","4,029",4029,4029,,yes,
+r5.tchron.pass_min,Table tab:chronology,tab:chronology,supplement,percentage,25.4,25.4,25.44,25.4,25.44041451,yes,
+r5.tchron.pass_max,Table tab:chronology,tab:chronology,supplement,percentage,83.8,83.8,83.78,83.8,83.78238342,yes,
+r5.tchron.table_correctness,Table tab:chronology,tab:chronology,supplement,not a result,8,8,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.table_ranks,Table tab:chronology,tab:chronology,supplement,not a result,9,9,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.resamples_ranks,Table tab:chronology,tab:chronology,supplement,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
+r5.tchron.pairs_signflip,Table tab:chronology,tab:chronology,supplement,count,144,144,144,144,,yes,
+r5.tchron.pairs_mcnemar,Table tab:chronology,tab:chronology,supplement,count,138,138,138,138,,yes,
+r5.tchron.pairs,Table tab:chronology,tab:chronology,supplement,denominator,171,171,171,171,,yes,
+r5.tchron.section_pairs,Table tab:chronology,tab:chronology,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.prompt_difference,Table tab:chronology,tab:chronology,supplement,difference,-0.06,-0.06,-0.0627,-0.06,,yes,
+r5.tchron.section_prompt,Table tab:chronology,tab:chronology,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.section_path_only,Table tab:chronology,tab:chronology,supplement,not a result,5.2,5.2,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.mixed_median,Table tab:chronology,tab:chronology,supplement,percentage,13.5,13.5,13.4715,13.5,,yes,
+r5.tchron.one_run_deviation,Table tab:chronology,tab:chronology,supplement,difference,3.1,3.1,3.1088,3.1,,yes,
+r5.tchron.section_mixed,Table tab:chronology,tab:chronology,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.se_tasks,Table tab:chronology,tab:chronology,supplement,standard error,2.10,2.10,2.0952,2.10,,yes,
+r5.tchron.se_one_run,Table tab:chronology,tab:chronology,supplement,standard error,0.98,0.98,0.981,0.98,,yes,
+r5.tchron.section_se,Table tab:chronology,tab:chronology,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.rerun_rows_within,Table tab:chronology,tab:chronology,supplement,count,11,11,11,11,,yes,
+r5.tchron.rerun_rows,Table tab:chronology,tab:chronology,supplement,denominator,14,14,14,14,,yes,
+r5.tchron.section_rerun,Table tab:chronology,tab:chronology,supplement,not a result,5.3,5.3,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.rerun_level,Table tab:chronology,tab:chronology,supplement,not a result,90,90,,,,not a result,design value of the study or of an analysis
+r5.tchron.rerun_holm_rows,Table tab:chronology,tab:chronology,supplement,denominator,14,14,14,14,,yes,
+r5.tchron.pass_v1,Table tab:chronology,tab:chronology,supplement,percentage,84.1,84.1,84.11379801,84.1,,yes,
+r5.tchron.pass_v2,Table tab:chronology,tab:chronology,supplement,percentage,37.7,37.7,37.73762765,37.7,,yes,
+r5.tchron.pairs_v1,Table tab:chronology,tab:chronology,supplement,count,100,100,100,100,,yes,
+r5.tchron.pairs_v2,Table tab:chronology,tab:chronology,supplement,count,132,132,132,132,,yes,
+r5.tchron.section_sets,Table tab:chronology,tab:chronology,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.tau_humaneval,Table tab:chronology,tab:chronology,supplement,correlation,0.74,0.74,0.739697,0.74,,yes,
+r5.tchron.tau_mbpp,Table tab:chronology,tab:chronology,supplement,correlation,0.49,0.49,0.485380,0.49,,yes,
+r5.tchron.section_benchmarks,Table tab:chronology,tab:chronology,supplement,not a result,5.4,5.4,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.resamples_benchmarks,Table tab:chronology,tab:chronology,supplement,not a result,"2,000","2,000",,,,not a result,design value of the study or of an analysis
+r5.tchron.rules_v1,Table tab:chronology,tab:chronology,supplement,percentage,62.8,62.8,62.8099173553719,62.8,,yes,
+r5.tchron.rules_v2,Table tab:chronology,tab:chronology,supplement,percentage,64.9,64.9,64.92753623188406,64.9,,yes,
+r5.tchron.public_fail,Table tab:chronology,tab:chronology,supplement,percentage,6.1,6.1,6.14,6.1,,yes,
+r5.tchron.section_suites,Table tab:chronology,tab:chronology,supplement,not a result,3.4,3.4,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.section_public,Table tab:chronology,tab:chronology,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.rule_map_tasks,Table tab:chronology,tab:chronology,supplement,count,45,45,45,45,,yes,
+r5.tchron.drop_min,Table tab:chronology,tab:chronology,supplement,difference,3.4,3.4,3.4196891191709824,3.4,,yes,
+r5.tchron.drop_max,Table tab:chronology,tab:chronology,supplement,difference,10.1,10.1,10.051813471502584,10.1,,yes,
+r5.tchron.container_change,Table tab:chronology,tab:chronology,supplement,difference,0.31,0.31,0.31088082901554515,0.31,,yes,
+r5.tchron.section_hplus,Table tab:chronology,tab:chronology,supplement,not a result,5.1,5.1,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.section_grading,Table tab:chronology,tab:chronology,supplement,not a result,4.4,4.4,,,,not a result,"part of a name, a label or a reference"
+r5.tchron.added_tests,Table tab:chronology,tab:chronology,supplement,count,"2,729","2,729",2729,2729,,yes,
+rater.tchron.items,Table tab:chronology,tab:chronology,supplement,count,140,140,140,140,,yes,
+r5.tchron.table_sources,Table tab:chronology,tab:chronology,supplement,not a result,17,17,,,,not a result,"part of a name, a label or a reference"
 r3.s18593,Supplement S3.4,part:S3.4,supplement,count,Six,Six,6,6,,yes,
 r3.s18712,Supplement S3.4,part:S3.4,supplement,count,one,one,1,1,,yes,
 r3.s134059,Supplement S7,part:S7,supplement,mean or other value,800,800,800,800,,yes,
@@ -5941,13 +5927,39 @@ r4.s6144,Supplement S3.2,part:S3.2,supplement,count,26,26,26,26,,yes,
 r4.s6150,Supplement S3.2,part:S3.2,supplement,count,31,31,31,31,,yes,
 r4.s6209,Supplement S3.2,part:S3.2,supplement,percentage,12.9,12.9,12.935323383084578,12.9,,yes,
 r4.s6218,Supplement S3.2,part:S3.2,supplement,percentage,15.4,15.4,15.422885572139304,15.4,,yes,
+short.s32.ref.records,Supplement S3.2,part:S3.2,supplement,not a result,3.2,3.2,,,,not a result,"part of a name, a label or a reference"
+short.s32.two_rules,Supplement S3.2,part:S3.2,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+short.s32.survivors_detected,Supplement S3.2,part:S3.2,supplement,count,133,133,133,133,,yes,
 r4.s14073,Supplement S3.4,part:S3.4,supplement,count,14,14,14,14,,yes,
 r4.s14118,Supplement S3.4,part:S3.4,supplement,count,9,9,9,9,,yes,
 r4.s14268,Supplement S3.4,part:S3.4,supplement,ratio,0.787,0.787,0.787068749477905,0.787,,yes,
 r4.s14278,Supplement S3.4,part:S3.4,supplement,ratio,0.886,0.886,0.8858909030156211,0.886,,yes,
+r5.s34.example.one,Supplement S3.4,part:S3.4,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.s34.example.audited,Supplement S3.4,part:S3.4,supplement,count,45,45,45,45,,yes,
+r5.trule.caption.one_task,Table tab:rule-example,tab:rule-example,supplement,not a result,One,One,,,,not a result,number word used as a determiner or in an idiom
+r5.trule.caption.two_rules,Table tab:rule-example,tab:rule-example,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+r5.trule.caption.one_test,Table tab:rule-example,tab:rule-example,supplement,not a result,one,one,,,,not a result,number word used as a determiner or in an idiom
+r5.trule.programs,Table tab:rule-example,tab:rule-example,supplement,count,198,198,198,198,,yes,
+r5.trule.models,Table tab:rule-example,tab:rule-example,supplement,denominator,26,26,26,26,,yes,
+r5.trule.fail_added_test,Table tab:rule-example,tab:rule-example,supplement,count,17,17,17,17,,yes,
 r4.s32147,Supplement S4.3,part:S4.3,supplement,count,59,59,59,59,,yes,
 r4.s29565,Supplement S4.3,part:S4.3,supplement,count,"1,208","1,208",1208,1208,,yes,
 s43.description.0,Supplement S4.3,part:S4.3,supplement,count,62,62,62,62,,yes,
 s43.description.1,Supplement S4.3,part:S4.3,supplement,count,11,11,11,11,,yes,
 s43.description.2,Supplement S4.3,part:S4.3,supplement,count,51,51,51,51,,yes,
 s43.description.3,Supplement S4.3,part:S4.3,supplement,count,5,5,5,5,,yes,
+r5.s43.io.v1.flagged_tasks,Supplement S4.3,part:S4.3,supplement,count,28,28,28,28,,yes,
+r5.s43.io.v1.flagged_pct,Supplement S4.3,part:S4.3,supplement,percentage,79.3,79.3,79.32330827067669,79.3,,yes,
+r5.s43.io.v1.other_pct,Supplement S4.3,part:S4.3,supplement,percentage,85.0,85.0,84.96815286624204,85.0,,yes,
+r5.s43.io.v1.other_tasks,Supplement S4.3,part:S4.3,supplement,count,157,157,157,157,,yes,
+r5.s43.io.v2.flagged_tasks,Supplement S4.3,part:S4.3,supplement,count,17,17,17,17,,yes,
+r5.s43.io.v2.flagged_pct,Supplement S4.3,part:S4.3,supplement,percentage,36.1,36.1,36.09907120743034,36.1,,yes,
+r5.s43.io.v2.other_pct,Supplement S4.3,part:S4.3,supplement,percentage,37.9,37.9,37.889016018306634,37.9,,yes,
+r5.s43.io.v2.other_tasks,Supplement S4.3,part:S4.3,supplement,count,184,184,184,184,,yes,
+r5.s43.restart.cells,Supplement S4.3,part:S4.3,supplement,count,309,309,309,309,,yes,
+r5.s43.restart.programs,Supplement S4.3,part:S4.3,supplement,count,352,352,352,352,,yes,
+r5.s43.restart.models,Supplement S4.3,part:S4.3,supplement,count,14,14,14,14,,yes,
+r5.s43.restart.fall,Supplement S4.3,part:S4.3,supplement,difference,0.7,0.7,0.725388601036272,0.7,,yes,
+r5.s43.restart.two_limits,Supplement S4.3,part:S4.3,supplement,not a result,two,two,,,,not a result,number word used as a determiner or in an idiom
+r5.s43.restart.rank,Supplement S4.3,part:S4.3,supplement,count,eight,eight,8,8,,yes,
+r5.s43.restart.table,Supplement S4.3,part:S4.3,supplement,not a result,9,9,,,,not a result,"part of a name, a label or a reference"
